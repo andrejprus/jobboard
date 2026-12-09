@@ -18,6 +18,7 @@ const editor = ref(null);
 const mode = ref('upload');
 const details = ref({});
 const builder = ref({});
+const builderErrors = ref({});
 const toDelete = ref(null);
 const sharing = ref(null);
 const companies = ref([]);
@@ -53,6 +54,7 @@ function edit(type, resume = null) {
     editor.value = { type, resume };
     issue.value = '';
     notice.value = '';
+    builderErrors.value = {};
     builder.value = { ...resume?.versions?.[0]?.content };
     mode.value = builder.value.name ? 'build' : 'upload';
     details.value = {
@@ -72,9 +74,15 @@ async function save() {
         } else {
             const url = type === 'create' ? '/resumes' : `/resumes/${resume.id}/versions`;
             if (mode.value === 'build') {
-                await candidateApi.post(url, {
-                    ...(type === 'create' ? metadata : {}), content: builder.value, template: details.value.template,
-                });
+                builderErrors.value = {};
+                try {
+                    await candidateApi.post(url, {
+                        ...(type === 'create' ? metadata : {}), content: builder.value, template: details.value.template,
+                    });
+                } catch (error) {
+                    builderErrors.value = error.response?.data?.errors ?? {};
+                    throw error;
+                }
             } else {
                 const payload = new FormData();
                 if (type === 'create') {
@@ -154,7 +162,7 @@ const size = (bytes) => new Intl.NumberFormat(undefined, { style: 'unit', unit: 
                 <button type="button" :class="mode === 'build' ? primary : button" :aria-pressed="mode === 'build'" @click="mode = 'build'">Build a resume</button>
             </div>
             <CandidateFields v-if="mode === 'upload'" v-model="details" :fields="uploadFields" />
-            <ResumeBuilder v-else v-model="builder" v-model:template="details.template" />
+            <ResumeBuilder v-else v-model="builder" v-model:template="details.template" :errors="builderErrors" :disabled="saving" />
         </template>
         <p v-if="issue" role="alert" class="text-sm text-danger">{{ issue }}</p>
         <div class="flex flex-wrap gap-2">
@@ -240,7 +248,7 @@ const size = (bytes) => new Intl.NumberFormat(undefined, { style: 'unit', unit: 
                             </details>
                         </div>
                         <div class="flex flex-wrap gap-2">
-                            <a v-if="version.preview_url" :href="version.preview_url" :class="link" target="_blank" rel="noopener noreferrer">{{ version.format === 'docx' ? 'Text preview' : 'Preview' }}</a>
+                            <a v-if="version.preview_url" :href="version.preview_url" :class="link" target="_blank" rel="noopener" referrerpolicy="same-origin">{{ version.format === 'docx' ? 'Text preview' : 'Preview' }}</a>
                             <a v-if="version.pdf_url" :href="version.pdf_url" :class="link">Export PDF</a>
                             <a :href="version.download_url" :class="link">Download</a>
                         </div>

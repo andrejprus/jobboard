@@ -2,9 +2,10 @@
 
 namespace App\Http\Requests\Companies;
 
-use App\Validation\CompanyFields;
+use App\Rules\Companies\CompanyFields;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
 
 final class StoreCompanyRequest extends FormRequest
@@ -22,6 +23,9 @@ final class StoreCompanyRequest extends FormRequest
 
     public function rules(): array
     {
-        return CompanyFields::rules(create: true);
+        return [
+            ...CompanyFields::rules(create: true),
+            'description_document' => FluentRule::array(['type', 'content'])->nullable(),
+        ];
     }
 }

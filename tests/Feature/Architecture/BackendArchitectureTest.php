@@ -18,7 +18,7 @@ final class BackendArchitectureTest extends TestCase
         $findings = $this->check(self::CONTROLLER, <<<'PHP'
             <?php
             namespace Fixture;
-            use App\Models\User as Candidate;
+            use App\Models\Users\User as Candidate;
             use Illuminate\Http\Request;
             use Illuminate\Support\Facades\DB as Database;
 
@@ -72,7 +72,7 @@ final class BackendArchitectureTest extends TestCase
         $source = <<<'PHP'
             <?php
             namespace Fixture;
-            use App\Models\User;
+            use App\Models\Users\User;
             use App\Http\Requests\HiringRequest;
             use Illuminate\Support\Facades\DB;
 
@@ -122,7 +122,7 @@ final class BackendArchitectureTest extends TestCase
         $resource = <<<'PHP'
             <?php
             use Illuminate\Support\Facades\DB as Database;
-            use App\Models\User;
+            use App\Models\Users\User;
             use Illuminate\Http\Request;
             class HiringResource
             {
@@ -171,7 +171,7 @@ final class BackendArchitectureTest extends TestCase
 
     public function test_line_shifts_are_stable_but_changed_new_and_stale_debt_fail_comparison(): void
     {
-        $source = '<?php class HiringController { public function actor(\App\Models\User $user) { return $user; } }';
+        $source = '<?php class HiringController { public function actor(\App\Models\Users\User $user) { return $user; } }';
         $original = $this->check(self::CONTROLLER, $source);
         $shifted = $this->check(self::CONTROLLER, str_replace('<?php ', "<?php\n\n", $source));
         self::assertNotSame($original[0]['line'], $shifted[0]['line']);
@@ -187,7 +187,7 @@ final class BackendArchitectureTest extends TestCase
         self::assertCount(1, $extra['new']);
         self::assertSame([], $extra['stale']);
 
-        $changed = $this->check(self::CONTROLLER, str_replace('return $user;', 'return new \App\Models\User;', $source));
+        $changed = $this->check(self::CONTROLLER, str_replace('return $user;', 'return new \App\Models\Users\User;', $source));
         $different = BackendArchitecture::compare($changed, $reviewed);
         self::assertCount(1, $different['new']);
         self::assertCount(1, $different['stale']);
@@ -222,6 +222,6 @@ final class BackendArchitectureTest extends TestCase
 
     private function check(string $file, string $source): array
     {
-        return (new BackendArchitecture(['App\Models\User' => []]))->inspect($file, $source);
+        return (new BackendArchitecture(['App\Models\Users\User' => []]))->inspect($file, $source);
     }
 }

@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Cabinets;
 
-use App\Models\PlatformSetting;
-use App\Models\User;
-use App\Models\UserSetting;
-use App\Support\Cabinets\Cabinet;
+use App\Models\Settings\PlatformSetting;
+use App\Models\Users\User;
+use App\Models\Settings\UserSetting;
+use App\Enums\Identity\Cabinet;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;

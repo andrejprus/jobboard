@@ -4,6 +4,7 @@ const port = 8162;
 
 export default defineConfig({
     testDir: './tests/visual',
+    outputDir: './test-results/visual',
     workers: 1,
     testMatch: '**/*.spec.js',
     updateSnapshots: 'none',

@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\Company;
-use App\Models\JobListing;
-use App\Models\ResumeAlert;
+use App\Models\Companies\Company;
+use App\Models\Jobs\JobListing;
+use App\Models\Notifications\ResumeAlert;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;

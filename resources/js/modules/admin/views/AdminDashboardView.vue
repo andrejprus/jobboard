@@ -8,6 +8,7 @@ import StatCard from '@/components/ui/StatCard.vue';
 import BarChart from '@/components/charts/BarChart.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { useAuthStore } from '@/stores/auth';
+import { useLanguageStore } from '@/stores/language';
 import { useAdminQuery } from '../useAdminQuery';
 import MetricBreakdown from '../components/MetricBreakdown.vue';
 import { adminApi } from '../api';
@@ -15,6 +16,7 @@ import { copy } from '../copy';
 
 const props = defineProps({ page: { type: String, default: 'dashboard' } });
 const auth = useAuthStore();
+const { text: t } = useLanguageStore();
 const { text } = useGeographyLabels();
 const filter = reactive({ period: 'all', locale: '', category: '', company: '' });
 const location = ref({ country: null, region: null, city: null });
@@ -73,7 +75,9 @@ onMounted(() => {
 
 <template>
   <section class="mx-auto max-w-screen-2xl space-y-5">
-    <PageHeader :title="copy.pages[props.page].title" :description="copy.pages[props.page].description" />
+    <PageHeader
+      :title="props.page === 'dashboard' ? t('dashboard.admin.title') : t('navigation.admin.analytics', copy.pages[props.page].title)"
+      :description="props.page === 'dashboard' ? t('dashboard.admin.description') : copy.pages[props.page].description" />
     <StateBlock v-if="!auth.can('admin.overview')" title="Dashboard access is restricted" message="This account does not have platform statistics permissions." />
     <template v-else>
       <form class="grid items-end gap-3 rounded-xl border border-subtle bg-surface p-4 sm:grid-cols-3 2xl:grid-cols-7" aria-label="Statistics filters" @submit.prevent="load">

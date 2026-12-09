@@ -1,26 +1,24 @@
 <?php
 
-use App\Http\Controllers\Api\ApplicationController;
-use App\Http\Controllers\Api\ApplicationResumeController;
-use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\CandidateController;
-use App\Http\Controllers\Api\CategoryController;
-use App\Http\Controllers\Api\ChatController;
-use App\Http\Controllers\Api\CompanyController;
-use App\Http\Controllers\Api\JobController;
-use App\Http\Controllers\Api\JobTypeController;
-use App\Http\Controllers\Api\ProfileController;
-use App\Http\Controllers\Api\ResumeAlertController;
-use App\Http\Controllers\Api\SkillController;
-use App\Http\Controllers\Api\V1\Admin\ModerationController;
-use App\Http\Controllers\Api\V1\Candidate\ProfileAssetController;
-use App\Http\Controllers\Api\V1\Candidate\ResumeGrantController;
-use App\Http\Middleware\EnsureAccountIsActive;
+use App\Enums\BusinessModule;
+use App\Http\Controllers\Applications\ApplicationController;
+use App\Http\Controllers\CandidateProfiles\ProfileController;
+use App\Http\Controllers\Candidates\CandidateController;
+use App\Http\Controllers\Companies\CompanyController;
+use App\Http\Controllers\Identity\AuthController;
+use App\Http\Controllers\JobCategories\CategoryController;
+use App\Http\Controllers\JobCategories\JobTypeController;
+use App\Http\Controllers\Jobs\JobController;
+use App\Http\Controllers\Messaging\ChatController;
+use App\Http\Controllers\Notifications\ResumeAlertController;
+use App\Http\Controllers\Skills\SkillController;
+use App\Http\Middleware\Identity\EnsureAccountIsActive;
+use App\Http\Routing\RouteId;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 Route::prefix('v1')->name('geography.')->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
-    ->group(base_path('routes/api/v1/geography.php'));
+    ->group(fn () => BusinessModule::Geography->mount('api'));
 
 Route::prefix('v1/account')->name('account.')->group(base_path('routes/api/v1/account.php'));
 
@@ -44,8 +42,8 @@ Route::middleware(['auth:sanctum', EnsureAccountIsActive::class])->group(functio
     // Live chat (participants only; only employers start a conversation)
     Route::get('/conversations', [ChatController::class, 'index']);
     Route::post('/conversations', [ChatController::class, 'store'])->middleware('role:employer');
-    Route::get('/conversations/{conversation}', [ChatController::class, 'show']);
-    Route::post('/conversations/{conversation}/messages', [ChatController::class, 'sendMessage']);
+    Route::get('/conversations/{conversation}', [ChatController::class, 'show'])->where(RouteId::constraints('conversation'));
+    Route::post('/conversations/{conversation}/messages', [ChatController::class, 'sendMessage'])->where(RouteId::constraints('conversation'));
 
     // Skills and the signed-in user's profile
     Route::get('/skills', [SkillController::class, 'index']);
@@ -55,55 +53,29 @@ Route::middleware(['auth:sanctum', EnsureAccountIsActive::class])->group(functio
     // Employer routes
     Route::middleware('role:employer')->group(function () {
         Route::post('/companies', [CompanyController::class, 'store']);
-        Route::put('/companies/{id}', [CompanyController::class, 'update']);
+        Route::put('/companies/{id}', [CompanyController::class, 'update'])->where(RouteId::constraints('id'));
         Route::post('/jobs', [JobController::class, 'store']);
-        Route::put('/jobs/{id}', [JobController::class, 'update']);
-        Route::delete('/jobs/{id}', [JobController::class, 'destroy']);
+        Route::put('/jobs/{id}', [JobController::class, 'update'])->where(RouteId::constraints('id'));
+        Route::delete('/jobs/{id}', [JobController::class, 'destroy'])->where(RouteId::constraints('id'));
         Route::get('/employer/applications', [ApplicationController::class, 'employerIndex']);
 
         // Candidate search, matching and resume alerts
         Route::get('/candidates', [CandidateController::class, 'index']);
-        Route::get('/jobs/{id}/matches', [CandidateController::class, 'match']);
+        Route::get('/jobs/{id}/matches', [CandidateController::class, 'match'])->where(RouteId::constraints('id'));
         Route::get('/alerts', [ResumeAlertController::class, 'index']);
         Route::post('/alerts', [ResumeAlertController::class, 'store']);
-        Route::delete('/alerts/{resumeAlert}', [ResumeAlertController::class, 'destroy']);
+        Route::delete('/alerts/{resumeAlert}', [ResumeAlertController::class, 'destroy'])->where(RouteId::constraints('resumeAlert'));
     });
 
     // Seeker routes
     Route::middleware('role:seeker')->group(function () {
-        Route::post('/jobs/{id}/apply', [ApplicationController::class, 'store']);
+        Route::post('/jobs/{id}/apply', [ApplicationController::class, 'store'])->where(RouteId::constraints('id'));
         Route::get('/seeker/applications', [ApplicationController::class, 'seekerIndex']);
     });
 
-    foreach (['candidate', 'employer'] as $audience) {
-        Route::prefix("v1/{$audience}")->name("audience.{$audience}.")->middleware(["role:{$audience}", 'can:messages.own'])
-            ->group(function () use ($audience) {
-                Route::get('messages', [ChatController::class, 'index'])->name('messages.index');
-                Route::get('messages/{conversation}', [ChatController::class, 'show'])->whereNumber('conversation')->name('messages.show');
-                Route::post('messages/{conversation}', [ChatController::class, 'sendMessage'])->whereNumber('conversation')->name('messages.send');
-                require base_path('routes/api/v1/audience/chat.php');
-                if ($audience === 'employer') {
-                    Route::post('messages', [ChatController::class, 'store'])->name('messages.start');
-                }
-            });
-    }
-    Route::prefix('v1/candidate')->middleware('role:candidate')->group(function () {
-        Route::post('reports', [ModerationController::class, 'file'])->middleware('throttle:10,1')->name('audience.candidate.reports');
-        Route::post('jobs/{id}/apply', [ApplicationController::class, 'store'])->name('audience.candidate.apply');
-        Route::get('applications/{application}/resume', [ApplicationResumeController::class, 'candidateDownload'])->name('audience.candidate.application-resume');
-    });
-    Route::prefix('v1/employer')->middleware('role:employer')->group(function () {
-        Route::post('reports', [ModerationController::class, 'file'])->middleware('throttle:10,1')->name('audience.employer.reports');
-        Route::get('applications/{application}/resume', [ApplicationResumeController::class, 'employerDownload'])->name('audience.employer.application-resume');
-        Route::get('candidates/{candidate}/resumes', [ResumeGrantController::class, 'employerIndex'])
-            ->whereNumber('candidate')->name('audience.employer.candidate-resumes');
-        Route::get('candidates/{candidate}/avatar', [ProfileAssetController::class, 'employerAvatar'])
-            ->whereNumber('candidate')->name('audience.employer.candidate-avatar');
-        Route::get('candidates/{candidate}/portfolio/{id}/assets/{asset}', [ProfileAssetController::class, 'employerPortfolio'])
-            ->whereNumber(['candidate', 'id'])->whereUuid('asset')->name('audience.employer.candidate-portfolio.asset');
-        Route::get('resume-grants/{grant}/download', [ResumeGrantController::class, 'employerDownload'])
-            ->whereNumber('grant')->name('audience.employer.resume-grants.download');
-    });
+    BusinessModule::Messaging->mount('authenticated');
+    require base_path('routes/api/v1/audience/candidate-access.php');
+    require base_path('routes/api/v1/audience/employer-access.php');
 
     // Audience API: one cabinet each; the route files add their own `can:` abilities.
     Route::prefix('v1/candidate')->middleware('role:candidate')->name('audience.candidate.')->group(base_path('routes/api/v1/audience/candidate.php'));

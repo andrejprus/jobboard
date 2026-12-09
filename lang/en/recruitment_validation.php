@@ -9,6 +9,8 @@ return [
         'withdrawn' => 'This application was withdrawn.',
     ],
     'interview' => [
+        'future_start' => 'Choose a start time in the future.',
+        'invalid_period' => 'The interview must end after it starts.',
         'completion_date' => 'Only past interviews can be marked completed.',
         'closed' => 'This interview is no longer accepting responses.',
         'organizer' => 'Choose an active team member permitted to work on this vacancy.',

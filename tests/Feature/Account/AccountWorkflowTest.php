@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Account;
 
-use App\Models\User;
-use App\Support\Account\ResetPasswordMail;
-use App\Support\Account\VerifyEmailMail;
+use App\Models\Users\User;
+use App\Notifications\Identity\ResetPasswordMail;
+use App\Notifications\Identity\VerifyEmailMail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -102,6 +102,9 @@ class AccountWorkflowTest extends TestCase
 
         $this->assertAuthenticatedAs($user, 'web');
         $this->assertDatabaseCount('personal_access_tokens', 0);
+
+        $this->postJson(self::PREFIX.'/logout')->assertOk();
+        $this->assertGuest('web');
     }
 
     public function test_verification_link_requires_its_signature_and_confirms_only_the_named_account(): void

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\Skill;
+use App\Models\Skills\Skill;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;

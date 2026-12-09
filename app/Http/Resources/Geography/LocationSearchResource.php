@@ -2,13 +2,12 @@
 
 namespace App\Http\Resources\Geography;
 
-use App\Models\City;
-use App\Models\Country;
-use App\Models\Region;
+use App\Models\Geography\City;
+use App\Models\Geography\Country;
+use App\Models\Geography\Region;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 
-final class LocationSearchResource extends JsonResource
+final class LocationSearchResource extends LocationResource
 {
     public function toArray(Request $request): array
     {
@@ -18,6 +17,6 @@ final class LocationSearchResource extends JsonResource
             $this->resource instanceof City => ['city', CityResource::class],
         };
 
-        return ['kind' => $kind, ...(new $class($this->resource))->resolve($request)];
+        return ['kind' => $kind, ...(new $class($this->resource, $this->locale))->resolve($request)];
     }
 }

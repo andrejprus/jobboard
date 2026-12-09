@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { onScopeDispose, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import api, { errorMessage } from '@/services/api';
 import CandidateSummary from '@/components/ui/CandidateSummary.vue';
@@ -21,8 +21,12 @@ const error = ref('');
 const searchQuery = ref('');
 const selectedSkills = ref([]);
 const showLocation = ref(false);
+let lookup;
 
 const search = async (targetPage = 1) => {
+    lookup?.abort();
+    const request = new AbortController();
+    lookup = request;
     loading.value = true;
     error.value = '';
     try {
@@ -34,20 +38,23 @@ const search = async (targetPage = 1) => {
         if (selectedSkills.value.length) params.skills = selectedSkills.value.map((s) => s.id);
 
         const endpoint = route.meta.cabinet === 'employer' ? '/v1/employer/candidate-search' : '/candidates';
-        const response = await api.get(endpoint, { params });
+        const response = await api.get(endpoint, { params, signal: request.signal });
+        if (request.signal.aborted) return;
         candidates.value = response.data.data ?? [];
         page.value = response.data.current_page ?? 1;
         lastPage.value = response.data.last_page ?? 1;
         total.value = response.data.total ?? candidates.value.length;
     } catch (e) {
+        if (request.signal.aborted) return;
         candidates.value = [];
         error.value = errorMessage(e, 'Failed to search candidates.');
     } finally {
-        loading.value = false;
+        if (!request.signal.aborted) loading.value = false;
     }
 };
 
 watch(() => route.query.company_id, () => search(), { immediate: true });
+onScopeDispose(() => lookup?.abort());
 </script>
 
 <template>

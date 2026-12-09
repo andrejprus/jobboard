@@ -18,10 +18,10 @@
 
 ## Выгрузка
 
-Форматы — CSV, XLSX, JSON и PDF. Доступный набор групп и метрик определён в [AnalyticsController](../../app/Http/Controllers/Api/V1/Employer/AnalyticsController.php). API поддерживает `GET /api/v1/employer/reports` с `from`, `to`, `job_id`, `group`, `metrics[]`, `format` и контекстом `company_id`.
+Форматы — CSV, XLSX, JSON и PDF. Доступный набор групп и метрик определён в [AnalyticsController](../../app/Http/Controllers/Analytics/Employer/AnalyticsController.php). API поддерживает `GET /api/v1/employer/reports` с `from`, `to`, `job_id`, `group`, `metrics[]`, `format` и контекстом `company_id`.
 
 ```text
 GET /api/v1/employer/reports?group=month&format=json&metrics[]=applications&metrics[]=hires
 ```
 
-Числа рассчитываются по зарегистрированным действиям и статусам, а сгруппированный результат ограничен 100 строками. XLSX формируется с PHP-модулем `zip`. Закрытые контакты, файлы и заметки рекрутера не входят в контракт отчёта. [RecruitmentMetrics](../../app/Support/Recruitment/RecruitmentMetrics.php) · [Форматы](../../app/Support/Recruitment/ReportFile.php)
+Числа рассчитываются по зарегистрированным действиям и статусам, а сгруппированный результат ограничен 100 строками. XLSX формируется с PHP-модулем `zip`. Закрытые контакты, файлы и заметки рекрутера не входят в контракт отчёта. [RecruitmentMetrics](../../app/Queries/Analytics/RecruitmentMetrics.php) · [Форматы](../../app/Services/Reports/ReportFile.php)

@@ -1,8 +1,7 @@
 <script setup>
-import { ref } from 'vue';
+import { defineAsyncComponent, ref } from 'vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
-import FormTextarea from '@/components/forms/FormTextarea.vue';
 import UiAlert from '@/components/ui/UiAlert.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiConfirmDialog from '@/components/ui/UiConfirmDialog.vue';
@@ -12,6 +11,8 @@ import OfferVersions from '@/modules/recruitment/components/OfferVersions.vue';
 import { useLanguageStore } from '@/stores/language';
 import { employerApi } from '../api';
 import { panel, useWorkspaceData } from '../workspace';
+
+const FormRichTextEditor = defineAsyncComponent(() => import('@/components/forms/FormRichTextEditor.vue'));
 
 const props = defineProps({ applicationId: { type: [Number, String], required: true } });
 const emit = defineEmits(['stage-changed']);
@@ -31,7 +32,8 @@ function edit(offer) {
     errors.value = {};
     problem.value = '';
     form.value = offer ? {
-        id: offer.id, revision: offer.revision, title: offer.title, terms: offer.terms, expires_on: offer.expires_on,
+        id: offer.id, revision: offer.revision, title: offer.title,
+        terms: offer.terms_document ?? offer.terms, expires_on: offer.expires_on,
     } : { title: '', terms: '', expires_on: '' };
 }
 
@@ -76,10 +78,11 @@ async function run(operation, stageChanged = false) {
 }
 
 function save() {
-    const { id, ...fields } = form.value;
+    const { id, terms, ...fields } = form.value;
+    const input = { ...fields, ...(typeof terms === 'string' ? { terms } : { terms_document: terms }) };
     run(() => id
-        ? employerApi.patch(`${base()}/${id}`, fields, { params: params.value })
-        : employerApi.post(base(), fields, { params: params.value }));
+        ? employerApi.patch(`${base()}/${id}`, input, { params: params.value })
+        : employerApi.post(base(), input, { params: params.value }));
 }
 
 function change(offer, action) {
@@ -111,8 +114,8 @@ function reload() {
             <FormField :label="label('title')" :error="errors.title" required :disabled="saving">
                 <FormInput v-model="form.title" maxlength="150" />
             </FormField>
-            <FormField :label="label('terms')" :description="label('termsHint')" :error="errors.terms" required :disabled="saving">
-                <FormTextarea v-model="form.terms" rows="5" maxlength="20000" />
+            <FormField :label="label('terms')" :description="label('termsHint')" :error="errors.terms_document ?? errors.terms" required :disabled="saving">
+                <FormRichTextEditor v-model="form.terms" format="json" />
             </FormField>
             <FormField :label="label('deadline')" :error="errors.expires_on" required :disabled="saving">
                 <FormInput v-model="form.expires_on" type="date" />

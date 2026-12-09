@@ -2,10 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\Jobs\JobListing;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class WebRoutesTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -33,6 +37,28 @@ class WebRoutesTest extends TestCase
     {
         foreach (['/updates', '/upload', '/apiary', '/api-docs', '/sanctums', '/storagex', '/up/more'] as $uri) {
             $this->assertServesSpa($uri);
+        }
+    }
+
+    public function test_open_vacancy_has_search_metadata_without_indexing_private_pages(): void
+    {
+        $open = JobListing::factory()->create([
+            'title' => 'Platform & infrastructure',
+            'slug' => 'platform',
+            'description' => '<p>Build and support a reliable hiring platform.</p>',
+        ]);
+        $draft = JobListing::factory()->create(['title' => 'Internal recruitment draft', 'is_draft' => true]);
+        $closed = JobListing::factory()->create(['title' => 'Closed role', 'status' => 'closed']);
+        $site = e(config('app.name'));
+
+        $this->get("/jobs/{$open->slug}?source=listing")->assertOk()
+            ->assertSee("<title>Platform &amp; infrastructure · $site</title>", false)
+            ->assertSee('<meta name="description" content="Build and support a reliable hiring platform." />', false)
+            ->assertSee('<link rel="canonical" href="'.url('/jobs/platform').'" />', false);
+        foreach (["/jobs/{$draft->slug}", "/jobs/{$closed->slug}", '/employer/dashboard', '/candidate/profile', '/admin'] as $uri) {
+            $this->get($uri)->assertOk()
+                ->assertSee('<meta name="robots" content="noindex, follow" />', false)
+                ->assertSee("<title>$site</title>", false);
         }
     }
 

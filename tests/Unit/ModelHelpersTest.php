@@ -2,10 +2,10 @@
 
 namespace Tests\Unit;
 
-use App\Models\Company;
-use App\Models\Conversation;
-use App\Models\JobListing;
-use App\Models\User;
+use App\Models\Companies\Company;
+use App\Models\Messaging\Conversation;
+use App\Models\Jobs\JobListing;
+use App\Models\Users\User;
 use PHPUnit\Framework\TestCase;
 
 class ModelHelpersTest extends TestCase

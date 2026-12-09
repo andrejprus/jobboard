@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\Category;
-use App\Models\JobType;
+use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

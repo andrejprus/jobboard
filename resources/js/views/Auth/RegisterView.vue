@@ -11,6 +11,7 @@ import FormSelect from '@/components/forms/FormSelect.vue';
 import LocationSelector from '@/components/forms/LocationSelector.vue';
 import { useGeographyLabels } from '@/modules/geography/labels';
 import UiButton from '@/components/ui/UiButton.vue';
+import RichTextContent from '@/components/ui/RichTextContent.vue';
 import api from '@/services/api';
 import { safeRedirect } from '@/router/redirect';
 import { useAuthStore } from '@/stores/auth';
@@ -179,7 +180,7 @@ async function register() {
         <div class="space-y-3">
           <details v-if="terms" class="rounded-md border border-subtle p-3 text-sm text-muted">
             <summary class="cursor-pointer font-semibold text-strong">{{ terms.title }}</summary>
-            <p class="mt-2 whitespace-pre-wrap">{{ terms.body }}</p>
+            <RichTextContent :value="terms.body_document ?? terms.body" class="mt-2" />
           </details>
           <FormField id="terms_accepted" name="terms_accepted" :error="auth.errors.terms_accepted" required>
             <FormCheckbox v-model="form.terms_accepted" :label="t('auth.terms')" />

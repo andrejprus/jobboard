@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\ResumeAlert;
+use App\Models\Notifications\ResumeAlert;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;

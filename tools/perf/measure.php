@@ -361,12 +361,13 @@ foreach ($manifest as $entry) {
         }
     }
     $path = $opts['api'] === 'v1' ? ($entry['path_v1'] ?? null) : $entry['path'];
-    if ($wanted !== null && ! array_filter($wanted, static fn (string $w): bool => str_contains($entry['name'], $w) || str_contains((string) $path, $w) || str_contains($entry['path'], $w))) {
+    if ($wanted !== null && ! array_filter($wanted, static fn (string $w): bool => str_contains($entry['name'], $w) || str_contains((string) $path, $w) || str_contains((string) $entry['path'], $w))) {
         continue;
     }
     if ($path === null) {
-        $skipped[] = ['name' => $entry['name'], 'reason' => 'no path_v1 yet'];
-        $say("SKIP {$entry['name']}: no path_v1 yet");
+        $reason = $opts['api'] === 'v1' ? 'no path_v1 yet' : 'no legacy path';
+        $skipped[] = ['name' => $entry['name'], 'reason' => $reason];
+        $say("SKIP {$entry['name']}: $reason");
 
         continue;
     }

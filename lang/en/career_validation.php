@@ -17,4 +17,5 @@ return [
     'duplicate_language' => 'This language is already on your profile.',
     'attachment_limit' => 'Keep up to :max attachments per project.',
     'url_hosts' => 'Enter an address on :hosts.',
+    'resume_replay_conflict' => 'This retry key was already used with different resume data.',
 ];

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace JobBoard\Architecture;
 
+use App\Models\Users\User;
 use FilesystemIterator;
 use InvalidArgumentException;
 use PhpParser\Node;
@@ -43,6 +44,10 @@ final class BackendArchitecture
 
     private const VALIDATION = ['validate', 'validatewithbag', 'validateresolved'];
 
+    private const UNVALIDATED_INPUT = ['all', 'array', 'input', 'query', 'post', 'get', 'json', 'only', 'except',
+        'collect', 'string', 'str', 'integer', 'float', 'boolean', 'date', 'enum', 'enums', 'file', 'allfiles', 'hasfile',
+        'has', 'hasany', 'filled', 'anyfilled', 'missing', 'isnotfilled', 'whenhas', 'whenfilled', 'whenmissing'];
+
     private const QUERY_STEPS = ['query', 'newquery', 'select', 'addselect', 'selectraw', 'with', 'without', 'withonly', 'withcount',
         'withsum', 'withmin', 'withmax', 'withavg', 'withexists', 'distinct', 'orderby', 'orderbydesc', 'orderbyraw', 'orderbypivot',
         'reorder', 'latest', 'oldest', 'inrandomorder', 'offset', 'skip', 'groupby', 'groupbyraw', 'having', 'havingraw', 'join',
@@ -69,7 +74,8 @@ final class BackendArchitecture
         $this->finder = new NodeFinder;
     }
 
-    public function project(string $root): array
+    /** @param array<string, list<string>> $collectionSources */
+    public function project(string $root, array $collectionSources = []): array
     {
         foreach ($this->phpFiles($root.'/app/Models') as $file) {
             foreach ($this->finder->findInstanceOf($this->parse($file, $this->read($file)), Stmt\Class_::class) as $class) {
@@ -82,16 +88,39 @@ final class BackendArchitecture
         $findings = [];
         foreach (['Controllers', 'Resources'] as $directory) {
             foreach ($this->phpFiles($root.'/app/Http/'.$directory) as $file) {
-                array_push($findings, ...$this->inspect(substr($file, strlen($root) + 1), $this->read($file)));
+                array_push($findings, ...$this->inspect(substr($file, strlen($root) + 1), $this->read($file), enforceLayers: true));
             }
+        }
+        foreach ($this->phpFiles($root.'/app/Actions') as $file) {
+            array_push($findings, ...$this->inspectLayerBoundary(substr($file, strlen($root) + 1), $this->read($file)));
+        }
+        foreach ($collectionSources as $path => $methods) {
+            array_push($findings, ...$this->inspectCollectionSources($path, $this->read($root.'/'.$path), $methods));
         }
 
         return $findings;
     }
 
-    public function inspect(string $path, string $source): array
+    public function inspectLayerBoundary(string $path, string $source): array
+    {
+        return array_values(array_filter($this->inspect($path, $source, enforceLayers: true),
+            fn (array $finding) => in_array($finding['rule'], [
+                'action-http-transport', 'controller-business-operation',
+                'unvalidated-controller-input', 'unvalidated-resource-input',
+            ], true)));
+    }
+
+    /** @param list<string> $methods */
+    public function inspectCollectionSources(string $path, string $source, array $methods): array
+    {
+        return array_values(array_filter($this->inspect($path, $source, collectionMethods: $methods),
+            fn (array $finding) => $finding['rule'] === 'unbounded-api-collection'));
+    }
+
+    public function inspect(string $path, string $source, bool $enforceLayers = false, array $collectionMethods = []): array
     {
         $this->findings = [];
+        $inspected = [];
         $resource = str_starts_with($path, 'app/Http/Resources/');
         foreach ($this->finder->findInstanceOf($this->parse($path, $source), Stmt\Class_::class) as $class) {
             if ($class->name === null) {
@@ -100,19 +129,64 @@ final class BackendArchitecture
 
             foreach ($class->getMethods() as $method) {
                 $scope = $class->namespacedName->toString().'::'.$method->name;
+                if ($collectionMethods !== [] && ! in_array($method->name->toString(), $collectionMethods, true)) {
+                    continue;
+                }
+                $inspected[] = $method->name->toString();
+                if ($collectionMethods === [] && str_starts_with($path, 'app/Actions/')) {
+                    $this->inspectAction($method, $path, $scope);
+
+                    continue;
+                }
                 $variables = [];
                 foreach ($method->params as $parameter) {
                     if ($parameter->var instanceof Expr\Variable && is_string($parameter->var->name)) {
                         $variables[$parameter->var->name] = $this->parameter($parameter->type, $parameter->var);
                     }
                 }
+                if ($enforceLayers) {
+                    $variables[$resource ? ':resource-boundary' : ':controller-boundary'] = true;
+                }
                 $this->walkList($method->stmts ?? [], $variables, $path, $scope, $resource, ! $resource && $method->isPublic());
             }
+        }
+        if ($missing = array_diff($collectionMethods, $inspected)) {
+            throw new InvalidArgumentException($path.' does not declare collection methods '.implode(', ', $missing));
         }
 
         usort($this->findings, fn (array $a, array $b) => [$a['line'], $a['rule']] <=> [$b['line'], $b['rule']]);
 
         return $this->findings;
+    }
+
+    private function inspectAction(Stmt\ClassMethod $method, string $path, string $scope): void
+    {
+        foreach ($this->finder->find($method, fn (Node $node) => $node instanceof Node\FunctionLike) as $function) {
+            $types = [$function->getReturnType(), ...array_map(fn (Node\Param $param) => $param->type, $function->getParams())];
+            foreach ($this->finder->findInstanceOf($types, Node\Name::class) as $type) {
+                if ($this->httpTransport($this->name($type))) {
+                    $this->report('action-http-transport', $type, $path, $scope);
+                }
+            }
+        }
+        foreach ($this->finder->find($method, fn (Node $node) => $node instanceof Expr\FuncCall
+            || $node instanceof Expr\StaticCall || $node instanceof Expr\New_) as $expression) {
+            if ($expression instanceof Expr\FuncCall
+                ? in_array(strtolower($expression->name instanceof Node\Name ? $expression->name->getLast() : ''), ['request', 'response', 'redirect', 'back'], true)
+                : $this->httpTransport($this->name($expression->class))) {
+                $this->report('action-http-transport', $expression, $path, $scope);
+            }
+        }
+    }
+
+    private function httpTransport(string $type): bool
+    {
+        return str_starts_with($type, 'app\\http\\requests\\')
+            || in_array($type, ['illuminate\support\facades\request', 'illuminate\support\facades\response', 'illuminate\support\facades\redirect',
+                'illuminate\contracts\routing\responsefactory', 'symfony\component\httpfoundation\streamedresponse', 'symfony\component\httpfoundation\binaryfileresponse'], true)
+            || (str_starts_with($type, 'illuminate\\http\\') || str_starts_with($type, 'illuminate\\foundation\\http\\')
+                || str_starts_with($type, 'symfony\\component\\httpfoundation\\'))
+                && preg_match('/(?:request|response)\z/', $type) === 1;
     }
 
     public static function inventory(array $findings): array
@@ -281,6 +355,13 @@ final class BackendArchitecture
             if ($resource && $this->resourceOperation($node, $variables)) {
                 $this->report('resource-business-operation', $node, $path, $scope);
             }
+            if (($variables[':controller-boundary'] ?? false) && $this->controllerOperation($node, $variables)) {
+                $this->report('controller-business-operation', $node, $path, $scope);
+            }
+            if (($variables[$resource ? ':resource-boundary' : ':controller-boundary'] ?? false)
+                && $this->unvalidatedInput($node, $variables)) {
+                $this->report($resource ? 'unvalidated-resource-input' : 'unvalidated-controller-input', $node, $path, $scope);
+            }
         }
 
         foreach ($node->getSubNodeNames() as $property) {
@@ -429,7 +510,7 @@ final class BackendArchitecture
         if ($this->isModel($name)) {
             return $this->typed(self::MODEL, $variable, $name);
         }
-        if (str_ends_with($name, 'request') || $name === '' && $variable->name === 'request') {
+        if (str_ends_with($name, 'request') || str_starts_with($name, 'app\\http\\requests\\') || $name === '' && $variable->name === 'request') {
             return $this->typed('request', $variable);
         }
 
@@ -482,7 +563,7 @@ final class BackendArchitecture
                 };
             }
             if (in_array($class, ['illuminate\support\facades\auth', 'illuminate\support\facades\request'], true) && $method === 'user') {
-                return $this->typed(self::MODEL, $node, 'app\models\user');
+                return $this->typed(self::MODEL, $node, strtolower(User::class));
             }
         }
         if ($node instanceof Expr\MethodCall || $node instanceof Expr\NullsafeMethodCall) {
@@ -508,7 +589,7 @@ final class BackendArchitecture
     {
         ['kind' => $kind, 'model' => $model, 'bounded' => $bounded] = $receiver;
         if ($kind === 'request' && $method === 'user') {
-            return $this->typed(self::MODEL, $source, 'app\models\user');
+            return $this->typed(self::MODEL, $source, strtolower(User::class));
         }
         if (in_array($kind, self::BUILDERS, true)) {
             $modelQuery = $kind === 'model-query';
@@ -581,6 +662,19 @@ final class BackendArchitecture
         return false;
     }
 
+    private function unvalidatedInput(Expr $node, array $variables): bool
+    {
+        return match (true) {
+            $node instanceof Expr\FuncCall => $this->name($node->name) === 'request' && $this->argument($node) !== null,
+            $node instanceof Expr\StaticCall => $this->name($node->class) === 'illuminate\\support\\facades\\request'
+                && in_array($this->identifier($node->name), self::UNVALIDATED_INPUT, true),
+            $node instanceof Expr\MethodCall, $node instanceof Expr\NullsafeMethodCall => ($this->type($node->var, $variables)['kind'] ?? null) === 'request'
+                && in_array($this->identifier($node->name), self::UNVALIDATED_INPUT, true),
+            $node instanceof Expr\ArrayDimFetch => ($this->type($node->var, $variables)['kind'] ?? null) === 'request',
+            default => false,
+        };
+    }
+
     private function resourceOperation(Expr $node, array $variables): bool
     {
         if ($this->validation($node, $variables)) {
@@ -616,6 +710,26 @@ final class BackendArchitecture
         return false;
     }
 
+    private function controllerOperation(Expr $node, array $variables): bool
+    {
+        if ($node instanceof Expr\StaticCall) {
+            $class = $this->name($node->class);
+
+            return in_array($class, ['illuminate\support\facades\db', 'illuminate\support\facades\storage',
+                'illuminate\support\facades\mail', 'illuminate\support\facades\notification'], true)
+                || $this->isModel($class) && $this->resourceOperation($node, $variables);
+        }
+        if ($node instanceof Expr\MethodCall || $node instanceof Expr\NullsafeMethodCall) {
+            $target = $this->type($node->var, $variables)['kind'] ?? null;
+
+            return ($target === self::MODEL || in_array($target, self::BUILDERS, true))
+                && ($this->resourceOperation($node, $variables)
+                    || in_array($this->identifier($node->name), ['notify', 'sendemailverificationnotification', 'createtoken'], true));
+        }
+
+        return false;
+    }
+
     private function mutatesModel(Expr $target, array $variables): bool
     {
         while ($target instanceof Expr\PropertyFetch || $target instanceof Expr\ArrayDimFetch) {
@@ -642,11 +756,13 @@ final class BackendArchitecture
         return $node instanceof Expr\Variable && $node->name === 'this';
     }
 
-    private function report(string $rule, Expr $node, string $path, string $scope, ?array $type = null): void
+    private function report(string $rule, Expr|Node\Name $node, string $path, string $scope, ?array $type = null): void
     {
         // Include assignments that supplied the value without making line shifts change the fingerprint.
         $nodes = $type === null ? [$node] : [$node, $type['source'], ...($type['origins'] ?? [])];
-        $source = implode(' <- ', array_unique(array_map($this->printer->prettyPrintExpr(...), $nodes)));
+        $source = implode(' <- ', array_unique(array_map(fn (Expr|Node\Name $expression) => $expression instanceof Node\Name
+            ? $expression->toString()
+            : $this->printer->prettyPrintExpr($expression), $nodes)));
         $this->findings[] = [
             'path' => $path,
             'line' => $node->getStartLine(),
@@ -699,7 +815,7 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
         if (($baseline['version'] ?? null) !== 1 || ! is_array($baseline['entries'] ?? null)) {
             throw new RuntimeException('Unknown architecture baseline format.');
         }
-        $findings = (new BackendArchitecture)->project($root);
+        $findings = (new BackendArchitecture)->project($root, require __DIR__.'/collection-sources.php');
         $result = BackendArchitecture::compare($findings, $baseline['entries']);
         $passed = $result['new'] === [] && $result['stale'] === [];
         if ($format === '--json') {

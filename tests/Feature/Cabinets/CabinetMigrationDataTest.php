@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Cabinets;
 
-use App\Models\Application;
-use App\Models\Conversation;
-use App\Models\JobListing;
-use App\Models\Message;
-use App\Models\Skill;
+use App\Models\Applications\Application;
+use App\Models\Messaging\Conversation;
+use App\Models\Jobs\JobListing;
+use App\Models\Messaging\Message;
+use App\Models\Skills\Skill;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -25,7 +25,9 @@ class CabinetMigrationDataTest extends TestCase
      */
     private function ownMigrations(): array
     {
-        return array_map(fn (string $path) => basename($path, '.php'), glob(database_path('migrations/2026_12_2[01]_*.php')));
+        $migrations = array_map(fn (string $path) => basename($path, '.php'), glob(database_path('migrations/*.php')));
+
+        return array_values(array_filter($migrations, fn (string $migration) => $migration >= '2026_12_20_000000'));
     }
 
     /**
@@ -80,7 +82,7 @@ class CabinetMigrationDataTest extends TestCase
 
         $after = $this->rowCounts();
         $this->assertSame($before, array_intersect_key($after, $before));
-        foreach (['audit_logs', 'platform_settings', 'reports', 'security_events', 'user_settings', 'candidate_profiles', 'company_members'] as $table) {
+        foreach (['audit_logs', 'platform_settings', 'reports', 'security_events', 'user_settings', 'candidate_profiles', 'company_members', 'recruitment_offers'] as $table) {
             $this->assertSame(0, $after[$table]);
         }
         $this->assertSame([], DB::select('pragma foreign_key_check'));
@@ -106,7 +108,7 @@ class CabinetMigrationDataTest extends TestCase
 
         $after = $this->rowCounts();
         $this->assertSame($after, array_intersect_key($before, $after));
-        foreach (['audit_logs', 'platform_settings', 'reports', 'security_events', 'user_settings', 'candidate_profiles', 'company_members'] as $table) {
+        foreach (['audit_logs', 'platform_settings', 'reports', 'security_events', 'user_settings', 'candidate_profiles', 'company_members', 'recruitment_offers'] as $table) {
             $this->assertArrayNotHasKey($table, $after);
         }
         $this->assertSame([], DB::select('pragma foreign_key_check'));

@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Geography;
 
-use App\Validation\Fields;
+use App\Rules\Fields;
 use Illuminate\Foundation\Http\FormRequest;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
@@ -22,6 +22,7 @@ class SearchLocationsRequest extends FormRequest
             'sort' => FluentRule::field()->nullable()->in(['default', 'name']),
             'page' => Fields::perPage(10000)->nullable(),
             'per_page' => Fields::perPage()->nullable(),
+            'include' => FluentRule::field()->missing(),
         ];
     }
 

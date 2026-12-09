@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Support\BooleanSearch;
+use App\Filters\BooleanSearch;
 use PHPUnit\Framework\TestCase;
 
 class BooleanSearchParseTest extends TestCase

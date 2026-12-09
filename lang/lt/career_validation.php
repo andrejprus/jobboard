@@ -17,4 +17,5 @@ return [
     'duplicate_language' => 'Ši kalba jau nurodyta jūsų profilyje.',
     'attachment_limit' => 'Prie vieno projekto galima pridėti iki :max priedų.',
     'url_hosts' => 'Įveskite adresą iš šių domenų: :hosts.',
+    'resume_replay_conflict' => 'Šis pakartojimo raktas jau buvo naudotas su kitais gyvenimo aprašymo duomenimis.',
 ];

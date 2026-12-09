@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import { useLanguageStore } from '@/stores/language';
 import { FormRichTextEditor, FormStepper, FormTextarea } from '@/components/forms';
 import { UiButton, UiErrorState, UiHeading, UiLink, UiSpinner } from '@/components/ui';
 import JobApplication from './JobApplication.vue';
@@ -19,6 +20,7 @@ const {
 } = useJobForm();
 const title = computed(() => activeJob.value ? 'Edit vacancy' : 'Create vacancy');
 const firstError = computed(() => Object.keys(errors.value)[0]);
+const { text: t } = useLanguageStore();
 
 function saveDraft() {
     persist({ report: true }).catch(() => undefined);
@@ -58,7 +60,7 @@ function saveDraft() {
             <section v-else-if="step.value === 'description'" class="grid gap-4">
               <UiHeading as="h2" size="md">Vacancy description</UiHeading>
               <JobField v-model="form.summary" name="summary" label="Summary" :errors="errors" :control="FormTextarea" :rows="3" :maxlength="500" />
-              <JobField name="description" label="Detailed description" description="Use at least 50 characters. Headings, lists and web links are supported." :errors="errors" required>
+              <JobField name="description" :label="t('editor.description')" :description="t('editor.descriptionHint')" :errors="errors" required>
                 <FormRichTextEditor v-model="form.description" format="json" />
               </JobField>
               <div class="grid gap-4 sm:grid-cols-2">
@@ -66,7 +68,10 @@ function saveDraft() {
                   <JobTextList v-model="form[name]" />
                 </JobField>
               </div>
-              <JobField v-model="form.hiring_process" name="hiring_process" label="Hiring process" :errors="errors" :control="FormTextarea" :rows="4" :maxlength="5000" />
+              <JobField name="hiring_process_document" :label="t('editor.hiringProcess')" :errors="errors">
+                <FormRichTextEditor format="json" :model-value="form.hiring_process_document ?? form.hiring_process"
+                  @update:model-value="form.hiring_process_document = $event" />
+              </JobField>
             </section>
             <JobCompensation v-else-if="step.value === 'location'" :form="form" :options="options" :errors="errors" />
             <JobQualifications v-else-if="step.value === 'qualifications'" v-model:selected-skills="selectedSkills" :form="form" :options="options" :errors="errors" />

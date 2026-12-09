@@ -9,6 +9,8 @@ return [
         'withdrawn' => 'Cette candidature a été retirée.',
     ],
     'interview' => [
+        'future_start' => 'Choisissez une heure de début située dans l’avenir.',
+        'invalid_period' => 'L’entretien doit se terminer après son début.',
         'completion_date' => 'Seuls les entretiens déjà passés peuvent être marqués comme terminés.',
         'closed' => 'Il n’est plus possible de répondre à cette invitation.',
         'organizer' => 'Choisissez un membre actif de l’équipe qui a accès à cette offre.',

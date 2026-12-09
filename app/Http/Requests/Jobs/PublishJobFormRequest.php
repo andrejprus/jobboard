@@ -2,28 +2,27 @@
 
 namespace App\Http\Requests\Jobs;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Enums\Jobs\JobFormIntent;
+use App\Http\Requests\Companies\CompanyFilterRequest;
+use App\Rules\Fields;
 use SanderMuller\FluentValidation\FluentRule;
-use SanderMuller\FluentValidation\HasFluentRules;
 
-class PublishJobFormRequest extends FormRequest
+final class PublishJobFormRequest extends CompanyFilterRequest
 {
-    use HasFluentRules;
-
     public function rules(): array
     {
         return [
-            'revision' => FluentRule::integer()
-                ->required()
-                ->min(1),
+            ...parent::rules(),
+            'revision' => Fields::id()->required(),
             'intent' => FluentRule::field()
                 ->sometimes()
                 ->required()
-                ->in(['publish', 'save']),
-            'company_id' => FluentRule::integer()
-                ->sometimes()
-                ->required()
-                ->min(1),
+                ->in(array_column(JobFormIntent::cases(), 'value')),
         ];
+    }
+
+    public function intent(): JobFormIntent
+    {
+        return JobFormIntent::from($this->validated('intent', JobFormIntent::Publish->value));
     }
 }

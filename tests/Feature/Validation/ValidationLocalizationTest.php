@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Validation;
 
-use App\Support\Jobs\JobFormValidation;
+use App\Rules\Jobs\JobFormValidation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
@@ -16,7 +16,7 @@ final class ValidationLocalizationTest extends TestCase
 
     public function test_supported_catalogs_have_all_translations_and_preserve_parameters(): void
     {
-        foreach (['validation', 'jobboard_validation', 'geography', 'admin_validation', 'recruitment_validation', 'career_validation'] as $name) {
+        foreach (['validation', 'jobboard_validation', 'geography', 'admin_validation', 'recruitment_validation', 'career_validation', 'identity', 'jobboard_messages'] as $name) {
             $english = Arr::dot(require lang_path("en/{$name}.php"));
             foreach (self::LOCALES as $locale) {
                 $local = Arr::dot(require lang_path("{$locale}/{$name}.php"));
@@ -43,6 +43,13 @@ final class ValidationLocalizationTest extends TestCase
         $this->assertStringContainsString('puslapio dydis', $error);
         $this->assertStringContainsString('50', $error);
         $this->assertStringNotContainsString(':attribute', $error);
+    }
+
+    public function test_account_recovery_response_uses_the_negotiated_language(): void
+    {
+        $this->postJson('/api/v1/account/forgot-password', ['email' => 'missing@example.com'], ['Accept-Language' => 'ru'])
+            ->assertOk()->assertHeader('Content-Language', 'ru')
+            ->assertExactJson(['message' => 'Если аккаунт с таким адресом существует, мы отправим ссылку для сброса пароля.']);
     }
 
     public function test_job_draft_uses_localized_field_names_in_nested_errors(): void

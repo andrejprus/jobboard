@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Mail\JobAppliedMail;
-use App\Models\Application;
-use App\Models\JobListing;
+use App\Notifications\Applications\JobAppliedMail;
+use App\Models\Applications\Application;
+use App\Models\Jobs\JobListing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

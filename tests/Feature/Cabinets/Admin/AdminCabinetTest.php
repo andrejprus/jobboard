@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Cabinets\Admin;
 
-use App\Models\Application;
-use App\Models\Category;
-use App\Models\Company;
-use App\Models\JobListing;
-use App\Models\Message;
-use App\Models\Report;
+use App\Models\Applications\Application;
+use App\Models\JobCategories\Category;
+use App\Models\Companies\Company;
+use App\Models\Jobs\JobListing;
+use App\Models\Messaging\Message;
+use App\Models\Moderation\Report;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -145,7 +145,7 @@ class AdminCabinetTest extends TestCase
     public function test_only_justified_permissions_allow_reviewing_the_message_tied_to_a_complaint(): void
     {
         $message = Message::factory()->create(['content' => 'Fixture complaint evidence']);
-        $report = Report::factory()->create(['reportable_type' => Message::class, 'reportable_id' => $message->id]);
+        $report = Report::factory()->create(['reportable_type' => (new Message)->getMorphClass(), 'reportable_id' => $message->id]);
         Sanctum::actingAs($this->admin('moderator'));
         $this->getJson('/api/v1/admin/moderation')->assertOk()->assertDontSee('Fixture complaint evidence');
         $this->postJson("/api/v1/admin/moderation/{$report->id}/message", ['justification' => 'Investigate misconduct'])->assertForbidden();
@@ -156,7 +156,7 @@ class AdminCabinetTest extends TestCase
             ->assertOk()->assertJsonPath('data.content', 'Fixture complaint evidence');
         $this->assertDatabaseHas('audit_logs', ['action' => 'report.message_reviewed', 'subject_id' => $report->id]);
 
-        DB::table('reports')->where('id', $report->id)->update(['reportable_type' => JobListing::class]);
+        DB::table('reports')->where('id', $report->id)->update(['reportable_type' => (new JobListing)->getMorphClass()]);
         $this->postJson("/api/v1/admin/moderation/{$report->id}/message", ['justification' => 'Investigate misconduct'])->assertNotFound();
     }
 

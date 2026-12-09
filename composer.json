@@ -10,6 +10,9 @@
     "license": "MIT",
     "require": {
         "php": "^8.6",
+        "ext-pdo": "*",
+        "ext-pdo_sqlite": "*",
+        "ext-zip": "*",
         "dompdf/dompdf": "^3.1",
         "giggsey/libphonenumber-for-php": "^9.0.45",
         "laravel/framework": "^13.46",
@@ -93,6 +96,7 @@
     },
     "config": {
         "optimize-autoloader": true,
+        "platform-check": true,
         "preferred-install": "dist",
         "sort-packages": true,
         "allow-plugins": {

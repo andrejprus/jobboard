@@ -2,16 +2,16 @@
 
 namespace Tests\Feature;
 
-use App\Models\Application;
-use App\Models\Category;
-use App\Models\Company;
-use App\Models\Conversation;
-use App\Models\JobListing;
-use App\Models\JobType;
-use App\Models\Message;
-use App\Models\ResumeAlert;
-use App\Models\Skill;
-use App\Models\User;
+use App\Models\Applications\Application;
+use App\Models\JobCategories\Category;
+use App\Models\Companies\Company;
+use App\Models\Messaging\Conversation;
+use App\Models\Jobs\JobListing;
+use App\Models\JobCategories\JobType;
+use App\Models\Messaging\Message;
+use App\Models\Notifications\ResumeAlert;
+use App\Models\Skills\Skill;
+use App\Models\Users\User;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;

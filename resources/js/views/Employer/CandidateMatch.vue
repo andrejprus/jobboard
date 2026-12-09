@@ -1,37 +1,59 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onScopeDispose, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import api, { errorMessage } from '@/services/api';
 import CandidateSummary from '@/components/ui/CandidateSummary.vue';
+import UiErrorState from '@/components/ui/UiErrorState.vue';
+import UiPagination from '@/components/ui/UiPagination.vue';
+import { useLanguageStore } from '@/stores/language';
 
 const route = useRoute();
+const language = useLanguageStore();
 const jobId = computed(() => route.params.id);
 const criteria = ref(null);
 const job = ref(null);
 const candidates = ref([]);
 const total = ref(0);
+const currentPage = ref(1);
+const lastPage = ref(1);
 const names = { skills: 'Skills', experience: 'Experience', salary: 'Salary', work_format: 'Work format', location: 'Location', education: 'Education', language: 'Language' };
 const loading = ref(true);
 const error = ref('');
+let lookup;
 
-// GET /api/jobs/{id}/matches → { job: { id, title, slug }, candidates: paginator }.
-// A job without skills simply has an empty paginator.
-const fetchMatches = async () => {
+const fetchMatches = async (page = 1) => {
+    lookup?.abort();
+    const request = new AbortController();
+    lookup = request;
+    loading.value = true;
+    error.value = '';
     try {
         const endpoint = route.meta.cabinet === 'employer' ? `/v1/employer/jobs/${jobId.value}/matches` : `/jobs/${jobId.value}/matches`;
-        const response = route.query.company_id ? await api.get(endpoint, { params: { company_id: route.query.company_id } }) : await api.get(endpoint);
+        const params = {};
+        if (route.query.company_id) params.company_id = route.query.company_id;
+        if (page > 1) params.page = page;
+        const response = await api.get(endpoint, { params, signal: request.signal });
+        if (request.signal.aborted) return;
         criteria.value = response.data.criteria ?? null;
         job.value = response.data.job ?? null;
         candidates.value = response.data.candidates?.data ?? [];
         total.value = response.data.candidates?.total ?? candidates.value.length;
+        currentPage.value = response.data.candidates?.current_page ?? 1;
+        lastPage.value = response.data.candidates?.last_page ?? 1;
     } catch (e) {
-        error.value = errorMessage(e, 'Failed to load matching candidates.');
+        if (!request.signal.aborted) error.value = errorMessage(e, 'Failed to load matching candidates.');
     } finally {
-        loading.value = false;
+        if (!request.signal.aborted) loading.value = false;
     }
 };
 
-watch([jobId, () => route.query.company_id], fetchMatches, { immediate: true });
+watch([jobId, () => route.query.company_id], () => {
+    job.value = null;
+    criteria.value = null;
+    currentPage.value = 1;
+    fetchMatches();
+}, { immediate: true });
+onScopeDispose(() => lookup?.abort());
 </script>
 
 <template>
@@ -46,12 +68,12 @@ watch([jobId, () => route.query.company_id], fetchMatches, { immediate: true });
             Listed skills: {{ criteria.listed_skills.map((skill) => skill.name).join(', ') }}
         </p>
 
-        <div v-if="loading" class="text-center">Loading matches...</div>
+        <div v-if="loading && !job" class="text-center" role="status">Loading matches...</div>
 
-        <div v-else-if="error" class="text-danger" role="alert">{{ error }}</div>
+        <UiErrorState v-else-if="error" :message="error" :action-label="language.text('jobs.search.retry')" @retry="fetchMatches(currentPage)" />
 
-        <div v-else class="bg-surface shadow overflow-hidden sm:rounded-md">
-            <p v-if="total > candidates.length" class="px-4 py-3 text-sm text-muted border-b border-subtle">Showing the top {{ candidates.length }} of {{ total }} candidates.</p>
+        <div v-else class="bg-surface shadow overflow-hidden sm:rounded-md" :aria-busy="loading || undefined">
+            <p v-if="lastPage === 1 && total > candidates.length" class="px-4 py-3 text-sm text-muted border-b border-subtle">Showing the top {{ candidates.length }} of {{ total }} candidates.</p>
             <ul role="list" class="divide-y divide-gray-200">
                 <li v-for="candidate in candidates" :key="candidate.id" data-test="candidate">
                     <CandidateSummary :candidate="candidate" />
@@ -73,6 +95,11 @@ watch([jobId, () => route.query.company_id], fetchMatches, { immediate: true });
              <div v-if="candidates.length === 0" class="p-4 text-center text-muted">
                 No matching candidates found. Candidates are matched on the job's required skills.
             </div>
+            <UiPagination class="p-4" :page="currentPage" :last-page="lastPage" :disabled="loading"
+                :label="language.text('navigation.employer.candidate-search')"
+                :previous-label="language.text('jobs.search.previous')" :next-label="language.text('jobs.search.next')"
+                :page-label="(page) => language.text('jobs.search.page', undefined, { page, total: lastPage })"
+                @change="fetchMatches" />
         </div>
     </div>
 </template>

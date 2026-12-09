@@ -17,4 +17,5 @@ return [
     'duplicate_language' => 'Este idioma já está no seu perfil.',
     'attachment_limit' => 'Pode adicionar até :max anexos a cada projeto.',
     'url_hosts' => 'Introduza um endereço num destes domínios: :hosts.',
+    'resume_replay_conflict' => 'Esta chave de repetição já foi usada com outros dados de currículo.',
 ];

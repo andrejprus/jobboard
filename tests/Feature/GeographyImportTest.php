@@ -2,12 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Models\City;
-use App\Models\Country;
-use App\Models\JobListing;
-use App\Models\Region;
-use App\Models\User;
-use App\Support\Geography\ImportGeographyAction;
+use App\Models\Geography\City;
+use App\Models\Geography\Country;
+use App\Models\Jobs\JobListing;
+use App\Models\Geography\Region;
+use App\Models\Users\User;
+use App\Actions\Geography\ImportGeographyAction;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;

@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Cabinets;
 
-use App\Models\JobListing;
-use App\Models\Skill;
-use App\Models\User;
-use App\Models\UserSetting;
+use App\Models\Jobs\JobListing;
+use App\Models\Skills\Skill;
+use App\Models\Users\User;
+use App\Models\Settings\UserSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;

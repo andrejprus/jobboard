@@ -2,8 +2,9 @@
 
 namespace App\Providers;
 
-use App\Support\Admin\RecordApiMetrics;
-use App\Support\Cabinets\Cabinets;
+use App\Http\Middleware\SystemHealth\RecordApiMetrics;
+use App\Services\Identity\Cabinets;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 
@@ -22,6 +23,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Relation::morphMap(config('model-types'));
         Cabinets::registerGates();
         DB::listen(RecordApiMetrics::recordQuery(...));
     }

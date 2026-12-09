@@ -2,12 +2,11 @@
 // failed assertion and prints its success marker only after all assertions pass.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const PHP86 = '/Users/a/Library/Application Support/envkit/services/php/8.6.0/php-8.6.0-darwin-arm64/bin/php';
-export const PHP86_INI = '/Users/a/Library/Application Support/envkit/conf/php-8.6.0/php.ini';
 
 export function fail(message) {
     console.error(`FAILED: ${message}`);
@@ -31,12 +30,12 @@ export function run(cmd, args, opts = {}) {
 }
 
 export function php86(args, opts = {}) {
-    return run(PHP86, args, { ...opts, env: { PHPRC: PHP86_INI, PHP_INI_SCAN_DIR: '', ...(opts.env || {}) } });
+    return run(opts.env?.PHP_BIN || process.env.PHP_BIN || 'php', args, opts);
 }
 
 export function assertPhp86() {
     const res = php86(['-r', 'echo PHP_VERSION;']);
-    assert(res.status === 0, 'PHP 8.6 binary did not run');
+    assert(res.status === 0, 'PHP 8.6 binary did not run. Set PHP_BIN if php is not on PATH.');
     assert(res.stdout.startsWith('8.6.'), `expected PHP 8.6.x, got ${res.stdout}`);
     return res.stdout;
 }
@@ -53,7 +52,7 @@ export function walk(dir, filter, skip = new Set(['node_modules', 'vendor', '.gi
 }
 
 export function tmpDir(prefix) {
-    return fs.mkdtempSync(path.join(fs.realpathSync('/private/tmp'), `jobboard-${prefix}-`));
+    return fs.mkdtempSync(path.join(fs.realpathSync(tmpdir()), `jobboard-${prefix}-`));
 }
 
 export function readHot() {

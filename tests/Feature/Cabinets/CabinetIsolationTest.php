@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Cabinets;
 
-use App\Models\Application;
-use App\Models\JobListing;
-use App\Models\UserSetting;
-use App\Support\Candidates\ResumeDocument;
+use App\Models\Applications\Application;
+use App\Models\Jobs\JobListing;
+use App\Models\Settings\UserSetting;
+use App\Services\Resumes\ResumeDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;

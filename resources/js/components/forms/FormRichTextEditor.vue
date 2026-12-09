@@ -3,8 +3,9 @@ import { computed, nextTick, ref, useAttrs, watch, watchEffect } from 'vue';
 import { EditorContent, useEditor } from '@tiptap/vue-3';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
+import { useLanguageStore } from '@/stores/language';
 import { descriptionIds, fieldProps, useFormControl } from './formContext';
-import { inputRichText, safeRichTextUrl, sanitizeRichText, sanitizeRichTextDocument } from './richTextContent';
+import { inputRichText, richTextFromPlain, safeRichTextUrl, sanitizeRichText, sanitizeRichTextDocument } from './richTextContent';
 import FormError from './FormError.vue';
 
 defineOptions({ inheritAttrs: false });
@@ -12,9 +13,11 @@ const props = defineProps({
     ...fieldProps,
     format: { type: String, default: 'html', validator: (value) => ['html', 'json'].includes(value) },
     placeholder: String,
-    toolbarLabel: { type: String, default: 'Text formatting' },
-    requiredMessage: { type: String, default: 'Enter a description.' },
+    toolbarLabel: String,
+    requiredMessage: String,
 });
+const language = useLanguageStore();
+const t = (key) => language.text(`editor.${key}`);
 const model = defineModel({ default: '' });
 const emit = defineEmits(['content-error']);
 const attrs = useAttrs();
@@ -23,13 +26,15 @@ const { id, name, locked, disabled, loading, required, unavailable } = control;
 const change = ref(0);
 const showingLink = ref(false);
 const linkInput = ref(null);
+const linkButton = ref(null);
 const linkValue = ref('');
-const linkError = ref('');
-const contentError = ref('');
-const requiredError = ref('');
+const linkError = ref(false);
+const contentError = ref(false);
+const requiredError = ref(false);
 
-const originalContent = () => props.format === 'json' && model.value && typeof model.value === 'object'
-    ? (sanitizeRichTextDocument(model.value) ?? '') : inputRichText(model.value);
+const originalContent = () => props.format === 'json'
+    ? (sanitizeRichTextDocument(model.value) ?? richTextFromPlain(model.value))
+    : inputRichText(model.value);
 const serialize = (instance) => props.format === 'json'
     ? instance.getJSON() : (instance.isEmpty ? '' : sanitizeRichText(instance.getHTML()));
 
@@ -58,7 +63,7 @@ const editor = useEditor({
     onUpdate({ editor: instance }) {
         const value = serialize(instance);
         model.value = value;
-        if (!instance.isEmpty) requiredError.value = '';
+        if (!instance.isEmpty) requiredError.value = false;
     },
     onTransaction() {
         change.value += 1;
@@ -66,15 +71,15 @@ const editor = useEditor({
 });
 
 const actions = [
-    { label: 'Bold', active: 'bold', command: 'toggleBold' },
-    { label: 'Italic', active: 'italic', command: 'toggleItalic' },
-    { label: 'Heading 2', active: 'heading', command: 'toggleHeading', options: { level: 2 } },
-    { label: 'Heading 3', active: 'heading', command: 'toggleHeading', options: { level: 3 } },
-    { label: 'Bulleted list', active: 'bulletList', command: 'toggleBulletList' },
-    { label: 'Numbered list', active: 'orderedList', command: 'toggleOrderedList' },
-    { label: 'Quote', active: 'blockquote', command: 'toggleBlockquote' },
-    { label: 'Undo', command: 'undo' },
-    { label: 'Redo', command: 'redo' },
+    { label: 'bold', active: 'bold', command: 'toggleBold' },
+    { label: 'italic', active: 'italic', command: 'toggleItalic' },
+    { label: 'heading2', active: 'heading', command: 'toggleHeading', options: { level: 2 } },
+    { label: 'heading3', active: 'heading', command: 'toggleHeading', options: { level: 3 } },
+    { label: 'bullets', active: 'bulletList', command: 'toggleBulletList' },
+    { label: 'numbers', active: 'orderedList', command: 'toggleOrderedList' },
+    { label: 'quote', active: 'blockquote', command: 'toggleBlockquote' },
+    { label: 'undo', command: 'undo' },
+    { label: 'redo', command: 'redo' },
 ];
 const empty = computed(() => {
     void change.value;
@@ -96,19 +101,22 @@ const actionState = computed(() => {
         enabled: Boolean(editor.value?.can()[action.command](action.options)),
     }));
 });
-const localError = computed(() => requiredError.value || contentError.value);
+const localError = computed(() => requiredError.value
+    ? props.requiredMessage ?? t('required') : contentError.value ? t('invalid') : '');
 const errorId = computed(() => localError.value ? `${id.value}-editor-error` : undefined);
-const serialized = computed(() => props.format === 'json' ? JSON.stringify(model.value ?? '') : model.value ?? '');
+const serialized = computed(() => props.format === 'json'
+    ? JSON.stringify(typeof model.value === 'string' ? richTextFromPlain(model.value) : model.value)
+    : model.value ?? '');
 
 watch([model, () => props.format], () => {
     const instance = editor.value;
     if (!instance || JSON.stringify(serialize(instance)) === JSON.stringify(model.value)) return;
     try {
         instance.commands.setContent(originalContent(), { emitUpdate: false, errorOnInvalidContent: true });
-        contentError.value = '';
-        if (!instance.isEmpty) requiredError.value = '';
+        contentError.value = false;
+        if (!instance.isEmpty) requiredError.value = false;
     } catch (reason) {
-        contentError.value = 'This text could not be opened.';
+        contentError.value = true;
         emit('content-error', reason);
     }
 });
@@ -150,7 +158,7 @@ function apply(action) {
 
 async function beginLink() {
     if (locked.value || !editor.value) return;
-    linkError.value = '';
+    linkError.value = false;
     linkValue.value = editor.value.getAttributes('link').href ?? '';
     showingLink.value = true;
     await nextTick();
@@ -161,7 +169,7 @@ function saveLink() {
     if (locked.value || !editor.value) return;
     const href = safeRichTextUrl(linkValue.value);
     if (!href) {
-        linkError.value = 'Enter a valid HTTP or HTTPS address.';
+        linkError.value = true;
         return;
     }
     const chain = editor.value.chain().focus().extendMarkRange('link');
@@ -179,8 +187,13 @@ function removeLink() {
     showingLink.value = false;
 }
 
+function cancelLink() {
+    showingLink.value = false;
+    linkButton.value?.focus();
+}
+
 function validateRequired() {
-    requiredError.value = props.requiredMessage;
+    requiredError.value = true;
     editor.value?.commands.focus();
 }
 
@@ -189,29 +202,29 @@ defineExpose({ editor, focus: () => editor.value?.commands.focus() });
 
 <template>
     <div class="form-stack">
-        <div class="form-actions" role="group" :aria-label="toolbarLabel">
+        <div class="form-actions" role="group" :aria-label="toolbarLabel ?? t('toolbar')">
             <slot name="toolbar" :editor="editor" :disabled="locked">
                 <button v-for="action in actionState" :key="action.label" type="button" class="form-action"
                     :aria-pressed="action.pressed" :disabled="locked || !action.enabled"
-                    @mousedown.prevent @click="apply(action)">{{ action.label }}</button>
-                <button type="button" class="form-action" :disabled="locked || !editor" :aria-expanded="showingLink"
+                    @mousedown.prevent @click="apply(action)">{{ t(action.label) }}</button>
+                <button ref="linkButton" type="button" class="form-action" :disabled="locked || !editor" :aria-expanded="showingLink"
                     :aria-controls="showingLink ? `${id}-link` : undefined" @mousedown.prevent @click="beginLink">
-                    {{ linkActive ? 'Edit link' : 'Add link' }}
+                    {{ linkActive ? t('editLink') : t('addLink') }}
                 </button>
             </slot>
         </div>
 
-        <div v-if="showingLink" :id="`${id}-link`" class="form-stack" @keydown.esc.stop="showingLink = false">
+        <div v-if="showingLink" :id="`${id}-link`" class="form-stack" @keydown.esc.stop.prevent="cancelLink">
             <div class="form-input-layout">
-                <label :for="`${id}-link-url`" class="form-label">Link address</label>
+                <label :for="`${id}-link-url`" class="form-label">{{ t('address') }}</label>
                 <input :id="`${id}-link-url`" ref="linkInput" v-model="linkValue" type="url" class="form-control"
                     :disabled="locked" :aria-invalid="linkError ? 'true' : undefined"
                     :aria-describedby="linkError ? `${id}-link-error` : undefined" @keydown.enter.prevent="saveLink">
-                <button type="button" class="form-action form-action-primary" :disabled="locked" @click="saveLink">Apply link</button>
-                <button v-if="linkActive" type="button" class="form-action" :disabled="locked" @click="removeLink">Remove link</button>
-                <button type="button" class="form-action" @click="showingLink = false">Cancel</button>
+                <button type="button" class="form-action form-action-primary" :disabled="locked" @click="saveLink">{{ t('apply') }}</button>
+                <button v-if="linkActive" type="button" class="form-action" :disabled="locked" @click="removeLink">{{ t('remove') }}</button>
+                <button type="button" class="form-action" @click="cancelLink">{{ t('cancel') }}</button>
             </div>
-            <FormError v-if="linkError" :id="`${id}-link-error`" :messages="linkError" />
+            <FormError v-if="linkError" :id="`${id}-link-error`" :messages="t('invalidUrl')" />
         </div>
 
         <div class="relative">

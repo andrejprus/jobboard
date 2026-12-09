@@ -4,11 +4,13 @@ import PageHeader from '@/components/ui/PageHeader.vue';
 import StatCard from '@/components/ui/StatCard.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { useAuthStore } from '@/stores/auth';
+import { useLanguageStore } from '@/stores/language';
 import candidateApi from '../api';
 import { activityMetrics, card, day, link, moment, primary, statusLabel, useCandidateResource } from '../career';
 
 const props = defineProps({ statistics: { type: Boolean, default: false } });
 const auth = useAuthStore();
+const { text: t } = useLanguageStore();
 const { data, busy, error, refresh } = useCandidateResource(() => candidateApi.dashboard());
 const metrics = [
     { key: 'applications', label: 'Applications', to: '/candidate/applications' },
@@ -38,9 +40,10 @@ const lists = computed(() => [
 </script>
 
 <template>
-    <PageHeader v-if="props.statistics" title="Career statistics" description="Activity recorded on your account." />
-    <PageHeader v-else :title="auth.user?.name ? `Welcome back, ${auth.user.name}` : 'My cabinet'" description="Track your applications and plan your next move.">
-        <template #actions><RouterLink to="/candidate/jobs" :class="primary">Find jobs</RouterLink></template>
+    <PageHeader v-if="props.statistics" :title="t('dashboard.candidate.statistics')" :description="t('dashboard.candidate.statisticsDescription')" />
+    <PageHeader v-else :title="auth.user?.name ? t('dashboard.candidate.welcome', undefined, { name: auth.user.name }) : t('navigation.workspace.candidate')"
+      :description="t('dashboard.candidate.description')">
+        <template #actions><RouterLink to="/candidate/jobs" :class="primary">{{ t('navigation.candidate.jobs') }}</RouterLink></template>
     </PageHeader>
 
     <StateBlock v-if="busy" state="loading" />

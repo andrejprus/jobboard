@@ -14,7 +14,7 @@ const PATH = `/jobs/${SLUG}`;
 function serve({ job = makeJob(), applications = [] } = {}) {
     respondByUrl(api.get, {
         [`/jobs/${SLUG}`]: job instanceof Error ? job : { data: job },
-        '/seeker/applications': applications,
+        '/v1/candidate/applications': applications instanceof Error ? applications : { data: applications },
     });
 }
 
@@ -26,12 +26,20 @@ async function chooseResume(wrapper, file = new File(['%PDF-1.4'], 'cv.pdf', { t
 }
 
 describe('JobShow (job details page)', () => {
+    it('checks application status only for the vacancy being shown', async () => {
+        serve();
+        await mountPage(JobShow, { path: PATH, user: seeker });
+
+        expect(api.get).toHaveBeenCalledWith('/v1/candidate/applications', expect.objectContaining({ params: { job_id: 42 } }));
+        expect(api.get).not.toHaveBeenCalledWith('/seeker/applications');
+    });
+
     it('regression: job details page shows the job and lets a seeker apply', async () => {
         serve();
         api.post.mockResolvedValue({ data: { message: 'Application submitted successfully!', application: { id: 9, job_id: 42, status: 'pending' } } });
         const { wrapper } = await mountPage(JobShow, { path: PATH, user: seeker });
 
-        expect(api.get).toHaveBeenCalledWith(`/jobs/${SLUG}`);
+        expect(api.get).toHaveBeenCalledWith(`/jobs/${SLUG}`, { signal: expect.any(AbortSignal) });
         const text = wrapper.text();
         for (const expected of ['Senior Laravel Developer', 'Acme Corp', 'Remote', 'Full-time', 'Engineering', '$100k - $120k', '2 hours ago', 'PHP', 'Laravel', 'We make anvils.']) {
             expect(text).toContain(expected);
@@ -39,7 +47,7 @@ describe('JobShow (job details page)', () => {
         expect(wrapper.find('time').attributes('datetime')).toBe('2026-12-09T08:00:00+00:00');
         const description = wrapper.find('[data-test="description"]');
         expect(description.element.textContent).toBe('Build things.\nShip them.\n\nRepeat.');
-        expect(description.classes()).toContain('whitespace-pre-line');
+        expect(description.get('.whitespace-pre-wrap').element.textContent).toBe(description.element.textContent);
         expect(wrapper.find('a[href="https://acme.example"]').attributes('rel')).toContain('noopener');
 
         // apply
@@ -106,7 +114,7 @@ describe('JobShow (job details page)', () => {
         expect(register.attributes('href')).toBe(`/register?redirect=${PATH}`);
         expect(wrapper.find('[data-test="apply-form"]').exists()).toBe(false);
         // guests never ask for seeker applications
-        expect(api.get).not.toHaveBeenCalledWith('/seeker/applications');
+        expect(api.get).not.toHaveBeenCalledWith('/v1/candidate/applications', expect.anything());
     });
 
     it('shows the employer who owns the job links to candidate matches and applications', async () => {
@@ -136,7 +144,7 @@ describe('JobShow (job details page)', () => {
     });
 
     it('shows a seeker their existing application instead of the form', async () => {
-        serve({ applications: [{ id: 1, job_id: 7, status: 'hired' }, { id: 2, job_id: 42, status: 'reviewed' }] });
+        serve({ applications: [{ id: 2, job: { id: 42 }, status: 'reviewed' }] });
         const { wrapper } = await mountPage(JobShow, { path: PATH, user: seeker });
         const applied = wrapper.find('[data-test="applied"]');
         expect(applied.text()).toContain('You have applied for this job.');

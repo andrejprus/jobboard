@@ -1,4 +1,5 @@
 <script setup>
+import RichTextContent from '@/components/ui/RichTextContent.vue';
 import UiEmptyState from '@/components/ui/UiEmptyState.vue';
 import UiPagination from '@/components/ui/UiPagination.vue';
 import UiStatusBadge from '@/components/ui/UiStatusBadge.vue';
@@ -30,7 +31,7 @@ function date(value) {
                 {{ label('version') }} {{ offer.version }} ·
                 {{ label('deadline') }} <time :datetime="offer.expires_on">{{ date(offer.expires_on) }}</time>
             </p>
-            <p class="whitespace-pre-wrap wrap-anywhere text-sm text-strong">{{ offer.terms }}</p>
+            <RichTextContent :value="offer.terms_document ?? offer.terms" class="text-sm text-strong" />
             <slot name="actions" :offer="offer" />
         </li>
     </ul>

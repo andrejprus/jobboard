@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Contracts;
 
-use App\Http\Middleware\EnsureAccountIsActive;
-use App\Models\Application;
-use App\Models\JobFormDetails;
-use App\Models\JobListing;
+use App\Http\Middleware\Identity\EnsureAccountIsActive;
+use App\Models\Applications\Application;
+use App\Models\Jobs\JobFormDetails;
+use App\Models\Jobs\JobListing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +24,7 @@ final class ApiCoreContractTest extends TestCase
         'account.login',
         'account.password.request',
         'account.password.update',
+        'account.tokens.store',
     ];
 
     private const PRIMITIVES = ['array', 'boolean', 'integer', 'null', 'number', 'object', 'string'];
@@ -102,6 +103,17 @@ final class ApiCoreContractTest extends TestCase
         }
     }
 
+    public function test_client_authentication_has_an_explicit_versioned_response(): void
+    {
+        $user = $this->seeker(['password' => 'client-schema-password']);
+        $response = $this->contractRequest('account.tokens.store', body: [
+            'email' => $user->email, 'password' => 'client-schema-password', 'device_name' => 'Contract fixture',
+        ], status: 201);
+
+        $this->withToken($response->json('data.token'));
+        $this->contractRequest('account.me')->assertJsonPath('data.id', $user->id);
+    }
+
     public function test_public_and_employer_job_resources_use_distinct_shapes_and_bound_page_sizes(): void
     {
         $owner = $this->employer();
@@ -115,6 +127,8 @@ final class ApiCoreContractTest extends TestCase
         $public = $this->contractRequest('audience.public.jobs.index', $mine);
         $public->assertJsonCount(10, 'data')->assertJsonPath('meta.total', 12);
         $this->contractRequest('audience.public.jobs.show', ['slug' => $job->slug])->assertJsonPath('data.id', $job->id);
+        $this->contractRequest('audience.public.companies.show', ['slug' => $owner->company->slug])
+            ->assertJsonCount(10, 'data.jobs')->assertJsonPath('meta.jobs.total', 12);
         $this->getJson(route('audience.public.jobs.show', ['slug' => $hidden->slug], false))->assertNotFound();
 
         Sanctum::actingAs($owner);

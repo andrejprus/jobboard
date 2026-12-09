@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { UiBadge, UiCard, UiHeading } from '@/components/ui';
+import RichTextContent from '@/components/ui/RichTextContent.vue';
 import { fetchGeography, geographyDetail } from '@/modules/geography/api';
 import { useGeographyLabels } from '@/modules/geography/labels';
 import { documentText, enumRows, taskLists } from './jobFormFields';
@@ -52,7 +53,7 @@ const selectedSkills = computed(() => new Set([...props.form.required_skill_ids,
         </div>
       </header>
       <p v-if="form.summary" class="text-secondary">{{ form.summary }}</p>
-      <p v-if="documentText(form.description)" class="whitespace-pre-line">{{ documentText(form.description) }}</p>
+      <RichTextContent v-if="documentText(form.description)" :value="form.description" />
       <section v-for="(label, name) in taskLists" :key="name">
         <template v-if="form[name].length">
           <UiHeading as="h3" size="sm">{{ label }}</UiHeading>
@@ -62,7 +63,8 @@ const selectedSkills = computed(() => new Set([...props.form.required_skill_ids,
       <div v-if="selectedSkills.size" class="flex flex-wrap gap-2">
         <UiBadge v-for="skill in skills.filter((item) => selectedSkills.has(item.id))" :key="skill.id">{{ skill.name }}</UiBadge>
       </div>
-      <p v-if="form.hiring_process" class="whitespace-pre-line text-sm text-secondary">{{ form.hiring_process }}</p>
+      <RichTextContent v-if="form.hiring_process_document || form.hiring_process"
+        :value="form.hiring_process_document ?? form.hiring_process" class="text-sm text-secondary" />
       <section v-if="form.application.method === 'internal'" class="grid gap-2">
         <UiHeading as="h3" size="sm">Application</UiHeading>
         <p class="text-sm text-secondary">{{ form.application.resume_required ? 'Résumé required' : 'Résumé optional' }} · {{ form.application.cover_letter_required ? 'Cover letter required' : 'Cover letter optional' }}</p>

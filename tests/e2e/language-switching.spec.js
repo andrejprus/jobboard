@@ -55,7 +55,21 @@ for (const [account, path, locale, area] of [
         await chooseLanguage(page, locale);
         await expect(selector(page)).toHaveAccessibleName(dictionary(locale)['navigation.language.label']);
         await expect(page).toHaveURL(new RegExp(`/${area}(?:/|$)`));
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        if (area === 'candidate') {
+            const greeting = dictionary(locale)['dashboard.candidate.welcome'].split('{name}')[0].trim();
+            await expect(page.getByRole('heading', { name: new RegExp(`^${greeting}`) })).toBeVisible();
+        } else {
+            await expect(page.getByRole('heading', { name: dictionary(locale)[`dashboard.${area}.title`] })).toBeVisible();
+        }
+        const layout = await page.evaluate(() => ({
+            document: document.documentElement.scrollWidth,
+            viewport: window.innerWidth,
+            overflow: [...document.querySelectorAll('header *')]
+                .filter((element) => element.getBoundingClientRect().right > window.innerWidth + 1)
+                .map((element) => element.getAttribute('data-test') ?? element.tagName)
+                .slice(0, 8),
+        }));
+        expect(layout.document, `Overflow in ${area}: ${JSON.stringify(layout)}`).toBeLessThanOrEqual(layout.viewport);
         await page.reload();
         await expect(selector(page)).toHaveValue(locale);
         await expect(page.locator('html')).toHaveAttribute('lang', locale);

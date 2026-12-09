@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Cabinets\Candidate;
 
-use App\Models\Candidate\ProfileEntry;
-use App\Models\Skill;
+use App\Models\CandidateProfiles\ProfileEntry;
+use App\Models\Skills\Skill;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;

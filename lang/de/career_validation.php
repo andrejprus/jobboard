@@ -17,4 +17,5 @@ return [
     'duplicate_language' => 'Diese Sprache ist bereits in Ihrem Profil vorhanden.',
     'attachment_limit' => 'Sie können pro Projekt bis zu :max Anhänge hinzufügen.',
     'url_hosts' => 'Geben Sie eine Adresse auf einer dieser Domains ein: :hosts.',
+    'resume_replay_conflict' => 'Dieser Wiederholungsschlüssel wurde bereits mit anderen Lebenslaufdaten verwendet.',
 ];

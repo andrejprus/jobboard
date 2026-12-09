@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Cabinets\Employer;
 
-use App\Models\Application;
-use App\Models\JobListing;
+use App\Models\Applications\Application;
+use App\Models\Jobs\JobListing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;

@@ -66,7 +66,7 @@ const navigation = [
     <header class="border-b border-subtle bg-surface">
       <SkipLink />
       <!-- whitespace-nowrap (inherited by every item): header entries never wrap onto a second line. -->
-      <nav class="mx-auto flex max-w-7xl items-center justify-between gap-x-6 p-6 whitespace-nowrap lg:px-8" aria-label="Global">
+      <nav class="mx-auto flex max-w-7xl items-center justify-between gap-x-2 px-4 py-4 whitespace-nowrap sm:gap-x-6 sm:p-6 lg:px-8" aria-label="Global">
         <div class="flex lg:flex-1">
           <router-link to="/" class="-m-1.5 p-1.5">
             <span class="inline-flex items-center gap-2 text-card-title font-bold text-strong"><UiIcon name="jobs" size="navigation" class="text-primary" /> Job Board</span>

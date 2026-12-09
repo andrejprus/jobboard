@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\Skill;
-use App\Support\BooleanSearch;
+use App\Models\Skills\Skill;
+use App\Filters\BooleanSearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

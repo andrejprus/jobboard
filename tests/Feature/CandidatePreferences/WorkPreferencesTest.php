@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\CandidatePreferences;
 
-use App\Models\Candidate\Profile;
-use App\Models\Category;
-use App\Models\JobFormDetails;
-use App\Models\JobListing;
-use App\Models\JobType;
+use App\Models\CandidateProfiles\Profile;
+use App\Models\JobCategories\Category;
+use App\Models\Jobs\JobFormDetails;
+use App\Models\Jobs\JobListing;
+use App\Models\JobCategories\JobType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
@@ -99,6 +99,87 @@ class WorkPreferencesTest extends TestCase
         $this->getJson(self::API.'/preferences')->assertOk()->assertJson(['data' => $patch]);
         $this->patchJson(self::API.'/preferences', ['willing_to_relocate' => null, 'preferred_cities' => []])
             ->assertOk()->assertJsonPath('data.willing_to_relocate', null)->assertJsonPath('data.preferred_cities', []);
+    }
+
+    public function test_employer_search_uses_current_and_legacy_preferences_with_the_same_privacy_scope(): void
+    {
+        $candidate = $this->seeker();
+        $legacy = $this->seeker();
+        $hidden = $this->seeker();
+        $overBudget = $this->seeker();
+        $legacyValues = [
+            'work_formats' => ['Hybrid'], 'available_from' => '2027-03-01', 'relocate' => true,
+            'minimum_salary' => '3500.25', 'currency' => 'eur', 'salary_period' => 'month',
+        ];
+        Profile::query()->create(['user_id' => $legacy->id, 'data' => ['preferences' => $legacyValues]]);
+        Profile::query()->create(['user_id' => $candidate->id, 'data' => ['preferences' => [
+            ...$legacyValues, 'available_from' => '2028-01-01', 'work_formats' => ['Remote'], 'relocate' => false,
+        ]]]);
+        $current = [
+            'preferred_work_modes' => ['hybrid'], 'availability_date' => '2027-03-01',
+            'willing_to_relocate' => true, 'expected_salary_min' => '3500.25',
+            'expected_salary_currency' => 'EUR', 'expected_salary_period' => 'monthly',
+        ];
+        foreach ([$candidate, $hidden, $overBudget] as $user) {
+            Sanctum::actingAs($user);
+            $this->patchJson(self::API.'/preferences', [
+                ...$current, 'expected_salary_min' => $user->is($overBudget) ? '3500.26' : '3500.25',
+            ])->assertOk();
+        }
+        $hidden->settings()->create(['data' => ['profile_audience' => 'private']]);
+
+        $employer = $this->employer();
+        Sanctum::actingAs($employer);
+        $url = '/api/v1/employer/candidate-search?'.http_build_query([
+            'work_format' => 'hybrid', 'available_by' => '2027-03-01', 'relocate' => 1,
+            'salary_max' => '3500.25', 'currency' => 'EUR',
+        ]);
+        $results = $this->getJson($url)->assertOk()->assertJsonCount(2, 'data');
+        $this->assertEqualsCanonicalizing([$candidate->id, $legacy->id], array_column($results->json('data'), 'id'));
+        $results->assertJsonMissingPath('data.0.profile.job_preferences');
+
+        Sanctum::actingAs($legacy);
+        $this->patchJson(self::API.'/preferences', ['availability_date' => null, 'preferred_work_modes' => []])->assertOk();
+        Sanctum::actingAs($employer);
+        $this->getJson($url)->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $candidate->id);
+    }
+
+    public function test_employer_matching_uses_written_preferences_without_penalizing_unknown_values(): void
+    {
+        $candidate = $this->seeker();
+        $employer = $this->employer();
+        $city = $this->geographicCity($this->geographicRegion('LT', 'LT-VL', 'Vilniaus apskritis'), 'Vilnius');
+        $job = JobListing::factory()->for($employer->company)->create([
+            'country' => 'Lithuania', 'city' => 'Vilnius',
+            'matching_requirements' => [
+                'work_format' => 'hybrid', 'maximum_salary' => '3500.25', 'salary_currency' => 'EUR', 'salary_period' => 'month',
+            ],
+        ]);
+        JobFormDetails::query()->create(['job_id' => $job->id, 'data' => [
+            'location' => ['country' => 'LT', 'city_id' => $city->id],
+            'salary' => ['basis' => 'gross'],
+        ]]);
+        Sanctum::actingAs($candidate);
+        $this->patchJson(self::API.'/preferences', [
+            'preferred_work_modes' => ['hybrid'], 'preferred_cities' => [$city->id],
+            'expected_salary_min' => '3500.25', 'expected_salary_currency' => 'EUR',
+            'expected_salary_period' => 'monthly', 'expected_salary_tax_type' => 'gross',
+        ])->assertOk();
+
+        $url = "/api/v1/employer/jobs/{$job->id}/matches";
+        Sanctum::actingAs($employer);
+        $this->getJson($url)->assertOk()
+            ->assertJsonPath('candidates.data.0.matching.criteria.work_format.score', 1)
+            ->assertJsonPath('candidates.data.0.matching.criteria.location.score', 1)
+            ->assertJsonPath('candidates.data.0.matching.criteria.salary.score', 1);
+
+        Sanctum::actingAs($candidate);
+        $this->patchJson(self::API.'/preferences', ['expected_salary_tax_type' => 'net', 'preferred_work_modes' => []])->assertOk();
+        Sanctum::actingAs($employer);
+        $this->getJson($url)->assertOk()->assertJsonPath('candidates.data.0.matching.measured_criteria', 1)
+            ->assertJsonPath('candidates.data.0.matching.criteria.salary.score', null)
+            ->assertJsonPath('candidates.data.0.matching.criteria.work_format.score', null)
+            ->assertJsonPath('candidates.data.0.matching.percent', 100);
     }
 
     public function test_location_hierarchy_and_salary_range_are_validated_across_partial_updates(): void

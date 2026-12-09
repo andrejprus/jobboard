@@ -17,4 +17,5 @@ return [
     'duplicate_language' => 'Cette langue figure déjà dans votre profil.',
     'attachment_limit' => 'Vous pouvez ajouter jusqu’à :max pièces jointes par projet.',
     'url_hosts' => 'Saisissez une adresse sur l’un de ces domaines : :hosts.',
+    'resume_replay_conflict' => 'Cette clé de nouvelle tentative a déjà été utilisée avec des données de CV différentes.',
 ];

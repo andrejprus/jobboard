@@ -7,5 +7,4 @@ parameters:
     paths:
         - app/Http/Requests
         - app/Rules
-        - app/Validation
     tmpDir: storage/framework/cache/phpstan-validation

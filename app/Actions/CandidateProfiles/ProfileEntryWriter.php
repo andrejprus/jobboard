@@ -1,0 +1,201 @@
+<?php
+
+namespace App\Actions\CandidateProfiles;
+
+use App\Data\CandidateProfiles\ProfileEntryChanges;
+use App\Models\CandidateProfiles\ProfileEntry;
+use App\Models\Users\User;
+use App\Rules\CandidateProfiles\ProfileSchema;
+use App\Rules\CandidateProfiles\ProfileTaxonomy;
+use App\Rules\CandidateProfiles\ValidEmploymentPeriod;
+use App\Services\Certifications\CertificationEntry;
+use App\Services\Integrations\CareerFileStorage;
+use App\Services\Skills\ProfileSkills;
+use App\Support\CandidateProfiles\ProfileInput;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Throwable;
+
+final class ProfileEntryWriter
+{
+    public function create(User $user, string $type, ProfileEntryChanges $changes): ProfileEntry
+    {
+        $entry = new ProfileEntry(['type' => $type, 'user_id' => $user->id]);
+        $this->save($user, $entry, $changes);
+
+        return $entry;
+    }
+
+    public function save(User $user, ProfileEntry $entry, ProfileEntryChanges $changes): void
+    {
+        $type = $entry->type;
+        $createdPaths = [];
+
+        try {
+            $obsolete = DB::transaction(function () use ($user, $entry, $type, $changes, &$createdPaths) {
+                if ($entry->exists) {
+                    $entry->refresh();
+                }
+                $stored = $entry->data ?? [];
+                $data = $changes->applyTo($stored);
+                $errors = ProfileTaxonomy::catalogErrors($data, ProfileSchema::ENTRY_CATALOGS);
+                if ($errors !== []) {
+                    throw ValidationException::withMessages($errors);
+                }
+                $data = ProfileTaxonomy::withLocation($data, $changes->fields, $stored);
+                $data = ValidEmploymentPeriod::normalize($type, $data);
+                self::validateLinks($user, $data);
+                self::validateIdentity($entry, $data, $stored);
+
+                $obsolete = [];
+                if ($type === 'certificate') {
+                    CertificationEntry::mergeDocument($data, $stored, $createdPaths, $obsolete);
+                } elseif ($type === 'portfolio') {
+                    self::portfolio($data, $stored, $createdPaths, $obsolete);
+                }
+                $entry->data = $data;
+                $entry->save();
+
+                if ($type === 'skill') {
+                    $user->skills()->syncWithoutDetaching([$data['skill_id']]);
+                    $previous = $stored['skill_id'] ?? null;
+                    if ($previous && (int) $previous !== (int) $data['skill_id']) {
+                        ProfileSkills::detachUnused($user, (int) $previous);
+                    }
+                }
+
+                return $obsolete;
+            });
+        } catch (Throwable $exception) {
+            foreach ($createdPaths as $path) {
+                CareerFileStorage::remove($path);
+            }
+            if ($exception instanceof ValidationException) {
+                throw ProfileInput::entryErrors($type, $exception->errors());
+            }
+            if ($exception instanceof UniqueConstraintViolationException && in_array($type, ['skill', 'language'], true)) {
+                throw ValidationException::withMessages([$type === 'skill' ? 'skill_id' : 'language_code' => __('career_validation.duplicate_entry')]);
+            }
+            throw $exception;
+        }
+
+        foreach ($obsolete as $path) {
+            CareerFileStorage::remove($path);
+        }
+    }
+
+    public function destroy(User $user, ProfileEntry $entry): void
+    {
+        $paths = DB::transaction(function () use ($user, $entry) {
+            $entry->refresh();
+            $data = $entry->data;
+            $entry->delete();
+
+            if ($entry->type === 'skill' && isset($data['skill_id'])) {
+                ProfileSkills::detachUnused($user, (int) $data['skill_id']);
+            }
+            $field = match ($entry->type) {
+                'certificate' => 'certificate_id',
+                'portfolio' => 'portfolio_id',
+                default => null,
+            };
+            if ($field !== null) {
+                ProfileEntry::query()->where('user_id', $user->id)->where('data->'.$field, $entry->id)
+                    ->update(['data->'.$field => null]);
+            }
+
+            return [
+                $data['document_path'] ?? null, ...array_column($data['attachment_files'] ?? [], 'path'),
+            ];
+        }, attempts: 3);
+
+        foreach ($paths as $path) {
+            CareerFileStorage::remove($path);
+        }
+    }
+
+    private static function validateLinks(User $user, array $data): void
+    {
+        $types = ['certificate_id' => 'certificate', 'portfolio_id' => 'portfolio'];
+        $links = array_intersect_key(array_filter($data, fn ($value) => $value !== null), $types);
+        if ($links === []) {
+            return;
+        }
+
+        $entries = ProfileEntry::query()->where('user_id', $user->id)
+            ->whereKey(array_map(intval(...), array_values($links)))->pluck('type', 'id');
+        foreach ($links as $field => $id) {
+            if ($entries->get((int) $id) !== $types[$field]) {
+                throw ValidationException::withMessages([$field => __('career_validation.profile_link')]);
+            }
+        }
+    }
+
+    private static function validateIdentity(ProfileEntry $entry, array &$data, array $stored): void
+    {
+        if ($entry->type === 'skill') {
+            ProfileSkills::setIdentity($entry, $data);
+
+            return;
+        }
+        if ($entry->type !== 'language') {
+            return;
+        }
+
+        $sameType = ProfileEntry::query()->where('user_id', $entry->user_id)->where('type', 'language')
+            ->when($entry->exists, fn ($query) => $query->whereKeyNot($entry->id));
+
+        $code = $data['language_code'] ?? null;
+        if ($code !== null) {
+            $language = ProfileTaxonomy::reference('languages', $code);
+            if (! $language && $code !== ($stored['language_code'] ?? null)) {
+                throw ValidationException::withMessages(['language_code' => __('career_validation.inactive_language')]);
+            }
+            $data['language'] = $language?->name ?? $stored['language'] ?? $code;
+        }
+        $language = mb_strtolower($data['language']);
+        $entry->unique_key = $code ?? $language;
+        if ($sameType->where(function ($query) use ($code, $language) {
+            $query->whereRaw("LOWER(json_extract(data, '$.language')) IN (?, ?)", [$language, $code ?? $language]);
+            if ($code !== null) {
+                $query->orWhereRaw("LOWER(json_extract(data, '$.language_code')) = ?", [$code]);
+            }
+        })->exists()) {
+            throw ValidationException::withMessages(['language_code' => __('career_validation.duplicate_language')]);
+        }
+    }
+
+    private static function portfolio(array &$data, array $stored, array &$created, array &$obsolete): void
+    {
+        $remove = Arr::pull($data, 'remove_asset_ids', []) ?? [];
+        $removeImage = Arr::pull($data, 'remove_image', false);
+        $image = Arr::pull($data, 'image');
+        $files = Arr::pull($data, 'attachments', []) ?? [];
+        $assets = [];
+
+        foreach ($stored['attachment_files'] ?? [] as $asset) {
+            if (in_array($asset['id'], $remove, true) || (($image || $removeImage) && $asset['kind'] === 'image')) {
+                $obsolete[] = $asset['path'];
+            } else {
+                $assets[] = $asset;
+            }
+        }
+        $existing = count(array_filter($assets, fn (array $asset) => $asset['kind'] === 'attachment'));
+        if ($existing + count($files) > 8) {
+            throw ValidationException::withMessages(['attachments' => __('career_validation.attachment_limit', ['max' => 8])]);
+        }
+        if ($image) {
+            $asset = CareerFileStorage::store($image, 'career-portfolio', 'image');
+            $created[] = $asset['path'];
+            $assets[] = $asset;
+        }
+        foreach ($files as $file) {
+            $asset = CareerFileStorage::store($file, 'career-portfolio', 'attachment');
+            $created[] = $asset['path'];
+            $assets[] = $asset;
+        }
+        $data['attachment_files'] = $assets;
+    }
+}

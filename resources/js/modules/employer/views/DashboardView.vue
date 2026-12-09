@@ -3,10 +3,12 @@ import { computed } from 'vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import StatCard from '@/components/ui/StatCard.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
+import { useLanguageStore } from '@/stores/language';
 import WorkspaceStatus from '../components/WorkspaceStatus.vue';
 import { humanize, panel, primaryButton, useWorkspaceData } from '../workspace';
 
 const { data, loading, error, load, scoped } = useWorkspaceData('/dashboard');
+const { text: t } = useLanguageStore();
 const stats = {
     active_jobs: 'Active vacancies', new_applications: 'New applications', candidates: 'Candidates',
     interviews: 'Upcoming interviews', offers: 'Offers issued', hires: 'Hired',
@@ -27,9 +29,10 @@ const maxValue = computed(() => Math.max(1, ...funnel.value.map(({ value }) => v
 </script>
 
 <template>
-  <PageHeader title="Hiring dashboard" :description="data?.company ? `Recruitment activity for ${data.company.name}.` : ''">
+  <PageHeader :title="t('dashboard.employer.title')"
+    :description="data?.company ? t('dashboard.employer.description', undefined, { company: data.company.name }) : ''">
     <template v-if="data?.can_manage_jobs" #actions>
-      <RouterLink :to="scoped('/employer/jobs/new')" :class="primaryButton">Post a vacancy</RouterLink>
+      <RouterLink :to="scoped('/employer/jobs/new')" :class="primaryButton">{{ t('navigation.postJob') }}</RouterLink>
     </template>
   </PageHeader>
 

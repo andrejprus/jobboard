@@ -2,17 +2,15 @@
 
 namespace App\Http\Requests\Jobs;
 
-use App\Validation\Fields;
-use Illuminate\Foundation\Http\FormRequest;
-use SanderMuller\FluentValidation\HasFluentRules;
+use App\Http\Requests\Companies\CompanyFilterRequest;
+use App\Rules\Fields;
 
-final class DeleteJobDraftRequest extends FormRequest
+final class DeleteJobDraftRequest extends CompanyFilterRequest
 {
-    use HasFluentRules;
-
     public function rules(): array
     {
         return [
+            ...parent::rules(),
             'revision' => Fields::id()->required(),
         ];
     }

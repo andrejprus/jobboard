@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Cabinets;
 
-use App\Models\PlatformSetting;
-use App\Models\Skill;
+use App\Models\Settings\PlatformSetting;
+use App\Models\Skills\Skill;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -51,12 +51,14 @@ class UserPayloadTest extends TestCase
     {
         $employer = $this->employer();
         $employer->skills()->attach(Skill::factory()->create(['name' => 'Hiring']));
+        $employer->setAttribute('internal_marker', 'fixture');
         Sanctum::actingAs($employer);
 
         $this->getJson('/api/user')
             ->assertOk()
             ->assertJsonPath('company.id', $employer->company->id)
             ->assertJsonPath('skills.0.name', 'Hiring')
+            ->assertJsonMissingPath('internal_marker')
             ->assertJsonStructure(['id', 'name', 'email', 'email_verified_at', 'role', 'created_at', 'updated_at', 'company', 'skills', 'cabinet', 'abilities']);
     }
 

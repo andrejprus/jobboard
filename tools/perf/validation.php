@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Validation\BatchedIds;
+use App\Rules\BatchedIds;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;

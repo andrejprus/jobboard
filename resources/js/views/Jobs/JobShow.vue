@@ -1,16 +1,18 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onScopeDispose, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useJobStore } from '@/stores/job';
 import { useAuthStore } from '@/stores/auth';
+import { useLanguageStore } from '@/stores/language';
 import api, { errorMessage } from '@/services/api';
 import StatusBadge from '@/components/StatusBadge.vue';
 import ReportContent from '@/components/ui/ReportContent.vue';
-import JobDescriptionNode from '@/components/ui/JobDescriptionNode.vue';
+import RichTextContent from '@/components/ui/RichTextContent.vue';
 
 const route = useRoute();
 const jobStore = useJobStore();
 const authStore = useAuthStore();
+const { text: t } = useLanguageStore();
 
 const job = computed(() => jobStore.job);
 const notFound = computed(() => jobStore.errorStatus === 404);
@@ -44,6 +46,7 @@ const applyError = ref('');
 const alreadyApplied = ref(false);
 const application = ref(null);
 const successMessage = ref('');
+let lookup;
 
 const resetApplyState = () => {
     resume.value = null;
@@ -51,6 +54,7 @@ const resetApplyState = () => {
     savedResumes.value = [];
     coverLetter.value = '';
     screeningAnswers.value = {};
+    submitting.value = false;
     fieldErrors.value = {};
     applyError.value = '';
     alreadyApplied.value = false;
@@ -59,41 +63,50 @@ const resetApplyState = () => {
 };
 
 // A seeker who already applied sees their application instead of the form.
-const loadMyApplication = async (jobId) => {
+const loadMyApplication = async (jobId, signal) => {
     try {
-        const response = await api.get('/seeker/applications');
-        application.value = response.data.find((a) => a.job_id === jobId) ?? null;
+        const response = await api.get('/v1/candidate/applications', { params: { job_id: jobId }, signal });
+        if (!signal.aborted) application.value = response.data.data?.[0] ?? null;
     } catch (e) {
-        // not fatal: the server still refuses a second application
-        console.error('Failed to load your applications', e);
+        if (!signal.aborted) console.error('Failed to load your applications', e);
     }
 };
 
 const loadJob = async (slug) => {
+    lookup?.abort();
+    const request = new AbortController();
+    lookup = request;
     resetApplyState();
-    const loaded = await jobStore.fetchJob(slug);
-    if (loaded && authStore.isSeeker) {
-        await loadMyApplication(loaded.id);
-        if (!application.value && loaded.status !== 'closed' && loaded.moderation_status !== 'hidden') {
-            try {
-                const response = await api.get('/v1/candidate/resumes');
+    const { signal } = request;
+    const loaded = await jobStore.fetchJob(slug, { signal });
+    if (!loaded || signal.aborted || !authStore.isSeeker) return;
+
+    await loadMyApplication(loaded.id, signal);
+    if (!signal.aborted && !application.value && loaded.status !== 'closed' && loaded.moderation_status !== 'hidden') {
+        try {
+            const response = await api.get('/v1/candidate/resumes', { signal });
+            if (!signal.aborted) {
                 savedResumes.value = Array.isArray(response.data.data) ? response.data.data : [];
-            } catch {
-                savedResumes.value = [];
             }
+        } catch {
+            if (!signal.aborted) savedResumes.value = [];
         }
     }
 };
 
 watch(() => route.params.slug, (slug) => {
     if (slug) loadJob(slug);
+    else lookup?.abort();
 }, { immediate: true });
+onScopeDispose(() => lookup?.abort());
 
 const onResumeChange = (event) => {
     resume.value = event.target.files?.[0] ?? null;
 };
 
 const submitApplication = async () => {
+    if (submitting.value || !lookup || !job.value) return;
+    const { signal } = lookup;
     fieldErrors.value = {};
     applyError.value = '';
     if (resumeRequired.value && !resume.value && !selectedVersion.value) {
@@ -117,9 +130,11 @@ const submitApplication = async () => {
     submitting.value = true;
     try {
         const response = await api.post(`/v1/candidate/jobs/${job.value.id}/apply`, data);
+        if (signal.aborted) return;
         application.value = response.data.application;
         successMessage.value = response.data.message || 'Application submitted successfully!';
     } catch (e) {
+        if (signal.aborted) return;
         const status = e.response?.status;
         if (status === 409) {
             alreadyApplied.value = true;
@@ -134,7 +149,7 @@ const submitApplication = async () => {
             applyError.value = errorMessage(e, 'Could not submit your application. Please try again.');
         }
     } finally {
-        submitting.value = false;
+        if (!signal.aborted) submitting.value = false;
     }
 };
 </script>
@@ -190,11 +205,11 @@ const submitApplication = async () => {
 
           <div class="bg-surface rounded-lg shadow-sm border border-subtle p-6">
             <h2 class="text-lg font-semibold text-strong">Job description</h2>
-            <!-- plain text: interpolation escapes it, pre-line keeps the author's line breaks -->
-            <div v-if="job.form?.description" class="job-description mt-4 text-secondary" data-test="description">
-              <JobDescriptionNode :node="job.form.description" />
-            </div>
-            <div v-else class="mt-4 text-secondary whitespace-pre-line" data-test="description">{{ job.description }}</div>
+            <RichTextContent :value="job.form?.description ?? job.description" class="mt-4 text-secondary" data-test="description" />
+            <template v-if="job.form?.hiring_process_document || job.form?.hiring_process">
+              <h2 class="mt-8 text-lg font-semibold text-strong">{{ t('editor.hiringProcess') }}</h2>
+              <RichTextContent :value="job.form.hiring_process_document ?? job.form.hiring_process" class="mt-4 text-secondary" />
+            </template>
 
             <h2 class="mt-8 text-lg font-semibold text-strong">Skills</h2>
             <div v-if="job.skills?.length" class="mt-3 flex flex-wrap gap-2">
@@ -308,13 +323,3 @@ const submitApplication = async () => {
     </div>
   </div>
 </template>
-
-<style scoped>
-.job-description :deep(p + *), .job-description :deep(ul + *), .job-description :deep(ol + *),
-.job-description :deep(h2 + *), .job-description :deep(h3 + *), .job-description :deep(blockquote + *) { margin-top: 0.75rem; }
-.job-description :deep(ul) { list-style: disc; padding-inline-start: 1.5rem; }
-.job-description :deep(ol) { list-style: decimal; padding-inline-start: 1.5rem; }
-.job-description :deep(h2), .job-description :deep(h3) { font-weight: 650; color: var(--ui-color-text); }
-.job-description :deep(a) { color: var(--ui-color-info); text-decoration: underline; overflow-wrap: anywhere; }
-.job-description :deep(blockquote) { border-inline-start: 2px solid var(--ui-color-border); padding-inline-start: 1rem; }
-</style>

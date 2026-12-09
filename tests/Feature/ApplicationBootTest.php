@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\Identity\EnsureUserHasRole;
 use App\Providers\AppServiceProvider;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;

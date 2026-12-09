@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Cabinets;
 
-use App\Http\Middleware\EnsureAccountIsActive;
-use App\Models\JobListing;
-use App\Models\ResumeAlert;
-use App\Models\User;
+use App\Http\Middleware\Identity\EnsureAccountIsActive;
+use App\Models\Jobs\JobListing;
+use App\Models\Notifications\ResumeAlert;
+use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Sanctum;

@@ -7,4 +7,10 @@ return [
     'label_language_code' => 'W przypadku nazw zlokalizowanych używaj kodów języków.',
     'privacy_request_already_resolved' => 'Ten wniosek został już rozpatrzony.',
     'verification_storage_unavailable' => 'Magazyn dokumentów jest niedostępny.',
+    'notification_key_conflict' => 'Ten klucz powiadomienia został już użyty z inną treścią.',
+    'account_deleted' => 'To konto zostało usunięte.',
+    'active_owner_required' => 'Musi pozostać co najmniej jeden aktywny właściciel.',
+    'deletion_requires_approval' => 'Zatwierdź wniosek o usunięcie przed jego wykonaniem.',
+    'deletion_requires_candidate' => 'Za pomocą tego wniosku można usunąć tylko konto kandydata.',
+    'deleted_account_name' => 'Usunięte konto',
 ];

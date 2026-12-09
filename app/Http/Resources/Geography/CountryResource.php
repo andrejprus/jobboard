@@ -12,7 +12,7 @@ final class CountryResource extends LocationResource
         $cities = (int) ($this->cities_count ?? 0) + (int) ($this->direct_cities_count ?? 0);
 
         return [
-            ...$this->fields($request),
+            ...$this->fields(),
             'code' => $this->code,
             'code_alpha3' => $this->code_alpha3,
             'currency_code' => $this->currency_code,

@@ -20,7 +20,7 @@ async function change(event) {
 <template>
   <div v-if="language.enabled" class="relative min-w-0">
     <select :value="language.pending ?? language.current" :aria-label="language.text('navigation.language.label')"
-      :aria-busy="language.pending !== null" class="form-control min-h-11 w-24 max-w-full text-xs sm:w-32"
+      :aria-busy="language.pending !== null" class="form-control min-h-11 w-20 max-w-full text-xs sm:w-32"
       data-test="interface-language" @change="change">
       <option v-for="item in language.languages" :key="item.code" :value="item.code" :lang="item.code">{{ item.name }}</option>
     </select>

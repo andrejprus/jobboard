@@ -7,4 +7,10 @@ return [
     'label_language_code' => 'Kasutage tõlgitud nimede puhul keelekoode.',
     'privacy_request_already_resolved' => 'See taotlus on juba lahendatud.',
     'verification_storage_unavailable' => 'Dokumendihoidla pole saadaval.',
+    'notification_key_conflict' => 'Seda teavituse võtit on juba kasutatud teise sisuga.',
+    'account_deleted' => 'Konto on kustutatud.',
+    'active_owner_required' => 'Alles peab jääma vähemalt üks aktiivne omanik.',
+    'deletion_requires_approval' => 'Kinnitage kustutamistaotlus enne selle täitmist.',
+    'deletion_requires_candidate' => 'Selle taotlusega saab kustutada ainult kandidaadi konto.',
+    'deleted_account_name' => 'Kustutatud konto',
 ];

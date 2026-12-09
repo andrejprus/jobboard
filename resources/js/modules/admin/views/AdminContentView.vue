@@ -2,14 +2,19 @@
 import { onMounted, reactive, ref } from 'vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import DataTable from '@/components/tables/DataTable.vue';
+import FormField from '@/components/forms/FormField.vue';
+import FormRichTextEditor from '@/components/forms/FormRichTextEditor.vue';
 import { errorMessage } from '@/services/api';
+import { useLanguageStore } from '@/stores/language';
 import { adminApi } from '../api';
 import { copy } from '../copy';
 import { useAdminQuery } from '../useAdminQuery';
 
 const editing = ref(false);
+const language = useLanguageStore();
 const busy = ref(false);
 const error = ref('');
+const fieldErrors = ref({});
 const page = ref(1);
 const form = reactive({});
 const { data, meta, loading, error: resultError, load } = useAdminQuery((signal) => adminApi.get('/content', { params: { page: page.value }, signal }));
@@ -21,7 +26,11 @@ const columns = [
 function edit(row = {}) {
     editing.value = true;
     error.value = '';
-    Object.assign(form, { slug: row.slug ?? '', locale: row.locale ?? 'en', title: row.title ?? '', body: row.body ?? '', published: !!row.published_at });
+    fieldErrors.value = {};
+    Object.assign(form, {
+        slug: row.slug ?? '', locale: row.locale ?? 'en', title: row.title ?? '',
+        body: row.body_document ?? row.body ?? '', published: !!row.published_at,
+    });
 }
 
 function showPage(next) {
@@ -32,12 +41,15 @@ function showPage(next) {
 async function save() {
     busy.value = true;
     error.value = '';
+    fieldErrors.value = {};
     try {
-        const { slug, locale, ...payload } = form;
-        await adminApi.put(`/content/${encodeURIComponent(slug)}/${encodeURIComponent(locale)}`, payload);
+        const { slug, locale, title, body, published } = form;
+        const content = typeof body === 'string' ? { body } : { body_document: body };
+        await adminApi.put(`/content/${encodeURIComponent(slug)}/${encodeURIComponent(locale)}`, { title, published, ...content });
         editing.value = false;
         await load();
     } catch (failure) {
+        fieldErrors.value = failure?.response?.data?.errors ?? {};
         error.value = errorMessage(failure);
     } finally {
         busy.value = false;
@@ -61,7 +73,10 @@ onMounted(load);
       <label class="font-medium">Slug<input v-model.trim="form.slug" required pattern="[a-z0-9][a-z0-9\-]{0,79}" class="mt-1 block w-full rounded-md border-control text-sm" /></label>
       <label class="font-medium">Locale<input v-model.trim="form.locale" required maxlength="12" class="mt-1 block w-full rounded-md border-control text-sm" /></label>
       <label class="font-medium sm:col-span-2">Title<input v-model.trim="form.title" required maxlength="150" class="mt-1 block w-full rounded-md border-control text-sm" /></label>
-      <label class="font-medium sm:col-span-2">Content<textarea v-model.trim="form.body" rows="8" required maxlength="20000" class="mt-1 block w-full rounded-md border-control text-sm" /></label>
+      <FormField id="platform-content-body" name="body" :label="language.text('navigation.admin.content')" class="sm:col-span-2"
+        :error="fieldErrors.body_document ?? fieldErrors.body" :disabled="busy" required>
+        <FormRichTextEditor v-model="form.body" format="json" />
+      </FormField>
       <label class="flex items-center gap-2 font-medium"><input v-model="form.published" type="checkbox" class="rounded" />Published</label>
       <div class="flex justify-end gap-2">
         <button type="button" class="rounded-md border border-control px-3 py-2" @click="editing = false">Cancel</button>

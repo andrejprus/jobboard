@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Geography;
 
-use App\Validation\Fields;
+use App\Rules\Fields;
 use Illuminate\Foundation\Http\FormRequest;
 use SanderMuller\FluentValidation\HasFluentRules;
 

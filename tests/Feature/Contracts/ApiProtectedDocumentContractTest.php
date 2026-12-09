@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Contracts;
 
-use App\Models\Application;
-use App\Models\AuditLog;
-use App\Models\Candidate\Resume;
-use App\Models\CompanyMember;
-use App\Models\JobListing;
+use App\Models\Applications\Application;
+use App\Models\Audit\AuditLog;
+use App\Models\Resumes\Resume;
+use App\Models\CompanyTeams\CompanyMember;
+use App\Models\Jobs\JobListing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;

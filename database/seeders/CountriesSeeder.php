@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Support\Geography\ImportGeographyAction;
+use App\Actions\Geography\ImportGeographyAction;
 use Illuminate\Database\Seeder;
 
 class CountriesSeeder extends Seeder

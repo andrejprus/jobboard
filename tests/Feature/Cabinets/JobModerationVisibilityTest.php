@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Cabinets;
 
-use App\Models\Company;
-use App\Models\JobListing;
-use App\Models\User;
-use App\Support\Cabinets\ModerationStatus;
+use App\Models\Companies\Company;
+use App\Models\Jobs\JobListing;
+use App\Models\Users\User;
+use App\Enums\Moderation\ModerationStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;

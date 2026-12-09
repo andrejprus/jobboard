@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Validation;
 
-use App\Models\Category;
-use App\Models\Company;
-use App\Models\JobListing;
-use App\Models\Report;
+use App\Models\JobCategories\Category;
+use App\Models\Companies\Company;
+use App\Models\Jobs\JobListing;
+use App\Models\Moderation\Report;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;

@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { defineComponent, h, nextTick, ref } from 'vue';
 import { describe, expect, it } from 'vitest';
+import { createPinia } from 'pinia';
 import {
     FormCheckbox, FormErrorSummary, FormField, FormRadioGroup,
     FormRichTextEditor, FormSkillsSelect, FormSwitch,
@@ -12,7 +13,7 @@ function field(Component, initial, props = {}, field = {}) {
         setup: () => () => h(FormField, field, () => h(Component, {
             ...props, modelValue: value.value, 'onUpdate:modelValue': (update) => { value.value = update; },
         })),
-    }), { attachTo: document.body });
+    }), { attachTo: document.body, global: { plugins: [createPinia()] } });
 
     return { wrapper, value };
 }
@@ -92,7 +93,10 @@ describe('form composition', () => {
         const flags = {
             'aria-required': false, 'aria-readonly': false, 'aria-busy': false, 'aria-disabled': false, 'aria-invalid': false,
         };
-        const wrapper = mount(FormRichTextEditor, { attrs: { 'aria-label': 'Vacancy description' } });
+        const wrapper = mount(FormRichTextEditor, {
+            attrs: { 'aria-label': 'Vacancy description' },
+            global: { plugins: [createPinia()] },
+        });
         await flushPromises();
         const input = wrapper.get('[role=textbox]');
         for (const [attribute, state] of Object.entries(flags)) expect(input.attributes(attribute)).toBe(String(state));
@@ -108,6 +112,18 @@ describe('form composition', () => {
         for (const attribute of Object.keys(flags)) expect(input.attributes(attribute)).toBe('false');
         expect(input.attributes('contenteditable')).toBe('true');
         expect(input.attributes('tabindex')).toBe('0');
+        wrapper.unmount();
+    });
+
+    it('opens legacy JSON-mode text literally and serializes the original line breaks', async () => {
+        const { wrapper } = field(FormRichTextEditor, '<em>Stored text</em>\nNext line',
+            { format: 'json' }, { label: 'Description', name: 'description' });
+        await flushPromises();
+        const input = wrapper.get('[role=textbox]');
+        expect(input.find('em').exists()).toBe(false);
+        expect(input.findAll('p').map((paragraph) => paragraph.text())).toEqual(['<em>Stored text</em>', 'Next line']);
+        const payload = JSON.parse(wrapper.get('input[type=hidden]').element.value);
+        expect(payload.content[0].content[0].text).toBe('<em>Stored text</em>');
         wrapper.unmount();
     });
 });

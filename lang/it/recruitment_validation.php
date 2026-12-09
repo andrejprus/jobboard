@@ -9,6 +9,8 @@ return [
         'withdrawn' => 'Questa candidatura è stata ritirata.',
     ],
     'interview' => [
+        'future_start' => 'Scegli un orario di inizio futuro.',
+        'invalid_period' => 'Il colloquio deve terminare dopo il suo inizio.',
         'completion_date' => 'È possibile contrassegnare come conclusi solo i colloqui già svolti.',
         'closed' => 'Non è più possibile rispondere all’invito per questo colloquio.',
         'organizer' => 'Scegli una persona attiva del team con accesso a questa offerta.',

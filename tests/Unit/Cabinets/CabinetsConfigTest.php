@@ -2,17 +2,17 @@
 
 namespace Tests\Unit\Cabinets;
 
-use App\Models\User;
-use App\Support\Cabinets\AdminLevel;
-use App\Support\Cabinets\Cabinet;
-use App\Support\Cabinets\Cabinets;
+use App\Enums\Identity\AdminLevel;
+use App\Enums\Identity\Cabinet;
+use App\Models\Users\User;
+use App\Services\Identity\Cabinets;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
 
 class CabinetsConfigTest extends TestCase
 {
     private const ADMIN_ABILITIES = [
-        'admin.overview', 'admin.users', 'admin.users.roles', 'admin.users.export', 'admin.candidates',
+        'admin.overview', 'admin.users', 'admin.users.roles', 'admin.users.export', 'admin.users.delete', 'admin.candidates',
         'admin.companies', 'admin.jobs', 'admin.moderation', 'admin.references', 'admin.languages',
         'admin.quality', 'admin.security', 'admin.audit', 'admin.technical', 'admin.settings',
         'admin.pii', 'admin.messages.review',
@@ -26,7 +26,7 @@ class CabinetsConfigTest extends TestCase
     public function test_the_admin_catalogue_holds_exactly_the_documented_abilities(): void
     {
         $this->assertEqualsCanonicalizing(self::ADMIN_ABILITIES, config('cabinets.admin.abilities'));
-        $this->assertEqualsCanonicalizing(['admin.pii', 'admin.messages.review'], config('cabinets.admin.sensitive'));
+        $this->assertEqualsCanonicalizing(['admin.pii', 'admin.messages.review', 'admin.users.delete'], config('cabinets.admin.sensitive'));
     }
 
     public function test_every_cabinet_has_a_label_and_the_candidate_cabinet_maps_the_legacy_seeker_role(): void

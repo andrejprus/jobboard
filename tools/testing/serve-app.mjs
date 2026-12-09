@@ -31,7 +31,7 @@ const env = {
     SESSION_DOMAIN: '',
     SESSION_SECURE_COOKIE: 'false',
     SANCTUM_STATEFUL_DOMAINS: `127.0.0.1:${port}`,
-    CACHE_STORE: 'array',
+    CACHE_STORE: 'database',
     QUEUE_CONNECTION: 'sync',
     MAIL_MAILER: 'array',
     BCRYPT_ROUNDS: '4',
@@ -40,9 +40,10 @@ const env = {
     APP_CONFIG_CACHE: path.join(fixture, 'config-cache.php'),
     APP_ROUTES_CACHE: path.join(fixture, 'route-cache.php'),
 };
+const runtimeEnv = { ...env, APP_ENV: 'production' };
 
-function run(command, args) {
-    const result = spawnSync(command, args, { cwd: root, env, stdio: 'inherit' });
+function run(command, args, environment = env) {
+    const result = spawnSync(command, args, { cwd: root, env: environment, stdio: 'inherit' });
     if (result.error) throw result.error;
     if (result.status !== 0) throw new Error(`${command} ${args[0]} exited with code ${result.status}`);
 }
@@ -55,13 +56,15 @@ try {
     run(php, ['artisan', 'migrate', '--force']);
     run(php, ['tools/testing/seed-browser.php']);
     run(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', path.join(fixture, 'public/build')]);
+    run(php, ['artisan', 'config:cache'], runtimeEnv);
+    run(php, ['artisan', 'route:cache'], runtimeEnv);
 } catch (error) {
     clean();
     throw error;
 }
 
 const server = spawn(php, ['-S', `127.0.0.1:${port}`, '-t', path.join(fixture, 'public'), 'tools/testing/router.php'], {
-    cwd: root, env, stdio: 'inherit',
+    cwd: root, env: runtimeEnv, stdio: 'inherit',
 });
 server.on('error', (error) => { clean(); throw error; });
 server.on('exit', (code) => {

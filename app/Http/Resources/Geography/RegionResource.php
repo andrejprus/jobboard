@@ -9,7 +9,7 @@ final class RegionResource extends LocationResource
     public function toArray(Request $request): array
     {
         return [
-            ...$this->fields($request),
+            ...$this->fields(),
             'code' => $this->code,
             'type' => $this->type,
             'source' => $this->source,
@@ -17,7 +17,7 @@ final class RegionResource extends LocationResource
             'country_id' => $this->country_id,
             'cities_count' => $this->whenCounted('cities'),
             'has_children' => ((int) ($this->cities_count ?? 0)) > 0,
-            'country' => new CountryResource($this->whenLoaded('country')),
+            'country' => new CountryResource($this->whenLoaded('country'), $this->locale),
         ];
     }
 }

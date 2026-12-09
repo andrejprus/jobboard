@@ -2,32 +2,16 @@
 
 namespace App\Http\Requests\Jobs;
 
-use App\Models\Company;
-use App\Support\Companies\CompanyAccess;
-use App\Support\Companies\CompanyContext;
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rules\Unique;
-use SanderMuller\FluentValidation\FluentRule;
-use SanderMuller\FluentValidation\HasFluentRules;
+use App\Http\Requests\Companies\CompanyFilterRequest;
+use App\Rules\Fields;
 
-final class CreateJobDepartmentRequest extends FormRequest
+final class CreateJobDepartmentRequest extends CompanyFilterRequest
 {
-    use HasFluentRules;
-
-    public Company $company;
-
-    public function authorize(CompanyContext $context): bool
-    {
-        $this->company = $context->require(CompanyAccess::COMPANY_MANAGE);
-
-        return true;
-    }
-
     public function rules(): array
     {
         return [
-            'name' => FluentRule::string()->required()->min(2)->max(120)
-                ->unique('job_form_departments', 'name', fn (Unique $rule) => $rule->where('company_id', $this->company->id)),
+            ...parent::rules(),
+            'name' => Fields::text(120)->required()->min(2),
         ];
     }
 }

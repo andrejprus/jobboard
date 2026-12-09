@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Cabinets;
 
-use App\Models\AuditLog;
-use App\Models\User;
+use App\Models\Audit\AuditLog;
+use App\Models\Users\User;
 use Database\Seeders\AdminSeeder;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;

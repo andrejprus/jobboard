@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Jobs;
 
-use App\Models\Category;
-use App\Models\JobFormDetails;
-use App\Models\JobListing;
-use App\Models\JobType;
-use App\Models\PlatformSetting;
+use App\Models\JobCategories\Category;
+use App\Models\Jobs\JobFormDetails;
+use App\Models\Jobs\JobListing;
+use App\Models\JobCategories\JobType;
+use App\Models\Settings\PlatformSetting;
 use App\Support\Jobs\ScreeningQuestions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -66,6 +66,35 @@ class JobFormWorkflowTest extends TestCase
         $this->assertNull($projection['contact']);
         $this->assertArrayNotHasKey('recruiter_id', $projection);
         $this->assertSame('3500.25', JobFormDetails::find($jobId)->data['salary']['min']);
+    }
+
+    public function test_cabinet_details_show_formatting_and_public_detail_follows_plain_legacy_updates(): void
+    {
+        $owner = $this->employer();
+        Sanctum::actingAs($owner);
+        $form = $this->complete();
+        $form['description']['content'][0]['content'][0]['marks'] = [['type' => 'bold']];
+        $form['hiring_process_document'] = ['type' => 'doc', 'content' => [[
+            'type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Meet the team', 'marks' => [['type' => 'italic']]]],
+        ]]];
+        $draft = $this->postJson(self::API.'/drafts', ['form' => $form])->assertCreated()->json('data.id');
+        $job = $this->postJson(self::API.'/drafts/'.$draft.'/publish', ['revision' => 1])->assertOk()->json('data.published_job');
+
+        $this->getJson('/api/v1/employer/jobs/'.$job['id'])->assertOk()
+            ->assertJsonPath('data.form.description', $form['description'])
+            ->assertJsonPath('data.form.hiring_process_document', $form['hiring_process_document']);
+
+        Sanctum::actingAs($this->admin());
+        $this->getJson('/api/v1/admin/jobs/'.$job['id'])->assertOk()
+            ->assertJsonPath('data.description_document', $form['description']);
+
+        Sanctum::actingAs($owner);
+        $newDescription = 'New plain description from a legacy client.';
+        $this->patchJson('/api/v1/employer/jobs/'.$job['id'], ['description' => $newDescription])->assertOk();
+        $this->getJson('/api/v1/public/jobs/'.$job['slug'])->assertOk()
+            ->assertJsonPath('data.description', $newDescription)
+            ->assertJsonMissingPath('data.form.description')
+            ->assertJsonPath('data.form.hiring_process_document', $form['hiring_process_document']);
     }
 
     public function test_publication_rejects_mismatched_taxonomy_foreign_staff_and_invalid_ranges(): void

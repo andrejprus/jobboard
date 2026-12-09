@@ -2,11 +2,12 @@
 
 namespace Tests\Feature\Cabinets\Candidate;
 
-use App\Models\Application;
-use App\Models\JobListing;
-use App\Models\Skill;
-use App\Support\Candidates\CandidateActivity;
-use App\Support\Recruitment\ReportFile;
+use App\Models\Applications\Application;
+use App\Models\Messaging\Conversation;
+use App\Models\Jobs\JobListing;
+use App\Models\Skills\Skill;
+use App\Services\Notifications\CandidateActivity;
+use App\Services\Reports\ReportFile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,25 @@ class CareerWorkflowTest extends TestCase
     use RefreshDatabase;
 
     private const API = '/api/v1/candidate';
+
+    public function test_applications_can_be_filtered_by_a_single_vacancy_for_the_signed_in_candidate(): void
+    {
+        $candidate = $this->seeker();
+        $other = $this->seeker();
+        $employer = $this->employer();
+        $job = JobListing::factory()->for($employer->company)->create();
+        $application = Application::factory()->for($candidate)->for($job, 'job')->create();
+        Application::factory()->for($candidate)->create();
+        Application::factory()->for($other)->for($job, 'job')->create();
+        $foreign = Application::factory()->for($other)->create();
+
+        Sanctum::actingAs($candidate);
+        $this->getJson(self::API.'/applications?job_id='.$job->id)->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $application->id)
+            ->assertJsonPath('meta.total', 1);
+        $this->getJson(self::API.'/applications?job_id='.$foreign->job_id)->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson(self::API.'/applications?job_id[]=1')->assertUnprocessable()->assertJsonValidationErrors('job_id');
+    }
 
     public function test_profile_and_timeline_are_only_visible_to_their_owner(): void
     {
@@ -210,6 +230,46 @@ class CareerWorkflowTest extends TestCase
         $this->get(self::API.'/privacy/requests/'.$request.'/export')->assertNotFound();
         $this->getJson(self::API.'/saved-searches')->assertOk()->assertJsonPath('meta.total', 0);
         $this->deleteJson(self::API.'/saved-searches/'.$search)->assertNotFound();
+    }
+
+    public function test_privacy_export_streams_sent_messages_in_bounded_batches(): void
+    {
+        $candidate = $this->seeker();
+        $employer = $this->employer();
+        $thread = Conversation::factory()->create(['seeker_id' => $candidate->id, 'employer_id' => $employer->id]);
+        $thread->messages()->create(['sender_id' => $employer->id, 'content' => 'Received message']);
+        DB::table('messages')->insert(array_map(fn (int $number) => [
+            'conversation_id' => $thread->id, 'sender_id' => $candidate->id,
+            'content' => "Sent message $number", 'created_at' => now(), 'updated_at' => now(),
+        ], range(1, 205)));
+
+        Sanctum::actingAs($candidate);
+        $request = $this->postJson(self::API.'/privacy/requests', ['kind' => 'export'])->assertCreated()->json('data.id');
+        DB::table('candidate_privacy_requests')->where('id', $request)->update(['status' => 'approved']);
+        $messageQueries = fn () => collect(DB::getQueryLog())->pluck('query')->filter(
+            fn (string $query) => str_contains($query, 'from "messages"'),
+        );
+
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+        try {
+            $export = $this->get(self::API."/privacy/requests/$request/export")->assertDownload('jobboard-account.json');
+            $this->assertCount(0, $messageQueries());
+            $payload = json_decode($export->streamedContent(), true, flags: JSON_THROW_ON_ERROR);
+            $queries = $messageQueries();
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+
+        $this->assertCount(205, $payload['messages_sent']);
+        $this->assertSame("Sent message 1", $payload['messages_sent'][0]['content']);
+        $this->assertSame("Sent message 205", $payload['messages_sent'][204]['content']);
+        $this->assertSame(['conversation_id', 'content', 'created_at'], array_keys($payload['messages_sent'][0]));
+        $this->assertCount(2, $queries);
+        foreach ($queries as $query) {
+            $this->assertStringContainsString('limit 200', $query);
+        }
     }
 
     public function test_a_resume_grant_is_version_pinned_company_scoped_and_revocable(): void

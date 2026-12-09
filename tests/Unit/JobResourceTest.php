@@ -2,12 +2,12 @@
 
 namespace Tests\Unit;
 
-use App\Http\Resources\JobResource;
-use App\Models\Category;
-use App\Models\Company;
-use App\Models\JobListing;
-use App\Models\JobType;
-use App\Models\Skill;
+use App\Http\Resources\Jobs\JobResource;
+use App\Models\JobCategories\Category;
+use App\Models\Companies\Company;
+use App\Models\Jobs\JobListing;
+use App\Models\JobCategories\JobType;
+use App\Models\Skills\Skill;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;

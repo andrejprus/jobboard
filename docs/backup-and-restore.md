@@ -5,7 +5,7 @@
 ## Как проверить состояние
 
 1. Выполните `php artisan schedule:list`. В [routes/console.php](../routes/console.php) настроено только плановое удаление просроченных записей кадрового резерва.
-2. Если у вас есть `admin.technical`, откройте страницу **Backup** на `/admin/backup` или проверьте `GET /api/v1/admin/backup`. Технический ответ в текущей конфигурации сообщает `scheduled: false` и `managed_restore_points: 0`. [Реализация состояния](../app/Support/Admin/SystemHealth.php)
+2. Если у вас есть `admin.technical`, откройте страницу **Backup** на `/admin/backup` или проверьте `GET /api/v1/admin/backup`. Технический ответ в текущей конфигурации сообщает `scheduled: false` и `managed_restore_points: 0`. [Реализация состояния](../app/Services/SystemHealth/SystemHealth.php)
 3. Проверьте действующий файл SQLite на месте через `sqlite3 -readonly` и `PRAGMA quick_check; PRAGMA foreign_key_check;`. При ошибке зафиксируйте сообщение, статус миграций и недавние события приложения. [Проверка базы](database.md)
 
 ## Операции при сбое

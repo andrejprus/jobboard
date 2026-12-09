@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Cabinets;
 
-use App\Models\Company;
-use App\Models\JobListing;
-use App\Models\Report;
-use App\Models\User;
-use App\Support\Cabinets\ReportReason;
-use App\Support\Cabinets\ReportStatus;
-use App\Support\Cabinets\ReportTarget;
+use App\Models\Companies\Company;
+use App\Models\Jobs\JobListing;
+use App\Models\Moderation\Report;
+use App\Models\Users\User;
+use App\Enums\Moderation\ReportReason;
+use App\Enums\Moderation\ReportStatus;
+use App\Enums\Moderation\ReportTarget;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -22,7 +22,7 @@ class ReportTest extends TestCase
 
         $this->assertSame(ReportStatus::Open, $report->status);
         $this->assertInstanceOf(ReportReason::class, $report->reason);
-        $this->assertSame(JobListing::class, $report->reportable_type);
+        $this->assertSame((new JobListing)->getMorphClass(), $report->reportable_type);
         $this->assertInstanceOf(JobListing::class, $report->reportable);
         $this->assertInstanceOf(User::class, $report->reporter);
         $this->assertNull($report->resolver);
@@ -39,7 +39,7 @@ class ReportTest extends TestCase
         ];
 
         foreach ($targets as [$target, $model]) {
-            $report = Report::factory()->create(['reportable_type' => $target->modelClass(), 'reportable_id' => $model->getKey(), 'reason' => ReportReason::Scam]);
+            $report = Report::factory()->create(['reportable_type' => $model->getMorphClass(), 'reportable_id' => $model->getKey(), 'reason' => ReportReason::Scam]);
 
             $this->assertTrue($report->fresh()->reportable->is($model), $target->value);
         }
@@ -54,7 +54,7 @@ class ReportTest extends TestCase
         $admin = $this->admin();
 
         $report = Report::create([
-            'reporter_id' => $reporter->id, 'reportable_type' => JobListing::class, 'reportable_id' => $job->id,
+            'reporter_id' => $reporter->id, 'reportable_type' => (new JobListing)->getMorphClass(), 'reportable_id' => $job->id,
             'reason' => 'spam', 'details' => 'Looks fake',
             'status' => 'resolved', 'resolved_by' => $admin->id, 'resolved_at' => now(), 'resolution_note' => 'self-approved',
         ])->fresh();

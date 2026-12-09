@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Jobs;
 
-use App\Models\JobFormDetails;
-use App\Models\JobListing;
-use App\Models\User;
-use App\Support\Candidates\ResumeDocument;
-use App\Support\Recruitment\ReportFile;
+use App\Models\Jobs\JobFormDetails;
+use App\Models\Jobs\JobListing;
+use App\Models\Users\User;
+use App\Services\Reports\ReportFile;
+use App\Services\Resumes\ResumeDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;

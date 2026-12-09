@@ -9,6 +9,23 @@ vi.mock('@/services/api', () => ({
 
 const active = ['en', 'ru', 'zz'].map((code) => ({ code, name: code, is_default: code === 'en' }));
 const entries = (dictionary = {}) => ({ data: { data: { entries: dictionary } } });
+const catalogs = import.meta.glob('../../resources/js/locales/*.json', { import: 'default', eager: true });
+
+it('ships the same interface keys and parameters in every bundled language', () => {
+    const english = catalogs['../../resources/js/locales/en.json'];
+    const keys = Object.keys(english).sort();
+    const parameters = (message) => [...message.matchAll(/\{\w+\}/g)].map(([key]) => key).sort();
+
+    const supported = 'de en es et fr it lt lv pl pt ru uk'.split(' ').map((code) => `${code}.json`);
+    expect(Object.keys(catalogs).map((path) => path.split('/').pop())).toEqual(expect.arrayContaining(supported));
+    for (const [file, catalog] of Object.entries(catalogs)) {
+        expect(Object.keys(catalog).sort(), file).toEqual(keys);
+        for (const key of keys) {
+            expect(catalog[key].trim(), `${file} ${key}`).not.toBe('');
+            expect(parameters(catalog[key]), `${file} ${key}`).toEqual(parameters(english[key]));
+        }
+    }
+});
 
 beforeEach(() => {
     localStorage.clear();
@@ -43,9 +60,8 @@ describe('interface language', () => {
         await useLanguageStore().initialize();
         expect(useLanguageStore().current).toBe('ru');
 
-        setActivePinia(createPinia());
         api.get.mockResolvedValueOnce({ data: { data: [active[0]] } });
-        await useLanguageStore().initialize();
+        await useLanguageStore().refresh();
         expect(useLanguageStore().current).toBe('en');
         expect(document.documentElement.lang).toBe('en');
     });

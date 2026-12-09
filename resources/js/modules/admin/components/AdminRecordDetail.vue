@@ -1,7 +1,13 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
+import FormField from '@/components/forms/FormField.vue';
+import FormTextarea from '@/components/forms/FormTextarea.vue';
+import RichTextContent from '@/components/ui/RichTextContent.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import UiConfirmDialog from '@/components/ui/UiConfirmDialog.vue';
 import { useAuthStore } from '@/stores/auth';
+import { useLanguageStore } from '@/stores/language';
 import { errorMessage } from '@/services/api';
 import { adminApi } from '../api';
 import { longFields, readableValue } from '../workbench';
@@ -14,6 +20,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['close', 'updated']);
 const auth = useAuthStore();
+const { text: t } = useLanguageStore();
 const endpoint = `${props.path}/${props.row.id}`;
 const isApplication = props.path === '/applications';
 const { data, loading, error: detailError, load } = useAdminQuery((signal) => adminApi.get(endpoint, { signal }));
@@ -26,10 +33,14 @@ const result = ref('');
 const failure = ref('');
 const sensitive = ref(null);
 const busy = ref(false);
+const deletionId = ref(null);
+const deletionReason = ref('');
+let notificationAttempt;
 
 const actions = computed(() => {
     switch (props.path) {
     case '/users':
+        if (record.value.account_deleted_at) return {};
         if (auth.user?.id === props.row.id) return { notify: 'Notify' };
         if (record.value.role === 'admin' && !auth.can('admin.users.roles')) return {};
         return {
@@ -106,13 +117,38 @@ async function act(write, success) {
 }
 
 function update() {
+    const data = payload();
+    if (data.action === 'notify') {
+        const content = JSON.stringify([data.title, data.message]);
+        if (notificationAttempt?.content !== content) {
+            notificationAttempt = { content, key: crypto.randomUUID() };
+        }
+    }
+
     return act(async () => {
-        await adminApi.patch(endpoint, payload());
+        const config = data.action === 'notify' ? { headers: { 'Idempotency-Key': notificationAttempt.key } } : undefined;
+        await adminApi.patch(endpoint, data, config);
+        notificationAttempt = undefined;
         form.action = '';
         form.note = '';
         await load();
         emit('updated');
     }, 'Change saved.');
+}
+
+function beginDeletion(id) {
+    deletionId.value = id;
+    deletionReason.value = '';
+    failure.value = '';
+}
+
+function executeDeletion() {
+    return act(async () => {
+        await adminApi.post('/privacy-requests/' + deletionId.value + '/execute', { justification: deletionReason.value.trim() });
+        deletionId.value = null;
+        await load();
+        emit('updated');
+    }, t('admin.deletion.completed'));
 }
 
 function resolvePrivacy(id, status) {
@@ -166,7 +202,10 @@ onMounted(() => {
       <dl class="grid gap-x-5 gap-y-3 rounded-lg bg-canvas p-4 sm:grid-cols-2 lg:grid-cols-3">
         <div v-for="(label, field) in longFields" v-show="record[field] !== undefined" :key="field">
           <dt class="text-xs font-medium text-muted">{{ label }}</dt>
-          <dd class="mt-1 whitespace-pre-line break-words text-sm text-strong">{{ readableValue(field, record[field]) }}</dd>
+          <dd class="mt-1 whitespace-pre-line break-words text-sm text-strong">
+            <RichTextContent v-if="field === 'description' && record.description_document" :value="record.description_document" />
+            <template v-else>{{ readableValue(field, record[field]) }}</template>
+          </dd>
         </div>
       </dl>
 
@@ -230,6 +269,8 @@ onMounted(() => {
             <button type="button" :disabled="busy || !form.note" class="rounded-md border px-3 py-2 disabled:opacity-50" @click="resolvePrivacy(request.id, 'approved')">Approve</button>
             <button type="button" :disabled="busy || !form.note" class="rounded-md border px-3 py-2 disabled:opacity-50" @click="resolvePrivacy(request.id, 'rejected')">Reject</button>
           </form>
+          <UiButton v-if="request.kind === 'deletion' && request.status === 'approved' && auth.can('admin.users.delete')"
+            class="mt-2" variant="danger" :disabled="busy" @click="beginDeletion(request.id)">{{ t('admin.deletion.execute') }}</UiButton>
         </div>
       </section>
     </template>
@@ -277,7 +318,16 @@ onMounted(() => {
       <div v-if="sensitive" class="w-full whitespace-pre-wrap rounded-md bg-surface-muted p-3" role="status">{{ sensitive.content ?? [sensitive.email, sensitive.phone].filter(Boolean).join(' · ') }}</div>
     </form>
 
-    <p v-if="failure" role="alert" class="text-sm text-danger">{{ failure }}</p>
+    <UiConfirmDialog :open="deletionId !== null" :title="t('admin.deletion.execute')" :description="t('admin.deletion.description')"
+      :confirm-label="t('admin.deletion.execute')" :cancel-label="t('editor.cancel')" :loading="busy"
+      :disabled="deletionReason.trim().length < 10" :close-on-confirm="false"
+      @update:open="deletionId = null" @confirm="executeDeletion">
+      <FormField required :label="t('admin.deletion.justification')" :error="failure">
+        <FormTextarea v-model="deletionReason" rows="3" maxlength="500" />
+      </FormField>
+    </UiConfirmDialog>
+
+    <p v-if="failure && deletionId === null" role="alert" class="text-sm text-danger">{{ failure }}</p>
     <p v-if="result" role="status" class="text-sm text-success">{{ result }}</p>
   </section>
 </template>

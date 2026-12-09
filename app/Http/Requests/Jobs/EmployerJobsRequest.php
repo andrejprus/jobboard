@@ -2,18 +2,16 @@
 
 namespace App\Http\Requests\Jobs;
 
-use App\Validation\Fields;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Support\PageRequest;
+use App\Rules\Fields;
 use SanderMuller\FluentValidation\FluentRule;
-use SanderMuller\FluentValidation\HasFluentRules;
 
-final class EmployerJobsRequest extends FormRequest
+final class EmployerJobsRequest extends PageRequest
 {
-    use HasFluentRules;
-
     public function rules(): array
     {
         return [
+            ...parent::rules(),
             'company_id' => Fields::id()->nullable(),
             'status' => FluentRule::field()->nullable()->in(['active', 'closed']),
             'per_page' => Fields::perPage()->nullable(),

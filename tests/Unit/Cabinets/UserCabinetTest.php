@@ -2,11 +2,11 @@
 
 namespace Tests\Unit\Cabinets;
 
-use App\Models\Company;
-use App\Models\JobListing;
-use App\Models\User;
-use App\Support\Cabinets\AdminLevel;
-use App\Support\Cabinets\ReportTarget;
+use App\Models\Companies\Company;
+use App\Models\Jobs\JobListing;
+use App\Models\Users\User;
+use App\Enums\Identity\AdminLevel;
+use App\Enums\Moderation\ReportTarget;
 use Tests\TestCase;
 
 class UserCabinetTest extends TestCase

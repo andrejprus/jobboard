@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Chat;
 
-use App\Models\Application;
-use App\Models\CompanyMember;
-use App\Models\Conversation;
-use App\Models\JobListing;
-use App\Models\Message;
-use App\Support\Recruitment\ReportFile;
+use App\Models\Applications\Application;
+use App\Models\CompanyTeams\CompanyMember;
+use App\Models\Messaging\Conversation;
+use App\Models\Jobs\JobListing;
+use App\Models\Messaging\Message;
+use App\Services\Reports\ReportFile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -206,7 +206,7 @@ class ChatWorkspaceTest extends TestCase
         $reportUrl = self::CANDIDATE.'/'.$conversation->id.'/reports';
         $this->postJson($reportUrl, ['message_id' => $otherMessage->id, 'reason' => 'spam'])->assertNotFound();
         $this->postJson($reportUrl, ['message_id' => $message->id, 'reason' => 'spam'])->assertCreated();
-        $this->assertDatabaseHas('reports', ['reportable_type' => Message::class, 'reportable_id' => $message->id, 'reporter_id' => $seeker->id]);
+        $this->assertDatabaseHas('reports', ['reportable_type' => (new Message)->getMorphClass(), 'reportable_id' => $message->id, 'reporter_id' => $seeker->id]);
 
         DB::table('conversations')->where('id', $conversation->id)->update(['company_id' => null, 'job_listing_id' => null]);
         Sanctum::actingAs($owner);

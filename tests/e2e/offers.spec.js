@@ -22,7 +22,10 @@ test('company sends an approved job offer and the applicant accepts it on mobile
 
         await page.getByRole('button', { name: 'Create offer' }).click();
         await page.getByLabel('Offer title').fill(title);
-        await page.getByLabel('Employment terms').fill(terms);
+        const termsEditor = page.getByRole('textbox', { name: 'Employment terms' });
+        await termsEditor.fill(terms);
+        await termsEditor.press('ControlOrMeta+a');
+        await page.locator('.form-field').filter({ has: termsEditor }).getByRole('button', { name: 'Bold', exact: true }).click();
         const deadline = new Date(Date.now() + 7 * 86400 * 1000).toISOString().slice(0, 10);
         await page.getByLabel('Response deadline').fill(deadline);
         await page.getByRole('button', { name: 'Save draft' }).click();
@@ -41,7 +44,7 @@ test('company sends an approved job offer and the applicant accepts it on mobile
         await applicant.reload();
         await applicationCard.getByRole('button', { name: 'Job offers' }).click();
         await expect(applicationCard.getByRole('heading', { name: title })).toBeVisible();
-        await expect(applicationCard.getByText(terms)).toBeVisible();
+        await expect(applicationCard.locator('.rich-text strong')).toHaveText(terms);
         const axe = await new AxeBuilder({ page: applicant }).include(`#offers-${application.id}`)
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
         expect(axe.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);

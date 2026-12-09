@@ -1,9 +1,8 @@
 <script setup>
-import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue';
+import { computed, ref, watch, onMounted } from 'vue';
 import api from '@/services/api';
 import LocationSelector from '@/components/forms/LocationSelector.vue';
 import { useGeographyLabels } from '@/modules/geography/labels';
-import debounce from 'lodash/debounce';
 
 const props = defineProps({
   initialFilters: {
@@ -48,16 +47,10 @@ onMounted(() => {
     fetchOptions();
 });
 
-const emitUpdate = debounce(() => {
-    emit('update:filters', filters.value);
-}, 300);
-
-watch(filters, () => {
-    emitUpdate();
+watch(filters, (_, __, onCleanup) => {
+    const timer = setTimeout(() => emit('update:filters', filters.value), 300);
+    onCleanup(() => clearTimeout(timer));
 }, { deep: true });
-
-// a pending debounced emit must not fire after the page is gone
-onBeforeUnmount(() => emitUpdate.cancel());
 </script>
 
 <template>

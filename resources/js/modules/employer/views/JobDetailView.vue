@@ -2,7 +2,9 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import PageHeader from '@/components/ui/PageHeader.vue';
+import RichTextContent from '@/components/ui/RichTextContent.vue';
 import StatCard from '@/components/ui/StatCard.vue';
+import { useLanguageStore } from '@/stores/language';
 import OperationNotice from '../components/OperationNotice.vue';
 import WorkspaceStatus from '../components/WorkspaceStatus.vue';
 import { employerApi } from '../api';
@@ -10,6 +12,7 @@ import { field, formatDate, humanize, panel, primaryButton, secondaryButton, use
 
 const route = useRoute();
 const router = useRouter();
+const { text: t } = useLanguageStore();
 const id = computed(() => route.params.id);
 const { data: job, loading, error, load, params, scoped } = useWorkspaceData(() => `/jobs/${id.value}`);
 const { data: details, load: loadDetails } = useWorkspaceData(() => `/jobs/${id.value}/recruitment`);
@@ -77,7 +80,11 @@ function saveDetails() {
         <section :class="panel" class="space-y-3">
           <h2 class="font-semibold">Vacancy preview</h2>
           <p class="text-sm text-secondary">Published {{ formatDate(job.published_at) }} · Expires {{ formatDate(job.expires_at) }}</p>
-          <p class="whitespace-pre-line text-sm text-strong">{{ job.description }}</p>
+          <RichTextContent :value="job.form?.description ?? job.description" class="text-sm text-strong" />
+          <div v-if="job.form?.hiring_process_document || job.form?.hiring_process" class="space-y-2">
+            <h3 class="text-sm font-semibold">{{ t('editor.hiringProcess') }}</h3>
+            <RichTextContent :value="job.form.hiring_process_document ?? job.form.hiring_process" class="text-sm text-strong" />
+          </div>
         </section>
 
         <div class="space-y-5">

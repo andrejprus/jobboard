@@ -40,7 +40,7 @@ return static function (array $ctx): array {
     $ownedJob = $ctx['owned_job'];
     $skills = $ctx['skill_ids'];
 
-    $get = static fn (string $name, string $path, string $actor, ?array $query, string $note, ?string $pathV1 = null): array => [
+    $get = static fn (string $name, ?string $path, string $actor, ?array $query, string $note, ?string $pathV1 = null): array => [
         'name' => $name, 'method' => 'GET', 'path' => $path, 'path_v1' => $pathV1, 'actor' => $actor,
         'query' => $query, 'body' => null, 'expect' => 200, 'write' => false, 'note' => $note,
     ];
@@ -74,6 +74,7 @@ return static function (array $ctx): array {
         $get('skills.search', '/api/skills', 'seeker', ['query' => 'a'], 'skill autocomplete (LIKE, limit 20)'),
         $get('employer.applications', '/api/employer/applications', 'employer', null, 'applications for the busiest employer', '/api/v1/employer/applications'),
         $get('seeker.applications', '/api/seeker/applications', 'seeker', null, 'applications for the busiest seeker', '/api/v1/candidate/applications'),
+        $get('seeker.applications.for-job', null, 'seeker', ['job_id' => $seeker['applied_job_id']], 'application lookup for a specific vacancy', '/api/v1/candidate/applications'),
         $get('candidates.search', '/api/candidates', 'employer', ['search' => $search['candidate']], 'candidate text search over name, email and skills', '/api/v1/employer/candidate-search'),
         $get('candidates.boolean', '/api/candidates', 'employer', ['search' => $search['boolean']], 'candidate Boolean search over name, email and skills', '/api/v1/employer/candidate-search'),
         $get('candidates.skills', '/api/candidates', 'employer', ['skills' => [$skills['php'], $skills['laravel']]], 'candidates having any of two skills, best match first', '/api/v1/employer/candidate-search'),

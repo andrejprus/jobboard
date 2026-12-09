@@ -17,4 +17,5 @@ return [
     'duplicate_language' => 'Ten język jest już w Twoim profilu.',
     'attachment_limit' => 'Do jednego projektu możesz dodać maksymalnie :max załączników.',
     'url_hosts' => 'Wpisz adres w jednej z tych domen: :hosts.',
+    'resume_replay_conflict' => 'Tego klucza ponowienia użyto już z innymi danymi CV.',
 ];

@@ -2,19 +2,22 @@
 
 namespace App\Http\Requests\Geography;
 
-use App\Models\Country;
-use App\Rules\ValidCountryCode;
-use App\Rules\ValidLocationHierarchy;
-use App\Validation\Fields;
+use App\Models\Geography\Country;
+use App\Rules\Fields;
+use App\Rules\Geography\ValidCountryCode;
+use App\Rules\Geography\ValidLocationHierarchy;
+use App\Rules\ValidCurrencyCode;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
 
-final class SaveGeographyRequest extends FormRequest
+abstract class SaveGeographyRequest extends FormRequest
 {
     use HasFluentRules;
+
+    protected const bool CREATE = false;
 
     protected function prepareForValidation(): void
     {
@@ -28,10 +31,11 @@ final class SaveGeographyRequest extends FormRequest
     public function rules(): array
     {
         $kind = $this->route('kind');
-        $create = $this->route('entry') === null;
+        $create = static::CREATE;
         $presence = fn ($rule) => $rule->required()->when(! $create, fn ($field) => $field->sometimes());
 
         return [
+            'locale' => FluentRule::string()->nullable()->regex(Fields::LOCALE_PATTERN),
             'name' => $presence(Fields::text(255)),
             'native_name' => FluentRule::string()
                 ->nullable()
@@ -64,7 +68,7 @@ final class SaveGeographyRequest extends FormRequest
                         Rule::unique('countries', 'code_alpha3')->ignore((int) $this->route('entry')),
                         Rule::prohibitedIf($this->input('code') === 'XK' || $this->route('entry') &&
                             Country::query()->whereKey((int) $this->route('entry'))->where('code', 'XK')->exists())],
-                    'currency_code' => ['nullable', 'regex:/^[A-Z]{3}$/D'],
+                    'currency_code' => FluentRule::field()->nullable()->rule(new ValidCurrencyCode),
                     'phone_code' => ['nullable', 'regex:/^\+?[0-9][0-9 -]{0,20}$/D'],
                     'allows_direct_cities' => FluentRule::boolean()->sometimes(),
                 ],
@@ -86,11 +90,25 @@ final class SaveGeographyRequest extends FormRequest
         ];
     }
 
+    public function placeData(): array
+    {
+        return $this->safe()->except('locale');
+    }
+
+    public function locale(): string
+    {
+        return $this->validated('locale') ?? app()->getLocale();
+    }
+
     public function after(): array
     {
-        return [function (Validator $validator): void {
-            foreach (array_keys((array) $this->input('labels', [])) as $code) {
-                if (! preg_match('/^[a-z]{2,3}(?:-[a-zA-Z]{2,4})?$/D', (string) $code)) {
+        return [static function (Validator $validator): void {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            foreach (array_keys($validator->validated()['labels'] ?? []) as $code) {
+                if (! preg_match(Fields::LOCALE_PATTERN, (string) $code)) {
                     $validator->errors()->add('labels', __('geography.language_code'));
                 }
             }

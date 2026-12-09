@@ -9,6 +9,8 @@ return [
         'withdrawn' => 'To zgłoszenie zostało wycofane.',
     ],
     'interview' => [
+        'future_start' => 'Wybierz godzinę rozpoczęcia w przyszłości.',
+        'invalid_period' => 'Rozmowa kwalifikacyjna musi zakończyć się po rozpoczęciu.',
         'completion_date' => 'Tylko rozmowy, które już się odbyły, można oznaczyć jako zakończone.',
         'closed' => 'Na zaproszenie na tę rozmowę nie można już odpowiedzieć.',
         'organizer' => 'Wybierz aktywnego członka zespołu uprawnionego do pracy nad tą ofertą.',

@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Validation;
 
-use App\Models\Candidate\ProfileEntry;
-use App\Models\Candidate\Resume;
-use App\Models\Category;
+use App\Models\CandidateProfiles\ProfileEntry;
+use App\Models\Resumes\Resume;
+use App\Models\JobCategories\Category;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;

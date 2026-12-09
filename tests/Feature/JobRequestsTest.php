@@ -2,12 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Http\Requests\StoreJobRequest;
-use App\Http\Requests\UpdateJobRequest;
-use App\Models\Category;
-use App\Models\JobType;
-use App\Models\Skill;
-use App\Models\User;
+use App\Http\Requests\Jobs\StoreJobRequest;
+use App\Http\Requests\Jobs\UpdateJobRequest;
+use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobType;
+use App\Models\Skills\Skill;
+use App\Models\Users\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;

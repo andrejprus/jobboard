@@ -9,7 +9,7 @@ final class CityResource extends LocationResource
     public function toArray(Request $request): array
     {
         return [
-            ...$this->fields($request),
+            ...$this->fields(),
             'type' => $this->type,
             'source' => $this->source,
             'external_id' => $this->external_id,
@@ -21,8 +21,8 @@ final class CityResource extends LocationResource
             'is_capital' => (bool) $this->is_capital,
             'is_regional_capital' => (bool) $this->is_regional_capital,
             'has_children' => false,
-            'region' => new RegionResource($this->whenLoaded('region')),
-            'country' => new CountryResource($this->whenLoaded('country')),
+            'region' => new RegionResource($this->whenLoaded('region'), $this->locale),
+            'country' => new CountryResource($this->whenLoaded('country'), $this->locale),
         ];
     }
 }

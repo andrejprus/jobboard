@@ -9,6 +9,8 @@ return [
         'withdrawn' => 'See avaldus on tagasi võetud.',
     ],
     'interview' => [
+        'future_start' => 'Valige tulevikus olev algusaeg.',
+        'invalid_period' => 'Vestluse lõpuaeg peab olema algusajast hilisem.',
         'completion_date' => 'Lõpetatuks saab märkida ainult juba toimunud töövestlusi.',
         'closed' => 'Selle töövestluse kutsele enam vastata ei saa.',
         'organizer' => 'Valige aktiivne meeskonnaliige, kellel on õigus selle töökohaga tegeleda.',

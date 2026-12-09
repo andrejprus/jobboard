@@ -17,4 +17,5 @@ return [
     'duplicate_language' => 'See keel on teie profiilis juba olemas.',
     'attachment_limit' => 'Ühele projektile saate lisada kuni :max manust.',
     'url_hosts' => 'Sisestage aadress ühel järgmistest domeenidest: :hosts.',
+    'resume_replay_conflict' => 'Seda kordusvõtit on juba kasutatud teistsuguste CV andmetega.',
 ];

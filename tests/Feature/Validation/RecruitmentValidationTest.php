@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Validation;
 
-use App\Models\Application;
-use App\Models\JobListing;
+use App\Models\Applications\Application;
+use App\Models\Jobs\JobListing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;

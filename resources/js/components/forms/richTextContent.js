@@ -3,10 +3,13 @@ const allowedNodes = new Set(['doc', 'paragraph', 'text', 'hardBreak', 'heading'
 const allowedMarks = new Set(['bold', 'italic', 'link']);
 
 export function safeRichTextUrl(value) {
-    if (typeof value !== 'string' || !/^https?:\/\//i.test(value.trim())) return null;
+    if (typeof value !== 'string') return null;
+    const address = value.trim();
+    if (!/^https?:\/\//i.test(address) || /[\x00-\x20\x7f\\]/.test(address) || address.length > 2048) return null;
     try {
-        const url = new URL(value.trim());
-        return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : null;
+        const url = new URL(address);
+        return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password && url.href.length <= 2048
+            ? url.href : null;
     } catch {
         return null;
     }
@@ -24,12 +27,14 @@ export function sanitizeRichText(html) {
             continue;
         }
         const href = element.tagName === 'A' ? safeRichTextUrl(element.getAttribute('href')) : null;
+        const start = element.tagName === 'OL' ? Number(element.getAttribute('start')) : null;
         for (const attribute of [...element.attributes]) element.removeAttribute(attribute.name);
         if (href) {
             element.setAttribute('href', href);
         } else if (element.tagName === 'A') {
             element.replaceWith(...element.childNodes);
         }
+        if (Number.isSafeInteger(start) && start > 1 && start <= 1000) element.setAttribute('start', String(start));
     }
 
     return fragment.innerHTML;
@@ -50,26 +55,54 @@ export function inputRichText(value) {
     return element.innerHTML;
 }
 
-export function sanitizeRichTextDocument(node) {
-    if (!node || !allowedNodes.has(node.type)) return undefined;
-    const value = { type: node.type };
-    if (node.type === 'text') {
-        if (typeof node.text !== 'string' || !node.text) return undefined;
-        value.text = node.text;
-    }
-    if (node.type === 'heading') value.attrs = { level: Number(node.attrs?.level) === 3 ? 3 : 2 };
-    if (node.type === 'orderedList' && Number.isSafeInteger(node.attrs?.start) && node.attrs.start > 0) {
-        value.attrs = { start: node.attrs.start };
-    }
-    if (Array.isArray(node.content)) value.content = node.content.map(sanitizeRichTextDocument).filter(Boolean);
-    if (Array.isArray(node.marks)) {
-        value.marks = node.marks.flatMap((mark) => {
-            if (!allowedMarks.has(mark?.type)) return [];
-            if (mark.type !== 'link') return [{ type: mark.type }];
-            const href = safeRichTextUrl(mark.attrs?.href);
-            return href ? [{ type: 'link', attrs: { href } }] : [];
-        });
-    }
+export function richTextFromPlain(text) {
+    const paragraphs = typeof text === 'string' ? text.split(/\r\n|[\n\r\v\f\x85\u2028\u2029]/) : [''];
+    return {
+        type: 'doc',
+        content: paragraphs.map((line) => line
+            ? { type: 'paragraph', content: [{ type: 'text', text: line }] }
+            : { type: 'paragraph' }),
+    };
+}
 
-    return value;
+export function richTextPlain(value) {
+    if (typeof value === 'string') return value;
+    if (value?.type === 'text') return typeof value.text === 'string' ? value.text : '';
+    if (value?.type === 'hardBreak') return '\n';
+    const children = Array.isArray(value?.content) ? value.content : [];
+    return children.map(richTextPlain).join(['paragraph', 'heading'].includes(value?.type) ? '' : '\n');
+}
+
+export function sanitizeRichTextDocument(document) {
+    if (document?.type !== 'doc') return undefined;
+    let remaining = 2500;
+    const root = cleanNode(document, 0);
+    return root?.content?.length ? root : richTextFromPlain('');
+
+    function cleanNode(node, depth) {
+        if (!node || !allowedNodes.has(node.type) || depth > 12 || remaining-- <= 0) return undefined;
+        const value = { type: node.type };
+        if (node.type === 'heading') value.attrs = { level: Number(node.attrs?.level) === 3 ? 3 : 2 };
+        if (node.type === 'orderedList') {
+            const start = node.attrs?.start;
+            value.attrs = { start: Number.isSafeInteger(start) && start > 0 && start <= 1000 ? start : 1 };
+        }
+        if (node.type === 'text') {
+            if (typeof node.text !== 'string' || !node.text) return undefined;
+            value.text = node.text;
+            const marks = new Map();
+            for (const mark of (Array.isArray(node.marks) ? node.marks.slice(0, 3) : [])) {
+                if (!allowedMarks.has(mark?.type) || marks.has(mark.type)) continue;
+                const href = mark.type === 'link' ? safeRichTextUrl(mark.attrs?.href) : null;
+                if (href) marks.set(mark.type, { type: 'link', attrs: { href } });
+                else if (mark.type !== 'link') marks.set(mark.type, { type: mark.type });
+            }
+            if (marks.size) value.marks = [...marks.values()];
+        } else if (Array.isArray(node.content) && node.type !== 'hardBreak') {
+            const children = node.content.slice(0, remaining).map((child) => cleanNode(child, depth + 1)).filter(Boolean);
+            if (children.length) value.content = children;
+        }
+
+        return value;
+    }
 }

@@ -9,6 +9,8 @@ return [
         'withdrawn' => 'Diese Bewerbung wurde zurückgezogen.',
     ],
     'interview' => [
+        'future_start' => 'Wählen Sie einen Beginn in der Zukunft.',
+        'invalid_period' => 'Das Vorstellungsgespräch muss nach seinem Beginn enden.',
         'completion_date' => 'Nur bereits stattgefundene Gespräche können als abgeschlossen markiert werden.',
         'closed' => 'Auf die Einladung zu diesem Gespräch kann nicht mehr geantwortet werden.',
         'organizer' => 'Wählen Sie ein aktives Teammitglied mit Zugriff auf diese Stelle.',

@@ -2,8 +2,8 @@
 
 namespace Tests\Unit\Cabinets;
 
-use App\Http\Middleware\EnsureUserHasRole;
-use App\Models\User;
+use App\Http\Middleware\Identity\EnsureUserHasRole;
+use App\Models\Users\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Tests\TestCase;

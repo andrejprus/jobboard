@@ -9,6 +9,8 @@ return [
         'withdrawn' => 'Ši paraiška buvo atsiimta.',
     ],
     'interview' => [
+        'future_start' => 'Pasirinkite pradžios laiką ateityje.',
+        'invalid_period' => 'Pokalbio pabaigos laikas turi būti vėlesnis už pradžios laiką.',
         'completion_date' => 'Kaip užbaigtus galima pažymėti tik jau įvykusius pokalbius.',
         'closed' => 'Atsakyti į šio pokalbio kvietimą nebegalima.',
         'organizer' => 'Pasirinkite aktyvų komandos narį, kuriam leidžiama dirbti su šia vakansija.',

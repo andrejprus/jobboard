@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Companies;
 
-use App\Models\Company;
-use App\Support\Companies\CompanyAccess;
-use App\Validation\CompanyFields;
+use App\Models\Companies\Company;
+use App\Services\CompanyTeams\CompanyAccess;
+use App\Rules\Companies\CompanyFields;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use SanderMuller\FluentValidation\HasFluentRules;

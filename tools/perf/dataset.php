@@ -531,6 +531,7 @@ final class PerfDataset
         $employer['applications'] = DB::table('applications')->join('job_listings', 'job_listings.id', '=', 'applications.job_id')->where('job_listings.company_id', $employer['company']['id'])->count();
         $seeker = $user($seekerId);
         $seeker['applications'] = DB::table('applications')->where('user_id', $seekerId)->count();
+        $seeker['applied_job_id'] = (int) DB::table('applications')->where('user_id', $seekerId)->orderBy('id')->value('job_id');
         $seeker['skills'] = DB::table('skill_user')->where('user_id', $seekerId)->count();
         $employerLight = $user($facts['light_company']) + ['company' => $company($facts['light_company'])];
         $employerLight['jobs'] = DB::table('job_listings')->where('company_id', $employerLight['company']['id'])->count();

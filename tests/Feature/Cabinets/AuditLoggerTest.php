@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Cabinets;
 
-use App\Models\AuditLog;
-use App\Models\Company;
-use App\Models\User;
-use App\Support\Audit\AuditLogger;
+use App\Models\Audit\AuditLog;
+use App\Models\Companies\Company;
+use App\Models\Users\User;
+use App\Services\Audit\AuditLogger;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -35,7 +35,7 @@ class AuditLoggerTest extends TestCase
 
         $this->assertSame($admin->id, $log->actor_id);
         $this->assertSame('company.verified', $log->action);
-        $this->assertSame(Company::class, $log->subject_type);
+        $this->assertSame((new Company)->getMorphClass(), $log->subject_type);
         $this->assertSame($company->id, $log->subject_id);
         $this->assertSame(['note' => 'documents checked'], $log->fresh()->meta);
         $this->assertSame('203.0.113.5', $log->ip);

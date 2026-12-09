@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Validation;
 
-use App\Models\JobListing;
+use App\Models\Jobs\JobListing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;

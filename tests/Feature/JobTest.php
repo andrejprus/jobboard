@@ -2,12 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Models\Category;
-use App\Models\Company;
-use App\Models\JobListing;
-use App\Models\JobType;
-use App\Models\Skill;
-use App\Models\User;
+use App\Models\JobCategories\Category;
+use App\Models\Companies\Company;
+use App\Models\Jobs\JobListing;
+use App\Models\JobCategories\JobType;
+use App\Models\Skills\Skill;
+use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;

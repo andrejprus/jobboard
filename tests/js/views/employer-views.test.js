@@ -214,11 +214,29 @@ describe('CandidateSearch', () => {
         { id: 8, name: 'Kim', email: 'kim@example.com', skills: [] },
     ];
 
+    it('discards a late directory response after switching companies', async () => {
+        const previous = deferred();
+        api.get.mockImplementation((url, { params } = {}) => {
+            if (params.company_id === '10') return previous.promise;
+            return Promise.resolve({ data: { data: [{ id: 8, name: 'New company candidate', skills: [] }] } });
+        });
+        const { wrapper, router } = await mountPage(CandidateSearch, { path: '/employer/search?company_id=10', user: employer });
+
+        await router.push('/employer/search?company_id=20');
+        await flushPromises();
+        expect(wrapper.text()).toContain('New company candidate');
+        previous.resolve({ data: { data: candidates } });
+        await flushPromises();
+
+        expect(wrapper.text()).toContain('New company candidate');
+        expect(wrapper.text()).not.toContain('Sam Seeker');
+    });
+
     it('regression: candidate search uses the api client with params, not a Bearer token', async () => {
         api.get.mockResolvedValue({ data: { data: candidates } });
         const { wrapper } = await mountPage(CandidateSearch, { path: '/employer/search', user: employer });
 
-        expect(api.get).toHaveBeenCalledWith('/candidates', { params: {} });
+        expect(api.get).toHaveBeenCalledWith('/candidates', { params: {}, signal: expect.any(AbortSignal) });
         const rows = wrapper.findAll('[data-test="candidate"]');
         expect(rows).toHaveLength(2);
         expect(rows[0].text()).toContain('1 Matched Skills');
@@ -228,7 +246,7 @@ describe('CandidateSearch', () => {
         await wrapper.find('#keywords').setValue(' PHP AND Laravel ');
         await wrapper.find('#keywords').trigger('keyup', { key: 'Enter' });
         await flushPromises();
-        expect(api.get).toHaveBeenLastCalledWith('/candidates', { params: { search: 'PHP AND Laravel' } });
+        expect(api.get).toHaveBeenLastCalledWith('/candidates', { params: { search: 'PHP AND Laravel' }, signal: expect.any(AbortSignal) });
     });
 
     it('searches by the picked skills', async () => {
@@ -245,7 +263,7 @@ describe('CandidateSearch', () => {
 
         await wrapper.findAll('button').find((b) => b.text() === 'Search Candidates').trigger('click');
         await flushPromises();
-        expect(api.get).toHaveBeenLastCalledWith('/candidates', { params: { skills: [3] } });
+        expect(api.get).toHaveBeenLastCalledWith('/candidates', { params: { skills: [3] }, signal: expect.any(AbortSignal) });
     });
 
     it('shows loading and error states', async () => {
@@ -265,13 +283,30 @@ describe('CandidateSearch', () => {
 });
 
 describe('CandidateMatch', () => {
+    it('can open the second page of matches within the selected company', async () => {
+        api.get.mockImplementation((url, { params } = {}) => {
+            const page = params?.page ?? 1;
+            return Promise.resolve({ data: {
+                job: { id: 42, title: 'Engineer' },
+                candidates: { data: [{ id: page, name: `Candidate page ${page}`, skills: [] }], total: 16, current_page: page, last_page: 2 },
+            } });
+        });
+        const { wrapper } = await mountPage(CandidateMatch, { path: '/jobs/42/match?company_id=12', user: employer });
+        expect(wrapper.text()).toContain('Candidate page 1');
+        await wrapper.get('button[aria-label="Page 2 of 2"]').trigger('click');
+        await flushPromises();
+        expect(wrapper.text()).toContain('Candidate page 2');
+        expect(wrapper.text()).not.toContain('Candidate page 1');
+        expect(api.get).toHaveBeenLastCalledWith('/jobs/42/matches', expect.objectContaining({ params: { company_id: '12', page: 2 } }));
+    });
+
     it('regression: candidate match shows the job title and an empty list for a job without skills', async () => {
         api.get.mockResolvedValue({ data: { job: { id: 43, title: 'Junior Vue Developer', slug: 'junior-vue-developer' }, candidates: { data: [], total: 0 } } });
         const { wrapper } = await mountPage(CandidateMatch, { path: '/jobs/43/match', user: employer });
 
         // one request, to the match endpoint only (no /api/jobs/{id} lookup by id)
         expect(api.get).toHaveBeenCalledTimes(1);
-        expect(api.get).toHaveBeenCalledWith('/jobs/43/matches');
+        expect(api.get).toHaveBeenCalledWith('/jobs/43/matches', { params: {}, signal: expect.any(AbortSignal) });
         expect(wrapper.find('h1').text()).toBe('Candidate Matches for Junior Vue Developer');
         expect(wrapper.find('a[href="/jobs/junior-vue-developer"]').exists()).toBe(true);
         expect(wrapper.text()).toContain('No matching candidates found.');
@@ -300,7 +335,7 @@ describe('CandidateMatch', () => {
 
         api.get.mockRejectedValue(httpError(403, { message: 'You can only match candidates for your own jobs.' }));
         const forbidden = await mountPage(CandidateMatch, { path: '/jobs/9/match', user: employer });
-        expect(forbidden.wrapper.find('[role="alert"]').text()).toBe('You can only match candidates for your own jobs.');
+        expect(forbidden.wrapper.find('[role="alert"]').text()).toContain('You can only match candidates for your own jobs.');
     });
 
     it('shows a loading state', async () => {

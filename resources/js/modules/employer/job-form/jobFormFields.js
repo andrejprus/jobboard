@@ -1,3 +1,5 @@
+import { richTextPlain } from '@/components/forms/richTextContent';
+
 export const steps = [
     { value: 'basics', label: 'Vacancy details' },
     { value: 'description', label: 'Description' },
@@ -20,7 +22,7 @@ export function defaults() {
         title: '', category_id: null, subcategory_id: null, job_type_id: null, language: 'en', work_format: 'onsite',
         career_level: null, department_id: null, recruiter_id: null, priority: 'normal', openings: 1,
         summary: '', description: { type: 'doc', content: [{ type: 'paragraph' }] }, responsibilities: [],
-        requirements: [], preferred_qualifications: [], benefits: [], hiring_process: '', education_level: null,
+        requirements: [], preferred_qualifications: [], benefits: [], hiring_process: '', hiring_process_document: null, education_level: null,
         salary: { min: null, max: null, currency: null, period: null, basis: 'unknown', negotiable: false, visible: true },
         location: { country: null, region_id: null, city_id: null, city_name: '', postal_code: '', latitude: null, longitude: null,
             remote_countries: [], relocation: false, visa_sponsorship: false },
@@ -58,7 +60,7 @@ const stages = {
     title: 'basics', category_id: 'basics', subcategory_id: 'basics', job_type_id: 'basics',
     language: 'basics', work_format: 'basics', career_level: 'basics', department_id: 'basics',
     recruiter_id: 'basics', priority: 'basics', openings: 'basics',
-    summary: 'description', description: 'description', hiring_process: 'description',
+    summary: 'description', description: 'description', hiring_process: 'description', hiring_process_document: 'description',
     ...Object.fromEntries(Object.keys(taskLists).map((field) => [field, 'description'])),
     salary: 'location', location: 'location',
     education_level: 'qualifications', required_skill_ids: 'qualifications', preferred_skill_ids: 'qualifications',
@@ -73,13 +75,7 @@ export function lines(value) {
     return String(value ?? '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
 }
 
-export function documentText(node) {
-    if (!node) return '';
-    if (node.type === 'text') return node.text ?? '';
-    if (node.type === 'hardBreak') return '\n';
-    const separator = ['paragraph', 'heading'].includes(node.type) ? '' : '\n';
-    return (node.content ?? []).map(documentText).join(separator);
-}
+export const documentText = richTextPlain;
 
 export function validateStep(step, form) {
     const messages = {};

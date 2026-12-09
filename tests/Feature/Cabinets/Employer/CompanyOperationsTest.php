@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Cabinets\Employer;
 
-use App\Models\Application;
-use App\Models\JobListing;
+use App\Models\Applications\Application;
+use App\Models\Jobs\JobListing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
@@ -79,6 +79,14 @@ class CompanyOperationsTest extends TestCase
         $candidate->settings()->update(['data' => json_encode([])]);
         $this->travel(31)->days();
         $this->getJson($path)->assertOk()->assertJsonCount(0, 'data');
+
+        $entry = ['list_id' => $list, 'application_id' => $application->id];
+        $this->assertDatabaseHas('recruitment_talent_entries', $entry);
+
+        $this->artisan('schedule:test', ['--name' => 'prune-expired-talent-entries'])->assertSuccessful();
+
+        $this->assertDatabaseMissing('recruitment_talent_entries', $entry);
+        $this->assertModelExists($application);
     }
 
     public function test_reports_count_real_company_data_and_export_only_selected_columns(): void

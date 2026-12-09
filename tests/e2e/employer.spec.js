@@ -41,11 +41,19 @@ test('employer saves and reloads a private vacancy draft, resolves publication e
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await expect(editor).toBeFocused();
     await editor.fill(content);
-    await page.getByRole('button', { name: 'Add link', exact: true }).click();
+    const descriptionField = page.locator('.form-field').filter({ has: editor });
+    await editor.press('ControlOrMeta+a');
+    await descriptionField.getByRole('button', { name: 'Bold', exact: true }).click();
+    await expect(editor.locator('strong')).toHaveText(content);
+    await descriptionField.getByRole('button', { name: 'Add link', exact: true }).click();
     await page.getByLabel('Link address').fill('not-a-url');
     await page.getByRole('button', { name: 'Apply link', exact: true }).click();
     await expect(page.getByText('Enter a valid HTTP or HTTPS address.')).toBeVisible();
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    const hiring = page.getByRole('textbox', { name: 'Hiring process', exact: true });
+    await hiring.fill('Meet the team during a short workshop.');
+    await hiring.press('ControlOrMeta+a');
+    await page.locator('.form-field').filter({ has: hiring }).getByRole('button', { name: 'Italic', exact: true }).click();
 
     await page.getByRole('button', { name: 'Applications', exact: true }).click();
     await page.getByRole('button', { name: 'Add screening question' }).click();
@@ -54,7 +62,8 @@ test('employer saves and reloads a private vacancy draft, resolves publication e
     await page.getByRole('button', { name: 'Preview vacancy' }).click();
     const preview = page.getByRole('article');
     await expect(preview.getByRole('heading', { name: title })).toBeVisible();
-    await expect(preview.getByText(content)).toBeVisible();
+    await expect(preview.locator('strong')).toHaveText(content);
+    await expect(preview.locator('em')).toHaveText('Meet the team during a short workshop.');
     await expect(preview.getByText('not-a-url')).toHaveCount(0);
 
     const publication = responseFor(page, 'POST', draftPath + '/publish');
@@ -72,8 +81,15 @@ test('employer saves and reloads a private vacancy draft, resolves publication e
     const jobId = published.published_job.id;
     await expect(page).toHaveURL(new RegExp(`/employer/jobs/${jobId}(?:\\?|$)`));
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
+    await expect(page.locator('.rich-text strong')).toHaveText(content);
+    await expect(page.locator('.rich-text em')).toHaveText('Meet the team during a short workshop.');
     const listed = await anonymousJob(request, title);
     expect(listed).toMatchObject({ id: jobId });
+    const publicPage = await page.context().newPage();
+    await publicPage.goto(`/jobs/${listed.slug}`);
+    await expect(publicPage.getByTestId('description').locator('strong')).toHaveText(content);
+    await expect(publicPage.locator('.rich-text em')).toHaveText('Meet the team during a short workshop.');
+    await publicPage.close();
 
     await page.getByRole('link', { name: 'Edit vacancy' }).click();
     await expect(titleField).toHaveValue(title);

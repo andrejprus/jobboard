@@ -6,7 +6,7 @@
 |--------------------------------------------------------------------------
 |
 | Each cabinet has a label and the abilities (permission strings) its accounts hold. Every ability
-| becomes a Laravel Gate (App\Support\Cabinets\Cabinets::registerGates()), so routes can use
+| becomes a Laravel Gate (App\Services\Identity\Cabinets::registerGates()), so routes can use
 | `can:applications.own` or `can:admin.users`. The cabinet of an account is User::cabinet().
 |
 | candidate: `legacy_role` is the stored `users.role` value (`seeker`) of candidate accounts.
@@ -51,6 +51,7 @@ return [
             'admin.users',
             'admin.users.roles',
             'admin.users.export',
+            'admin.users.delete',
             'admin.candidates',
             'admin.companies',
             'admin.jobs',
@@ -68,6 +69,7 @@ return [
         'sensitive' => [
             'admin.pii',
             'admin.messages.review',
+            'admin.users.delete',
         ],
         'levels' => [
             'owner' => [
@@ -75,6 +77,7 @@ return [
                 'admin.users',
                 'admin.users.roles',
                 'admin.users.export',
+                'admin.users.delete',
                 'admin.candidates',
                 'admin.companies',
                 'admin.jobs',

@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Support\Geography\ImportGeographyAction;
-use App\Support\Geography\ImportGeographyDataset;
+use App\Actions\Geography\ImportGeographyAction;
+use App\Services\Geography\ImportGeographyDataset;
 use Illuminate\Database\Seeder;
 
 class GeographySeeder extends Seeder

@@ -18,6 +18,20 @@ describe('job store', () => {
     });
 
     describe('fetchJobs', () => {
+        it('keeps the most recent catalogue filter when requests finish out of order', async () => {
+            const slow = deferred();
+            const current = [makeJob({ title: 'Newest result' })];
+            const meta = { current_page: 1, last_page: 1, total: 1 };
+            api.get.mockReturnValueOnce(slow.promise).mockResolvedValueOnce({ data: { data: current, meta } });
+
+            const old = store.fetchJobs({ search: 'previous' });
+            await store.fetchJobs({ search: 'current' });
+            slow.resolve({ data: { data: [makeJob({ title: 'Previous result' })], meta } });
+            await old;
+
+            expect(store.jobs).toEqual(current);
+        });
+
         it('loads a page of jobs with the filters and stores the pagination', async () => {
             const pending = deferred();
             api.get.mockReturnValue(pending.promise);
@@ -57,6 +71,19 @@ describe('job store', () => {
     });
 
     describe('fetchJob', () => {
+        it('keeps the newest vacancy when an older response finishes last', async () => {
+            const first = deferred();
+            const second = makeJob({ slug: 'next-job', title: 'Newest vacancy' });
+            api.get.mockReturnValueOnce(first.promise).mockResolvedValueOnce({ data: { data: second } });
+
+            const older = store.fetchJob('old-job');
+            await store.fetchJob('next-job');
+            first.resolve({ data: { data: makeJob({ slug: 'old-job' }) } });
+
+            expect(await older).toBeNull();
+            expect(store.job).toEqual(second);
+        });
+
         it('loads one job by slug (URL-encoded) and returns it', async () => {
             api.get.mockResolvedValue({ data: { data: makeJob() } });
             const job = await store.fetchJob('senior-laravel-developer');

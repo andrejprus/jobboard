@@ -84,7 +84,7 @@ async function logout() {
   <div class="employer-shell min-h-screen" :data-sidebar-collapsed="collapsed">
     <SkipLink />
 
-    <header class="employer-topbar sticky top-0 z-30 flex h-14 items-center gap-3 px-4">
+    <header class="employer-topbar sticky top-0 z-30 flex h-14 items-center gap-1 px-2 sm:gap-3 sm:px-4">
       <button
         ref="panelToggle"
         type="button"
@@ -107,7 +107,7 @@ async function logout() {
       </RouterLink>
       <div class="employer-topbar__company min-w-0 truncate" data-slot="company-name">
         <slot name="company-name">
-          <select v-if="companies.length > 1" :value="selectedCompany?.id" :aria-label="language.text('navigation.activeCompany')" class="max-w-52 rounded-md border-subtle py-1 text-sm" @change="selectCompany">
+          <select v-if="companies.length > 1" :value="selectedCompany?.id" :aria-label="language.text('navigation.activeCompany')" class="max-w-full rounded-md border-subtle py-1 text-sm sm:max-w-52" @change="selectCompany">
             <option v-for="company in companies" :key="company.id" :value="company.id">{{ company.name }}</option>
           </select>
           <span v-else>{{ companyName }}</span>
@@ -115,7 +115,7 @@ async function logout() {
       </div>
 
       <div class="ml-auto flex items-center gap-1">
-        <RouterLink :to="companyRoute('/employer/candidate-search')" v-if="companyAvailable && (!selectedCompany?.abilities || selectedCompany.abilities.includes('candidates.search'))" class="workspace-action inline-flex min-h-9 items-center rounded-md px-2 text-secondary hover:bg-surface-muted" aria-label="Search candidates"><UiIcon name="search" size="navigation" /></RouterLink>
+        <RouterLink :to="companyRoute('/employer/candidate-search')" v-if="companyAvailable && (!selectedCompany?.abilities || selectedCompany.abilities.includes('candidates.search'))" class="workspace-action hidden min-h-9 items-center rounded-md px-2 text-secondary hover:bg-surface-muted sm:inline-flex" :aria-label="language.text('navigation.employer.candidate-search')"><UiIcon name="search" size="navigation" /></RouterLink>
         <RouterLink :to="companyRoute('/employer/notifications')" class="workspace-action relative inline-flex min-h-9 items-center rounded-md px-2 text-secondary hover:bg-surface-muted" :aria-label="language.text('navigation.unreadNotifications', undefined, { count: indicators.notifications.value })">
           <UiIcon name="notifications" size="navigation" />
           <span v-if="indicators.notifications.value" aria-hidden="true" class="absolute right-0 top-0 rounded bg-info-surface px-0.5 text-meta text-info">{{ indicators.notifications.value }}</span>
@@ -129,9 +129,10 @@ async function logout() {
         </RouterLink>
 
         <RouterLink v-if="companyAvailable && selectedCompany?.can_create_jobs !== false" v-slot="{ href, navigate }" :to="companyRoute('/employer/jobs/new')" custom>
-          <a :href="href" class="employer-cta inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold" data-test="post-job" @click="navigate">
+          <a :href="href" class="employer-cta inline-flex min-w-9 shrink-0 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-semibold md:px-3"
+            :aria-label="language.text('navigation.postJob', copy.layout.postJob)" data-test="post-job" @click="navigate">
             <UiIcon name="add" size="button" />
-            {{ language.text('navigation.postJob', copy.layout.postJob) }}
+            <span class="hidden md:inline">{{ language.text('navigation.postJob', copy.layout.postJob) }}</span>
           </a>
         </RouterLink>
 

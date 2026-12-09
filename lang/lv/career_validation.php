@@ -17,4 +17,5 @@ return [
     'duplicate_language' => 'Šī valoda jau ir norādīta jūsu profilā.',
     'attachment_limit' => 'Vienam projektam var pievienot līdz :max pielikumiem.',
     'url_hosts' => 'Ievadiet adresi kādā no šiem domēniem: :hosts.',
+    'resume_replay_conflict' => 'Šī atkārtojuma atslēga jau izmantota ar citiem CV datiem.',
 ];

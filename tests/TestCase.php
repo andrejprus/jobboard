@@ -2,15 +2,15 @@
 
 namespace Tests;
 
-use App\Models\City;
-use App\Models\Company;
-use App\Models\Country;
-use App\Models\Region;
-use App\Models\User;
-use App\Support\Cabinets\AdminLevel;
+use App\Models\Geography\City;
+use App\Models\Companies\Company;
+use App\Models\Geography\Country;
+use App\Models\Geography\Region;
+use App\Models\Users\User;
 use App\Support\Geography\GeographyNames;
-use Illuminate\Support\Str;
+use App\Enums\Identity\AdminLevel;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Str;
 
 abstract class TestCase extends BaseTestCase
 {

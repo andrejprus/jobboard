@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Actions\Users;
+
+use App\Enums\Users\PrivacyRequestStatus;
+use App\Models\Users\User;
+use App\Services\Audit\AuditLogger;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use InvalidArgumentException;
+use stdClass;
+
+final readonly class ReviewPrivacyRequest
+{
+    public function __construct(private AuditLogger $audit) {}
+
+    public function handle(User $actor, int $requestId, PrivacyRequestStatus $status, string $note): stdClass
+    {
+        if (! in_array($status, [PrivacyRequestStatus::Approved, PrivacyRequestStatus::Rejected], true)) {
+            throw new InvalidArgumentException('A privacy review must approve or reject the request.');
+        }
+
+        return DB::transaction(function () use ($actor, $requestId, $status, $note): stdClass {
+            Gate::forUser($actor)->authorize('admin.users.export');
+            $query = DB::table('candidate_privacy_requests')->where('id', $requestId);
+            $entry = $query->firstOrFail();
+            $changed = (clone $query)->where('status', PrivacyRequestStatus::Pending->value)->update([
+                'status' => $status->value, 'resolved_by' => $actor->id,
+                'resolution_note' => $note, 'updated_at' => now(),
+            ]);
+            abort_unless($changed === 1, 409, __('admin_validation.privacy_request_already_resolved'));
+
+            $this->audit->record('user.privacy_request_resolved', User::find($entry->user_id), [
+                'request_id' => $requestId, 'kind' => $entry->kind, 'status' => $status->value,
+            ]);
+
+            return $query->firstOrFail(['id', 'kind', 'status', 'resolution_note']);
+        }, attempts: 3);
+    }
+}

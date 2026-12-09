@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\Conversation;
-use App\Models\User;
+use App\Models\Messaging\Conversation;
+use App\Models\Users\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;

@@ -2,18 +2,30 @@
 
 namespace App\Http\Requests\Companies;
 
-use App\Validation\Fields;
+use App\Rules\Fields;
 use Illuminate\Foundation\Http\FormRequest;
+use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
 
-final class CompanyFilterRequest extends FormRequest
+class CompanyFilterRequest extends FormRequest
 {
     use HasFluentRules;
 
     public function rules(): array
     {
         return [
-            'company_id' => Fields::id()->sometimes(),
+            ...self::companyRules(),
+            'include' => FluentRule::field()->missing(),
         ];
+    }
+
+    public static function companyRules(): array
+    {
+        return ['company_id' => Fields::id()->sometimes()->required()];
+    }
+
+    public function companyId(): ?int
+    {
+        return $this->safe()->nullableInteger('company_id');
     }
 }

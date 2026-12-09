@@ -1,8 +1,9 @@
 <?php
 
-use App\Http\Middleware\EnsureUserHasRole;
-use App\Http\Middleware\UseManagedLanguage;
-use App\Support\Admin\RecordApiMetrics;
+use App\Http\Middleware\Identity\EnsureUserHasRole;
+use App\Http\Middleware\Localization\UseManagedLanguage;
+use App\Exceptions\Identity\AccountSuspended;
+use App\Http\Middleware\SystemHealth\RecordApiMetrics;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,6 +18,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+        $middleware->trimStrings(except: [
+            'form.description.*.text',
+            'content.formatted.*.text',
+            '*_document.*.text',
+        ]);
         $middleware->prependToGroup('api', RecordApiMetrics::class);
         $middleware->appendToGroup('api', UseManagedLanguage::class);
 
@@ -29,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api', 'api/*') ? null : '/login');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(fn (AccountSuspended $error) => response()->json(['message' => $error->getMessage()], $error->getStatusCode()));
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api', 'api/*') || $request->expectsJson(),
         );

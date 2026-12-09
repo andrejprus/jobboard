@@ -1,9 +1,5 @@
 <?php
 
-use App\Http\Controllers\Api\V1\Candidate\WorkPreferencesController;
-use Illuminate\Support\Facades\Route;
+use App\Enums\BusinessModule;
 
-Route::middleware('can:profile.own')->group(function () {
-    Route::get('/preferences', [WorkPreferencesController::class, 'show'])->name('preferences.show');
-    Route::patch('/preferences', [WorkPreferencesController::class, 'update'])->name('preferences.update');
-});
+BusinessModule::CandidateProfiles->mount('candidate-preferences');

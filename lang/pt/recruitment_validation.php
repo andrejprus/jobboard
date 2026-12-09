@@ -9,6 +9,8 @@ return [
         'withdrawn' => 'Esta candidatura foi retirada.',
     ],
     'interview' => [
+        'future_start' => 'Escolha um horário de início no futuro.',
+        'invalid_period' => 'A entrevista deve terminar depois de começar.',
         'completion_date' => 'Só é possível marcar como concluídas as entrevistas que já decorreram.',
         'closed' => 'Já não é possível responder ao convite para esta entrevista.',
         'organizer' => 'Selecione um membro ativo da equipa com acesso a esta vaga.',

@@ -7,4 +7,10 @@ return [
     'label_language_code' => 'Usa i codici lingua per i nomi localizzati.',
     'privacy_request_already_resolved' => 'Questa richiesta è già stata risolta.',
     'verification_storage_unavailable' => 'L’archivio dei documenti non è disponibile.',
+    'notification_key_conflict' => 'Questa chiave di notifica è già stata usata con un contenuto diverso.',
+    'account_deleted' => 'Questo account è stato eliminato.',
+    'active_owner_required' => 'Deve rimanere almeno un proprietario attivo.',
+    'deletion_requires_approval' => 'Approva la richiesta di eliminazione prima di eseguirla.',
+    'deletion_requires_candidate' => 'Con questa richiesta puoi eliminare solo l’account di un candidato.',
+    'deleted_account_name' => 'Account eliminato',
 ];

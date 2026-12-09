@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Cabinets;
 
-use App\Models\Company;
-use App\Models\JobListing;
-use App\Models\Report;
-use App\Models\User;
+use App\Models\Companies\Company;
+use App\Models\Jobs\JobListing;
+use App\Models\Moderation\Report;
+use App\Models\Users\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;

@@ -1,121 +1,72 @@
 {
   "version": 1,
   "review": {
-    "purpose": "Current exceptions reviewed during introduction of the backend architecture check. Resolve exceptions by removing the code and its exact fingerprint together. The check never writes this file.",
-    "raw-eloquent-response": "Existing ORM-shaped payloads for employer companies, lookup data, resume alerts and candidate pages. Keep compatibility while replacing them with allowlisted projections.",
-    "unbounded-api-collection": "Existing queries without a visible cap in application history, saved alerts, skills, languages, resumes and employer selection data. Introduce a documented cap or pagination before dropping each exception."
+    "purpose": "Каждая запись фиксирует известное исключение. При устранении ограничения удалите соответствующую запись. Анализатор не изменяет этот файл.",
+    "unbounded-api-collection": "Сохраняются существующие непагинированные ответы API. Проверка следует за перенесёнными выборками через collection-sources.php. Сокращение выдачи требует управляемого перехода клиентов."
   },
   "entries": [
     {
-      "path": "app/Http/Controllers/Api/ApplicationController.php",
+      "path": "app/Queries/Applications/LegacyApplications.php",
       "rule": "unbounded-api-collection",
-      "scope": "App\\Http\\Controllers\\Api\\ApplicationController::seekerIndex",
-      "digest": "d31cf7cbb372afa2fd8f55ee67ead29ddad36104accc19d4992745fac95c185e",
-      "source": "$applications <- $request->user()->applications()->with(['job.company'])->latest()->orderByDesc('id')->get()",
+      "scope": "App\\Queries\\Applications\\LegacyApplications::seekerApplications",
+      "digest": "0a5faa8b23039df7c5fe2305245f8191c40bad4743ce3e299d5934af3d98df61",
+      "source": "$user->applications()->with('job.company')->latest()->orderByDesc('id')->get()",
       "count": 1
     },
     {
-      "path": "app/Http/Controllers/Api/ProfileController.php",
+      "path": "app/Queries/CompanyTeams/CompanyTeam.php",
       "rule": "unbounded-api-collection",
-      "scope": "App\\Http\\Controllers\\Api\\ProfileController::updateSkills",
-      "digest": "6a9e2d8b717bb28a4c34d02150da7f5d7a28cf7101b1b8214105f22018fbea24",
-      "source": "$user->skills()->orderBy('skills.name')->get()->map(fn(Skill $skill) => ['id' => $skill->id, 'name' => $skill->name])->values() <- $request->user()",
+      "scope": "App\\Queries\\CompanyTeams\\CompanyTeam::eligible",
+      "digest": "0491fc63f26af8e9e7b9bbbd81848afdda083649eb77cbc89f81711c4065e871",
+      "source": "User::query()->employers()->whereNull('blocked_at')->where(function ($query) use ($company) { $query->whereKey($company->user_id)->orWhereIn('id', CompanyMember::query()…",
       "count": 1
     },
     {
-      "path": "app/Http/Controllers/Api/ResumeAlertController.php",
-      "rule": "raw-eloquent-response",
-      "scope": "App\\Http\\Controllers\\Api\\ResumeAlertController::store",
-      "digest": "8fcfef22130c32ae4fd8e5b23462b825e37d3d782e830f3cb7ff444155294f35",
-      "source": "$alert <- $request->user()->resumeAlerts()->create($validated)",
-      "count": 1
-    },
-    {
-      "path": "app/Http/Controllers/Api/ResumeAlertController.php",
-      "rule": "raw-eloquent-response",
-      "scope": "App\\Http\\Controllers\\Api\\ResumeAlertController::index",
-      "digest": "fa8cd6c547c2a294c124d73ac56631e512d1da8f446ea550158aa624a25a0673",
-      "source": "$request->user()->resumeAlerts()->latest()->latest('id')->get()",
-      "count": 1
-    },
-    {
-      "path": "app/Http/Controllers/Api/ResumeAlertController.php",
+      "path": "app/Queries/Jobs/JobFormQuery.php",
       "rule": "unbounded-api-collection",
-      "scope": "App\\Http\\Controllers\\Api\\ResumeAlertController::index",
-      "digest": "fa8cd6c547c2a294c124d73ac56631e512d1da8f446ea550158aa624a25a0673",
-      "source": "$request->user()->resumeAlerts()->latest()->latest('id')->get()",
-      "count": 1
-    },
-    {
-      "path": "app/Http/Controllers/Api/V1/Admin/LanguageController.php",
-      "rule": "unbounded-api-collection",
-      "scope": "App\\Http\\Controllers\\Api\\V1\\Admin\\LanguageController::index",
-      "digest": "68e7c644fbfaf4366f56df3f9ddd873de6bd6a832c0c3acc40261674b4afb8a0",
-      "source": "$rows->map($languages->coverage(...)) <- DB::table('managed_languages')->orderByDesc('is_default')->orderBy('code')->get()",
-      "count": 1
-    },
-    {
-      "path": "app/Http/Controllers/Api/V1/Admin/LanguageController.php",
-      "rule": "unbounded-api-collection",
-      "scope": "App\\Http\\Controllers\\Api\\V1\\Admin\\LanguageController::publicLanguages",
-      "digest": "cfb685ff643c8d69e1d9913295cc2fb6374d559732e9d08104cc72da1c48978d",
-      "source": "DB::table('managed_languages')->where('active', true)->orderByDesc('is_default')->orderBy('code')->get(['code', 'name', 'is_default'])",
-      "count": 1
-    },
-    {
-      "path": "app/Http/Controllers/Api/V1/Candidate/DashboardController.php",
-      "rule": "raw-eloquent-response",
-      "scope": "App\\Http\\Controllers\\Api\\V1\\Candidate\\DashboardController::__invoke",
-      "digest": "b8b5042f11fd1e7ce879ef6aa745594a97544f18fbe96b034ceff3ce83495477",
-      "source": "$invitedJobs <- JobListing::query()->available()->join('candidate_activity_events as event', 'event.subject_id', '=', 'job_listings.id')->join('companies', 'companies.id…",
-      "count": 1
-    },
-    {
-      "path": "app/Http/Controllers/Api/V1/Candidate/DiscoveryController.php",
-      "rule": "raw-eloquent-response",
-      "scope": "App\\Http\\Controllers\\Api\\V1\\Candidate\\DiscoveryController::companies",
-      "digest": "5833f758c3669afe23760e6273981bf07c0a87ba73c1846be0f5049282464ab7",
-      "source": "$query->orderBy('name')->limit(200)->get(['id', 'name']) <- Company::query()",
-      "count": 1
-    },
-    {
-      "path": "app/Http/Controllers/Api/V1/Candidate/ResumeController.php",
-      "rule": "unbounded-api-collection",
-      "scope": "App\\Http\\Controllers\\Api\\V1\\Candidate\\ResumeController::index",
-      "digest": "6e63aadae89f4ab645ed764c5bdb99fcc8e3cbcf09996c4894182b73bcac8011",
-      "source": "$resumes <- Resume::query()->where('user_id', $request->user()->id)->with(['versions', 'grants.company:id,name'])->orderByDesc('is_primary')->latest('updated_at')->order…",
-      "count": 1
-    },
-    {
-      "path": "app/Http/Controllers/Api/V1/Candidate/ResumeGrantController.php",
-      "rule": "unbounded-api-collection",
-      "scope": "App\\Http\\Controllers\\Api\\V1\\Candidate\\ResumeGrantController::employerIndex",
-      "digest": "cbe8ee8fb42d4e64d8e4fe7073ec9881c70a0ff883e7897e7bfd196dd25d43ae",
-      "source": "$grants <- ResumeGrant::query()->availableTo($company)->whereHas('version.resume', fn(Builder $resume) => $resume->where('user_id', $candidate))->with('version.resume')-…",
-      "count": 1
-    },
-    {
-      "path": "app/Http/Controllers/Api/V1/Employer/JobFormController.php",
-      "rule": "unbounded-api-collection",
-      "scope": "App\\Http\\Controllers\\Api\\V1\\Employer\\JobFormController::options",
-      "digest": "b53e408fbaf38a262babfd788607ad0a9ba3bca99dc50159f6131ed8485d5865",
-      "source": "$recruiters <- User::query()->employers()->whereNull('blocked_at')->whereIn('id', $members->push($company->user_id))->orderBy('name')->get()->filter(fn(User $staff) => C…",
-      "count": 1
-    },
-    {
-      "path": "app/Http/Controllers/Api/V1/Employer/JobFormController.php",
-      "rule": "unbounded-api-collection",
-      "scope": "App\\Http\\Controllers\\Api\\V1\\Employer\\JobFormController::options",
-      "digest": "f66c80836c5bf63788d90f53d08f7636e8b625a8facd8c4596946004e11c7974",
+      "scope": "App\\Queries\\Jobs\\JobFormQuery::options",
+      "digest": "04032366e4de203644e48fdf0d2644f24dfce6a6856b4a66246cb908e43fd908",
       "source": "DB::table('job_form_departments')->where('company_id', $company->id)->orderBy('name')->get(['id', 'name'])",
       "count": 1
     },
     {
-      "path": "app/Http/Controllers/Api/V1/Employer/TeamController.php",
+      "path": "app/Queries/Jobs/JobFormQuery.php",
       "rule": "unbounded-api-collection",
-      "scope": "App\\Http\\Controllers\\Api\\V1\\Employer\\TeamController::eligible",
-      "digest": "ef2884c6f086f55a6f847149530585780e9f7b23c74ba1b610dba3d8017e06a6",
-      "source": "$users <- User::query()->employers()->whereNull('blocked_at')->where(function ($query) use ($company) { $query->whereKey($company->user_id)->orWhereIn('id', CompanyMembe…",
+      "scope": "App\\Queries\\Jobs\\JobFormQuery::options",
+      "digest": "3d740c3247ae6df9643fb43e5b522073a120671d25ec6001348ed9d454cecdcf",
+      "source": "$recruiters <- User::query()->employers()->whereNull('blocked_at')->whereIn('id', $members->push($company->user_id))->orderBy('name')->get()->filter(fn(User $staff) => C…",
+      "count": 1
+    },
+    {
+      "path": "app/Queries/Notifications/ResumeAlerts.php",
+      "rule": "unbounded-api-collection",
+      "scope": "App\\Queries\\Notifications\\ResumeAlerts::for",
+      "digest": "b22c2774e9f665c0d1a9f63061eb81c279a45d8699d996843987d3affa610d6f",
+      "source": "$actor->resumeAlerts()->latest()->latest('id')->get()",
+      "count": 1
+    },
+    {
+      "path": "app/Queries/Resumes/CandidateResumes.php",
+      "rule": "unbounded-api-collection",
+      "scope": "App\\Queries\\Resumes\\CandidateResumes::all",
+      "digest": "75278401c9bbb88aba4b60c483992e43ed9f4caae1918daff87e9dacd4c648cb",
+      "source": "$resumes <- Resume::query()->where('user_id', $user->id)->with(self::DETAILS)->orderByDesc('is_primary')->latest('updated_at')->orderByDesc('id')->get()",
+      "count": 1
+    },
+    {
+      "path": "app/Queries/Resumes/EmployerResumeGrants.php",
+      "rule": "unbounded-api-collection",
+      "scope": "App\\Queries\\Resumes\\EmployerResumeGrants::forCandidate",
+      "digest": "20cf5d6e27c38245ea3264f25469689f65b1c0595489e54430e5e34db7d4c081",
+      "source": "ResumeGrant::query()->availableTo($company)->whereHas('version.resume', fn(Builder $resume) => $resume->where('user_id', $candidate))->with('version.resume')->latest('id…",
+      "count": 1
+    },
+    {
+      "path": "app/Services/Localization/ManagedLanguage.php",
+      "rule": "unbounded-api-collection",
+      "scope": "App\\Services\\Localization\\ManagedLanguage::publicCatalog",
+      "digest": "c9be18a2495f867ea7c57f5809246dfa82cc20b1600d521dbc59e015be53f424",
+      "source": "DB::table('managed_languages')->where('active', true)->orderByDesc('is_default')->orderBy('code')->get(['code', 'name', 'is_default'])",
       "count": 1
     }
   ]

@@ -9,6 +9,8 @@ return [
         'withdrawn' => 'Šis pieteikums ir atsaukts.',
     ],
     'interview' => [
+        'future_start' => 'Izvēlieties sākuma laiku nākotnē.',
+        'invalid_period' => 'Intervijas beigu laikam jābūt vēlākam par sākuma laiku.',
         'completion_date' => 'Kā pabeigtas var atzīmēt tikai jau notikušas intervijas.',
         'closed' => 'Uz uzaicinājumu uz šo interviju vairs nevar atbildēt.',
         'organizer' => 'Izvēlieties aktīvu komandas dalībnieku, kurš drīkst strādāt ar šo vakanci.',
