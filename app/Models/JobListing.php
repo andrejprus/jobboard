@@ -66,4 +66,14 @@ class JobListing extends Model
     {
         return $this->belongsToMany(Skill::class, 'job_skill', 'job_listing_id');
     }
+
+    /**
+     * Whether the user is the employer whose company posted this job.
+     */
+    public function isOwnedBy(?User $user): bool
+    {
+        $companyId = $user?->company?->getKey();
+
+        return $companyId !== null && (int) $this->company_id === (int) $companyId;
+    }
 }

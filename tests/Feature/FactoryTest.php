@@ -1,0 +1,91 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Application;
+use App\Models\Category;
+use App\Models\Company;
+use App\Models\Conversation;
+use App\Models\JobListing;
+use App\Models\JobType;
+use App\Models\Message;
+use App\Models\ResumeAlert;
+use App\Models\Skill;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class FactoryTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_user_factory_defaults_and_states(): void
+    {
+        $user = User::factory()->create();
+        $this->assertSame('seeker', $user->role);
+        $this->assertNotNull($user->email_verified_at);
+        $this->assertTrue(Hash::check('password', $user->password));
+        $this->assertNotEmpty($user->remember_token);
+
+        $this->assertSame('seeker', User::factory()->seeker()->make()->role);
+        $this->assertSame('employer', User::factory()->employer()->make()->role);
+        $this->assertNull(User::factory()->unverified()->make()->email_verified_at);
+        $this->assertSame('employer', User::factory()->employer()->unverified()->make()->role);
+    }
+
+    public function test_regression_company_factory_owner_is_an_employer_and_new_factories_exist(): void
+    {
+        $company = Company::factory()->create();
+        $this->assertSame('employer', $company->user->role);
+        $this->assertStringStartsWith(\Illuminate\Support\Str::slug($company->name).'-', $company->slug);
+
+        $this->assertInstanceOf(Skill::class, Skill::factory()->create());
+        $this->assertInstanceOf(Application::class, Application::factory()->create());
+        $this->assertInstanceOf(Conversation::class, Conversation::factory()->create());
+        $this->assertInstanceOf(Message::class, Message::factory()->create());
+        $this->assertInstanceOf(ResumeAlert::class, ResumeAlert::factory()->create());
+    }
+
+    public function test_job_listing_category_and_job_type_factories(): void
+    {
+        $job = JobListing::factory()->create();
+        $this->assertSame('active', $job->status);
+        $this->assertNotNull($job->company);
+        $this->assertInstanceOf(Category::class, $job->category);
+        $this->assertInstanceOf(JobType::class, $job->jobType);
+        $this->assertStringStartsWith(\Illuminate\Support\Str::slug($job->title).'-', $job->slug);
+        $this->assertMatchesRegularExpression('/^\$\d+k - \$\d+k$/', $job->salary_range);
+
+        $category = Category::factory()->create();
+        $this->assertSame(\Illuminate\Support\Str::slug($category->name), $category->slug);
+        $type = JobType::factory()->create();
+        $this->assertSame(\Illuminate\Support\Str::slug($type->name), $type->slug);
+    }
+
+    public function test_application_conversation_message_and_alert_factories_build_consistent_data(): void
+    {
+        $application = Application::factory()->create();
+        $this->assertSame('seeker', $application->user->role);
+        $this->assertSame('pending', $application->status);
+        $this->assertStringStartsWith('resumes/', $application->resume_path);
+        $this->assertNotNull($application->job);
+
+        $conversation = Conversation::factory()->create();
+        $this->assertSame('employer', $conversation->employer->role);
+        $this->assertSame('seeker', $conversation->seeker->role);
+        $this->assertNull($conversation->job_listing_id);
+
+        $message = Message::factory()->for($conversation)->create();
+        $this->assertSame($conversation->employer_id, $message->sender_id);
+        $this->assertNotEmpty($message->content);
+
+        $alert = ResumeAlert::factory()->create();
+        $this->assertSame('employer', $alert->user->role);
+        $this->assertSame('PHP AND Laravel', $alert->keywords);
+        $this->assertNull($alert->search_criteria);
+
+        $skills = Skill::factory()->count(5)->create();
+        $this->assertCount(5, $skills->pluck('name')->unique());
+    }
+}

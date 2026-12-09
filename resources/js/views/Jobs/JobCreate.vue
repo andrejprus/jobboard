@@ -2,9 +2,9 @@
 import { ref, onMounted } from 'vue';
 import { useJobStore } from '@/stores/job';
 import { useRouter } from 'vue-router';
-import api from '@/services/api';
-
+import api, { errorMessage } from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
+import SkillPicker from '@/components/SkillPicker.vue';
 
 const jobStore = useJobStore();
 const authStore = useAuthStore();
@@ -17,45 +17,14 @@ const form = ref({
     job_type_id: '',
     location: '',
     salary_range: '',
-    description: '',
-    skills: []
+    description: ''
 });
 
 const categories = ref([]);
 const jobTypes = ref([]);
 const errors = ref({});
-
-const availableSkills = ref([]);
+const submitError = ref('');
 const selectedSkills = ref([]);
-
-const fetchSkills = async (query) => {
-    if (!query) return;
-    try {
-        const response = await api.get(`/skills?query=${query}`);
-        availableSkills.value = response.data;
-    } catch (e) {
-        console.error(e);
-    }
-};
-
-const addSkill = (skill) => {
-    if (!selectedSkills.value.find(s => s.id === skill.id)) {
-        selectedSkills.value.push(skill);
-        form.value.skills.push(skill.id);
-    }
-    availableSkills.value = [];
-};
-
-const removeSkill = (skillId) => {
-    selectedSkills.value = selectedSkills.value.filter(s => s.id !== skillId);
-    form.value.skills = form.value.skills.filter(id => id !== skillId);
-};
-
-let timeout;
-const onSkillInput = (e) => {
-    clearTimeout(timeout);
-    timeout = setTimeout(() => fetchSkills(e.target.value), 300);
-};
 
 const fetchOptions = async () => {
     try {
@@ -66,12 +35,12 @@ const fetchOptions = async () => {
         categories.value = catRes.data.data || catRes.data;
         jobTypes.value = typeRes.data.data || typeRes.data;
     } catch (e) {
-        console.error("Error fetching options", e);
+        submitError.value = errorMessage(e, 'Could not load categories and job types.');
     }
 };
 
-onMounted(async () => {
-    await authStore.fetchUser();
+onMounted(() => {
+    // the router guard has already loaded the user (with their company)
     if (authStore.user?.company) {
         form.value.company_name = authStore.user.company.name;
     }
@@ -80,14 +49,18 @@ onMounted(async () => {
 
 const handleSubmit = async () => {
     errors.value = {};
+    submitError.value = '';
     try {
-        await jobStore.createJob(form.value);
-        router.push('/jobs');
+        const job = await jobStore.createJob({
+            ...form.value,
+            skills: selectedSkills.value.map((s) => s.id)
+        });
+        router.push(job?.slug ? { name: 'job-details', params: { slug: job.slug } } : { name: 'jobs' });
     } catch (error) {
-        if (error.response && error.response.status === 422) {
-            errors.value = error.response.data.errors;
+        if (error.response?.status === 422) {
+            errors.value = error.response.data.errors ?? {};
         } else {
-            console.error("Submission error", error);
+            submitError.value = errorMessage(error, 'Could not post the job. Please try again.');
         }
     }
 };
@@ -102,7 +75,8 @@ const handleSubmit = async () => {
     </div>
 
     <form @submit.prevent="handleSubmit" class="space-y-6 bg-white p-6 shadow-sm rounded-lg border border-gray-100">
-        
+      <p v-if="submitError" class="rounded-md bg-red-50 p-3 text-sm text-red-700" role="alert" data-test="submit-error">{{ submitError }}</p>
+
       <!-- Title -->
       <div>
         <label for="title" class="block text-sm font-medium leading-6 text-gray-900">Job Title</label>
@@ -176,27 +150,8 @@ const handleSubmit = async () => {
 
       <!-- Skills -->
       <div class="sm:col-span-2">
-            <label class="block text-sm font-medium text-gray-700">Required Skills</label>
-            <div class="mt-1 relative">
-                <input type="text" @input="onSkillInput"
-                    class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-primary-600 sm:text-sm sm:leading-6 px-3"
-                    placeholder="Type to search skills...">
-                
-                <div v-if="availableSkills.length" class="absolute z-10 mt-1 w-full bg-white shadow-lg max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm">
-                    <div v-for="skill in availableSkills" :key="skill.id" 
-                        @click="addSkill(skill)"
-                        class="cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-indigo-600 hover:text-white">
-                        {{ skill.name }}
-                    </div>
-                </div>
-            </div>
-            <div class="mt-2 flex flex-wrap gap-2">
-                <span v-for="skill in selectedSkills" :key="skill.id" 
-                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
-                    {{ skill.name }}
-                    <button type="button" @click="removeSkill(skill.id)" class="ml-1 text-indigo-400 hover:text-indigo-600">×</button>
-                </span>
-            </div>
+        <SkillPicker v-model="selectedSkills" label="Required Skills" input-id="job-skills" />
+        <p v-if="errors.skills" class="mt-2 text-sm text-red-600">{{ errors.skills[0] }}</p>
       </div>
 
       <div class="flex justify-end gap-x-3">

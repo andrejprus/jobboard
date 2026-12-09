@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref } from 'vue'
 import { RouterView, useRouter } from 'vue-router'
 import { Bars3Icon, XMarkIcon, UserCircleIcon } from '@heroicons/vue/24/outline'
 import Footer from '@/components/layout/Footer.vue'
@@ -9,9 +9,7 @@ const mobileMenuOpen = ref(false)
 const authStore = useAuthStore()
 const router = useRouter()
 
-onMounted(() => {
-    authStore.fetchUser();
-})
+// The router guard asks /api/user once before the first page renders (see router/index.js).
 
 const handleLogout = async () => {
     await authStore.logout();
@@ -115,7 +113,7 @@ const navigation = [
             </div>
         </div>
     </header>
-    <main class="flex-grow">
+    <main class="grow">
         <RouterView />
     </main>
     <Footer />

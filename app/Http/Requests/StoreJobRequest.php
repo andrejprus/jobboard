@@ -3,21 +3,22 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Str;
 
 class StoreJobRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Only employers may post jobs (also enforced by the `role:employer` route middleware).
      */
     public function authorize(): bool
     {
-        // Ensure user is an employer
-        return $this->user()->role === 'employer';
+        return $this->user()?->isEmployer() ?? false;
     }
 
     /**
      * Get the validation rules that apply to the request.
+     *
+     * `company_name` renames (or creates) the employer's company and `skills` is synced to the
+     * pivot table; neither is a job_listings column.
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
@@ -29,17 +30,10 @@ class StoreJobRequest extends FormRequest
             'description' => 'required|string',
             'location' => 'required|string|max:255',
             'salary_range' => 'nullable|string|max:255',
-            'category_id' => 'required|exists:categories,id',
-            'job_type_id' => 'required|exists:job_types,id',
+            'category_id' => 'required|integer|exists:categories,id',
+            'job_type_id' => 'required|integer|exists:job_types,id',
             'skills' => 'nullable|array',
-            'skills.*' => 'exists:skills,id',
+            'skills.*' => 'integer|distinct|exists:skills,id',
         ];
-    }
-
-    protected function prepareForValidation()
-    {
-        $this->merge([
-            'slug' => Str::slug($this->title) . '-' . Str::random(6),
-        ]);
     }
 }

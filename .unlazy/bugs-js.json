@@ -1,0 +1,185 @@
+[
+  {
+    "id": "F1",
+    "suite": "js",
+    "summary": "Job details page was a placeholder; it now loads GET /api/jobs/{slug} and shows the job, company, skills and description with loading/404/error states, a multipart apply form for seekers (201/409/422 handled), a log-in-to-apply link for guests and candidate-match links for the owning employer.",
+    "tests": [
+      "regression: job details page shows the job and lets a seeker apply",
+      "regression: job details page shows a not-found state for an unknown slug",
+      "regression: guests see a log in to apply link that returns to the job",
+      "regression: applying twice shows the 409 already-applied message",
+      "regression: job page only links http(s) company websites"
+    ]
+  },
+  {
+    "id": "F2",
+    "suite": "js",
+    "summary": "Chat read the current user from localStorage (never written); it now uses the auth store user for 'mine' detection and picks the other participant by employer_id.",
+    "tests": [
+      "regression: chat marks the logged-in user messages as mine using the auth store, not localStorage"
+    ]
+  },
+  {
+    "id": "F3",
+    "suite": "js",
+    "summary": "Chat, employer dashboard, candidate search/match, resume alerts and profile used raw axios with 'Bearer null' tokens from localStorage; all HTTP now goes through @/services/api with /api-relative paths and Sanctum cookies.",
+    "tests": [
+      "regression: views call the shared api client with /api-relative paths and no Authorization header",
+      "regression: candidate search uses the api client with params, not a Bearer token"
+    ]
+  },
+  {
+    "id": "F4",
+    "suite": "js",
+    "summary": "Candidate match crashed for a job without skills and fetched /api/jobs/{id} (a slug endpoint) for the title; it now reads {job, candidates} from the match response only.",
+    "tests": [
+      "regression: candidate match shows the job title and an empty list for a job without skills"
+    ]
+  },
+  {
+    "id": "F5",
+    "suite": "js",
+    "summary": "Profile started empty; it now shows the skills from /api/user (copied, so edits do not leak into the store) and keeps the skills returned by POST /api/profile/skills.",
+    "tests": [
+      "regression: profile shows the skills returned by /api/user and saves them"
+    ]
+  },
+  {
+    "id": "F6",
+    "suite": "js",
+    "summary": "Employer-only pages were open to seekers; routes now carry meta.role, the return-style guard sends wrong-role users to /jobs and guests to /login?redirect=..., and login/register honour only same-site redirects.",
+    "tests": [
+      "regression: a seeker is redirected away from employer-only pages",
+      "regression: a guest is sent to login with the page as redirect",
+      "regression: a guest returns to the page that required the login",
+      "regression: login only redirects to paths on this site"
+    ]
+  },
+  {
+    "id": "F7",
+    "suite": "js",
+    "summary": "Auth errors lingered and 419/500/network failures showed nothing; login/register clear errors first, non-422 failures become a general message shown in the views, and logout clears the user even when the request fails.",
+    "tests": [
+      "regression: login clears old errors and shows a general error for non-validation failures",
+      "regression: register clears old errors and surfaces 422 and 500 failures",
+      "regression: logout clears the user even when the request fails",
+      "regression: login view shows field errors, then a general error for a 419, never both",
+      "regression: register view shows validation errors and server failures"
+    ]
+  },
+  {
+    "id": "F8",
+    "suite": "js",
+    "summary": "Skill search pasted the raw query into the URL (C#, C++, & broke it); the shared SkillPicker (job form, candidate search, profile) sends it as axios params.",
+    "tests": [
+      "regression: skill search sends the query as an encoded param (C#, C++, R&D)"
+    ]
+  },
+  {
+    "id": "F9",
+    "suite": "js",
+    "summary": "Seekers could not see the applications they sent; the profile now lists GET /api/seeker/applications with a job link, company, status badge and date.",
+    "tests": [
+      "regression: seekers see the applications they sent on their profile"
+    ]
+  },
+  {
+    "id": "F10",
+    "suite": "js",
+    "summary": "Employer dashboard and resume alerts used blocking alert() on failure and 'reviewed' had no badge style; failures are now shown inline and a shared StatusBadge styles all four statuses.",
+    "tests": [
+      "regression: a failed chat start shows an inline error in the modal instead of alert()",
+      "regression: resume alerts show failures inline instead of alert()",
+      "regression: reviewed applications get their own badge style",
+      "regression: reviewed applications get a badge style on the dashboard"
+    ]
+  },
+  {
+    "id": "F11",
+    "suite": "js",
+    "summary": "Invalid Tailwind (ring-opacity-5, prose without the plugin, flex-shrink-0/flex-grow aliases) and borderless inputs; tailwind.css loads @tailwindcss/forms and @tailwindcss/typography plus the v4 compatibility base styles and every template class is canonical.",
+    "tests": [
+      "regression: tailwind.css loads the forms and typography plugins and no template uses removed v3 classes"
+    ]
+  },
+  {
+    "id": "F12",
+    "suite": "js",
+    "summary": "Found during the work: the api client forced 'Content-Type: application/json', which makes axios serialise FormData to JSON and drop the resume file; the default header is gone.",
+    "tests": [
+      "regression: the api client sends FormData as multipart, not JSON"
+    ]
+  },
+  {
+    "id": "F13",
+    "suite": "js",
+    "summary": "Found during the work: the SPA had no catch-all route, so unknown paths rendered an empty page; they now render a 404 page.",
+    "tests": [
+      "regression: unknown paths render the not-found page"
+    ]
+  },
+  {
+    "id": "F14",
+    "suite": "js",
+    "summary": "Found during the work: JobCard always appended '...' to the teaser and its group-hover title colour had no 'group' ancestor.",
+    "tests": [
+      "regression: job card adds an ellipsis only when the description was cut"
+    ]
+  },
+  {
+    "id": "F15",
+    "suite": "js",
+    "summary": "Found during the work: pressing Enter in the skill search submitted the whole job form; Enter now picks the first suggestion.",
+    "tests": [
+      "regression: Enter in the skill search picks a suggestion instead of submitting the form"
+    ]
+  },
+  {
+    "id": "F16",
+    "suite": "js",
+    "summary": "Found during the work: the home page and job list reused the page number of an earlier visit; both now always load page 1.",
+    "tests": [
+      "regression: the job list always starts at page 1"
+    ]
+  },
+  {
+    "id": "F17",
+    "suite": "js",
+    "summary": "Found during the work: the debounced job filter update fired after leaving the page; it is cancelled on unmount.",
+    "tests": [
+      "regression: job filters cancel a pending update on unmount"
+    ]
+  },
+  {
+    "id": "F18",
+    "suite": "js",
+    "summary": "Found during the work: 'Find Candidates' lived inside application rows, so jobs without applications had no way to their candidate matches; it is now on every job header.",
+    "tests": [
+      "regression: every job on the dashboard links to its candidate matches, even without applications"
+    ]
+  },
+  {
+    "id": "F19",
+    "suite": "js",
+    "summary": "Found during the work: a failed chat message was silently lost (input cleared, console only); the text is restored and an error shown.",
+    "tests": [
+      "regression: a failed chat message keeps the typed text and shows an error"
+    ]
+  },
+  {
+    "id": "F20",
+    "suite": "js",
+    "summary": "Found during the work: the job form swallowed non-422 failures (403/500) with only a console log; they are shown above the form.",
+    "tests": [
+      "regression: job form shows a general error when posting fails"
+    ]
+  },
+  {
+    "id": "F21",
+    "suite": "js",
+    "summary": "Found during the work: resume alerts set a load error that the template never displayed.",
+    "tests": [
+      "regression: resume alerts shows a load failure"
+    ]
+  }
+]

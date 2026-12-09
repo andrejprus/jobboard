@@ -2,13 +2,12 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use App\Models\JobListing;
 use App\Models\Category;
-use App\Models\JobType;
 use App\Models\Company;
+use App\Models\JobListing;
+use App\Models\JobType;
 use App\Models\Skill;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -21,42 +20,33 @@ class DatabaseSeeder extends Seeder
     {
         // 1. Job Types
         $types = ['Full-time', 'Part-time', 'Contract', 'Freelance', 'Remote'];
-        $jobTypes = collect($types)->map(function ($name) {
-            return JobType::create([
-                'name' => $name,
-                'slug' => Str::slug($name),
-            ]);
-        });
+        $jobTypes = collect($types)->map(fn (string $name) => JobType::create([
+            'name' => $name,
+            'slug' => Str::slug($name),
+        ]));
 
         // 2. Categories
         $categoryNames = ['Engineering', 'Design', 'Marketing', 'Sales', 'Product', 'Customer Support', 'Finance', 'HR'];
-        $categories = collect($categoryNames)->map(function ($name) {
-            return Category::create([
-                'name' => $name,
-                'slug' => Str::slug($name),
-            ]);
-        });
+        $categories = collect($categoryNames)->map(fn (string $name) => Category::create([
+            'name' => $name,
+            'slug' => Str::slug($name),
+        ]));
 
-        // 3. Create a Test User (Employer)
-        $user = User::factory()->create([
+        // 3. Test employer with a company
+        $employer = User::factory()->employer()->create([
             'name' => 'Test Employer',
             'email' => 'employer@example.com',
-            'role' => 'employer',
-            'password' => bcrypt('password'),
+            'password' => 'password',
         ]);
 
         $company = Company::factory()->create([
-            'user_id' => $user->id,
+            'user_id' => $employer->id,
             'name' => 'Tech Corp',
             'slug' => 'tech-corp',
         ]);
 
-        // 4. Create Companies and Jobs
-        // Create 20 random companies
-        $companies = Company::factory(20)->create();
-
-        // Create 100 Jobs
-        foreach ($companies as $comp) {
+        // 4. 20 more companies, each owned by its own employer (see CompanyFactory), with jobs
+        foreach (Company::factory(20)->create() as $comp) {
             JobListing::factory(rand(2, 6))->create([
                 'company_id' => $comp->id,
                 'category_id' => $categories->random()->id,
@@ -64,39 +54,32 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // Add some jobs for the test company
+        // Jobs for the test company
         JobListing::factory(5)->create([
             'company_id' => $company->id,
             'category_id' => $categories->random()->id,
             'job_type_id' => $jobTypes->random()->id,
         ]);
+
         // 5. Skills
         $skillNames = ['PHP', 'Laravel', 'Vue.js', 'React', 'JavaScript', 'HTML', 'CSS', 'Tailwind', 'MySQL', 'Node.js', 'Python', 'Django', 'Git', 'Docker', 'AWS'];
-        $skills = collect($skillNames)->map(function ($name) {
-            return Skill::create(['name' => $name]);
-        });
+        $skills = collect($skillNames)->map(fn (string $name) => Skill::create(['name' => $name]));
 
-        // 6. Seekers with Skills
-        $seekers = User::factory(10)->create([
-            'role' => 'seeker',
-        ]);
-
-        foreach ($seekers as $seeker) {
+        // 6. Seekers with skills
+        foreach (User::factory(10)->seeker()->create() as $seeker) {
             $seeker->skills()->attach($skills->random(rand(2, 5))->pluck('id'));
         }
 
-        // Test Seeker
-        $testSeeker = User::factory()->create([
+        // Test seeker
+        $testSeeker = User::factory()->seeker()->create([
             'name' => 'Test Seeker',
             'email' => 'seeker@example.com',
-            'role' => 'seeker',
-            'password' => bcrypt('password'),
+            'password' => 'password',
         ]);
         $testSeeker->skills()->attach($skills->whereIn('name', ['PHP', 'Laravel', 'Vue.js'])->pluck('id'));
 
-        // 7. Attach Skills to Jobs
-        $allJobs = JobListing::all();
-        foreach ($allJobs as $job) {
+        // 7. Attach skills to jobs
+        foreach (JobListing::all() as $job) {
             $job->skills()->attach($skills->random(rand(1, 4))->pluck('id'));
         }
     }

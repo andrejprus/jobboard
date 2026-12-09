@@ -1,0 +1,80 @@
+<?php
+
+namespace Tests\Unit;
+
+use App\Http\Resources\JobResource;
+use App\Models\Category;
+use App\Models\Company;
+use App\Models\JobListing;
+use App\Models\JobType;
+use App\Models\Skill;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Tests\TestCase;
+
+class JobResourceTest extends TestCase
+{
+    private function job(): JobListing
+    {
+        Carbon::setTestNow('2026-03-10 12:00:00');
+
+        return (new JobListing)->forceFill([
+            'id' => 7,
+            'title' => 'Backend Engineer',
+            'slug' => 'backend-engineer-abc123',
+            'description' => 'APIs',
+            'location' => 'Remote',
+            'salary_range' => '$100k',
+            'status' => 'active',
+            'category_id' => 3,
+            'job_type_id' => 4,
+            'created_at' => Carbon::parse('2026-03-08 12:00:00'),
+        ])
+            ->setRelation('company', (new Company)->forceFill([
+                'id' => 9, 'name' => 'Acme', 'slug' => 'acme', 'logo' => null, 'website' => 'https://acme.test', 'description' => 'Rockets',
+            ]))
+            ->setRelation('category', (new Category)->forceFill(['id' => 3, 'name' => 'Engineering']))
+            ->setRelation('jobType', (new JobType)->forceFill(['id' => 4, 'name' => 'Full-time']));
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    public function test_it_exposes_ids_company_details_and_both_dates(): void
+    {
+        $data = (new JobResource($this->job()))->resolve(new Request);
+
+        $this->assertSame([
+            'id' => 7,
+            'title' => 'Backend Engineer',
+            'slug' => 'backend-engineer-abc123',
+            'description' => 'APIs',
+            'location' => 'Remote',
+            'salary_range' => '$100k',
+            'status' => 'active',
+            'created_at' => '2 days ago',
+            'posted_at' => '2026-03-08T12:00:00+00:00',
+            'company' => ['id' => 9, 'name' => 'Acme', 'slug' => 'acme', 'logo' => null, 'website' => 'https://acme.test', 'description' => 'Rockets'],
+            'category' => 'Engineering',
+            'category_id' => 3,
+            'type' => 'Full-time',
+            'job_type_id' => 4,
+        ], $data);
+    }
+
+    public function test_skills_are_included_as_id_and_name_only_when_loaded(): void
+    {
+        $job = $this->job()->setRelation('skills', new Collection([
+            (new Skill)->forceFill(['id' => 1, 'name' => 'PHP', 'created_at' => now()]),
+            (new Skill)->forceFill(['id' => 2, 'name' => 'Vue']),
+        ]));
+
+        $data = (new JobResource($job))->resolve(new Request);
+
+        $this->assertSame([['id' => 1, 'name' => 'PHP'], ['id' => 2, 'name' => 'Vue']], $data['skills']);
+    }
+}

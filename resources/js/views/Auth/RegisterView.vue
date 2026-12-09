@@ -1,10 +1,13 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+import { safeRedirect } from '@/router/redirect';
 
 const authStore = useAuthStore();
+const route = useRoute();
 const router = useRouter();
+const submitting = ref(false);
 
 const form = ref({
   name: '',
@@ -14,14 +17,21 @@ const form = ref({
   role: 'employer' // Defaulting to employer for demo purposes as user likely wants to post jobs
 });
 
+// errors from another auth page (or an earlier visit) must not show up here
+onMounted(() => authStore.clearErrors());
+
 const handleRegister = async () => {
-    try {
-        await authStore.register(form.value);
-        router.push('/jobs');
-    } catch (error) {
-        console.error("Register Error", error);
-    }
-}
+  submitting.value = true;
+  try {
+    await authStore.register(form.value);
+    // back to the page that required a login (?redirect=/profile), else the job list
+    router.push(safeRedirect(route.query.redirect));
+  } catch (error) {
+    // the store holds the messages shown above the form (field errors or a general error)
+  } finally {
+    submitting.value = false;
+  }
+};
 </script>
 
 <template>
@@ -33,7 +43,11 @@ const handleRegister = async () => {
     <div class="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
       <form class="space-y-6" @submit.prevent="handleRegister">
         
-        <div v-if="authStore.errors && Object.keys(authStore.errors).length > 0" class="bg-red-50 text-red-500 p-3 rounded text-sm mb-4">
+        <div v-if="authStore.generalError" class="bg-red-50 text-red-500 p-3 rounded text-sm mb-4" role="alert" data-test="general-error">
+             {{ authStore.generalError }}
+        </div>
+
+        <div v-if="authStore.errors && Object.keys(authStore.errors).length > 0" class="bg-red-50 text-red-500 p-3 rounded text-sm mb-4" role="alert" data-test="field-errors">
              <ul>
                 <li v-for="(errors, field) in authStore.errors" :key="field">{{ errors[0] }}</li>
              </ul>
@@ -78,14 +92,14 @@ const handleRegister = async () => {
 
 
         <div>
-          <button type="submit" class="flex w-full justify-center rounded-md bg-primary-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-primary-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600">Register</button>
+          <button type="submit" :disabled="submitting" class="flex w-full justify-center rounded-md bg-primary-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-primary-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:opacity-50">Register</button>
         </div>
       </form>
 
       <p class="mt-10 text-center text-sm text-gray-500">
         Already have an account?
         {{ ' ' }}
-        <router-link to="/login" class="font-semibold leading-6 text-primary-600 hover:text-primary-500">Sign in</router-link>
+        <router-link :to="{ name: 'login', query: route.query }" class="font-semibold leading-6 text-primary-600 hover:text-primary-500">Sign in</router-link>
       </p>
     </div>
   </div>

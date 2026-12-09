@@ -1,0 +1,162 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Company;
+use App\Models\JobListing;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class CompanyTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_regression_company_routes_are_implemented(): void
+    {
+        $employer = $this->employer();
+        $employer->company->update(['name' => 'Acme', 'slug' => 'acme']);
+
+        $this->getJson('/api/companies')->assertOk()->assertJsonPath('data.0.slug', 'acme');
+        $this->getJson('/api/companies/acme')->assertOk()->assertJsonPath('id', $employer->company->id);
+
+        Sanctum::actingAs($employer);
+        $this->putJson("/api/companies/{$employer->company->id}", ['description' => 'Updated'])
+            ->assertOk()
+            ->assertJsonPath('description', 'Updated');
+
+        Sanctum::actingAs($this->employerWithoutCompany());
+        $this->postJson('/api/companies', ['name' => 'Brand New'])->assertCreated();
+    }
+
+    public function test_index_paginates_companies_by_name_with_active_job_counts(): void
+    {
+        $zeta = Company::factory()->create(['name' => 'Zeta']);
+        $alpha = Company::factory()->create(['name' => 'Alpha']);
+        JobListing::factory()->count(2)->for($alpha)->create();
+        JobListing::factory()->for($alpha)->create(['status' => 'closed']);
+        JobListing::factory()->for($zeta)->create(['status' => 'closed']);
+
+        $this->getJson('/api/companies')
+            ->assertOk()
+            ->assertJsonPath('total', 2)
+            ->assertJsonPath('current_page', 1)
+            ->assertJsonPath('data.0.name', 'Alpha')
+            ->assertJsonPath('data.0.jobs_count', 2)
+            ->assertJsonPath('data.1.name', 'Zeta')
+            ->assertJsonPath('data.1.jobs_count', 0);
+    }
+
+    public function test_show_returns_the_company_with_its_active_jobs(): void
+    {
+        $company = Company::factory()->create(['slug' => 'acme']);
+        $open = JobListing::factory()->for($company)->create();
+        JobListing::factory()->for($company)->create(['status' => 'closed']);
+
+        $this->getJson('/api/companies/acme')
+            ->assertOk()
+            ->assertJsonPath('slug', 'acme')
+            ->assertJsonCount(1, 'jobs')
+            ->assertJsonPath('jobs.0.id', $open->id)
+            ->assertJsonStructure(['jobs' => [['category' => ['name'], 'job_type' => ['name']]]]);
+
+        $this->getJson('/api/companies/unknown')->assertNotFound()->assertJsonStructure(['message']);
+    }
+
+    public function test_store_creates_the_employers_company(): void
+    {
+        $employer = $this->employerWithoutCompany();
+        Sanctum::actingAs($employer);
+
+        $response = $this->postJson('/api/companies', [
+            'name' => 'Brand New Co',
+            'description' => 'Hello',
+            'website' => 'https://brand.test',
+            'logo' => 'https://brand.test/logo.png',
+        ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('name', 'Brand New Co')
+            ->assertJsonPath('user_id', $employer->id)
+            ->assertJsonPath('website', 'https://brand.test');
+        $this->assertMatchesRegularExpression('/^brand-new-co-[a-z0-9]{5}$/', $response->json('slug'));
+        $this->assertSame('Brand New Co', $employer->fresh()->company->name);
+    }
+
+    public function test_store_rejects_a_second_company_with_409(): void
+    {
+        $employer = $this->employer();
+        Sanctum::actingAs($employer);
+
+        $this->postJson('/api/companies', ['name' => 'Second'])
+            ->assertStatus(409)
+            ->assertExactJson(['message' => 'You already have a company profile.']);
+
+        $this->assertSame(1, Company::count());
+    }
+
+    public function test_store_validates_input(): void
+    {
+        Sanctum::actingAs($this->employerWithoutCompany());
+
+        $this->postJson('/api/companies', ['website' => 'not a url', 'logo' => 'nope'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['name', 'website', 'logo']);
+    }
+
+    public function test_store_and_update_are_for_employers_only(): void
+    {
+        $company = Company::factory()->create();
+        $this->postJson('/api/companies', ['name' => 'X'])->assertUnauthorized();
+        $this->putJson("/api/companies/{$company->id}", ['name' => 'X'])->assertUnauthorized();
+
+        Sanctum::actingAs($this->seeker());
+        $this->postJson('/api/companies', ['name' => 'X'])->assertForbidden()->assertJsonStructure(['message']);
+        $this->putJson("/api/companies/{$company->id}", ['name' => 'X'])->assertForbidden();
+
+        $this->assertSame(1, Company::count());
+    }
+
+    public function test_update_renames_the_company_and_refreshes_its_slug(): void
+    {
+        $employer = $this->employer();
+        $company = $employer->company;
+        $company->update(['name' => 'Old', 'slug' => 'old-xxxxx']);
+        Sanctum::actingAs($employer);
+
+        $this->putJson("/api/companies/{$company->id}", ['description' => 'Same name'])
+            ->assertOk()
+            ->assertJsonPath('slug', 'old-xxxxx');
+
+        $this->putJson("/api/companies/{$company->id}", ['name' => 'Old'])
+            ->assertOk()
+            ->assertJsonPath('slug', 'old-xxxxx');
+
+        $response = $this->putJson("/api/companies/{$company->id}", ['name' => 'New Name'])->assertOk();
+        $this->assertMatchesRegularExpression('/^new-name-[a-z0-9]{5}$/', $response->json('slug'));
+        $this->assertSame('New Name', $company->fresh()->name);
+    }
+
+    public function test_update_is_limited_to_the_owner(): void
+    {
+        $company = Company::factory()->create(['name' => 'Theirs']);
+        Sanctum::actingAs($this->employer());
+
+        $this->putJson("/api/companies/{$company->id}", ['name' => 'Mine now'])
+            ->assertForbidden()
+            ->assertExactJson(['message' => 'You can only edit your own company.']);
+        $this->putJson('/api/companies/999', ['name' => 'Missing'])->assertNotFound();
+
+        $this->assertSame('Theirs', $company->fresh()->name);
+    }
+
+    public function test_update_validates_input(): void
+    {
+        $employer = $this->employer();
+        Sanctum::actingAs($employer);
+
+        $this->putJson("/api/companies/{$employer->company->id}", ['name' => '', 'website' => 'bad'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['name', 'website']);
+    }
+}

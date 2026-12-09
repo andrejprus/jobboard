@@ -4,99 +4,102 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Conversation;
-use App\Models\Message;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class ChatController extends Controller
 {
-    public function index()
+    /**
+     * The user's conversations with the latest message each, most recent activity first.
+     */
+    public function index(Request $request): JsonResponse
     {
-        $user = Auth::user();
-        $conversations = Conversation::where('employer_id', $user->id)
-            ->orWhere('seeker_id', $user->id)
+        $userId = $request->user()->id;
+
+        $conversations = Conversation::query()
+            ->where(fn ($q) => $q->where('employer_id', $userId)->orWhere('seeker_id', $userId))
             ->with(['employer', 'seeker', 'jobListing'])
-            ->with([
-                'messages' => function ($query) {
-                    $query->latest()->limit(1);
-                }
-            ])
+            ->with(['messages' => fn ($q) => $q->latest()->latest('id')->limit(1)])
+            ->latest('updated_at')
+            ->latest('id')
             ->get();
 
         return response()->json($conversations);
     }
 
-    public function store(Request $request)
+    /**
+     * An employer starts (or continues) a conversation with a seeker, optionally about one
+     * of the employer's own jobs.
+     */
+    public function store(Request $request): JsonResponse
     {
-        $user = Auth::user();
+        $user = $request->user();
 
-        if ($user->role !== 'employer') {
-            return response()->json(['message' => 'Only employers can initiate a chat.'], 403);
-        }
-
-        $request->validate([
-            'seeker_id' => 'required|exists:users,id',
-            'job_listing_id' => 'nullable|exists:job_listings,id',
-            'message' => 'required|string',
+        $validated = $request->validate([
+            'seeker_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', 'seeker')],
+            'job_listing_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('job_listings', 'id')->where('company_id', $user->company?->id ?? 0),
+            ],
+            'message' => 'required|string|max:5000',
+        ], [
+            'seeker_id.exists' => 'The selected user is not a job seeker.',
+            'job_listing_id.exists' => 'The selected job does not belong to your company.',
         ]);
 
-        // Check if conversation already exists
-        $conversation = Conversation::where('employer_id', $user->id)
-            ->where('seeker_id', $request->seeker_id)
-            ->where('job_listing_id', $request->job_listing_id)
-            ->first();
+        $conversation = Conversation::firstOrCreate([
+            'employer_id' => $user->id,
+            'seeker_id' => (int) $validated['seeker_id'],
+            'job_listing_id' => isset($validated['job_listing_id']) ? (int) $validated['job_listing_id'] : null,
+        ]);
 
-        if (!$conversation) {
-            $conversation = Conversation::create([
-                'employer_id' => $user->id,
-                'seeker_id' => $request->seeker_id,
-                'job_listing_id' => $request->job_listing_id,
-            ]);
-        }
-
-        $message = Message::create([
-            'conversation_id' => $conversation->id,
+        $message = $conversation->messages()->create([
             'sender_id' => $user->id,
-            'content' => $request->input('message'),
+            'content' => $validated['message'],
         ]);
 
         return response()->json([
             'conversation' => $conversation->load(['employer', 'seeker', 'jobListing']),
-            'message' => $message
+            'message' => $message->load('sender'),
         ], 201);
     }
 
-    public function show(Conversation $conversation)
+    /**
+     * The conversation's messages, oldest first (participants only).
+     */
+    public function show(Request $request, Conversation $conversation): JsonResponse
     {
-        $user = Auth::user();
-
-        if ($conversation->employer_id !== $user->id && $conversation->seeker_id !== $user->id) {
-            return response()->json(['message' => 'Unauthorized'], 403);
+        if (! $conversation->hasParticipant($request->user())) {
+            return response()->json(['message' => 'You are not part of this conversation.'], 403);
         }
 
-        $messages = $conversation->messages()->with('sender')->oldest()->get();
+        $messages = $conversation->messages()->with('sender')->oldest()->oldest('id')->get();
 
         return response()->json($messages);
     }
 
-    public function sendMessage(Request $request, Conversation $conversation)
+    /**
+     * Post a message to the conversation (participants only).
+     */
+    public function sendMessage(Request $request, Conversation $conversation): JsonResponse
     {
-        $user = Auth::user();
+        $user = $request->user();
 
-        if ($conversation->employer_id !== $user->id && $conversation->seeker_id !== $user->id) {
-            return response()->json(['message' => 'Unauthorized'], 403);
+        if (! $conversation->hasParticipant($user)) {
+            return response()->json(['message' => 'You are not part of this conversation.'], 403);
         }
 
-        $request->validate([
-            'content' => 'required|string',
+        $validated = $request->validate([
+            'content' => 'required|string|max:5000',
         ]);
 
-        $message = Message::create([
-            'conversation_id' => $conversation->id,
+        $message = $conversation->messages()->create([
             'sender_id' => $user->id,
-            'content' => $request->input('content'),
+            'content' => $validated['content'],
         ]);
 
-        return response()->json($message, 201);
+        return response()->json($message->load('sender'), 201);
     }
 }

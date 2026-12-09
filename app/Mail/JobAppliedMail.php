@@ -13,14 +13,11 @@ class JobAppliedMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $application;
-
     /**
      * Create a new message instance.
      */
-    public function __construct(Application $application)
+    public function __construct(public Application $application)
     {
-        $this->application = $application;
     }
 
     /**
@@ -29,17 +26,21 @@ class JobAppliedMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'New Job Application: ' . $this->application->job->title,
+            subject: 'New Job Application: '.$this->application->job->title,
         );
     }
 
     /**
-     * Get the message content definition.
+     * Get the message content definition. The button opens the employer dashboard of the SPA,
+     * which lists the applications.
      */
     public function content(): Content
     {
         return new Content(
             markdown: 'emails.job-applied',
+            with: [
+                'dashboardUrl' => rtrim((string) config('app.frontend_url'), '/').'/employer/dashboard',
+            ],
         );
     }
 

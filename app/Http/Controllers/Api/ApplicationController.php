@@ -3,88 +3,92 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Application;
-use App\Models\JobListing;
 use App\Mail\JobAppliedMail;
+use App\Models\JobListing;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class ApplicationController extends Controller
 {
-    public function employerIndex(Request $request)
+    /**
+     * The employer's jobs, each with its applications and the applicants.
+     */
+    public function employerIndex(Request $request): JsonResponse
     {
-        $user = $request->user();
+        $company = $request->user()->company;
 
-        // Ensure user has a company profile
-        if (!$user->company) {
+        if (! $company) {
             return response()->json([
-                'message' => 'User does not have a company profile.'
+                'message' => 'User does not have a company profile.',
             ], 403);
         }
 
-        // Fetch jobs posted by this company with their applications
-        $jobs = $user->company->jobs()
-            ->with(['applications.user']) // Load applications and the applicant details
+        $jobs = $company->jobs()
+            ->with(['applications' => fn ($q) => $q->with('user')->latest()->orderByDesc('id')])
+            ->latest()
+            ->orderByDesc('id')
             ->get();
 
         return response()->json($jobs);
     }
 
-    public function seekerIndex(Request $request)
+    /**
+     * The seeker's own applications, newest first, with the job and its company.
+     */
+    public function seekerIndex(Request $request): JsonResponse
     {
-        $user = $request->user();
-        $applications = Application::where('user_id', $user->id)
+        $applications = $request->user()->applications()
             ->with(['job.company'])
             ->latest()
+            ->orderByDesc('id')
             ->get();
 
         return response()->json($applications);
     }
 
-    public function store(Request $request, $id)
+    /**
+     * A seeker applies to an open job once, with a resume; the employer is emailed.
+     */
+    public function store(Request $request, string $id): JsonResponse
     {
-        $request->validate([
-            'resume' => 'required|file|mimes:pdf,doc,docx|max:2048',
-            'cover_letter' => 'nullable|string',
-        ]);
-
-        $job = JobListing::findOrFail($id);
+        $job = JobListing::with('company.user')->findOrFail($id);
         $user = $request->user();
 
-        // Check if already applied
-        $existingApplication = Application::where('job_id', $job->id)
-            ->where('user_id', $user->id)
-            ->first();
-
-        if ($existingApplication) {
-            return response()->json(['message' => 'You have already applied for this job.'], 400);
+        if ($job->status !== 'active') {
+            return response()->json(['message' => 'This job is no longer accepting applications.'], 422);
         }
 
-        // Store resume
-        $path = $request->file('resume')->store('resumes', 'public');
+        if ($user->applications()->where('job_id', $job->id)->exists()) {
+            return response()->json(['message' => 'You have already applied for this job.'], 409);
+        }
 
-        $application = Application::create([
+        $validated = $request->validate([
+            'resume' => 'required|file|mimes:pdf,doc,docx|max:2048',
+            'cover_letter' => 'nullable|string|max:10000',
+        ]);
+
+        $application = $user->applications()->create([
             'job_id' => $job->id,
-            'user_id' => $user->id,
-            'resume_path' => $path,
-            'cover_letter' => $request->cover_letter,
+            'resume_path' => $request->file('resume')->store('resumes', 'public'),
+            'cover_letter' => $validated['cover_letter'] ?? null,
             'status' => 'pending',
         ]);
 
-        // Send email to employer
         $employer = $job->company->user;
-        if ($employer && $employer->email) {
+        if ($employer?->email) {
             try {
                 Mail::to($employer->email)->send(new JobAppliedMail($application));
-            } catch (\Exception $e) {
-                Log::error('Failed to send job application email: ' . $e->getMessage());
+            } catch (Throwable $e) {
+                Log::error('Failed to send job application email: '.$e->getMessage());
             }
         }
 
         return response()->json([
             'message' => 'Application submitted successfully!',
-            'application' => $application
+            'application' => $application,
         ], 201);
     }
 }

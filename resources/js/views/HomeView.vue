@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref, computed } from 'vue';
+import { onMounted, computed } from 'vue';
 import { useJobStore } from '@/stores/job';
 import JobCard from '@/components/job/JobCard.vue';
 import heroBg from '@/assets/hero_background.png';
@@ -7,9 +7,8 @@ import heroBg from '@/assets/hero_background.png';
 const jobStore = useJobStore();
 const featuredJobs = computed(() => jobStore.jobs.slice(0, 8));
 
-onMounted(async () => {
-    await jobStore.fetchJobs();
-});
+// featured jobs are the newest ones: always page 1, whatever page the job list was left on
+onMounted(() => jobStore.fetchJobs({ page: 1 }));
 
 const companies = [
     { name: 'TechCorp', logo: 'https://ui-avatars.com/api/?name=Tech+Corp&background=0D8ABC&color=fff' },

@@ -1,0 +1,113 @@
+[
+  {
+    "id": "B1",
+    "suite": "php",
+    "summary": "CompanyController was empty while GET/POST /api/companies, GET /api/companies/{slug} and PUT /api/companies/{id} routed to it (500).",
+    "tests": ["test_regression_company_routes_are_implemented"]
+  },
+  {
+    "id": "B2",
+    "suite": "php",
+    "summary": "PUT /api/jobs/{id} routed to a missing JobController::update (500); now owner-only with UpdateJobRequest, skills synced when present, slug stable.",
+    "tests": ["test_regression_update_job_route_is_implemented"]
+  },
+  {
+    "id": "B3",
+    "suite": "php",
+    "summary": "JobController::store passed company_name/skills into create() (SQL error) and StoreJobRequest merged a dead slug; store now strips them and returns 201 with relations.",
+    "tests": ["test_regression_store_job_strips_company_name_and_skills_from_the_insert"]
+  },
+  {
+    "id": "B4",
+    "suite": "php",
+    "summary": "JobController::destroy crashed (500) for a user without a company; now 403.",
+    "tests": ["test_regression_destroy_job_by_employer_without_company_is_forbidden"]
+  },
+  {
+    "id": "B5",
+    "suite": "php",
+    "summary": "register issued a token but never logged the SPA into the session.",
+    "tests": ["test_regression_register_logs_the_spa_into_the_session"]
+  },
+  {
+    "id": "B6",
+    "suite": "php",
+    "summary": "login did not regenerate the session (session fixation); the session id and CSRF token now rotate on login.",
+    "tests": ["test_regression_login_regenerates_the_session_id"]
+  },
+  {
+    "id": "B7",
+    "suite": "php",
+    "summary": "/api/user did not load skills (and company), so the profile showed none and saving wiped them.",
+    "tests": ["test_regression_user_endpoint_includes_skills_and_company"]
+  },
+  {
+    "id": "B8",
+    "suite": "php",
+    "summary": "Candidate search, matching, alerts and other employer/seeker routes had no role or ownership checks; role middleware registered and applied, match is owner-only.",
+    "tests": [
+      "test_regression_candidate_routes_require_an_employer_and_job_ownership",
+      "test_regression_employer_routes_reject_seekers_and_guests"
+    ]
+  },
+  {
+    "id": "B9",
+    "suite": "php",
+    "summary": "Candidate keyword search was a plain substring match on name/email; now Boolean (AND/OR/NOT/quotes/-term) over name, email and skill names, and skills accepts arrays or comma-separated ids.",
+    "tests": [
+      "test_regression_candidate_search_supports_boolean_queries",
+      "test_regression_skills_filter_accepts_arrays_and_comma_separated_ids_and_ranks_by_matches"
+    ]
+  },
+  {
+    "id": "B10",
+    "suite": "php",
+    "summary": "Candidate match returned [] for a job without skills and a bare paginator otherwise; now always {job:{id,title,slug}, candidates: paginator} ordered by matched skills.",
+    "tests": [
+      "test_regression_match_always_returns_the_job_and_a_paginator",
+      "test_regression_match_orders_seekers_by_matched_skill_count"
+    ]
+  },
+  {
+    "id": "B11",
+    "suite": "php",
+    "summary": "Employers could apply to jobs and anyone could apply to closed jobs; now seekers only, closed job 422, repeat application 409.",
+    "tests": [
+      "test_regression_employers_cannot_apply_and_closed_jobs_reject_applications",
+      "test_regression_applying_twice_returns_409"
+    ]
+  },
+  {
+    "id": "B12",
+    "suite": "php",
+    "summary": "Starting a chat accepted any user id as the seeker and any job id; now the seeker must be a seeker and the job must belong to the employer's company.",
+    "tests": ["test_regression_chat_requires_a_real_seeker_and_the_employers_own_job"]
+  },
+  {
+    "id": "B13",
+    "suite": "php",
+    "summary": "The application email was indented (rendered as a Markdown code block) and its button linked to a non-existent SPA route; now real Markdown linking to /employer/dashboard.",
+    "tests": ["test_regression_email_renders_markdown_and_links_to_the_employer_dashboard"]
+  },
+  {
+    "id": "B14",
+    "suite": "php",
+    "summary": "CompanyFactory created companies owned by seekers and there were no factories for skills, applications, conversations, messages or alerts; the seeder still runs with employer-owned companies.",
+    "tests": [
+      "test_regression_seeder_runs_and_every_company_is_owned_by_an_employer",
+      "test_regression_company_factory_owner_is_an_employer_and_new_factories_exist"
+    ]
+  },
+  {
+    "id": "B15",
+    "suite": "php",
+    "summary": "The SPA catch-all rejected any path merely starting with api/sanctum/storage/up (/updates, /apiary, /storagex were 404).",
+    "tests": ["test_regression_spa_paths_that_merely_start_with_reserved_words_reach_the_spa"]
+  },
+  {
+    "id": "B16",
+    "suite": "php",
+    "summary": "JobResource lacked the ids, skills, posted_at and company details the job page needs.",
+    "tests": ["test_regression_job_resource_exposes_ids_company_details_and_skills"]
+  }
+]

@@ -1,14 +1,22 @@
 <script setup>
-defineProps({
+import { computed } from 'vue';
+
+const props = defineProps({
   job: {
     type: Object,
     required: true
   }
 });
+
+// Plain-text teaser: tags stripped, cut at 150 characters, "..." only when something was cut.
+const excerpt = computed(() => {
+  const text = (props.job.description ?? '').replace(/<[^>]*>?/gm, '').trim();
+  return text.length > 150 ? `${text.substring(0, 150)}...` : text;
+});
 </script>
 
 <template>
-  <div class="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 p-6 border border-slate-100">
+  <div class="group bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 p-6 border border-slate-100">
     <div class="flex justify-between items-start">
       <div>
         <h3 class="text-xl font-bold text-gray-900 group-hover:text-primary-600 transition-colors">
@@ -18,10 +26,10 @@ defineProps({
         </h3>
         <p class="text-sm text-gray-500 mt-1">{{ job.company.name }}</p>
       </div>
-      <div v-if="job.company.logo" class="flex-shrink-0 ml-4">
+      <div v-if="job.company.logo" class="shrink-0 ml-4">
         <img :src="job.company.logo" :alt="job.company.name" class="h-12 w-12 rounded-full object-cover bg-gray-50" />
       </div>
-      <div v-else class="flex-shrink-0 ml-4 h-12 w-12 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 font-bold text-lg">
+      <div v-else class="shrink-0 ml-4 h-12 w-12 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 font-bold text-lg">
         {{ job.company.name.charAt(0) }}
       </div>
     </div>
@@ -39,8 +47,7 @@ defineProps({
     </div>
 
     <div class="mt-4 text-sm text-gray-600 line-clamp-2">
-        <!-- We might want to strip HTML tags if description is rich text, for now assuming it might be -->
-         {{ job.description.replace(/<[^>]*>?/gm, '').substring(0, 150) }}...
+        {{ excerpt }}
     </div>
 
     <div class="mt-6 flex items-center justify-between">

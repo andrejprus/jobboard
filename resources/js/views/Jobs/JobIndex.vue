@@ -11,14 +11,15 @@ const filters = ref({
     type: ''
 });
 
-onMounted(() => {
-  jobStore.fetchJobs();
-});
+const goToPage = (page) => jobStore.fetchJobs({ ...filters.value, page });
+
+// always start on page 1 (the store may still hold the page of an earlier visit)
+onMounted(() => goToPage(1));
 
 const handleFilterUpdate = (newFilters) => {
-    filters.value = newFilters;
-    // Reset to page 1 on filter change usually
-    jobStore.fetchJobs({ ...newFilters, page: 1 });
+    filters.value = { ...newFilters };
+    // a new filter starts again at page 1
+    goToPage(1);
 };
 </script>
 
@@ -60,7 +61,7 @@ const handleFilterUpdate = (newFilters) => {
       <div v-if="!jobStore.loading && jobStore.pagination.lastPage > 1" class="mt-8 flex justify-center gap-2">
          <button 
             :disabled="jobStore.pagination.currentPage === 1"
-            @click="jobStore.fetchJobs({ ...filters, page: jobStore.pagination.currentPage - 1 })"
+            @click="goToPage(jobStore.pagination.currentPage - 1)"
             class="px-4 py-2 border rounded-md disabled:opacity-50 hover:bg-gray-50"
          >
             Previous
@@ -70,7 +71,7 @@ const handleFilterUpdate = (newFilters) => {
          </span>
          <button 
             :disabled="jobStore.pagination.currentPage === jobStore.pagination.lastPage"
-             @click="jobStore.fetchJobs({ ...filters, page: jobStore.pagination.currentPage + 1 })"
+             @click="goToPage(jobStore.pagination.currentPage + 1)"
             class="px-4 py-2 border rounded-md disabled:opacity-50 hover:bg-gray-50"
          >
             Next

@@ -1,0 +1,68 @@
+import { describe, it, expect } from 'vitest';
+import api, { errorMessage } from '@/services/api';
+
+// Runs requests through the real axios instance with a capturing adapter (no network).
+async function capture(send) {
+    let seen;
+    const adapter = async (config) => {
+        seen = config;
+        return { data: {}, status: 200, statusText: 'OK', headers: {}, config };
+    };
+    await send(adapter);
+    return seen;
+}
+
+describe('services/api', () => {
+    it('is configured for Sanctum SPA cookie auth on the same origin', () => {
+        expect(api.defaults.baseURL).toBe('/api');
+        expect(api.defaults.withCredentials).toBe(true);
+        expect(api.defaults.withXSRFToken).toBe(true);
+        expect(api.defaults.headers.Accept).toBe('application/json');
+        expect(api.defaults.headers['X-Requested-With']).toBe('XMLHttpRequest');
+        expect(api.defaults.headers.Authorization).toBeUndefined();
+        expect(api.defaults.headers.common.Authorization).toBeUndefined();
+    });
+
+    it('regression: the api client sends FormData as multipart, not JSON', async () => {
+        const form = new FormData();
+        const file = new File(['%PDF-1.4'], 'cv.pdf', { type: 'application/pdf' });
+        form.append('resume', file);
+        form.append('cover_letter', 'Hello');
+
+        const config = await capture((adapter) => api.post('/jobs/1/apply', form, { adapter }));
+
+        // with the old forced "Content-Type: application/json" axios turned this into a JSON string
+        expect(config.data).toBeInstanceOf(FormData);
+        expect(config.data.get('resume')).toBe(file);
+        expect(String(config.headers['Content-Type'] ?? '')).not.toContain('application/json');
+        expect(config.url).toBe('/jobs/1/apply');
+        expect(config.baseURL).toBe('/api');
+    });
+
+    it('sends plain objects as JSON', async () => {
+        const config = await capture((adapter) => api.post('/alerts', { name: 'PHP' }, { adapter }));
+        expect(config.data).toBe('{"name":"PHP"}');
+        expect(config.headers['Content-Type']).toContain('application/json');
+    });
+
+    it('encodes query params (C#, C++, R&D) instead of pasting them into the URL', async () => {
+        const config = await capture((adapter) => api.get('/skills', { params: { query: 'C++ & C#' }, adapter }));
+        expect(api.getUri(config)).toBe('/api/skills?query=C%2B%2B+%26+C%23');
+    });
+
+    describe('errorMessage', () => {
+        it('uses the message sent by the server', () => {
+            expect(errorMessage({ response: { status: 403, data: { message: 'Only employers.' } } }, 'fallback')).toBe('Only employers.');
+        });
+
+        it('falls back when the server sent no message', () => {
+            expect(errorMessage({ response: { status: 500, data: {} } }, 'Failed to load.')).toBe('Failed to load.');
+            expect(errorMessage({ response: { status: 500 } })).toBe('Something went wrong. Please try again.');
+        });
+
+        it('reports a network failure when there is no response', () => {
+            expect(errorMessage(new Error('Network Error'), 'x')).toBe('Could not reach the server. Check your connection and try again.');
+            expect(errorMessage(undefined)).toContain('Could not reach the server');
+        });
+    });
+});

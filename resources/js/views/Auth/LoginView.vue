@@ -1,23 +1,32 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+import { safeRedirect } from '@/router/redirect';
 
 const authStore = useAuthStore();
+const route = useRoute();
 const router = useRouter();
+const submitting = ref(false);
 
 const form = ref({
   email: '',
   password: '',
 });
 
+// errors from another auth page (or an earlier visit) must not show up here
+onMounted(() => authStore.clearErrors());
+
 const handleLogin = async () => {
+  submitting.value = true;
   try {
     await authStore.login(form.value);
-    router.push('/jobs');
+    // back to the page that required a login (?redirect=/profile), else the job list
+    router.push(safeRedirect(route.query.redirect));
   } catch (error) {
-    // Errors handled by store state or we can show a generic alert
-    console.error('Login error', error);
+    // the store holds the messages shown above the form (field errors or a general error)
+  } finally {
+    submitting.value = false;
   }
 };
 </script>
@@ -31,7 +40,11 @@ const handleLogin = async () => {
     <div class="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
       <form class="space-y-6" @submit.prevent="handleLogin">
         
-        <div v-if="authStore.errors && Object.keys(authStore.errors).length > 0" class="bg-red-50 text-red-500 p-3 rounded text-sm mb-4">
+        <div v-if="authStore.generalError" class="bg-red-50 text-red-500 p-3 rounded text-sm mb-4" role="alert" data-test="general-error">
+             {{ authStore.generalError }}
+        </div>
+
+        <div v-if="authStore.errors && Object.keys(authStore.errors).length > 0" class="bg-red-50 text-red-500 p-3 rounded text-sm mb-4" role="alert" data-test="field-errors">
              <ul>
                 <li v-for="(errors, field) in authStore.errors" :key="field">{{ errors[0] }}</li>
              </ul>
@@ -57,14 +70,14 @@ const handleLogin = async () => {
         </div>
 
         <div>
-          <button type="submit" class="flex w-full justify-center rounded-md bg-primary-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-primary-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600">Sign in</button>
+          <button type="submit" :disabled="submitting" class="flex w-full justify-center rounded-md bg-primary-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-primary-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:opacity-50">Sign in</button>
         </div>
       </form>
 
       <p class="mt-10 text-center text-sm text-gray-500">
         Not a member?
         {{ ' ' }}
-        <router-link to="/register" class="font-semibold leading-6 text-primary-600 hover:text-primary-500">Start a 14 day free trial</router-link>
+        <router-link :to="{ name: 'register', query: route.query }" class="font-semibold leading-6 text-primary-600 hover:text-primary-500">Start a 14 day free trial</router-link>
       </p>
     </div>
   </div>

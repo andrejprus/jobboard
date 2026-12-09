@@ -16,6 +16,9 @@ export default defineConfig({
         include: ['tests/js/**/*.{test,spec}.js'],
         setupFiles: ['tests/js/setup.js'],
         css: false,
+        // fresh mocks for every test: no call history or implementation leaks between tests
+        clearMocks: true,
+        mockReset: true,
         restoreMocks: true,
         coverage: {
             provider: 'v8',

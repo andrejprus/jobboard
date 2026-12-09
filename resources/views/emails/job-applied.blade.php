@@ -1,23 +1,25 @@
 <x-mail::message>
-    # New Job Application Received
+# New Job Application Received
 
-    Hello {{ $application->job->company->user->name }},
+Hello {{ $application->job->company->user->name }},
 
-    You have received a new application for the position of **{{ $application->job->title }}**.
+You have received a new application for the position of **{{ $application->job->title }}**.
 
-    **Applicant Details:**
-    - **Name:** {{ $application->user->name }}
-    - **Email:** {{ $application->user->email }}
+**Applicant Details:**
 
-    **Cover Letter:**
-    {{ $application->cover_letter ?? 'No cover letter provided.' }}
+- **Name:** {{ $application->user->name }}
+- **Email:** {{ $application->user->email }}
 
-    You can view the full application and resume in your dashboard.
+**Cover Letter:**
 
-    <x-mail::button :url="config('app.frontend_url') . '/employer/applications'">
-        View Applications
-    </x-mail::button>
+{{ $application->cover_letter ?? 'No cover letter provided.' }}
 
-    Thanks,<br>
-    {{ config('app.name') }}
+You can view the full application and resume in your dashboard.
+
+<x-mail::button :url="$dashboardUrl">
+View Applications
+</x-mail::button>
+
+Thanks,<br>
+{{ config('app.name') }}
 </x-mail::message>

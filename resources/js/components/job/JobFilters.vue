@@ -1,7 +1,7 @@
 <script setup>
-import { ref, watch, onMounted } from 'vue';
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import api from '@/services/api';
-import { debounce } from 'lodash';
+import debounce from 'lodash/debounce';
 
 const props = defineProps({
   initialFilters: {
@@ -22,9 +22,7 @@ const fetchOptions = async () => {
             api.get('/categories'),
             api.get('/job-types')
         ]);
-        // Assuming the API returns { data: [...] } for resources or just direct array?
-        // Let's assume standard Laravel resource response structure or what we defined. Actually we haven't defined CategoryController index response yet properly but usually it's a list.
-        // Let's assume the controller returns simple JSON or Resource collection.
+        // plain arrays, or { data: [...] } if the API ever wraps them in a resource collection
         categories.value = catRes.data.data || catRes.data; 
         jobTypes.value = typeRes.data.data || typeRes.data;
     } catch (e) {
@@ -43,6 +41,9 @@ const emitUpdate = debounce(() => {
 watch(filters, () => {
     emitUpdate();
 }, { deep: true });
+
+// a pending debounced emit must not fire after the page is gone
+onBeforeUnmount(() => emitUpdate.cancel());
 </script>
 
 <template>

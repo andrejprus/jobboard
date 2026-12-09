@@ -2,9 +2,13 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Skill;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin \App\Models\JobListing
+ */
 class JobResource extends JsonResource
 {
     /**
@@ -22,14 +26,24 @@ class JobResource extends JsonResource
             'location' => $this->location,
             'salary_range' => $this->salary_range,
             'status' => $this->status,
-            'created_at' => $this->created_at->diffForHumans(),
+            'created_at' => $this->created_at?->diffForHumans(),
+            'posted_at' => $this->created_at?->toIso8601String(),
             'company' => [
+                'id' => $this->company->id,
                 'name' => $this->company->name,
-                'logo' => $this->company->logo,
                 'slug' => $this->company->slug,
+                'logo' => $this->company->logo,
+                'website' => $this->company->website,
+                'description' => $this->company->description,
             ],
-            'category' => $this->category->name,
-            'type' => $this->jobType->name,
+            'category' => $this->category?->name,
+            'category_id' => $this->category_id,
+            'type' => $this->jobType?->name,
+            'job_type_id' => $this->job_type_id,
+            'skills' => $this->whenLoaded('skills', fn () => $this->skills
+                ->map(fn (Skill $skill) => ['id' => $skill->id, 'name' => $skill->name])
+                ->values()
+                ->all()),
         ];
     }
 }

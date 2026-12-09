@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import api from '../services/api';
+import api, { errorMessage } from '@/services/api';
 
 export const useJobStore = defineStore('job', {
     state: () => ({
@@ -7,6 +7,8 @@ export const useJobStore = defineStore('job', {
         job: null,
         loading: false,
         error: null,
+        // HTTP status of the last failed request (404 for a missing job), null otherwise
+        errorStatus: null,
         pagination: {
             currentPage: 1,
             lastPage: 1,
@@ -18,6 +20,7 @@ export const useJobStore = defineStore('job', {
         async fetchJobs(filters = {}) {
             this.loading = true;
             this.error = null;
+            this.errorStatus = null;
             try {
                 const params = {
                     page: this.pagination.currentPage,
@@ -29,7 +32,8 @@ export const useJobStore = defineStore('job', {
                 this.pagination.lastPage = response.data.meta.last_page;
                 this.pagination.total = response.data.meta.total;
             } catch (err) {
-                this.error = err.response?.data?.message || 'Failed to fetch jobs';
+                this.error = errorMessage(err, 'Failed to fetch jobs');
+                this.errorStatus = err.response?.status ?? null;
                 console.error('Error fetching jobs:', err);
             } finally {
                 this.loading = false;
@@ -39,25 +43,32 @@ export const useJobStore = defineStore('job', {
         async fetchJob(slug) {
             this.loading = true;
             this.error = null;
+            this.errorStatus = null;
+            // never show the previous job while the next one loads
+            this.job = null;
             try {
-                const response = await api.get(`/jobs/${slug}`);
+                const response = await api.get(`/jobs/${encodeURIComponent(slug)}`);
                 this.job = response.data.data;
             } catch (err) {
-                this.error = err.response?.data?.message || 'Failed to fetch job details';
+                this.errorStatus = err.response?.status ?? null;
+                this.error = errorMessage(err, 'Failed to fetch job details');
             } finally {
                 this.loading = false;
             }
+            return this.job;
         },
 
         async createJob(jobData) {
             this.loading = true;
             this.error = null;
+            this.errorStatus = null;
             try {
-                await api.post('/jobs', jobData);
-                // We could refresh the list or just let the navigation handle it
+                const response = await api.post('/jobs', jobData);
+                return response.data.data;
             } catch (err) {
-                this.error = err.response?.data?.message || 'Failed to create job';
-                throw err; // Re-throw to handle in component (e.g. valid errors)
+                this.error = errorMessage(err, 'Failed to create job');
+                this.errorStatus = err.response?.status ?? null;
+                throw err; // the form shows the 422 field errors
             } finally {
                 this.loading = false;
             }

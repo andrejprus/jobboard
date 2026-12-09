@@ -2,9 +2,56 @@
 
 namespace Tests;
 
+use App\Models\Company;
+use App\Models\User;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
-    //
+    /**
+     * An employer who owns a company (as every registered employer does).
+     */
+    protected function employer(array $attributes = []): User
+    {
+        $user = User::factory()->employer()->create($attributes);
+        Company::factory()->for($user)->create();
+
+        return $user->load('company');
+    }
+
+    /**
+     * An employer account without a company profile.
+     */
+    protected function employerWithoutCompany(array $attributes = []): User
+    {
+        return User::factory()->employer()->create($attributes);
+    }
+
+    protected function seeker(array $attributes = []): User
+    {
+        return User::factory()->seeker()->create($attributes);
+    }
+
+    /**
+     * Headers that make Sanctum treat the request as coming from the SPA (cookie session).
+     *
+     * @return array<string, string>
+     */
+    protected function spaHeaders(): array
+    {
+        config(['sanctum.stateful' => ['spa.test']]);
+
+        return ['Origin' => 'https://spa.test', 'Referer' => 'https://spa.test/'];
+    }
+
+    /**
+     * Make the next request start from scratch like a real one: drop the cached guard users
+     * and the session attributes held in memory (saved sessions stay in the session handler,
+     * so a session cookie sent with withCredentials() still restores its session).
+     */
+    protected function forgetAuthentication(): void
+    {
+        $this->app['auth']->forgetGuards();
+        $this->app['session']->driver()->flush();
+    }
 }

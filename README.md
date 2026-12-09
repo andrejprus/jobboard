@@ -1,6 +1,6 @@
 # Job Board Application
 
-A modern, full-stack Job Board application built with **Laravel 11** and **Vue.js 3** (Composition API). This platform connects job seekers with employers, offering features like job posting, searching, application management, and company profiles.
+A modern, full-stack Job Board application built with **Laravel 13** and **Vue.js 3** (Composition API). This platform connects job seekers with employers, offering features like job posting, searching, application management, and company profiles.
 
 ![Job Board Overview](https://via.placeholder.com/800x400?text=Job+Board+Application)
 

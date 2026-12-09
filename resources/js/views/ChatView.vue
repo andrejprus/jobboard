@@ -1,75 +1,29 @@
 <script setup>
-import { onMounted, ref, watch, nextTick } from 'vue';
-import axios from 'axios';
+import { onMounted, ref, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
+import api, { errorMessage } from '@/services/api';
+import { useAuthStore } from '@/stores/auth';
 
 const route = useRoute();
+const authStore = useAuthStore();
 const conversations = ref([]);
 const activeConversation = ref(null);
 const messages = ref([]);
 const newMessage = ref('');
 const loading = ref(true);
 const loadingMessages = ref(false);
+const error = ref('');
+const messagesError = ref('');
+const sendError = ref('');
 const messageContainer = ref(null);
-const user = ref(JSON.parse(localStorage.getItem('user') || '{}'));
 
-const fetchConversations = async () => {
-    try {
-        const response = await axios.get('/api/conversations', {
-            headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-        });
-        conversations.value = response.data;
-        
-        // If there's a conversation ID in the query, select it
-        if (route.query.id) {
-            const conv = conversations.value.find(c => c.id == route.query.id);
-            if (conv) selectConversation(conv);
-        } else if (conversations.value.length > 0) {
-            selectConversation(conversations.value[0]);
-        }
-    } catch (e) {
-        console.error('Failed to load conversations', e);
-    } finally {
-        loading.value = false;
-    }
-};
+// The logged-in user comes from the auth store (the session), never from localStorage.
+const isMine = (msg) => msg.sender_id === authStore.user?.id;
 
-const selectConversation = async (conversation) => {
-    activeConversation.value = conversation;
-    loadingMessages.value = true;
-    try {
-        const response = await axios.get(`/api/conversations/${conversation.id}`, {
-            headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-        });
-        messages.value = response.data;
-        await scrollToBottom();
-    } catch (e) {
-        console.error('Failed to load messages', e);
-    } finally {
-        loadingMessages.value = false;
-    }
-};
+// The other participant: if I am this conversation's employer it is the seeker, otherwise the employer.
+const getOtherUser = (conv) => (conv.employer_id === authStore.user?.id ? conv.seeker : conv.employer) ?? {};
 
-const sendMessage = async () => {
-    if (!newMessage.value.trim() || !activeConversation.value) return;
-
-    const content = newMessage.value;
-    newMessage.value = '';
-
-    try {
-        const response = await axios.post(`/api/conversations/${activeConversation.value.id}/messages`, 
-        { content },
-        { headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` } });
-        
-        messages.value.push({
-            ...response.data,
-            sender: user.value
-        });
-        await scrollToBottom();
-    } catch (e) {
-        console.error('Failed to send message', e);
-    }
-};
+const formatTime = (value) => new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
 const scrollToBottom = async () => {
     await nextTick();
@@ -78,12 +32,59 @@ const scrollToBottom = async () => {
     }
 };
 
-onMounted(fetchConversations);
-
-const getOtherUser = (conv) => {
-    if (!conv) return {};
-    return user.value.role === 'employer' ? conv.seeker : conv.employer;
+const selectConversation = async (conversation) => {
+    activeConversation.value = conversation;
+    loadingMessages.value = true;
+    messagesError.value = '';
+    sendError.value = '';
+    try {
+        const response = await api.get(`/conversations/${conversation.id}`);
+        messages.value = response.data;
+    } catch (e) {
+        messages.value = [];
+        messagesError.value = errorMessage(e, 'Failed to load messages.');
+    } finally {
+        loadingMessages.value = false;
+    }
+    await scrollToBottom();
 };
+
+const fetchConversations = async () => {
+    try {
+        const response = await api.get('/conversations');
+        conversations.value = response.data;
+
+        // ?id=… (from the employer dashboard) opens that conversation, otherwise the first one
+        const requested = conversations.value.find((c) => String(c.id) === String(route.query.id));
+        const initial = requested ?? conversations.value[0];
+        if (initial) selectConversation(initial);
+    } catch (e) {
+        error.value = errorMessage(e, 'Failed to load conversations.');
+    } finally {
+        loading.value = false;
+    }
+};
+
+const sendMessage = async () => {
+    const content = newMessage.value.trim();
+    if (!content || !activeConversation.value) return;
+
+    newMessage.value = '';
+    sendError.value = '';
+    try {
+        const response = await api.post(`/conversations/${activeConversation.value.id}/messages`, { content });
+        const message = { ...response.data, sender: response.data.sender ?? authStore.user };
+        messages.value.push(message);
+        // keep the conversation list preview in step
+        activeConversation.value.messages = [message];
+        await scrollToBottom();
+    } catch (e) {
+        newMessage.value = content; // give the text back so nothing is lost
+        sendError.value = errorMessage(e, 'Failed to send message.');
+    }
+};
+
+onMounted(fetchConversations);
 </script>
 
 <template>
@@ -96,15 +97,17 @@ const getOtherUser = (conv) => {
                 </div>
                 <div class="flex-1 overflow-y-auto">
                     <div v-if="loading" class="p-4 text-center">Loading...</div>
+                    <div v-else-if="error" class="p-4 text-center text-red-600" role="alert">{{ error }}</div>
                     <div v-else-if="conversations.length === 0" class="p-4 text-center text-gray-500">
                         No conversations yet.
                     </div>
                     <ul v-else class="divide-y divide-gray-200">
-                        <li v-for="conv in conversations" :key="conv.id" 
+                        <li v-for="conv in conversations" :key="conv.id"
                             @click="selectConversation(conv)"
-                            :class="['p-4 cursor-pointer hover:bg-gray-50 transition', activeConversation?.id === conv.id ? 'bg-indigo-50' : '']">
+                            :class="['p-4 cursor-pointer hover:bg-gray-50 transition', activeConversation?.id === conv.id ? 'bg-indigo-50' : '']"
+                            data-test="conversation">
                             <div class="flex items-center space-x-3">
-                                <div class="flex-shrink-0">
+                                <div class="shrink-0">
                                     <div class="h-10 w-10 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold">
                                         {{ getOtherUser(conv).name?.charAt(0) }}
                                     </div>
@@ -136,7 +139,7 @@ const getOtherUser = (conv) => {
                                 {{ getOtherUser(activeConversation).name?.charAt(0) }}
                             </div>
                             <div>
-                                <h3 class="text-sm font-medium text-gray-900">{{ getOtherUser(activeConversation).name }}</h3>
+                                <h3 class="text-sm font-medium text-gray-900" data-test="chat-partner">{{ getOtherUser(activeConversation).name }}</h3>
                                 <p class="text-xs text-gray-500" v-if="activeConversation.job_listing">
                                     Regarding: {{ activeConversation.job_listing.title }}
                                 </p>
@@ -147,14 +150,16 @@ const getOtherUser = (conv) => {
                     <!-- Messages Area -->
                     <div ref="messageContainer" class="flex-1 overflow-y-auto p-4 space-y-4">
                         <div v-if="loadingMessages" class="text-center py-4">Loading messages...</div>
+                        <div v-else-if="messagesError" class="text-center py-4 text-red-600" role="alert">{{ messagesError }}</div>
                         <template v-else>
-                            <div v-for="msg in messages" :key="msg.id" 
-                                :class="['flex', msg.sender_id === user.id ? 'justify-end' : 'justify-start']">
-                                <div :class="['max-w-xs px-4 py-2 rounded-lg shadow-sm', 
-                                    msg.sender_id === user.id ? 'bg-indigo-600 text-white' : 'bg-white text-gray-900']">
+                            <div v-for="msg in messages" :key="msg.id"
+                                :class="['flex', isMine(msg) ? 'justify-end' : 'justify-start']"
+                                data-test="message">
+                                <div :class="['max-w-xs px-4 py-2 rounded-lg shadow-sm',
+                                    isMine(msg) ? 'bg-indigo-600 text-white' : 'bg-white text-gray-900']">
                                     <p class="text-sm">{{ msg.content }}</p>
-                                    <p :class="['text-[10px] mt-1', msg.sender_id === user.id ? 'text-indigo-200' : 'text-gray-400']">
-                                        {{ new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }}
+                                    <p :class="['text-[10px] mt-1', isMine(msg) ? 'text-indigo-200' : 'text-gray-400']">
+                                        {{ formatTime(msg.created_at) }}
                                     </p>
                                 </div>
                             </div>
@@ -163,10 +168,11 @@ const getOtherUser = (conv) => {
 
                     <!-- Input Area -->
                     <div class="p-4 bg-white border-t border-gray-200">
+                        <p v-if="sendError" class="mb-2 text-sm text-red-600" role="alert">{{ sendError }}</p>
                         <form @submit.prevent="sendMessage" class="flex space-x-3">
-                            <input v-model="newMessage" type="text" placeholder="Type a message..." 
+                            <input v-model="newMessage" type="text" placeholder="Type a message..." aria-label="Message"
                                 class="flex-1 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" />
-                            <button type="submit" 
+                            <button type="submit"
                                 class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                                 Send
                             </button>
