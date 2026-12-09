@@ -42,6 +42,42 @@ class AdminCabinetTest extends TestCase
         $this->getJson('/api/v1/admin/backup')->assertOk()->assertJsonPath('data.scheduled', false);
     }
 
+    public function test_dashboard_filters_by_canonical_geography_with_repeated_city_names(): void
+    {
+        $country = DB::table('countries')->where('code', 'LT')->value('id');
+        $places = [];
+        foreach (['LT-SA' => 'Šiaulių apskritis', 'LT-VL' => 'Vilniaus apskritis'] as $code => $name) {
+            $region = DB::table('regions')->insertGetId([
+                'country_id' => $country, 'code' => $code, 'name' => $name,
+                'native_name' => $name, 'slug' => strtolower($code), 'type' => 'county', 'search_name' => strtolower($code),
+            ]);
+            $city = DB::table('cities')->insertGetId([
+                'country_id' => $country, 'region_id' => $region, 'name' => 'Šiauliai',
+                'native_name' => 'Šiauliai', 'slug' => 'siauliai', 'type' => 'city', 'search_name' => 'siauliai',
+            ]);
+            $location = ['country' => 'LT', 'region_id' => $region, 'city_id' => $city];
+            $candidate = $this->seeker();
+            $candidate->careerProfile()->create(['data' => [...$location, 'country_code' => 'LT', 'city' => 'Šiauliai']]);
+            $company = $this->employer()->company;
+            $job = JobListing::factory()->for($company)->create(['country' => 'LT', 'city' => 'Šiauliai']);
+            $job->jobFormDetails()->create(['data' => ['location' => $location]]);
+            Application::factory()->for($candidate)->for($job, 'job')->create();
+            $places[] = $location;
+        }
+
+        Sanctum::actingAs($this->admin('analyst'));
+        $this->getJson('/api/v1/admin/dashboard?country=LT&city='.urlencode('Šiauliai'))
+            ->assertOk()->assertJsonPath('data.metrics.jobs_active', 2);
+        $query = http_build_query([...$places[0], 'country' => null, 'country_code' => 'LT']);
+        $this->getJson('/api/v1/admin/dashboard?'.$query)->assertOk()
+            ->assertJsonPath('data.metrics.jobs_active', 1)
+            ->assertJsonPath('data.metrics.applications', 1)
+            ->assertJsonPath('data.metrics.candidates', 1)
+            ->assertJsonPath('data.metrics.companies', 1);
+        $badQuery = http_build_query(['country_code' => 'LT', 'region_id' => $places[1]['region_id'], 'city_id' => $places[0]['city_id']]);
+        $this->getJson('/api/v1/admin/dashboard?'.$badQuery)->assertUnprocessable()->assertJsonValidationErrors('city_id');
+    }
+
     public function test_user_catalog_is_filtered_and_user_changes_are_permission_checked_and_audited(): void
     {
         $candidate = $this->seeker(['name' => 'Example Candidate']);

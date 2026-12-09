@@ -77,9 +77,3 @@ export const localizedSkills = [
     { id: 21, name: 'Prieinamų naudotojo sąsajų kūrimas' },
     { id: 34, name: 'JavaScript' },
 ];
-
-export const geography = {
-    countries: [{ id: 1, code: 'LT', name: 'Lietuva' }, { id: 2, code: 'LV', name: 'Latvija' }],
-    regions: [{ id: 11, parent_id: 1, name: 'Vilniaus apskritis' }, { id: 12, parent_id: 1, name: 'Kauno apskritis' }, { id: 21, parent_id: 2, name: 'Rīgas reģions' }],
-    cities: [{ id: 101, parent_id: 11, name: 'Vilnius' }, { id: 102, parent_id: 12, name: 'Kaunas' }, { id: 201, parent_id: 21, name: 'Rīga' }],
-};

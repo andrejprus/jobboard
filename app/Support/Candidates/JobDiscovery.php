@@ -21,17 +21,6 @@ final class JobDiscovery
                 ->where('user_id', $user->id)->whereColumn('job_id', 'job_listings.id')]);
     }
 
-    public static function rules(): array
-    {
-        return [
-            ...LocationFilters::rules(),
-            'search' => 'nullable|string|max:255',
-            'category_id' => 'nullable|integer|exists:categories,id',
-            'type' => 'nullable|integer|exists:job_types,id',
-            'location' => 'nullable|string|max:150',
-        ];
-    }
-
     public static function apply(Builder $query, array $filters): Builder
     {
         $query->filter($filters);

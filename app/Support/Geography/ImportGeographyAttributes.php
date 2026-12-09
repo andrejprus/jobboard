@@ -109,6 +109,17 @@ final class ImportGeographyAttributes
         return trim($value);
     }
 
+    public static function alternateSearchNames(array $row): array
+    {
+        $names = array_filter([
+            $row['native_name'] ?? null,
+            ...array_values(self::labels($row)),
+            ...self::alternateNames($row),
+        ], is_string(...));
+
+        return array_unique(array_map(GeographyNames::normalize(...), $names));
+    }
+
     private static function identity(array $row): array
     {
         $type = self::text($row, 'type', 48);

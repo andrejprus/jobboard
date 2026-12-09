@@ -17,8 +17,10 @@ use App\Http\Controllers\Api\V1\Candidate\ProfileAssetController;
 use App\Http\Controllers\Api\V1\Candidate\ResumeGrantController;
 use App\Http\Middleware\EnsureAccountIsActive;
 use Illuminate\Support\Facades\Route;
+use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
-Route::prefix('v1')->name('geography.')->group(base_path('routes/api/v1/geography.php'));
+Route::prefix('v1')->name('geography.')->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
+    ->group(base_path('routes/api/v1/geography.php'));
 
 Route::prefix('v1/account')->name('account.')->group(base_path('routes/api/v1/account.php'));
 

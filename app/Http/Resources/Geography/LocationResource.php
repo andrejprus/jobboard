@@ -9,7 +9,8 @@ abstract class LocationResource extends JsonResource
 {
     protected function fields(Request $request): array
     {
-        $locale = $request->input('locale') ?? app()->getLocale();
+        $locale = $request->input('locale');
+        $locale = is_string($locale) ? $locale : app()->getLocale();
         $labels = $this->labels ?? [];
         $name = $labels[$locale] ?? $labels[explode('-', $locale)[0]] ?? $this->name;
 

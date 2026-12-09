@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Candidate;
 
+use App\Http\Requests\Candidate\JobDiscoveryRequest;
 use App\Http\Resources\Candidate\DiscoveryJobResource;
 use App\Http\Resources\Candidate\SavedSearchResource;
 use App\Models\Candidate\SavedSearch;
@@ -9,7 +10,6 @@ use App\Models\Company;
 use App\Models\JobListing;
 use App\Support\BooleanSearch;
 use App\Support\Candidates\JobDiscovery;
-use App\Support\Geography\LocationFilters;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -19,10 +19,9 @@ use Illuminate\Support\Facades\DB;
 
 class DiscoveryController
 {
-    public function jobs(Request $request): AnonymousResourceCollection
+    public function jobs(JobDiscoveryRequest $request): AnonymousResourceCollection
     {
-        $filters = $request->validate(JobDiscovery::rules());
-        LocationFilters::resolve($filters);
+        $filters = $request->validated();
         $query = JobDiscovery::apply(JobDiscovery::query($request->user()), $filters);
 
         return DiscoveryJobResource::collection($query->latest()->orderByDesc('id')->paginate(12)->withQueryString());
@@ -64,10 +63,9 @@ class DiscoveryController
             ->latest()->orderByDesc('id')->paginate(20));
     }
 
-    public function saveSearch(Request $request): JsonResponse
+    public function saveSearch(JobDiscoveryRequest $request): JsonResponse
     {
-        $data = $request->validate(['title' => 'required|string|max:100', ...JobDiscovery::rules()]);
-        LocationFilters::resolve($data);
+        $data = $request->validated();
         $userId = $request->user()->id;
 
         $saved = DB::transaction(function () use ($data, $userId) {

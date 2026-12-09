@@ -1,0 +1,19 @@
+<?php
+
+return [
+    'countries.json' => [
+        ['code' => 'LT', 'code_alpha3' => 'LTU', 'name' => 'Lithuania', 'native_name' => 'Lietuva', 'labels' => ['en' => 'Lithuania']],
+    ],
+    'LT/regions.json' => [
+        ['country_code' => 'LT', 'code' => 'LT-VL', 'name' => 'Vilniaus apskritis', 'type' => 'county',
+            'source' => 'fixture', 'external_id' => 'VL', 'labels' => ['en' => 'Vilnius County']],
+        ['country_code' => 'LT', 'code' => 'LT-SA', 'name' => 'Šiaulių apskritis', 'type' => 'county',
+            'source' => 'fixture', 'external_id' => 'SA', 'labels' => ['en' => 'Šiauliai County']],
+    ],
+    'LT/cities.json' => [
+        ['country_code' => 'LT', 'region_code' => 'LT-VL', 'name' => 'Vilnius', 'type' => 'city',
+            'source' => 'fixture', 'external_id' => 'vilnius'],
+        ['country_code' => 'LT', 'region_code' => 'LT-SA', 'name' => 'Šiauliai', 'type' => 'city',
+            'source' => 'fixture', 'external_id' => 'siauliai'],
+    ],
+];

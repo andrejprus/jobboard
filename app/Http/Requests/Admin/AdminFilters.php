@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\Geography\LocationFilters;
 use Illuminate\Foundation\Http\FormRequest;
 
 class AdminFilters extends FormRequest
@@ -15,6 +16,7 @@ class AdminFilters extends FormRequest
             'sort' => 'sometimes|string|in:id,name,title,email,created_at,status',
             'direction' => 'sometimes|string|in:asc,desc',
             'period' => 'sometimes|string|in:today,week,month,year,all',
+            ...LocationFilters::rules(),
             'country' => 'sometimes|nullable|string|max:100',
             'city' => 'sometimes|nullable|string|max:100',
             'locale' => 'sometimes|nullable|string|max:12',

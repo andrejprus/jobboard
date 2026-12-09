@@ -160,10 +160,7 @@ watch(() => fields.map((field) => matches(field, selected[field]) ? selected[fie
 });
 
 function choose(field, value) {
-    if (value === values.value[field]) {
-        query[field] = '';
-        return;
-    }
+    if (value === values.value[field]) return;
     const next = { ...values.value, [field]: value };
     const position = fields.indexOf(field);
     selected[field] = sources[field].options.value.find((option) => option.value === value) ?? null;
@@ -173,7 +170,6 @@ function choose(field, value) {
         selected[child] = null;
         query[child] = '';
     }
-    query[field] = '';
     model.value = next;
 }
 
@@ -215,7 +211,7 @@ function retry(field) {
                     :filter="false" :clearable="!isRequired(field)"
                     :required-message="text('choose')" :clear-label="text('clear')"
                     :empty-message="text(sources[field].loading.value ? 'loading' : 'empty')"
-                    @search="query[field] = $event" @close="query[field] = ''" @update:model-value="choose(field, $event)">
+                    @search="query[field] = $event" @open="query[field] = ''" @update:model-value="choose(field, $event)">
                     <template #option="{ option }">
                         {{ option.label }}<span v-if="option.secondary" class="ms-2 text-muted">{{ option.secondary }}</span>
                     </template>

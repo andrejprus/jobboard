@@ -37,6 +37,10 @@ function report(code, file, value) {
 
 function reference(file, specifier, dynamic) {
     if (!specifier) return;
+    if (specifier === 'lucide-vue-next' && file.startsWith(frontend)
+        && relative(file) !== 'resources/js/components/icons/registry.ts') {
+        invalid.push(`Lucide import bypasses UiIcon in ${relative(file)}`);
+    }
     if (!specifier.startsWith('.') && !specifier.startsWith('@/')) {
         const parts = specifier.split('/');
         dependencyNames.add(parts.slice(0, parts[0].startsWith('@') ? 2 : 1).join('/'));

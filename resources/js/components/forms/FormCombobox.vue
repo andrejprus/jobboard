@@ -15,7 +15,7 @@ const props = defineProps({
     clearLabel: { type: String, default: 'Clear selection' },
 });
 const model = defineModel({ default: null });
-const emit = defineEmits(['search', 'select', 'clear', 'close']);
+const emit = defineEmits(['search', 'select', 'clear', 'open']);
 const control = useFormControl(props);
 const { id, name, unavailable, locked, required, readonly } = control;
 const searchInput = ref(null);
@@ -55,15 +55,14 @@ function begin() {
     if (locked.value || opened.value) return;
     opened.value = true;
     active.value = visibleChoices.value.findIndex((option) => !option.disabled && Object.is(option.value, model.value));
+    emit('open');
 }
 
 function close() {
-    const wasOpen = opened.value;
     opened.value = false;
     filtered.value = false;
     active.value = -1;
     text.value = displayedValue.value;
-    if (wasOpen) emit('close');
 }
 
 function search(event) {

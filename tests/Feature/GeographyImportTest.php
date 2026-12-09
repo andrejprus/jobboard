@@ -77,7 +77,7 @@ class GeographyImportTest extends TestCase
         $migration = require database_path('migrations/2026_12_21_080000_create_geography_tables.php');
         $migration->down();
         $cityId = DB::table('reference_entries')->insertGetId([
-            'kind' => 'cities', 'code' => 'vilnius', 'name' => 'Vilnius', 'parent_id' => $countryId,
+            'kind' => 'cities', 'code' => 'vilnius', 'name' => 'Wilno', 'parent_id' => $countryId,
         ]);
         $candidate = User::factory()->seeker()->create();
         DB::table('candidate_profiles')->insert([
@@ -236,7 +236,7 @@ class GeographyImportTest extends TestCase
                 ['country_code' => 'LT', 'code' => 'LT-VL', 'name' => 'Vilniaus apskritis', 'type' => 'county', 'source' => 'fixture', 'external_id' => 'VL'],
             ],
             'LT/cities.jsonl' => [
-                ['country_code' => 'LT', 'region_code' => 'LT-VL', 'name' => 'Vilnius', 'type' => 'city', 'source' => 'fixture', 'external_id' => 'LT-1'],
+                ['country_code' => 'LT', 'region_code' => 'LT-VL', 'name' => 'Vilnius', 'type' => 'city', 'source' => 'fixture', 'external_id' => 'LT-1', 'labels' => ['pl' => 'Wilno']],
                 ['country_code' => 'LT', 'region_code' => $brokenRegion ? 'LT-UNKNOWN' : 'LT-VL', 'name' => 'Vilnius', 'type' => 'village', 'source' => 'fixture', 'external_id' => 'LT-2'],
             ],
             'VA/regions.json' => [],

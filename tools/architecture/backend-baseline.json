@@ -50,25 +50,9 @@
     {
       "path": "app/Http/Controllers/Api/CandidateController.php",
       "rule": "inline-controller-validation",
-      "scope": "App\\Http\\Controllers\\Api\\CandidateController::index",
-      "digest": "6c8038409ea165f54be31364cb19ee54314bcc2c0fedcf2aaf37d839b1b178f3",
-      "source": "$request->validate(['search' => 'nullable|string|max:255', 'profession' => 'nullable|string|max:100', 'country' => 'nullable|string|max:100', 'city' => 'nullable|string|…",
-      "count": 1
-    },
-    {
-      "path": "app/Http/Controllers/Api/CandidateController.php",
-      "rule": "inline-controller-validation",
       "scope": "App\\Http\\Controllers\\Api\\CandidateController::company",
       "digest": "8fcd9a3bddda97d549c0b86dbc9ff94f50fc6127a18a375fb37a063a54db923a",
       "source": "$request->validate(['company_id' => 'sometimes|integer|min:1'])",
-      "count": 1
-    },
-    {
-      "path": "app/Http/Controllers/Api/CandidateController.php",
-      "rule": "inline-controller-validation",
-      "scope": "App\\Http\\Controllers\\Api\\CandidateController::invite",
-      "digest": "ff9fb03d28050e134970cb0b27e6b07bbdb060b7fcab99a908d04e98dec4c021",
-      "source": "$request->validate(['job_id' => 'required|integer'])",
       "count": 1
     },
     {
@@ -149,14 +133,6 @@
       "scope": "App\\Http\\Controllers\\Api\\JobController::action",
       "digest": "05f456875a0931d11f53b952c9caa5dfff5f6e8cf1443b06814b9bb9f40cf348",
       "source": "$request->validate(['action' => 'required|in:publish,pause,extend,close,archive,copy', 'expires_at' => 'required_if:action,extend|nullable|date|after:now'])",
-      "count": 1
-    },
-    {
-      "path": "app/Http/Controllers/Api/JobController.php",
-      "rule": "inline-controller-validation",
-      "scope": "App\\Http\\Controllers\\Api\\JobController::index",
-      "digest": "9164b6f070408357a322fabe8a2accb04c95363c4dc2c05704fddd9b3ea3d104",
-      "source": "$request->validate(['search' => 'nullable|string|max:255', 'category_id' => 'nullable|integer', 'type' => 'nullable|integer', 'country' => 'nullable|string|max:100', 'ci…",
       "count": 1
     },
     {
@@ -453,22 +429,6 @@
       "scope": "App\\Http\\Controllers\\Api\\V1\\Candidate\\DiscoveryController::companies",
       "digest": "618577feb75b9105ad376962c1d3c88f668c3e9b1476738c5cde732f3c2cc5f9",
       "source": "$request->validate(['search' => 'nullable|string|max:150', 'ids' => 'nullable|array|max:200', 'ids.*' => 'integer|distinct'])",
-      "count": 1
-    },
-    {
-      "path": "app/Http/Controllers/Api/V1/Candidate/DiscoveryController.php",
-      "rule": "inline-controller-validation",
-      "scope": "App\\Http\\Controllers\\Api\\V1\\Candidate\\DiscoveryController::saveSearch",
-      "digest": "b3a6e17f72bdc9efebf5e4f7d7332425b53810c7e7a42a767f75751837001388",
-      "source": "$request->validate(['title' => 'required|string|max:100', ...JobDiscovery::rules()])",
-      "count": 1
-    },
-    {
-      "path": "app/Http/Controllers/Api/V1/Candidate/DiscoveryController.php",
-      "rule": "inline-controller-validation",
-      "scope": "App\\Http\\Controllers\\Api\\V1\\Candidate\\DiscoveryController::jobs",
-      "digest": "d53218827c60b8de4c78de24970bac8be85bc4a0234d57348fa0d09a759cb0fe",
-      "source": "$request->validate(JobDiscovery::rules())",
       "count": 1
     },
     {

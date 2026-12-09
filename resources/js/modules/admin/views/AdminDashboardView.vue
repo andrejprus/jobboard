@@ -1,6 +1,8 @@
 <script setup>
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { RouterLink } from 'vue-router';
+import LocationSelector from '@/components/forms/LocationSelector.vue';
+import { useGeographyLabels } from '@/modules/geography/labels';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import StatCard from '@/components/ui/StatCard.vue';
 import BarChart from '@/components/charts/BarChart.vue';
@@ -13,10 +15,17 @@ import { copy } from '../copy';
 
 const props = defineProps({ page: { type: String, default: 'dashboard' } });
 const auth = useAuthStore();
-const filter = reactive({ period: 'all', country: '', city: '', locale: '', category: '', company: '' });
+const { text } = useGeographyLabels();
+const filter = reactive({ period: 'all', locale: '', category: '', company: '' });
+const location = ref({ country: null, region: null, city: null });
+const locationFilters = computed(() => ({
+    country_code: location.value.country,
+    region_id: location.value.region,
+    city_id: location.value.city,
+}));
 const options = useAdminQuery((signal) => adminApi.get('/dashboard-filters', { signal }));
 const { data, loading, error, load } = useAdminQuery((signal) => adminApi.get('/dashboard', {
-    params: Object.fromEntries(Object.entries(filter).filter(([, value]) => value !== '')),
+    params: Object.fromEntries(Object.entries({ ...filter, ...locationFilters.value }).filter(([, value]) => value != null && value !== '')),
     signal,
 }));
 
@@ -73,12 +82,6 @@ onMounted(() => {
             <option value="all">All time</option><option value="today">Today</option><option value="week">This week</option><option value="month">This month</option><option value="year">This year</option>
           </select>
         </label>
-        <label class="text-sm font-medium text-secondary">Country
-          <input v-model.trim="filter.country" maxlength="100" class="mt-1 block w-full rounded-md border-control text-sm" />
-        </label>
-        <label class="text-sm font-medium text-secondary">City
-          <input v-model.trim="filter.city" maxlength="100" class="mt-1 block w-full rounded-md border-control text-sm" />
-        </label>
         <label class="text-sm font-medium text-secondary">Language
           <input v-model.trim="filter.locale" maxlength="12" class="mt-1 block w-full rounded-md border-control text-sm" />
         </label>
@@ -92,6 +95,9 @@ onMounted(() => {
             <option value="">All companies</option><option v-for="option in options.data.value?.companies" :key="option.id" :value="option.id">{{ option.name }}</option>
           </select>
         </label>
+        <div class="sm:col-span-3 2xl:col-span-7">
+          <LocationSelector v-model="location" :label="text('location')" />
+        </div>
         <button type="submit" class="rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary hover:bg-action-hover" :disabled="loading">Apply filters</button>
       </form>
 

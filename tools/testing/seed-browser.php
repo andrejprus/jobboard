@@ -2,8 +2,10 @@
 
 use App\Models\Conversation;
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 
 $fixture = getenv('JOBBOARD_E2E_FIXTURE');
 if (! $fixture || ! str_starts_with(basename($fixture), 'jobboard-e2e-')) {
@@ -15,6 +17,21 @@ $app->make(Kernel::class)->bootstrap();
 if (config('database.connections.sqlite.database') !== $fixture.'/database.sqlite') {
     exit(1);
 }
+
+$geography = require __DIR__.'/browser-geography.php';
+$dataset = $fixture.'/geography';
+$files = [];
+foreach ($geography as $path => $records) {
+    $target = $dataset.'/'.$path;
+    File::ensureDirectoryExists(dirname($target));
+    $json = json_encode($records, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+    File::put($target, $json);
+    $files[$path] = ['sha256' => hash('sha256', $json), 'records' => count($records)];
+}
+File::put($dataset.'/manifest.json', json_encode(['version' => 'browser-fixture-v1', 'files' => $files], JSON_THROW_ON_ERROR));
+config(['geography.dataset_path' => $dataset]);
+$app->make(DatabaseSeeder::class)->setContainer($app)->__invoke();
+
 DB::table('managed_languages')->insertOrIgnore([
     'code' => 'ru', 'name' => 'Русский', 'active' => true, 'is_default' => false,
     'created_at' => now(), 'updated_at' => now(),

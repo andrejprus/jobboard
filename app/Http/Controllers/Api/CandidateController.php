@@ -143,8 +143,7 @@ class CandidateController extends Controller
 
     public function invite(Request $request, int $candidate): JsonResponse
     {
-        $data = $request->validate(['job_id' => 'required|integer']);
-        $job = JobListing::available()->with('company')->findOrFail($data['job_id']);
+        $data = $request->validated();
         $company = $this->company($request, $job);
         abort_unless($company && CompanyAccess::allows($request->user(), $company, CompanyAccess::JOBS_VIEW, $job->id), 403);
         $profile = CandidateVisibility::query($company)->findOrFail($candidate);

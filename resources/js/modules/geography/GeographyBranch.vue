@@ -1,6 +1,5 @@
 <script setup>
 import { computed, reactive, useId, watch } from 'vue';
-import { Map } from 'lucide-vue-next';
 import UiBadge from '@/components/ui/UiBadge.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiEmptyState from '@/components/ui/UiEmptyState.vue';
@@ -30,7 +29,7 @@ const { records, loading, error, page, lastPage, reload } = useGeographyPage({
     path, scope: () => 'admin', locale, query: () => props.query, perPage: props.kind === 'countries' ? 50 : 25,
 });
 const kinds = { countries: 'country', regions: 'region', cities: 'city' };
-const icons = { country: 'website', city: 'location' };
+const icons = { country: 'website', region: 'map', city: 'location' };
 
 function kindOf(row) {
     return kinds[row.kind] ?? row.kind ?? kinds[props.kind];
@@ -87,8 +86,7 @@ watch(() => props.query, () => opened.clear());
                         @click="inspect(row)">
                         <template #leading>
                             <UiIcon v-if="hasBranches(row)" :name="opened.has(row.id) ? 'expand' : 'chevron-right'" />
-                            <Map v-if="kindOf(row) === 'region'" :size="16" aria-hidden="true" focusable="false" />
-                            <UiIcon v-else :name="icons[kindOf(row)]" />
+                            <UiIcon :name="icons[kindOf(row)]" :size="16" />
                         </template>
                         <span class="break-words">{{ geographicName(row) }}</span>
                         <span v-if="row.code" class="text-muted">{{ row.code }}</span>

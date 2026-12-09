@@ -181,27 +181,41 @@ final class ImportGeographyAction
     {
         $byName = [];
         $byRegion = [];
+        $alternateByName = [];
+        $alternateByRegion = [];
         foreach ($dataset->cities($code) as $row) {
             $name = GeographyNames::normalize(ImportGeographyAttributes::text($row, 'name', 255));
-            if (! $legacy->has($name)) {
-                continue;
-            }
             $region = $regions->get($row['region_code'] ?? '')?->id ?? 0;
             $identity = $this->identity($row);
-            $byName[$name][] = $identity;
-            $byRegion[$name][$region][] = $identity;
+            if ($legacy->has($name)) {
+                $byName[$name][] = $identity;
+                $byRegion[$name][$region][] = $identity;
+            }
+            foreach (ImportGeographyAttributes::alternateSearchNames($row) as $alternate) {
+                if ($alternate !== $name && $legacy->has($alternate)) {
+                    $alternateByName[$alternate][] = $identity;
+                    $alternateByRegion[$alternate][$region][] = $identity;
+                }
+            }
+        }
+
+        $candidates = [];
+        foreach ($legacy as $name => $rows) {
+            foreach ($rows->groupBy(fn (object $row): int => (int) $row->region_id) as $region => $previous) {
+                $matches = $byRegion[$name][$region] ?? $alternateByRegion[$name][$region] ?? [];
+                if ($matches === [] && $rows->count() === 1) {
+                    $matches = $byName[$name] ?? $alternateByName[$name] ?? [];
+                }
+                if ($previous->count() === 1 && count($matches) === 1) {
+                    $candidates[$matches[0]][] = $previous->first();
+                }
+            }
         }
 
         $result = [];
-        foreach ($legacy as $name => $rows) {
-            foreach ($rows->groupBy(fn (object $row): int => (int) $row->region_id) as $region => $previous) {
-                $matches = $byRegion[$name][$region] ?? [];
-                if ($matches === [] && $rows->count() === 1) {
-                    $matches = $byName[$name] ?? [];
-                }
-                if ($previous->count() === 1 && count($matches) === 1) {
-                    $result[$matches[0]] = $previous->first();
-                }
+        foreach ($candidates as $identity => $matches) {
+            if (count($matches) === 1) {
+                $result[$identity] = $matches[0];
             }
         }
 

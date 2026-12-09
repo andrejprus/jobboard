@@ -5,6 +5,7 @@ namespace App\Support\Admin;
 use App\Models\Company;
 use App\Models\JobListing;
 use App\Models\User;
+use App\Support\Geography\LocationFilters;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +17,9 @@ final class DashboardStatistics
     {
         $now = now();
         $start = $this->start($filters['period'] ?? 'all', $now);
-        $jobs = DB::table('job_listings');
+        $hasCanonicalLocation = isset($filters['country_code']) || isset($filters['region_id']) || isset($filters['city_id']);
+        $hasLocation = $hasCanonicalLocation || isset($filters['country']) || isset($filters['city']);
+        $jobs = $hasCanonicalLocation ? LocationFilters::jobs(JobListing::query(), $filters)->toBase() : DB::table('job_listings');
         $companies = DB::table('companies');
         $users = DB::table('users');
         $profilesAvailable = Schema::hasTable('candidate_profiles');
@@ -30,10 +33,7 @@ final class DashboardStatistics
         $jobIds = (clone $jobs)->select('job_listings.id');
         $applications = DB::table('applications')->whereIn('job_id', clone $jobIds);
         $companies->when(isset($filters['company']), fn (Builder $q) => $q->where('companies.id', $filters['company']))
-            ->when(isset($filters['category']) || isset($filters['city']), fn (Builder $q) => $q->whereIn('companies.id', (clone $jobs)->select('company_id')));
-        if (isset($filters['country'])) {
-            $companies->whereIn('companies.id', (clone $jobs)->select('company_id'));
-        }
+            ->when(isset($filters['category']) || $hasLocation, fn (Builder $q) => $q->whereIn('companies.id', (clone $jobs)->select('company_id')));
 
         if (isset($filters['company']) || isset($filters['category'])) {
             $users->where(fn (Builder $q) => $q
@@ -43,17 +43,20 @@ final class DashboardStatistics
 
         if ($profilesAvailable) {
             $users->leftJoin('candidate_profiles', 'candidate_profiles.user_id', '=', 'users.id');
+            if ($hasCanonicalLocation) {
+                $users->whereIn('users.id', LocationFilters::candidates(User::query(), $filters)->select('users.id'));
+            }
             foreach (['country', 'city', 'locale'] as $dimension) {
                 if (isset($filters[$dimension])) {
                     $users->where("candidate_profiles.data->{$dimension}", $filters[$dimension]);
                 }
             }
-        } elseif (isset($filters['country']) || isset($filters['city']) || isset($filters['locale'])) {
+        } elseif ($hasLocation || isset($filters['locale'])) {
             $users->whereRaw('1 = 0');
         }
 
         $reports = DB::table('reports');
-        if (count(array_intersect_key($filters, array_flip(['company', 'category', 'country', 'city', 'locale']))) > 0) {
+        if ($hasLocation || count(array_intersect_key($filters, array_flip(['company', 'category', 'locale']))) > 0) {
             $reports->where(fn (Builder $q) => $q
                 ->where(fn (Builder $r) => $r->where('reportable_type', JobListing::class)->whereIn('reportable_id', clone $jobIds))
                 ->orWhere(fn (Builder $r) => $r->where('reportable_type', Company::class)->whereIn('reportable_id', (clone $companies)->select('companies.id')))

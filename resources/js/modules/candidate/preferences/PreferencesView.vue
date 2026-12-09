@@ -43,15 +43,20 @@ const locations = reactive({ countries: {}, regions: {}, cities: {} });
 const locationFields = [
     { field: 'country', kind: 'countries' }, { field: 'region', kind: 'regions' }, { field: 'city', kind: 'cities' },
 ];
-const canAddLocation = computed(() => locationFields.some(({ field, kind }) => {
+const additions = computed(() => locationFields.flatMap(({ field, kind }) => {
     const value = locationChoice.value[field];
-    const current = form[`preferred_${kind}`];
-    return value !== null && !current.includes(value) && current.length < 20;
+    return value === null || form[`preferred_${kind}`].includes(value) ? [] : [{ field, kind, value }];
 }));
+const canAddLocation = computed(() => additions.value.length > 0
+    && additions.value.every(({ kind }) => form[`preferred_${kind}`].length < 20));
 
+const locationFieldIds = {
+    preferred_countries: 'preferred_countries', preferred_regions: 'preferred_countries-region',
+    preferred_cities: 'preferred_countries-city',
+};
 const fieldIds = computed(() => Object.fromEntries(Object.keys(errors.value).map((field) => [
     field,
-    field === 'search_origin.latitude' ? 'search_origin' : field === 'search_origin.longitude' ? 'search_origin_longitude' : field.split('.')[0],
+    field === 'search_origin.latitude' ? 'search_origin' : field === 'search_origin.longitude' ? 'search_origin_longitude' : (locationFieldIds[field.split('.')[0]] ?? field.split('.')[0]),
 ])));
 const originState = computed(() => origin.latitude === null && origin.longitude === null ? null : { ...origin });
 const pendingPatch = computed(() => saved.value === null ? {} : Object.fromEntries(
@@ -70,7 +75,7 @@ function apply(data, places = {}) {
     for (const { kind } of locationFields) locations[kind] = places[kind] ?? {};
     const next = Object.fromEntries(Object.keys(fieldDefaults).map((key) => [key, data[key] ?? fieldDefaults[key]]));
     saved.value = structuredClone(next);
-    Object.assign(form, next);
+    Object.assign(form, structuredClone(next));
     origin.latitude = next.search_origin?.latitude ?? null;
     origin.longitude = next.search_origin?.longitude ?? null;
 }
@@ -108,13 +113,10 @@ async function loadCatalogs() {
 }
 
 function addLocation() {
-    for (const { field, kind } of locationFields) {
-        const value = locationChoice.value[field];
-        const target = form[`preferred_${kind}`];
-        if (value !== null && !target.includes(value) && target.length < 20) {
-            target.push(value);
-            locations[kind][value] = locationDetails.value[field];
-        }
+    if (!canAddLocation.value) return;
+    for (const { field, kind, value } of additions.value) {
+        form[`preferred_${kind}`].push(value);
+        locations[kind][value] = locationDetails.value[field];
     }
     locationChoice.value = emptyLocation();
 }
@@ -135,6 +137,23 @@ function removeLocation(kind, value) {
 function placeName(kind, value) {
     const record = locations[kind][value];
     return record?.labels?.[locale.value] ?? record?.name ?? String(value);
+}
+
+function approximateLocation() {
+    geoError.value = '';
+    if (!navigator.geolocation) {
+        geoError.value = 'Browser location is unavailable. You can enter approximate coordinates instead.';
+        return;
+    }
+    locating.value = true;
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+        origin.latitude = Number(coords.latitude.toFixed(3));
+        origin.longitude = Number(coords.longitude.toFixed(3));
+        locating.value = false;
+    }, () => {
+        geoError.value = 'The browser could not share your location. You can enter approximate coordinates instead.';
+        locating.value = false;
+    }, { enableHighAccuracy: false, maximumAge: 300000, timeout: 8000 });
 }
 
 async function save() {
@@ -195,19 +214,20 @@ onMounted(() => {
         </SettingsSection>
 
         <SettingsSection :title="geoText('location')">
-          <LocationSelector v-model="locationChoice" id="preferred_countries" @selection-change="locationDetails = $event" />
+          <FormField id="preferred_countries" :error="locationFields.flatMap(({ kind }) => matches(`preferred_${kind}`))">
+            <LocationSelector v-model="locationChoice" @selection-change="locationDetails = $event" />
+          </FormField>
           <UiButton variant="secondary" :disabled="!canAddLocation" @click="addLocation">{{ geoText('addPreference') }}</UiButton>
           <div v-for="{ kind } in locationFields" :key="kind">
-            <FormField v-if="form[`preferred_${kind}`].length || matches(`preferred_${kind}`).length"
-              :id="kind === 'countries' ? 'preferred_saved_countries' : `preferred_${kind}`" :label="geoText(kind)"
-              :error="matches(`preferred_${kind}`)">
+            <template v-if="form[`preferred_${kind}`].length">
+              <p class="form-label mb-2">{{ geoText(kind) }}</p>
               <ul class="flex flex-wrap gap-2">
                 <li v-for="value in form[`preferred_${kind}`]" :key="value">
                   <UiButton variant="secondary" size="sm" :aria-label="geoText('removePreference', { name: placeName(kind, value) })"
                     @click="removeLocation(kind, value)">{{ placeName(kind, value) }} <span aria-hidden="true">×</span></UiButton>
                 </li>
               </ul>
-            </FormField>
+            </template>
           </div>
           <div class="grid gap-4 sm:grid-cols-2">
             <FormField id="search_radius" name="search_radius" label="Search radius (km)" description="Distance is used when both your search point and the vacancy have coordinates." :error="matches('search_radius')">
