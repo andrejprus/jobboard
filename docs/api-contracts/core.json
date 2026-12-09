@@ -1,0 +1,137 @@
+{
+  "operations": {
+    "account.register.candidate": {"method": "POST", "uri": "api/v1/account/register/candidate"},
+    "account.register.employer": {"method": "POST", "uri": "api/v1/account/register/employer"},
+    "account.login": {"method": "POST", "uri": "api/v1/account/login"},
+    "account.password.request": {"method": "POST", "uri": "api/v1/account/forgot-password"},
+    "account.sessions.index": {"method": "GET", "uri": "api/v1/account/sessions"},
+    "audience.public.jobs.index": {"method": "GET", "uri": "api/v1/public/jobs", "schema": "PublicJobPage"},
+    "audience.public.jobs.show": {"method": "GET", "uri": "api/v1/public/jobs/{slug}", "schema": "PublicJobResponse"},
+    "audience.candidate.dashboard": {"method": "GET", "uri": "api/v1/candidate/dashboard", "schema": "CandidateDashboardResponse"},
+    "audience.candidate.applications.index": {"method": "GET", "uri": "api/v1/candidate/applications", "schema": "CandidateApplicationPage", "middleware": ["can:applications.own"]},
+    "audience.candidate.applications.withdraw": {"method": "PATCH", "uri": "api/v1/candidate/applications/{id}/withdraw", "schema": "CandidateApplicationResponse", "middleware": ["can:applications.own"]},
+    "audience.candidate.application-resume": {"method": "GET", "uri": "api/v1/candidate/applications/{application}/resume"},
+    "audience.employer.dashboard": {"method": "GET", "uri": "api/v1/employer/dashboard", "schema": "EmployerDashboardResponse"},
+    "audience.employer.jobs.index": {"method": "GET", "uri": "api/v1/employer/jobs", "schema": "EmployerJobPage"},
+    "audience.employer.jobs.action": {"method": "POST", "uri": "api/v1/employer/jobs/{id}/actions", "schema": "EmployerJobResponse", "middleware": ["can:jobs.manage"]},
+    "audience.employer.applications.index": {"method": "GET", "uri": "api/v1/employer/applications", "schema": "EmployerApplicationPage", "middleware": ["can:applications.inbox"]},
+    "audience.employer.applications.show": {"method": "GET", "uri": "api/v1/employer/applications/{application}", "schema": "EmployerApplicationDetailResponse", "middleware": ["can:applications.inbox"]},
+    "audience.employer.applications.move": {"method": "PATCH", "uri": "api/v1/employer/applications/{application}/stage", "schema": "EmployerApplicationResponse", "middleware": ["can:applications.inbox"]},
+    "audience.employer.application-resume": {"method": "GET", "uri": "api/v1/employer/applications/{application}/resume"},
+    "audience.admin.dashboard": {"method": "GET", "uri": "api/v1/admin/dashboard", "schema": "AdminDashboardResponse", "middleware": ["can:admin.overview"]},
+    "audience.admin.applications.resume": {"method": "POST", "uri": "api/v1/admin/applications/{application}/resume", "middleware": ["can:admin.pii"]}
+  },
+  "schemas": {
+    "PublicJobPage": {"data": ["@PublicJob", 10], "links": "@PageLinks", "meta": "@PageMeta"},
+    "PublicJobResponse": {"data": "@PublicJob"},
+    "PublicJob": {
+      "id": "integer", "title": "string", "slug": "string", "description": "string",
+      "country": "string|null", "city": "string|null", "currency": "string|null", "location": "string|null",
+      "salary_range": "string|null", "screening_questions": "array", "screening_key": "string|null",
+      "form?": "@PublicJobForm", "status": "string", "created_at": "string|null", "posted_at": "string|null",
+      "company": {"id": "integer", "name": "string", "slug": "string", "logo": "string|null", "website": "string|null", "description": "string|null"},
+      "category": "string|null", "category_id": "integer|null", "type": "string|null", "job_type_id": "integer|null",
+      "skills": [{"id": "integer", "name": "string"}]
+    },
+    "PublicJobForm": {
+      "language?": "string|null", "work_format?": "string|null", "career_level?": "string|null", "summary?": "string|null",
+      "description?": "object|array|null", "responsibilities?": "array", "requirements?": "array",
+      "preferred_qualifications?": "array", "benefits?": "array", "hiring_process?": "string|null",
+      "education_level?": "integer|string|null", "required_skill_ids?": "array", "preferred_skill_ids?": "array",
+      "languages?": "array", "experience_min?": "number|null", "experience_max?": "number|null", "certificates?": "array",
+      "salary": "object|array|null", "conditions": "object|array", "application": "object|array", "contact": "object|array|null",
+      "location": "@PublicJobLocation|array"
+    },
+    "PublicJobLocation": {
+      "country?": "string|null", "region_id?": "integer|null", "city_id?": "integer|null", "city_name?": "string|null",
+      "postal_code?": "string|null", "remote_countries?": ["string"], "relocation?": "boolean", "visa_sponsorship?": "boolean"
+    },
+    "EmployerJobPage": {"data": ["@EmployerJob", 50], "links": "@PageLinks", "meta": "@PageMeta"},
+    "EmployerJobResponse": {"data": "@EmployerJob"},
+    "EmployerJob": {
+      "$extends": "PublicJob",
+      "lifecycle": "string", "moderation_status": "string", "published_at": "string|null", "expires_at": "string|null",
+      "matching_requirements": "object|array", "views_count": "integer", "applications_count?": "integer",
+      "history?": ["object", 50]
+    },
+    "PageLinks": {"first": "string", "last": "string", "prev": "string|null", "next": "string|null"},
+    "PageMeta": {
+      "current_page": "integer", "from": "integer|null", "last_page": "integer", "links": ["@PageLink"],
+      "path": "string", "per_page": "integer", "to": "integer|null", "total": "integer"
+    },
+    "PageLink": {"url": "string|null", "label": "string", "active": "boolean", "page?": "integer|null"},
+    "CandidateApplicationPage": {"data": ["@CandidateApplication", 20], "links": "@PageLinks", "meta": "@PageMeta"},
+    "CandidateApplicationResponse": {"data": "@CandidateApplication"},
+    "CandidateApplication": {
+      "id": "integer", "status": "string", "job": "@CandidateApplicationJob|null",
+      "cover_letter": "string|null", "answers": "array|object", "resume": "@ApplicationDocument|null",
+      "created_at": "string|null", "history": [{"status": "string", "created_at": "string|null"}],
+      "conversations": [{"id": "integer", "contact": "string|null"}], "can_withdraw": "boolean"
+    },
+    "CandidateApplicationJob": {"id": "integer", "title": "string", "slug": "string", "location": "string|null", "company": "@CompanySummary|null"},
+    "CompanySummary": {"id": "integer", "name": "string"},
+    "ApplicationDocument": {"version": "integer|null", "name": "string|null", "download_url": "string"},
+    "EmployerApplicationPage": {"data": ["@EmployerApplication", 50], "links": "@PageLinks", "meta": "@PageMeta"},
+    "EmployerApplicationResponse": {"data": "@EmployerApplication"},
+    "EmployerApplicationDetailResponse": {"data": "@EmployerApplicationDetail"},
+    "EmployerApplication": {
+      "id": "integer", "created_at": "string", "candidate": {"id": "integer", "name": "string"},
+      "job": {"id": "integer", "title": "string", "slug": "string"},
+      "stage_key": "string|null", "stage_changed_at": "string|null", "status": "string", "assigned_to": "integer|null"
+    },
+    "EmployerApplicationDetail": {
+      "$extends": "EmployerApplication",
+      "cover_letter": "string|null", "has_resume": "boolean", "answers": "array|object", "closing_reason": "string|null",
+      "notes": [{"id": "integer", "author_id": "integer|null", "body": "string", "created_at": "string|null"}, 100],
+      "history": [{"id": "integer", "actor_id": "integer|null", "from_stage": "string|null", "to_stage": "string", "public_status": "string|null", "created_at": "string|null"}, 100],
+      "can_manage": "boolean", "can_write_notes": "boolean", "can_score": "boolean"
+    },
+    "CandidateDashboardResponse": {
+      "data": {
+        "completion": {"percent": "integer", "missing": ["string", 10]},
+        "recommendations_enabled": "boolean",
+        "stats": {
+          "applications": "integer", "in_review": "integer", "interviews": "integer", "unread_messages": "integer",
+          "favorites": "integer", "recommendations": "integer", "saved_matches": "integer", "resumes": "integer",
+          "profile_views": "integer", "resume_downloads": "integer", "companies_invited": "integer"
+        },
+        "latest_applications": ["@CandidateApplication", 5],
+        "recommendations": ["@DiscoveryJob", 4], "favorites": ["@DiscoveryJob", 4], "saved_matches": ["@DiscoveryJob", 4],
+        "application_invitations": [{"id": "integer", "slug": "string", "title": "string", "company": "string"}, 5],
+        "interview_invitations": [{"id": "integer", "starts_at": "string", "timezone": "string", "job": "string", "company": "string"}, 5]
+      }
+    },
+    "DiscoveryJob": {"$extends": "PublicJob", "is_favorite": "boolean", "matching_skills?": "integer"},
+    "EmployerDashboardResponse": {
+      "data": {
+        "company": "@VerifiedCompany|null", "role?": "string", "metrics?": "@EmployerMetrics|null",
+        "latest_applications?": ["@EmployerApplication", 5], "can_manage_jobs?": "boolean"
+      }
+    },
+    "VerifiedCompany": {"id": "integer", "name": "string", "verified": "boolean"},
+    "EmployerMetrics": {
+      "active_jobs": "integer", "jobs": "integer", "views": "integer|null", "saves": "integer", "applications": "integer",
+      "new_applications": "integer", "candidates": "integer", "interviews": "integer", "offers": "integer", "accepted_offers": "integer",
+      "hires": "integer", "rejections": "integer", "time_to_hire_days": "number|null", "time_to_fill_days": "number|null",
+      "response_hours": "number|null", "application_conversion_rate": "number|null", "interview_conversion_rate": "number|null",
+      "offer_acceptance_rate": "number|null", "hire_conversion_rate": "number|null"
+    },
+    "AdminDashboardResponse": {
+      "data": {
+        "metrics": {
+          "users": "integer", "candidates": "integer", "employers": "integer", "users_active": "integer", "users_blocked": "integer",
+          "companies": "integer", "companies_pending": "integer", "jobs_active": "integer", "jobs_closed": "integer",
+          "jobs_expired": "integer", "jobs_archived": "integer", "jobs_draft": "integer", "jobs_paused": "integer",
+          "applications": "integer", "submitted_resumes": "integer", "managed_resumes": "integer|null", "hires": "integer",
+          "average_days_to_close": "number|null", "reports_open": "integer"
+        },
+        "registrations": {"today": "integer", "week": "integer", "month": "integer", "year": "integer"},
+        "registration_trend": ["@CountedLabel", 6], "occupations": ["@CountedLabel", 8], "skills": ["@CountedLabel", 8],
+        "countries": ["@CountedLabel", 8], "cities": ["@CountedLabel", 8], "languages": ["@CountedLabel", 8],
+        "technical?": {"database": "@StorageState", "storage": "@StorageState", "api_requests": "integer", "error_requests": "integer"}
+      }
+    },
+    "CountedLabel": {"label": "string", "value": "integer"},
+    "StorageState": {"driver?": "string", "status": "string", "size_bytes": "integer|null"}
+  }
+}
