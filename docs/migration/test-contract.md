@@ -1,7 +1,7 @@
 # Test contract: what constrains the refactor, and what a deliberate update looks like
 
 Leaf 1.1.3, document 3 of 4 (see `inventory.md`, `strings-inventory.md`, `plan.md`). Date of the audit: 2026-12-09.
-Root: `/Users/a/Library/Application Support/envkit/projects/jobboard`. Everything below is read-only analysis; nothing was changed in the repository except the four files in `docs/migration/` owned by this leaf.
+Everything below is read-only analysis; nothing was changed in the repository except the four files in `docs/migration/` owned by this leaf.
 
 Evidence labels: READ = I read the file at the cited line. RAN = I ran a read-only command and saw its output (counts, greps, a Python cross-check of names). MEASURED = number taken from another agent's harness output (`docs/perf/`). UNVERIFIED = a prediction I could not check without running a gate or editing code.
 
@@ -98,7 +98,7 @@ Test names below are the exact strings in the JSON. "Risk" says which planned ch
 | F19 | `views/ChatView.test.js` | chat | failed message keeps typed text |
 | F20 | `views/jobs-views.test.js` | job form | general error for non-422 |
 | F21 | `views/employer-views.test.js` | resume alerts | load error displayed |
-| F22 | `views/employer-views.test.js` (2 titles) | dialog primitives (reka-ui) | structural: pins "panel is a positioned box after the overlay" and `[role="dialog"]` lookups; a portalled dialog changes the DOM (see R13) |
+| F22 | `views/employer-views.test.js` (2 titles) | dialog markup change (a headless dialog library such as reka-ui belongs to scope `frontend-ux`, `plan.md` section 8) | structural: pins "panel is a positioned box after the overlay" and `[role="dialog"]` lookups; a portalled dialog changes the DOM (see R13) |
 | F23 | `App.test.js` (2 titles) | header redesign | `nav a`, `nav > div` selectors (`App.test.js:11-17`) |
 | F24 | `App.test.js` | app shell | flex-column root with growing main |
 
@@ -127,7 +127,7 @@ Success-message bodies that are also exact: `SkillAndProfileTest.php:69-72` (`me
 ### 4.2 Token and session handling
 
 - Register and login must return a `token` key and write one `personal_access_tokens` row: `AuthTest.php:41` (structure), `:53` (the returned token authenticates a request), `:136-137` (token not empty, one row), `:157` (zero rows after a failed login), `:222-234` (logout deletes only the current token, `other_device` survives, `:230-231`), `:258`.
-- The SPA never reads that token (`resources/js/services/api.js:8-16`, hygiene rules). Removing the token from register/login (the secure end state, INV-SEC-01/02) is therefore a deliberate contract change that edits those lines and is not part of Stage 2 unless the plan says so. `plan.md` keeps the token issue until the driver decides.
+- The SPA never reads that token (`resources/js/services/api.js:8-16`, hygiene rules). Removing the token from register/login (the secure end state, INV-SEC-01/02) is therefore a deliberate contract change that edits those lines. `plan.md` decision D2 recommends that the legacy `/api/*` aliases keep returning `token` (these tests stay green untouched) while `/api/v1` stops issuing it and gains a separate, named, expiring token endpoint; the v1 contract tests then assert that `token` is absent.
 
 ### 4.3 Pagination and list envelopes
 
@@ -181,12 +181,13 @@ Not affected: JSON output (enum value serialises as the string), `forceFill(['ro
 | `BooleanSearchQueryTest`, `Unit/BooleanSearchParseTest` | 1.2.3 | Search layer |
 | `CompanyTest`, `ApplicationTest`, `JobAppliedMailTest` | 1.3.2 | Companies, applications, mail |
 | `CandidateTest`, `SkillAndProfileTest`, `ResumeAlertTest` | 1.3.3 | Candidates, skills, alerts |
-| `AuthTest`, `ChatTest` | 1.3.4 | Account, messages |
-| `RoleAccessTest`, `Unit/EnsureUserHasRoleTest`, `Unit/ModelHelpersTest` | 1.2.2 for the Stage 1 edits; 1.3.5 afterwards | They span all modules and the role middleware |
-| `ApplicationBootTest`, `WebRoutesTest`, `MigrationTest`, `FactoryTest`, `ModelRelationsTest`, `DatabaseSeederTest` | 1.3.5 (as in the driver table); 1.2.2 for the exact lines in 4.6 and 4.7 that Stage 1 breaks | Integration |
+| `AuthTest`, `ChatTest`, `RoleAccessTest`, `Unit/EnsureUserHasRoleTest` | 1.3.4 (as in the driver table) | Account, messages; `RoleAccessTest` spans all modules but is assigned here |
+| `Unit/ModelHelpersTest` | none in the driver table; proposed 1.3.4 (`plan.md` A5) | Role helpers on `User` |
+| `ApplicationBootTest`, `WebRoutesTest`, `MigrationTest`, `FactoryTest`, `ModelRelationsTest`, `DatabaseSeederTest` | 1.3.5 (as in the driver table) | Integration |
+| The exact lines listed in 4.1 (error bodies) and 4.6 (enum assertions) | 1.2.2 for those lines only, in wave 3 (`plan.md` A1 and A2) | They break in Stage 1, before their owners run |
 | `tests/TestCase.php`, `phpunit.xml`, `.unlazy/**`, `tests/js/helpers.js`, `tests/js/setup.js`, `vitest.config.js` | driver (or 1.4.1 for the JS ones) | No leaf glob contains them |
 
-Rule for Stage 2: no module leaf edits `tests/TestCase.php`. New helpers go into a new file `tests/Support/<Module>Helpers.php`, so parallel leaves never touch the same file.
+Rule for Stage 2: no module leaf edits `tests/TestCase.php`. New helpers go into `tests/Support/<Module>/**` (`plan.md` A10), so parallel leaves never touch the same file.
 
 ## 6. Deliberate-update recipes
 
@@ -195,7 +196,7 @@ Each recipe says what to change, who changes it, and how to prove it. "Pinned si
 ### R1. A route moves, or gains a canonical `/api/v1` path
 
 - Existing PHP tests use literal `/api/...` paths (173 calls). If the legacy alias keeps every path and method, they keep passing unchanged and become the compatibility suite.
-- Add (do not edit) a parity test, `tests/Contract/V1ParityTest.php` (new suite, needs `phpunit.xml`, see R12), that for every legacy route fires the same request at `/api/v1/...` and asserts equal status and equal JSON keys, and that the legacy path answers with `Deprecation`, `Sunset` and `Link` headers.
+- Add (do not edit) a parity test, `tests/Feature/Foundation/V1ParityTest.php` (inside leaf 1.2.2's `tests/Feature/Foundation/**` glob, so it needs no `phpunit.xml` edit; it iterates `Route::getRoutes()` so it covers module routes as they land), that for every legacy route fires the same request at `/api/v1/...`, asserts the same status and, under the shape switch of `plan.md` D1, the documented key difference, and that the legacy path answers with `Deprecation`, `Sunset` and `Link` headers. `plan.md` A6 describes how the same module route files are loaded twice with different name prefixes so the names never collide.
 - Route names: if the v1 group and the legacy alias group both declare `->name('jobs.index')`, `route:cache` fails with `LogicException: Unable to prepare route [...] for serialization. Another route has already been assigned name [...]` (`vendor/laravel/framework/src/Illuminate/Routing/AbstractRouteCollection.php:253`). Name only the v1 routes and leave the aliases unnamed (current state: no route is named, INV-CTL-01). Add a test that runs `route:cache` followed by `route:clear` against a copy.
 - `routes.mjs` still passes (R2). `ApplicationBootTest.php:22` still passes because the legacy `/api/candidates` route keeps the `role:employer` middleware string; if that route is instead redirected, update the line to the v1 URI in the same commit.
 - `WebRoutesTest.php:34` and `routes/web.php:8` must be updated when any new top-level prefix is added (for example `/jobs/{slug}` as a server-rendered SEO page replaces SPA catch-all behaviour for that path; `WebRoutesTest.php:27` lists `/jobs/some-slug` as an SPA path and must change to assert the Blade page).
@@ -231,7 +232,7 @@ Pinned sites that break, by shape:
 - Candidate match `{job, candidates}`: `CandidateTest.php:190-198` (exact structure).
 - Bare arrays: `ApplicationTest.php:173`, `LookupTest.php:21,32`, `SkillAndProfileTest.php:32`, and in G8 `live-smoke.sh:50,55,61`.
 - Raw paginators: `CompanyTest.php:42-49`, `CandidateTest.php:65-66,111-155`.
-- Policy proposed in `plan.md`: Stage 2 Resources reproduce the current shapes and drop only fields shown to be unread (INV section 1.1 lists what the SPA reads). Wrapper normalisation lands together with the typed client in Stage 4, with the legacy alias keeping the old shape for one deprecation window. If the driver chooses to normalise in Stage 2 instead, every site above is edited in the owning leaf and `live-smoke.sh` and 13 JS mock sites change in the same stage; I recommend against it because the JS suite cannot detect a mismatch (section 7).
+- Policy proposed in `plan.md` D1 (needs the driver's decision): one serialization switch. The v1 routes return the final shapes from Stage 2 on; the legacy `/api/*` aliases keep today's shapes (minus the S1 leak fields the SPA never reads), so every site above stays valid untouched because the existing PHP tests use only literal legacy paths (173 calls), `live-smoke.sh` stays valid, and the SPA keeps working until it moves to v1 in Stage 4. The v1 shapes are asserted by new tests. If the driver instead changes the shapes of the legacy paths in Stage 2, every site above is edited in the owning leaf, `live-smoke.sh` and 13 JS mock files change in the same stage, and the live SPA is broken until Stage 4; I recommend against it because the JS suite cannot detect a mismatch (section 7).
 
 ### R5. Enum casts
 
@@ -286,7 +287,7 @@ The JSON files match on `name === title`, ` > title` suffix or `endsWith(title)`
 - `Authorization|Bearer` (`source-hygiene.test.js:29`) matches any occurrence in any `.js|.vue` text, including comments and translated strings. Keep those words out of `resources/js` source (JSON message files are not scanned, `.js` message modules would be).
 - `entry.test.js:14-15,30` mocks and pins the boot calls (`/user`, `/jobs` with `{ params: { page: 1 } }`).
 - `api.test.js:17,39` pins `baseURL` to `/api`. Pointing the typed client at `/api/v1` is a deliberate edit of these two lines, made in the same change as the client.
-- Structural tests: `App.test.js:11-17` (`[role="dialog"]`, `nav a`, `nav > div`), the F22 pair and the F24 test pin DOM structure. A headless-component dialog that teleports to `body` makes `wrapper.find('[role="dialog"]')` return nothing. The recipe is to keep the regression title, rewrite the body to assert the same behaviour with the new DOM (query `document.body`, or `attachTo` and `findComponent`), and say so in the commit. The bug text in the JSON stays true only if the new markup still prevents it; if not, the driver edits the entry.
+- Structural tests: `App.test.js:11-17` (`[role="dialog"]`, `nav a`, `nav > div`), the F22 pair and the F24 test pin DOM structure. A headless-component dialog that teleports to `body` (only if scope `frontend-ux` adopts one) makes `wrapper.find('[role="dialog"]')` return nothing. The recipe is to keep the regression title, rewrite the body to assert the same behaviour with the new DOM (query `document.body`, or `attachTo` and `findComponent`), and say so in the commit. The bug text in the JSON stays true only if the new markup still prevents it; if not, the driver edits the entry.
 - Mock shapes: 57 `mockResolvedValue`/`mockImplementation` lines carry a `data:` body in the old envelope (`data: { data: [...] }` 10, `data: { user }` 7, `data: { message }` 5, `data: { job }` 2, `data: { application }` 1 by RAN grep). When the typed client unwraps `{data}`, those mocks and `helpers.js:21-29,88` fixtures change with it.
 
 ### R14. Gates that cannot run elsewhere
@@ -295,7 +296,7 @@ The JSON files match on `name === title`, ` > title` suffix or `endsWith(title)`
 
 ## 7. Gaps the existing tests cannot see (additions the plan asks for)
 
-1. SPA read-set contract. JS tests mock the API and PHP tests never look at which fields the SPA reads, so dropping `employer.applications[].job.description` is invisible, and so is dropping a field the SPA does read. Add `tests/Contract/SpaReadSetTest.php`, one data set per endpoint listing the fields in `inventory.md` section 1.1, asserted with `assertJsonStructure` (not exact), plus a second assertion that the leaking fields listed in INV-RES-02 to INV-RES-08 are absent. The same file is the proof that "unused field removed" never removed a used one. Owner per module in Stage 2; the file is created by 1.3.5.
+1. SPA read-set contract. JS tests mock the API and PHP tests never look at which fields the SPA reads, so dropping `employer.applications[].job.description` is invisible, and so is dropping a field the SPA does read. Each module leaf adds `tests/Feature/<Module>/SpaReadSetTest.php` in Stage 2 (inside the globs it already owns), one data set per endpoint listing the fields in `inventory.md` section 1.1, asserted with `assertJsonStructure` (not exact), plus a second assertion that the leaking fields listed in INV-RES-02 to INV-RES-08 are absent. The same file is the proof that "unused field removed" never removed a used one. Leaf 1.5.4 later consolidates them under `tests/Contract/**`.
 2. Query budgets. `docs/perf/results-before.json` holds the baseline (41 endpoints, 292 queries, 46 duplicate statements, MEASURED). A test that counts queries for each endpoint on a small fixture (for example with `DB::listen`) turns the N+1 findings (INV-PERF) into a regression gate that runs inside the normal suite. Larger measurements stay in `tools/perf`.
 3. Data isolation. Policy tests per module: user A cannot read or mutate user B's applications, conversations, alerts, company, resume file. Today the pinned 403s cover only some of the nine inline checks (INV-SEC-04).
 4. Rate limits: one test per limiter category (`api-public`, `api-auth`, `api-search`, `api-write`, `api-chat`, `api-upload`) that proves a 429 after the threshold with a `Retry-After` header and the central envelope; today there is none (INV-HTTP-01). Use `RateLimiter::clear` in setup to avoid cross-test leakage (cache is `array` in `phpunit.xml:28`).
