@@ -1,3 +1,6 @@
+# ---------------------------------------------------------------------------
+# Laravel, PHP and Node defaults (existing entries)
+# ---------------------------------------------------------------------------
 *.log
 *.swp
 .DS_Store
@@ -33,3 +36,79 @@ Homestead.json
 Homestead.yaml
 npm-debug.log*
 Thumbs.db
+
+# ---------------------------------------------------------------------------
+# Agent and AI tool state (local only; /.codex, /.cursor/, /graphify-out and
+# CLAUDE.local.md are covered above)
+# ---------------------------------------------------------------------------
+# Note: ignoring a path does not untrack files that are already committed, so
+# the tracked .unlazy/bugs-*.json and .unlazy/checks/* stay tracked until
+# someone runs `git rm -r --cached .unlazy`.
+/.unlazy/
+/.unlazy-hook-state.json
+/.claude/
+/.agents/
+/.superpowers/
+/.graphify*
+/.gemini/
+/.windsurf/
+/.opencode/
+/.kiro/
+/.aider*
+
+# ---------------------------------------------------------------------------
+# OS junk (.DS_Store and Thumbs.db are covered above)
+# ---------------------------------------------------------------------------
+._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
+.fseventsd
+.TemporaryItems
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ---------------------------------------------------------------------------
+# Editor junk (/.idea, /.vscode, /.fleet, /.nova, /.zed and *.swp are covered
+# above)
+# ---------------------------------------------------------------------------
+.history/
+.vs/
+*.sublime-workspace
+*.swo
+
+# ---------------------------------------------------------------------------
+# Tool caches and reports
+# ---------------------------------------------------------------------------
+# JS lint, format and type caches
+.eslintcache
+.stylelintcache
+.prettiercache
+*.tsbuildinfo
+.vite/
+# PHP static analysis, style and refactoring caches
+.phpstan.cache
+/.phpstan/
+/tmp-phpstan/
+.php-cs-fixer.cache
+.rector/
+.pint.cache
+# Storybook, Playwright, coverage and bundle reports (/coverage is covered above)
+storybook-static/
+playwright-report/
+test-results/
+blob-report/
+/playwright/.cache/
+.nyc_output/
+/stats.html
+
+# ---------------------------------------------------------------------------
+# Local SQLite scratch files (database/.gitignore already covers database/)
+# ---------------------------------------------------------------------------
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
