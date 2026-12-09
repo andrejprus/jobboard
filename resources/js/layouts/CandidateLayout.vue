@@ -79,12 +79,12 @@ async function logout() {
               class="candidate-usermenu__button flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm"
               :aria-expanded="menuOpen ? 'true' : 'false'"
               aria-controls="candidate-user-menu"
-              :aria-label="`${copy.layout.userMenu}: ${auth.user?.name ?? ''}`"
               data-test="user-menu-toggle"
               @click="flipMenu()"
             >
               <UiAvatar :name="auth.user?.name" :src="auth.user?.avatar" size="sm" decorative />
               <span class="max-w-32 truncate">{{ auth.user?.name }}</span>
+              <span class="sr-only">{{ copy.layout.userMenu }}</span>
               <UiIcon name="expand" size="inline" />
             </button>
             <div v-if="menuOpen" id="candidate-user-menu" class="candidate-usermenu absolute right-0 mt-2 w-56 rounded-xl py-1 shadow-ui-overlay" data-test="user-menu">
@@ -111,7 +111,6 @@ async function logout() {
             <li v-for="item in section.items" :key="item.id">
               <RouterLink v-slot="{ href, navigate }" :to="item.to" custom>
                 <a :href="href" :aria-current="isActive(item) ? 'page' : undefined" :data-item="item.id"
-                  :aria-label="language.text('navigation.candidate.' + item.id, item.label)"
                   class="candidate-sidebar__link flex min-h-9 items-center gap-2 rounded-md px-2 py-1 text-caption text-secondary"
                   @click="navigate">
                   <UiIcon :name="item.icon" size="navigation" />

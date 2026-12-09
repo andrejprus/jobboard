@@ -1,10 +1,13 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { useJobStore } from '@/stores/job';
+import { useLanguageStore } from '@/stores/language';
+import UiButton from '@/components/ui/UiButton.vue';
 import JobCard from '@/components/job/JobCard.vue';
 import JobFilters from '@/components/job/JobFilters.vue';
 
 const jobStore = useJobStore();
+const language = useLanguageStore();
 const filters = ref({
     search: '',
     category_id: '',
@@ -40,8 +43,11 @@ const handleFilterUpdate = (newFilters) => {
         <p class="mt-4 text-muted">Loading jobs...</p>
       </div>
 
-      <div v-else-if="jobStore.error" class="text-center py-12 text-danger">
-        {{ jobStore.error }}
+      <div v-else-if="jobStore.error" class="space-y-4 py-12 text-center">
+        <p role="alert" class="text-danger">{{ jobStore.error }}</p>
+        <UiButton variant="secondary" @click="goToPage(jobStore.pagination.currentPage)">
+          {{ language.text('jobs.search.retry', 'Try again') }}
+        </UiButton>
       </div>
 
       <div v-else class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

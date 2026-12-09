@@ -49,14 +49,14 @@ const maxValue = computed(() => Math.max(1, ...funnel.value.map(({ value }) => v
             <RouterLink :to="scoped('/employer/pipeline')" class="text-sm font-semibold text-info">Open pipeline</RouterLink>
           </div>
           <dl class="space-y-4">
-            <div v-for="row in funnel" :key="row.label">
-              <div class="flex justify-between gap-3 text-sm">
-                <dt class="text-secondary">{{ row.label }}</dt>
-                <dd class="font-semibold text-strong">{{ row.value }}</dd>
-              </div>
-              <div aria-hidden="true" class="mt-1 h-2 rounded-full bg-surface-muted">
-                <div class="h-full rounded-full bg-primary" :style="{ width: (100 * row.value / maxValue) + '%' }" />
-              </div>
+            <div v-for="row in funnel" :key="row.label" class="grid grid-cols-[1fr_auto] gap-x-3 text-sm">
+              <dt class="text-secondary">{{ row.label }}</dt>
+              <dd class="contents">
+                <span class="font-semibold text-strong">{{ row.value }}</span>
+                <span aria-hidden="true" class="col-span-2 mt-1 block h-2 rounded-full bg-surface-muted">
+                  <span class="block h-full rounded-full bg-primary" :style="{ width: (100 * row.value / maxValue) + '%' }" />
+                </span>
+              </dd>
             </div>
           </dl>
         </section>

@@ -118,6 +118,12 @@ watchEffect(() => {
     if (!instance) return;
     if (instance.isEditable !== !locked.value) instance.setEditable(!locked.value, false);
     const field = control.attributes(attrs, { errorId: errorId.value, labelId: control.labelId?.value });
+    const references = {
+        'aria-errormessage': field['aria-errormessage'],
+        'aria-describedby': descriptionIds(field['aria-describedby'], props.placeholder ? `${id.value}-placeholder` : null),
+        'aria-labelledby': field['aria-labelledby'],
+        'aria-label': attrs['aria-label'],
+    };
     instance.setOptions({
         editorProps: {
             transformPastedHTML: sanitizeRichText,
@@ -126,15 +132,12 @@ watchEffect(() => {
                 class: 'form-editor',
                 role: 'textbox',
                 'aria-multiline': 'true',
-                'aria-required': required.value ? 'true' : null,
-                'aria-readonly': control.readonly.value ? 'true' : null,
-                'aria-busy': loading.value ? 'true' : null,
-                'aria-disabled': unavailable.value ? 'true' : null,
-                'aria-invalid': field['aria-invalid'] ? String(field['aria-invalid']) : null,
-                'aria-errormessage': field['aria-errormessage'] ?? null,
-                'aria-describedby': descriptionIds(field['aria-describedby'], props.placeholder ? `${id.value}-placeholder` : null) ?? null,
-                'aria-labelledby': field['aria-labelledby'] ?? null,
-                'aria-label': attrs['aria-label'] ?? null,
+                'aria-required': String(required.value),
+                'aria-readonly': String(control.readonly.value),
+                'aria-busy': String(loading.value),
+                'aria-disabled': String(unavailable.value),
+                'aria-invalid': String(field['aria-invalid'] ?? false),
+                ...Object.fromEntries(Object.entries(references).filter(([, value]) => value)),
                 tabindex: unavailable.value ? '-1' : '0',
             },
         },

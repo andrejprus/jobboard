@@ -103,7 +103,7 @@ class JobController extends Controller
         ]);
         $user = $request->user();
         $company = CompanyAccess::resolve($user, $params['company_id'] ?? null);
-        abort_unless($company && CompanyAccess::hasAbility($user, $company, CompanyAccess::JOBS_VIEW), 403);
+        abort_unless($company && CompanyAccess::hasAbility($user, $company, CompanyAccess::JOBS_VIEW), 403, 'You do not have access to this company.');
 
         return JobEmployerResource::collection($company->jobs()->with(self::RELATIONS)->withCount('applications')
             ->when(CompanyAccess::isAssignedOnly($user, $company), fn ($q) => $q->whereIn('id', CompanyAccess::assignedJobIds($user, $company)))

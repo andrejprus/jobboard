@@ -60,15 +60,16 @@ class ChatController extends Controller
             ->withCount(['messages as unread_count' => fn ($q) => $q->where('sender_id', '!=', $user->id)->whereNull('read_at')])
             ->latest('updated_at')->latest('id')->get()
             ->filter(fn (Conversation $thread) => ChatAccess::permits($user, $thread, $company))
-            ->values()
-            ->map(fn (Conversation $thread) => [
+            ->values();
+        $contacts = ChatContext::inboxContacts($user, $conversations);
+        $inbox = $conversations->map(fn (Conversation $thread) => [
                 ...$this->summary($thread),
-                'contact' => ChatContext::contact($user, $thread),
+                'contact' => $contacts[$thread->id],
                 'unread_count' => $thread->unread_count,
                 'messages' => $thread->messages->map(fn (Message $item) => (new MessageResource($item))->resolve($request))->all(),
             ]);
 
-        return $this->response($conversations->all());
+        return $this->response($inbox->all());
     }
 
     public function store(Request $request): JsonResponse

@@ -11,6 +11,7 @@ use App\Support\Candidates\Applications;
 use App\Support\Candidates\ProfileAssets;
 use App\Support\Companies\CompanyAccess;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 
 final class ChatContext
 {
@@ -45,6 +46,41 @@ final class ChatContext
         }
 
         return [...$contact->only(['id', 'name']), 'avatar_url' => $avatar];
+    }
+
+    /**
+     * Resolve permitted avatars once per company in the visible inbox.
+     *
+     * @param  SupportCollection<int, Conversation>  $conversations
+     * @return array<int, array>
+     */
+    public static function inboxContacts(User $actor, SupportCollection $conversations): array
+    {
+        if ($actor->isSeeker()) {
+            return $conversations->mapWithKeys(fn (Conversation $thread) => [$thread->id => self::contact($actor, $thread)])->all();
+        }
+
+        $companyFor = fn (Conversation $thread) => $thread->jobListing?->company ?? $thread->company;
+        $contacts = [];
+        foreach ($conversations->groupBy(fn (Conversation $thread) => $companyFor($thread)?->id) as $threads) {
+            $company = $companyFor($threads->first());
+            $visible = collect();
+            if ($company && CompanyAccess::allows($actor, $company, CompanyAccess::CANDIDATES_SEARCH)) {
+                $visible = CandidateVisibility::query($company)->whereKey($threads->pluck('seeker_id')->unique()->all())
+                    ->with('careerProfile')->get(['users.id'])->keyBy('id');
+            }
+            foreach ($threads as $thread) {
+                $contact = $thread->seeker;
+                $profile = $visible->get($contact->id)?->careerProfile;
+                $avatar = $profile ? ProfileAssets::avatarUrl($profile->data, $contact->id, 'employer', $company->id) : null;
+                $contacts[$thread->id] = [
+                    ...$contact->only(['id', 'name']),
+                    'avatar_url' => str_starts_with($avatar ?? '', '/api/v1/employer/') ? $avatar : self::safeUrl($avatar),
+                ];
+            }
+        }
+
+        return $contacts;
     }
 
     private static function application(User $actor, Conversation $conversation): ?array

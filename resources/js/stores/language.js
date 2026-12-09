@@ -1,6 +1,10 @@
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import api from '@/services/api';
+import english from '@/locales/en.json';
+import russian from '@/locales/ru.json';
+
+const local = { en: english, ru: russian };
 
 export const useLanguageStore = defineStore('language', () => {
     const languages = ref([]);
@@ -45,7 +49,7 @@ export const useLanguageStore = defineStore('language', () => {
 
     function text(key, fallback) {
         const value = Object.hasOwn(entries.value, key) ? entries.value[key] : null;
-        return typeof value === 'string' && value.trim() ? value : fallback;
+        return typeof value === 'string' && value.trim() ? value : local[current.value]?.[key] ?? english[key] ?? fallback;
     }
 
     return { languages, current, enabled, change, initialize, text };

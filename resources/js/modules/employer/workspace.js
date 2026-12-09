@@ -89,7 +89,7 @@ export function useOperation() {
 export function messageFor(error) {
     const response = error?.response?.data;
     const details = Object.values(response?.errors ?? {}).flat();
-    return details.length ? details.join(' ') : response?.message ?? 'The request could not be completed.';
+    return details.length ? details.join(' ') : response?.message || 'The request could not be completed.';
 }
 
 export function formatDate(date, timezone) {

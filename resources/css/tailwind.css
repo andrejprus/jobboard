@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
 @import './themes/light.css';
 
 @plugin '@tailwindcss/forms';

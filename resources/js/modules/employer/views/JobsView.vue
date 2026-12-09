@@ -9,13 +9,15 @@ const page = ref(1);
 const status = ref('');
 watch(status, () => { page.value = 1; });
 
-const { data, meta, loading, error, load, scoped } = useWorkspaceData('/jobs', { filters: () => ({ page: page.value, status: status.value || undefined }) });
+const { data, meta, loading, error, load, params, scoped } = useWorkspaceData('/jobs', { filters: () => ({ page: page.value, status: status.value || undefined }) });
 const auth = useAuthStore();
 const selectedCompany = inject('selectedEmployerCompany', ref(null));
 const canManage = computed(() => {
     const company = selectedCompany.value;
+    if (params.value.company_id && !company) return false;
     return auth.can('jobs.manage') && (!Array.isArray(company?.abilities) || company.abilities.includes('jobs.manage'));
 });
+const canCreate = computed(() => canManage.value && selectedCompany.value?.can_create_jobs !== false);
 const columns = [
     { key: 'title', label: 'Vacancy' }, { key: 'lifecycle', label: 'Status' },
     { key: 'published_at', label: 'Published' }, { key: 'views_count', label: 'Views', align: 'right' },
@@ -27,7 +29,7 @@ const columns = [
   <PageHeader title="Vacancies" description="Review vacancies and their recruitment activity.">
     <template v-if="canManage" #actions>
       <RouterLink :to="scoped('/employer/jobs/drafts')" :class="secondaryButton">My drafts</RouterLink>
-      <RouterLink :to="scoped('/employer/jobs/new')" :class="primaryButton">Create vacancy</RouterLink>
+      <RouterLink v-if="canCreate" :to="scoped('/employer/jobs/new')" :class="primaryButton">Create vacancy</RouterLink>
     </template>
   </PageHeader>
   <label class="mb-4 block max-w-xs space-y-1 text-sm font-medium">

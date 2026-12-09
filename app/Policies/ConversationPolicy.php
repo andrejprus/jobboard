@@ -28,6 +28,9 @@ class ConversationPolicy
         if ($company === null) {
             return $job === null && ! $conversation->company_bound;
         }
+        if (CompanyAccess::isOwner($user, $company)) {
+            return true;
+        }
 
         return $job !== null
             ? CompanyAccess::allows($user, $company, CompanyAccess::JOBS_VIEW, $job->id)

@@ -1,0 +1,215 @@
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import path from 'node:path';
+import ts from 'typescript';
+import { parse } from 'vue/compiler-sfc';
+import { navSections as admin } from '../../resources/js/modules/admin/nav.js';
+import { navSections as candidate } from '../../resources/js/modules/candidate/nav.js';
+import { navSections as employer } from '../../resources/js/modules/employer/nav.js';
+
+const root = path.resolve(import.meta.dirname, '../..');
+const frontend = path.join(root, 'resources/js');
+const read = (file) => readFileSync(file, 'utf8');
+const relative = (file) => path.relative(root, file).split(path.sep).join('/');
+const invalid = [];
+const recorded = new Map();
+const knownFiles = new Set();
+const dependencyNames = new Set();
+const imports = new Map();
+const graph = new Map();
+
+function files(directory) {
+    if (!existsSync(directory)) return [];
+    return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+        const file = path.join(directory, entry.name);
+        return entry.isDirectory() ? files(file) : [file];
+    });
+}
+
+function report(code, file, value) {
+    const loc = relative(file);
+    const digest = createHash('sha256').update(value.trim().replace(/\s+/gu, ' ')).digest('hex').slice(0, 20);
+    const id = `${code}:${loc}:${digest}`;
+    const previous = recorded.get(id) ?? { count: 0, message: `${code} ${loc} ${JSON.stringify(value.trim().slice(0, 120))}` };
+    previous.count++;
+    recorded.set(id, previous);
+}
+
+function reference(file, specifier, dynamic) {
+    if (!specifier) return;
+    if (!specifier.startsWith('.') && !specifier.startsWith('@/')) {
+        const parts = specifier.split('/');
+        dependencyNames.add(parts.slice(0, parts[0].startsWith('@') ? 2 : 1).join('/'));
+        return;
+    }
+
+    const base = specifier.startsWith('@/') ? path.join(frontend, specifier.slice(2)) : path.resolve(path.dirname(file), specifier);
+    const end = base.split('?')[0];
+    const target = [end, `${end}.js`, `${end}.ts`, `${end}.vue`, path.join(end, 'index.js'), path.join(end, 'index.ts')]
+        .find((candidate) => existsSync(candidate) && statSync(candidate).isFile());
+    if (!target) {
+        if (file.startsWith(frontend)) invalid.push(`Unresolved import ${relative(file)} → ${specifier}`);
+        return;
+    }
+
+    imports.set(target, (imports.get(target) ?? 0) + 1);
+    if (!dynamic && file.startsWith(frontend) && target.startsWith(frontend) && knownFiles.has(target)) {
+        graph.get(file).add(target);
+    }
+}
+
+function importsIn(file, content, template = '') {
+    const source = ts.createSourceFile(file + '.ts', content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const declared = [];
+    const identifiers = new Set();
+    function walk(node) {
+        if (ts.isImportDeclaration(node)) {
+            reference(file, node.moduleSpecifier.text, false);
+            const clause = node.importClause;
+            if (clause?.name) declared.push(clause.name.text);
+            if (clause?.namedBindings && ts.isNamespaceImport(clause.namedBindings)) declared.push(clause.namedBindings.name.text);
+            if (clause?.namedBindings && ts.isNamedImports(clause.namedBindings)) {
+                declared.push(...clause.namedBindings.elements.map((binding) => binding.name.text));
+            }
+            return;
+        }
+        if (ts.isExportDeclaration(node) && node.moduleSpecifier) reference(file, node.moduleSpecifier.text, false);
+        if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword && ts.isStringLiteral(node.arguments[0])) {
+            reference(file, node.arguments[0].text, true);
+        }
+        if (ts.isIdentifier(node)) identifiers.add(node.text);
+        ts.forEachChild(node, walk);
+    }
+    walk(source);
+
+    if (file.startsWith(frontend)) {
+        const labels = new Set(template.match(/[\p{L}\p{N}_$-]+/gu) ?? []);
+        for (const identifier of declared) {
+            const kebab = identifier.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+            if (!identifiers.has(identifier) && !labels.has(identifier) && !labels.has(kebab)) report('unused-import', file, identifier);
+        }
+    }
+}
+
+const textAttributes = new Set(['alt', 'aria-label', 'description', 'empty-title', 'error-message', 'label', 'placeholder', 'title']);
+const english = JSON.parse(read(path.join(frontend, 'locales/en.json')));
+const russian = JSON.parse(read(path.join(frontend, 'locales/ru.json')));
+
+function templateIn(file, rootNode) {
+    function walk(node, ignored = false) {
+        const skip = ignored || ['style', 'script', 'code', 'pre'].includes(node.tag);
+        if (!skip && node.type === 2 && /\p{L}{2}/u.test(node.content)) report('literal-display-text', file, node.content);
+        if (!skip) for (const prop of node.props ?? []) {
+            if (prop.type === 6 && prop.name === 'style') report('static-inline-style', file, prop.value?.content ?? 'style');
+            if (prop.type === 6 && textAttributes.has(prop.name) && /\p{L}{2}/u.test(prop.value?.content ?? '')) {
+                report('literal-display-text', file, `${prop.name}=${prop.value.content}`);
+            }
+        }
+        for (const child of node.children ?? []) {
+            if (typeof child === 'object') walk(child, skip);
+        }
+    }
+    walk(rootNode);
+}
+
+function localeKeys(text, file) {
+    for (const [, key] of text.matchAll(/\blanguage\.text\(\s*['"]([\w.-]+)['"]\s*[,)]/g)) {
+        if (!english[key]?.trim()) invalid.push(`Missing default locale key ${key} in ${relative(file)}`);
+    }
+}
+
+for (const file of files(frontend).filter((file) => /\.(?:vue|js|ts)$/.test(file))) {
+    knownFiles.add(file);
+    graph.set(file, new Set());
+}
+
+const storyFiles = files(path.join(root, 'stories')).filter((file) => /\.(?:vue|js|ts)$/.test(file));
+for (const file of [...knownFiles, ...storyFiles]) {
+    const raw = read(file);
+    if (file.endsWith('.vue')) {
+        const { descriptor, errors } = parse(raw, { filename: file });
+        if (errors.length) invalid.push(`Invalid Vue SFC ${relative(file)}`);
+        for (const script of [descriptor.script, descriptor.scriptSetup]) {
+            if (script) importsIn(file, script.content, descriptor.template?.content);
+        }
+        if (knownFiles.has(file) && descriptor.template?.ast) templateIn(file, descriptor.template.ast);
+    } else {
+        importsIn(file, raw);
+    }
+    if (knownFiles.has(file)) localeKeys(raw, file);
+}
+
+for (const [sectionName, sections] of Object.entries({ admin, candidate, employer })) {
+    for (const section of sections) {
+        const prefix = `navigation.${sectionName}`;
+        const keys = section.label ? [`${prefix}.section.${section.id}`] : [];
+        for (const item of section.items) {
+            keys.push(`${prefix}.${item.id}`);
+            if (item.mobileLabel) keys.push(`${prefix}.mobile.${item.id}`);
+        }
+        for (const key of keys) {
+            if (!english[key]?.trim() || !russian[key]?.trim()) invalid.push(`Missing local navigation label ${key}`);
+        }
+    }
+}
+for (const [key, value] of Object.entries(russian)) {
+    if (!english[key]?.trim() || !value.trim()) invalid.push(`Empty or unknown Russian locale key ${key}`);
+}
+
+for (const file of knownFiles) {
+    if (file.endsWith('.vue') && file !== path.join(frontend, 'App.vue') && !imports.has(file)) {
+        report('unreferenced-component', file, path.basename(file));
+    }
+}
+
+const visiting = new Set();
+const visited = new Set();
+const trace = [];
+const cycles = new Set();
+function visit(file) {
+    if (visiting.has(file)) {
+        cycles.add(trace.slice(trace.indexOf(file)).map(relative).sort().join(' ↔ '));
+        return;
+    }
+    if (visited.has(file)) return;
+    visiting.add(file);
+    trace.push(file);
+    for (const next of graph.get(file)) visit(next);
+    trace.pop();
+    visiting.delete(file);
+    visited.add(file);
+}
+for (const file of knownFiles) visit(file);
+for (const cycle of cycles) invalid.push(`Static import cycle: ${cycle}`);
+
+const dependencies = JSON.parse(read(path.join(root, 'package.json'))).dependencies;
+for (const dependency of Object.keys(dependencies)) {
+    if (!dependencyNames.has(dependency)) invalid.push(`Runtime dependency has no source import: ${dependency}`);
+}
+
+if (process.argv.includes('--report-current')) {
+    console.log(JSON.stringify(Object.fromEntries([...recorded].sort().map(([key, { count }]) => [key, count])), null, 2));
+    process.exitCode = invalid.length ? 1 : 0;
+    if (invalid.length) console.error(invalid.join('\n'));
+} else {
+    const baseline = JSON.parse(read(path.join(import.meta.dirname, 'frontend-baseline.json')));
+    const review = [];
+    for (const [id, { count, message }] of recorded) {
+        if (count > (baseline[id] ?? 0)) review.push(message);
+    }
+    for (const [id, count] of Object.entries(baseline)) {
+        if (count > (recorded.get(id)?.count ?? 0)) review.push(`Remove stale architecture baseline ${id}`);
+    }
+    if (invalid.length || review.length) {
+        console.error([...invalid, ...review].join('\n'));
+        process.exitCode = 1;
+    } else {
+        const counts = {};
+        for (const [id, count] of Object.entries(baseline)) {
+            const rule = id.slice(0, id.indexOf(':'));
+            counts[rule] = (counts[rule] ?? 0) + count;
+        }
+        console.log('Reviewed frontend debt:', JSON.stringify(counts));
+        console.log('FRONTEND ARCHITECTURE VERIFIED');
+    }
+}

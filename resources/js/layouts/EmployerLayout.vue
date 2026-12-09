@@ -34,12 +34,13 @@ const indicators = useWorkspaceIndicators('employer');
 const sections = computed(() => visibleNav(navSections.map((section) => ({
     ...section,
     items: section.items.filter((item) => !item.companyAbility ||
-        !Array.isArray(selectedCompany.value?.abilities) || selectedCompany.value.abilities.includes(item.companyAbility)),
+        (companyAvailable.value && (!Array.isArray(selectedCompany.value?.abilities) || selectedCompany.value.abilities.includes(item.companyAbility)))),
 })), { can: auth.can }));
 const isActive = (item) => pathIsActive(route.path, item.to, item);
 const companies = ref([]);
 const defaultCompanyId = ref(null);
 const selectedCompany = computed(() => companies.value.find((company) => String(company.id) === String(route.query.company_id ?? defaultCompanyId.value)));
+const companyAvailable = computed(() => !route.query.company_id || Boolean(selectedCompany.value));
 provide('selectedEmployerCompany', selectedCompany);
 const companyName = computed(() => selectedCompany.value?.name ?? auth.user?.company?.name ?? copy.layout.noCompany);
 const companyRoute = (path) => ({ path, query: route.query.company_id ? { company_id: route.query.company_id } : {} });
@@ -114,7 +115,7 @@ async function logout() {
       </div>
 
       <div class="ml-auto flex items-center gap-1">
-        <RouterLink :to="companyRoute('/employer/candidate-search')" v-if="!selectedCompany?.abilities || selectedCompany.abilities.includes('candidates.search')" class="workspace-action inline-flex min-h-9 items-center rounded-md px-2 text-secondary hover:bg-surface-muted" aria-label="Search candidates"><UiIcon name="search" size="navigation" /></RouterLink>
+        <RouterLink :to="companyRoute('/employer/candidate-search')" v-if="companyAvailable && (!selectedCompany?.abilities || selectedCompany.abilities.includes('candidates.search'))" class="workspace-action inline-flex min-h-9 items-center rounded-md px-2 text-secondary hover:bg-surface-muted" aria-label="Search candidates"><UiIcon name="search" size="navigation" /></RouterLink>
         <RouterLink :to="companyRoute('/employer/notifications')" class="workspace-action relative inline-flex min-h-9 items-center rounded-md px-2 text-secondary hover:bg-surface-muted" :aria-label="`Notifications, ${indicators.notifications.value} unread`">
           <UiIcon name="notifications" size="navigation" />
           <span v-if="indicators.notifications.value" aria-hidden="true" class="absolute right-0 top-0 rounded bg-info-surface px-0.5 text-meta text-info">{{ indicators.notifications.value }}</span>
@@ -127,7 +128,7 @@ async function logout() {
           </a>
         </RouterLink>
 
-        <RouterLink v-if="selectedCompany?.can_create_jobs !== false" v-slot="{ href, navigate }" :to="companyRoute('/employer/jobs/new')" custom>
+        <RouterLink v-if="companyAvailable && selectedCompany?.can_create_jobs !== false" v-slot="{ href, navigate }" :to="companyRoute('/employer/jobs/new')" custom>
           <a :href="href" class="employer-cta inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold" data-test="post-job" @click="navigate">
             <UiIcon name="add" size="button" />
             {{ copy.layout.postJob }}
@@ -142,12 +143,12 @@ async function logout() {
             class="employer-usermenu__button flex items-center gap-1.5 rounded px-2 py-1.5 text-sm"
             :aria-expanded="menuOpen ? 'true' : 'false'"
             aria-controls="employer-user-menu"
-            :aria-label="`${copy.layout.userMenu}: ${auth.user?.name ?? ''}`"
             data-test="user-menu-toggle"
             @click="flipMenu()"
           >
             <UiAvatar :name="auth.user?.name" :src="auth.user?.avatar" size="sm" decorative />
-              <span class="hidden max-w-40 truncate sm:block">{{ auth.user?.name }}</span>
+            <span class="sr-only max-w-40 truncate sm:not-sr-only">{{ auth.user?.name }}</span>
+            <span class="sr-only">{{ copy.layout.userMenu }}</span>
             <UiIcon name="expand" size="inline" />
           </button>
           <div v-if="menuOpen" id="employer-user-menu" class="employer-usermenu absolute right-0 mt-2 w-60 rounded-md py-1 shadow-ui-overlay" data-test="user-menu">
@@ -177,7 +178,6 @@ async function logout() {
                     :href="href"
                     class="employer-sidebar__link flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm"
                     :aria-current="isActive(item) ? 'page' : undefined"
-                    :aria-label="language.text('navigation.employer.' + item.id, item.label)"
                   :data-item="item.id"
                     @click="navigate"
                   >

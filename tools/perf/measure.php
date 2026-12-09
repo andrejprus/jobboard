@@ -306,9 +306,17 @@ $app = require $root.'/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 PerfDataset::assertIsolated($paths);
 
-// Keep every write inside the temp directory: uploaded resumes, compiled views (VIEW_COMPILED_PATH).
-config(['filesystems.disks.public.root' => $paths['uploads']]);
-Illuminate\Support\Facades\Storage::forgetDisk('public');
+// Both application upload disks must be isolated before the first request.
+config([
+    'filesystems.disks.public.root' => $paths['uploads'].'/public',
+    'filesystems.disks.local.root' => $paths['uploads'].'/private',
+]);
+foreach (['public', 'local'] as $disk) {
+    Illuminate\Support\Facades\Storage::forgetDisk($disk);
+    if (! str_starts_with(Illuminate\Support\Facades\Storage::disk($disk)->path(''), $paths['uploads'].'/')) {
+        throw new RuntimeException("Refusing to benchmark with the unisolated {$disk} disk.");
+    }
+}
 Illuminate\Support\Carbon::setTestNow(Illuminate\Support\Carbon::parse(PerfDataset::FIXED_NOW, 'UTC'));
 
 $say('Building dataset (seed '.PerfDataset::SEED.') ...');

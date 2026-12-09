@@ -92,7 +92,6 @@ async function logout() {
                   :href="href"
                   class="admin-sidebar__link flex items-center justify-between gap-2 rounded px-2 py-1.5"
                   :aria-current="isActive(item) ? 'page' : undefined"
-                  :aria-label="language.text('navigation.admin.' + item.id, item.label)"
                   :data-item="item.id"
                   @click="navigate"
                 >
@@ -143,12 +142,12 @@ async function logout() {
               class="admin-usermenu__button flex items-center gap-1.5 rounded px-2 py-1"
               :aria-expanded="menuOpen ? 'true' : 'false'"
               aria-controls="admin-user-menu"
-              :aria-label="`${copy.layout.userMenu}: ${auth.user?.name ?? ''}`"
               data-test="user-menu-toggle"
               @click="flipMenu()"
             >
               <UiAvatar :name="auth.user?.name" :src="auth.user?.avatar" size="sm" decorative />
-              <span class="hidden max-w-40 truncate sm:block">{{ auth.user?.name }}</span>
+              <span class="sr-only max-w-40 truncate sm:not-sr-only">{{ auth.user?.name }}</span>
+              <span class="sr-only">{{ copy.layout.userMenu }}</span>
               <UiIcon name="expand" size="inline" />
             </button>
             <div v-if="menuOpen" id="admin-user-menu" class="admin-usermenu absolute right-0 mt-2 w-60 rounded-md py-1 shadow-ui-overlay" data-test="user-menu">
