@@ -3,7 +3,9 @@
 namespace App\Support\Companies;
 
 use App\Models\Company;
+use App\Validation\Fields;
 use Illuminate\Http\Request;
+use SanderMuller\FluentValidation\RuleSet;
 
 final readonly class CompanyContext
 {
@@ -11,7 +13,7 @@ final readonly class CompanyContext
 
     public function selected(): ?Company
     {
-        $parameters = $this->request->validate(['company_id' => ['sometimes', 'required', 'integer', 'min:1']]);
+        $parameters = RuleSet::from(['company_id' => Fields::id()->sometimes()->required()])->validate($this->request->only('company_id'));
         $companyId = isset($parameters['company_id']) ? (int) $parameters['company_id'] : null;
         $company = CompanyAccess::resolve($this->request->user(), $companyId);
         abort_if($companyId !== null && $company === null, 403, 'You do not have access to this company.');

@@ -20,13 +20,12 @@ final class ChatAccess
         'company:id,user_id,name,logo,verified_at',
     ];
 
-    public static function selectedCompany(Request $request): ?Company
+    public static function selectedCompany(User $user, ?int $companyId): ?Company
     {
-        $filter = $request->validate(['company_id' => ['nullable', 'integer', 'min:1']]);
-        if (! $request->user()->isEmployer() || ! isset($filter['company_id'])) {
+        if (! $user->isEmployer() || $companyId === null) {
             return null;
         }
-        $company = CompanyAccess::resolve($request->user(), (int) $filter['company_id']);
+        $company = CompanyAccess::resolve($user, $companyId);
         abort_unless($company, 403, 'You do not have access to this company.');
 
         return $company;
@@ -48,10 +47,10 @@ final class ChatAccess
             : (int) $bound === (int) $company->id;
     }
 
-    public static function require(Request $request, Conversation $conversation): void
+    public static function require(Request $request, Conversation $conversation, ?int $companyId): void
     {
         $conversation->loadMissing(self::RELATIONS);
-        if (! self::permits($request->user(), $conversation, self::selectedCompany($request))) {
+        if (! self::permits($request->user(), $conversation, self::selectedCompany($request->user(), $companyId))) {
             throw new HttpResponseException(response()->json(['message' => 'You are not part of this conversation.'], 403));
         }
     }

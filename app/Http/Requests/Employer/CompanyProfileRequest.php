@@ -2,53 +2,52 @@
 
 namespace App\Http\Requests\Employer;
 
+use App\Rules\ValidPhoneNumber;
 use App\Support\Companies\CompanyAccess;
-use App\Support\Companies\CompanyContext;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Validation\CompanyFields;
+use App\Validation\Fields;
+use SanderMuller\FluentValidation\FluentRule;
 
-class CompanyProfileRequest extends FormRequest
+final class CompanyProfileRequest extends CompanyRecruitmentRequest
 {
-    public function authorize(CompanyContext $context): bool
-    {
-        $context->require(CompanyAccess::COMPANY_MANAGE);
-
-        return true;
-    }
+    protected const ?string ABILITY = CompanyAccess::COMPANY_MANAGE;
 
     public function rules(): array
     {
+        $countryCode = $this->input('country_code');
+
         return [
-            'name' => ['sometimes', 'required', 'string', 'max:255'],
-            'website' => ['nullable', 'url:http,https', 'max:255'],
-            'logo' => ['nullable', 'url:http,https', 'max:255'],
-            'description' => ['nullable', 'string', 'max:10000'],
-            'legal_name' => ['nullable', 'string', 'max:255'],
-            'registration_number' => ['nullable', 'string', 'max:100'],
-            'vat_number' => ['nullable', 'string', 'max:100'],
-            'country' => ['nullable', 'string', 'max:100'],
-            'country_code' => ['nullable', 'alpha:ascii', 'size:2'],
-            'region_id' => ['nullable', 'integer', 'min:1'],
-            'city_id' => ['nullable', 'integer', 'min:1'],
-            'legal_address' => ['nullable', 'string', 'max:255'],
-            'office_address' => ['nullable', 'string', 'max:255'],
-            'industry' => ['nullable', 'string', 'max:255'],
-            'size' => ['nullable', 'string', 'max:100'],
-            'employee_count' => ['nullable', 'integer', 'min:0', 'max:100000000'],
-            'founded_year' => ['nullable', 'integer', 'min:1000', 'max:'.now()->year],
-            'phone' => ['nullable', 'string', 'max:100'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'social_links' => ['nullable', 'array', 'max:12'],
-            'social_links.*' => ['required', 'url:http,https', 'max:255'],
-            'cover_url' => ['nullable', 'url:http,https', 'max:255'],
-            'office_photos' => ['nullable', 'array', 'max:16'],
-            'office_photos.*' => ['required', 'url:http,https', 'max:255'],
-            'history' => ['nullable', 'string', 'max:10000'],
-            'mission' => ['nullable', 'string', 'max:10000'],
-            'culture' => ['nullable', 'string', 'max:10000'],
-            'work_conditions' => ['nullable', 'string', 'max:10000'],
-            'benefits' => ['nullable', 'string', 'max:10000'],
-            'development' => ['nullable', 'string', 'max:10000'],
-            'hiring_process' => ['nullable', 'string', 'max:10000'],
+            ...CompanyFields::rules(create: false),
+            'website' => Fields::safeUrl(255)->nullable(),
+            'logo' => Fields::safeUrl(255)->nullable(),
+            'description' => Fields::text(10000)->nullable(),
+            'legal_name' => Fields::text(255)->nullable(),
+            'registration_number' => Fields::text(100)->nullable()->regex('/^[\pL\pN][\pL\pN .\/-]*$/uD'),
+            'vat_number' => Fields::text(100)->nullable()->regex('/^[A-Za-z0-9][A-Za-z0-9 .\/-]*$/D'),
+            'country' => Fields::text(100)->nullable(),
+            'country_code' => Fields::countryCode()->nullable(),
+            'region_id' => Fields::id()->nullable(),
+            'city_id' => Fields::id()->nullable(),
+            'legal_address' => Fields::text(255)->nullable(),
+            'office_address' => Fields::text(255)->nullable(),
+            'industry' => Fields::text(255)->nullable(),
+            'size' => Fields::text(100)->nullable(),
+            'employee_count' => FluentRule::integer()->nullable()->between(0, 100000000),
+            'founded_year' => FluentRule::integer()->nullable()->between(1000, now()->year),
+            'phone' => Fields::text(100)->nullable()->rule(new ValidPhoneNumber(
+                is_string($countryCode) && preg_match('/^[A-Z]{2}$/Di', $countryCode) ? strtoupper($countryCode) : null,
+            )),
+            'email' => Fields::email()->nullable(),
+            'social_links' => FluentRule::array()->nullable()->max(12)->each(Fields::safeUrl(255)->required()),
+            'cover_url' => Fields::safeUrl(255)->nullable(),
+            'office_photos' => FluentRule::array()->nullable()->max(16)->each(Fields::safeUrl(255)->required()),
+            'history' => Fields::text(10000)->nullable(),
+            'mission' => Fields::text(10000)->nullable(),
+            'culture' => Fields::text(10000)->nullable(),
+            'work_conditions' => Fields::text(10000)->nullable(),
+            'benefits' => Fields::text(10000)->nullable(),
+            'development' => Fields::text(10000)->nullable(),
+            'hiring_process' => Fields::text(10000)->nullable(),
         ];
     }
 }

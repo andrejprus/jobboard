@@ -2,11 +2,15 @@
 
 namespace App\Http\Requests;
 
+use SanderMuller\FluentValidation\FluentRule;
 use App\Support\Cabinets\NativeReferences;
 use Illuminate\Foundation\Http\FormRequest;
+use SanderMuller\FluentValidation\HasFluentRules;
 
 class UpdateJobRequest extends FormRequest
 {
+    use HasFluentRules;
+
     /**
      * Only employers may edit jobs; ownership of the job is checked by the controller so a
      * missing job is a 404 rather than a 403.
@@ -25,19 +29,52 @@ class UpdateJobRequest extends FormRequest
     {
         return [
             ...JobMatchingRules::rules(),
-            'country' => 'nullable|string|max:100',
-            'city' => 'nullable|string|max:100',
-            'currency' => 'nullable|string|size:3',
-            'expires_at' => 'nullable|date|after:now',
-            'title' => 'sometimes|required|string|max:255',
-            'description' => 'sometimes|required|string',
-            'location' => 'sometimes|required|string|max:255',
-            'salary_range' => 'sometimes|nullable|string|max:255',
-            'category_id' => ['sometimes', 'required', 'integer', NativeReferences::exists('categories', 'categories')],
-            'job_type_id' => ['sometimes', 'required', 'integer', NativeReferences::exists('job_types', 'employment_types')],
-            'status' => 'sometimes|required|in:active,closed',
-            'skills' => 'sometimes|nullable|array',
-            'skills.*' => ['integer', 'distinct', NativeReferences::exists('skills', 'skills')],
+            'company_id' => \App\Validation\Fields::id()->nullable(),
+            'country' => FluentRule::string()
+                ->nullable()
+                ->max(100),
+            'city' => FluentRule::string()
+                ->nullable()
+                ->max(100),
+            'currency' => FluentRule::string()
+                ->nullable()
+                ->rule('size:3'),
+            'expires_at' => FluentRule::date()
+                ->nullable()
+                ->after('now'),
+            'title' => FluentRule::string()
+                ->sometimes()
+                ->required()
+                ->max(255),
+            'description' => FluentRule::string()
+                ->sometimes()
+                ->required(),
+            'location' => FluentRule::string()
+                ->sometimes()
+                ->required()
+                ->max(255),
+            'salary_range' => FluentRule::string()
+                ->sometimes()
+                ->nullable()
+                ->max(255),
+            'category_id' => FluentRule::integer()
+                ->sometimes()
+                ->required()
+                ->rule(NativeReferences::exists('categories', 'categories')),
+            'job_type_id' => FluentRule::integer()
+                ->sometimes()
+                ->required()
+                ->rule(NativeReferences::exists('job_types', 'employment_types')),
+            'status' => FluentRule::field()
+                ->sometimes()
+                ->required()
+                ->rule('in:active,closed'),
+            'skills' => FluentRule::array()
+                ->sometimes()
+                ->nullable(),
+            'skills.*' => FluentRule::integer()
+                ->distinct()
+                ->rule(NativeReferences::exists('skills', 'skills')),
         ];
     }
 }

@@ -1,0 +1,37 @@
+<?php
+
+return [
+    'pipeline' => [
+        'first_stage' => 'Pirmajā posmā pieteikumam jābūt statusā “Nosūtīts”.',
+        'stage_in_use' => 'Pirms posma dzēšanas pārvietojiet visus kandidātus no šī posma.',
+        'unknown_stage' => 'Izvēlieties šim uzņēmumam konfigurētu posmu.',
+        'assignee' => 'Izvēlieties aktīvu personāla atlases speciālistu, kurš drīkst strādāt ar šo vakanci.',
+        'withdrawn' => 'Šis pieteikums ir atsaukts.',
+    ],
+    'interview' => [
+        'completion_date' => 'Kā pabeigtas var atzīmēt tikai jau notikušas intervijas.',
+        'closed' => 'Uz uzaicinājumu uz šo interviju vairs nevar atbildēt.',
+        'organizer' => 'Izvēlieties aktīvu komandas dalībnieku, kurš drīkst strādāt ar šo vakanci.',
+        'overlap' => 'Kandidātam vai organizatoram šajā laikā jau ir ieplānota intervija.',
+    ],
+    'scorecard' => [
+        'ratings' => 'Norādiet vienu vērtējumu katram veidnes kritērijam.',
+        'template_category' => 'Izvēlieties šai vakanču kategorijai paredzētu vērtēšanas veidni.',
+    ],
+    'talent' => [
+        'duplicate_list' => 'Saraksts ar šādu nosaukumu jau pastāv.',
+        'candidate_visibility' => 'Kandidāts nav devis uzņēmumam piekļuvi šim profilam.',
+    ],
+    'team' => [
+        'employer_email' => 'Norādiet cita aktīva darba devēja konta e-pasta adresi.',
+        'duplicate_member' => 'Šis konts jau ir uzņēmuma komandas dalībnieks.',
+        'permissions' => 'Jūs nevarat deleģēt šīs atļaujas.',
+        'company_jobs' => 'Piešķiriet tikai šī uzņēmuma vakances.',
+    ],
+    'task' => [
+        'application_job' => 'Izvēlieties pieteikumu uz norādīto vakanci.',
+        'unavailable_job' => 'Izvēlieties šajā uzņēmumā pieejamu vakanci.',
+        'assigned_job' => 'Izvēlieties jums piešķirtu vakanci.',
+        'assignee' => 'Izvēlieties komandas dalībnieku, kurš drīkst pārvaldīt šo uzdevumu.',
+    ],
+];

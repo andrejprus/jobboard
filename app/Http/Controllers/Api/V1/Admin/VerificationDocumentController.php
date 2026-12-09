@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1\Admin;
 
+use App\Http\Requests\Admin\SensitiveAccessRequest;
+use App\Http\Requests\Admin\StoreVerificationDocumentRequest;
 use App\Models\Company;
 use App\Support\Audit\AuditLogger;
 use App\Support\Companies\CompanyAccess;
@@ -23,14 +25,14 @@ final class VerificationDocumentController
             ->latest('id')->limit(50)->get(['id', 'name', 'mime_type', 'size_bytes', 'created_at'])]);
     }
 
-    public function companyStore(Request $request, Company $company, AuditLogger $audit): JsonResponse
+    public function companyStore(StoreVerificationDocumentRequest $request, Company $company, AuditLogger $audit): JsonResponse
     {
-        abort_unless(CompanyAccess::allows($request->user(), $company, CompanyAccess::COMPANY_MANAGE), 403);
-        $data = $request->validate(['document' => 'required|file|mimes:pdf,png,jpg,jpeg|max:8192']);
+        $data = $request->validated();
         $file = $data['document'];
-        $name = preg_replace('/[[:cntrl:]\\\/]/u', '', $file->getClientOriginalName()) ?: 'verification-document';
+        $name = str_replace(['/', '\\'], '', $file->getClientOriginalName());
+        $name = preg_replace('/[[:cntrl:]]/u', '', $name) ?: 'verification-document';
         $path = $file->store('company-verification', ['disk' => 'local']);
-        abort_if($path === false, 503, 'Document storage is unavailable.');
+        abort_if($path === false, 503, __('admin_validation.verification_storage_unavailable'));
 
         try {
             $document = DB::transaction(function () use ($request, $company, $file, $name, $path, $audit) {
@@ -53,9 +55,9 @@ final class VerificationDocumentController
         return response()->json(['data' => $document], 201);
     }
 
-    public function download(Request $request, Company $company, int $document, AuditLogger $audit): StreamedResponse
+    public function download(SensitiveAccessRequest $request, Company $company, int $document, AuditLogger $audit): StreamedResponse
     {
-        $data = $request->validate(['justification' => AuditLogger::JUSTIFICATION_RULE]);
+        $data = $request->validated();
         $file = DB::table('company_verification_documents')->where(['id' => $document, 'company_id' => $company->id])->first();
         abort_unless($file && Storage::disk('local')->exists($file->path), 404);
 

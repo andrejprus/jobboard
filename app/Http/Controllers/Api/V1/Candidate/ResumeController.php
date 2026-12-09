@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\V1\Candidate;
 
 use App\Http\Requests\Candidate\ResumeDocumentRequest;
+use App\Http\Requests\Candidate\StoreResumeRequest;
+use App\Http\Requests\Candidate\UpdateResumeRequest;
 use App\Http\Resources\Candidate\ResumeResource;
 use App\Models\Candidate\Resume;
 use App\Models\Candidate\ResumeVersion;
@@ -16,7 +18,6 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
@@ -31,7 +32,7 @@ class ResumeController
         return ResumeResource::collection($resumes);
     }
 
-    public function store(ResumeDocumentRequest $request): JsonResponse
+    public function store(StoreResumeRequest $request): JsonResponse
     {
         $data = $request->validated();
         $document = ResumeDocument::persist($data);
@@ -63,16 +64,10 @@ class ResumeController
         return $this->response($updated, 201);
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateResumeRequest $request): JsonResponse
     {
-        $resume = $this->owned($request, $id);
-        $data = $request->validate([
-            'title' => 'sometimes|required|string|max:150',
-            'language' => ['sometimes', 'required', 'string', 'max:16', 'regex:/^[a-zA-Z]{2,3}([_-][a-zA-Z]{2,4})?$/'],
-            'visibility' => ['sometimes', 'required', Rule::in(Resume::ACCEPTED_VISIBILITIES)],
-            'is_primary' => 'sometimes|boolean',
-            'is_default' => 'sometimes|boolean',
-        ]);
+        $resume = $request->resume();
+        $data = $request->validated();
         if (array_key_exists('is_default', $data)) {
             $data['is_primary'] = $data['is_default'];
             unset($data['is_default']);
@@ -134,6 +129,7 @@ class ResumeController
     public function download(Request $request, int $id, int $version): Response|StreamedResponse
     {
         $document = $this->owned($request, $id)->versions()->findOrFail($version);
+
         return self::documentResponse($document, $request->boolean('preview'));
     }
 
@@ -150,7 +146,7 @@ class ResumeController
             ];
             if ($document->format === 'docx') {
                 $html = ResumeDocument::docxPreview($disk->path($document->path));
-                abort_if($html === null, 422, 'The document preview is unavailable.');
+                abort_if($html === null, 422, __('career_validation.resume_preview_unavailable'));
 
                 return response($html, 200, $previewHeaders);
             }

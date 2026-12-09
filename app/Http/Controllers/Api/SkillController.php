@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Users\CreateSkillRequest;
+use App\Http\Requests\Users\SearchSkillsRequest;
 use App\Models\Skill;
 use App\Support\Audit\AuditLogger;
 use App\Support\BooleanSearch;
@@ -15,9 +17,9 @@ class SkillController extends Controller
     /**
      * Up to 20 skills whose name contains `query` (matched literally, so `C#`, `C++` and `100%` work).
      */
-    public function index(Request $request): JsonResponse
+    public function index(SearchSkillsRequest $request): JsonResponse
     {
-        $request->validate(['query' => 'nullable|string|max:100']);
+        $request->validated();
         $term = trim((string) $request->input('query'));
 
         $skills = Skill::query()->whereIn('id', NativeReferences::active(\Illuminate\Support\Facades\DB::table('skills'), 'skills', 'skills')->select('id'))
@@ -29,9 +31,9 @@ class SkillController extends Controller
         return response()->json($skills);
     }
 
-    public function store(Request $request, AuditLogger $audit): JsonResponse
+    public function store(CreateSkillRequest $request, AuditLogger $audit): JsonResponse
     {
-        $validated = $request->validate(['name' => 'required|string|max:100|unique:skills,name']);
+        $validated = $request->validated();
         $skill = Skill::create(['name' => trim($validated['name'])]);
         $audit->record('references.created', $skill, ['kind' => 'skills']);
 

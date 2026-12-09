@@ -2,7 +2,6 @@
 
 namespace App\Support\Candidates;
 
-use Closure;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 
@@ -97,18 +96,6 @@ final class ProfileInput
         }
 
         return ValidationException::withMessages($errors);
-    }
-
-    public static function domain(string ...$hosts): Closure
-    {
-        return static function (string $attribute, mixed $value, Closure $fail) use ($hosts): void {
-            $parts = is_string($value) ? parse_url($value) : false;
-            if ($parts === false || ! in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
-                || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])
-                || ($hosts !== [] && ! in_array(strtolower($parts['host']), $hosts, true))) {
-                $fail($hosts === [] ? 'Enter a valid HTTP or HTTPS address.' : 'Enter an address on '.implode(' or ', $hosts).'.');
-            }
-        };
     }
 
     private static function aliases(array $input, array $aliases): array

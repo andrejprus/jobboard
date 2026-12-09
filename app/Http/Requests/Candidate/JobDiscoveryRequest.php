@@ -5,18 +5,29 @@ namespace App\Http\Requests\Candidate;
 use App\Support\Geography\LocationFilters;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
+use SanderMuller\FluentValidation\FluentRule;
+use SanderMuller\FluentValidation\HasFluentRules;
 
-final class JobDiscoveryRequest extends FormRequest
+class JobDiscoveryRequest extends FormRequest
 {
+    use HasFluentRules;
+
     public function rules(): array
     {
         return [
             ...LocationFilters::rules(),
-            'search' => 'nullable|string|max:255',
-            'category_id' => 'nullable|integer|exists:categories,id',
-            'type' => 'nullable|integer|exists:job_types,id',
-            'location' => 'nullable|string|max:150',
-            ...($this->isMethod('POST') ? ['title' => 'required|string|max:100'] : []),
+            'search' => FluentRule::string()
+                ->nullable()
+                ->max(255),
+            'category_id' => FluentRule::integer()
+                ->nullable()
+                ->exists('categories', 'id'),
+            'type' => FluentRule::integer()
+                ->nullable()
+                ->exists('job_types', 'id'),
+            'location' => FluentRule::string()
+                ->nullable()
+                ->max(150),
         ];
     }
 

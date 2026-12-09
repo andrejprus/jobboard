@@ -2,49 +2,25 @@
 
 namespace App\Http\Controllers\Api\V1\Employer;
 
-use App\Support\Companies\CompanyAccess;
-use App\Support\Companies\CompanyContext;
+use App\Http\Requests\Employer\RecruitmentAnalyticsRequest;
+use App\Http\Requests\Employer\RecruitmentExportRequest;
 use App\Support\Recruitment\RecruitmentMetrics;
-use App\Support\Recruitment\RecruitmentScope;
 use App\Support\Recruitment\ReportFile;
+use App\Validation\Recruitment\RecruitmentReportDefinition;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
-use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class AnalyticsController
 {
-    public const METRICS = [
-        'active_jobs' => 'Active vacancies',
-        'jobs' => 'Vacancies',
-        'views' => 'Vacancy views',
-        'saves' => 'Saved vacancies',
-        'applications' => 'Applications',
-        'new_applications' => 'New applications',
-        'candidates' => 'Candidates',
-        'interviews' => 'Upcoming interviews',
-        'offers' => 'Offers issued',
-        'accepted_offers' => 'Offers accepted',
-        'hires' => 'Hires',
-        'rejections' => 'Rejections',
-        'time_to_hire_days' => 'Time to hire (days)',
-        'time_to_fill_days' => 'Time to fill (days)',
-        'response_hours' => 'Time to first response (hours)',
-        'application_conversion_rate' => 'Views to application (%)',
-        'interview_conversion_rate' => 'Interview conversion (%)',
-        'offer_acceptance_rate' => 'Offer acceptance (%)',
-        'hire_conversion_rate' => 'Application to hire (%)',
-    ];
-
-    public function index(Request $request, CompanyContext $context): JsonResponse
+    public function index(RecruitmentAnalyticsRequest $request): JsonResponse
     {
-        $service = $this->service($request, $context);
+        $service = new RecruitmentMetrics($request->scope(), $request->validated());
 
         return response()->json(['data' => [
             'metrics' => $service->summary(),
-            'labels' => self::METRICS,
+            'labels' => RecruitmentReportDefinition::METRICS,
             'sources' => $service->grouped('source'),
             'trend' => $service->grouped('month'),
             'jobs' => $service->grouped('job'),
@@ -52,22 +28,17 @@ final class AnalyticsController
         ]]);
     }
 
-    public function report(Request $request, CompanyContext $context): Response|StreamedResponse|JsonResponse
+    public function report(RecruitmentExportRequest $request): Response|StreamedResponse|JsonResponse
     {
-        $service = $this->service($request, $context);
-        $data = $request->validate([
-            'format' => ['nullable', Rule::in(['json', 'csv', 'xlsx', 'pdf'])],
-            'group' => ['nullable', Rule::in(['summary', 'month', 'job', 'source'])],
-            'metrics' => ['nullable', 'array', 'min:1', 'max:'.count(self::METRICS)],
-            'metrics.*' => ['required', 'distinct', Rule::in(array_keys(self::METRICS))],
-        ]);
+        $data = $request->validated();
+        $service = new RecruitmentMetrics($request->scope(), $data);
         $group = $data['group'] ?? 'summary';
         if ($group === 'summary') {
-            $metrics = Arr::only($service->summary(), $data['metrics'] ?? array_keys(self::METRICS));
+            $metrics = Arr::only($service->summary(), $data['metrics'] ?? array_keys(RecruitmentReportDefinition::METRICS));
             $payload = $metrics;
             $rows = [['Metric', 'Value']];
             foreach ($metrics as $key => $value) {
-                $rows[] = [self::METRICS[$key], $value];
+                $rows[] = [RecruitmentReportDefinition::METRICS[$key], $value];
             }
         } else {
             $columns = array_values(array_intersect($data['metrics'] ?? ['applications', 'hires', 'rejections'], ['applications', 'hires', 'rejections']));
@@ -76,7 +47,7 @@ final class AnalyticsController
             }
             $keys = ['label', ...$columns];
             $payload = array_map(fn (array $row) => Arr::only($row, $keys), $service->grouped($group));
-            $rows = [['Group', ...array_map(fn (string $metric) => self::METRICS[$metric], $columns)]];
+            $rows = [['Group', ...array_map(fn (string $metric) => RecruitmentReportDefinition::METRICS[$metric], $columns)]];
             foreach ($payload as $row) {
                 $rows[] = array_map(fn (string $key) => $row[$key], $keys);
             }
@@ -98,17 +69,5 @@ final class AnalyticsController
             ]),
             default => response()->json(['data' => $payload, 'group' => $group]),
         };
-    }
-
-    private function service(Request $request, CompanyContext $context): RecruitmentMetrics
-    {
-        $company = $context->require(CompanyAccess::ANALYTICS_VIEW);
-        $data = $request->validate([
-            'job_id' => ['nullable', 'integer', 'min:1'],
-            'from' => ['nullable', 'date_format:Y-m-d'],
-            'to' => ['nullable', 'date_format:Y-m-d', Rule::when($request->filled('from'), 'after_or_equal:from')],
-        ]);
-
-        return new RecruitmentMetrics(new RecruitmentScope($company, $request->user()), $data);
     }
 }

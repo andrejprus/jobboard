@@ -2,7 +2,8 @@
 
 namespace App\Support\Cabinets;
 
-use Illuminate\Support\Facades\Validator;
+use SanderMuller\FluentValidation\FluentRule;
+use SanderMuller\FluentValidation\RuleSet;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -28,11 +29,11 @@ final class SettingsSchema
      * Validation rules per key, ready for a FormRequest. Every key is optional (`sometimes`) so a client
      * may send only the settings it changes.
      *
-     * @return array<string, list<mixed>>
+     * @return array<string, \SanderMuller\FluentValidation\Rules\FieldRule>
      */
     public function rules(): array
     {
-        return array_map(fn (array $field) => ['sometimes', ...$field['rules']], $this->fields);
+        return array_map(fn (array $field) => FluentRule::field()->sometimes()->rule($field['rules']), $this->fields);
     }
 
     /**
@@ -45,7 +46,7 @@ final class SettingsSchema
      */
     public function validate(array $values): array
     {
-        $validated = Validator::make($values, $this->rules())->validate();
+        $validated = (RuleSet::from($this->rules()))->validate($values);
 
         $normalized = [];
         foreach ($validated as $key => $value) {

@@ -2,21 +2,26 @@
 
 namespace App\Http\Requests\Geography;
 
+use App\Validation\Fields;
 use Illuminate\Foundation\Http\FormRequest;
+use SanderMuller\FluentValidation\FluentRule;
+use SanderMuller\FluentValidation\HasFluentRules;
 
 class SearchLocationsRequest extends FormRequest
 {
+    use HasFluentRules;
+
     public function rules(): array
     {
         return [
-            'q' => ['nullable', 'string', 'max:120'],
-            'locale' => ['nullable', 'string', 'regex:/^[a-z]{2,3}(?:-[a-zA-Z]{2,4})?$/'],
-            'id' => ['nullable', 'integer', 'min:1'],
-            'code' => ['nullable', 'string', 'alpha:ascii', 'size:2'],
-            'kind' => ['nullable', 'in:country,region,city'],
-            'sort' => ['nullable', 'in:default,name'],
-            'page' => ['nullable', 'integer', 'between:1,10000'],
-            'per_page' => ['nullable', 'integer', 'between:1,50'],
+            'q' => Fields::text(120)->nullable(),
+            'locale' => FluentRule::string()->nullable()->regex(Fields::LOCALE_PATTERN),
+            'id' => Fields::id()->nullable(),
+            'code' => Fields::countryCode()->nullable(),
+            'kind' => FluentRule::field()->nullable()->in(['country', 'region', 'city']),
+            'sort' => FluentRule::field()->nullable()->in(['default', 'name']),
+            'page' => Fields::perPage(10000)->nullable(),
+            'per_page' => Fields::perPage()->nullable(),
         ];
     }
 

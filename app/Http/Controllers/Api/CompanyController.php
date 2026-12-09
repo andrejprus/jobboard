@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Companies\UpdateCompanyRequest;
+use App\Http\Requests\Companies\StoreCompanyRequest;
 use App\Http\Resources\Public\CompanyPublicResource;
-use App\Support\Companies\CompanyAccess;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use App\Models\Company;
 use Illuminate\Database\Eloquent\Builder;
@@ -57,15 +58,11 @@ class CompanyController extends Controller
             ->firstOrFail();
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreCompanyRequest $request): JsonResponse
     {
         $user = $request->user();
 
-        if ($user->company) {
-            return response()->json(['message' => 'You already have a company profile.'], 409);
-        }
-
-        $data = $request->validate($this->rules(required: true));
+        $data = $request->validated();
         $company = $user->company()->create([
             ...$data,
             'slug' => $this->slug($data['name']),
@@ -74,34 +71,16 @@ class CompanyController extends Controller
         return response()->json($company, 201);
     }
 
-    public function update(Request $request, string $id): JsonResponse
+    public function update(UpdateCompanyRequest $request): JsonResponse
     {
-        $company = Company::findOrFail($id);
-
-        if (! CompanyAccess::allows($request->user(), $company, CompanyAccess::COMPANY_MANAGE)) {
-            return response()->json(['message' => 'You can only edit your own company.'], 403);
-        }
-
-        $data = $request->validate($this->rules(required: false));
+        $company = $request->company();
+        $data = $request->validated();
         if (isset($data['name']) && $data['name'] !== $company->name) {
             $data['slug'] = $this->slug($data['name']);
         }
         $company->update($data);
 
         return response()->json($company);
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private function rules(bool $required): array
-    {
-        return [
-            'name' => ($required ? 'required' : 'sometimes|required').'|string|max:255',
-            'description' => 'nullable|string',
-            'website' => 'nullable|url|max:255',
-            'logo' => 'nullable|url|max:255',
-        ];
     }
 
     private function slug(string $name): string

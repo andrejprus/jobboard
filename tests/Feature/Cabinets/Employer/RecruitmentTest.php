@@ -5,6 +5,7 @@ namespace Tests\Feature\Cabinets\Employer;
 use App\Models\Application;
 use App\Models\JobListing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -123,7 +124,7 @@ class RecruitmentTest extends TestCase
             'location' => 'https://meeting.example/one',
         ];
         $id = $this->postJson(self::API.'/interviews', $input)->assertCreated()
-            ->assertJsonPath('data.starts_at', \Illuminate\Support\Carbon::parse($input['starts_at'])->utc()->toIso8601String())
+            ->assertJsonPath('data.starts_at', Carbon::parse($input['starts_at'])->utc()->toIso8601String())
             ->json('data.id');
         $this->postJson(self::API.'/interviews', $input)->assertUnprocessable();
 

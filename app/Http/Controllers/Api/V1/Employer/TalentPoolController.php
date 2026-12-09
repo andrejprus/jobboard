@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1\Employer;
 
+use App\Http\Requests\Employer\SaveTalentEntryRequest;
+use App\Http\Requests\Employer\StoreTalentListRequest;
 use App\Support\Cabinets\CandidateVisibility;
 use App\Support\Companies\CompanyAccess;
 use App\Support\Companies\CompanyContext;
@@ -24,14 +26,14 @@ final class TalentPoolController
         return response()->json(['data' => $lists->items(), 'meta' => ['current_page' => $lists->currentPage(), 'last_page' => $lists->lastPage()]]);
     }
 
-    public function createList(Request $request, CompanyContext $context): JsonResponse
+    public function createList(StoreTalentListRequest $request): JsonResponse
     {
-        $company = $context->require(CompanyAccess::TALENT_MANAGE);
-        $data = $request->validate(['name' => ['required', 'string', 'max:150'], 'category' => ['nullable', 'string', 'max:150']]);
+        $company = $request->scope()->company;
+        $data = $request->validated();
         $inserted = DB::table('recruitment_talent_lists')->insertOrIgnore([
             ...$data, 'company_id' => $company->id, 'created_at' => now(), 'updated_at' => now(),
         ]);
-        abort_if(! $inserted, 409, 'A list with this name already exists.');
+        abort_if(! $inserted, 409, __('recruitment_validation.talent.duplicate_list'));
 
         $list = DB::table('recruitment_talent_lists')->where('company_id', $company->id)->where('name', $data['name'])
             ->first(['id', 'name', 'category']);
@@ -49,19 +51,13 @@ final class TalentPoolController
         return response()->json(['data' => $data, 'meta' => ['current_page' => $records->currentPage(), 'last_page' => $records->lastPage()]]);
     }
 
-    public function saveEntry(Request $request, CompanyContext $context, int $list, int $application): JsonResponse
+    public function saveEntry(SaveTalentEntryRequest $request, int $list, int $application): JsonResponse
     {
-        $scope = $this->scope($request, $context, $list);
-        $data = $request->validate([
-            'tags' => ['nullable', 'array', 'max:12'],
-            'tags.*' => ['required', 'string', 'distinct', 'max:40'],
-            'note' => ['nullable', 'string', 'max:4000'],
-            'remind_at' => ['nullable', 'date', 'after:now', 'before_or_equal:retain_until'],
-            'retain_until' => ['required', 'date', 'after:today', 'before_or_equal:'.now()->addYear()->toDateString()],
-        ]);
+        $scope = $request->scope();
+        $data = $request->validated();
         $record = $scope->applications(CompanyAccess::TALENT_MANAGE)->whereNull('withdrawn_at')->with('user')->findOrFail($application);
         if (! CandidateVisibility::allows($record->user, $scope->company)) {
-            throw ValidationException::withMessages(['application' => 'The candidate has not made this profile available to the company.']);
+            throw ValidationException::withMessages(['application' => __('recruitment_validation.talent.candidate_visibility')]);
         }
 
         DB::table('recruitment_talent_entries')->upsert([[

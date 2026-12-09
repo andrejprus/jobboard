@@ -2,21 +2,34 @@
 
 namespace App\Http\Requests\Jobs;
 
+use SanderMuller\FluentValidation\FluentRule;
 use App\Support\Geography\LocationFilters;
 use Illuminate\Foundation\Http\FormRequest;
+use SanderMuller\FluentValidation\HasFluentRules;
 
 final class JobSearchRequest extends FormRequest
 {
+    use HasFluentRules;
+
     public function rules(): array
     {
         return [
             ...LocationFilters::rules(),
-            'search' => 'nullable|string|max:255',
-            'category_id' => 'nullable|integer',
-            'type' => 'nullable|integer',
-            'country' => 'nullable|string|max:100',
-            'city' => 'nullable|string|max:100',
-            'company_id' => 'nullable|integer',
+            'search' => FluentRule::string()
+                ->nullable()
+                ->max(255),
+            'category_id' => FluentRule::integer()
+                ->nullable(),
+            'type' => FluentRule::integer()
+                ->nullable(),
+            'country' => FluentRule::string()
+                ->nullable()
+                ->max(100),
+            'city' => FluentRule::string()
+                ->nullable()
+                ->max(100),
+            'company_id' => FluentRule::integer()
+                ->nullable(),
         ];
     }
 }

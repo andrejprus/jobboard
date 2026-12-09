@@ -1,0 +1,37 @@
+<?php
+
+return [
+    'pipeline' => [
+        'first_stage' => 'Pirmajame etape turi būti naudojama paraiškos būsena „Išsiųsta“.',
+        'stage_in_use' => 'Prieš pašalindami etapą perkelkite iš jo visus kandidatus.',
+        'unknown_stage' => 'Pasirinkite šiai įmonei nustatytą etapą.',
+        'assignee' => 'Pasirinkite aktyvų atrankos specialistą, kuriam leidžiama dirbti su šia vakansija.',
+        'withdrawn' => 'Ši paraiška buvo atsiimta.',
+    ],
+    'interview' => [
+        'completion_date' => 'Kaip užbaigtus galima pažymėti tik jau įvykusius pokalbius.',
+        'closed' => 'Atsakyti į šio pokalbio kvietimą nebegalima.',
+        'organizer' => 'Pasirinkite aktyvų komandos narį, kuriam leidžiama dirbti su šia vakansija.',
+        'overlap' => 'Kandidatas arba pokalbio organizatorius tuo metu jau turi kitą pokalbį.',
+    ],
+    'scorecard' => [
+        'ratings' => 'Pateikite po vieną įvertinimą kiekvienam šablono kriterijui.',
+        'template_category' => 'Pasirinkite šiai vakansijos kategorijai skirtą vertinimo šabloną.',
+    ],
+    'talent' => [
+        'duplicate_list' => 'Sąrašas tokiu pavadinimu jau yra.',
+        'candidate_visibility' => 'Kandidatas nesuteikė įmonei prieigos prie šio profilio.',
+    ],
+    'team' => [
+        'employer_email' => 'Nurodykite kitos aktyvios darbdavio paskyros el. pašto adresą.',
+        'duplicate_member' => 'Ši paskyra jau priklauso įmonės komandai.',
+        'permissions' => 'Neturite teisės perduoti šių leidimų.',
+        'company_jobs' => 'Priskirkite tik šios įmonės vakansijas.',
+    ],
+    'task' => [
+        'application_job' => 'Pasirinkite paraišką į nurodytą vakansiją.',
+        'unavailable_job' => 'Pasirinkite šioje įmonėje prieinamą vakansiją.',
+        'assigned_job' => 'Pasirinkite jums priskirtą vakansiją.',
+        'assignee' => 'Pasirinkite komandos narį, kuriam leidžiama tvarkyti šią užduotį.',
+    ],
+];

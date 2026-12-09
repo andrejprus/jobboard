@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Jobs\JobActionRequest;
+use App\Http\Requests\Jobs\EmployerJobsRequest;
+use App\Http\Requests\Jobs\JobContextRequest;
 use App\Http\Requests\Jobs\JobSearchRequest;
 use App\Http\Requests\StoreJobRequest;
 use App\Http\Requests\UpdateJobRequest;
@@ -30,8 +33,7 @@ class JobController extends Controller
     public function index(JobSearchRequest $request): AnonymousResourceCollection
     {
         $filters = $request->validated();
-        LocationFilters::resolve($filters);
-        $jobs = LocationFilters::jobs(JobListing::with(self::RELATIONS)->available()->filter($filters), $filters)
+        $jobs = LocationFilters::jobs(JobListing::with(self::RELATIONS)->available()->filter($filters), $filters, fail: true)
             ->when(isset($filters['country']), fn ($q) => $q->where('country', $filters['country']))
             ->when(isset($filters['city']), fn ($q) => $q->where('city', $filters['city']))
             ->when(isset($filters['company_id']), fn ($q) => $q->where('company_id', $filters['company_id']))
@@ -95,11 +97,9 @@ class JobController extends Controller
         return new JobResource($job);
     }
 
-    public function employerIndex(Request $request): AnonymousResourceCollection
+    public function employerIndex(EmployerJobsRequest $request): AnonymousResourceCollection
     {
-        $params = $request->validate([
-            'company_id' => 'nullable|integer|min:1', 'status' => 'nullable|in:active,closed', 'per_page' => 'nullable|integer|min:1|max:50',
-        ]);
+        $params = $request->validated();
         $user = $request->user();
         $company = CompanyAccess::resolve($user, $params['company_id'] ?? null);
         abort_unless($company && CompanyAccess::hasAbility($user, $company, CompanyAccess::JOBS_VIEW), 403, 'You do not have access to this company.');
@@ -110,7 +110,7 @@ class JobController extends Controller
             ->latest()->orderByDesc('id')->paginate($params['per_page'] ?? 15)->withQueryString());
     }
 
-    public function employerShow(Request $request, int $id): JobEmployerResource
+    public function employerShow(JobContextRequest $request, int $id): JobEmployerResource
     {
         $job = JobListing::with(self::RELATIONS)->withCount('applications')->findOrFail($id);
         $this->assertCompany($request, $job);
@@ -132,7 +132,7 @@ class JobController extends Controller
         }
 
         DB::transaction(function () use ($request, $job, $audit): void {
-            $data = $request->safe()->except(['skills']);
+            $data = $request->safe()->except(['skills', 'company_id']);
             $changed = $job->fill($data)->getDirty();
             if (isset($changed['status'])) {
                 $this->applyLifecycle($job, $data['status'] === 'active' ? 'publish' : 'close');
@@ -151,12 +151,12 @@ class JobController extends Controller
         return new JobEmployerResource($job->load(self::RELATIONS));
     }
 
-    public function action(Request $request, int $id, AuditLogger $audit): JsonResponse|JobEmployerResource
+    public function action(JobActionRequest $request, int $id, AuditLogger $audit): JsonResponse|JobEmployerResource
     {
         $job = JobListing::with(self::RELATIONS)->findOrFail($id);
         $this->assertCompany($request, $job);
         Gate::authorize('update', $job);
-        $data = $request->validate(['action' => 'required|in:publish,pause,extend,close,archive,copy', 'expires_at' => 'required_if:action,extend|nullable|date|after:now']);
+        $data = $request->validated();
 
         if ($data['action'] === 'copy') {
             abort_unless(CompanyAccess::allows($request->user(), $job->company, CompanyAccess::JOBS_MANAGE), 403);
@@ -186,7 +186,7 @@ class JobController extends Controller
         return new JobEmployerResource($job);
     }
 
-    public function destroy(Request $request, string $id): JsonResponse
+    public function destroy(JobContextRequest $request, string $id): JsonResponse
     {
         $job = JobListing::with('company')->findOrFail($id);
         $this->assertCompany($request, $job);
@@ -227,9 +227,9 @@ class JobController extends Controller
         abort_if($limit > 0 && $company->jobs()->available()->when($except, fn ($jobs) => $jobs->whereKeyNot($except))->count() >= $limit, 422, 'This company has reached its active job limit.');
     }
 
-    private function assertCompany(Request $request, JobListing $job): void
+    private function assertCompany(\Illuminate\Foundation\Http\FormRequest $request, JobListing $job): void
     {
-        $params = $request->validate(['company_id' => 'nullable|integer|min:1']);
+        $params = $request->validated();
         abort_if(isset($params['company_id']) && (int) $params['company_id'] !== (int) $job->company_id, 403);
     }
 

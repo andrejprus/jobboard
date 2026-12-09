@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1\Candidate;
 
+use App\Http\Requests\Candidate\CandidateCompanyContextRequest;
+use App\Http\Requests\Candidate\StoreAvatarRequest;
 use App\Http\Resources\Candidate\CandidatePrivateResource;
 use App\Models\Candidate\Profile;
 use App\Models\Candidate\ProfileEntry;
@@ -17,9 +19,9 @@ use Throwable;
 
 class ProfileAssetController
 {
-    public function storeAvatar(Request $request): CandidatePrivateResource
+    public function storeAvatar(StoreAvatarRequest $request): CandidatePrivateResource
     {
-        $file = $request->validate(['avatar' => 'required|file|mimes:jpg,jpeg,png,webp|max:5120'])['avatar'];
+        $file = $request->validated('avatar');
         $asset = ProfileAssets::store($file, 'career-avatars', 'image');
         $user = $request->user();
 
@@ -76,7 +78,7 @@ class ProfileAssetController
         return $this->avatarFor(CandidateVisibility::query(null)->findOrFail($candidate));
     }
 
-    public function employerAvatar(Request $request, int $candidate): StreamedResponse
+    public function employerAvatar(CandidateCompanyContextRequest $request, int $candidate): StreamedResponse
     {
         return $this->avatarFor($this->employerCandidate($request, $candidate));
     }
@@ -93,16 +95,16 @@ class ProfileAssetController
         return $this->portfolioFor($candidate, $id, $asset, ['public']);
     }
 
-    public function employerPortfolio(Request $request, int $candidate, int $id, string $asset): StreamedResponse
+    public function employerPortfolio(CandidateCompanyContextRequest $request, int $candidate, int $id, string $asset): StreamedResponse
     {
         $this->employerCandidate($request, $candidate);
 
         return $this->portfolioFor($candidate, $id, $asset, ['employers', 'public']);
     }
 
-    private function employerCandidate(Request $request, int $candidate): User
+    private function employerCandidate(CandidateCompanyContextRequest $request, int $candidate): User
     {
-        $data = $request->validate(['company_id' => 'sometimes|integer|min:1']);
+        $data = $request->validated();
         $user = $request->user();
         $company = CompanyAccess::resolve($user, $data['company_id'] ?? null);
         abort_unless($company && CompanyAccess::allows($user, $company, CompanyAccess::CANDIDATES_SEARCH), 403);

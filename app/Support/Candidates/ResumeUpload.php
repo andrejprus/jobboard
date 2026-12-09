@@ -2,7 +2,7 @@
 
 namespace App\Support\Candidates;
 
-use App\Support\Jobs\JobDescription;
+use App\Rules\SafeUrl;
 use Closure;
 use DOMDocument;
 use DOMXPath;
@@ -19,7 +19,7 @@ final class ResumeUpload implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! $value instanceof UploadedFile || ! $value->isValid()) {
-            $fail('Upload a readable PDF or DOCX document.');
+            $fail('career_validation.resume_unreadable')->translate();
 
             return;
         }
@@ -33,7 +33,7 @@ final class ResumeUpload implements ValidationRule
             default => false,
         };
         if (! $valid) {
-            $fail('Use a valid PDF or DOCX without encryption, embedded files or active content.');
+            $fail('career_validation.resume_invalid_format')->translate();
         }
     }
 
@@ -176,7 +176,7 @@ PATTERN;
                 && filter_var(substr($target, 7), FILTER_VALIDATE_EMAIL);
             if (strcasecmp($relation->getAttribute('TargetMode'), 'External') === 0
                 && (! str_ends_with($relation->getAttribute('Type'), '/hyperlink')
-                    || (! $mailLink && ! JobDescription::safeUrl($target)))) {
+                    || (! $mailLink && ! SafeUrl::allows($target)))) {
                 return false;
             }
         }

@@ -2,37 +2,50 @@
 
 namespace App\Http\Requests\Candidate;
 
-use App\Models\Candidate\Resume;
 use App\Support\Candidates\ResumeUpload;
+use App\Validation\Career\ResumeFields;
+use App\Validation\Fields;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
+use SanderMuller\FluentValidation\FluentRule;
+use SanderMuller\FluentValidation\HasFluentRules;
 
 class ResumeDocumentRequest extends FormRequest
 {
+    use HasFluentRules;
+
     public function authorize(): bool
     {
-        return $this->user()->can('resumes.own');
+        return $this->user()?->can('resumes.own') ?? false;
     }
 
     public function rules(): array
     {
-        $creating = $this->routeIs('audience.candidate.resumes.store');
+        $content = [
+            'name' => Fields::text(150)->requiredWith('content'),
+            'headline' => Fields::text(150)->nullable(),
+            'summary' => Fields::text(4000)->nullable(),
+            'experience' => Fields::text(10000)->nullable(),
+            'education' => Fields::text(6000)->nullable(),
+            'skills' => Fields::text(4000)->nullable(),
+            'contacts' => Fields::text(2000)->nullable(),
+        ];
 
         return [
-            'title' => ($creating ? 'required' : 'prohibited').'|string|max:150',
-            'language' => [$creating ? 'required' : 'prohibited', 'string', 'max:16', 'regex:/^[a-zA-Z]{2,3}([_-][a-zA-Z]{2,4})?$/'],
-            'visibility' => [$creating ? 'sometimes' : 'prohibited', Rule::in(Resume::ACCEPTED_VISIBILITIES)],
-            'is_default' => [$creating ? 'sometimes' : 'prohibited', 'boolean'],
-            'file' => ['bail', 'required_without:content', 'prohibits:content', 'file', 'max:10240', new ResumeUpload],
-            'content' => 'required_without:file|array:name,headline,summary,experience,education,skills,contacts',
-            'content.name' => 'required_with:content|string|max:150',
-            'content.headline' => 'nullable|string|max:150',
-            'content.summary' => 'nullable|string|max:4000',
-            'content.experience' => 'nullable|string|max:10000',
-            'content.education' => 'nullable|string|max:6000',
-            'content.skills' => 'nullable|string|max:4000',
-            'content.contacts' => 'nullable|string|max:2000',
-            'template' => 'required_with:content|in:classic,modern,compact',
+            ...$this->metadata(),
+            'file' => FluentRule::file()->bail()->requiredWithout('content')->prohibits('content')
+                ->max(10240)->rule(new ResumeUpload),
+            'content' => FluentRule::array(array_keys($content))->requiredWithout('file')->children($content),
+            'template' => FluentRule::field()->requiredWith('content')->in(['classic', 'modern', 'compact']),
+        ];
+    }
+
+    protected function metadata(): array
+    {
+        return [
+            'title' => ResumeFields::title()->prohibited(),
+            'language' => ResumeFields::language()->prohibited(),
+            'visibility' => ResumeFields::visibility()->prohibited(),
+            'is_default' => FluentRule::boolean()->prohibited(),
         ];
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Candidate\CandidateDirectoryRequest;
+use App\Http\Requests\Companies\CompanyFilterRequest;
 use App\Http\Resources\CandidateDirectoryResource;
 use App\Models\Company;
 use App\Models\JobListing;
@@ -86,7 +87,7 @@ class CandidateController extends Controller
             ->through(fn (User $candidate) => new CandidateDirectoryResource($candidate, companyId: $company->id)));
     }
 
-    public function match(Request $request, string $id): JsonResponse
+    public function match(CompanyFilterRequest $request, string $id): JsonResponse
     {
         $job = JobListing::with(['skills', 'company'])->findOrFail($id);
         $company = $this->company($request, $job);
@@ -114,7 +115,7 @@ class CandidateController extends Controller
         ]);
     }
 
-    public function show(Request $request, int $candidate): CandidateDirectoryResource
+    public function show(CompanyFilterRequest $request, int $candidate): CandidateDirectoryResource
     {
         $company = $this->company($request);
         $profile = CandidateVisibility::query($company)->with(['settings', 'skills', 'careerProfile', 'careerEntries'])->findOrFail($candidate);
@@ -141,7 +142,7 @@ class CandidateController extends Controller
         return new CandidateDirectoryResource($profile, employer: false, detailed: true);
     }
 
-    public function invite(Request $request, int $candidate): JsonResponse
+    public function invite(CompanyFilterRequest $request, int $candidate): JsonResponse
     {
         $data = $request->validated();
         $company = $this->company($request, $job);
@@ -166,9 +167,9 @@ class CandidateController extends Controller
         return response()->json(['data' => ['candidate_id' => $profile->id, 'job_id' => $job->id]], $created ? 201 : 200);
     }
 
-    private function company(Request $request, ?JobListing $job = null): ?Company
+    private function company(\Illuminate\Foundation\Http\FormRequest $request, ?JobListing $job = null): ?Company
     {
-        $params = $request->validate(['company_id' => 'sometimes|integer|min:1']);
+        $params = $request->validated();
         if ($job && isset($params['company_id']) && (int) $params['company_id'] !== (int) $job->company_id) {
             abort(403);
         }

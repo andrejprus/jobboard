@@ -3,10 +3,14 @@
 namespace App\Support\Candidates;
 
 use App\Rules\ValidLocationHierarchy;
+use App\Validation\BatchedIds;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Validator;
 
 final class ProfileTaxonomy
 {
@@ -22,14 +26,61 @@ final class ProfileTaxonomy
 
     public static function activeNative(string $table, string $kind): Exists
     {
-        return Rule::exists($table, 'id')->where(fn ($query) => $query->whereNotExists(
-            fn ($inactive) => $inactive->selectRaw('1')->from('reference_entries')
+        return Rule::exists($table, 'id')->where(fn (Builder $query) => self::excludeInactive($query, $table, $kind));
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  array<string, array{string, string}>  $catalogs
+     * @return array<string, string>
+     */
+    public static function catalogErrors(array $data, array $catalogs, ?Validator $validator = null): array
+    {
+        $errors = [];
+        foreach ($catalogs as $field => [$table, $kind]) {
+            $ids = Arr::get($data, $field, []);
+            if (! is_array($ids) || $validator?->errors()->has($field)) {
+                continue;
+            }
+            if ($validator !== null && $validator->errors()->has($field.'.*')) {
+                $ids = array_filter(
+                    $ids,
+                    fn (int|string $index) => ! $validator->errors()->has($field.'.'.$index),
+                    ARRAY_FILTER_USE_KEY,
+                );
+            }
+
+            $scope = self::excludeInactive(DB::table($table), $table, $kind);
+            foreach (BatchedIds::missing($ids, $scope) as $index) {
+                $attribute = $field.'.'.$index;
+                $errors[$attribute] = __('validation.exists', [
+                    'attribute' => $validator?->getDisplayableAttribute($attribute) ?? str_replace('_', ' ', $attribute),
+                ]);
+            }
+        }
+
+        return $errors;
+    }
+
+    private static function excludeInactive(Builder $query, string $table, string $kind): Builder
+    {
+        return $query->whereNotExists(
+            fn (Builder $inactive) => $inactive->selectRaw('1')->from('reference_entries')
                 ->whereColumn('native_id', $table.'.id')->where('kind', $kind)->where('active', false),
-        ));
+        );
     }
 
     public static function withLocation(array $data, array $changed, array $stored = []): array
     {
+        $samePlace = ! empty($stored['country_code'])
+            && strcasecmp((string) ($data['country_code'] ?? ''), $stored['country_code']) === 0
+            && (int) ($data['region_id'] ?? 0) === (int) ($stored['region_id'] ?? 0)
+            && (int) ($data['city_id'] ?? 0) === (int) ($stored['city_id'] ?? 0);
+        if ($samePlace) {
+            // Keep historical geography when a client resubmits the same IDs or edits only their display labels.
+            return array_replace($data, Arr::only($stored, ['country_code', 'region_id', 'city_id', 'country', 'region', 'city']));
+        }
+
         if (array_intersect(['country_code', 'region_id', 'city_id'], array_keys($changed)) === []) {
             return $data;
         }

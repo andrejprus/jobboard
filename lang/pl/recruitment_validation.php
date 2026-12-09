@@ -1,0 +1,37 @@
+<?php
+
+return [
+    'pipeline' => [
+        'first_stage' => 'Na pierwszym etapie zgłoszenie musi mieć status „Wysłane”.',
+        'stage_in_use' => 'Przed usunięciem etapu przenieś z niego wszystkich kandydatów.',
+        'unknown_stage' => 'Wybierz etap skonfigurowany dla tej firmy.',
+        'assignee' => 'Wybierz aktywnego rekrutera uprawnionego do pracy nad tą ofertą.',
+        'withdrawn' => 'To zgłoszenie zostało wycofane.',
+    ],
+    'interview' => [
+        'completion_date' => 'Tylko rozmowy, które już się odbyły, można oznaczyć jako zakończone.',
+        'closed' => 'Na zaproszenie na tę rozmowę nie można już odpowiedzieć.',
+        'organizer' => 'Wybierz aktywnego członka zespołu uprawnionego do pracy nad tą ofertą.',
+        'overlap' => 'Kandydat lub organizator ma już rozmowę w tym terminie.',
+    ],
+    'scorecard' => [
+        'ratings' => 'Podaj po jednej ocenie dla każdego kryterium w szablonie.',
+        'template_category' => 'Wybierz szablon oceny dla tej kategorii ofert.',
+    ],
+    'talent' => [
+        'duplicate_list' => 'Lista o tej nazwie już istnieje.',
+        'candidate_visibility' => 'Kandydat nie udostępnił tego profilu firmie.',
+    ],
+    'team' => [
+        'employer_email' => 'Podaj adres e-mail innego aktywnego konta pracodawcy.',
+        'duplicate_member' => 'To konto już należy do zespołu firmy.',
+        'permissions' => 'Nie masz prawa przekazać tych uprawnień.',
+        'company_jobs' => 'Przypisuj wyłącznie oferty tej firmy.',
+    ],
+    'task' => [
+        'application_job' => 'Wybierz zgłoszenie dotyczące wskazanej oferty.',
+        'unavailable_job' => 'Wybierz ofertę dostępną w tej firmie.',
+        'assigned_job' => 'Wybierz ofertę, do której masz przypisanie.',
+        'assignee' => 'Wybierz członka zespołu uprawnionego do zarządzania tym zadaniem.',
+    ],
+];

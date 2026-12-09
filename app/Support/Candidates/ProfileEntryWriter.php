@@ -7,8 +7,9 @@ use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
+use SanderMuller\FluentValidation\FluentRule;
+use SanderMuller\FluentValidation\RuleSet;
 use Throwable;
 
 final class ProfileEntryWriter
@@ -27,12 +28,16 @@ final class ProfileEntryWriter
                 $stored = $entry->data ?? [];
                 $rules = ProfileSchema::entryRules($type);
                 if ($type === 'work' && $entry->exists && empty($stored['starts_at']) && ! array_key_exists('starts_at', $changes)) {
-                    $rules['starts_at'] = 'nullable|date_format:Y-m-d';
+                    $rules['starts_at'] = FluentRule::date()->nullable()->format('Y-m-d');
                 }
                 if ($type === 'skill' && $entry->exists && (int) ($stored['skill_id'] ?? 0) === (int) ($changes['skill_id'] ?? $stored['skill_id'] ?? 0)) {
-                    $rules['skill_id'] = 'required|integer|exists:skills,id';
+                    $rules['skill_id'] = FluentRule::integer()->required()->exists('skills', 'id');
                 }
-                $data = Validator::make(array_replace($stored, $changes), $rules)->validate();
+                $data = RuleSet::from($rules)->validate(array_replace($stored, $changes));
+                $errors = ProfileTaxonomy::catalogErrors($data, ProfileSchema::ENTRY_CATALOGS);
+                if ($errors !== []) {
+                    throw ValidationException::withMessages($errors);
+                }
                 $data = ProfileTaxonomy::withLocation($data, $changes, $stored);
                 self::validateDates($type, $data);
                 self::validateLinks($user, $data);
@@ -65,7 +70,7 @@ final class ProfileEntryWriter
                 throw ProfileInput::entryErrors($type, $exception->errors());
             }
             if ($exception instanceof UniqueConstraintViolationException && in_array($type, ['skill', 'language'], true)) {
-                throw ValidationException::withMessages([$type === 'skill' ? 'skill_id' : 'language_code' => 'This entry is already on your profile.']);
+                throw ValidationException::withMessages([$type === 'skill' ? 'skill_id' : 'language_code' => __('career_validation.duplicate_entry')]);
             }
             throw $exception;
         }
@@ -121,15 +126,23 @@ final class ProfileEntryWriter
         if ($data[$ongoing] ?? false) {
             $data[$end] = null;
         } elseif (! empty($data[$end]) && (empty($data[$start]) || $data[$end] < $data[$start])) {
-            throw ValidationException::withMessages([$end => 'The end date must be on or after the start date.']);
+            throw ValidationException::withMessages([$end => __('career_validation.date_order')]);
         }
     }
 
     private static function validateLinks(User $user, array $data): void
     {
-        foreach (['certificate_id' => 'certificate', 'portfolio_id' => 'portfolio'] as $field => $type) {
-            if (isset($data[$field]) && ! ProfileEntry::query()->where('user_id', $user->id)->where('type', $type)->whereKey($data[$field])->exists()) {
-                throw ValidationException::withMessages([$field => 'Choose an entry from your profile.']);
+        $types = ['certificate_id' => 'certificate', 'portfolio_id' => 'portfolio'];
+        $links = array_intersect_key(array_filter($data, fn ($value) => $value !== null), $types);
+        if ($links === []) {
+            return;
+        }
+
+        $entries = ProfileEntry::query()->where('user_id', $user->id)
+            ->whereKey(array_map(intval(...), array_values($links)))->pluck('type', 'id');
+        foreach ($links as $field => $id) {
+            if ($entries->get((int) $id) !== $types[$field]) {
+                throw ValidationException::withMessages([$field => __('career_validation.profile_link')]);
             }
         }
     }
@@ -148,7 +161,7 @@ final class ProfileEntryWriter
             $data['skill_id'] = $id;
             $entry->unique_key = (string) $id;
             if ($sameType->whereRaw("CAST(json_extract(data, '$.skill_id') AS INTEGER) = ?", [$id])->exists()) {
-                throw ValidationException::withMessages(['skill_id' => 'This skill is already on your profile.']);
+                throw ValidationException::withMessages(['skill_id' => __('career_validation.duplicate_skill')]);
             }
 
             return;
@@ -158,7 +171,7 @@ final class ProfileEntryWriter
         if ($code !== null) {
             $language = ProfileTaxonomy::reference('languages', $code);
             if (! $language && $code !== ($stored['language_code'] ?? null)) {
-                throw ValidationException::withMessages(['language_code' => 'Choose an active language.']);
+                throw ValidationException::withMessages(['language_code' => __('career_validation.inactive_language')]);
             }
             $data['language'] = $language?->name ?? $stored['language'] ?? $code;
         }
@@ -170,7 +183,7 @@ final class ProfileEntryWriter
                 $query->orWhereRaw("LOWER(json_extract(data, '$.language_code')) = ?", [$code]);
             }
         })->exists()) {
-            throw ValidationException::withMessages(['language_code' => 'This language is already on your profile.']);
+            throw ValidationException::withMessages(['language_code' => __('career_validation.duplicate_language')]);
         }
     }
 
@@ -210,7 +223,7 @@ final class ProfileEntryWriter
         }
         $existing = count(array_filter($assets, fn (array $asset) => $asset['kind'] === 'attachment'));
         if ($existing + count($files) > 8) {
-            throw ValidationException::withMessages(['attachments' => 'Keep up to eight attachments per project.']);
+            throw ValidationException::withMessages(['attachments' => __('career_validation.attachment_limit', ['max' => 8])]);
         }
         if ($image) {
             $asset = ProfileAssets::store($image, 'career-portfolio', 'image');

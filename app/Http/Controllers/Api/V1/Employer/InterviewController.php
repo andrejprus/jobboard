@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Api\V1\Employer;
 
+use App\Http\Requests\Employer\CandidateInterviewIndexRequest;
+use App\Http\Requests\Employer\CandidateInterviewResponseRequest;
 use App\Http\Requests\Employer\InterviewRequest;
+use App\Http\Requests\Employer\RecruitmentInterviewIndexRequest;
 use App\Http\Resources\Employer\InterviewResource;
 use App\Models\Recruitment\RecruitmentInterview;
 use App\Models\User;
 use App\Support\Companies\CompanyAccess;
-use App\Support\Companies\CompanyContext;
 use App\Support\Recruitment\RecruitmentActivity;
 use App\Support\Recruitment\RecruitmentScope;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,21 +18,16 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 final class InterviewController
 {
     private const RELATIONS = ['application.job.company:id,name', 'application.job:id,company_id,title'];
 
-    public function index(Request $request, CompanyContext $context): JsonResponse
+    public function index(RecruitmentInterviewIndexRequest $request): JsonResponse
     {
-        $scope = new RecruitmentScope($context->require(), $request->user());
-        $filters = $request->validate([
-            'organizer_id' => ['nullable', 'integer', 'min:1'],
-            'from' => ['nullable', 'date_format:Y-m-d'],
-            'to' => ['nullable', 'date_format:Y-m-d', Rule::when($request->filled('from'), 'after_or_equal:from')],
-        ]);
+        $scope = $request->scope();
+        $filters = $request->validated();
         $results = $this->companyInterviews($scope, CompanyAccess::APPLICATIONS_VIEW)
             ->when(! empty($filters['organizer_id']), fn ($query) => $query->where('organizer_id', $filters['organizer_id']))
             ->when(! empty($filters['from']), fn ($query) => $query->whereDate('starts_at', '>=', $filters['from']))
@@ -52,9 +49,9 @@ final class InterviewController
         ]);
     }
 
-    public function store(InterviewRequest $request, CompanyContext $context): JsonResponse
+    public function store(InterviewRequest $request): JsonResponse
     {
-        $scope = new RecruitmentScope($context->require(), $request->user());
+        $scope = $request->scope();
         $data = $request->validated();
 
         $interview = DB::transaction(function () use ($scope, $data) {
@@ -66,9 +63,9 @@ final class InterviewController
         return response()->json(['data' => (new InterviewResource($interview))->resolve($request)], 201);
     }
 
-    public function update(InterviewRequest $request, CompanyContext $context, int $interview): InterviewResource
+    public function update(InterviewRequest $request, int $interview): InterviewResource
     {
-        $scope = new RecruitmentScope($context->require(), $request->user());
+        $scope = $request->scope();
         $data = $request->validated();
 
         $record = DB::transaction(function () use ($scope, $interview, $data) {
@@ -76,7 +73,7 @@ final class InterviewController
             $status = $data['status'] ?? null;
             if (in_array($status, ['cancelled', 'completed'], true)) {
                 if ($status === 'completed') {
-                    abort_if($record->starts_at->isFuture() || $record->status === 'cancelled', 409, 'Only past interviews can be marked completed.');
+                    abort_if($record->starts_at->isFuture() || $record->status === 'cancelled', 409, __('recruitment_validation.interview.completion_date'));
                 }
                 $record->update(['status' => $status, 'proposed_at' => null]);
                 RecruitmentActivity::record($scope->company->id, $scope->actor->id, 'interview.'.$status, 'interview', $record->id);
@@ -90,12 +87,9 @@ final class InterviewController
         return new InterviewResource($record);
     }
 
-    public function candidateIndex(Request $request): AnonymousResourceCollection
+    public function candidateIndex(CandidateInterviewIndexRequest $request): AnonymousResourceCollection
     {
-        $filters = $request->validate([
-            'application_id' => ['nullable', 'integer', 'min:1'],
-            'interview_id' => ['nullable', 'integer', 'min:1'],
-        ]);
+        $filters = $request->validated();
 
         return InterviewResource::collection(
             $this->candidateInterviews($request)
@@ -105,19 +99,16 @@ final class InterviewController
         );
     }
 
-    public function candidateRespond(Request $request, int $interview): InterviewResource
+    public function candidateRespond(CandidateInterviewResponseRequest $request, int $interview): InterviewResource
     {
-        $response = $request->validate([
-            'status' => ['required', Rule::in(['accepted', 'declined', 'reschedule_requested'])],
-            'proposed_at' => ['nullable', 'required_if:status,reschedule_requested', 'date', 'after:now'],
-        ]);
+        $response = $request->validated();
 
         $record = DB::transaction(function () use ($request, $interview, $response) {
             $record = $this->candidateInterviews($request)->lockForUpdate()->findOrFail($interview);
             abort_if(
                 $record->status === 'cancelled' || $record->starts_at->isPast() || $record->application->withdrawn_at !== null,
                 409,
-                'This interview is no longer accepting responses.',
+                __('recruitment_validation.interview.closed'),
             );
             $record->update([
                 'status' => $response['status'],
@@ -137,7 +128,7 @@ final class InterviewController
         abort_if($application->withdrawn_at !== null, 409);
         $organizer = User::find($data['organizer_id'] ?? $interview->organizer_id ?? $scope->actor->id);
         if (! $organizer || ! CompanyAccess::allows($organizer, $scope->company, CompanyAccess::APPLICATIONS_VIEW, $application->job_id)) {
-            throw ValidationException::withMessages(['organizer_id' => 'Choose an active team member permitted to work on this vacancy.']);
+            throw ValidationException::withMessages(['organizer_id' => __('recruitment_validation.interview.organizer')]);
         }
 
         $start = Carbon::parse($data['starts_at'])->utc();
@@ -149,7 +140,7 @@ final class InterviewController
                 ->orWhereHas('application', fn (Builder $applicationQuery) => $applicationQuery->where('user_id', $application->user_id)->whereNull('withdrawn_at')))
             ->exists();
         if ($conflict) {
-            throw ValidationException::withMessages(['starts_at' => 'The candidate or organizer already has an interview during this time.']);
+            throw ValidationException::withMessages(['starts_at' => __('recruitment_validation.interview.overlap')]);
         }
 
         $activity = $interview->exists ? 'interview.rescheduled' : 'interview.scheduled';

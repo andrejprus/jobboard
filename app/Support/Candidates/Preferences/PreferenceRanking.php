@@ -2,8 +2,8 @@
 
 namespace App\Support\Candidates\Preferences;
 
-use Illuminate\Database\Eloquent\Builder;
 use App\Support\Geography\GeographicReferences;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 

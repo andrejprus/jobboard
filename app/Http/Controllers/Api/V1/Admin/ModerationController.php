@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Requests\Admin\AdminFilters;
+use App\Http\Requests\Admin\FileReportRequest;
+use App\Http\Requests\Admin\SensitiveAccessRequest;
+use App\Http\Requests\Admin\UpdateReportRequest;
 use App\Http\Resources\Admin\ReportAdminResource;
 use App\Models\Company;
 use App\Models\JobListing;
@@ -12,7 +15,6 @@ use App\Models\User;
 use App\Support\Admin\AdminHistory;
 use App\Support\Audit\AuditLogger;
 use App\Support\Cabinets\CandidateVisibility;
-use App\Support\Cabinets\ReportReason;
 use App\Support\Companies\CompanyAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -20,7 +22,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 
 final class ModerationController
 {
@@ -45,19 +46,12 @@ final class ModerationController
         ]]);
     }
 
-    public function update(Request $request, Report $report, AuditLogger $audit): JsonResponse
+    public function update(UpdateReportRequest $request, Report $report, AuditLogger $audit): JsonResponse
     {
-        $data = $request->validate([
-            'status' => 'sometimes|in:open,resolved,dismissed',
-            'resolution_note' => 'required_if:status,resolved,dismissed|nullable|string|max:1000',
-            'assignee_id' => [
-                'sometimes', 'nullable', Rule::exists('users', 'id')->where('is_admin', true)->whereNull('blocked_at'),
-            ],
-            'priority' => 'sometimes|in:low,normal,high,urgent',
-        ]);
+        $data = $request->validated();
 
-        if (isset($data['assignee_id'])) {
-            abort_unless(User::findOrFail($data['assignee_id'])->can('admin.moderation'), 422, 'The assignee cannot moderate complaints.');
+        if ($assignee = $request->assignee()) {
+            abort_unless($assignee->can('admin.moderation'), 422, __('admin_validation.assignee_cannot_moderate'));
         }
 
         DB::transaction(function () use ($request, $data, $report, $audit) {
@@ -86,9 +80,9 @@ final class ModerationController
         return $this->show($request, $report);
     }
 
-    public function reviewMessage(Request $request, Report $report, AuditLogger $audit): JsonResponse
+    public function reviewMessage(SensitiveAccessRequest $request, Report $report, AuditLogger $audit): JsonResponse
     {
-        $data = $request->validate(['justification' => AuditLogger::JUSTIFICATION_RULE]);
+        $data = $request->validated();
         abort_unless($report->reportable_type === Message::class, 404);
         $message = Message::query()->findOrFail($report->reportable_id);
 
@@ -100,15 +94,9 @@ final class ModerationController
         ]])->header('Cache-Control', 'no-store');
     }
 
-    public function file(Request $request): JsonResponse
+    public function file(FileReportRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'target_type' => 'required|in:job,company,candidate,message',
-            'target_id' => 'required|integer|min:1',
-            'reason' => ['required', Rule::enum(ReportReason::class)],
-            'details' => 'nullable|string|max:2000',
-            'company_id' => 'sometimes|integer|min:1',
-        ]);
+        $data = $request->validated();
         $actor = $request->user();
         $target = match ($data['target_type']) {
             'job' => JobListing::query()->publiclyVisible()->findOrFail($data['target_id']),

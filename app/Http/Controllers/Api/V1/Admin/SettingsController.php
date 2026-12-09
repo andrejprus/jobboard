@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Api\V1\Admin;
 
+use App\Http\Requests\Admin\UpdatePlatformSettingsRequest;
 use App\Models\PlatformSetting;
 use App\Support\Audit\AuditLogger;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 final class SettingsController
@@ -15,9 +15,9 @@ final class SettingsController
         return response()->json(['data' => PlatformSetting::resolved()]);
     }
 
-    public function update(Request $request, AuditLogger $audit): JsonResponse
+    public function update(UpdatePlatformSettingsRequest $request, AuditLogger $audit): JsonResponse
     {
-        $validated = $request->validate(PlatformSetting::schema()->rules());
+        $validated = $request->validated();
 
         DB::transaction(function () use ($request, $validated, $audit) {
             $previous = array_intersect_key(PlatformSetting::resolved(), $validated);

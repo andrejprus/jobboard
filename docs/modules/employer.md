@@ -20,4 +20,4 @@
 
 Контактные данные профиля, версия CV и отклики открываются в разрешённом объёме. Внутренние заметки и оценки HR доступны сотрудникам компании с соответствующими полномочиями. Отдельный конструктор документов оффера и внешние напоминания не входят в текущий сценарий.
 
-[ATS](ats.md) · [Company Teams](company-teams.md) · [Candidate Matching](candidate-matching.md) · [Report Builder](report-builder.md)
+[Процесс найма](ats.md) · [Команда компании](company-teams.md) · [Подбор кандидатов](candidate-matching.md) · [Конструктор отчётов](report-builder.md)

@@ -25,7 +25,7 @@ final class ChatAttachmentUpload implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! $value instanceof UploadedFile || ! $value->isValid()) {
-            $fail('Choose a readable PDF, DOCX, JPEG, PNG or WebP attachment.');
+            $fail(__('jobboard_validation.readable_attachment'));
 
             return;
         }
@@ -38,7 +38,7 @@ final class ChatAttachmentUpload implements ValidationRule
         }
 
         if (! in_array($extension, ['jpg', 'png', 'webp'], true) || ! self::validImage($value, $extension)) {
-            $fail('Use a valid PDF, DOCX, JPEG, PNG or WebP attachment with a matching file extension.');
+            $fail(__('jobboard_validation.attachment_extension'));
         }
     }
 

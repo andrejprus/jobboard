@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1\Candidate;
 
+use App\Http\Requests\Candidate\CandidateCompanyContextRequest;
+use App\Http\Requests\Candidate\StoreResumeGrantRequest;
 use App\Models\Candidate\Resume;
 use App\Models\Candidate\ResumeGrant;
 use App\Models\Company;
@@ -18,21 +20,18 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ResumeGrantController
 {
-    public function store(Request $request, int $id): JsonResponse
+    public function store(StoreResumeGrantRequest $request, int $id): JsonResponse
     {
         $user = $request->user();
-        $data = $request->validate([
-            'version_id' => 'required|integer|min:1',
-            'company_id' => 'required|integer|exists:companies,id',
-        ]);
+        $data = $request->validated();
 
         if (in_array((int) $data['company_id'], CandidatePrivacy::read($user)['hidden_company_ids'], true)) {
-            throw ValidationException::withMessages(['company_id' => 'Remove this company from your hidden companies before sharing a resume.']);
+            throw ValidationException::withMessages(['company_id' => __('career_validation.resume_hidden_company')]);
         }
 
         $grant = DB::transaction(function () use ($user, $data, $id) {
             $resume = Resume::query()->where('user_id', $user->id)->findOrFail($id);
-            abort_unless(in_array($resume->visibility, Resume::DISCOVERABLE, true), 409, 'Set this resume to company sharing first.');
+            abort_unless(in_array($resume->visibility, Resume::DISCOVERABLE, true), 409, __('career_validation.resume_not_shareable'));
             $version = $resume->versions()->findOrFail($data['version_id']);
 
             return ResumeGrant::query()->firstOrCreate([
@@ -51,7 +50,7 @@ class ResumeGrantController
         return response()->noContent();
     }
 
-    public function employerIndex(Request $request, int $candidate): JsonResponse
+    public function employerIndex(CandidateCompanyContextRequest $request, int $candidate): JsonResponse
     {
         $company = $this->authorizedCompany($request);
         $grants = ResumeGrant::query()->availableTo($company)
@@ -75,7 +74,7 @@ class ResumeGrantController
         return response()->json(['data' => $grants]);
     }
 
-    public function employerDownload(Request $request, int $grant): Response|StreamedResponse
+    public function employerDownload(CandidateCompanyContextRequest $request, int $grant): Response|StreamedResponse
     {
         $company = $this->authorizedCompany($request);
         $record = ResumeGrant::query()->availableTo($company)->with('version.resume.owner')->findOrFail($grant);
@@ -87,9 +86,9 @@ class ResumeGrantController
         return $response;
     }
 
-    private function authorizedCompany(Request $request): Company
+    private function authorizedCompany(CandidateCompanyContextRequest $request): Company
     {
-        $params = $request->validate(['company_id' => 'sometimes|integer|min:1']);
+        $params = $request->validated();
         $user = $request->user();
         $company = CompanyAccess::resolve($user, $params['company_id'] ?? null);
         abort_unless($company && CompanyAccess::allows($user, $company, CompanyAccess::CANDIDATES_SEARCH), 403);

@@ -3,14 +3,14 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Requests\Admin\AdminFilters;
+use App\Http\Requests\Admin\PublicReferenceFilters;
+use App\Http\Requests\Admin\SaveReferenceRequest;
 use App\Http\Resources\Admin\ReferenceEntryResource;
 use App\Support\Admin\ReferenceCatalog;
 use App\Support\Audit\AuditLogger;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 final class ReferenceController
 {
@@ -25,10 +25,10 @@ final class ReferenceController
             ->paginate($request->pageSize())->withQueryString());
     }
 
-    public function publicIndex(AdminFilters $request, ReferenceCatalog $catalog, string $kind): JsonResponse
+    public function publicIndex(PublicReferenceFilters $request, ReferenceCatalog $catalog, string $kind): JsonResponse
     {
         $locale = $request->validated('locale') ?? DB::table('managed_languages')->where('is_default', true)->value('code');
-        $filters = $request->validate(['parent_id' => 'nullable|integer|min:1']);
+        $filters = $request->validated();
         $entries = $catalog->entries($kind)
             ->when(isset($filters['parent_id']), fn ($query) => $query->where('registry.parent_id', $filters['parent_id']))
             ->paginate($request->pageSize())->withQueryString();
@@ -46,34 +46,19 @@ final class ReferenceController
         ]]);
     }
 
-    public function store(Request $request, ReferenceCatalog $catalog, string $kind, AuditLogger $audit): JsonResponse
+    public function store(SaveReferenceRequest $request, ReferenceCatalog $catalog, string $kind, AuditLogger $audit): JsonResponse
     {
         return $this->write($request, $catalog, $kind, null, $audit);
     }
 
-    public function update(Request $request, ReferenceCatalog $catalog, string $kind, int $entry, AuditLogger $audit): JsonResponse
+    public function update(SaveReferenceRequest $request, ReferenceCatalog $catalog, string $kind, int $entry, AuditLogger $audit): JsonResponse
     {
         return $this->write($request, $catalog, $kind, $entry, $audit);
     }
 
-    private function write(Request $request, ReferenceCatalog $catalog, string $kind, ?int $entry, AuditLogger $audit): JsonResponse
+    private function write(SaveReferenceRequest $request, ReferenceCatalog $catalog, string $kind, ?int $entry, AuditLogger $audit): JsonResponse
     {
-        $data = $request->validate([
-            'name' => ($entry === null ? 'required' : 'sometimes|required').'|string|max:150',
-            'code' => ($entry === null ? 'sometimes|regex:/^[a-z0-9][a-z0-9_-]*$/|max:80' : 'prohibited'),
-            'labels' => 'sometimes|array|max:30',
-            'labels.*' => 'required|string|max:150',
-            'description' => 'nullable|string|max:2000',
-            'sort_order' => 'sometimes|integer|min:0|max:100000',
-            'parent_id' => 'nullable|integer|min:1',
-            'active' => 'sometimes|boolean',
-        ]);
-
-        foreach (array_keys($data['labels'] ?? []) as $locale) {
-            if (! preg_match('/^[a-z]{2,3}(?:-[a-zA-Z]{2,4})?$/', (string) $locale)) {
-                throw ValidationException::withMessages(['labels' => ['Localized names must use language codes.']]);
-            }
-        }
+        $data = $request->validated();
 
         $record = DB::transaction(function () use ($data, $catalog, $kind, $entry, $audit) {
             $record = $catalog->write($kind, $entry, $data);

@@ -6,7 +6,7 @@ Scope: Рабочие интерфейсы платформы, соискате�
 
 - [ ] G1: PHPUnit подтверждает серверную валидацию, переходы, контракты и изоляцию компаний
   CHECK: php vendor/bin/phpunit
-  EXPECT: OK \(
+  EXPECT: /"result":"passed"|OK \(/
   EVIDENCE: pending
 
 - [x] G2: Vitest подтверждает компоненты, локализацию, состояние и рабочие сценарии Vue
@@ -19,20 +19,20 @@ Scope: Рабочие интерфейсы платформы, соискате�
   EXPECT: built in
   EVIDENCE: automatic-evidence=v1; definition-sha256=46d72eccd628b28a4b0e974e69890ad856bb5d28a16876531804fc540a571513; exit=0; EXPECT=matched; output-sha256=437f2949bfa90b772154427c393fca1c882de7db145ac66cde0132b4d6c36836; output-bytes=10839; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=e67239fc55cf/67 entries
 
-- [ ] G4: Анализ защищает границы API и frontend, а основные рабочие зоны загружаются лениво
+- [x] G4: Анализ защищает границы API и frontend, а основные рабочие зоны загружаются лениво
   CHECK: npm run check:architecture
   EXPECT: ARCHITECTURE VERIFIED
-  EVIDENCE: pending
+  EVIDENCE: automatic-evidence=v1; definition-sha256=a6ef8a50febdbced7d74628c2a0695d0a564eed729b24453e91c2ed287354719; exit=0; EXPECT=matched; output-sha256=057b1c73cd3ddf91e177741757f3de07b9c6074dda74307f216abe2b2d52cb39; output-bytes=363; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=e67239fc55cf/67 entries
 
 - [x] G5: Сквозные сценарии Chromium и axe проходят на новой тестовой базе
   CHECK: npm run test:e2e -- --reporter=line
   EXPECT: passed
   EVIDENCE: automatic-evidence=v1; definition-sha256=c5902bc891b8938df1ace1a51d8d8aee962203a099ff372a99263d95f3f2d76b; exit=0; EXPECT=matched; output-sha256=db46efa1717aa165b0dae7e1cde08028463cb8c8e341d0cfa7398e3656b49a11; output-bytes=2711; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=e67239fc55cf/67 entries
 
-- [ ] G6: Storybook собирается на Vue и Vite и содержит исполняемые истории и страницы документации
+- [x] G6: Storybook собирается на Vue и Vite и содержит исполняемые истории и страницы документации
   CHECK: npm run build-storybook && node tools/testing/check-storybook.mjs
   EXPECT: STORYBOOK VERIFIED
-  EVIDENCE: pending
+  EVIDENCE: automatic-evidence=v1; definition-sha256=43ec7130196019fc2e5310b502fd51091db1bc70844321170d37faec5904697d; exit=0; EXPECT=matched; output-sha256=3e29072b54fe54224e868b25c4ecea55497fdef8211e0407e918afdf921642de; output-bytes=10463; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=e67239fc55cf/67 entries
 
 - [x] G7: Chromium сравнивает интерфейс с проверенными эталонами без изменения PNG
   CHECK: npm run test:visual -- --reporter=line

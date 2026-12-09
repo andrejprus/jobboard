@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Account\LoginRequest;
 use App\Http\Requests\Account\RegistrationRequest;
 use App\Models\User;
 use App\Support\Account\AccountEmail;
@@ -35,12 +36,12 @@ class AuthController extends Controller
         return $this->registerAccount($request, $registration, $attempts, issueToken: false);
     }
 
-    public function login(Request $request, SecurityEventRecorder $security, AuthenticationAttempts $attempts): JsonResponse
+    public function login(LoginRequest $request, SecurityEventRecorder $security, AuthenticationAttempts $attempts): JsonResponse
     {
         return $this->loginAccount($request, $security, $attempts, issueToken: true);
     }
 
-    public function sessionLogin(Request $request, SecurityEventRecorder $security, AuthenticationAttempts $attempts): JsonResponse
+    public function sessionLogin(LoginRequest $request, SecurityEventRecorder $security, AuthenticationAttempts $attempts): JsonResponse
     {
         $this->requireBrowserSession($request);
 
@@ -87,12 +88,9 @@ class AuthController extends Controller
         return $this->payload($user, $issueToken, 201);
     }
 
-    private function loginAccount(Request $request, SecurityEventRecorder $security, AuthenticationAttempts $attempts, bool $issueToken): JsonResponse
+    private function loginAccount(LoginRequest $request, SecurityEventRecorder $security, AuthenticationAttempts $attempts, bool $issueToken): JsonResponse
     {
-        $credentials = $request->validate([
-            'email' => 'required|string|email|max:255',
-            'password' => 'required|string|max:1024',
-        ]);
+        $credentials = $request->validated();
         $email = $credentials['email'];
         $attempts->take('login', $email, perSource: 30, perAccount: 5);
         $user = AccountEmail::query($email)->first();
@@ -109,7 +107,7 @@ class AuthController extends Controller
             }
 
             throw ValidationException::withMessages([
-                'email' => ['The provided credentials do not match our records.'],
+                'email' => [__('jobboard_validation.login_invalid')],
             ]);
         }
 

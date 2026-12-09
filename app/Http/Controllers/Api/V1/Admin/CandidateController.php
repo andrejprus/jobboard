@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Requests\Admin\AdminFilters;
+use App\Http\Requests\Admin\ModerateCandidateRequest;
+use App\Http\Requests\Admin\SensitiveAccessRequest;
 use App\Http\Resources\Admin\CandidateAdminResource;
 use App\Models\User;
 use App\Support\Admin\AdminHistory;
@@ -73,12 +75,9 @@ final class CandidateController
         ]]);
     }
 
-    public function update(Request $request, int $candidate, AdminUsers $users, AuditLogger $audit): JsonResponse
+    public function update(ModerateCandidateRequest $request, int $candidate, AdminUsers $users, AuditLogger $audit): JsonResponse
     {
-        $data = $request->validate([
-            'hidden' => 'required|boolean',
-            'note' => 'required|string|max:1000',
-        ]);
+        $data = $request->validated();
 
         $user = User::query()->candidates()->findOrFail($candidate);
         DB::transaction(function () use ($request, $data, $user, $audit) {
@@ -93,9 +92,9 @@ final class CandidateController
         return $this->show($request, $candidate, $users);
     }
 
-    public function contacts(Request $request, int $candidate, AuditLogger $audit): JsonResponse
+    public function contacts(SensitiveAccessRequest $request, int $candidate, AuditLogger $audit): JsonResponse
     {
-        $data = $request->validate(['justification' => AuditLogger::JUSTIFICATION_RULE]);
+        $data = $request->validated();
         $user = User::query()->candidates()->findOrFail($candidate);
 
         $profile = Schema::hasTable('candidate_profiles')

@@ -2,17 +2,29 @@
 
 namespace App\Http\Requests\Jobs;
 
+use SanderMuller\FluentValidation\FluentRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use SanderMuller\FluentValidation\HasFluentRules;
 
 class PublishJobFormRequest extends FormRequest
 {
+    use HasFluentRules;
+
     public function rules(): array
     {
         return [
-            'revision' => ['required', 'integer', 'min:1'],
-            'intent' => ['sometimes', 'required', Rule::in(['publish', 'save'])],
-            'company_id' => ['sometimes', 'required', 'integer', 'min:1'],
+            'revision' => FluentRule::integer()
+                ->required()
+                ->min(1),
+            'intent' => FluentRule::field()
+                ->sometimes()
+                ->required()
+                ->in(['publish', 'save']),
+            'company_id' => FluentRule::integer()
+                ->sometimes()
+                ->required()
+                ->min(1),
         ];
     }
 }

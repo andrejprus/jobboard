@@ -1,0 +1,37 @@
+<?php
+
+return [
+    'pipeline' => [
+        'first_stage' => 'A primeira etapa deve usar o estado de candidatura «Enviada».',
+        'stage_in_use' => 'Retire todas as candidaturas de uma etapa antes de a remover.',
+        'unknown_stage' => 'Selecione uma etapa configurada para esta empresa.',
+        'assignee' => 'Selecione uma pessoa ativa da equipa de recrutamento com acesso a esta vaga.',
+        'withdrawn' => 'Esta candidatura foi retirada.',
+    ],
+    'interview' => [
+        'completion_date' => 'Só é possível marcar como concluídas as entrevistas que já decorreram.',
+        'closed' => 'Já não é possível responder ao convite para esta entrevista.',
+        'organizer' => 'Selecione um membro ativo da equipa com acesso a esta vaga.',
+        'overlap' => 'O candidato ou o organizador já tem uma entrevista marcada para este horário.',
+    ],
+    'scorecard' => [
+        'ratings' => 'Atribua uma classificação a cada critério do modelo.',
+        'template_category' => 'Selecione um modelo de avaliação para esta categoria de vagas.',
+    ],
+    'talent' => [
+        'duplicate_list' => 'Já existe uma lista com este nome.',
+        'candidate_visibility' => 'O candidato não concedeu à empresa acesso a este perfil.',
+    ],
+    'team' => [
+        'employer_email' => 'Indique o endereço de correio eletrónico de outra conta de empregador ativa.',
+        'duplicate_member' => 'Esta conta já pertence à equipa da empresa.',
+        'permissions' => 'Não pode delegar estas permissões.',
+        'company_jobs' => 'Atribua apenas vagas desta empresa.',
+    ],
+    'task' => [
+        'application_job' => 'Selecione uma candidatura para a vaga indicada.',
+        'unavailable_job' => 'Selecione uma vaga disponível nesta empresa.',
+        'assigned_job' => 'Selecione uma vaga que lhe foi atribuída.',
+        'assignee' => 'Selecione um membro da equipa autorizado a gerir esta tarefa.',
+    ],
+];

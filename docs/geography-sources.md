@@ -1,86 +1,86 @@
-# Geography data sources and territorial mapping
+# Источники географических данных и правила территориальной привязки
 
-JobBoard stores one country, region and settlement directory. The checked-in release includes 50 country or territory codes. [Dataset manifest](../database/data/geography/manifest.json)
+JobBoard использует единый справочник стран, регионов и населённых пунктов. В версионированный выпуск входят 50 кодов стран и территорий. [Манифест набора](../database/data/geography/manifest.json)
 
-## Sources and reuse
+## Источники и условия использования
 
-| Scope | Attribution and reuse | Changes made by JobBoard |
+| Охват | Источник и условия | Что меняет JobBoard |
 | --- | --- | --- |
-| Lithuania | VĮ Registrų centras, Address Register, CC BY 4.0. [Raw releases](https://www.registrucentras.lt/atviri-duomenys-ir-statistika/adresu-registro-pirminiai-duomenys-raw-data) · [License record](https://data.gov.lt/datasets/1287/) | Join settlements to the county through the official municipality code. Keep the 60 municipality links in source preparation and publish ten counties. Retain the current records, case, punctuation, diacritics and declared settlement types. |
-| Latvia | Valsts zemes dienests, Valsts adrešu reģistrs, CC BY 4.0. [Dataset](https://data.gov.lv/dati/dataset/varis-atvertie-dati) · [Specification](https://www.vzd.gov.lv/lv/media/9209/download) | Follow the live register parent code through parishes. Region codes are ATVK in the form `LV-<ATVK>`. Municipalities and autonomous state cities are siblings. The city Rēzekne and surrounding Rēzeknes novads are separate records. Historical entries are excluded. |
-| Estonia | Haldus- ja asustusjaotus: Maa- ja Ruumiamet, extract 09.11.2026 with reference date 01.11.2026. [Dataset and reuse conditions](https://geoportaal.maaruum.ee/est/Ruumiandmed/Haldus-ja-asustusjaotus-p119.html) | Read the EHAK DBF attributes inside the official SHP archive. Join to maakond using `MKOOD`. Use the official `TYYP` classification. The Tallinn and Kohtla-Järve city municipalities are sourced from the district records' municipality fields. Save city districts and boroughs as separate types. |
-| Poland | Główny Urząd Statystyczny, TERYT TERC and SIMC. The files explicitly identify their reference date as 01.01.2026. [GUS downloads](https://eteryt.stat.gov.pl/eTeryt/rejestr_teryt/udostepnianie_danych/baza_teryt/uzytkownicy_indywidualni/pobieranie/pobieranie.aspx) · [Government-published mirror](https://github.com/KGPSP/SGR-ANALIZA/tree/main/materialy_referencyjne/teryt-referencyjny-2026-07-17/csv) · [Reuse](https://bip.stat.gov.pl/kontakt/ponowne-wykorzystywanie-informacji-sektora-publicznego/) | Use TERC voivodeship codes and SIMC settlement IDs. Map names and types from SIMC, including cities, villages and distinct components of settlements. The government mirror folder's July date identifies the retrieval, while `STAN_NA` identifies the January reference date. |
-| Germany | Statistisches Bundesamt (Destatis), GV100AD, 30.09.2026. Reproduction and distribution allowed with attribution. © [BKG](https://www.bkg.bund.de) (2026), [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), GN250 state 31.12.2024. [Destatis source](https://www.destatis.de/DE/Themen/Laender-Regionen/Regionales/Gemeindeverzeichnis/Administrativ/Archiv/GV100ADQ/GV100AD3QAktuell.html) · [BKG dataset](https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html) · [BKG data providers](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf) | Save the 16 Bundesländer. GV-ISys provides cities, towns and other legally independent municipalities by AGS. GN250 adds inhabited Ortsteile and other Ortslagen by NNID. A GN250 core record with the same AGS and exact official municipality name folds into its municipality record. Unincorporated area entries are excluded. Point data from GN250 uses another coordinate reference system. The published WGS84 fields come from GeoNames where a verified name and region match is available. |
-| Geographic names and enrichment | GeoNames, CC BY 4.0. [Attribution and files](https://www.geonames.org/export/) · [Dumps](https://download.geonames.org/export/dump/) · [License](https://creativecommons.org/licenses/by/4.0/) | Select populated places, normalize the parent level, add extant preferred language labels and use only geographic attributes supported by the source. |
-| Country display names | Unicode® CLDR 48.1. [Territory display names](https://cldr.unicode.org/translation/displaynames/countryregion-territory-names) · [Unicode License v3](https://www.unicode.org/license.txt) | Resolve 12 required display locales and a native country name. |
+| Литва | Реестр адресов VĮ Registrų centras, CC BY 4.0. [Исходные выгрузки](https://www.registrucentras.lt/atviri-duomenys-ir-statistika/adresu-registro-pirminiai-duomenys-raw-data) · [Лицензия](https://data.gov.lt/datasets/1287/) | Связь поселения с уездом строится по официальному коду муниципалитета. При подготовке участвуют 60 муниципалитетов, в API публикуются десять уездов. Сохраняются действующие записи, регистр, пунктуация, диакритика и официальные типы. |
+| Латвия | Реестр Valsts adrešu reģistrs, Valsts zemes dienests, CC BY 4.0. [Набор](https://data.gov.lv/dati/dataset/varis-atvertie-dati) · [Спецификация](https://www.vzd.gov.lv/lv/media/9209/download) | Родитель определяется по текущей иерархии реестра, включая волости. Коды регионов имеют вид `LV-<ATVK>`. Края и самостоятельные города равноправны. Город Rēzekne и окружающий Rēzeknes novads — разные записи. Исторические записи исключены. |
+| Эстония | Haldus- ja asustusjaotus, Maa- ja Ruumiamet, выгрузка 09.11.2026 по состоянию на 01.11.2026. [Набор и условия](https://geoportaal.maaruum.ee/est/Ruumiandmed/Haldus-ja-asustusjaotus-p119.html) | Читаются атрибуты EHAK DBF из официального архива SHP. Уезд определяется по `MKOOD`, тип — по `TYYP`. Муниципалитеты Tallinn и Kohtla-Järve восстанавливаются по данным городских районов. Районы и отдельные городские единицы сохраняют свои типы. |
+| Польша | Główny Urząd Statystyczny, TERYT TERC и SIMC, дата данных 01.01.2026. [Загрузки GUS](https://eteryt.stat.gov.pl/eTeryt/rejestr_teryt/udostepnianie_danych/baza_teryt/uzytkownicy_indywidualni/pobieranie/pobieranie.aspx) · [Государственное зеркало](https://github.com/KGPSP/SGR-ANALIZA/tree/main/materialy_referencyjne/teryt-referencyjny-2026-07-17/csv) · [Условия](https://bip.stat.gov.pl/kontakt/ponowne-wykorzystywanie-informacji-sektora-publicznego/) | Используются коды воеводств TERC и ID населённых пунктов SIMC. Названия и типы включают города, деревни и отдельные части поселений. Июль в имени каталога зеркала означает получение файлов. Январская дата берётся из `STAN_NA`. |
+| Германия | Statistisches Bundesamt (Destatis), GV100AD от 30.09.2026. Разрешено распространение с указанием авторства. © [BKG](https://www.bkg.bund.de) (2026), [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), данные GN250 на 31.12.2024. [Destatis](https://www.destatis.de/DE/Themen/Laender-Regionen/Regionales/Gemeindeverzeichnis/Administrativ/Archiv/GV100ADQ/GV100AD3QAktuell.html) · [Набор BKG](https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html) · [Поставщики BKG](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf) | Сохраняются 16 земель. GV-ISys даёт города и прочие юридически самостоятельные общины по AGS. GN250 добавляет жилые Ortsteile и другие Ortslagen по NNID. Основная запись GN250 с тем же AGS и точным официальным названием присоединяется к общине. Неинкорпорированные территории исключены. GN250 использует другую систему координат. WGS84 берётся из GeoNames при подтверждённом совпадении названия и региона. |
+| Географические названия и дополнения | GeoNames, CC BY 4.0. [Авторство и файлы](https://www.geonames.org/export/) · [Выгрузки](https://download.geonames.org/export/dump/) · [Лицензия](https://creativecommons.org/licenses/by/4.0/) | Выбираются населённые местности, нормализуется родительский уровень, добавляются доступные переводы и подтверждённые атрибуты. |
+| Названия стран | Unicode® CLDR 48.1. [Названия территорий](https://cldr.unicode.org/translation/displaynames/countryregion-territory-names) · [Лицензия Unicode v3](https://www.unicode.org/license.txt) | Формируются названия в 12 требуемых локалях и исходное название страны. |
 
-The manifest records download dates, available server modification dates, license links, file hashes and counts. Address Register data includes only current Lithuanian settlements, without public address point or building data. The Lithuanian source includes 103 miestai, as well as miesteliai, kaimai, viensėdžiai and named railway settlements.
+Манифест фиксирует даты загрузки, доступное время изменения источника, условия, контрольные суммы и количество записей. Из литовского реестра используются только действующие населённые пункты. Адресные точки и здания в этот набор не входят. В источнике есть 103 города (`miestai`), а также `miesteliai`, `kaimai`, `viensėdžiai` и именованные железнодорожные поселения.
 
-## Selected regional levels
+## Административные уровни
 
-| Code | Regions | Parent and scope rule |
+| Код | Регионы | Граница и родительская связь |
 | --- | --- | --- |
-| LT | Apskritys | Official settlement → municipality → county. The API exposes settlement → county. |
-| LV | Novadi and autonomous state cities | VAR's current hierarchy, flattening parish ancestry. The seven stand-alone state cities appear as a region and an identically named settlement inside the region. |
-| EE | Maakonnad | Current national EHAK admin and settlement classification. |
-| PL | Województwa | TERC/SIMC jurisdiction. |
-| DE | Bundesländer | Destatis/GN250 AGS jurisdiction. |
-| FR | Régions | GeoNames metropolitan regions plus Guadeloupe, Martinique, Guyane, La Réunion and Mayotte, imported under France using the separately distributed dumps. Overseas collectivities outside this regional classification are outside the release. [INSEE geographic code](https://www.insee.fr/fr/information/2560452) |
-| IT | Regioni | First-order regions, including the autonomous regions. |
-| ES | Comunidades autónomas | First-order communities plus the autonomous cities Ceuta and Melilla. |
-| PT | Distritos and autonomous regions | 18 mainland districts and the autonomous regions of Açores and Madeira. [Portuguese administrative organization](https://transparencia.gov.pt/en/municipios/portugal-e-os-municipios/organizacao-geografica-e-administrativa/) |
-| NL | Provincies | 12 European provinces. The separately coded Caribbean public bodies are outside this release. |
-| BE | Régions / gewesten | Brussels-Capital, Wallonia and Flanders. |
-| LU | Cantons | Current GeoNames canton divisions, without the abolished districts. |
-| AT | Bundesländer | Nine federal states. |
-| CZ, SK | Kraje | First-order regions, including Praha as a regional unit. |
-| HU | Vármegyék and Budapest | Counties plus the capital. |
-| RO | Județe and București | Counties plus the capital municipality. |
-| BG | Oblasti | Provinces, with Sofia City and Sofia Province kept distinct. |
-| HR | Županije and Zagreb | Counties plus the city of Zagreb at county level. |
-| SI | Občine | Municipality level. |
-| GR | Periféreies | 13 administrative regions and the autonomous monastic territory of Mount Athos. |
-| CY | Districts | Six districts under the Republic of Cyprus geographic classification. See territorial approach below. |
-| MT | Local councils | Council geography as carried by the GeoNames dataset. |
-| DK | Regioner | Current five regions from the GeoNames data dated 2026-12-09. |
-| SE | Län | County level. |
-| FI | Maakunnat | 18 mainland regions plus Åland from the separately distributed AX dataset. |
-| IE | Traditional counties | GeoNames admin2 council data is rolled into the 26 historic county footprints. Galway and Cork city authorities roll into their counties. Dublin incorporates its three suburban authorities and the city. Limerick and Waterford use combined authorities. [Current 31 local authorities](https://www.localgov.ie/about-local-government/your-local-authority) · [County and authority mapping](https://assets.publishing.service.gov.uk/media/694548ba2f0261139350894e/Ireland_Toponymic_Factfile.pdf) |
-| GB | England, Scotland, Wales, Northern Ireland | The four UK constituent jurisdictions. Crown Dependencies and UK Overseas Territories are separate codes outside this release. |
-| NO | Fylker | 15 current counties, with crosswalks for the six counties restored in 2024. Separately coded Arctic territories are outside the release. |
-| CH | Kantone / cantons / cantoni | 26 cantons. |
-| IS | Sveitarfélög | Municipalities use GeoNames admin2, under the eight broad statistical regions. |
-| LI | Gemeinden | 11 municipalities. |
-| UA | Oblasts and equivalent units | Autonomous Republic of Crimea and the cities of Kyiv and Sevastopol have distinct branches. See territorial approach. |
-| MD | Raioane and equivalent units | Districts, separately catalogued municipalities, Găgăuzia and Stînga Nistrului. |
-| RS | Districts and Belgrade | Flatten GeoNames admin2 districts and Belgrade under Serbia. |
-| ME | Opštine | Municipalities, including the more recently added Tuzi and Zeta. |
-| AL | Qarqe | Counties. |
-| BA | Entities and Brčko | Federation, Republika Srpska and Brčko District. |
-| MK | Opštini | Current GeoNames active municipal units, using the City of Skopje top-level branch for capital municipality subdivisions supplied beneath it. |
-| AD | Parròquies | Seven parishes. |
-| MC, VA | Direct settlements | Monaco is one commune. Its quarters are settlements under that country. Vatican City has no top-level administrative subdivision in this catalogue. |
-| SM | Castelli | Nine municipalities. |
-| BY | Voblastsi and Minsk | Six regions and the city of Minsk. |
-| RU | Federal subjects | GeoNames snapshot contains 83 active first-order regions of Russia. See territorial approach. |
-| TR | İller | Provinces. |
-| GE | Mkhare and equivalent units | Regions, Tbilisi and the two autonomous republic entries from GeoNames. |
-| AM | Marzer and Yerevan | Provinces and capital. |
-| AZ | Rayonlar and equivalent units | Districts, separately administered cities and the autonomous republic, at GeoNames' flattened first order. |
-| XK | Districts | Seven GeoNames districts under the practical project code XK. |
+| LT | Уезды (`apskritys`) | Реестр связывает поселение с муниципалитетом и уездом. API выдаёт поселение под уездом. |
+| LV | Края (`novadi`) и самостоятельные государственные города | Используется текущий реестр VAR с упрощением промежуточного уровня волости. Семь самостоятельных городов имеют регион и одноимённое поселение в нём. |
+| EE | Уезды (`maakonnad`) | Действующая национальная классификация EHAK. |
+| PL | Воеводства (`województwa`) | Коды и населённые пункты из TERC и SIMC. |
+| DE | Земли (`Bundesländer`) | Привязка по AGS из Destatis и GN250. |
+| FR | Регионы | Метрополия из GeoNames и отдельные выгрузки Гваделупы, Мартиники, Гвианы, Реюньона и Майотты. Другие заморские сообщества вне этой классификации не включены. [Код INSEE](https://www.insee.fr/fr/information/2560452) |
+| IT | Регионы (`regioni`) | Первый уровень, включая автономные регионы. |
+| ES | Автономные сообщества | Первый уровень и автономные города Сеута и Мелилья. |
+| PT | Округа и автономные регионы | 18 округов материка, Азорские острова и Мадейра. [Административное устройство](https://transparencia.gov.pt/en/municipios/portugal-e-os-municipios/organizacao-geografica-e-administrativa/) |
+| NL | Провинции | 12 европейских провинций. Отдельно кодируемые карибские единицы вне набора. |
+| BE | Регионы (`régions`, `gewesten`) | Брюссельский столичный регион, Валлония и Фландрия. |
+| LU | Кантоны | Действующие кантоны GeoNames без упразднённых округов. |
+| AT | Земли | Девять федеральных земель. |
+| CZ, SK | Края (`kraje`) | Первый уровень. Прага учитывается как единица этого уровня. |
+| HU | Медье (`vármegyék`) и Будапешт | Комитаты и столица. |
+| RO | Жудецы и Бухарест | Округа и столичный муниципалитет. |
+| BG | Области | София и Софийская область раздельны. |
+| HR | Жупании и Загреб | Загреб учитывается на уровне жупании. |
+| SI | Общины (`občine`) | Муниципальный уровень. |
+| GR | Периферии | 13 регионов и автономная монашеская территория Афон. |
+| CY | Округа | Шесть округов по классификации Республики Кипр. См. правила территориальной привязки. |
+| MT | Местные советы | География местных советов GeoNames. |
+| DK | Регионы (`regioner`) | Пять регионов по данным GeoNames от 9 декабря 2026 года. |
+| SE | Лены (`län`) | Уровень округов. |
+| FI | Регионы (`maakunnat`) | 18 материковых регионов и Аландские острова из отдельной выгрузки AX. |
+| IE | Исторические графства | Единицы GeoNames `admin2` приведены к 26 графствам. Города Голуэй и Корк входят в соответствующие графства. Дублин объединяет город и три пригородные единицы. В Лимерике и Уотерфорде используются объединённые органы. [31 действующий местный орган](https://www.localgov.ie/about-local-government/your-local-authority) · [Таблица соответствий](https://assets.publishing.service.gov.uk/media/694548ba2f0261139350894e/Ireland_Toponymic_Factfile.pdf) |
+| GB | Англия, Шотландия, Уэльс, Северная Ирландия | Четыре части Соединённого Королевства. Коронные владения и заморские территории имеют отдельные коды и в выпуск не входят. |
+| NO | Фюльке (`fylker`) | 15 действующих округов. Для шести восстановленных в 2024 году используется таблица соответствий. Арктические территории с отдельными кодами вне набора. |
+| CH | Кантоны | 26 кантонов. |
+| IS | Муниципалитеты (`sveitarfélög`) | Уровень `admin2` GeoNames под восемью статистическими регионами. |
+| LI | Общины (`gemeinden`) | 11 муниципалитетов. |
+| UA | Области и равноправные единицы | Автономная Республика Крым, Киев и Севастополь имеют отдельные ветви. См. правила территориальной привязки. |
+| MD | Районы (`raioane`) и равноправные единицы | Районы, отдельные муниципии, Гагаузия и левобережье Днестра. |
+| RS | Округа и Белград | Уровень `admin2` GeoNames и Белград сведены под Сербию. |
+| ME | Общины (`opštine`) | Муниципалитеты, включая Тузи и Зету. |
+| AL | Области (`qarqe`) | Уровень округов. |
+| BA | Образования и Брчко | Федерация, Республика Сербская и округ Брчко. |
+| MK | Общины (`opštini`) | Действующие муниципалитеты GeoNames. Подразделения столицы относятся к верхней ветви города Скопье. |
+| AD | Приходы (`parròquies`) | Семь приходов. |
+| MC, VA | Прямая связь со страной | Монако состоит из одной коммуны. Её кварталы привязаны к стране. У Ватикана нет административного подразделения первого уровня в этом каталоге. |
+| SM | Муниципалитеты (`castelli`) | Девять единиц. |
+| BY | Области и Минск | Шесть областей и город Минск. |
+| RU | Субъекты | Выгрузка GeoNames содержит 83 действующих региона первого уровня. См. правила территориальной привязки. |
+| TR | Провинции (`iller`) | Первый административный уровень. |
+| GE | Края (`mkhare`) и равноправные единицы | Регионы, Тбилиси и две автономные республики по GeoNames. |
+| AM | Марзы и Ереван | Области и столица. |
+| AZ | Районы (`rayonlar`) и равноправные единицы | Районы, отдельно подчинённые города и автономная республика по приведённому уровню GeoNames. |
+| XK | Округа | Семь округов GeoNames под техническим кодом проекта XK. |
 
-For a GeoNames fallback region, the stable identity is its GeoName ID. An explicit crosswalk converts to an official ISO or national code where verified, including LT, EE, PL, DE, FR, IT, ES, PT, NL, NO, FI and UA. The other project codes use the country combined with the relevant upstream regional identifier. The source code and external ID are distinct fields. These codes should not be inferred by taking arbitrary parts of a GeoNames admin key.
+Стабильный идентификатор региона в GeoNames — GeoName ID. Проверенная таблица соответствий привязывает его к ISO или национальному коду, в том числе для LT, EE, PL, DE, FR, IT, ES, PT, NL, NO, FI и UA. Остальные коды образованы из страны и регионального идентификатора источника. Код источника и внешний ID хранятся отдельно. Произвольные фрагменты административного ключа GeoNames для этого не используются.
 
-## Territorial approach and coverage limits
+## Территориальный подход и ограничения
 
-BY, RU, TR, GE, AM, AZ and XK are inactive in a new import and each can be activated individually. XK is a practical GeoNames/CLDR code. It has no assigned ISO 3166-1 alpha-3 value in this release.
+При новом импорте BY, RU, TR, GE, AM, AZ и XK выключены. Каждый код можно включить отдельно. Технический код XK взят из GeoNames и CLDR. В этом выпуске для него нет ISO 3166-1 alpha-3.
 
-The directory uses jurisdictional data, without interpreting place records as a statement of political recognition. Crimea and Sevastopol are in the Ukraine branch. The Russian fallback uses only upstream RU records inside the source's 83 active regions and does not import the regions claimed from Ukraine. Abkhazia is in Georgia's source classification. Places for which the source omits a usable administrative link in Georgia, including gaps in South Ossetia coverage, remain excluded. Transnistria appears within Moldova as a distinct territorial unit. GeoNames codes the Republic of Cyprus as CY with geographic districts. The release does not add a separate code for Northern Cyprus. Serbian records outside the Serbian district crosswalk are excluded, and XK uses its own source dataset. The Armenia and Azerbaijan imports retain upstream source-country assignments and exclude unmapped entries. They do not attempt to adjudicate Nagorno-Karabakh or normalize conflict-related historic aliases.
+Справочник отражает административные привязки источников. Крым и Севастополь находятся в украинской ветви. Для RU используются исходные записи в пределах 83 регионов, без добавления заявленных Россией украинских регионов. Абхазия включена согласно классификации Грузии в источнике. Населённые пункты без подтверждённой административной привязки, в том числе часть данных Южной Осетии, исключены. Приднестровье выделено внутри Молдовы. Кипр представлен шестью округами CY, отдельный код для Северного Кипра не добавлен. Сербские записи вне подтверждённых округов исключены. Для XK используется отдельная выгрузка. Привязки Армении и Азербайджана сохраняются по источнику. Записи без сопоставления исключены, исторические названия, связанные с конфликтом в Нагорном Карабахе, специально не нормализуются.
 
-GeoNames locality counts are gazetteer coverage at the source dates, not national legal census totals. GeoNames PPL/PPLA supply populated places with no asserted legal city status. The five official adapters use their declared settlement or municipality types. Recognized GeoNames capital class is used for national capitals in fallback countries. In a register-backed country, geography and legal type come from the register. Coordinates, population and labels are supplemented only for a matching normalized name within the source-proven region. Where a match is ambiguous or an attribute unavailable, the field is omitted. CLDR provides all twelve country display locales. More granular regional and settlement translations depend on the GeoNames alternate-language coverage, and display falls back to native names. Alternate geographic names are kept on the same record.
+Количество записей GeoNames отражает покрытие справочника на даты выгрузок. Классы `PPL` и `PPLA` обозначают населённые местности и сами по себе не подтверждают юридический статус города. Пять национальных адаптеров используют типы соответствующих регистров. Для остальных стран столицы определяются по классу GeoNames. В странах с реестром география и правовой тип берутся из реестра. Координаты, население и подписи дополняются при совпадении нормализованного названия в подтверждённом регионе. При неоднозначном совпадении или отсутствии данных поле не заполняется. CLDR даёт названия стран на двенадцати языках. Переводы регионов и поселений зависят от покрытия GeoNames, с переходом к исходному названию. Варианты названия хранятся в одной записи.
 
-## Verification and release
+## Проверка и выпуск
 
-From the repository root, `python3 tools/geography/verify.py` checks the manifest digests, coverage counters, stable IDs, hierarchy and the five national controls. Optional country arguments limit the check. The independent Lithuanian control verifies the supplied 103 names under the ten expected counties and the eight named towns under Vilniaus apskritis.
+Из корня проекта запустите `python3 tools/geography/verify.py`. Команда сверяет контрольные суммы, охват, устойчивые ID, иерархию и контроль для пяти национальных наборов. Аргументы кодов стран ограничивают проверку. Литовская проверка сравнивает предоставленные 103 названия по десяти уездам и восемь заданных местечек Вильнюсского уезда.
 
-To prepare updated files, run `python3 tools/geography/prepare.py --output /path/to/empty/staging` with standard Python 3.9 or later and HTTPS access. The command can reuse already downloaded source files with `--cache /path/to/source-cache`. Use a new cache directory to fetch a new release. Review manifests and dataset changes. Use `python3 tools/geography/verify.py --data /path/to/staging` before applying an updated release.
+Подготовка новой выгрузки выполняется командой `python3 tools/geography/prepare.py --output /path/to/empty/staging` в Python 3.9 или новее с HTTPS. `--cache /path/to/source-cache` позволяет повторно использовать загруженные исходные данные. Для нового выпуска используйте новый каталог кеша, проверьте манифест и изменения, затем запустите `python3 tools/geography/verify.py --data /path/to/staging`. [Обновление каталога](modules/geography.md)

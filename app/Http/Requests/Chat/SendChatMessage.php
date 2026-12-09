@@ -2,13 +2,11 @@
 
 namespace App\Http\Requests\Chat;
 
-use App\Models\Conversation;
-use App\Support\Chat\ChatAccess;
+use SanderMuller\FluentValidation\FluentRule;
 use App\Support\Chat\ChatAttachmentUpload;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
-class SendChatMessage extends FormRequest
+class SendChatMessage extends ConversationRequest
 {
     protected $stopOnFirstFailure = true;
 
@@ -20,23 +18,22 @@ class SendChatMessage extends FormRequest
     public function rules(): array
     {
         return [
-            'body' => ['nullable', 'string', 'max:10000'],
-            'content' => ['nullable', 'string', 'max:10000'],
-            'attachments' => ['nullable', 'array', 'list', 'max:5'],
-            'attachments.*' => ['bail', 'required', 'file', 'max:'.ChatAttachmentUpload::MAX_KIBIBYTES, new ChatAttachmentUpload],
+            'body' => FluentRule::string()
+                ->nullable()
+                ->max(10000),
+            'content' => FluentRule::string()
+                ->nullable()
+                ->max(10000),
+            'attachments' => FluentRule::list()
+                ->nullable()
+                ->max(5)
+                ->each(FluentRule::file()
+                    ->bail()
+                    ->required()
+                    ->rule('max:' . ChatAttachmentUpload::MAX_KIBIBYTES)
+                    ->rule(new ChatAttachmentUpload())),
             'client_nonce' => self::nonce(),
         ];
-    }
-
-    public function authorize(): bool
-    {
-        $conversation = $this->route('conversation');
-        if (! $conversation instanceof Conversation) {
-            return false;
-        }
-        ChatAccess::require($this, $conversation);
-
-        return true;
     }
 
     public function after(): array
@@ -46,10 +43,10 @@ class SendChatMessage extends FormRequest
                 return;
             }
             if ($this->filled('body') && $this->filled('content') && $this->input('body') !== $this->input('content')) {
-                $validator->errors()->add('body', 'Use a single message body.');
+                $validator->errors()->add('body', __('jobboard_validation.single_message_body'));
             }
             if (! $this->filled('body') && ! $this->filled('content') && ! $this->hasFile('attachments')) {
-                $validator->errors()->add($this->is('api/conversations/*') ? 'content' : 'body', 'Write a message or attach a file.');
+                $validator->errors()->add($this->is('api/conversations/*') ? 'content' : 'body', __('jobboard_validation.message_or_file'));
             }
         }];
     }

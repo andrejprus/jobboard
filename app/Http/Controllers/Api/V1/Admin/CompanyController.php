@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Requests\Admin\AdminFilters;
+use App\Http\Requests\Admin\ModerateCompanyRequest;
 use App\Http\Resources\Admin\CompanyAdminResource;
 use App\Models\Application;
 use App\Models\Company;
@@ -57,12 +58,9 @@ final class CompanyController
         ]]);
     }
 
-    public function update(Request $request, Company $company, AuditLogger $audit): JsonResponse
+    public function update(ModerateCompanyRequest $request, Company $company, AuditLogger $audit): JsonResponse
     {
-        $data = $request->validate([
-            'action' => 'required|in:verify,reject,request_documents,restrict,restore',
-            'note' => 'required_if:action,reject,request_documents,restrict|nullable|string|max:1000',
-        ]);
+        $data = $request->validated();
 
         DB::transaction(function () use ($request, $company, $data, $audit) {
             $current = DB::table('company_admin_reviews')->where('company_id', $company->id)->first();

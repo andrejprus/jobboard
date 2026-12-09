@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Api\V1\Candidate;
 
+use App\Http\Requests\Candidate\ReorderWorkExperienceRequest;
+use App\Http\Requests\Candidate\SearchProfileEntriesRequest;
+use App\Http\Requests\Candidate\StoreProfileEntryRequest;
+use App\Http\Requests\Candidate\UpdateProfileEntryRequest;
 use App\Http\Resources\Candidate\ProfileEntryResource;
 use App\Models\Candidate\ProfileEntry;
 use App\Models\Skill;
 use App\Support\Candidates\ProfileAssets;
 use App\Support\Candidates\ProfileEntryWriter;
-use App\Support\Candidates\ProfileSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
@@ -15,14 +18,13 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProfileEntryController
 {
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(SearchProfileEntriesRequest $request): AnonymousResourceCollection
     {
-        $filters = $request->validate(['type' => ['nullable', Rule::in(ProfileSchema::ENTRY_TYPES)]]);
+        $filters = $request->validated();
         $entries = $this->ordered(ProfileEntry::query()->where('user_id', $request->user()->id)
             ->when($filters['type'] ?? null, fn ($query, $type) => $query->where('type', $type)))
             ->paginate(25)->withQueryString();
@@ -32,10 +34,9 @@ class ProfileEntryController
         return ProfileEntryResource::collection($entries);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreProfileEntryRequest $request): JsonResponse
     {
-        $this->mergeJsonFields($request);
-        $input = $request->validate(['type' => ['required', Rule::in(ProfileSchema::ENTRY_TYPES)], 'data' => 'required|array']);
+        $input = $request->validated();
         $entry = new ProfileEntry(['type' => $input['type'], 'user_id' => $request->user()->id]);
         ProfileEntryWriter::save($request->user(), $entry, $input['data']);
 
@@ -44,11 +45,10 @@ class ProfileEntryController
         return (new ProfileEntryResource($entry))->response()->setStatusCode(201);
     }
 
-    public function update(Request $request, int $id): ProfileEntryResource
+    public function update(UpdateProfileEntryRequest $request, int $id): ProfileEntryResource
     {
-        $entry = $this->owned($request, $id);
-        $this->mergeJsonFields($request);
-        $input = $request->validate(['data' => 'required|array']);
+        $entry = $request->entry();
+        $input = $request->validated();
         ProfileEntryWriter::save($request->user(), $entry, $input['data']);
 
         $this->loadSkills(new Collection([$entry]));
@@ -74,9 +74,9 @@ class ProfileEntryController
         ]);
     }
 
-    public function orderWork(Request $request): JsonResponse
+    public function orderWork(ReorderWorkExperienceRequest $request): JsonResponse
     {
-        $data = $request->validate(['ids' => 'required|array|min:2|max:100', 'ids.*' => 'required|integer|min:1|distinct']);
+        $data = $request->validated();
         $ids = array_map(intval(...), $data['ids']);
 
         DB::transaction(function () use ($request, $ids) {
@@ -115,17 +115,6 @@ class ProfileEntryController
         foreach ($entries as $entry) {
             $entry->setRelation('skillOptions', collect($idsFor($entry))->map(fn ($id) => $skills->get($id))->filter()->values());
         }
-    }
-
-    private function mergeJsonFields(Request $request): void
-    {
-        if (! $request->exists('data_json')) {
-            return;
-        }
-        $json = $request->validate(['data_json' => 'required|string|json|max:50000'])['data_json'];
-        $fields = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
-        abort_unless(is_array($fields) && ($fields === [] || ! array_is_list($fields)), 422, 'Invalid entry fields.');
-        $request->merge(['data' => $fields]);
     }
 
     private function ordered(Builder $entries): Builder

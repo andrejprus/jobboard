@@ -38,7 +38,7 @@ final class ScreeningQuestions
     {
         $definitions = self::publicDefinition($definitions);
         if (array_diff(array_keys($answers), array_column($definitions, 'id')) !== []) {
-            throw ValidationException::withMessages(['screening_answers' => 'Some vacancy questions changed. Reload the vacancy before applying.']);
+            throw ValidationException::withMessages(['screening_answers' => __('jobboard_validation.screening_changed')]);
         }
 
         $snapshot = [];
@@ -49,12 +49,12 @@ final class ScreeningQuestions
             if ($answer === null || (is_string($answer) && trim($answer) === '') || $answer === []) {
                 $answer = null;
                 if ($definition['required']) {
-                    $errors['screening_answers.'.$id] = 'Answer this required question.';
+                    $errors['screening_answers.'.$id] = __('jobboard_validation.screening_required');
                 }
             } else {
                 $answer = self::normalizeAnswer($definition, $answer);
                 if ($answer === null) {
-                    $errors['screening_answers.'.$id] = 'Enter an answer in the indicated format and limits.';
+                    $errors['screening_answers.'.$id] = __('jobboard_validation.screening_invalid');
                 }
             }
             $snapshot[] = ['id' => $id, 'question' => $definition['label'], 'answer' => $answer];

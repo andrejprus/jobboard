@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1\Employer;
 
+use App\Http\Requests\Jobs\CreateJobDepartmentRequest;
+use App\Http\Requests\Jobs\DeleteJobDraftRequest;
 use App\Http\Requests\Jobs\JobDraftRequest;
 use App\Http\Requests\Jobs\PublishJobFormRequest;
 use App\Models\CompanyMember;
@@ -19,7 +21,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 final class JobFormController
 {
@@ -66,12 +67,10 @@ final class JobFormController
         ]]);
     }
 
-    public function createDepartment(Request $request, CompanyContext $context, AuditLogger $audit): JsonResponse
+    public function createDepartment(CreateJobDepartmentRequest $request, AuditLogger $audit): JsonResponse
     {
-        $company = $context->require(CompanyAccess::COMPANY_MANAGE);
-        $data = $request->validate([
-            'name' => ['required', 'string', 'between:2,120', Rule::unique('job_form_departments', 'name')->where('company_id', $company->id)],
-        ]);
+        $company = $request->company;
+        $data = $request->validated();
         $department = DB::transaction(function () use ($company, $data, $audit) {
             $id = DB::table('job_form_departments')->insertGetId([
                 'company_id' => $company->id, 'name' => $data['name'], 'created_at' => now(), 'updated_at' => now(),
@@ -188,10 +187,10 @@ final class JobFormController
         return response()->json(['data' => [...$record, 'skills' => $this->skills($record['form'])]]);
     }
 
-    public function destroy(Request $request, CompanyContext $context, AuditLogger $audit, int $draft): JsonResponse
+    public function destroy(DeleteJobDraftRequest $request, CompanyContext $context, AuditLogger $audit, int $draft): JsonResponse
     {
         $drafts = $this->drafts($request, $context);
-        $validated = $request->validate(['revision' => ['required', 'integer', 'min:1']]);
+        $validated = $request->validated();
 
         DB::transaction(function () use ($drafts, $draft, $validated, $audit) {
             $record = $drafts->find($draft, lock: true);

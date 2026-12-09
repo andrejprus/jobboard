@@ -1,6 +1,6 @@
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import api from '@/services/api';
-import LocationSelector from '@/components/forms/LocationSelector.vue';
+import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import { fieldStates, mobile, renderControl } from './examples';
 
 const lithuania = { id: 1, code: 'LT', name: 'Lietuva' };
@@ -20,8 +20,8 @@ const routes = {
 };
 
 export default {
-    title: 'Forms/LocationSelector',
-    component: LocationSelector,
+    title: 'Forms/FormLocationSelect',
+    component: FormLocationSelect,
     render: renderControl,
     args: {
         fieldLabel: 'Desired workplace location', name: 'location', required: true,
@@ -46,16 +46,18 @@ export const ChangingCountry = {
         const country = canvas.getByRole('combobox', { name: 'Country' });
         const region = canvas.getByRole('combobox', { name: 'Region' });
         const city = canvas.getByRole('combobox', { name: 'City' });
-        await expect(city).toHaveValue('Vilnius');
+        await canvas.findByDisplayValue('Vilnius');
         await userEvent.click(country);
         await userEvent.click(await canvas.findByRole('option', { name: /Latvija/ }));
-        await expect(region).toHaveValue('');
-        await expect(city).toBeDisabled();
+        await waitFor(async () => {
+            await expect(region).toHaveValue('');
+            await expect(city).toBeDisabled();
+        });
         await userEvent.click(region);
         await userEvent.click(await canvas.findByRole('option', { name: /^Rīga/ }));
         await userEvent.click(city);
         await userEvent.click(await canvas.findByRole('option', { name: 'Rīga' }));
-        await expect(city).toHaveValue('Rīga');
+        await canvas.findByDisplayValue('Rīga');
     },
 };
 

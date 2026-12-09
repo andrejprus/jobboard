@@ -1,0 +1,37 @@
+<?php
+
+return [
+    'pipeline' => [
+        'first_stage' => 'La prima fase deve usare lo stato «Inviata» per la candidatura.',
+        'stage_in_use' => 'Sposta tutte le candidature presenti in una fase prima di rimuoverla.',
+        'unknown_stage' => 'Scegli una fase configurata per questa azienda.',
+        'assignee' => 'Scegli una persona attiva nel team di selezione con accesso a questa offerta.',
+        'withdrawn' => 'Questa candidatura è stata ritirata.',
+    ],
+    'interview' => [
+        'completion_date' => 'È possibile contrassegnare come conclusi solo i colloqui già svolti.',
+        'closed' => 'Non è più possibile rispondere all’invito per questo colloquio.',
+        'organizer' => 'Scegli una persona attiva del team con accesso a questa offerta.',
+        'overlap' => 'La persona candidata o quella che organizza l’incontro ha già un colloquio in questo orario.',
+    ],
+    'scorecard' => [
+        'ratings' => 'Assegna una valutazione a ogni criterio del modello.',
+        'template_category' => 'Scegli un modello di valutazione per questa categoria di offerte.',
+    ],
+    'talent' => [
+        'duplicate_list' => 'Esiste già un elenco con questo nome.',
+        'candidate_visibility' => 'La persona candidata non ha concesso all’azienda l’accesso a questo profilo.',
+    ],
+    'team' => [
+        'employer_email' => 'Usa l’indirizzo e-mail di un altro account aziendale attivo.',
+        'duplicate_member' => 'Questo account fa già parte del team aziendale.',
+        'permissions' => 'Non puoi delegare queste autorizzazioni.',
+        'company_jobs' => 'Assegna solo offerte di questa azienda.',
+    ],
+    'task' => [
+        'application_job' => 'Scegli una candidatura per l’offerta selezionata.',
+        'unavailable_job' => 'Scegli un’offerta disponibile in questa azienda.',
+        'assigned_job' => 'Scegli un’offerta che ti è stata assegnata.',
+        'assignee' => 'Scegli una persona del team autorizzata a gestire questa attività.',
+    ],
+];

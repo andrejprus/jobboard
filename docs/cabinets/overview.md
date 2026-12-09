@@ -1,39 +1,39 @@
-# JobBoard workspaces
+# Кабинеты JobBoard
 
-JobBoard has three signed-in workspaces and a public site. Each workspace has its own Vue layout and route module. Laravel selects the workspace from the authenticated account and checks record access before building the response.
+В JobBoard есть общедоступный сайт и три кабинета для авторизованных пользователей. У каждого кабинета свой шаблон Vue и модуль маршрутов. Laravel определяет кабинет по учётной записи и проверяет доступ к записям перед формированием ответа.
 
-| Workspace | UI | API | Main work |
+| Раздел | Интерфейс | API | Основные задачи |
 | --- | --- | --- | --- |
-| Public site | `/`, `/jobs`, `/companies/:slug` | `/api/v1/public` | Browse open jobs and company profiles, read published content and retrieve managed reference data |
-| Administration | `/admin` | `/api/v1/admin` | Platform dashboard, catalogs, verification, moderation, references, translations, content, monitoring and audit |
-| Career | `/candidate` | `/api/v1/candidate` | Profile, timeline, work preferences, résumés, search, applications, interviews, messages and privacy |
-| Recruitment | `/employer` | `/api/v1/employer` | Company and team, vacancies, recruitment pipeline, interviews, tasks, scorecards, talent pool and reports |
+| Общедоступный сайт | `/`, `/jobs`, `/companies/:slug` | `/api/v1/public` | Просмотр открытых вакансий, профилей компаний и опубликованных материалов, получение данных справочников |
+| Администрирование | `/admin` | `/api/v1/admin` | Состояние платформы, каталоги, верификация, модерация, справочники, переводы, контент, мониторинг и аудит |
+| Карьера | `/candidate` | `/api/v1/candidate` | Профиль, история работы, рабочие предпочтения, резюме, поиск, отклики, собеседования, сообщения и приватность |
+| Подбор персонала | `/employer` | `/api/v1/employer` | Компания и команда, вакансии, этапы найма, собеседования, задачи, оценочные листы, кадровый резерв и отчёты |
 
-## Access and files
+## Права доступа и документы
 
-- The stored candidate role remains `seeker`. Administrators have explicit levels and abilities. Management of company records follows the active company, membership role, individual permissions and job assignments. A company owner can authorize staff from several companies independently.
-- Candidate search evaluates the privacy setting, company verification, prior applications, blocked companies and platform moderation before returning results. Public candidate profiles require explicit public visibility. Contact fields have separate consent controls.
-- Application documents use the private local disk. The candidate owns the source résumé. Each submitted application retains its selected version, and a candidate can also grant a company a version-specific download. A company grant is revocable. Company staff need the relevant job or candidate permission. Administrative application downloads require `admin.pii`, a justification and an audit record. Message review requires the relevant complaint and `admin.messages.review`.
-- Legacy job, application, chat and lookup endpoints remain available for established clients. Private fields previously exposed by legacy JSON, static resume URLs or email are now filtered using the same access rules. Scope-linked emails open the corresponding hiring record.
-- Account operations use `/api/v1/account`. Separate registration forms open at `/register/candidate` and `/register/employer`. Password recovery and email verification use expiring links. Own session controls are available at `/account/sessions`.
-- Employers create and edit vacancies through the revisioned JobForm draft routes. Published descriptions use a restricted Tiptap document. The application stores an immutable attachment or selected résumé version and a snapshot of the submitted screening answers.
-- Candidate work preferences are independent of public and employer profile data. The recommendations query compares available job evidence with supplied preferences. Geolocation and optional data stay private and are excluded from employer payloads unless explicitly represented in an allowed professional field.
-- Applicants and employers open their own messages route. Chat history and attachments are authorized for the exact participant and associated company. Blocking prevents two-way sending and leaves the history accessible. Message reports use a conversation-scoped endpoint and go to the administration queue.
+- Роль соискателя хранится как `seeker`. Для администраторов заданы уровни и отдельные полномочия. Доступ к записям компании зависит от выбранной компании, роли участника, индивидуальных прав и назначенных вакансий. Владелец управляет доступом сотрудников своей компании. Сотрудник может иметь независимые права в нескольких компаниях.
+- Поиск соискателей учитывает настройки приватности, верификацию компании, предыдущие отклики, список заблокированных компаний и решения модерации. Для публикации профиля соискатель должен явно разрешить публичный просмотр. Видимость контактных данных настраивается отдельно.
+- Документы откликов хранятся на закрытом локальном диске. Исходное резюме принадлежит соискателю. В каждом отклике сохраняется выбранная версия. Соискатель может предоставить компании отзывный доступ к конкретной версии. Сотруднику компании нужны права на соответствующую вакансию или кандидата. Администратору для скачивания документа из отклика нужны право `admin.pii` и обоснование. Действие записывается в журнал аудита. Для просмотра сообщения по жалобе нужны соответствующее дело и право `admin.messages.review`.
+- Клиентам по-прежнему доступны прежние API вакансий, откликов, сообщений и справочников. К закрытым данным в старых ответах JSON, статических ссылках на резюме и письмах применяются те же правила доступа. Ссылки из писем ведут к соответствующей записи процесса найма.
+- Операции с учётной записью используют `/api/v1/account`. Отдельные формы регистрации открываются по адресам `/register/candidate` и `/register/employer`. Ссылки для восстановления пароля и подтверждения электронной почты имеют ограниченный срок действия. Своими сеансами можно управлять по адресу `/account/sessions`.
+- Работодатели создают и редактируют вакансии через версионируемые черновики JobForm. Описание публикуется в ограниченном формате Tiptap. В отклике фиксируются неизменяемый файл или выбранная версия резюме и ответы на вопросы предварительного отбора.
+- Рабочие предпочтения соискателя хранятся отдельно от данных публичного профиля и представления для работодателя. Рекомендации сопоставляют доступные сведения о вакансии с указанными предпочтениями. Геолокация и необязательные данные закрыты. Работодатель получает только сведения, явно включённые в разрешённое поле профессионального профиля.
+- Соискатель и работодатель открывают переписку из своего кабинета. История и вложения доступны участникам с учётом связанной компании. После блокировки отправка прекращается в обе стороны, история остаётся доступной. Жалоба подаётся через API конкретного диалога и попадает в очередь администрации.
 
-## Data behind the dashboards
+## Данные на главных страницах кабинетов
 
-Administration aggregates users, companies, vacancy states, applications, recorded hires, reports and requests. Employer analytics use company-scoped vacancies, transition timestamps and interviews. Career activity counts successful authorized profile and document requests, employer invitations, unread incoming messages and the candidate's own records. A metric without the needed historical events has incomplete coverage. Hiring-source reports group applications with no recorded provenance as unattributed.
+Административная панель собирает показатели по пользователям, компаниям, состояниям вакансий, откликам, подтверждённым трудоустройствам, жалобам и запросам. Аналитика работодателя использует вакансии его компании, время переходов между этапами и сведения о собеседованиях. Кабинет соискателя учитывает зарегистрированные обращения с разрешённым доступом к профилю и документам, приглашения работодателей, непрочитанные входящие сообщения и собственные записи соискателя. Если исторические события не собирались, соответствующая статистика неполна. Отклики без зафиксированного источника отмечаются в отчётах как записи с неизвестным источником.
 
-Candidate matching exposes its individual criteria and measured coverage. Listed skill overlap determines order. The score averages observable configured criteria, including skills, experience, location, language, work format, education and salary when the vacancy specifies them. Salary comparisons require matching currency and period. Missing evidence is shown as requiring review. A recruiter controls the hiring stage.
+Подбор кандидатов показывает отдельные критерии и долю критериев, для которых достаточно данных. Порядок выдачи определяется совпадением заявленных навыков. Итоговая оценка усредняет доступные значения настроенных критериев, включая навыки, опыт, местоположение, язык, формат работы, образование и зарплату, если она указана в вакансии. Зарплаты сравниваются при совпадении валюты и периода. При нехватке данных критерий помечается для проверки. Этап найма определяет рекрутер.
 
-Admins can publish managed translations as JSON versions. Supported locales drive API language selection and shared navigation strings. Native profession categories, employment types and skills keep their existing IDs. Managed entries control active choices in the core vacancy forms. Reference endpoints also expose the additional taxonomies for profile and recruitment options.
+Администраторы публикуют версии переводов в формате JSON. Активные языки используются для выбора языка API и строк общей навигации. Категории профессий, типы занятости и навыки сохраняют существующие идентификаторы. Управляемые справочники определяют доступные варианты в основных формах вакансий. API справочников предоставляет дополнительные варианты для профиля и подбора персонала.
 
-## Local rollout
+## Развёртывание в локальной среде
 
-Use the project's PHP 8.6 runtime. Run `php artisan migrate`, then `php artisan resumes:privatize` in the current workspace. The résumé command moves legacy uploads from the public disk into private storage and can be repeated after interruption. It reports missing files and never uses an unauthenticated download fallback.
+Используйте PHP 8.6 из окружения проекта. Порядок первичного развёртывания описан в [руководстве по развёртыванию](../deployment.md). Выполните в рабочем каталоге `php artisan migrate`, затем `php artisan resumes:privatize`. Команда переносит прежние загрузки резюме с публичного диска в закрытое хранилище. После прерывания её можно запустить заново. Об отсутствующих файлах она сообщает отдельно, скачивание без авторизации не предусмотрено.
 
-Provision an administrator with `php artisan admin:create EMAIL`. The command prompts for a password and records the change. The development seeder creates demonstration accounts only when seeding local or testing databases. Backup jobs are disabled. The Backup page reports that policy. The Laravel scheduler can remove talent-pool entries at their recorded retention deadlines.
+Создайте администратора командой `php artisan admin:create EMAIL`. Команда запросит пароль и запишет изменение. Сидер создаёт демонстрационные учётные записи только при заполнении локальной или тестовой базы. Автоматические задания резервного копирования отключены. Страница состояния резервных копий показывает этот режим работы. Планировщик Laravel может удалять записи кадрового резерва по истечении их срока хранения.
 
-## Verification
+## Проверка
 
-Run the PHP test suite from the PHP 8.6 project environment, followed by `npm test` and `npm run build`. The local acceptance ledger is `.unlazy/jobboard-cabinets/GATES.md`. The [task register](register.md) records verification and remaining target-model gaps.
+Запустите тесты PHP в окружении проекта с PHP 8.6, затем `npm test` и `npm run build`. Локальный журнал проверок кабинетов хранится в `.unlazy/jobboard-cabinets/GATES.md`. [Реестр задач](register.md) содержит результаты проверок и оставшиеся пункты целевой модели. Текущие сценарии и ограничения описаны в руководствах [администратора](../modules/administrator.md), [соискателя](../modules/candidate.md) и [работодателя](../modules/employer.md).

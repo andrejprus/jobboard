@@ -63,7 +63,7 @@ final class AccountRegistration
             }, 3);
         } catch (UniqueConstraintViolationException $exception) {
             if (AccountEmail::query($email)->exists()) {
-                throw ValidationException::withMessages(['email' => ['An account already uses this email address.']]);
+                throw ValidationException::withMessages(['email' => [__('jobboard_validation.duplicate_email')]]);
             }
 
             throw $exception;

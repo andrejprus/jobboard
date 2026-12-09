@@ -3,6 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Chat\ChatInboxRequest;
+use App\Http\Requests\Chat\StartConversationRequest;
+use App\Http\Requests\Chat\ConversationRequest;
+use App\Http\Requests\Chat\ChatHistoryRequest;
+use App\Http\Requests\Chat\BlockContactRequest;
+use App\Http\Requests\Chat\ReportMessageRequest;
 use App\Http\Requests\Chat\SendChatMessage;
 use App\Http\Resources\Chat\MessageResource;
 use App\Models\Conversation;
@@ -13,7 +19,6 @@ use App\Models\Report;
 use App\Models\User;
 use App\Support\BooleanSearch;
 use App\Support\Cabinets\CandidateVisibility;
-use App\Support\Cabinets\ReportReason;
 use App\Support\Chat\ChatAccess;
 use App\Support\Chat\ChatBlocks;
 use App\Support\Chat\ChatContext;
@@ -25,7 +30,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -33,16 +37,16 @@ class ChatController extends Controller
 {
     private const MESSAGE_RELATIONS = ['sender:id,name', 'attachments'];
 
-    public function index(Request $request): JsonResponse
+    public function index(ChatInboxRequest $request): JsonResponse
     {
         $user = $request->user();
         if (! $user->isEmployer() && ! $user->isSeeker()) {
             return $this->response([]);
         }
 
-        $data = $request->validate(['search' => ['nullable', 'string', 'max:150']]);
+        $data = $request->validated();
         $search = trim($data['search'] ?? '');
-        $company = ChatAccess::selectedCompany($request);
+        $company = ChatAccess::selectedCompany($request->user(), isset($data['company_id']) ? (int) $data['company_id'] : null);
         $counterpart = $user->isEmployer() ? 'seeker' : 'employer';
         $conversations = Conversation::query()
             ->where($user->isEmployer() ? 'employer_id' : 'seeker_id', $user->id)
@@ -72,18 +76,10 @@ class ChatController extends Controller
         return $this->response($inbox->all());
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StartConversationRequest $request): JsonResponse
     {
         $user = $request->user();
-        $validated = $request->validate([
-            'seeker_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', 'seeker')->where('is_admin', false)->whereNull('blocked_at')],
-            'job_listing_id' => ['nullable', 'integer', 'exists:job_listings,id'],
-            'company_id' => ['nullable', 'integer', 'min:1'],
-            'message' => ['required', 'string', 'max:10000'],
-        ], [
-            'seeker_id.exists' => 'The selected user is not a job seeker.',
-            'job_listing_id.exists' => 'The selected job does not belong to your company.',
-        ]);
+        $validated = $request->validated();
 
         $seeker = User::findOrFail($validated['seeker_id']);
         $job = isset($validated['job_listing_id']) ? JobListing::with('company')->findOrFail($validated['job_listing_id']) : null;
@@ -91,7 +87,7 @@ class ChatController extends Controller
         abort_if(isset($validated['company_id']) && (int) $validated['company_id'] !== (int) $company?->id, 403);
 
         if ($job && ! CompanyAccess::allows($user, $job->company, CompanyAccess::JOBS_VIEW, $job->id)) {
-            throw ValidationException::withMessages(['job_listing_id' => 'The selected job does not belong to your company.']);
+            throw ValidationException::withMessages(['job_listing_id' => __('jobboard_validation.job_company_missing')]);
         }
 
         $applicant = $job && CompanyAccess::allows($user, $company, CompanyAccess::APPLICATIONS_MANAGE, $job->id)
@@ -130,23 +126,17 @@ class ChatController extends Controller
         ], 201);
     }
 
-    public function show(Request $request, Conversation $conversation): JsonResponse
+    public function show(ConversationRequest $request, Conversation $conversation): JsonResponse
     {
-        ChatAccess::require($request, $conversation);
         $messages = $conversation->messages()->with(self::MESSAGE_RELATIONS)->oldest()->oldest('id')->get();
         $this->markRead($request, $conversation, $messages);
 
         return $this->response($messages->map(fn (Message $message) => (new MessageResource($message))->resolve($request))->all());
     }
 
-    public function history(Request $request, Conversation $conversation): JsonResponse
+    public function history(ChatHistoryRequest $request, Conversation $conversation): JsonResponse
     {
-        ChatAccess::require($request, $conversation);
-        $filters = $request->validate([
-            'before' => ['nullable', 'integer', 'min:1', 'prohibits:after'],
-            'after' => ['nullable', 'integer', 'min:1', 'prohibits:before'],
-            'limit' => ['nullable', 'integer', 'between:1,50'],
-        ]);
+        $filters = $request->validated();
         $limit = (int) ($filters['limit'] ?? 30);
         $after = isset($filters['after']) ? (int) $filters['after'] : null;
         $before = isset($filters['before']) ? (int) $filters['before'] : null;
@@ -186,10 +176,9 @@ class ChatController extends Controller
         return $this->response((new MessageResource($message->load(self::MESSAGE_RELATIONS)))->resolve($request), $created ? 201 : 200);
     }
 
-    public function block(Request $request, Conversation $conversation): JsonResponse
+    public function block(BlockContactRequest $request, Conversation $conversation): JsonResponse
     {
-        ChatAccess::require($request, $conversation);
-        $data = $request->validate(['blocked' => ['required', 'boolean']]);
+        $data = $request->validated();
         $actor = $request->user();
         $contact = ChatAccess::contact($actor, $conversation);
         ChatBlocks::put($actor->id, $contact->id, (bool) $data['blocked']);
@@ -201,14 +190,9 @@ class ChatController extends Controller
         ]]);
     }
 
-    public function report(Request $request, Conversation $conversation): JsonResponse
+    public function report(ReportMessageRequest $request, Conversation $conversation): JsonResponse
     {
-        ChatAccess::require($request, $conversation);
-        $data = $request->validate([
-            'message_id' => ['required', 'integer', 'min:1'],
-            'reason' => ['required', Rule::enum(ReportReason::class)],
-            'details' => ['nullable', 'string', 'max:2000'],
-        ]);
+        $data = $request->validated();
         $message = $conversation->messages()->findOrFail($data['message_id']);
         $report = DB::transaction(fn () => Report::query()->firstOrCreate([
             'reporter_id' => $request->user()->id, 'reportable_type' => $message->getMorphClass(),
@@ -220,9 +204,8 @@ class ChatController extends Controller
         ], $report->wasRecentlyCreated ? 201 : 200);
     }
 
-    public function download(Request $request, Conversation $conversation, int $attachment): StreamedResponse
+    public function download(ConversationRequest $request, Conversation $conversation, int $attachment): StreamedResponse
     {
-        ChatAccess::require($request, $conversation);
         $file = MessageAttachment::query()->whereIn('message_id', $conversation->messages()->select('messages.id'))
             ->findOrFail($attachment);
         $disk = Storage::disk('local');

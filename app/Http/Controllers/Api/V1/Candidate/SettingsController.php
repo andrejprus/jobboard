@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers\Api\V1\Candidate;
 
+use App\Http\Requests\Candidate\UpdateCandidatePrivacyRequest;
+use App\Http\Requests\Candidate\UpdateCandidateSettingsRequest;
 use App\Models\UserSetting;
-use App\Support\Cabinets\Cabinet;
 use App\Support\Candidates\CandidatePrivacy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,19 +13,17 @@ use Illuminate\Support\Facades\DB;
 
 class SettingsController
 {
-    private const SETTINGS = ['notify_application_updates', 'notify_messages'];
-
     public function show(Request $request): JsonResponse
     {
-        return response()->json(['data' => Arr::only(UserSetting::resolve($request->user()), self::SETTINGS)]);
+        return response()->json(['data' => Arr::only(UserSetting::resolve($request->user()), UpdateCandidateSettingsRequest::FIELDS)]);
     }
 
-    public function update(Request $request): JsonResponse
+    public function update(UpdateCandidateSettingsRequest $request): JsonResponse
     {
-        $data = $request->validate(Arr::only(UserSetting::schema(Cabinet::Candidate)->rules(), self::SETTINGS));
+        $data = $request->validated();
 
         return response()->json(['data' => DB::transaction(
-            fn () => Arr::only(UserSetting::store($request->user(), $data), self::SETTINGS),
+            fn () => Arr::only(UserSetting::store($request->user(), $data), UpdateCandidateSettingsRequest::FIELDS),
             attempts: 3,
         )]);
     }
@@ -34,8 +33,8 @@ class SettingsController
         return response()->json(['data' => CandidatePrivacy::read($request->user())]);
     }
 
-    public function updatePrivacy(Request $request): JsonResponse
+    public function updatePrivacy(UpdateCandidatePrivacyRequest $request): JsonResponse
     {
-        return response()->json(['data' => CandidatePrivacy::update($request->user(), $request->validate(CandidatePrivacy::rules()))]);
+        return response()->json(['data' => CandidatePrivacy::update($request->user(), $request->validated())]);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Applications\StoreResumeAlertRequest;
 use App\Models\ResumeAlert;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,13 +19,9 @@ class ResumeAlertController extends Controller
         return response()->json($request->user()->resumeAlerts()->latest()->latest('id')->get());
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreResumeAlertRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'keywords' => 'nullable|string|max:255',
-            'search_criteria' => 'nullable|array',
-        ]);
+        $validated = $request->validated();
 
         $alert = $request->user()->resumeAlerts()->create($validated);
 

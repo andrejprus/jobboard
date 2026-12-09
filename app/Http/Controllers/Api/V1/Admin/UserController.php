@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Requests\Admin\AdminFilters;
+use App\Http\Requests\Admin\ResolvePrivacyRequest;
+use App\Http\Requests\Admin\SensitiveAccessRequest;
 use App\Http\Requests\Admin\UserAdminAction;
 use App\Http\Resources\Admin\UserAdminResource;
 use App\Models\User;
@@ -42,9 +44,9 @@ final class UserController
         return $this->show($request, $user, $users);
     }
 
-    public function export(Request $request, AuditLogger $audit): StreamedResponse
+    public function export(SensitiveAccessRequest $request, AuditLogger $audit): StreamedResponse
     {
-        $data = $request->validate(['justification' => AuditLogger::JUSTIFICATION_RULE]);
+        $data = $request->validated();
         $audit->recordSensitive('user.catalog_exported', null, $data['justification']);
 
         return response()->streamDownload(function () {
@@ -60,9 +62,9 @@ final class UserController
         }, 'jobboard-users.csv', ['Content-Type' => 'text/csv', 'Cache-Control' => 'no-store']);
     }
 
-    public function resolvePrivacy(Request $request, int $privacyRequest, AuditLogger $audit): JsonResponse
+    public function resolvePrivacy(ResolvePrivacyRequest $request, int $privacyRequest, AuditLogger $audit): JsonResponse
     {
-        $data = $request->validate(['status' => 'required|in:approved,rejected', 'note' => 'required|string|max:1000']);
+        $data = $request->validated();
 
         $entry = DB::transaction(function () use ($request, $privacyRequest, $data, $audit) {
             $entry = DB::table('candidate_privacy_requests')->where('id', $privacyRequest)->first();
@@ -72,7 +74,7 @@ final class UserController
                 'status' => $data['status'], 'resolved_by' => $request->user()->id,
                 'resolution_note' => $data['note'], 'updated_at' => now(),
             ]);
-            abort_unless($changed === 1, 409, 'This request is already resolved.');
+            abort_unless($changed === 1, 409, __('admin_validation.privacy_request_already_resolved'));
 
             $audit->record('user.privacy_request_resolved', User::find($entry->user_id), [
                 'request_id' => $privacyRequest, 'kind' => $entry->kind, 'status' => $data['status'],

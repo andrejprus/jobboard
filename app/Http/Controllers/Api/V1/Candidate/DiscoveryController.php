@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\V1\Candidate;
 
 use App\Http\Requests\Candidate\JobDiscoveryRequest;
+use App\Http\Requests\Candidate\SaveJobSearchRequest;
+use App\Http\Requests\Candidate\SearchCompaniesRequest;
 use App\Http\Resources\Candidate\DiscoveryJobResource;
 use App\Http\Resources\Candidate\SavedSearchResource;
 use App\Models\Candidate\SavedSearch;
@@ -63,13 +65,13 @@ class DiscoveryController
             ->latest()->orderByDesc('id')->paginate(20));
     }
 
-    public function saveSearch(JobDiscoveryRequest $request): JsonResponse
+    public function saveSearch(SaveJobSearchRequest $request): JsonResponse
     {
         $data = $request->validated();
         $userId = $request->user()->id;
 
         $saved = DB::transaction(function () use ($data, $userId) {
-            abort_if(SavedSearch::query()->where('user_id', $userId)->count() >= 50, 422, 'You can save up to 50 searches.');
+            abort_if(SavedSearch::query()->where('user_id', $userId)->count() >= 50, 422, __('career_validation.saved_search_limit', ['max' => 50]));
 
             return SavedSearch::query()->create([
                 'user_id' => $userId,
@@ -88,13 +90,9 @@ class DiscoveryController
         return response()->noContent();
     }
 
-    public function companies(Request $request): JsonResponse
+    public function companies(SearchCompaniesRequest $request): JsonResponse
     {
-        $input = $request->validate([
-            'search' => 'nullable|string|max:150',
-            'ids' => 'nullable|array|max:200',
-            'ids.*' => 'integer|distinct',
-        ]);
+        $input = $request->validated();
         $query = Company::query();
         if (filled($input['search'] ?? null)) {
             BooleanSearch::whereContains($query, 'companies.name', $input['search']);

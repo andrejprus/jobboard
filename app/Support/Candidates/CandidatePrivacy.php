@@ -7,7 +7,7 @@ use App\Models\User;
 use App\Models\UserSetting;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
+use SanderMuller\FluentValidation\FluentRule;
 
 final class CandidatePrivacy
 {
@@ -38,14 +38,14 @@ final class CandidatePrivacy
     public static function rules(): array
     {
         return [
-            'profile_audience' => ['sometimes', Rule::in(['employers', 'public', 'verified', 'applied', 'private'])],
-            'hidden_company_ids' => 'sometimes|array|max:200',
-            'hidden_company_ids.*' => 'required|integer|distinct|exists:companies,id',
-            'show_contact_to_employers' => 'sometimes|boolean',
-            'visible_contacts' => 'sometimes|array|max:8',
-            'visible_contacts.*' => ['required', 'string', 'distinct', Rule::in(ProfileSchema::CONTACTS)],
-            'show_work_history' => 'sometimes|boolean',
-            'recommendations_enabled' => 'sometimes|boolean',
+            'profile_audience' => FluentRule::field()->sometimes()->in(['employers', 'public', 'verified', 'applied', 'private']),
+            'hidden_company_ids' => FluentRule::array()->sometimes()->max(200)
+                ->each(FluentRule::integer()->required()->distinct()->exists('companies', 'id')),
+            'show_contact_to_employers' => FluentRule::boolean()->sometimes(),
+            'visible_contacts' => FluentRule::array()->sometimes()->max(8)
+                ->each(FluentRule::string()->required()->distinct()->in(ProfileSchema::CONTACTS)),
+            'show_work_history' => FluentRule::boolean()->sometimes(),
+            'recommendations_enabled' => FluentRule::boolean()->sometimes(),
         ];
     }
 

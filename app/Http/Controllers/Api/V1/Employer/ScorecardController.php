@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Api\V1\Employer;
 
+use App\Http\Requests\Employer\CompareScorecardsRequest;
+use App\Http\Requests\Employer\SaveScorecardRequest;
+use App\Http\Requests\Employer\StoreScorecardTemplateRequest;
 use App\Support\Companies\CompanyAccess;
 use App\Support\Companies\CompanyContext;
 use App\Support\Recruitment\RecruitmentActivity;
@@ -22,16 +25,10 @@ final class ScorecardController
         return response()->json(['data' => $data, 'can_manage' => $scope->can(CompanyAccess::STAGES_MANAGE)]);
     }
 
-    public function createTemplate(Request $request, CompanyContext $context): JsonResponse
+    public function createTemplate(StoreScorecardTemplateRequest $request): JsonResponse
     {
-        $scope = $this->scope($request, $context);
-        abort_unless($scope->can(CompanyAccess::STAGES_MANAGE), 403);
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
-            'criteria' => ['required', 'array', 'between:1,15'],
-            'criteria.*' => ['required', 'string', 'distinct', 'max:100'],
-        ]);
+        $scope = $request->scope();
+        $data = $request->validated();
         $data['criteria'] = json_encode(array_values($data['criteria']), JSON_THROW_ON_ERROR);
         $id = DB::table('recruitment_scorecard_templates')->insertGetId([
             ...$data, 'company_id' => $scope->company->id, 'created_at' => now(), 'updated_at' => now(),
@@ -48,15 +45,10 @@ final class ScorecardController
         return response()->json(['data' => $this->rows($scope, [$application])]);
     }
 
-    public function compare(Request $request, CompanyContext $context): JsonResponse
+    public function compare(CompareScorecardsRequest $request): JsonResponse
     {
-        $scope = $this->scope($request, $context);
-        abort_unless($scope->can(CompanyAccess::NOTES_VIEW), 403);
-        $data = $request->validate([
-            'template_id' => ['required', 'integer'],
-            'application_ids' => ['required', 'array', 'between:2,8'],
-            'application_ids.*' => ['required', 'integer', 'distinct'],
-        ]);
+        $scope = $request->scope();
+        $data = $request->validated();
         $template = $this->forCompany($scope, $data['template_id']);
         if ($scope->applications(CompanyAccess::SCORECARDS_WRITE)->whereKey($data['application_ids'])->count() !== count($data['application_ids'])) {
             abort(404);
@@ -65,27 +57,20 @@ final class ScorecardController
         return response()->json(['data' => $this->rows($scope, $data['application_ids'], $template->id), 'template' => $this->template($template)]);
     }
 
-    public function save(Request $request, CompanyContext $context, int $application): JsonResponse
+    public function save(SaveScorecardRequest $request, int $application): JsonResponse
     {
-        $scope = $this->scope($request, $context);
-        $record = $scope->applications(CompanyAccess::SCORECARDS_WRITE)->with('job:id,category_id')->findOrFail($application);
-        $data = $request->validate([
-            'template_id' => ['required', 'integer'],
-            'ratings' => ['required', 'array', 'between:1,15'],
-            'ratings.*' => ['required', 'array:criterion,score,comment'],
-            'ratings.*.criterion' => ['required', 'string', 'distinct', 'max:100'],
-            'ratings.*.score' => ['required', 'integer', 'between:1,5'],
-            'ratings.*.comment' => ['nullable', 'string', 'max:2000'],
-        ]);
+        $scope = $request->scope();
+        $record = $request->application();
+        $data = $request->validated();
 
         $template = $this->forCompany($scope, $data['template_id']);
         $criteria = $this->template($template)['criteria'];
         $submitted = array_column($data['ratings'], 'criterion');
         if (array_diff($criteria, $submitted) || array_diff($submitted, $criteria)) {
-            throw ValidationException::withMessages(['ratings' => 'Provide one rating for every criterion in the template.']);
+            throw ValidationException::withMessages(['ratings' => __('recruitment_validation.scorecard.ratings')]);
         }
         if ($template->category_id !== null && (int) $template->category_id !== (int) $record->job->category_id) {
-            throw ValidationException::withMessages(['template_id' => 'Choose a scorecard template for this job category.']);
+            throw ValidationException::withMessages(['template_id' => __('recruitment_validation.scorecard.template_category')]);
         }
 
         $key = ['template_id' => $template->id, 'application_id' => $application, 'author_id' => $scope->actor->id];

@@ -156,7 +156,7 @@ final class AdminUsers
         $before = ['role' => $target->cabinet(), 'level' => $target->admin_level?->value];
         $admin = $data['role'] === 'admin';
         if (! $admin && $data['role'] === 'candidate' && $this->linkedCompanies($target) !== []) {
-            throw ValidationException::withMessages(['role' => ['Remove active company assignments before changing this account to a candidate.']]);
+            throw ValidationException::withMessages(['role' => [__('jobboard_validation.active_assignments')]]);
         }
 
         $target->forceFill([

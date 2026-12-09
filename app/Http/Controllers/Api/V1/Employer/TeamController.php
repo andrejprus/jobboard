@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Employer;
 
+use App\Http\Requests\Employer\EligibleTeamMembersRequest;
 use App\Http\Requests\Employer\TeamMemberRequest;
 use App\Models\Company;
 use App\Models\CompanyMember;
@@ -13,7 +14,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 final class TeamController
@@ -34,13 +34,10 @@ final class TeamController
         ]);
     }
 
-    public function eligible(Request $request, CompanyContext $context): JsonResponse
+    public function eligible(EligibleTeamMembersRequest $request): JsonResponse
     {
-        $company = $context->require(CompanyAccess::JOBS_VIEW);
-        $data = $request->validate([
-            'job_id' => ['required', 'integer', 'min:1'],
-            'ability' => ['nullable', Rule::in([CompanyAccess::APPLICATIONS_MANAGE, CompanyAccess::APPLICATIONS_VIEW, CompanyAccess::TASKS_MANAGE])],
-        ]);
+        $company = $request->scope()->company;
+        $data = $request->validated();
         $jobId = (int) $data['job_id'];
         abort_unless(CompanyAccess::allows($request->user(), $company, CompanyAccess::JOBS_VIEW, $jobId), 404);
         $ability = $data['ability'] ?? CompanyAccess::APPLICATIONS_MANAGE;
@@ -53,18 +50,18 @@ final class TeamController
         return response()->json(['data' => $users]);
     }
 
-    public function store(TeamMemberRequest $request, CompanyContext $context): JsonResponse
+    public function store(TeamMemberRequest $request): JsonResponse
     {
-        $company = $context->require(CompanyAccess::TEAM_MANAGE);
+        $company = $request->scope()->company;
         $data = $request->validated();
         $user = User::query()->employers()->whereNull('blocked_at')->whereRaw('LOWER(email) = ?', [mb_strtolower($data['email'])])->first();
         if (! $user || CompanyAccess::isOwner($user, $company)) {
-            throw ValidationException::withMessages(['email' => 'Use the email address of another active employer account.']);
+            throw ValidationException::withMessages(['email' => __('recruitment_validation.team.employer_email')]);
         }
 
         $member = DB::transaction(function () use ($request, $company, $user, $data) {
             $member = CompanyMember::query()->firstOrNew(['company_id' => $company->id, 'user_id' => $user->id]);
-            abort_if($member->exists, 409, 'This account already has a membership in the company.');
+            abort_if($member->exists, 409, __('recruitment_validation.team.duplicate_member'));
             $member->forceFill(['active' => true, 'permissions' => [], 'joined_at' => now()]);
 
             return $this->persist($request->user(), $company, $member, $data);
@@ -73,9 +70,9 @@ final class TeamController
         return response()->json(['data' => $this->row($member)], 201);
     }
 
-    public function update(TeamMemberRequest $request, CompanyContext $context, int $member): JsonResponse
+    public function update(TeamMemberRequest $request, int $member): JsonResponse
     {
-        $company = $context->require(CompanyAccess::TEAM_MANAGE);
+        $company = $request->scope()->company;
 
         $record = DB::transaction(function () use ($request, $company, $member) {
             $record = CompanyMember::query()->where('company_id', $company->id)->lockForUpdate()->findOrFail($member);
@@ -93,11 +90,11 @@ final class TeamController
         $role = $data['role'] ?? $member->role;
         abort_unless(in_array($role, CompanyAccess::rolesAllowedToDelegate($actor, $company), true), 403);
         if (array_diff($data['permissions'] ?? [], $this->delegable($actor, $company))) {
-            throw ValidationException::withMessages(['permissions' => 'You cannot delegate these permissions.']);
+            throw ValidationException::withMessages(['permissions' => __('recruitment_validation.team.permissions')]);
         }
 
         if (isset($data['job_ids']) && $company->jobs()->whereKey($data['job_ids'])->count() !== count($data['job_ids'])) {
-            throw ValidationException::withMessages(['job_ids' => 'Assign only vacancies in this company.']);
+            throw ValidationException::withMessages(['job_ids' => __('recruitment_validation.team.company_jobs')]);
         }
 
         $action = $member->exists ? 'team.updated' : 'team.added';

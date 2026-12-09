@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Validation\Recruitment;
+
+use App\Models\User;
+use App\Support\Companies\CompanyAccess;
+use App\Support\Recruitment\RecruitmentScope;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use SanderMuller\FluentValidation\FluentRule;
+
+final class TaskInput
+{
+    public const array STATUSES = ['open', 'in_progress', 'done'];
+
+    public const array PRIORITIES = ['low', 'normal', 'high', 'urgent'];
+
+    private const array FIELDS = ['title', 'description', 'priority', 'status', 'due_at', 'job_id', 'application_id', 'assigned_to'];
+
+    public static function rules(bool $partial): array
+    {
+        $title = FluentRule::string()->required()->max(150);
+        $priority = FluentRule::field()->required()->in(self::PRIORITIES);
+        $status = FluentRule::field()->required()->in(self::STATUSES);
+
+        return [
+            'title' => $partial ? $title->sometimes() : $title,
+            'description' => FluentRule::string()->nullable()->max(4000),
+            'priority' => $partial ? $priority->sometimes() : $priority,
+            'status' => $partial ? $status->sometimes() : $status,
+            'due_at' => FluentRule::date()->nullable(),
+            'job_id' => FluentRule::integer()->nullable()->min(1),
+            'application_id' => FluentRule::integer()->nullable()->min(1),
+            'assigned_to' => FluentRule::integer()->nullable()->min(1),
+        ];
+    }
+
+    public static function query(RecruitmentScope $scope): Builder
+    {
+        return DB::table('recruitment_tasks')->where('company_id', $scope->company->id)
+            ->when(CompanyAccess::isAssignedOnly($scope->actor, $scope->company),
+                fn (Builder $query) => $query->whereIn('job_id', $scope->jobs(CompanyAccess::TASKS_MANAGE)->select('id')));
+    }
+
+    /**
+     * Resolve scoped references immediately before a task is written.
+     *
+     * @param  array<string, mixed>  $changes
+     * @param  array<string, mixed>  $original
+     * @return array<string, mixed>
+     */
+    public static function resolve(RecruitmentScope $scope, array $changes, array $original = []): array
+    {
+        $data = ['priority' => 'normal', 'status' => 'open', ...Arr::only($original, self::FIELDS), ...$changes];
+        $job = $data['job_id'] ?? null;
+
+        if (isset($data['application_id'])) {
+            $applicationJob = $scope->applications(CompanyAccess::TASKS_MANAGE)
+                ->whereKey($data['application_id'])->value('applications.job_id');
+            if ($applicationJob === null || ($job !== null && (int) $job !== (int) $applicationJob)) {
+                throw ValidationException::withMessages(['application_id' => __('recruitment_validation.task.application_job')]);
+            }
+
+            // The application scope already restricts its job to the same company and assignments.
+            $data['job_id'] = $job = $applicationJob;
+        } elseif ($job !== null && ! $scope->jobs(CompanyAccess::TASKS_MANAGE)->whereKey($job)->exists()) {
+            throw ValidationException::withMessages(['job_id' => __('recruitment_validation.task.unavailable_job')]);
+        }
+
+        if ($job === null && CompanyAccess::isAssignedOnly($scope->actor, $scope->company)) {
+            throw ValidationException::withMessages(['job_id' => __('recruitment_validation.task.assigned_job')]);
+        }
+
+        if (isset($data['assigned_to'])) {
+            $member = User::find($data['assigned_to']);
+            if (! $member || ! CompanyAccess::allows($member, $scope->company, CompanyAccess::TASKS_MANAGE, $job === null ? null : (int) $job)) {
+                throw ValidationException::withMessages(['assigned_to' => __('recruitment_validation.task.assignee')]);
+            }
+        }
+
+        $data['due_at'] = isset($data['due_at']) ? Carbon::parse($data['due_at'])->utc() : null;
+
+        return $data;
+    }
+}

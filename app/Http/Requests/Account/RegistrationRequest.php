@@ -4,6 +4,8 @@ namespace App\Http\Requests\Account;
 
 use App\Models\PlatformSetting;
 use App\Rules\ValidLocationHierarchy;
+use App\Rules\ValidPhoneNumber;
+use App\Validation\Fields;
 use App\Support\Account\AccountEmail;
 use App\Support\Account\Passwords;
 use Closure;
@@ -12,9 +14,13 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
+use SanderMuller\FluentValidation\FluentRule;
+use SanderMuller\FluentValidation\HasFluentRules;
 
 final class RegistrationRequest extends FormRequest
 {
+    use HasFluentRules;
+
     public function authorize(): bool
     {
         return PlatformSetting::get('registration_enabled');
@@ -22,7 +28,7 @@ final class RegistrationRequest extends FormRequest
 
     protected function failedAuthorization(): never
     {
-        throw new HttpResponseException(response()->json(['message' => 'Registration is currently closed.'], 403));
+        throw new HttpResponseException(response()->json(['message' => __('jobboard_validation.registration_closed')], 403));
     }
 
     protected function prepareForValidation(): void
@@ -44,50 +50,49 @@ final class RegistrationRequest extends FormRequest
 
         foreach (['email', 'country_code', 'company_country', 'work_email'] as $field) {
             if (is_string($this->input($field))) {
-                $this->merge([$field => Str::lower(trim($this->input($field)))]);
+                $value = trim($this->input($field));
+                $this->merge([$field => str_ends_with($field, 'country') || $field === 'country_code'
+                    ? Str::upper($value) : Str::lower($value)]);
             }
         }
     }
 
     public function rules(): array
     {
-        $country = Rule::exists('countries', 'code')->where('is_active', true);
-        foreach (['country_code', 'company_country'] as $field) {
-            if (is_string($this->input($field))) {
-                $this->merge([$field => strtoupper($this->input($field))]);
-            }
-        }
+        $country = fn () => Fields::countryCode()->required()->exists('countries', 'code',
+            fn (\Illuminate\Validation\Rules\Exists $rule) => $rule->where('is_active', true));
         $rules = [
-            'first_name' => ['required', 'string', 'max:100'],
-            'last_name' => ['required', 'string', 'max:100'],
-            'email' => [
-                'bail', 'required', 'email', 'max:255',
-                function (string $attribute, string $value, Closure $fail): void {
+            'first_name' => Fields::text(100)->required(),
+            'last_name' => Fields::text(100)->required(),
+            'email' => Fields::email()->required()->bail()->rule(
+                static function (string $attribute, string $value, Closure $fail): void {
                     if (AccountEmail::query($value)->exists()) {
-                        $fail('An account already uses this email address.');
+                        $fail(__('jobboard_validation.duplicate_email'));
                     }
-                },
-            ],
+                }
+            ),
             'password' => Passwords::rules(),
-            'preferred_locale' => ['required', 'string', 'max:12', Rule::exists('managed_languages', 'code')->where('active', true)],
-            'country_code' => ['required', 'string', 'size:2', 'alpha:ascii', $country],
-            'region_id' => [$this->isEmployerRegistration() ? 'prohibited' : 'nullable', 'integer', 'min:1'],
-            'city_id' => [$this->isEmployerRegistration() ? 'prohibited' : 'nullable', 'integer', 'min:1'],
-            'terms_accepted' => ['required', 'accepted'],
-            'marketing_consent' => ['sometimes', 'boolean'],
+            'preferred_locale' => Fields::text(12)->required()->rule(Rule::exists('managed_languages', 'code')->where('active', true)),
+            'country_code' => $country(),
+            'region_id' => Fields::id()->nullable()->rule(Rule::prohibitedIf($this->isEmployerRegistration())),
+            'city_id' => Fields::id()->nullable()->rule(Rule::prohibitedIf($this->isEmployerRegistration())),
+            'terms_accepted' => FluentRule::field()->required()->rule('accepted'),
+            'marketing_consent' => FluentRule::boolean()->sometimes(),
         ];
         if ($this->route('signup_audience') === null) {
             $rules['role'] = ['required', Rule::in(['seeker', 'employer'])];
         }
         if ($this->isEmployerRegistration()) {
             $rules += [
-                'company_name' => ['required', 'string', 'max:150'],
-                'company_country' => ['required', 'string', 'size:2', 'alpha:ascii', $country],
-                'company_region_id' => ['nullable', 'integer', 'min:1'],
-                'company_city_id' => ['nullable', 'integer', 'min:1'],
+                'company_name' => Fields::text(150)->required(),
+                'company_country' => $country(),
+                'company_region_id' => Fields::id()->nullable(),
+                'company_city_id' => Fields::id()->nullable(),
                 'company_registration_number' => ['nullable', 'string', 'max:64', 'regex:/^[\pL\pN][\pL\pN .\/-]{0,63}$/u'],
-                'work_email' => ['nullable', 'string', 'email', 'max:255'],
-                'phone' => ['required', 'string', 'max:32', 'regex:/^\+?[0-9][0-9 ()-]{5,30}[0-9]$/'],
+                'work_email' => Fields::email()->nullable()->rule('string'),
+                'phone' => Fields::text(32)->required()->rule(new ValidPhoneNumber(
+                    is_string($this->input('company_country')) ? $this->input('company_country') : null
+                )),
             ];
         }
 
@@ -102,6 +107,10 @@ final class RegistrationRequest extends FormRequest
             }
 
             $prefix = $this->isEmployerRegistration() ? 'company_' : '';
+            if (! $this->filled($prefix.'region_id') && ! $this->filled($prefix.'city_id')) {
+                return;
+            }
+
             $place = ValidLocationHierarchy::check(
                 $this->input($prefix === '' ? 'country_code' : 'company_country'),
                 $this->input($prefix.'region_id'), $this->input($prefix.'city_id'),

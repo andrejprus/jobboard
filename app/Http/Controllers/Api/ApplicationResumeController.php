@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Requests\Admin\SensitiveAccessRequest;
+use App\Http\Requests\Applications\ApplicationResumeRequest;
 use App\Models\Application;
 use App\Support\Audit\AuditLogger;
 use App\Support\Cabinets\ApplicationDocuments;
@@ -20,10 +22,9 @@ class ApplicationResumeController
         return $this->response($application);
     }
 
-    public function employerDownload(Request $request, Application $application): StreamedResponse
+    public function employerDownload(ApplicationResumeRequest $request, Application $application): StreamedResponse
     {
-        Gate::authorize('download', $application);
-        $data = $request->validate(['company_id' => 'sometimes|integer|min:1']);
+        $data = $request->validated();
         $company = $application->job->company;
         abort_if(isset($data['company_id']) && (int) $data['company_id'] !== (int) $company->id, 403);
 
@@ -33,10 +34,10 @@ class ApplicationResumeController
         return $response;
     }
 
-    public function adminDownload(Request $request, Application $application, AuditLogger $audit): StreamedResponse
+    public function adminDownload(SensitiveAccessRequest $request, Application $application, AuditLogger $audit): StreamedResponse
     {
         Gate::authorize('admin.pii');
-        $data = $request->validate(['justification' => AuditLogger::JUSTIFICATION_RULE]);
+        $data = $request->validated();
         $response = $this->response($application);
         $audit->recordSensitive('applications.resume.downloaded', $application, $data['justification']);
 

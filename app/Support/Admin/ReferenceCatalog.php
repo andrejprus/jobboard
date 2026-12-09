@@ -76,11 +76,11 @@ final class ReferenceCatalog
         $name = $data['name'] ?? $record->name;
 
         if ($code === '' || strlen($code) > 80) {
-            throw ValidationException::withMessages(['code' => ['Use a stable code of up to 80 characters.']]);
+            throw ValidationException::withMessages(['code' => [__('jobboard_validation.reference_code')]]);
         }
 
         if ($id === null && DB::table('reference_entries')->where(['kind' => $kind, 'code' => $code])->exists()) {
-            throw ValidationException::withMessages(['code' => ['This code is already in use for this reference list.']]);
+            throw ValidationException::withMessages(['code' => [__('jobboard_validation.reference_duplicate')]]);
         }
 
         $parent = array_key_exists('parent_id', $data) ? $data['parent_id'] : $record?->parent_id;
@@ -91,12 +91,12 @@ final class ReferenceCatalog
             $native = $id === null ? new $nativeModel : $nativeModel::findOrFail($id);
             if ($id === null && $kind !== 'skills') {
                 if ($nativeModel::query()->where('slug', $code)->exists()) {
-                    throw ValidationException::withMessages(['code' => ['This code is already in use for this reference list.']]);
+                    throw ValidationException::withMessages(['code' => [__('jobboard_validation.reference_duplicate')]]);
                 }
                 $native->slug = $code;
             }
             if ($kind === 'skills' && $nativeModel::query()->where('name', $name)->when($id, fn ($q) => $q->whereKeyNot($id))->exists()) {
-                throw ValidationException::withMessages(['name' => ['This skill name already exists.']]);
+                throw ValidationException::withMessages(['name' => [__('jobboard_validation.skill_duplicate')]]);
             }
 
             $native->name = $name;
@@ -136,7 +136,7 @@ final class ReferenceCatalog
         };
 
         if (! DB::table('reference_entries')->where('id', $parent)->whereIn('kind', $allowedParents)->exists()) {
-            throw ValidationException::withMessages(['parent_id' => ['The parent is outside this reference hierarchy.']]);
+            throw ValidationException::withMessages(['parent_id' => [__('jobboard_validation.reference_parent')]]);
         }
     }
 }

@@ -3,30 +3,27 @@
 namespace App\Http\Requests\Employer;
 
 use App\Support\Companies\CompanyAccess;
-use App\Support\Companies\CompanyContext;
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
+use App\Validation\Fields;
+use SanderMuller\FluentValidation\FluentRule;
 
-class TeamMemberRequest extends FormRequest
+final class TeamMemberRequest extends CompanyRecruitmentRequest
 {
-    public function authorize(CompanyContext $context): bool
-    {
-        $context->require(CompanyAccess::TEAM_MANAGE);
-
-        return true;
-    }
+    protected const ?string ABILITY = CompanyAccess::TEAM_MANAGE;
 
     public function rules(): array
     {
+        $creates = $this->isMethod('POST');
+        $email = Fields::email();
+        $role = FluentRule::field()->required()->in(CompanyAccess::ROLES);
+
         return [
-            'email' => [$this->isMethod('POST') ? 'required' : 'prohibited', 'email', 'max:255'],
-            'role' => [$this->isMethod('POST') ? 'required' : 'sometimes', 'required', Rule::in(CompanyAccess::ROLES)],
-            'position' => ['nullable', 'string', 'max:150'],
-            'permissions' => ['sometimes', 'array', 'max:'.count(CompanyAccess::ABILITIES)],
-            'permissions.*' => ['string', 'distinct', Rule::in(CompanyAccess::ABILITIES)],
-            'job_ids' => ['sometimes', 'array', 'max:250'],
-            'job_ids.*' => ['integer', 'distinct', 'min:1'],
-            'active' => ['sometimes', 'boolean'],
+            'email' => $creates ? $email->required() : $email->prohibited(),
+            'role' => $creates ? $role : $role->sometimes(),
+            'position' => Fields::text(150)->nullable(),
+            'permissions' => FluentRule::array()->sometimes()->max(count(CompanyAccess::ABILITIES))
+                ->each(FluentRule::string()->distinct()->in(CompanyAccess::ABILITIES)),
+            'job_ids' => FluentRule::array()->sometimes()->max(250)->each(Fields::id()->distinct()),
+            'active' => FluentRule::boolean()->sometimes(),
         ];
     }
 }

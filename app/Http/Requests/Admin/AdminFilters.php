@@ -4,27 +4,69 @@ namespace App\Http\Requests\Admin;
 
 use App\Support\Geography\LocationFilters;
 use Illuminate\Foundation\Http\FormRequest;
+use SanderMuller\FluentValidation\FluentRule;
+use SanderMuller\FluentValidation\HasFluentRules;
 
 class AdminFilters extends FormRequest
 {
+    use HasFluentRules;
+
     public function rules(): array
     {
         return [
-            'search' => 'sometimes|nullable|string|max:255',
-            'page' => 'sometimes|integer|min:1',
-            'per_page' => 'sometimes|integer|min:1|max:50',
-            'sort' => 'sometimes|string|in:id,name,title,email,created_at,status',
-            'direction' => 'sometimes|string|in:asc,desc',
-            'period' => 'sometimes|string|in:today,week,month,year,all',
+            'search' => FluentRule::string()
+                ->sometimes()
+                ->nullable()
+                ->max(255),
+            'page' => FluentRule::integer()
+                ->sometimes()
+                ->min(1),
+            'per_page' => FluentRule::integer()
+                ->sometimes()
+                ->min(1)
+                ->max(50),
+            'sort' => FluentRule::string()
+                ->sometimes()
+                ->in(['id', 'name', 'title', 'email', 'created_at', 'status']),
+            'direction' => FluentRule::string()
+                ->sometimes()
+                ->in(['asc', 'desc']),
+            'period' => FluentRule::string()
+                ->sometimes()
+                ->in(['today', 'week', 'month', 'year', 'all']),
             ...LocationFilters::rules(),
-            'country' => 'sometimes|nullable|string|max:100',
-            'city' => 'sometimes|nullable|string|max:100',
-            'locale' => 'sometimes|nullable|string|max:12',
-            'category' => 'sometimes|nullable|integer|min:1',
-            'company' => 'sometimes|nullable|integer|min:1',
-            'status' => 'sometimes|nullable|string|max:32',
-            'moderation_status' => 'sometimes|nullable|string|in:approved,hidden,rejected,corrections_requested',
-            'role' => 'sometimes|nullable|string|in:candidate,employer,admin',
+            'country' => FluentRule::string()
+                ->sometimes()
+                ->nullable()
+                ->max(100),
+            'city' => FluentRule::string()
+                ->sometimes()
+                ->nullable()
+                ->max(100),
+            'locale' => FluentRule::string()
+                ->sometimes()
+                ->nullable()
+                ->max(12),
+            'category' => FluentRule::integer()
+                ->sometimes()
+                ->nullable()
+                ->min(1),
+            'company' => FluentRule::integer()
+                ->sometimes()
+                ->nullable()
+                ->min(1),
+            'status' => FluentRule::string()
+                ->sometimes()
+                ->nullable()
+                ->max(32),
+            'moderation_status' => FluentRule::string()
+                ->sometimes()
+                ->nullable()
+                ->in(['approved', 'hidden', 'rejected', 'corrections_requested']),
+            'role' => FluentRule::string()
+                ->sometimes()
+                ->nullable()
+                ->in(['candidate', 'employer', 'admin']),
         ];
     }
 

@@ -3,14 +3,16 @@
 namespace App\Http\Controllers\Api\V1\Employer;
 
 use App\Http\Requests\Employer\CompanyProfileRequest;
+use App\Http\Requests\Employer\UpdateEmployerSettingsRequest;
+use App\Http\Requests\Employer\UpdateJobRecruitmentRequest;
 use App\Http\Resources\Employer\ApplicationEmployerResource;
 use App\Http\Resources\Employer\CompanyWorkspaceResource;
 use App\Models\Company;
 use App\Models\Recruitment\CompanyProfile;
-use App\Support\Geography\CompanyLocation;
 use App\Models\UserSetting;
 use App\Support\Companies\CompanyAccess;
 use App\Support\Companies\CompanyContext;
+use App\Support\Geography\CompanyLocation;
 use App\Support\Recruitment\ApplicationQuery;
 use App\Support\Recruitment\RecruitmentActivity;
 use App\Support\Recruitment\RecruitmentMetrics;
@@ -19,7 +21,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
 final class WorkspaceController
 {
@@ -73,9 +74,9 @@ final class WorkspaceController
         return $this->companyResponse($request, $company);
     }
 
-    public function updateCompany(CompanyProfileRequest $request, CompanyContext $context): JsonResponse
+    public function updateCompany(CompanyProfileRequest $request): JsonResponse
     {
-        $company = $context->require(CompanyAccess::COMPANY_MANAGE);
+        $company = $request->scope()->company;
         $data = $request->validated();
         DB::transaction(function () use ($company, $request, $data) {
             $company->fill(Arr::only($data, ['name', 'website', 'description', 'logo']))->save();
@@ -95,9 +96,9 @@ final class WorkspaceController
         return response()->json(['data' => UserSetting::resolve($request->user())]);
     }
 
-    public function updateSettings(Request $request): JsonResponse
+    public function updateSettings(UpdateEmployerSettingsRequest $request): JsonResponse
     {
-        return response()->json(['data' => UserSetting::store($request->user(), $request->all())]);
+        return response()->json(['data' => UserSetting::store($request->user(), $request->validated())]);
     }
 
     public function jobDetails(Request $request, CompanyContext $context, int $job): JsonResponse
@@ -126,15 +127,10 @@ final class WorkspaceController
         ]]);
     }
 
-    public function updateJobDetails(Request $request, CompanyContext $context, int $job): JsonResponse
+    public function updateJobDetails(UpdateJobRecruitmentRequest $request, CompanyContext $context, int $job): JsonResponse
     {
-        $scope = new RecruitmentScope($context->require(), $request->user());
-        $scope->jobs(CompanyAccess::JOBS_MANAGE)->findOrFail($job);
-        $data = $request->validate([
-            'assigned_to' => ['present', 'nullable', 'integer', 'min:1'],
-            'priority' => ['required', Rule::in(['low', 'normal', 'high', 'urgent'])],
-            'openings' => ['required', 'integer', 'between:1,10000'],
-        ]);
+        $scope = $request->scope();
+        $data = $request->validated();
         $scope->assertAssignable(isset($data['assigned_to']) ? (int) $data['assigned_to'] : null, $job);
         DB::transaction(function () use ($scope, $job, $data) {
             DB::table('recruitment_job_details')->upsert([[

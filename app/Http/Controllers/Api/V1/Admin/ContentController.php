@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Api\V1\Admin;
 
-use App\Support\Admin\ManagedLanguage;
+use App\Http\Requests\Admin\SavePlatformContentRequest;
+use App\Http\Requests\Admin\ShowPlatformContentRequest;
 use App\Support\Audit\AuditLogger;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 final class ContentController
@@ -19,13 +19,9 @@ final class ContentController
         ]]);
     }
 
-    public function update(Request $request, string $slug, string $locale, AuditLogger $audit): JsonResponse
+    public function update(SavePlatformContentRequest $request, string $slug, string $locale, AuditLogger $audit): JsonResponse
     {
-        $data = $request->validate([
-            'title' => 'required|string|max:150',
-            'body' => 'required|string|max:20000',
-            'published' => 'required|boolean',
-        ]);
+        $data = $request->validated();
         abort_unless(DB::table('managed_languages')->where('code', $locale)->exists(), 404);
 
         $entry = DB::transaction(function () use ($data, $slug, $locale, $audit) {
@@ -41,9 +37,9 @@ final class ContentController
         return response()->json(['data' => $entry]);
     }
 
-    public function publicShow(Request $request, string $slug): JsonResponse
+    public function publicShow(ShowPlatformContentRequest $request, string $slug): JsonResponse
     {
-        $data = $request->validate(['locale' => 'sometimes|string|regex:/^'.ManagedLanguage::CODE.'$/']);
+        $data = $request->validated();
         $default = DB::table('managed_languages')->where('is_default', true)->value('code');
         $locale = $data['locale'] ?? $default;
         $content = DB::table('platform_content')

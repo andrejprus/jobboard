@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Requests\Admin\AdminFilters;
+use App\Http\Requests\Admin\ModerateJobRequest;
 use App\Http\Resources\Admin\JobAdminResource;
 use App\Models\JobListing;
 use App\Models\Report;
@@ -61,12 +62,9 @@ final class JobController
         ]]);
     }
 
-    public function update(Request $request, JobListing $job, AuditLogger $audit): JsonResponse
+    public function update(ModerateJobRequest $request, JobListing $job, AuditLogger $audit): JsonResponse
     {
-        $data = $request->validate([
-            'action' => 'required|in:approve,reject,request_corrections,hide,archive',
-            'note' => 'required_if:action,reject,request_corrections,hide,archive|nullable|string|max:1000',
-        ]);
+        $data = $request->validated();
 
         DB::transaction(function () use ($request, $data, $job, $audit) {
             $job->refresh();

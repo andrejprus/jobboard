@@ -1,143 +1,89 @@
-# Performance harness
+# Стенд измерения API
 
-Measures every API endpoint in-process (no web server): query count, SQL time, wall time,
-peak memory, response size and duplicate statements (the N+1 indicator), on a fixed
-dataset in a throw-away SQLite file. Use it to prove a refactor made things better, not
-worse.
+Стенд выполняет запросы внутри HTTP-ядра Laravel на фиксированной тестовой выборке. Он измеряет число SQL-запросов и повторений, время SQL и всего запроса, пиковую память и размер ответа. Для каждого прогона создаётся самостоятельная SQLite.
 
-```
-tools/perf/
-  measure.php     runner (boots the app, runs requests through the HTTP kernel)
-  dataset.php     deterministic dataset + environment pinning
-  endpoints.php   manifest of all endpoints, with representative parameters
-  compare.php     before/after table (markdown)
-```
-
-Output lives in `docs/perf/`: `results-<label>.json`, `plans-<label>.txt`,
-`baseline-before.md`.
-
-## Before / after workflow
-
-Run from the project root, with the same PHP version both times (the project pins PHP 8.6;
-EnvKit chooses it from the lower-case `envkit` directory in the path).
-
-```
-# 1. on the untouched code
-php tools/perf/measure.php --label=before --out=docs/perf/results-before.json --explain
-
-# 2. refactor, then (fill in `path_v1` in endpoints.php first when the API moved to /api/v1)
-php tools/perf/measure.php --label=after --out=docs/perf/results-after.json --explain [--api=v1]
-
-# 3. compare
-php tools/perf/compare.php docs/perf/results-before.json docs/perf/results-after.json [--strict]
-```
-
-`compare.php` prints a markdown table (`before → after (delta)` per endpoint and totals) and
-a Notes section: dataset mismatch, missing endpoints, changed statuses, endpoints that need
-more queries. `--strict` turns those into exit code 1. With one file it prints a plain table.
-
-## Flags (`measure.php`)
-
-| Flag | Meaning |
+| Файл | Назначение |
 | --- | --- |
-| `--label=<name>` | Label stored in the JSON; also names `plans-<label>.txt`. Default `run`. |
-| `--out=<file>` | Write results as JSON. Relative paths resolve against the project root. |
-| `--runs=<n>` | Timed runs per endpoint after 1 warmup run; the median is reported. Default 5. |
-| `--explain` | Write `EXPLAIN QUERY PLAN` for every distinct SQL statement of every endpoint to `docs/perf/plans-<label>.txt`, and add `full_scans` / `temp_btree` counts to the JSON. |
-| `--endpoint=<text>` | Only endpoints whose name or path contains the text (comma separated list allowed), e.g. `--endpoint=jobs.index`. |
-| `--api=v1` | Use each entry's `path_v1` (and optional `query_v1` / `body_v1`). Entries whose `path_v1` is still `null` are skipped with a warning and listed under `skipped`. |
-| `--keep-db` | Keep the temporary directory (SQLite file, uploads) and print where it is, for ad-hoc `sqlite3` inspection. |
-| `--dataset-only` | Build the dataset, print its counts, fingerprint and fixtures, and exit. |
-| `--dump-sql` | Print every SQL statement of every run (warmup included) to stderr; use it to see which queries an endpoint runs. |
-| `--quiet` | No progress output. |
+| `measure.php` | Запускает приложение и запросы, собирает показатели. |
+| `dataset.php` | Генерирует данные и фиксирует настройки окружения. |
+| `endpoints.php` | Хранит перечень запросов, параметры и ожидаемые статусы. |
+| `compare.php` | Строит сравнительную таблицу Markdown. |
 
-Point `TMPDIR` (Windows: `TEMP` or `TMP`) at a directory of your choice to control where the temporary
-database goes (`sys_get_temp_dir()`); it is always removed on exit unless `--keep-db` is given.
+Результаты сохраняются в `docs/perf/`. [Методика проекта](../../docs/performance.md)
 
-## What is measured
+## Сравнение до и после
 
-Per endpoint (one JSON object each):
+Запускайте из корня проекта в PHP 8.6. В EnvKit путь к используемому PHP проверяйте в каталоге `envkit` в нижнем регистре. Исходный результат уже сохранён и не требует отдельной копии кода или базы. [Исходное измерение](../../docs/perf/baseline-before.md)
 
-| Field | Meaning |
+```bash
+php tools/perf/measure.php --label=current --out=docs/perf/results-current.json --explain
+php tools/perf/measure.php --label=current-v1 --api=v1 --out=docs/perf/results-current-v1.json
+php tools/perf/compare.php docs/perf/results-before.json docs/perf/results-current.json
+```
+
+Сравнение показывает изменения по каждому запросу и в сумме. Примечания перечисляют разные отпечатки наборов, отсутствующие операции, изменения статусов и рост числа запросов. `--strict` даёт код 1 при обнаружении отличий. С одним входным JSON скрипт печатает его таблицу.
+
+## Параметры `measure.php`
+
+| Параметр | Действие |
 | --- | --- |
-| `queries` | SQL statements executed (Laravel `DB::listen`), including Sanctum's token lookup and `last_used_at` update. `BEGIN`/`ROLLBACK` are not counted. |
-| `sql_ms` | Sum of the time of those statements (median of the timed runs). |
-| `wall_ms` | `handle()` plus `terminate()` of the HTTP kernel, `hrtime`, median of the timed runs. |
-| `peak_bytes` | `memory_get_peak_usage()` during the request minus usage before it, after `memory_reset_peak_usage()`. |
-| `body_bytes` | Length of the response body. |
-| `status`, `expect`, `status_ok` | Actual and expected HTTP status. Anything unexpected is listed under `unexpected_status` (usually a fixture bug); a 5xx is listed under `server_errors` with the exception class and message. |
-| `duplicate_statements` | `queries - distinct SQL texts`. Statements with the same SQL text but different bindings (lazy loading in a loop) count as duplicates, which is the N+1 signature. This is the number shown in the tables. |
-| `duplicate_statements_exact` | Same, but SQL text plus bindings must match (pure repetition). |
-| `top_repeated` | The most repeated SQL texts and their counts. |
-| `queries_stable` | `false` when the query count differed between the timed runs (never expected). |
-| `queries_warmup` | Query count of the first (warmup) run. It can be 2 higher than `queries` for the first insert into a table (Eloquent's one-time schema introspection); `queries` is the steady state. |
+| `--label=<name>` | Имя прогона внутри JSON и в `plans-<label>.txt`. По умолчанию `run`. |
+| `--out=<file>` | Путь к JSON. Относительные пути вычисляются от корня проекта. |
+| `--runs=<n>` | Количество измеряемых запросов после одного прогрева. По умолчанию 5. Выводится медиана. |
+| `--explain` | Записывает `EXPLAIN QUERY PLAN` каждого уникального SQL в `docs/perf/plans-<label>.txt`. Добавляет в JSON `full_scans` и `temp_btree`. |
+| `--endpoint=<text>` | Ограничивает операции по подстроке имени или адреса. Список можно разделить запятыми. |
+| `--api=v1` | Использует `path_v1`, `query_v1` и `body_v1`, если они заданы. Операции без адреса v1 перечисляются в `skipped`. |
+| `--keep-db` | Оставляет созданную тестовую SQLite и файлы для ручной диагностики. Обычный прогон удаляет временный каталог. |
+| `--dataset-only` | Собирает тестовый набор, печатает количество, отпечаток и фикстуры. Запросы не запускаются. |
+| `--dump-sql` | Пишет SQL каждого прогона, включая прогрев, в стандартный поток ошибок. |
+| `--quiet` | Убирает сообщения о ходе измерения. |
 
-Also recorded: PHP, SQLite (the library PHP links against, from `SELECT sqlite_version()`),
-Laravel and OS versions, the git HEAD and whether `app/ routes/ resources/ database/ config/ bootstrap/`
-had uncommitted changes, dataset counts and fingerprint, and an isolation report.
+`TMPDIR` задаёт место временной базы, а Windows использует `TEMP` или `TMP`. Рабочая база не копируется. Подробнее о принятых ограничениях см. [правила проекта](../../AGENTS.md).
 
-## How a run is kept honest
+## Показатели результата
 
-* A temporary directory (`sys_get_temp_dir()/jobboard-perf-*`) holds the SQLite database, uploaded
-  files and compiled Blade views. The environment is pinned in `dataset.php` before the app boots
-  (`DB_DATABASE`, `CACHE_STORE=array`, `SESSION_DRIVER=array`, `MAIL_MAILER=array`,
-  `QUEUE_CONNECTION=sync`, `LOG_CHANNEL=null`, `BCRYPT_ROUNDS=4`, `APP_DEBUG=true`) in
-  `putenv`, `$_ENV` and `$_SERVER`, so `.env` cannot override it. After boot the runner aborts
-  unless the default connection is exactly that file, then runs `migrate:fresh` on it.
-* `database/database.sqlite` and `storage/` are never written: the result JSON records
-  `isolation.live_database_sha1_unchanged` and `isolation.storage_changes`. If the running
-  dev site writes sessions or logs at the same moment, those entries can flag its writes, not
-  the harness's.
-* Carbon is frozen at `2026-12-01 12:00:00 UTC`, so `diffForHumans()` and new timestamps do not
-  change the response sizes from one day to the next.
-* Every request, reads included, runs inside a database transaction that is rolled back, so each
-  run sees identical data (Sanctum updates `last_used_at` on every authenticated request).
-  Authentication guards are reset after each request (Sanctum caches the user).
-* Requests carry `Authorization: Bearer <token>` and no `Origin`/`Referer`, so Sanctum's stateful
-  (cookie) mode is not triggered. Authenticated actors are `employer` (the busiest employer),
-  `seeker` (the busiest seeker), plus `employer_light` / `seeker_light` for writes that need an
-  employer without a company or a seeker who has not applied yet.
-* At the end of a run the dataset counts and fingerprint are recomputed; `dataset.unchanged_after_run` in the JSON proves that every request really was rolled back.
-* EXPLAIN runs on the first (warmup) run, with the listener muted, before the rollback.
-* It is not a web-server benchmark: opcache for the CLI is usually off, there is no HTTP, TLS,
-  PHP-FPM or Vite. Compare numbers from the same machine, with nothing heavy running; trust
-  query/duplicate/byte columns over millisecond deltas of sub-millisecond endpoints.
-
-## Dataset invariants
-
-The "after" run must measure the same data. `dataset.php` builds it from seed `20261209`
-(`Random\Randomizer` with `Mt19937`, integer-only skewing, so it is identical on every platform):
-
-| Table | Rows |
+| Поле | Смысл |
 | --- | --- |
-| employers (users 1-40) / companies | 40 / 40 |
-| seekers (users 41-840) | 800 |
-| categories / job types / skills | 8 / 6 / 120 |
-| job listings | 1500 (1200 active, 300 closed), 0-8 skills each, average 4.0 (about 6055 rows) |
-| seeker skills | 0-12 each, average 6 (about 4986 rows) |
-| applications | 6000, unique per job and user, statuses 50 % pending / 25 % reviewed / 15 % rejected / 10 % hired, `resume_path` strings only |
-| conversations / messages | 300 / 6000 (one hot conversation holds 500 messages) |
-| resume alerts | 30 |
-| personal access tokens | 4 |
+| `queries` | Число операторов SQL по `DB::listen`, включая поиск токена и запись `last_used_at` Sanctum. Команды `BEGIN` и `ROLLBACK` не учитываются. |
+| `sql_ms` | Медиана суммарного времени SQL. |
+| `wall_ms` | Медиана времени `handle()` и `terminate()` HTTP-ядра по `hrtime`. |
+| `peak_bytes` | Прирост пикового использования памяти на запрос после `memory_reset_peak_usage()`. |
+| `body_bytes` | Размер тела ответа. |
+| `status`, `expect`, `status_ok` | Фактический и ожидаемый статус и результат сравнения. Неожиданные статусы перечислены в `unexpected_status`, ошибки 5xx — в `server_errors`. |
+| `duplicate_statements` | Число выполнений сверх количества уникальных SQL-текстов. Одинаковые запросы с разными параметрами также учитываются, что помогает обнаружить N+1. |
+| `duplicate_statements_exact` | Число повторений с тем же SQL и теми же значениями параметров. |
+| `top_repeated` | Наиболее частые SQL-тексты и числа повторений. |
+| `queries_stable` | Флаг равен `false`, если число запросов менялось между измерениями. |
+| `queries_warmup` | Число запросов при прогреве, включая возможную разовую проверку схемы Eloquent при вставке. |
 
-Distributions are skewed on purpose: the busiest employer has 129 jobs and 528 applications, the
-busiest seeker 109 applications, the hottest job 74 applications. `dataset.fingerprint` in the
-result JSON is a SHA-1 over the invariant columns of every table; `compare.php` reports a mismatch.
+JSON также содержит версии PHP, SQLite, Laravel и ОС, Git HEAD и состояние затронутых путей `app/`, `routes/`, `resources/`, `database/`, `config/`, `bootstrap/`, размеры и отпечаток набора, проверку изоляции.
 
-If a refactor adds a NOT NULL column without a default, `dataset.php` fills it with a type default
-(`0`, `''`, `'{}'` or the frozen timestamp) and lists it under `dataset.auto_filled` - it never
-changes the invariant values. If a refactor renames or drops a table or column that the dataset
-inserts, adapt `dataset.php` once (keeping the values identical), note it in its header, and re-run
-both measurements.
+## Изоляция и воспроизводимость
 
-## Endpoint manifest
+- Под `sys_get_temp_dir()/jobboard-perf-*` создаются SQLite, временные файлы и представления Blade. Перед запуском Laravel устанавливаются `DB_DATABASE`, `CACHE_STORE=array`, `SESSION_DRIVER=array`, `MAIL_MAILER=array`, `QUEUE_CONNECTION=sync`, `LOG_CHANNEL=null`, `BCRYPT_ROUNDS=4`, `APP_DEBUG=true`. Подключение проверяется на точное совпадение с созданным путём перед `migrate:fresh`. Публичный и приватный диски перенаправляются в этот каталог.
+- Итоговая проверка содержит `isolation.live_database_sha1_unchanged` и `isolation.storage_changes`. Запись другим процессом в рабочую SQLite или хранилище во время измерения фиксируется в результате. Для чистого доказательства повторите измерение после завершения таких операций.
+- Carbon фиксируется на `2026-12-01 12:00:00 UTC`. Каждый запрос выполняется в транзакции с откатом, включая чтение с обновлением токена Sanctum. Аутентификация сбрасывается между запросами. В конце пересчитываются количества и отпечатки таблиц. `dataset.unchanged_after_run` подтверждает сохранность фикстуры.
+- Запросы используют `Authorization: Bearer <token>` без `Origin` и `Referer`. Основные роли — `employer` и `seeker` с большим количеством связанных записей. Для отдельных записей используются `employer_light` и `seeker_light`.
+- `EXPLAIN` выполняется во время прогрева с приостановленным подсчётом SQL. Стенд не измеряет TLS, reverse proxy, PHP-FPM, Vite и браузер. Сравнивайте прогоны на одном оборудовании и отдельно оценивайте число запросов, повторы и размер ответа.
 
-`endpoints.php` returns a function of the dataset context. Each entry has `name` (the stable key
-for pairing runs - do not rename), `method`, `path`, `path_v1` (`null` until the `/api/v1/...` path
-exists), `actor` (`guest|employer|seeker`, optional `token` override), `query`, `body`, `expect`
-(healthy status) and optional `files` (fresh `UploadedFile::fake()` per run) and `setup` (runs inside
-the rolled-back transaction before measuring). Add new endpoints there with a new `name`.
+## Набор данных
 
-Known behaviours of the code at the time of the first baseline are recorded in
-`docs/perf/baseline-before.md` (for example that the job search treats a Boolean query as one
-literal phrase).
+`dataset.php` использует начальное значение `20261209`, `Random\Randomizer` и `Mt19937`. Размеры и идентификаторы одинаковы для сравниваемых запусков.
+
+| Таблица или группа | Размер |
+| --- | --- |
+| Работодатели с ID 1–40 и компании | 40 и 40 |
+| Соискатели с ID 41–840 | 800 |
+| Категории, типы занятости, навыки | 8, 6 и 120 |
+| Вакансии | 1 500, из них 1 200 активных и 300 закрытых. От 0 до 8 навыков, в среднем 4,0, всего около 6 055 связей. |
+| Навыки соискателей | От 0 до 12 на человека, в среднем 6, около 4 986 связей. |
+| Отклики | 6 000 уникальных пар вакансии и пользователя. 50% `pending`, 25% `reviewed`, 15% `rejected`, 10% `hired`. `resume_path` содержит строки. |
+| Диалоги и сообщения | 300 и 6 000. В наиболее крупном диалоге 500 сообщений. |
+| Уведомления о резюме | 30 |
+| Личные токены доступа | 4 |
+
+У работодателя с наибольшей активностью 129 вакансий и 528 откликов. У самого активного соискателя 109 откликов, у самой популярной вакансии 74. `dataset.fingerprint` строится по инвариантным полям с SHA-1. При добавлении обязательного поля стенд подставляет значение по типу и указывает его в `dataset.auto_filled`. При переименовании или удалении полей обновляйте описание фикстуры, сохраняйте исходные значения в сравнении и проверяйте отчёт на совпадение отпечатков.
+
+## Описание запроса
+
+`endpoints.php` возвращает функцию, которая получает контекст фикстуры. Строка описывает устойчивый `name`, HTTP-метод, `path`, адрес `path_v1`, роль `actor`, `query`, `body`, `expect`, а также необязательные генераторы `files` и `setup`. Файлы создаются заново. `setup` выполняется внутри транзакции. Для новой операции используйте новое имя, а существующие ключи оставляйте для сравнения. [Историческое поведение](../../docs/perf/baseline-before.md) · [Результаты модернизации](../../docs/reports/ultimate-modernization-report.md)

@@ -3,6 +3,7 @@
 namespace App\Support\Geography;
 
 use App\Rules\ValidLocationHierarchy;
+use App\Validation\Fields;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;
 
@@ -11,9 +12,9 @@ final class LocationFilters
     public static function rules(): array
     {
         return [
-            'country_code' => ['nullable', 'string', 'alpha:ascii', 'size:2'],
-            'region_id' => ['nullable', 'integer', 'min:1'],
-            'city_id' => ['nullable', 'integer', 'min:1'],
+            'country_code' => Fields::countryCode()->nullable(),
+            'region_id' => Fields::id()->nullable(),
+            'city_id' => Fields::id()->nullable(),
         ];
     }
 
@@ -32,9 +33,9 @@ final class LocationFilters
         return $place;
     }
 
-    public static function jobs(Builder $query, array $filters): Builder
+    public static function jobs(Builder $query, array $filters, bool $fail = false): Builder
     {
-        ['country' => $country, 'region' => $region, 'city' => $city, 'errors' => $errors] = self::resolve($filters, fail: false);
+        ['country' => $country, 'region' => $region, 'city' => $city, 'errors' => $errors] = self::resolve($filters, fail: $fail);
         if ($errors !== []) {
             return $query->whereRaw('1 = 0');
         }

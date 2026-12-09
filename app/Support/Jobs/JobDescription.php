@@ -48,17 +48,6 @@ final class JobDescription
         };
     }
 
-    public static function safeUrl(mixed $text): bool
-    {
-        if (! is_string($text) || preg_match('/[\x00-\x20\x7f]/', $text) || ! filter_var($text, FILTER_VALIDATE_URL)) {
-            return false;
-        }
-        $url = parse_url($text);
-
-        return in_array(strtolower($url['scheme'] ?? ''), ['http', 'https'], true)
-            && ! empty($url['host']) && ! isset($url['user'], $url['pass']) && ! isset($url['user']);
-    }
-
     private static function walk(array $source, int $depth, int &$remaining): array
     {
         $type = $source['type'] ?? '';
@@ -127,7 +116,7 @@ final class JobDescription
             $seen[] = $type;
             if ($type === 'link') {
                 $url = $mark['attrs']['href'] ?? null;
-                if (! self::safeUrl($url) || strlen($url) > 2048) {
+                if (! \App\Rules\SafeUrl::allows($url) || strlen($url) > 2048) {
                     self::invalid();
                 }
                 $safe[] = ['type' => $type, 'attrs' => ['href' => $url]];
@@ -141,6 +130,6 @@ final class JobDescription
 
     private static function invalid(): never
     {
-        throw ValidationException::withMessages(['form.description' => 'Use supported text formatting and safe web links in the description.']);
+        throw ValidationException::withMessages(['form.description' => __('jobboard_validation.description_format')]);
     }
 }

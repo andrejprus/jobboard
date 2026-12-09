@@ -38,7 +38,7 @@ final readonly class RecruitmentScope
 
         $user = User::find($userId);
         if (! $user || ! CompanyAccess::allows($user, $this->company, CompanyAccess::APPLICATIONS_MANAGE, $jobId)) {
-            throw ValidationException::withMessages(['assigned_to' => 'Choose an active recruiter permitted to work on this vacancy.']);
+            throw ValidationException::withMessages(['assigned_to' => __('recruitment_validation.pipeline.assignee')]);
         }
     }
 

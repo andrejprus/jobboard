@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Companies\CompanyFilterRequest;
 use App\Http\Requests\SubmitApplicationRequest;
 use App\Http\Resources\ApplicationSummaryResource;
 use App\Mail\JobAppliedMail;
@@ -22,9 +23,9 @@ use Throwable;
 
 class ApplicationController extends Controller
 {
-    public function employerIndex(Request $request): JsonResponse
+    public function employerIndex(CompanyFilterRequest $request): JsonResponse
     {
-        $params = $request->validate(['company_id' => 'sometimes|integer|min:1']);
+        $params = $request->validated();
         $user = $request->user();
         $company = CompanyAccess::resolve($user, $params['company_id'] ?? null);
 
@@ -77,10 +78,10 @@ class ApplicationController extends Controller
 
         $errors = [];
         if (($options['resume_required'] ?? true) && ! $request->hasFile('resume') && ! $request->filled('resume_version_id')) {
-            $errors['resume'] = 'Choose a resume file or a saved version.';
+            $errors['resume'] = __('jobboard_validation.resume_required');
         }
         if (($options['cover_letter_required'] ?? false) && ! $request->filled('cover_letter')) {
-            $errors['cover_letter'] = 'Enter a cover letter.';
+            $errors['cover_letter'] = __('jobboard_validation.cover_letter_required');
         }
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
@@ -88,7 +89,7 @@ class ApplicationController extends Controller
 
         $questions = $job->screening_questions ?? [];
         if ($questions !== [] && ! hash_equals($job->screeningKey(), $request->validated('screening_key') ?? '')) {
-            throw ValidationException::withMessages(['screening_answers' => 'Some vacancy questions changed. Reload the vacancy before applying.']);
+            throw ValidationException::withMessages(['screening_answers' => __('jobboard_validation.screening_changed')]);
         }
         $screening = ScreeningQuestions::validateAnswers($questions, $request->validated('screening_answers') ?? []);
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Candidate;
 
+use App\Http\Requests\Candidate\StorePrivacyRequest;
 use App\Http\Resources\Candidate\ApplicationResource;
 use App\Http\Resources\Candidate\ProfileEntryResource;
 use App\Http\Resources\Candidate\ResumeResource;
@@ -31,9 +32,9 @@ class AccountDataController
         ]]);
     }
 
-    public function create(Request $request): JsonResponse
+    public function create(StorePrivacyRequest $request): JsonResponse
     {
-        $data = $request->validate(['kind' => 'required|in:export,deletion']);
+        $data = $request->validated();
         $userId = $request->user()->id;
         $query = fn () => DB::table('candidate_privacy_requests')->where([
             'user_id' => $userId, 'kind' => $data['kind'], 'status' => 'pending',

@@ -2,6 +2,12 @@
 
 namespace App\Http\Controllers\Api\V1\Employer;
 
+use App\Http\Requests\Employer\AssignApplicationRequest;
+use App\Http\Requests\Employer\MoveApplicationRequest;
+use App\Http\Requests\Employer\RecruitmentApplicationIndexRequest;
+use App\Http\Requests\Employer\RecruitmentPipelineRequest;
+use App\Http\Requests\Employer\StoreApplicationNoteRequest;
+use App\Http\Requests\Employer\UpdatePipelineStagesRequest;
 use App\Http\Resources\Employer\ApplicationEmployerResource;
 use App\Models\Application;
 use App\Support\BooleanSearch;
@@ -15,19 +21,14 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 final class PipelineController
 {
-    public function applications(Request $request, CompanyContext $context): AnonymousResourceCollection
+    public function applications(RecruitmentApplicationIndexRequest $request): AnonymousResourceCollection
     {
-        $scope = $this->scope($request, $context);
-        $filters = $request->validate([
-            'job_id' => ['nullable', 'integer', 'min:1'],
-            'search' => ['nullable', 'string', 'max:150'],
-            'per_page' => ['nullable', 'integer', 'between:1,50'],
-        ]);
+        $scope = $request->scope();
+        $filters = $request->validated();
         $query = ApplicationQuery::cards($scope);
         if (! empty($filters['job_id'])) {
             $query->where('applications.job_id', $filters['job_id']);
@@ -64,10 +65,10 @@ final class PipelineController
         ]]);
     }
 
-    public function pipeline(Request $request, CompanyContext $context): JsonResponse
+    public function pipeline(RecruitmentPipelineRequest $request): JsonResponse
     {
-        $scope = $this->scope($request, $context);
-        $filters = $request->validate(['job_id' => ['nullable', 'integer', 'min:1']]);
+        $scope = $request->scope();
+        $filters = $request->validated();
         $query = ApplicationQuery::cards($scope)->whereNull('applications.withdrawn_at')
             ->when(! empty($filters['job_id']), fn ($query) => $query->where('applications.job_id', $filters['job_id']));
         $stages = RecruitmentStage::forCompany($scope->company->id);
@@ -106,25 +107,16 @@ final class PipelineController
         return response()->json(['data' => RecruitmentStage::forCompany($company->id)]);
     }
 
-    public function updateStages(Request $request, CompanyContext $context): JsonResponse
+    public function updateStages(UpdatePipelineStagesRequest $request): JsonResponse
     {
-        $company = $context->require(CompanyAccess::STAGES_MANAGE);
-        $data = $request->validate([
-            'stages' => ['required', 'array', 'min:2', 'max:20'],
-            'stages.*' => ['required', 'array:key,name,public_status'],
-            'stages.*.key' => ['required', 'string', 'distinct', 'max:40', 'regex:/^[a-z][a-z0-9-]*$/'],
-            'stages.*.name' => ['required', 'string', 'max:60'],
-            'stages.*.public_status' => ['nullable', Rule::in(RecruitmentStage::PUBLIC_STATUSES)],
-        ]);
+        $company = $request->scope()->company;
+        $data = $request->validated();
         $stages = array_values($data['stages']);
-        if (($stages[0]['public_status'] ?? null) !== 'pending') {
-            throw ValidationException::withMessages(['stages' => 'The first stage must use the Sent application status.']);
-        }
 
         DB::transaction(function () use ($company, $stages, $request) {
             $keys = array_column($stages, 'key');
             if (DB::table('recruitment_cases')->where('company_id', $company->id)->whereNotIn('stage_key', $keys)->exists()) {
-                throw ValidationException::withMessages(['stages' => 'Move candidates out of any stage before removing it.']);
+                throw ValidationException::withMessages(['stages' => __('recruitment_validation.pipeline.stage_in_use')]);
             }
             $rows = [];
             foreach ($stages as $position => $stage) {
@@ -138,21 +130,18 @@ final class PipelineController
         return response()->json(['data' => RecruitmentStage::forCompany($company->id)]);
     }
 
-    public function move(Request $request, CompanyContext $context, int $application): JsonResponse
+    public function move(MoveApplicationRequest $request, int $application): JsonResponse
     {
-        $scope = $this->scope($request, $context);
-        $data = $request->validate([
-            'stage_key' => ['required', 'string', 'max:40'],
-            'closing_reason' => ['nullable', 'string', 'max:2000'],
-        ]);
+        $scope = $request->scope();
+        $data = $request->validated();
 
         $record = DB::transaction(function () use ($scope, $application, $data) {
             $record = ApplicationQuery::cards($scope, CompanyAccess::APPLICATIONS_MANAGE)->lockForUpdate()->findOrFail($application);
-            abort_if($record->withdrawn_at !== null, 409, 'This application was withdrawn.');
+            abort_if($record->withdrawn_at !== null, 409, __('recruitment_validation.pipeline.withdrawn'));
             $stages = RecruitmentStage::forCompany($scope->company->id);
             $stage = $stages->firstWhere('key', $data['stage_key']);
             if ($stage === null) {
-                throw ValidationException::withMessages(['stage_key' => 'Choose a stage configured for this company.']);
+                throw ValidationException::withMessages(['stage_key' => __('recruitment_validation.pipeline.unknown_stage')]);
             }
 
             $previous = RecruitmentStage::currentKey($record, $stages);
@@ -223,10 +212,10 @@ final class PipelineController
         return response()->json(['data' => null]);
     }
 
-    public function assign(Request $request, CompanyContext $context, int $application): JsonResponse
+    public function assign(AssignApplicationRequest $request, int $application): JsonResponse
     {
-        $scope = $this->scope($request, $context);
-        $data = $request->validate(['assigned_to' => ['present', 'nullable', 'integer', 'min:1']]);
+        $scope = $request->scope();
+        $data = $request->validated();
         $assignedTo = isset($data['assigned_to']) ? (int) $data['assigned_to'] : null;
         $record = DB::transaction(function () use ($scope, $application, $assignedTo) {
             $record = ApplicationQuery::cards($scope, CompanyAccess::APPLICATIONS_MANAGE)->lockForUpdate()->findOrFail($application);
@@ -253,12 +242,10 @@ final class PipelineController
         return response()->json(['data' => (new ApplicationEmployerResource($record))->resolve($request)]);
     }
 
-    public function note(Request $request, CompanyContext $context, int $application): JsonResponse
+    public function note(StoreApplicationNoteRequest $request, int $application): JsonResponse
     {
-        $scope = $this->scope($request, $context);
-        abort_unless($scope->can(CompanyAccess::NOTES_VIEW), 403);
-        $scope->applications(CompanyAccess::APPLICATIONS_MANAGE)->findOrFail($application);
-        $data = $request->validate(['body' => ['required', 'string', 'max:6000']]);
+        $scope = $request->scope();
+        $data = $request->validated();
 
         $id = DB::table('recruitment_notes')->insertGetId([
             'application_id' => $application, 'author_id' => $scope->actor->id, 'body' => $data['body'], 'created_at' => now(),

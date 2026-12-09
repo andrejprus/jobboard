@@ -8,12 +8,11 @@ use App\Rules\ValidLocationHierarchy;
 use App\Models\JobListing;
 use App\Models\User;
 use App\Support\Cabinets\NativeReferences;
+use App\Validation\BatchedIds;
+use SanderMuller\FluentValidation\RuleSet;
 use App\Support\Companies\CompanyAccess;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\ValidationException;
 
 final class JobFormValidation
@@ -67,113 +66,14 @@ final class JobFormValidation
     private static function validate(array $form, bool $required, bool $publish = false): array
     {
         $form = self::trimAndNormalize($form);
-        $presence = $required ? 'required' : 'nullable';
-        $currency = ['nullable', 'regex:/^[A-Z]{3}$/'];
-        $country = ['nullable', 'regex:/^[A-Z]{2}$/'];
-        $position = ['nullable', 'integer', 'min:1'];
-        $amount = ['nullable', 'regex:/^(?:0|[1-9]\d{0,8})(?:\.\d{1,2})?$/'];
-        $bool = ['sometimes', 'boolean'];
-        $url = function (string $attribute, mixed $value, \Closure $fail): void {
-            if (! JobDescription::safeUrl($value)) {
-                $fail('Use a valid HTTP or HTTPS address.');
-            }
-        };
-        $rules = [
-            'form' => ['present', 'array:'.implode(',', self::FIELDS)],
-            'form.title' => [$presence, 'string', 'max:150', ...($required ? ['min:3'] : [])],
-            'form.category_id' => [$presence, 'integer', 'min:1'],
-            'form.subcategory_id' => $position,
-            'form.job_type_id' => [$presence, 'integer', 'min:1'],
-            'form.language' => [$presence, 'regex:/^[a-z]{2,3}(?:-[a-z0-9]{2,8})?$/'],
-            'form.work_format' => [$presence, Rule::in(self::WORK_FORMATS)],
-            'form.career_level' => [$presence, Rule::in(self::CAREER_LEVELS)],
-            'form.department_id' => $position,
-            'form.recruiter_id' => $position,
-            'form.priority' => [$presence, Rule::in(self::PRIORITIES)],
-            'form.openings' => [$presence, 'integer', 'between:1,1000'],
-            'form.summary' => ['nullable', 'string', 'max:500'],
-            'form.description' => [$presence, 'array'],
-            'form.hiring_process' => ['nullable', 'string', 'max:5000'],
-            'form.education_level' => ['nullable', 'string', 'max:80'],
-            'form.salary' => ['nullable', 'array:min,max,currency,period,basis,negotiable,visible'],
-            'form.salary.min' => $amount,
-            'form.salary.max' => $amount,
-            'form.salary.currency' => $currency,
-            'form.salary.period' => ['nullable', Rule::in(self::SALARY_PERIODS)],
-            'form.salary.basis' => ['nullable', Rule::in(self::SALARY_BASES)],
-            'form.salary.negotiable' => $bool,
-            'form.salary.visible' => $bool,
-            'form.location' => ['nullable', 'array:country,region_id,city_id,city_name,postal_code,latitude,longitude,remote_countries,relocation,visa_sponsorship'],
-            'form.location.country' => $country,
-            'form.location.region_id' => $position,
-            'form.location.city_id' => $position,
-            'form.location.city_name' => ['nullable', 'string', 'max:120'],
-            'form.location.postal_code' => ['nullable', 'string', 'max:20'],
-            'form.location.latitude' => ['nullable', 'numeric', 'between:-90,90'],
-            'form.location.longitude' => ['nullable', 'numeric', 'between:-180,180'],
-            'form.location.remote_countries' => ['nullable', 'array', 'list', 'max:100'],
-            'form.location.remote_countries.*' => ['required', 'distinct', 'regex:/^[A-Z]{2}$/'],
-            'form.location.relocation' => $bool,
-            'form.location.visa_sponsorship' => $bool,
-            'form.required_skill_ids' => ['nullable', 'array', 'list', 'max:50'],
-            'form.required_skill_ids.*' => ['required', 'integer', 'distinct', 'min:1'],
-            'form.preferred_skill_ids' => ['nullable', 'array', 'list', 'max:50'],
-            'form.preferred_skill_ids.*' => ['required', 'integer', 'distinct', 'min:1'],
-            'form.languages' => ['nullable', 'array', 'list', 'max:20'],
-            'form.languages.*' => ['array:language,level,required'],
-            'form.languages.*.language' => [$presence, 'distinct', 'regex:/^[a-z]{2,3}(?:-[a-z0-9]{2,8})?$/'],
-            'form.languages.*.level' => [$presence, Rule::in(['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'native'])],
-            'form.languages.*.required' => $bool,
-            'form.experience_min' => ['nullable', 'numeric', 'between:0,60'],
-            'form.experience_max' => ['nullable', 'numeric', 'between:0,60'],
-            'form.conditions' => ['nullable', 'array:weekly_hours,schedule,contract_type,starts_on,application_deadline,probation_months,travel_percent'],
-            'form.conditions.weekly_hours' => ['nullable', 'numeric', 'between:1,168'],
-            'form.conditions.schedule' => ['nullable', 'string', 'max:150'],
-            'form.conditions.contract_type' => ['nullable', 'string', 'max:80'],
-            'form.conditions.starts_on' => ['nullable', 'date_format:Y-m-d', ...($publish ? ['after_or_equal:today'] : [])],
-            'form.conditions.application_deadline' => ['nullable', 'date_format:Y-m-d', ...($publish ? ['after_or_equal:today'] : [])],
-            'form.conditions.probation_months' => ['nullable', 'integer', 'between:0,24'],
-            'form.conditions.travel_percent' => ['nullable', 'integer', 'between:0,100'],
-            'form.application' => ['nullable', 'array:method,external_url,resume_required,cover_letter_required'],
-            'form.application.method' => ['nullable', Rule::in(['internal', 'external'])],
-            'form.application.external_url' => ['nullable', 'string', 'max:2048', $url],
-            'form.application.resume_required' => $bool,
-            'form.application.cover_letter_required' => $bool,
-            'form.contact' => ['nullable', 'array:visibility,name,email,phone'],
-            'form.contact.visibility' => ['nullable', Rule::in(self::CONTACT_VISIBILITIES)],
-            'form.contact.name' => ['nullable', 'string', 'max:150'],
-            'form.contact.email' => ['nullable', 'email', 'max:254'],
-            'form.contact.phone' => ['nullable', 'regex:/^\+?[\d\s().-]{5,35}$/'],
-            'form.screening_questions' => ['nullable', 'array', 'list', 'max:10'],
-            'form.screening_questions.*' => ['array:id,label,type,required,choices,min,max,max_length'],
-            'form.screening_questions.*.id' => ['nullable', 'distinct', 'regex:/^[A-Za-z0-9_-]{1,48}$/'],
-            'form.screening_questions.*.label' => [$presence, 'string', 'max:500', 'distinct', ...($required ? ['min:3'] : [])],
-            'form.screening_questions.*.type' => [$presence, Rule::in(ScreeningQuestions::TYPES)],
-            'form.screening_questions.*.required' => $bool,
-            'form.screening_questions.*.choices' => ['nullable', 'array', 'list', 'max:30'],
-            'form.screening_questions.*.choices.*' => [$presence, 'string', 'max:150'],
-            'form.screening_questions.*.min' => ['nullable', 'numeric', 'between:-1000000000,1000000000'],
-            'form.screening_questions.*.max' => ['nullable', 'numeric', 'between:-1000000000,1000000000'],
-            'form.screening_questions.*.max_length' => ['nullable', 'integer', 'between:1,2000'],
-        ];
-        foreach (['responsibilities', 'requirements', 'preferred_qualifications', 'benefits', 'certificates'] as $name) {
-            $rules['form.'.$name] = ['nullable', 'array', 'list', 'max:50'];
-            $rules['form.'.$name.'.*'] = [$presence, 'string', 'max:500'];
-        }
-        if ($required) {
-            $rules['form.category_id'][] = NativeReferences::exists('categories', 'categories');
-            $rules['form.job_type_id'][] = NativeReferences::exists('job_types', 'employment_types');
-            $rules['form.subcategory_id'][] = self::referenceId('subcategories');
-            $rules['form.required_skill_ids.*'][] = NativeReferences::exists('skills', 'skills');
-            $rules['form.preferred_skill_ids.*'][] = NativeReferences::exists('skills', 'skills');
-        }
-
-        $validated = Validator::make(['form' => $form], $rules, [], self::labels())->validate()['form'];
+        $rules = \App\Validation\JobFormRules::schema(self::FIELDS, $required, $publish);
+        $validated = RuleSet::from($rules)->validate(['form' => $form], attributes: self::labels())['form'];
         if (isset($validated['description'])) {
             $document = JobDescription::document($validated['description']);
             $length = mb_strlen(trim(JobDescription::plain($document)));
             if ($length > 30000 || ($required && $length < 50)) {
-                throw ValidationException::withMessages(['form.description' => 'The plain-text description must have '.($required ? 'between 50 and ' : 'at most ').'30,000 characters.']);
+                $key = $required ? 'jobboard_validation.description_range' : 'jobboard_validation.description_max';
+                throw ValidationException::withMessages(['form.description' => __($key)]);
             }
             $validated['description'] = $document;
         }
@@ -227,38 +127,57 @@ final class JobFormValidation
     {
         foreach (['language' => 'languages', 'work_format' => 'work_formats', 'education_level' => 'education_levels'] as $field => $kind) {
             if (isset($form[$field]) && ! self::referenceCode($kind, $form[$field])) {
-                $errors['form.'.$field] = 'Choose an active option.';
+                $errors['form.'.$field] = __('jobboard_validation.active_option');
             }
         }
         $contract = $form['conditions']['contract_type'] ?? null;
         if ($contract !== null && ! self::referenceCode('contract_types', $contract)) {
-            $errors['form.conditions.contract_type'] = 'Choose an active contract type.';
+            $errors['form.conditions.contract_type'] = __('jobboard_validation.active_contract');
         }
         if (isset($form['subcategory_id'])) {
             $parent = DB::table('reference_entries')->where(['kind' => 'categories', 'native_id' => $form['category_id'], 'active' => true])->value('id');
             if ($parent === null || ! DB::table('reference_entries')->where(['kind' => 'subcategories', 'id' => $form['subcategory_id'], 'parent_id' => $parent])->exists()) {
-                $errors['form.subcategory_id'] = 'Choose a subcategory within the selected category.';
+                $errors['form.subcategory_id'] = __('jobboard_validation.subcategory');
             }
         }
         if (isset($form['department_id']) && ! DB::table('job_form_departments')->where(['id' => $form['department_id'], 'company_id' => $company->id])->exists()) {
-            $errors['form.department_id'] = 'Choose a department in this company.';
+            $errors['form.department_id'] = __('jobboard_validation.company_department');
         }
         if (isset($form['recruiter_id'])) {
             $recruiter = User::find($form['recruiter_id']);
             if (! $recruiter || ! CompanyAccess::hasAbility($recruiter, $company, CompanyAccess::APPLICATIONS_MANAGE)
                 || (CompanyAccess::isAssignedOnly($actor, $company) && $job !== null
                     && ! CompanyAccess::allows($recruiter, $company, CompanyAccess::APPLICATIONS_MANAGE, $job->id))) {
-                $errors['form.recruiter_id'] = 'Choose an eligible recruiter in this company.';
+                $errors['form.recruiter_id'] = __('jobboard_validation.company_recruiter');
             }
         }
-        foreach ($form['languages'] ?? [] as $index => $language) {
-            if (! self::referenceCode('languages', $language['language'])) {
-                $errors['form.languages.'.$index.'.language'] = 'Choose an active language.';
-            }
-            if (! self::referenceCode('language_levels', $language['level'])) {
-                $errors['form.languages.'.$index.'.level'] = 'Choose an active proficiency level.';
+        $languages = $form['languages'] ?? [];
+        if ($languages !== []) {
+            $codes = array_map(strtolower(...), [...array_column($languages, 'language'), ...array_column($languages, 'level')]);
+            $available = DB::table('reference_entries')->where('active', true)
+                ->whereIn('kind', ['languages', 'language_levels'])
+                ->whereIn(DB::raw('LOWER(code)'), array_unique($codes))->get(['kind', 'code'])
+                ->mapWithKeys(fn ($row) => [$row->kind.':'.strtolower($row->code) => true])->all();
+            foreach ($languages as $index => $language) {
+                if (! isset($available['languages:'.strtolower($language['language'])])) {
+                    $errors['form.languages.'.$index.'.language'] = __('jobboard_validation.active_language');
+                }
+                if (! isset($available['language_levels:'.strtolower($language['level'])])) {
+                    $errors['form.languages.'.$index.'.level'] = __('jobboard_validation.active_language_level');
+                }
             }
         }
+
+        $ids = [];
+        foreach (['required_skill_ids', 'preferred_skill_ids'] as $field) {
+            foreach ($form[$field] ?? [] as $index => $id) {
+                $ids["form.{$field}.{$index}"] = $id;
+            }
+        }
+        foreach (BatchedIds::missing($ids, NativeReferences::active(DB::table('skills'), 'skills', 'skills')) as $field) {
+            $errors[$field] = __('validation.exists', ['attribute' => str_replace('_', ' ', $field)]);
+        }
+
         self::location($form, $errors);
     }
 
@@ -298,36 +217,36 @@ final class JobFormValidation
     {
         $salary = $form['salary'] ?? [];
         if (isset($salary['min'], $salary['max']) && (float) $salary['min'] > (float) $salary['max']) {
-            $errors['form.salary.max'] = 'The maximum must be at least the minimum salary.';
+            $errors['form.salary.max'] = __('jobboard_validation.salary_max');
         }
         if (isset($salary['min']) || isset($salary['max'])) {
             if (empty($salary['currency'])) {
-                $errors['form.salary.currency'] = 'Choose an active currency for this salary.';
+                $errors['form.salary.currency'] = __('jobboard_validation.salary_currency');
             }
             if (empty($salary['period'])) {
-                $errors['form.salary.period'] = 'Choose how often this salary is paid.';
+                $errors['form.salary.period'] = __('jobboard_validation.salary_period');
             }
         }
         if (! empty($salary['currency']) && ! self::referenceCode('currencies', $salary['currency'])) {
-            $errors['form.salary.currency'] = 'Choose an active currency.';
+            $errors['form.salary.currency'] = __('jobboard_validation.currency');
         }
         if (isset($form['experience_min'], $form['experience_max']) && (float) $form['experience_min'] > (float) $form['experience_max']) {
-            $errors['form.experience_max'] = 'Maximum experience must be at least the minimum.';
+            $errors['form.experience_max'] = __('jobboard_validation.experience_max');
         }
         if (isset($form['location']['latitude']) xor isset($form['location']['longitude'])) {
             $key = isset($form['location']['latitude']) ? 'longitude' : 'latitude';
-            $errors['form.location.'.$key] = 'Enter both coordinates, or leave both empty.';
+            $errors['form.location.'.$key] = __('jobboard_validation.coordinate_pair');
         }
         if (isset($form['conditions']['starts_on'], $form['conditions']['application_deadline'])
             && $form['conditions']['starts_on'] < $form['conditions']['application_deadline']) {
-            $errors['form.conditions.starts_on'] = 'The start date must be on or after the application deadline.';
+            $errors['form.conditions.starts_on'] = __('jobboard_validation.deadline_order');
         }
         if (($form['application']['method'] ?? 'internal') === 'external' && empty($form['application']['external_url'])) {
-            $errors['form.application.external_url'] = 'Enter the external application page.';
+            $errors['form.application.external_url'] = __('jobboard_validation.external_application');
         }
         $skills = array_merge($form['required_skill_ids'] ?? [], $form['preferred_skill_ids'] ?? []);
         if (count($skills) > 50 || count($skills) !== count(array_unique($skills))) {
-            $errors['form.preferred_skill_ids'] = 'Select up to 50 distinct skills across both lists.';
+            $errors['form.preferred_skill_ids'] = __('jobboard_validation.skills_limit');
         }
     }
 
@@ -338,11 +257,11 @@ final class JobFormValidation
             if (in_array($question['type'], ['single', 'multiple'], true)) {
                 $choices = array_map(fn ($choice) => mb_strtolower(trim($choice)), $question['choices'] ?? []);
                 if (count($choices) < 2 || count(array_unique($choices)) !== count($choices)) {
-                    $errors[$key.'.choices'] = 'Enter at least two distinct choices.';
+                    $errors[$key.'.choices'] = __('jobboard_validation.screening_choices');
                 }
             }
             if ($question['type'] === 'number' && isset($question['min'], $question['max']) && (float) $question['min'] > (float) $question['max']) {
-                $errors[$key.'.max'] = 'The maximum answer must be at least the minimum.';
+                $errors[$key.'.max'] = __('jobboard_validation.screening_max');
             }
         }
     }
@@ -354,11 +273,6 @@ final class JobFormValidation
         }
 
         return DB::table('reference_entries')->where(['kind' => $kind, 'active' => true])->whereRaw('LOWER(code) = ?', [mb_strtolower($code)])->first();
-    }
-
-    private static function referenceId(string $kind): Exists
-    {
-        return Rule::exists('reference_entries', 'id')->where('kind', $kind)->where('active', true);
     }
 
     private static function labels(): array

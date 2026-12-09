@@ -6,7 +6,8 @@ use App\Models\User;
 use App\Support\Account\AccountEmail;
 use App\Support\Account\AuthenticationAttempts;
 use App\Support\Account\BrowserSessions;
-use App\Support\Account\Passwords;
+use App\Http\Requests\Account\RequestPasswordLink;
+use App\Http\Requests\Account\ResetPasswordRequest;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,9 +20,9 @@ use Throwable;
 
 final class PasswordController
 {
-    public function requestLink(Request $request, AuthenticationAttempts $attempts): JsonResponse
+    public function requestLink(RequestPasswordLink $request, AuthenticationAttempts $attempts): JsonResponse
     {
-        $data = $request->validate(['email' => ['required', 'string', 'email', 'max:255']]);
+        $data = $request->validated();
         $attempts->take('forgot', $data['email'], perSource: 15, perAccount: 3, decaySeconds: 300);
 
         $email = AccountEmail::query($data['email'])->value('email') ?? AccountEmail::normalize($data['email']);
@@ -34,13 +35,9 @@ final class PasswordController
         return response()->json(['message' => 'If an account exists for that email, a reset link will be sent.']);
     }
 
-    public function reset(Request $request, AuthenticationAttempts $attempts, BrowserSessions $sessions): JsonResponse
+    public function reset(ResetPasswordRequest $request, AuthenticationAttempts $attempts, BrowserSessions $sessions): JsonResponse
     {
-        $data = $request->validate([
-            'email' => ['required', 'string', 'email', 'max:255'],
-            'token' => ['required', 'string', 'max:128'],
-            'password' => Passwords::rules(),
-        ]);
+        $data = $request->validated();
         $attempts->take('reset', $data['email'], perSource: 25, perAccount: 8, decaySeconds: 300);
         $data['email'] = AccountEmail::query($data['email'])->value('email') ?? AccountEmail::normalize($data['email']);
 
@@ -55,7 +52,7 @@ final class PasswordController
         }, attempts: 3);
 
         if ($status !== Password::PASSWORD_RESET || $updated === null) {
-            throw ValidationException::withMessages(['email' => ['This password reset link is invalid or has expired.']]);
+            throw ValidationException::withMessages(['email' => [__('jobboard_validation.invalid_password_reset')]]);
         }
 
         if ($request->hasSession() && $request->user('web')?->is($updated)) {
