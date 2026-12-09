@@ -44,7 +44,7 @@ describe('JobShow (job details page)', () => {
 
         // apply
         const form = wrapper.find('[data-test="apply-form"]');
-        expect(form.find('input[type="file"]').attributes('accept')).toBe('.pdf,.doc,.docx');
+        expect(form.find('input[type="file"]').attributes('accept')).toBe('.pdf,.docx');
         const file = await chooseResume(wrapper);
         await wrapper.find('#cover_letter').setValue('  I love anvils.  ');
         await form.trigger('submit');
@@ -60,7 +60,7 @@ describe('JobShow (job details page)', () => {
         const applied = wrapper.find('[data-test="applied"]');
         expect(applied.text()).toContain('Application submitted successfully!');
         expect(applied.find('[data-test="status-badge"]').text()).toBe('pending');
-        expect(applied.find('a').attributes('href')).toBe('/profile');
+        expect(applied.find('a').attributes('href')).toBe('/candidate/applications');
         expect(wrapper.find('[data-test="apply-form"]').exists()).toBe(false);
     });
 

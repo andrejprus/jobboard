@@ -14,6 +14,7 @@ export const candidateRoutes = [
             { path: 'jobs', name: 'candidate.jobs', component: () => import('./views/DiscoveryView.vue') },
             { path: 'recommendations', name: 'candidate.recommendations', component: () => import('./views/DiscoveryView.vue'), props: { mode: 'recommendations' } },
             { path: 'profile', name: 'candidate.profile', component: () => import('./views/ProfileView.vue') },
+            { path: 'preferences', name: 'candidate.preferences', component: () => import('./preferences/PreferencesView.vue') },
             { path: 'resumes', name: 'candidate.resumes', component: () => import('./views/ResumesView.vue') },
             { path: 'applications', name: 'candidate.applications', component: () => import('./views/ApplicationsView.vue') },
             { path: 'favorites', name: 'candidate.favorites', component: () => import('./views/DiscoveryView.vue'), props: { mode: 'favorites' } },

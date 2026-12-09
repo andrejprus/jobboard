@@ -15,8 +15,6 @@ const authStore = useAuthStore();
 const job = computed(() => jobStore.job);
 const notFound = computed(() => jobStore.errorStatus === 404);
 const isClosed = computed(() => job.value?.status === 'closed');
-const deadline = computed(() => job.value?.form?.conditions?.application_deadline);
-const deadlinePassed = computed(() => deadline.value && new Date(`${deadline.value}T23:59:59`) < new Date());
 const applicationOptions = computed(() => job.value?.form?.application ?? {});
 const externalApplication = computed(() => applicationOptions.value.method === 'external'
     && /^https?:\/\//i.test(applicationOptions.value.external_url ?? '') ? applicationOptions.value.external_url : null);
@@ -219,7 +217,7 @@ const submitApplication = async () => {
               <router-link :to="{ name: 'employer-dashboard' }" class="block font-semibold text-primary hover:text-primary">View applications &rarr;</router-link>
             </div>
 
-            <p v-else-if="isClosed || deadlinePassed" class="mt-4 text-sm text-secondary" data-test="closed">This job no longer accepts applications.</p>
+            <p v-else-if="isClosed" class="mt-4 text-sm text-secondary" data-test="closed">This job no longer accepts applications.</p>
 
             <a v-else-if="externalApplication" :href="externalApplication" class="mt-4 inline-flex min-h-11 items-center rounded-md bg-primary px-4 font-semibold text-on-primary hover:bg-action-hover" rel="noopener noreferrer" target="_blank">
               Apply on the company website
@@ -240,7 +238,7 @@ const submitApplication = async () => {
               <div v-if="application" class="mt-4 rounded-md bg-success-surface border border-green-200 p-4 text-sm" data-test="applied">
                 <p class="font-medium text-success">{{ successMessage || 'You have applied for this job.' }}</p>
                 <p class="mt-2 text-success">Status: <StatusBadge :status="application.status || 'pending'" /></p>
-                <router-link :to="{ name: 'profile' }" class="mt-2 inline-block font-semibold text-success underline">See all my applications</router-link>
+                <router-link :to="{ name: 'candidate.applications' }" class="mt-2 inline-block font-semibold text-success underline">See all my applications</router-link>
               </div>
 
               <div v-else-if="alreadyApplied" class="mt-4 rounded-md bg-warning-surface border border-yellow-200 p-4 text-sm text-warning" data-test="already-applied">

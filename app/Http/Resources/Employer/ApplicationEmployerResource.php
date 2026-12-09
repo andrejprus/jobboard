@@ -20,7 +20,7 @@ class ApplicationEmployerResource extends JsonResource
             'status' => $this->withdrawn_at !== null ? 'withdrawn' : ($this->public_status ?? $this->status),
             'assigned_to' => $this->assigned_to,
             'cover_letter' => $this->when($this->resource->getAttribute('show_application_details') === true, $this->cover_letter),
-            'has_resume' => $this->when($this->resource->getAttribute('show_application_details') === true, ApplicationDocuments::isResumePath($this->resume_path)),
+            'has_resume' => $this->when($this->resource->getAttribute('show_application_details') === true, ApplicationDocuments::isResumePath((string) $this->resume_path)),
             'answers' => $this->when($this->resource->getAttribute('show_application_details') === true, $this->screening_answers ?? []),
             'closing_reason' => $this->when($this->resource->getAttribute('show_application_details') === true, $this->closing_reason),
         ];

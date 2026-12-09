@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Message extends Model
 {
@@ -18,6 +19,18 @@ class Message extends Model
      * @var list<string>
      */
     protected $touches = ['conversation'];
+
+    protected $hidden = ['client_nonce', 'client_digest'];
+
+    protected function casts(): array
+    {
+        return ['read_at' => 'datetime'];
+    }
+
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(MessageAttachment::class)->orderBy('position');
+    }
 
     public function conversation(): BelongsTo
     {

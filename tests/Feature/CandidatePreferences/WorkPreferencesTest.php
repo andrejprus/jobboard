@@ -6,6 +6,7 @@ use App\Models\Candidate\Profile;
 use App\Models\Category;
 use App\Models\JobFormDetails;
 use App\Models\JobListing;
+use App\Models\JobType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
@@ -61,6 +62,43 @@ class WorkPreferencesTest extends TestCase
         Sanctum::actingAs($other);
         $this->getJson(self::API.'/preferences')->assertOk()->assertJsonPath('data.desired_job_title', null)
             ->assertJsonPath('data.search_origin', null);
+
+        Sanctum::actingAs($this->employer());
+        $this->getJson("/api/v1/employer/candidates/{$candidate->id}")
+            ->assertOk()->assertJsonMissingPath('data.profile.job_preferences')->assertJsonMissingPath('data.preferences.search_origin')
+            ->assertDontSee('54.687');
+    }
+
+    public function test_catalog_choices_and_availability_round_trip(): void
+    {
+        $candidate = $this->seeker();
+        $country = DB::table('reference_entries')->where(['kind' => 'countries', 'code' => 'lt'])->value('id');
+        $region = $this->reference('regions', 'vilnius-region', 'Vilnius region', $country);
+        $city = $this->reference('cities', 'vilnius', 'Vilnius', $region);
+        $industry = $this->reference('industries', 'technology', 'Technology');
+        $this->reference('contract_types', 'permanent', 'Permanent');
+        $employment = JobType::factory()->create();
+        Sanctum::actingAs($candidate);
+
+        $patch = [
+            'preferred_industries' => [$industry],
+            'preferred_countries' => ['LT'],
+            'preferred_regions' => [$region],
+            'preferred_cities' => [$city],
+            'preferred_employment_types' => [$employment->id],
+            'preferred_work_modes' => ['hybrid'],
+            'preferred_contract_types' => ['permanent'],
+            'preferred_schedule' => 'Monday to Friday',
+            'search_radius' => 28,
+            'availability_date' => '2027-03-01',
+            'notice_period' => 0,
+            'willing_to_relocate' => true,
+        ];
+
+        $this->patchJson(self::API.'/preferences', $patch)->assertOk();
+        $this->getJson(self::API.'/preferences')->assertOk()->assertJson(['data' => $patch]);
+        $this->patchJson(self::API.'/preferences', ['willing_to_relocate' => null, 'preferred_cities' => []])
+            ->assertOk()->assertJsonPath('data.willing_to_relocate', null)->assertJsonPath('data.preferred_cities', []);
     }
 
     public function test_location_hierarchy_and_salary_range_are_validated_across_partial_updates(): void
@@ -93,13 +131,13 @@ class WorkPreferencesTest extends TestCase
         $match = $this->job('Backend engineer', [
             'work_format' => 'remote',
             'salary' => ['min' => '3200.00', 'max' => '4700.00', 'period' => 'monthly', 'currency' => 'EUR', 'basis' => 'gross', 'visible' => true],
-            'conditions' => ['starts_on' => '2027-05-01', 'travel_percent' => 0, 'schedule' => 'Flexible hours'],
+            'conditions' => ['starts_on' => today()->addDays(30)->toDateString(), 'travel_percent' => 0, 'schedule' => 'Flexible hours'],
         ]);
         $legacy = $this->job('Backend engineer without structured data', null);
         $mismatch = $this->job('Backend engineer with travel', [
             'work_format' => 'onsite',
             'salary' => ['min' => '1200.00', 'max' => '1700.00', 'period' => 'monthly', 'currency' => 'EUR', 'basis' => 'gross', 'visible' => true],
-            'conditions' => ['starts_on' => '2027-01-01', 'travel_percent' => 60, 'schedule' => 'Night shifts'],
+            'conditions' => ['starts_on' => today()->addDays(1)->toDateString(), 'travel_percent' => 60, 'schedule' => 'Night shifts'],
         ]);
         $this->job('Designer', []);
         $this->job('Backend engineer on a closed listing', [], ['status' => 'closed']);
@@ -115,7 +153,7 @@ class WorkPreferencesTest extends TestCase
             'expected_salary_currency' => 'EUR',
             'expected_salary_period' => 'monthly',
             'expected_salary_tax_type' => 'gross',
-            'availability_date' => '2027-02-01',
+            'availability_date' => today()->addDays(10)->toDateString(),
             'willing_to_travel' => false,
         ])->assertOk();
 
@@ -128,7 +166,7 @@ class WorkPreferencesTest extends TestCase
         $this->getJson(self::API.'/recommendations')->assertOk()->assertJsonPath('meta.total', 0);
     }
 
-    public function test_radius_filters_by_actual_distance_and_does_not_infer_missing_coordinates(): void
+    public function test_radius_changes_ranking_by_actual_distance_and_does_not_infer_missing_coordinates(): void
     {
         $candidate = $this->seeker();
         $nearby = $this->job('Backend engineer nearby', ['location' => ['latitude' => 54.689, 'longitude' => 25.280]]);
@@ -157,7 +195,7 @@ class WorkPreferencesTest extends TestCase
         return $job;
     }
 
-    private function reference(string $kind, string $code, string $name, int $parent): int
+    private function reference(string $kind, string $code, string $name, ?int $parent = null): int
     {
         return DB::table('reference_entries')->insertGetId([
             'kind' => $kind, 'code' => $code, 'name' => $name, 'parent_id' => $parent,

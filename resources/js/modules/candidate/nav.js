@@ -3,8 +3,8 @@ export const navSections = [
         id: 'career',
         label: 'Career',
         items: [
-            { id: 'dashboard', label: 'Dashboard', to: '/candidate', exact: true, status: 'ready', icon: 'dashboard' },
-            { id: 'jobs', label: 'Find jobs', to: '/candidate/jobs', status: 'ready', icon: 'jobs' },
+            { id: 'dashboard', label: 'Dashboard', mobileLabel: 'Home', to: '/candidate', exact: true, status: 'ready', icon: 'dashboard' },
+            { id: 'jobs', label: 'Find jobs', mobileLabel: 'Jobs', to: '/candidate/jobs', status: 'ready', icon: 'jobs' },
             { id: 'recommendations', label: 'Recommendations', to: '/candidate/recommendations', status: 'ready', icon: 'search' },
         ],
     },
@@ -12,7 +12,8 @@ export const navSections = [
         id: 'profile',
         label: 'Profile and applications',
         items: [
-            { id: 'profile', label: 'My profile', to: '/candidate/profile', status: 'ready', icon: 'candidate' },
+            { id: 'profile', label: 'My profile', mobileLabel: 'Profile', to: '/candidate/profile', status: 'ready', icon: 'candidate' },
+            { id: 'preferences', label: 'Work preferences', to: '/candidate/preferences', status: 'ready', icon: 'advanced-search' },
             { id: 'resumes', label: 'My resumes', to: '/candidate/resumes', status: 'ready', icon: 'resume' },
             { id: 'applications', label: 'My applications', to: '/candidate/applications', status: 'ready', icon: 'documents' },
             { id: 'favorites', label: 'Favorites', to: '/candidate/favorites', status: 'ready', icon: 'favorites' },
@@ -24,7 +25,7 @@ export const navSections = [
         id: 'activity',
         label: 'Activity and settings',
         items: [
-            { id: 'messages', label: 'Messages', to: '/candidate/messages', status: 'ready', icon: 'messages' },
+            { id: 'messages', label: 'Messages', mobileLabel: 'Messages', to: '/candidate/messages', status: 'ready', icon: 'messages' },
             { id: 'notifications', label: 'Notifications', to: '/candidate/notifications', status: 'ready', icon: 'notifications' },
             { id: 'statistics', label: 'Statistics', to: '/candidate/statistics', status: 'ready', icon: 'statistics' },
             { id: 'privacy', label: 'Privacy', to: '/candidate/privacy', status: 'ready', icon: 'security' },

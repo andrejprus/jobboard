@@ -13,6 +13,13 @@ class Conversation extends Model
 
     protected $guarded = ['id'];
 
+    protected $hidden = ['company_bound'];
+
+    protected function casts(): array
+    {
+        return ['company_bound' => 'boolean'];
+    }
+
     public function employer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'employer_id');

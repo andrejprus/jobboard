@@ -9,6 +9,7 @@ use App\Http\Resources\JobEmployerResource;
 use App\Http\Resources\JobResource;
 use App\Models\AuditLog;
 use App\Models\Company;
+use App\Models\JobFormDetails;
 use App\Models\JobListing;
 use App\Models\PlatformSetting;
 use App\Support\Audit\AuditLogger;
@@ -176,6 +177,11 @@ class JobController extends Controller
             $this->applyLifecycle($job, $data['action'], $data['expires_at'] ?? null);
             $this->auditChanges($job, $audit, 'job.lifecycle');
             $job->save();
+            if ($data['action'] === 'extend' && ($form = JobFormDetails::forJob($job))) {
+                $details = $form->data;
+                $details['conditions']['application_deadline'] = $job->expires_at->toDateString();
+                $form->update(['data' => $details]);
+            }
         });
 
         return new JobEmployerResource($job);

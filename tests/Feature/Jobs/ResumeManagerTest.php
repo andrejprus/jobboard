@@ -2,8 +2,11 @@
 
 namespace Tests\Feature\Jobs;
 
+use App\Models\JobFormDetails;
+use App\Models\JobListing;
 use App\Models\User;
 use App\Support\Candidates\ResumeDocument;
+use App\Support\Recruitment\ReportFile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -60,6 +63,8 @@ class ResumeManagerTest extends TestCase
         $this->get($uploaded['versions'][0]['download_url'])->assertDownload('cv.docx');
 
         $realPdf = ResumeDocument::toPdf(['name' => 'Candidate'], 'classic');
+        $this->post(self::API, [...$metadata, 'file' => UploadedFile::fake()
+            ->createWithContent('cv.pdf', ReportFile::pdf([['PHP/JS and SQL']]))], $headers)->assertCreated();
         foreach ([
             UploadedFile::fake()->createWithContent('cv.pdf', "%PDF-1.7\nFake content"),
             UploadedFile::fake()->createWithContent('cv.docx', $realPdf),
@@ -71,6 +76,67 @@ class ResumeManagerTest extends TestCase
         }
     }
 
+    public function test_application_contract_preserves_answers_without_inventing_a_resume(): void
+    {
+        Sanctum::actingAs(User::factory()->create(['role' => 'seeker']));
+        $job = JobListing::factory()->create([
+            'screening_questions' => [
+                ['id' => 'weekends', 'label' => 'Can you work on weekends?', 'type' => 'boolean', 'required' => true],
+                ['id' => 'tools', 'label' => 'Which tools have you used?', 'type' => 'multiple', 'required' => true, 'choices' => ['PHP', 'SQLite']],
+            ],
+        ]);
+        $details = JobFormDetails::create(['job_id' => $job->id, 'data' => [
+            'application' => ['method' => 'internal', 'resume_required' => false, 'cover_letter_required' => true],
+        ]]);
+        $url = '/api/v1/candidate/jobs/'.$job->id.'/apply';
+        $answers = ['weekends' => false, 'tools' => ['SQLite', 'PHP']];
+
+        $this->getJson('/api/v1/public/jobs/'.$job->slug)
+            ->assertOk()->assertJsonPath('data.form.application.resume_required', false)
+            ->assertJsonPath('data.screening_questions.0.type', 'boolean');
+
+        $this->postJson($url, ['screening_key' => $job->screeningKey(), 'screening_answers' => $answers])
+            ->assertUnprocessable()->assertJsonValidationErrors('cover_letter');
+        $this->postJson($url, ['cover_letter' => 'Available in February', 'screening_key' => $job->screeningKey(),
+            'screening_answers' => ['weekends' => 'maybe', 'tools' => ['PHP', 'Unsupported']]])
+            ->assertUnprocessable()->assertJsonValidationErrors(['screening_answers.weekends', 'screening_answers.tools']);
+
+        $sent = $this->postJson($url, ['cover_letter' => 'Available in February', 'screening_key' => $job->screeningKey(), 'screening_answers' => $answers])
+            ->assertCreated()->assertJsonPath('application.answers.0.answer', false)
+            ->assertJsonPath('application.answers.1.answer', ['SQLite', 'PHP'])->json('application.id');
+        $this->get('/api/v1/candidate/applications/'.$sent.'/resume')->assertNotFound();
+
+        $candidate = auth()->user();
+        Sanctum::actingAs($this->admin());
+        $this->getJson('/api/v1/admin/applications')->assertOk()->assertJsonPath('data.0.has_resume', false);
+        Sanctum::actingAs($candidate);
+        $details->update(['data' => ['application' => ['method' => 'external', 'external_url' => 'https://example.test/jobs/123']]]);
+        $this->postJson($url)->assertUnprocessable()->assertJsonPath('message', 'This vacancy accepts applications on the employer’s website.');
+    }
+
+    public function test_extending_a_structured_vacancy_updates_the_deadline_and_restores_applications(): void
+    {
+        $employer = $this->employer();
+        $candidate = $this->seeker();
+        $job = JobListing::factory()->for($employer->company)->create(['expires_at' => now()->subDay()]);
+        JobFormDetails::create(['job_id' => $job->id, 'data' => [
+            'conditions' => ['application_deadline' => now()->subDay()->toDateString()],
+            'application' => ['method' => 'internal', 'resume_required' => false],
+        ]]);
+        $url = '/api/v1/candidate/jobs/'.$job->id.'/apply';
+
+        Sanctum::actingAs($candidate);
+        $this->postJson($url)->assertUnprocessable();
+        Sanctum::actingAs($employer);
+        $expiry = now()->addDays(3);
+        $this->postJson('/api/v1/employer/jobs/'.$job->id.'/actions', ['action' => 'extend', 'expires_at' => $expiry->toISOString()])
+            ->assertOk();
+        Sanctum::actingAs($candidate);
+        $this->getJson('/api/v1/public/jobs/'.$job->slug)
+            ->assertOk()->assertJsonPath('data.form.conditions.application_deadline', $expiry->toDateString());
+        $this->postJson($url)->assertCreated();
+    }
+
     private static function docx(bool $macro = false): UploadedFile
     {
         $path = tempnam(sys_get_temp_dir(), 'resume-test-docx-');
@@ -79,6 +145,7 @@ class ResumeManagerTest extends TestCase
         $zip->addFromString('[Content_Types].xml', '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
         $zip->addFromString('_rels/.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
         $zip->addFromString('word/document.xml', '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>PHP &amp; Laravel</w:t></w:r></w:p></w:body></w:document>');
+        $zip->addFromString('word/_rels/document.xml.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="mailto:resume@example.test" TargetMode="External"/></Relationships>');
         if ($macro) {
             $zip->addFromString('word/vbaProject.bin', 'macro');
         }

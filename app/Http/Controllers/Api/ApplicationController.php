@@ -13,7 +13,6 @@ use App\Support\Jobs\ScreeningQuestions;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -64,9 +63,8 @@ class ApplicationController extends Controller
         $user = $request->user();
         $form = $job->jobFormDetails?->publicProjection() ?? [];
         $options = $form['application'] ?? [];
-        $deadline = $form['conditions']['application_deadline'] ?? null;
 
-        if (! $job->isAvailable() || ($deadline && Carbon::parse($deadline)->endOfDay()->isPast())) {
+        if (! $job->isAvailable()) {
             return response()->json(['message' => 'This job is no longer accepting applications.'], 422);
         }
         if (($options['method'] ?? 'internal') === 'external') {

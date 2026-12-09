@@ -44,7 +44,7 @@ export const employer = Object.freeze({
  * `user`: an object logs that user in, `null` is a guest, undefined leaves the store untouched.
  * `before(auth)`: prepare the auth store before the component mounts.
  */
-export async function mountPage(Component, { path = '/', user, props, attachTo, before } = {}) {
+export async function mountPage(Component, { path = '/', user, props, attachTo, before, stubs } = {}) {
     const pinia = createPinia();
     setActivePinia(pinia);
     if (user !== undefined) useAuthStore().setUser(user ? structuredClone(user) : null);
@@ -52,7 +52,7 @@ export async function mountPage(Component, { path = '/', user, props, attachTo, 
     const router = makeRouter();
     await router.push(path);
     await router.isReady();
-    const wrapper = mount(Component, { props, attachTo, global: { plugins: [pinia, router] } });
+    const wrapper = mount(Component, { props, attachTo, global: { plugins: [pinia, router], stubs } });
     await flushPromises();
     return { wrapper, router, pinia, auth: useAuthStore() };
 }

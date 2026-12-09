@@ -3,7 +3,12 @@ import { computed, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import api, { errorMessage } from '@/services/api';
 
-const props = defineProps({ targetType: { type: String, required: true }, targetId: { type: Number, required: true }, companyId: { type: Number, default: null } });
+const props = defineProps({
+    targetType: { type: String, required: true },
+    targetId: { type: Number, required: true },
+    companyId: { type: Number, default: null },
+    conversationId: { type: Number, default: null },
+});
 const auth = useAuthStore();
 const capable = computed(() => ['candidate', 'employer'].includes(auth.cabinet));
 const reasons = { spam: 'Spam', scam: 'Suspected scam', discrimination: 'Discrimination', misleading: 'Misleading information', duplicate: 'Duplicate content', inappropriate: 'Inappropriate content', other: 'Other' };
@@ -17,9 +22,12 @@ async function submit() {
     pending.value = true;
     failure.value = '';
     try {
-        await api.post(`/v1/${auth.cabinet}/reports`, {
-            target_type: props.targetType,
-            target_id: props.targetId,
+        const chatReport = props.targetType === 'message' && props.conversationId;
+        const endpoint = chatReport
+            ? `/v1/${auth.cabinet}/messages/${props.conversationId}/reports`
+            : `/v1/${auth.cabinet}/reports`;
+        await api.post(endpoint, {
+            ...(chatReport ? { message_id: props.targetId } : { target_type: props.targetType, target_id: props.targetId }),
             reason: reason.value,
             details: details.value,
             ...(props.companyId ? { company_id: props.companyId } : {}),

@@ -32,6 +32,8 @@ const indicators = useWorkspaceIndicators('candidate');
 // one unlabeled section = one tab bar
 const sections = computed(() => visibleNav(navSections, { can: auth.can }));
 const tabs = computed(() => sections.value.flatMap((section) => section.items));
+const mobileTabs = computed(() => tabs.value.filter((item) => item.mobileLabel));
+const moreTabs = computed(() => tabs.value.filter((item) => !item.mobileLabel));
 const isActive = (item) => pathIsActive(route.path, item.to, item);
 
 const { open: menuOpen, root: menuRoot, toggle: menuToggle, hide: hideMenu, flip: flipMenu } = useDisclosure();
@@ -135,31 +137,35 @@ async function logout() {
 
     <nav :aria-label="copy.layout.mobileNavLabel" class="candidate-bottombar workspace-navigation fixed inset-x-0 bottom-0 z-30 md:hidden" data-test="bottom-bar">
       <div class="flex">
-      <ul role="list" class="flex min-w-0 flex-1 overflow-x-auto">
-        <li v-for="item in tabs" :key="item.id" class="min-w-20 flex-1 shrink-0">
+      <ul role="list" class="grid min-w-0 flex-1 auto-cols-fr grid-flow-col">
+        <li v-for="item in mobileTabs" :key="item.id" class="min-w-0">
           <RouterLink v-slot="{ href, navigate }" :to="item.to" custom>
             <a
               :href="href"
-              class="candidate-bottombar__link flex flex-col items-center gap-0.5 px-2 py-2 text-xs"
+              class="candidate-bottombar__link relative flex h-full min-h-11 flex-col items-center justify-center gap-0.5 px-1 py-2 text-xs"
               :aria-current="isActive(item) ? 'page' : undefined"
               :data-item="item.id"
               @click="navigate"
             >
               <UiIcon :name="item.icon" size="navigation" />
-              <span class="whitespace-nowrap">{{ language.text('navigation.candidate.' + item.id, item.label) }}</span>
+              <span class="text-center leading-tight wrap-anywhere">{{ language.text('navigation.candidate.mobile.' + item.id, item.mobileLabel) }}</span>
+              <span v-if="item.id === 'messages' && indicators.messages.value" class="absolute right-0.5 top-0 rounded bg-info-surface px-0.5 text-meta text-info">
+                {{ indicators.messages.value < 100 ? indicators.messages.value : '99+' }}<span class="sr-only"> unread</span>
+              </span>
               <span v-if="item.soon" class="sr-only">({{ copy.layout.soon }})</span>
             </a>
           </RouterLink>
         </li>
       </ul>
       <div ref="moreRoot" class="shrink-0 border-l border-subtle">
-        <button ref="moreToggle" type="button" class="flex h-full flex-col items-center justify-center gap-0.5 px-3 text-xs font-medium text-info" :aria-expanded="moreOpen" aria-controls="candidate-more-menu" @click="flipMore()">
+        <button ref="moreToggle" type="button" class="flex h-full min-h-11 min-w-16 flex-col items-center justify-center gap-0.5 px-2 text-xs font-medium text-info" :class="{ 'bg-info-surface': moreTabs.some(isActive) }" :aria-expanded="moreOpen" aria-controls="candidate-more-menu" @click="flipMore()">
           <UiIcon name="expand" size="inline" class="rotate-180" />
           {{ language.text('navigation.candidate.more', 'More') }}
         </button>
         <div v-if="moreOpen" id="candidate-more-menu" class="absolute inset-x-0 bottom-full max-h-[60vh] overflow-y-auto rounded-t-xl border border-subtle bg-surface p-3 shadow-ui-overlay">
           <div class="grid grid-cols-2 gap-1">
-            <RouterLink v-for="item in tabs" :key="item.id" :to="item.to" class="flex items-center gap-2 rounded-md p-2 text-sm text-strong hover:bg-info-surface" @click="hideMore()">
+            <RouterLink v-for="item in moreTabs" :key="item.id" :to="item.to" :aria-current="isActive(item) ? 'page' : undefined"
+              class="flex min-h-11 items-center gap-2 rounded-md p-2 text-sm text-strong hover:bg-info-surface" @click="hideMore()">
               <UiIcon :name="item.icon" class="text-info" />
               {{ language.text('navigation.candidate.' + item.id, item.label) }}
             </RouterLink>

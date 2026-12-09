@@ -12,8 +12,9 @@ vi.mock('@/services/api', async (importOriginal) => ({
 const admin = Object.freeze({ ...seeker, id: 1, name: 'Ada Admin', cabinet: 'admin', abilities: ['admin.users'] });
 
 const menu = (wrapper) => wrapper.find('[role="dialog"]');
-const menuOpen = (wrapper) => menu(wrapper).element.style.display !== 'none';
-const openMenu = (wrapper) => wrapper.find('button[type="button"]').trigger('click');
+const menuOpen = (wrapper) => menu(wrapper).exists();
+const openMenu = (wrapper) => wrapper.get('button[aria-haspopup="dialog"]').trigger('click');
+const mountPublic = (options) => mountPage(PublicLayout, { ...options, stubs: { teleport: true } });
 const desktopLinks = (wrapper) => wrapper.findAll('nav a').map((a) => a.text());
 // the desktop group on the right of the header that holds the account actions
 const desktopActions = (wrapper) => wrapper.findAll('nav > div').find((d) => d.text().includes('Log out')).findAll('a, button').map((el) => el.text());
@@ -89,9 +90,9 @@ describe('PublicLayout shell', () => {
     });
 
     it('regression: the header actions are the cabinet link, then Log out last (desktop and mobile)', async () => {
-        const { wrapper } = await mountPage(PublicLayout, { path: '/', user: employer });
+        const { wrapper } = await mountPublic({ path: '/', user: employer });
         expect(desktopActions(wrapper)).toEqual(['Employer cabinet', 'Log out']);
-        // the mobile menu uses the same order
+        await openMenu(wrapper);
         expect(mobileActions(wrapper)).toEqual(['Employer cabinet', 'Log out']);
 
         const asSeeker = await mountPage(PublicLayout, { path: '/', user: seeker });
@@ -127,15 +128,15 @@ describe('PublicLayout shell', () => {
     });
 
     it('opens and closes the mobile menu, and every mobile link closes it (guest)', async () => {
-        const { wrapper, router } = await mountPage(PublicLayout, { path: '/', user: null });
+        const { wrapper, router } = await mountPublic({ path: '/', user: null });
         expect(menuOpen(wrapper)).toBe(false);
 
         await openMenu(wrapper);
         expect(menuOpen(wrapper)).toBe(true);
+        const labels = menu(wrapper).findAll('a').map((a) => a.text());
         await menu(wrapper).find('button[type="button"]').trigger('click');
         expect(menuOpen(wrapper)).toBe(false);
 
-        const labels = menu(wrapper).findAll('a').map((a) => a.text()).filter((t) => t !== 'Job Board');
         expect(labels).toEqual(['Home', 'Find Jobs', 'Companies', 'About Us', 'Contact Us', 'Log in', 'Register']);
         for (const label of labels) {
             await openMenu(wrapper);
@@ -149,7 +150,7 @@ describe('PublicLayout shell', () => {
     it('every mobile link closes the menu and Log out signs out (employer)', async () => {
         api.post.mockRejectedValue(httpError(500));
         vi.spyOn(console, 'error').mockImplementation(() => {});
-        const { wrapper, router, auth } = await mountPage(PublicLayout, { path: '/jobs', user: employer });
+        const { wrapper, router, auth } = await mountPublic({ path: '/jobs', user: employer });
 
         await openMenu(wrapper);
         expect(menu(wrapper).text()).toContain('Erin Employer');

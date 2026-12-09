@@ -6,7 +6,7 @@ JobBoard has three signed-in workspaces and a public site. Each workspace has it
 | --- | --- | --- | --- |
 | Public site | `/`, `/jobs`, `/companies/:slug` | `/api/v1/public` | Browse open jobs and company profiles, read published content and retrieve managed reference data |
 | Administration | `/admin` | `/api/v1/admin` | Platform dashboard, catalogs, verification, moderation, references, translations, content, monitoring and audit |
-| Career | `/candidate` | `/api/v1/candidate` | Profile, timeline, résumés, search, applications, interviews, messages and privacy |
+| Career | `/candidate` | `/api/v1/candidate` | Profile, timeline, work preferences, résumés, search, applications, interviews, messages and privacy |
 | Recruitment | `/employer` | `/api/v1/employer` | Company and team, vacancies, recruitment pipeline, interviews, tasks, scorecards, talent pool and reports |
 
 ## Access and files
@@ -15,6 +15,10 @@ JobBoard has three signed-in workspaces and a public site. Each workspace has it
 - Candidate search evaluates the privacy setting, company verification, prior applications, blocked companies and platform moderation before returning results. Public candidate profiles require explicit public visibility. Contact fields have separate consent controls.
 - Application documents use the private local disk. The candidate owns the source résumé. Each submitted application retains its selected version, and a candidate can also grant a company a version-specific download. A company grant is revocable. Company staff need the relevant job or candidate permission. Administrative application downloads require `admin.pii`, a justification and an audit record. Message review requires the relevant complaint and `admin.messages.review`.
 - Legacy job, application, chat and lookup endpoints remain available for established clients. Private fields previously exposed by legacy JSON, static resume URLs or email are now filtered using the same access rules. Scope-linked emails open the corresponding hiring record.
+- Account operations use `/api/v1/account`. Separate registration forms open at `/register/candidate` and `/register/employer`. Password recovery and email verification use expiring links. Own session controls are available at `/account/sessions`.
+- Employers create and edit vacancies through the revisioned JobForm draft routes. Published descriptions use a restricted Tiptap document. The application stores an immutable attachment or selected résumé version and a snapshot of the submitted screening answers.
+- Candidate work preferences are independent of public and employer profile data. The recommendations query compares available job evidence with supplied preferences. Geolocation and optional data stay private and are excluded from employer payloads unless explicitly represented in an allowed professional field.
+- Applicants and employers open their own messages route. Chat history and attachments are authorized for the exact participant and associated company. Blocking prevents two-way sending and leaves the history accessible. Message reports use a conversation-scoped endpoint and go to the administration queue.
 
 ## Data behind the dashboards
 

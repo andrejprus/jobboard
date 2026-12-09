@@ -5,6 +5,7 @@ const language = useLanguageStore();
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterView, useRouter } from 'vue-router'
 import UiIcon from '@/components/icons/UiIcon.vue';
+import UiDrawer from '@/components/ui/UiDrawer.vue';
 import api from '@/services/api'
 import Footer from '@/components/layout/Footer.vue'
 import SkipLink from '@/components/navigation/SkipLink.vue'
@@ -70,7 +71,7 @@ const navigation = [
         </div>
         <LanguageSelect />
         <div class="flex lg:hidden">
-          <button type="button" class="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-secondary" @click="mobileMenuOpen = true">
+          <button type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-secondary" aria-haspopup="dialog" :aria-expanded="mobileMenuOpen" @click="mobileMenuOpen = true">
             <span class="sr-only">Open main menu</span>
             <UiIcon name="menu" size="primary" />
           </button>
@@ -101,50 +102,26 @@ const navigation = [
              <button @click="handleLogout" class="text-sm font-semibold leading-6 text-strong hover:text-danger">Log out</button>
         </div>
       </nav>
-      <!-- Mobile menu, show/hide based on menu state. -->
-        <div v-show="mobileMenuOpen" class="lg:hidden" role="dialog" aria-modal="true">
-            <!-- Background backdrop, show/hide based on slide-over state. -->
-            <div class="fixed inset-0 z-10"></div>
-            <div class="fixed inset-y-0 right-0 z-10 w-full overflow-y-auto bg-surface px-6 py-6 sm:max-w-sm sm:ring-1 sm:ring-gray-900/10">
-                <div class="flex items-center justify-between">
-                    <router-link to="/" class="-m-1.5 p-1.5">
-                        <span class="inline-flex items-center gap-2 text-card-title font-bold text-strong"><UiIcon name="jobs" size="navigation" class="text-primary" /> Job Board</span>
-                    </router-link>
-                    <button type="button" class="-m-2.5 rounded-md p-2.5 text-secondary" @click="mobileMenuOpen = false">
-                        <span class="sr-only">Close menu</span>
-                        <UiIcon name="close" size="navigation" />
-                    </button>
-                </div>
-                <div class="mt-6 flow-root">
-                    <div class="-my-6 divide-y divide-gray-500/10">
-                        <div class="space-y-2 py-6">
-                            <router-link
-                                v-for="item in navigation"
-                                :key="item.name"
-                                :to="item.to"
-                                class="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-strong hover:bg-canvas"
-                                active-class="text-primary bg-canvas"
-                                @click="mobileMenuOpen = false"
-                            >
-                                {{ language.text('navigation.public.' + item.id, item.name) }}
-                            </router-link>
-                        </div>
-                        <div class="py-6 space-y-2" v-if="!authStore.isAuthenticated">
-                            <router-link to="/login" class="-mx-3 block rounded-lg px-3 py-2.5 text-base font-semibold leading-7 text-strong hover:bg-canvas" @click="mobileMenuOpen = false">Log in</router-link>
-                             <router-link to="/register" class="-mx-3 block rounded-lg px-3 py-2.5 text-base font-semibold leading-7 text-primary hover:bg-canvas" @click="mobileMenuOpen = false">Register</router-link>
-                        </div>
-                        <div class="py-6 space-y-2" v-if="authStore.isAuthenticated">
-                             <div class="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-strong bg-canvas">
-                                {{ authStore.user?.name }}
-                             </div>
-                             <router-link v-if="canPublish" to="/employer/jobs/new" class="workspace-action inline-flex items-center gap-2 text-sm font-semibold text-info"><UiIcon name="add" size="button" /> Post a job</router-link>
-             <router-link v-if="cabinetLabel" :to="authStore.homePath" class="-mx-3 block rounded-lg px-3 py-2.5 text-base font-semibold leading-7 text-primary hover:bg-canvas" data-test="cabinet-link" @click="mobileMenuOpen = false">{{ cabinetLabel }}</router-link>
-                             <button @click="handleLogout(); mobileMenuOpen = false" class="-mx-3 block w-full text-left rounded-lg px-3 py-2.5 text-base font-semibold leading-7 text-danger hover:bg-canvas">Log out</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+      <UiDrawer v-model:open="mobileMenuOpen" size="sm" title="Main menu" close-label="Close menu">
+        <nav class="grid gap-1 font-semibold text-strong" aria-label="Mobile">
+          <RouterLink v-for="item in navigation" :key="item.id" :to="item.to"
+            class="rounded-md px-3 py-2.5 hover:bg-canvas" active-class="text-primary bg-canvas" @click="mobileMenuOpen = false">
+            {{ language.text('navigation.public.' + item.id, item.name) }}
+          </RouterLink>
+          <div class="mt-3 grid gap-1 border-t border-subtle pt-3">
+            <template v-if="!authStore.isAuthenticated">
+              <RouterLink to="/login" class="rounded-md px-3 py-2.5 hover:bg-canvas" @click="mobileMenuOpen = false">Log in</RouterLink>
+              <RouterLink to="/register" class="rounded-md px-3 py-2.5 text-primary hover:bg-canvas" @click="mobileMenuOpen = false">Register</RouterLink>
+            </template>
+            <template v-else>
+              <p class="break-words px-3 py-2 text-secondary">{{ authStore.user?.name }}</p>
+              <RouterLink v-if="canPublish" to="/employer/jobs/new" class="rounded-md px-3 py-2.5 text-info hover:bg-canvas" @click="mobileMenuOpen = false">Post a job</RouterLink>
+              <RouterLink v-if="cabinetLabel" :to="authStore.homePath" class="rounded-md px-3 py-2.5 text-primary hover:bg-canvas" data-test="cabinet-link" @click="mobileMenuOpen = false">{{ cabinetLabel }}</RouterLink>
+              <button type="button" class="rounded-md px-3 py-2.5 text-left text-danger hover:bg-canvas" @click="handleLogout(); mobileMenuOpen = false">Log out</button>
+            </template>
+          </div>
+        </nav>
+      </UiDrawer>
     </header>
     <p v-if="maintenanceBanner" class="bg-warning-surface px-4 py-2 text-center text-sm text-warning" role="status">{{ maintenanceBanner }}</p>
     <main id="main" tabindex="-1" class="grow focus:outline-none">

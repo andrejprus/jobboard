@@ -53,6 +53,21 @@ class CandidateDirectoryResource extends JsonResource
                 'job_type_ids', 'work_formats', 'schedule', 'minimum_salary', 'desired_salary',
                 'currency', 'salary_period', 'travel', 'relocate', 'available_from',
             ]);
+            $stored = $profile['job_preferences'] ?? [];
+            foreach ([
+                'desired_categories' => 'category_ids', 'preferred_work_modes' => 'work_formats',
+                'expected_salary_min' => 'minimum_salary', 'expected_salary_max' => 'desired_salary',
+                'expected_salary_currency' => 'currency', 'expected_salary_period' => 'salary_period',
+                'availability_date' => 'available_from', 'preferred_schedule' => 'schedule',
+                'willing_to_relocate' => 'relocate', 'willing_to_travel' => 'travel',
+            ] as $source => $target) {
+                if (array_key_exists($source, $stored)) {
+                    $data['preferences'][$target] = $stored[$source];
+                }
+            }
+            if (array_key_exists('desired_job_title', $stored)) {
+                $data['preferences']['desired_positions'] = array_values(array_filter([$stored['desired_job_title']]));
+            }
         }
         if ($this->detailed) {
             $fields = [

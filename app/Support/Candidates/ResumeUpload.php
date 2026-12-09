@@ -2,6 +2,7 @@
 
 namespace App\Support\Candidates;
 
+use App\Support\Jobs\JobDescription;
 use Closure;
 use DOMDocument;
 use DOMXPath;
@@ -63,10 +64,18 @@ final class ResumeUpload implements ValidationRule
         }
 
         $names = static fn (string $contents): string => preg_replace_callback('/#([a-f0-9]{2})/i', fn (array $hex) => chr(hexdec($hex[1])), $contents);
-        $active = static fn (string $contents): bool => preg_match(
-            '~/(?:JavaScript|JS|Launch|RichMedia|EmbeddedFile|EmbeddedFiles|Filespec|SubmitForm|ImportData|XFA|OpenAction|AA|Encrypt)(?=[\x00-\x20/<>\[\](){}/%]|$)~i',
-            $names($contents),
-        ) === 1;
+        $active = static function (string $contents) use ($names): bool {
+            // Text operands can contain terms such as PHP/JS without naming an action.
+            $textOperands = <<<'PATTERN'
+~(?<text>\((?:\\[^\r\n]|[^()\\\r\n]++|(?&text))*+\))(?=[\x09\x20]+Tj\b)~
+PATTERN;
+            $filtered = preg_replace($textOperands, '()', $contents) ?? $contents;
+
+            return preg_match(
+                '~/(?:JavaScript|JS|Launch|RichMedia|EmbeddedFile|EmbeddedFiles|Filespec|SubmitForm|ImportData|XFA|OpenAction|AA|Encrypt)(?=[\x00-\x20/<>\[\](){}/%]|$)~i',
+                $names($filtered),
+            ) !== 0;
+        };
         if ($active($data)) {
             return false;
         }
@@ -162,9 +171,12 @@ final class ResumeUpload implements ValidationRule
             return false;
         }
         foreach ($relationships->getElementsByTagNameNS('*', 'Relationship') as $relation) {
+            $target = $relation->getAttribute('Target');
+            $mailLink = str_starts_with(strtolower($target), 'mailto:')
+                && filter_var(substr($target, 7), FILTER_VALIDATE_EMAIL);
             if (strcasecmp($relation->getAttribute('TargetMode'), 'External') === 0
                 && (! str_ends_with($relation->getAttribute('Type'), '/hyperlink')
-                    || ! \App\Support\Jobs\JobDescription::safeUrl($relation->getAttribute('Target')))) {
+                    || (! $mailLink && ! JobDescription::safeUrl($target)))) {
                 return false;
             }
         }

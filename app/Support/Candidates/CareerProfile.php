@@ -41,7 +41,9 @@ final class CareerProfile
             'experience' => in_array('work', $entryTypes, true),
             'education' => in_array('education', $entryTypes, true) || in_array('certificate', $entryTypes, true),
             'languages' => in_array('language', $entryTypes, true),
-            'preferences' => filled($profile['preferences']['desired_positions'] ?? null),
+            'preferences' => filled($profile['job_preferences']['desired_job_title'] ?? null)
+                || filled($profile['job_preferences']['desired_categories'] ?? null)
+                || filled($profile['preferences']['desired_positions'] ?? null),
             'resume' => $hasResume,
         ];
 

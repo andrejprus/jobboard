@@ -10,7 +10,7 @@ class ConversationPolicy
 {
     public function view(User $user, Conversation $conversation): bool
     {
-        if (! $conversation->hasParticipant($user)) {
+        if ($user->isBlocked() || ! $conversation->hasParticipant($user)) {
             return false;
         }
         if ($user->isSeeker()) {
@@ -21,10 +21,16 @@ class ConversationPolicy
         }
 
         $job = $conversation->jobListing;
+        if ($job !== null && $conversation->company_id !== null && (int) $job->company_id !== (int) $conversation->company_id) {
+            return false;
+        }
         $company = $job?->company ?? $conversation->company;
+        if ($company === null) {
+            return $job === null && ! $conversation->company_bound;
+        }
 
-        return $company === null
-            || ($job !== null && CompanyAccess::allows($user, $company, CompanyAccess::JOBS_VIEW, $job->id))
-            || ($job === null && CompanyAccess::allows($user, $company, CompanyAccess::CANDIDATES_SEARCH));
+        return $job !== null
+            ? CompanyAccess::allows($user, $company, CompanyAccess::JOBS_VIEW, $job->id)
+            : CompanyAccess::allows($user, $company, CompanyAccess::CANDIDATES_SEARCH);
     }
 }

@@ -308,12 +308,13 @@ describe('EmployerLayout', () => {
 
 describe('CandidateLayout', () => {
     const open = (path = '/candidate', user = USERS.candidate, extra = {}) => mountApp({ path, user, ...extra });
+    const mobileLabels = candidateNav.flatMap(({ items }) => items).filter((item) => item.mobileLabel).map((item) => item.mobileLabel);
 
     it('renders grouped sidebar links and mobile navigation from the same configuration', async () => {
         const { wrapper } = await open();
         const clean = (t) => t.replace('(Soon)', '').replace('Soon', '').trim();
         expect(texts(wrapper, '[data-test="tabs"] a[data-item]').map(clean)).toEqual(labelsOf(candidateNav));
-        expect(texts(wrapper, '[data-test="bottom-bar"] a[data-item]').map(clean)).toEqual(labelsOf(candidateNav));
+        expect(texts(wrapper, '[data-test="bottom-bar"] a[data-item]').map(clean)).toEqual(mobileLabels);
         expect(texts(wrapper, 'nav h2')).toEqual(candidateNav.map((section) => section.label));
         // no sidebar
         expect(wrapper.find('aside[data-test]').exists()).toBe(false);
@@ -323,7 +324,7 @@ describe('CandidateLayout', () => {
         vi.stubEnv('DEV', false);
         const { wrapper } = await open();
         expect(texts(wrapper, '[data-test="tabs"] a[data-item]')).toEqual(readyLabelsOf(candidateNav));
-        expect(texts(wrapper, '[data-test="bottom-bar"] a[data-item]')).toEqual(readyLabelsOf(candidateNav));
+        expect(texts(wrapper, '[data-test="bottom-bar"] a[data-item]')).toEqual(mobileLabels);
         expect(wrapper.find('[data-test="soon-badge"]').exists()).toBe(false);
     });
 

@@ -25,6 +25,9 @@ export default defineConfig({
             '@': fileURLToPath(new URL('./resources/js', import.meta.url)),
         },
     },
+    optimizeDeps: {
+        include: ['@tiptap/vue-3', '@tiptap/starter-kit', '@tiptap/extension-link'],
+    },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],

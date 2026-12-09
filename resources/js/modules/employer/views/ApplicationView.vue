@@ -75,7 +75,7 @@ function addNote() {
             <dl v-if="data.answers?.length" class="mt-3 space-y-2 text-sm">
               <div v-for="answer in data.answers" :key="answer.id">
                 <dt class="font-semibold">{{ answer.question }}</dt>
-                <dd class="whitespace-pre-line text-secondary">{{ answer.answer ?? 'No response' }}</dd>
+                <dd class="whitespace-pre-line text-secondary">{{ formatScreeningAnswer(answer.answer) }}</dd>
               </div>
             </dl>
             <RouterLink :to="scoped(`/employer/candidates/${data.candidate.id}`)" class="mt-4 inline-block text-sm font-semibold text-info">Professional profile</RouterLink>

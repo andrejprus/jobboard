@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Support\Chat;
+
+use App\Models\Application;
+use App\Models\Conversation;
+use App\Models\Recruitment\RecruitmentInterview;
+use App\Models\User;
+use App\Support\Cabinets\CandidateVisibility;
+use App\Support\Candidates\Applications;
+use App\Support\Candidates\ProfileAssets;
+use App\Support\Companies\CompanyAccess;
+use Illuminate\Database\Eloquent\Collection;
+
+final class ChatContext
+{
+    public static function for(User $actor, Conversation $conversation): array
+    {
+        $contact = self::contact($actor, $conversation);
+        $blocks = ChatBlocks::state($actor->id, $contact['id']);
+        $job = $conversation->jobListing;
+        $company = $job?->company ?? $conversation->company;
+
+        return [
+            'blocked_by_me' => $blocks['blocked_by_me'],
+            'sending_allowed' => ChatAccess::sendingAllowed($actor, $conversation, $blocks),
+            'contact' => $contact,
+            'company' => $company ? [...$company->only(['id', 'name']), 'logo' => self::safeUrl($company->logo)] : null,
+            'job' => $job?->only(['id', 'title', 'slug']),
+            'application' => self::application($actor, $conversation),
+        ];
+    }
+
+    public static function contact(User $actor, Conversation $conversation): array
+    {
+        $contact = ChatAccess::contact($actor, $conversation);
+        $company = $conversation->jobListing?->company ?? $conversation->company;
+        $avatar = null;
+        if ($actor->isEmployer() && $company && CompanyAccess::allows($actor, $company, CompanyAccess::CANDIDATES_SEARCH)
+            && CandidateVisibility::allows($contact, $company)) {
+            $value = ProfileAssets::avatarUrl($contact->careerProfile?->data ?? [], $contact->id, 'employer', $company->id);
+            $avatar = str_starts_with($value ?? '', '/api/v1/employer/') ? $value : self::safeUrl($value);
+        } elseif ($actor->isSeeker()) {
+            $avatar = self::safeUrl($company?->logo);
+        }
+
+        return [...$contact->only(['id', 'name']), 'avatar_url' => $avatar];
+    }
+
+    private static function application(User $actor, Conversation $conversation): ?array
+    {
+        $job = $conversation->jobListing;
+        if ($job === null || ($actor->isEmployer() && ! CompanyAccess::allows($actor, $job->company, CompanyAccess::APPLICATIONS_VIEW, $job->id))) {
+            return null;
+        }
+
+        $record = Application::query()->where('job_id', $job->id)->where('user_id', $conversation->seeker_id)->first();
+        if ($record === null) {
+            return null;
+        }
+        $record->setRelation('job', $job);
+        Applications::attachHistory(new Collection([$record]));
+        $interviews = RecruitmentInterview::query()->where('company_id', $job->company_id)->where('application_id', $record->id)
+            ->orderByDesc('starts_at')->limit(15)->get()->map(fn (RecruitmentInterview $item) => [
+                ...$item->only(['id', 'timezone', 'format', 'status']),
+                'starts_at' => $item->starts_at->toIso8601String(),
+                'ends_at' => $item->ends_at->toIso8601String(),
+            ])->all();
+
+        return [
+            'id' => $record->id, 'status' => Applications::publicStatus($record),
+            'created_at' => $record->created_at?->toIso8601String(),
+            'history' => $record->getRelation('public_history')->values()->all(),
+            'interviews' => $interviews,
+        ];
+    }
+
+    private static function safeUrl(?string $url): ?string
+    {
+        return $url && filter_var($url, FILTER_VALIDATE_URL) && in_array(strtolower(parse_url($url, PHP_URL_SCHEME) ?? ''), ['http', 'https'], true)
+            ? $url : null;
+    }
+}

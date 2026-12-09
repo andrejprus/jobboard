@@ -42,7 +42,7 @@ const originState = computed(() => origin.latitude === null && origin.longitude 
 const pendingPatch = computed(() => saved.value === null ? {} : Object.fromEntries(
     Object.keys(fieldDefaults).map((key) => {
         if (key === 'search_origin') return [key, originState.value];
-        return [key, form[key] === '' ? null : form[key]];
+        return [key, form[key] === '' ? null : form[key] ?? null];
     }).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(saved.value[key])),
 ));
 

@@ -1,17 +1,20 @@
 <script setup>
-import { computed } from 'vue';
-import { useRoute } from 'vue-router';
+import { computed, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import candidateApi from '../api';
 import { button, card, primary, useCandidateResource } from '../career';
 import CandidateIdentityForm from './profile/CandidateIdentityForm.vue';
 import EntrySection from './profile/EntrySection.vue';
-import LegacyPreferences from './profile/LegacyPreferences.vue';
 
 const route = useRoute();
+const router = useRouter();
 const profileSections = { identity: 'Personal identity', professional: 'Professional profile', contact: 'Contacts and links', location: 'Location and localization' };
 const careerSections = { work: 'Work history', education: 'Education', certificate: 'Certifications', skill: 'Skills', language: 'Languages', portfolio: 'Portfolio' };
-const sections = { ...profileSections, ...careerSections, preferences: 'Job preferences' };
+const sections = { ...profileSections, ...careerSections };
+watch(() => route.query.section, (section) => {
+    if (section === 'preferences') router.replace({ name: 'candidate.preferences' });
+}, { immediate: true });
 const current = computed(() => typeof route.query.section === 'string' && Object.hasOwn(sections, route.query.section) ? route.query.section : 'identity');
 const { data, busy, error, refresh } = useCandidateResource(() => candidateApi.get('/profile'));
 </script>
@@ -42,7 +45,6 @@ const { data, busy, error, refresh } = useCandidateResource(() => candidateApi.g
             <template v-else-if="data?.profile">
                 <CandidateIdentityForm v-if="Object.hasOwn(profileSections, current)" :profile="data" :section="current" @saved="data = $event" />
                 <EntrySection v-else-if="Object.hasOwn(careerSections, current)" :key="current" :type="current" :skills="data.skills" @saved="refresh()" />
-                <LegacyPreferences v-else :profile="data" @saved="data = $event" />
             </template>
         </div>
     </div>

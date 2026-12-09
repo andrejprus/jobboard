@@ -77,6 +77,7 @@ Route::middleware(['auth:sanctum', EnsureAccountIsActive::class])->group(functio
                 Route::get('messages', [ChatController::class, 'index'])->name('messages.index');
                 Route::get('messages/{conversation}', [ChatController::class, 'show'])->whereNumber('conversation')->name('messages.show');
                 Route::post('messages/{conversation}', [ChatController::class, 'sendMessage'])->whereNumber('conversation')->name('messages.send');
+                require base_path('routes/api/v1/audience/chat.php');
                 if ($audience === 'employer') {
                     Route::post('messages', [ChatController::class, 'store'])->name('messages.start');
                 }

@@ -145,7 +145,7 @@ describe('the pages the brief names', () => {
         expect(await viewOf(candidate['/candidate/profile'])).toBe((await import('@/modules/candidate/views/ProfileView.vue')).default);
         expect(await viewOf(candidate['/candidate/messages'])).toBe(await legacy('ChatView.vue'));
         expect(await viewOf(employer['/employer/messages'])).toBe(await legacy('ChatView.vue'));
-        expect(await viewOf(employer['/employer/jobs/new'])).toBe(await legacy('Jobs/JobCreate.vue'));
+        expect(await viewOf(employer['/employer/jobs/new'])).toBe((await import('@/modules/employer/job-form/JobFormView.vue')).default);
         expect(await viewOf(employer['/employer/jobs/:id/matches'])).toBe(await legacy('Employer/CandidateMatch.vue'));
         expect(await viewOf(employer['/employer/candidate-search'])).toBe(await legacy('Employer/CandidateSearch.vue'));
         expect(await viewOf(employer['/employer/alerts'])).toBe(await legacy('Employer/ResumeAlerts.vue'));
@@ -154,7 +154,7 @@ describe('the pages the brief names', () => {
     it('has the route paths of the target model', () => {
         const paths = (audience) => Object.keys(tree(audience)).map((p) => p.replace(`/${audience}`, '') || '').sort();
         expect(paths('admin')).toEqual(['', '/analytics', '/applications', '/audit-log', '/backup', '/candidates', '/companies', '/content', '/jobs', '/moderation', '/monitoring', '/references', '/settings', '/translations', '/users', '/verification'].sort());
-        expect(paths('candidate')).toEqual(['', '/applications', '/favorites', '/interviews', '/jobs', '/messages', '/notifications', '/privacy', '/profile', '/recommendations', '/resumes', '/saved-searches', '/settings', '/statistics'].sort());
+        expect(paths('candidate')).toEqual(['', '/applications', '/favorites', '/interviews', '/jobs', '/messages', '/notifications', '/preferences', '/privacy', '/profile', '/recommendations', '/resumes', '/saved-searches', '/settings', '/statistics'].sort());
         expect(paths('employer')).toEqual(expect.arrayContaining(['', '/alerts', '/analytics', '/calendar', '/candidate-search', '/candidates', '/company', '/jobs', '/jobs/:id/matches', '/jobs/new', '/messages', '/notifications', '/pipeline', '/reports', '/settings', '/tasks', '/talent-pool', '/team']));
     });
 

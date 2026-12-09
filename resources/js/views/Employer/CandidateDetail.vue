@@ -109,9 +109,9 @@ function safeUrl(value) {
         <dl class="mt-3 grid gap-3 text-sm sm:grid-cols-2">
           <div v-if="preferences.work_formats?.length"><dt class="text-muted">Format</dt><dd>{{ preferences.work_formats.join(', ') }}</dd></div>
           <div v-if="preferences.available_from"><dt class="text-muted">Available from</dt><dd>{{ preferences.available_from }}</dd></div>
-          <div v-if="preferences.minimum_salary || preferences.desired_salary">
+          <div v-if="preferences.minimum_salary != null || preferences.desired_salary != null">
             <dt class="text-muted">Salary expectations</dt>
-            <dd>{{ [preferences.minimum_salary, preferences.desired_salary].filter(Boolean).join(' – ') }} {{ preferences.currency }} {{ preferences.salary_period ? `/ ${preferences.salary_period}` : '' }}</dd>
+            <dd>{{ [preferences.minimum_salary, preferences.desired_salary].filter((value) => value != null).join(' – ') }} {{ preferences.currency }} {{ preferences.salary_period ? `/ ${preferences.salary_period}` : '' }}</dd>
           </div>
           <div v-if="preferences.desired_positions?.length"><dt class="text-muted">Desired positions</dt><dd>{{ preferences.desired_positions.join(', ') }}</dd></div>
         </dl>

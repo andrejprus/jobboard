@@ -27,7 +27,7 @@ class ApplicationResource extends JsonResource
             ] : null,
             'cover_letter' => $this->cover_letter,
             'answers' => $this->screening_answers ?? [],
-            'resume' => ApplicationDocuments::isResumePath($this->resume_path) ? [
+            'resume' => ApplicationDocuments::isResumePath((string) $this->resume_path) ? [
                 'version' => $version?->version,
                 'name' => $version?->original_name,
                 'download_url' => '/api/v1/candidate/applications/'.$this->id.'/resume',
