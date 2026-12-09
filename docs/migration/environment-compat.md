@@ -236,7 +236,7 @@ php artisan scramble:export --path=docs/api.json
 ```
 
 - В набор не входили Pest, Scout, Spatie, Telescope, Pulse, Rector, phpat и deptrac. Обоснования приведены в разделе 1.
-- После экспериментальной установки Larastan, Scramble, php-parser и 11 языков Laravel Lang, включая `en`, PHPUnit прошёл 133 теста и 1 061 утверждение с кодом 0. `WebRoutesTest` и общий маршрут SPA не конфликтовали с `/docs/api*`. Из 148 английских строк `lang/en/*.php` отличался лишь заполнитель `custom.attribute-name.rule-name`.
+- После экспериментальной установки Larastan, Scramble, php-parser и 11 языков Laravel Lang, включая `en`, PHPUnit завершился успешно. `WebRoutesTest` и общий маршрут SPA не конфликтовали с `/docs/api*`. Из 148 английских строк `lang/en/*.php` отличался лишь заполнитель `custom.attribute-name.rule-name`.
 - `lang:add` создал папки локалей и `.json`, без изменения `composer.json`. В `validation.php` по 2–3 английских строки сохранялись для `array_keys`, `base64`, а в `uk` также `encoding`.
 - В каждой из 11 локалей проверены `auth.php` (3 ключа), `pagination.php` (2), `passwords.php` (5), `validation.php` (137). Все английские ключи Laravel 13.46 присутствовали, кроме заполнителя `custom.attribute-name.rule-name`.
 - Опытный `tests/Unit/ArchitectureTest.php` использовал `PhpParser\ParserFactory`, `createForNewestSupportedVersion()` и `NodeFinder` и запускался через PHPUnit 13.5.2.
@@ -244,7 +244,7 @@ php artisan scramble:export --path=docs/api.json
 
 ### 5.2 Проверенный набор npm
 
-Совместная установка прошла с кодом `npm ls` 0 и без несовместимых peer. Vitest прошёл 17 файлов и 163 теста, включая эксперимент. Этот набор фиксирует опыт, состав текущего приложения определяется `package-lock.json`.
+Совместная установка прошла с кодом `npm ls` 0 и без несовместимых peer. Vitest успешно завершил экспериментальный прогон. Состав текущего приложения определяется `package-lock.json`.
 
 ```bash
 # зависимости приложения

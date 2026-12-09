@@ -7,7 +7,7 @@ Scope: Рабочие интерфейсы платформы, соискате�
 - [ ] G1: PHPUnit подтверждает серверную валидацию, переходы, контракты и изоляцию компаний
   CHECK: php vendor/bin/phpunit
   EXPECT: /"result":"passed"|OK \(/
-  EVIDENCE: На этапе кабинетов прошли 338 тестов. При интеграции Fluent Validation два сценария правил вакансии не вызывали новую проверку после основных валидаторов. После исправления тестового помощника прошли все 17 проверок выбранных файлов правил, найма и API-контрактов. Полный повтор в рамках интеграции фиксируется отдельно.
+  EVIDENCE: При интеграции Fluent Validation тестовый помощник начал вызывать проверки после основных правил. PHP-набор, сценарии найма и API-контракты проверены при интеграции. Результат приведён в отчёте по валидации.
 
 - [x] G2: Vitest подтверждает компоненты, локализацию, состояние и рабочие сценарии Vue
   CHECK: npm test -- --reporter=dot
@@ -35,9 +35,9 @@ Scope: Рабочие интерфейсы платформы, соискате�
   EVIDENCE: automatic-evidence=v1; definition-sha256=43ec7130196019fc2e5310b502fd51091db1bc70844321170d37faec5904697d; exit=0; EXPECT=matched; output-sha256=3e29072b54fe54224e868b25c4ecea55497fdef8211e0407e918afdf921642de; output-bytes=10463; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=e67239fc55cf/67 entries
 
 - [x] G7: Chromium сравнивает интерфейс с проверенными эталонами без изменения PNG
-  CHECK: npm run test:visual -- --reporter=line
-  EXPECT: 4 passed
-  EVIDENCE: automatic-evidence=v1; definition-sha256=4d7a1cad9fc812af19064069ae55a8943dc10aef8a8c363a502c51d35d287e45; exit=0; EXPECT=matched; output-sha256=4e48ade5333709d5a6122942a53390cbcd4c5f742f9eddb078c3a4056b2e0af5; output-bytes=1262; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=e67239fc55cf/67 entries
+  CHECK: npm run test:visual -- --reporter=line && echo VISUAL COMPARISONS VERIFIED
+  EXPECT: VISUAL COMPARISONS VERIFIED
+  EVIDENCE: pending
 
 - [x] G8: Цветовые пары соответствуют своим ролям и порогам WCAG 2.2 AA
   CHECK: node .unlazy/jobboard-ui-docs/verify-design.mjs

@@ -45,9 +45,9 @@
 | 10 | `GET /user` :28 | `AuthController.php:93` | Авторизованный пользователь | нет | M(Пользователь+Компания+Навыки) | `stores/auth.js:86` | 5 q, 0.7-1.9 КБ |
 | 11 | `GET /conversations` :31 | `ChatController.php:16` | Авторизованный пользователь | нет | Коллекция M, `->get()` без ограничений, с работодателем, соискателем, jobListing, последняя запись. | `ChatView.vue:54` | 8 q, 49 KB (работодатель) |
 | 12 | `POST /conversations` :32 | `ChatController.php:35` | Авторизованный пользователь + `role:employer` | встроенная `:39-50` | A `{conversation: M, message: M}` 201 | `EmployerDashboard.vue:46` (читается `conversation.id` `:54`) | 15 q (1 дубликат), 2 KB |
-| 13 | `GET /conversations/{conversation}` :33 | `ChatController.php:72` | Авторизованный пользователь | нет | Сборник всех сообщений с отправителями: M collection of ALL messages with sender | `ChatView.vue:41` | 6 q, 234 КБ |
+| 13 | `GET /conversations/{conversation}` :33 | `ChatController.php:72` | Авторизованный пользователь | нет | Коллекция M со всеми сообщениями и их отправителями | `ChatView.vue:41` | 6 q, 234 КБ |
 | 14 | `POST /conversations/{conversation}/messages` :34 | `ChatController.php:86` | Авторизованный пользователь | встроенная `:94-96` | M(Сообщение + отправитель) 201 | `ChatView.vue:75` | 8 q |
-| 15 | `GET /skills` :37 | `SkillController.php:16` | Авторизованный пользователь | встроенная `:18` | Материалы для сбора данных: `limit(20)` | `SkillPicker.vue:49` | 4 q, 2.3 КБ |
+| 15 | `GET /skills` :37 | `SkillController.php:16` | Авторизованный пользователь | встроенная `:18` | Коллекция M, `limit(20)` | `SkillPicker.vue:49` | 4 q, 2.3 КБ |
 | 16 | `POST /skills` :38 | `SkillController.php:30` | auth (любая роль) | встроенная `:32` | M 201 | Нет | 5 q |
 | 17 | `POST /profile/skills` :39 | `ProfileController.php:15` | auth (любая роль) | встроенная `:17-20` | A `{message, skills:[{id,name}]}` | `Profile.vue:43` | 22 q – это 14 дубликаты; 259 B |
 | 18 | `POST /companies` :43 | `CompanyController.php:33` | работодатель | встроенная `:41` + `rules()` `:70-78` | M 201 | Нет | 5 q |
@@ -55,16 +55,16 @@
 | 20 | `POST /jobs` :45 | `JobController.php:41` | работодатель | `StoreJobRequest` | R `{data}` 201 | `stores/job.js:66` | 28 q – это 14 дубликаты; 932 B |
 | 21 | `PUT /jobs/{id}` :46 | `JobController.php:86` | работодатель | `UpdateJobRequest` | R | Нет | 27 q – это 14 дубликаты. |
 | 22 | `DELETE /jobs/{id}` :47 | `JobController.php:106` | работодатель | нет | A `{message}` | Нет | 6 q |
-| 23 | `GET /employer/applications` :48 | `ApplicationController.php:19` | работодатель | нет | Сборник задач с заявлениями на работу: user, `->get()` без ограничений | `EmployerDashboard.vue:65` | 7 q, 439 КБ |
+| 23 | `GET /employer/applications` :48 | `ApplicationController.php:19` | работодатель | нет | Коллекция M вакансий со связью `applications.user`, `->get()` без ограничений | `EmployerDashboard.vue:65` | 7 q, 439 КБ |
 | 24 | `GET /candidates` :51 | `CandidateController.php:21` | работодатель | встроенная `:23` | Пользователи с навыками `paginate(15)` | `CandidateSearch.vue:20` | 6 q, 22-29 KB, 106-127 ms – для поиска текста |
 | 25 | `GET /jobs/{id}/matches` :52 | `CandidateController.php:50` | работодатель | нет | A `{job:{id,title,slug}, candidates: P}` | `CandidateMatch.vue:18` | 9 q, 27 КБ |
-| 26 | `GET /alerts` :53 | `ResumeAlertController.php:16` | работодатель | нет | Сборка M `->get()` | `ResumeAlerts.vue:17` | 4 q |
+| 26 | `GET /alerts` :53 | `ResumeAlertController.php:16` | работодатель | нет | Коллекция M, `->get()` | `ResumeAlerts.vue:17` | 4 q |
 | 27 | `POST /alerts` :54 | `ResumeAlertController.php:21` | работодатель | встроенная `:23-27` | M 201 | `ResumeAlerts.vue:31` | 4 q |
 | 28 | `DELETE /alerts/{resumeAlert}` :55 | `ResumeAlertController.php:34` | работодатель | нет | 204 | `ResumeAlerts.vue:47` | 5 q |
 | 29 | `POST /jobs/{id}/apply` :60 | `ApplicationController.php:55` | соискатель | встроенная `:68-71` | A `{message, application: M}` 201 | `JobShow.vue:84` (читается `application`, `message` `:85-86`) | 12 q – это 3 дубликаты; 2.2 KB |
-| 30 | `GET /seeker/applications` :61 | `ApplicationController.php:41` | соискатель | нет | Сборка M с параметром job.company, `->get()` без ограничений | `JobShow.vue:48` и `Profile.vue:22` | 6 q, 200 КБ |
+| 30 | `GET /seeker/applications` :61 | `ApplicationController.php:41` | соискатель | нет | Коллекция M со связью `job.company`, `->get()` без ограничений | `JobShow.vue:48` и `Profile.vue:22` | 6 q, 200 КБ |
 
-Маршруты без потребителей SPA: 5, 6, 16, 18, 19, 21, 22; 7 из 30; UI для редактирования данных компанией и UI для объявлений о вакансиях edit/delete не существуют. См. раздел `plan.md` «Не реализовано». Маршруты, которые вызывают SPA, выходят за пределы `/api`: `GET /sanctum/csrf-cookie` (`stores/auth.js:52,64`). Общий элемент `Route::view` обслуживает `resources/views/app.blade.php` для всех путей, не являющихся API (`routes/web.php:8`).
+SPA не использовало семь маршрутов из 30 — 5, 6, 16, 18, 19, 21 и 22. Интерфейсов редактирования компании и редактирования или удаления вакансий не было. См. раздел «Не реализовано» в `plan.md`. Вне `/api` SPA вызывало только `GET /sanctum/csrf-cookie` (`stores/auth.js:52,64`). Общий маршрут `Route::view` возвращал `resources/views/app.blade.php` для адресов вне API (`routes/web.php:8`).
 
 ### 1.1 Поля, которые использует SPA
 
@@ -155,7 +155,7 @@
 | INV-CTL-03 | S2 | Решения по вопросам авторизации указаны внутри скобок 9. | Указано в INV-SEC-04: | Политика. Целевой узел 1.3.1-1.3.4 |
 | INV-CTL-04 | S3 | Контроллеры содержат запросы напрямую (`User::query()`, `Conversation::query()`, `Company::query()` и т. д.) и создают ответы вручную. | Все обработчики в разделе 1 | Классы запросов, ресурсы, тонкие контроллеры. Целевая точка 1.3.1-1.3.4 |
 | INV-CTL-05 | S4 | Умершие импорты и код: `Request` импортировано, но не используется в `CategoryController` и `JobTypeController`; `Pint` в настоящее время сообщает о различиях в стиле в файлах 10 (P0-B). | `CategoryController.php:6`, `JobTypeController.php:6`; `docs/migration/environment-compat.md` (Pint примечание) | Pint + Larastan, Этап 1 |
-| INV-CTL-06 | S3 | План SEO (публичные страницы, отображаемые на сервере Blade, с элементами в формате Vue островов, решение, принимаемое владельцем) потребует использования тех же запросов для описания рабочих мест и компаний, что и в `GET /jobs` и `/jobs/{slug}`. Сегодня такая логика уже существует в `JobController` и `JobListing::scopeFilter`, поэтому контроллер Blade будет использовать ту же | `JobController.php:25-36,74-81`; `JobListing.php:45-63`; `routes/web.php:8` | `Queries/Jobs`, `Actions`, `Resources` – элементы, общие для `Api\V1` и веб-контролеров; 1.3.1 |
+| INV-CTL-06 | S3 | Для SEO-плана (серверный рендеринг публичных страниц в Blade со встраиваемыми компонентами Vue, решение владельца) нужны те же запросы к вакансиям и компаниям, что у `GET /jobs` и `/jobs/{slug}`. Эта логика была в `JobController` и `JobListing::scopeFilter`, поэтому без выделения общего слоя контроллер Blade продублировал бы её. | `JobController.php:25-36,74-81`; `JobListing.php:45-63`; `routes/web.php:8` | `Queries/Jobs`, `Actions`, `Resources` – элементы, общие для `Api\V1` и веб-контролеров; 1.3.1 |
 | INV-CTL-07 | S3 | Общий маршрут SPA работал в группе `web` и создавал сеанс для анонимного посетителя. При проверке с драйвером `array` ответ устанавливал два cookie. В `.env.example` указан драйвер сеансов `database`, поэтому каждый посетитель или робот мог добавлять строку `sessions`. На дату проверки было 35 строк. | `routes/web.php:8`; `.env.example:31`; RAN заголовок проверки | Отдавать оболочку SPA без запуска сеанса или через сокращённую группу middleware (этап 3). |
 
 ## 7. Перечисления, запросы и DTO (`INV-ENM`, `INV-QRY`)
@@ -211,7 +211,7 @@
 
 ## 9. Индексы и ограничения (`INV-IDX`)
 
-Живой индексный каталог: (RAN, `sqlite3 -readonly ... ".indexes"`). Только `users_email_unique`, уникальные значения для `companies`, `job_listings`, `categories`, `job_types`, `skills_name_unique`, `personal_access_tokens_token_unique` и `_expires_at_index`. Плюс индексы фреймворка: `sessions`, `cache` и `jobs`. SQLite не включает индексацию строк с отсутствующими ключами.
+При проверке исходной базы командой `sqlite3 -readonly ... ".indexes"` были найдены `users_email_unique`, уникальные индексы по slug таблиц `companies`, `job_listings`, `categories`, `job_types`, а также `skills_name_unique`, `personal_access_tokens_token_unique` и `_expires_at_index`. В базе также были индексы Laravel для `sessions`, `cache` и `jobs`. SQLite не создаёт индексы для внешних ключей автоматически.
 
 | Идентификатор | Критичность | Наблюдение | Подтверждение | Предлагаемое исправление |
 |---|---|---|---|---|
@@ -249,7 +249,7 @@
 
 ## 12. Интернационализация (`INV-I18N`)
 
-Полная таблица на строку представляет собой `strings-inventory.md` (427 строки: 336 переводимые события, 299 различные предложенные ключи, 33 серверные сайты для передачи текста, 7 журналы, 43 непереводимые буквали, 8 экстракторные ложные положительные. Структурные выводы:
+Подробности собраны в [инвентаризации строк](strings-inventory.md). В 427 записях учтены 336 переводимых вхождений, 299 предлагаемых ключей, 33 места вывода серверного текста, 7 сообщений журнала, 43 непереводимых литерала и 8 ложных срабатываний средства поиска строк.
 
 | Идентификатор | Критичность | Наблюдение | Подтверждение | Предлагаемое исправление |
 |---|---|---|---|---|
@@ -303,7 +303,7 @@
 |---|---|---|---|---|
 | INV-FE-01 | S3 | Один экземпляр axiosсов (хороший), но без отсрочки, без `AbortSignal`, без политики повторной попытки, без нормализованного объекта ошибки; `errorMessage` смешивает транспорт и формулировку. | `services/api.js:8-27` | Типичный клиент с `ApiError(code, status, correlationId, fieldErrors)` (Стек 4) |
 | INV-FE-02 | S2 | Серверные данные хранились в Pinia и реактивных ссылках компонентов. При каждом монтировании они загружались заново. Кэширования, объединения одинаковых запросов и актуализации кэша не было. | `stores/job.js:24-70`; `JobFilters.vue:22-27`; `JobShow.vue:48-49`; `ChatView.vue:41-54` | TanStack Query для серверных данных, Pinia — для сеанса и состояния интерфейса (этап 4). |
-| INV-FE-03 | S3 | Фильтр задач отбрасывает входные данные (lodash`debounce`), но хранилище не отменяет предыдущую запросную запись и не игнорирует устаревшие ответы. Поэтому медленная предыдущая обработка может заменить более новую информацию. | `JobFilters.vue:4,37-46`; `stores/job.js:25-37` | `AbortController` клиент/запрос. Целевая точка 1.4.1 |
+| INV-FE-03 | S3 | Фильтр вакансий откладывал поиск до паузы во вводе через lodash `debounce`. Хранилище не отменяло предыдущий запрос и не игнорировало устаревшие ответы. Запоздалый предыдущий ответ мог заменить более свежий список. | `JobFilters.vue:4,37-46`; `stores/job.js:25-37` | `AbortController` клиент/запрос. Целевая точка 1.4.1 |
 | INV-FE-04 | S2 | Контракт API является имплицитным: SPA принимает как `{data}`, так и обычные формы. Одна из версий содержит пагинатор, встроенный в объект. Не существует никаких типов или схем работы приложения. | `JobFilters.vue:26-27`; `JobCreate.vue:35-36`; `CandidateMatch.vue:21` | TypeScript контракты + ответы от Zod, защищенные ресурсами (Страна 4) |
 | INV-FE-05 | S2 | SPA строил публичный URL резюме как `'/storage/' + resume_path`. При переносе файлов на закрытый диск ссылка должна вести к API с проверкой доступа. | `EmployerDashboard.vue:130` | Тот же набор изменений, что и в INV-SEC-01. Целевые значения: 1.3.2 и 1.4.3. |
 | INV-FE-06 | S3 | `window.confirm` используется для удаления. Порог гигиены запрещает только `alert(`. | `ResumeAlerts.vue:44`; `.unlazy/checks/hygiene.mjs:12` | Доступный диалог для подтверждения (reka-ui), Стадия 4 |
