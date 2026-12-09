@@ -46,6 +46,19 @@
         "vite": "^8.4.2",
         "vitest": "^5.1.2"
     },
+    "overrides": {
+        "@tailwindcss/typography": {
+            "postcss-selector-parser": "6.1.6"
+        },
+        "@vue/test-utils": {
+            "js-beautify": {
+                "glob": "15.0.3",
+                "editorconfig": {
+                    "minimatch": "11.0.12"
+                }
+            }
+        }
+    },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.5"
     }

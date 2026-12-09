@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Actions\Recruitment;
+
+use App\Models\Application;
+use Illuminate\Support\Facades\DB;
+
+final class TransitionApplicationStage
+{
+    public static function record(
+        Application $application,
+        int $companyId,
+        int $actorId,
+        string $previousStage,
+        string $stage,
+        string $status,
+        ?string $closingReason = null,
+    ): void {
+        $previousStatus = $application->public_status ?? $application->status;
+        if ($previousStage === $stage && $previousStatus === $status) {
+            return;
+        }
+
+        $changed = now();
+        $key = ['application_id' => $application->id];
+        $case = DB::table('recruitment_cases')->where($key);
+        $values = [
+            'company_id' => $companyId,
+            'stage_key' => $stage,
+            'public_status' => $status,
+            'closing_reason' => $closingReason,
+            'stage_changed_at' => $changed,
+            'updated_at' => $changed,
+        ];
+        if ($case->exists()) {
+            $case->update($values);
+        } else {
+            DB::table('recruitment_cases')->insert([...$key, ...$values, 'created_at' => $changed]);
+        }
+
+        DB::table('recruitment_stage_transitions')->insert([
+            ...$key,
+            'company_id' => $companyId,
+            'actor_id' => $actorId,
+            'from_stage' => $previousStage,
+            'to_stage' => $stage,
+            'public_status' => $previousStatus === $status ? null : $status,
+            'created_at' => $changed,
+        ]);
+    }
+}

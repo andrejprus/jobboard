@@ -1,4 +1,5 @@
 <script setup>
+import { useLanguageStore } from '@/stores/language';
 import { reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import FormEmailInput from '@/components/forms/FormEmailInput.vue';
@@ -28,30 +29,32 @@ async function signIn() {
         submitting.value = false;
     }
 }
+
+const { text: t } = useLanguageStore();
 </script>
 
 <template>
   <section class="mx-auto w-full max-w-md space-y-6 p-6 sm:p-8">
     <div>
-      <h1 class="text-2xl font-semibold text-strong">Sign in to JobBoard</h1>
-      <p class="mt-1 text-sm text-muted">Open your candidate, employer or administrator workspace.</p>
+      <h1 class="text-2xl font-semibold text-strong">{{ t('auth.signInTitle') }}</h1>
+      <p class="mt-1 text-sm text-muted">{{ t('auth.signInDescription') }}</p>
     </div>
 
     <form class="space-y-4" @submit.prevent="signIn">
       <AuthFeedback />
-      <FormField id="email" name="email" label="Email address" :error="auth.errors.email" required>
+      <FormField id="email" name="email" :label="t('common.email')" :error="auth.errors.email" required>
         <FormEmailInput v-model.trim="form.email" autocomplete="username" autocapitalize="none" autocorrect="off" :spellcheck="false" maxlength="255" />
       </FormField>
-      <FormField id="password" name="password" label="Password" :error="auth.errors.password" required>
+      <FormField id="password" name="password" :label="t('common.password')" :error="auth.errors.password" required>
         <AuthPasswordInput v-model="form.password" autocomplete="current-password" maxlength="1024" />
       </FormField>
-      <p class="text-sm"><RouterLink to="/forgot-password" class="font-semibold text-primary hover:underline">Forgot password?</RouterLink></p>
-      <UiButton class="w-full" type="submit" data-test="login-submit" :disabled="submitting">{{ submitting ? 'Signing in…' : 'Sign in' }}</UiButton>
+      <p class="text-sm"><RouterLink to="/forgot-password" class="font-semibold text-primary hover:underline">{{ t('auth.forgotPassword') }}</RouterLink></p>
+      <UiButton class="w-full" type="submit" data-test="login-submit" :disabled="submitting">{{ submitting ? t('auth.signingIn') : t('auth.signIn') }}</UiButton>
     </form>
 
     <p class="text-sm text-muted">
-      New to JobBoard?
-      <RouterLink :to="{ name: 'register', query: route.query }" class="font-semibold text-primary hover:underline">Create an account</RouterLink>
+      {{ t('auth.newHere') }}
+      <RouterLink :to="{ name: 'register', query: route.query }" class="font-semibold text-primary hover:underline">{{ t('auth.createAnAccount') }}</RouterLink>
     </p>
   </section>
 </template>

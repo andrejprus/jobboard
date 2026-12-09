@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\Admin\VerificationDocumentController;
 use App\Http\Controllers\Api\V1\Employer\ActivityController;
 use App\Http\Controllers\Api\V1\Employer\AnalyticsController;
 use App\Http\Controllers\Api\V1\Employer\InterviewController;
+use App\Http\Controllers\Api\V1\Employer\OfferController;
 use App\Http\Controllers\Api\V1\Employer\PipelineController;
 use App\Http\Controllers\Api\V1\Employer\ScorecardController;
 use App\Http\Controllers\Api\V1\Employer\TalentPoolController;
@@ -51,6 +52,12 @@ Route::middleware('can:applications.inbox')->group(function () {
     Route::patch('/applications/{application}/stage', [PipelineController::class, 'move'])->whereNumber('application')->name('applications.move');
     Route::patch('/applications/{application}/assignment', [PipelineController::class, 'assign'])->whereNumber('application')->name('applications.assign');
     Route::post('/applications/{application}/notes', [PipelineController::class, 'note'])->whereNumber('application')->name('applications.notes.store');
+    Route::prefix('/applications/{application}/offers')->whereNumber('application')->name('applications.offers.')->group(function () {
+        Route::get('/', [OfferController::class, 'index'])->name('index');
+        Route::post('/', [OfferController::class, 'store'])->name('store');
+        Route::patch('/{offer}', [OfferController::class, 'update'])->whereNumber('offer')->name('update');
+        Route::post('/{offer}/actions', [OfferController::class, 'action'])->whereNumber('offer')->name('action');
+    });
     Route::get('/pipeline', [PipelineController::class, 'pipeline'])->name('pipeline');
     Route::get('/pipeline/stages', [PipelineController::class, 'stages'])->name('pipeline.stages');
     Route::put('/pipeline/stages', [PipelineController::class, 'updateStages'])->name('pipeline.stages.update');

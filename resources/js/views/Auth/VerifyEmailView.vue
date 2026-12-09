@@ -1,4 +1,5 @@
 <script setup>
+import { useLanguageStore } from '@/stores/language';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -30,23 +31,25 @@ async function resend() {
         sending.value = false;
     }
 }
+
+const { text: t } = useLanguageStore();
 </script>
 
 <template>
   <section class="mx-auto w-full max-w-md space-y-5 p-6 sm:p-8">
     <template v-if="verified || auth.user?.email_verified_at">
-      <h1 class="text-2xl font-semibold text-strong">Email verified</h1>
-      <p class="text-sm text-muted">Your email verification is complete.</p>
+      <h1 class="text-2xl font-semibold text-strong">{{ t('auth.emailVerified') }}</h1>
+      <p class="text-sm text-muted">{{ t('auth.verificationComplete') }}</p>
     </template>
     <template v-else>
-      <h1 class="text-2xl font-semibold text-strong">Verify your email address</h1>
-      <p class="text-sm text-muted">Check for a verification link at <strong>{{ auth.user?.email }}</strong>.</p>
+      <h1 class="text-2xl font-semibold text-strong">{{ t('auth.verifyEmail') }}</h1>
+      <p class="text-sm text-muted">{{ t('auth.checkEmail', undefined, { email: auth.user?.email ?? '' }) }}</p>
       <AuthFeedback />
       <p v-if="message" class="rounded-md bg-success-surface p-3 text-sm text-success" role="status">{{ message }}</p>
-      <UiButton type="button" :disabled="sending" @click="resend">{{ sending ? 'Sending…' : 'Resend verification email' }}</UiButton>
+      <UiButton type="button" :disabled="sending" @click="resend">{{ sending ? t('common.sending') : t('auth.resend') }}</UiButton>
     </template>
     <p class="text-sm">
-      <RouterLink :to="auth.isAuthenticated ? next : '/login'" class="font-semibold text-primary hover:underline">{{ auth.isAuthenticated ? 'Continue to your workspace' : 'Sign in' }}</RouterLink>
+      <RouterLink :to="auth.isAuthenticated ? next : '/login'" class="font-semibold text-primary hover:underline">{{ auth.isAuthenticated ? t('auth.continue') : t('auth.signIn') }}</RouterLink>
     </p>
   </section>
 </template>

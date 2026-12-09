@@ -83,7 +83,7 @@
 | S36 | PWA | Без манифеста, service worker и собственной иконки | Манифест, иконки, push (S28), страница отсутствия сети | `vite-plugin-pwa` с Workbox, установка, обновления, кеш списков по stale-while-revalidate без приватного JSON, страница без сети | L | S35, S38, S28 | T3 |
 | S39 | Админ-панель, каталоги, справочники, переводы, проверка, модерация, настройки и аудит | `users.role` разрешал только seeker/employer (`0001_01_01_000000_create_users_table.php:20`) | `is_admin`, Policies/Gates, `/api/admin/*`, справочники, переводы, жалобы, верификация, `settings`, `audit_logs` | AdminLayout, DataTable, экраны модерации, настройки и журнал | XL | F5, F6, S34, S29, S9 | T3 |
 | S41 | Storybook | Отсутствовал | — | Storybook vue3-vite, stories для F2, a11y и документация | M | F2 | T3 |
-| S42 | Тестирование с визуальной регрессией | Vitest и jsdom: 16 файлов и около 166 сценариев. PHPUnit: 20 Feature и 4 Unit. Без E2E, axe и снимков | Тесты миграций с проверкой количества строк, Policies, Actions и Resources | Vitest и Testing Library, Playwright для входа, поиска, отклика и работодателя, `@axe-core/playwright`, эталоны экранов | XL | Все | T1 Unit и компоненты / T2 Playwright и axe / T3 визуальные тесты |
+| S42 | Тестирование с визуальной регрессией | Vitest и jsdom, наборы PHPUnit Feature и Unit. Без E2E, axe и снимков | Тесты миграций с проверкой количества строк, Policies, Actions и Resources | Vitest и Testing Library, Playwright для входа, поиска, отклика и работодателя, `@axe-core/playwright`, эталоны экранов | XL | Все | T1 Unit и компоненты / T2 Playwright и axe / T3 визуальные тесты |
 | S40 | В исходном задании отсутствовал | Не оценивался | | | | | |
 
 ### Распределение по уровням

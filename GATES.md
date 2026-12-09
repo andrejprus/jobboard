@@ -4,10 +4,10 @@ Scope: Рабочие интерфейсы платформы, соискате�
 
 ## Воспроизводимые проверки
 
-- [ ] G1: PHPUnit подтверждает серверную валидацию, переходы, контракты и изоляцию компаний
+- [x] G1: PHPUnit подтверждает серверную валидацию, переходы, контракты и изоляцию компаний
   CHECK: php vendor/bin/phpunit
   EXPECT: /"result":"passed"|OK \(/
-  EVIDENCE: При интеграции Fluent Validation тестовый помощник начал вызывать проверки после основных правил. PHP-набор, сценарии найма и API-контракты проверены при интеграции. Результат приведён в отчёте по валидации.
+  EVIDENCE: automatic-evidence=v1; definition-sha256=dc1b237505ddec84dbece80c59faf47ebb2cb80d227b8302b8c972dfd2916344; exit=0; EXPECT=matched; output-sha256=221c28a972060cb20b6d232a5382d3ed904e0556afbf85da478cb74d2b32d527; output-bytes=101; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=dca277a3cb4a/67 entries
 
 - [x] G2: Vitest подтверждает компоненты, локализацию, состояние и рабочие сценарии Vue
   CHECK: npm test -- --reporter=dot
@@ -37,7 +37,7 @@ Scope: Рабочие интерфейсы платформы, соискате�
 - [x] G7: Chromium сравнивает интерфейс с проверенными эталонами без изменения PNG
   CHECK: npm run test:visual -- --reporter=line && echo VISUAL COMPARISONS VERIFIED
   EXPECT: VISUAL COMPARISONS VERIFIED
-  EVIDENCE: pending
+  EVIDENCE: automatic-evidence=v1; definition-sha256=cef88b45274e3268de43a3734d4e259d6037efbe80f81aa52cdd566c5458b986; exit=0; EXPECT=matched; output-sha256=c14b367814aa33626c3ce0f37abb27835dfeb2336c166b640dfd3aa2e2557f0a; output-bytes=1290; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=dca277a3cb4a/67 entries
 
 - [x] G8: Цветовые пары соответствуют своим ролям и порогам WCAG 2.2 AA
   CHECK: node .unlazy/jobboard-ui-docs/verify-design.mjs

@@ -25,7 +25,11 @@ describe('frontend sources', () => {
         const offenders = [];
         for (const { rel, text } of sources) {
             if (rel !== 'resources/js/services/api.js' && /from\s+['"]axios['"]/.test(text)) offenders.push(`${rel}: imports axios`);
-            if (/localStorage\.[a-zA-Z]/.test(text)) offenders.push(`${rel}: uses localStorage`);
+            // The language preference is an interface code, independent of cookie authentication.
+            const withoutLanguagePreference = rel === 'resources/js/stores/language.js'
+                ? text.replace(/localStorage\.(?:getItem\('jobboard-locale'\)|setItem\('jobboard-locale', code\))/g, '')
+                : text;
+            if (/localStorage\.[a-zA-Z]/.test(withoutLanguagePreference)) offenders.push(`${rel}: uses localStorage`);
             if (/Authorization|Bearer/.test(text)) offenders.push(`${rel}: sends a bearer token`);
             if (/https?:\/\/(localhost|127\.0\.0\.1)/.test(text)) offenders.push(`${rel}: hardcoded host`);
             // paths are relative to the client's /api baseURL

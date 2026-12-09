@@ -17,7 +17,7 @@ final class LanguageController
     {
         $rows = DB::table('managed_languages')->orderByDesc('is_default')->orderBy('code')->get();
 
-        return response()->json(['data' => $rows->map($languages->coverage(...))]);
+        return response()->json(['data' => $languages->coverages($rows)]);
     }
 
     public function update(SaveManagedLanguageRequest $request, ManagedLanguage $languages, string $locale, AuditLogger $audit): JsonResponse
@@ -25,7 +25,7 @@ final class LanguageController
         $data = $request->validated();
         $language = DB::transaction(function () use ($data, $locale, $audit) {
             $existing = DB::table('managed_languages')->where('code', $locale)->first();
-            $default = (bool) ($data['is_default'] ?? $existing?->is_default ?? false);
+            $default = (bool) ($data['is_default'] ?? $existing->is_default ?? false);
             if (($existing?->is_default && ! $default) || ($default && ! $data['active'])) {
                 throw ValidationException::withMessages(['is_default' => [__('admin_validation.default_language_requires_replacement')]]);
             }
@@ -61,7 +61,7 @@ final class LanguageController
         abort_if($number !== null && $version === null, 404);
 
         return response()->json(['data' => [
-            'locale' => $locale, 'version' => $version?->version ?? 0,
+            'locale' => $locale, 'version' => $version->version ?? 0,
             'entries' => (object) $languages->entries($version),
             'versions' => DB::table('translation_versions')->where('locale', $locale)->latest('version')
                 ->limit(100)->get(['version', 'actor_id', 'created_at']),
@@ -75,7 +75,7 @@ final class LanguageController
         return DB::transaction(function () use ($request, $data, $locale, $audit, $languages) {
             abort_unless(DB::table('managed_languages')->where('code', $locale)->exists(), 404);
 
-            $version = ($languages->latest($locale)?->version ?? 0) + 1;
+            $version = ($languages->latest($locale)->version ?? 0) + 1;
             DB::table('translation_versions')->insert([
                 'locale' => $locale, 'version' => $version,
                 'entries' => json_encode((object) $data['entries'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
@@ -99,7 +99,7 @@ final class LanguageController
         $version = $languages->latest($locale);
 
         return response()->json(['data' => [
-            'locale' => $locale, 'version' => $version?->version ?? 0, 'entries' => (object) $languages->entries($version),
-        ]]);
+            'locale' => $locale, 'version' => $version->version ?? 0, 'entries' => (object) $languages->entries($version),
+        ]])->header('Content-Language', $locale);
     }
 }

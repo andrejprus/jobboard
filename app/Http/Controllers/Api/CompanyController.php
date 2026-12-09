@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Companies\CompanyJobsPageRequest;
 use App\Http\Requests\Companies\StoreCompanyRequest;
 use App\Http\Requests\Companies\UpdateCompanyRequest;
 use App\Http\Resources\Public\CompanyPublicResource;
 use App\Models\Company;
+use App\Models\JobListing;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -45,9 +47,20 @@ class CompanyController extends Controller
         return CompanyPublicResource::collection($this->visibleCompanies()->paginate(15));
     }
 
-    public function publicShow(string $slug): CompanyPublicResource
+    public function publicShow(CompanyJobsPageRequest $request, string $slug): CompanyPublicResource
     {
-        return new CompanyPublicResource($this->companyWithJobs($slug));
+        $company = Company::with('publicProfile')->where('slug', $slug)->firstOrFail();
+        $jobs = $company->jobs()->available()->with(['category', 'jobType'])->latest()->orderByDesc('id')
+            ->paginate(10, page: (int) $request->validated('page', 1));
+        $jobs->getCollection()->each(fn (JobListing $job) => $job->setRelation('company', $company));
+        $company->setRelation('jobs', $jobs->getCollection())->setAttribute('jobs_count', $jobs->total());
+
+        return (new CompanyPublicResource($company))->additional(['meta' => ['jobs' => [
+            'current_page' => $jobs->currentPage(),
+            'last_page' => $jobs->lastPage(),
+            'per_page' => $jobs->perPage(),
+            'total' => $jobs->total(),
+        ]]]);
     }
 
     private function visibleCompanies(): Builder

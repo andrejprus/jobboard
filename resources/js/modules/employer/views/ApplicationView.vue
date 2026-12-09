@@ -3,6 +3,7 @@ import { formatScreeningAnswer } from '@/modules/applications/screening';
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import PageHeader from '@/components/ui/PageHeader.vue';
+import OfferPanel from '../components/OfferPanel.vue';
 import OperationNotice from '../components/OperationNotice.vue';
 import ScorecardPanel from '../components/ScorecardPanel.vue';
 import WorkspaceStatus from '../components/WorkspaceStatus.vue';
@@ -122,6 +123,7 @@ function addNote() {
         </div>
 
         <div class="space-y-5">
+          <OfferPanel v-if="data.can_view_offers" :application-id="id" @stage-changed="load" />
           <section v-if="data.can_write_notes || data.notes.length" :class="panel">
             <h2 class="font-semibold">Internal notes</h2>
             <ul v-if="data.notes.length" class="my-3 divide-y divide-gray-100">

@@ -1,4 +1,5 @@
 <script setup>
+import { useLanguageStore } from '@/stores/language';
 import { computed, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import FormField from '@/components/forms/FormField.vue';
@@ -35,28 +36,30 @@ async function reset() {
         submitting.value = false;
     }
 }
+
+const { text: t } = useLanguageStore();
 </script>
 
 <template>
   <section class="mx-auto w-full max-w-md space-y-6 p-6 sm:p-8">
-    <h1 class="text-2xl font-semibold text-strong">Choose a new password</h1>
+    <h1 class="text-2xl font-semibold text-strong">{{ t('auth.newPasswordTitle') }}</h1>
     <p v-if="success" class="rounded-md bg-success-surface p-3 text-sm text-success" role="status">{{ success }}</p>
     <p v-else-if="!validToken" class="rounded-md bg-danger-surface p-3 text-sm text-danger" role="alert">
-      This reset link is incomplete. <RouterLink to="/forgot-password" class="font-semibold underline">Request a new link</RouterLink>.
+      {{ t('auth.incompleteReset') }} <RouterLink to="/forgot-password" class="font-semibold underline">{{ t('auth.newResetLink') }}</RouterLink>.
     </p>
     <form v-else class="space-y-4" @submit.prevent="reset">
       <AuthFeedback />
-      <FormField id="email" name="email" label="Email address" :error="auth.errors.email" required>
+      <FormField id="email" name="email" :label="t('common.email')" :error="auth.errors.email" required>
         <FormEmailInput v-model.trim="form.email" autocomplete="username" autocapitalize="none" autocorrect="off" :spellcheck="false" maxlength="255" />
       </FormField>
-      <FormField id="password" name="password" label="New password" description="Use at least 12 characters." :error="auth.errors.password" required>
+      <FormField id="password" name="password" :label="t('auth.newPassword')" :description="t('auth.passwordMinimum')" :error="auth.errors.password" required>
         <AuthPasswordInput v-model="form.password" minlength="12" maxlength="72" autocomplete="new-password" />
       </FormField>
-      <FormField id="password_confirmation" name="password_confirmation" label="Confirm new password" required>
+      <FormField id="password_confirmation" name="password_confirmation" :label="t('auth.confirmNewPassword')" required>
         <AuthPasswordInput v-model="form.password_confirmation" minlength="12" maxlength="72" autocomplete="new-password" />
       </FormField>
-      <UiButton class="w-full" type="submit" :disabled="submitting">{{ submitting ? 'Saving…' : 'Save new password' }}</UiButton>
+      <UiButton class="w-full" type="submit" :disabled="submitting">{{ submitting ? t('common.saving') : t('auth.saveNewPassword') }}</UiButton>
     </form>
-    <p class="text-sm"><RouterLink to="/login" class="font-semibold text-primary hover:underline">Back to sign in</RouterLink></p>
+    <p class="text-sm"><RouterLink to="/login" class="font-semibold text-primary hover:underline">{{ t('auth.backToSignIn') }}</RouterLink></p>
   </section>
 </template>

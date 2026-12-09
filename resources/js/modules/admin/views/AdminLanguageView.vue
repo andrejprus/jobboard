@@ -4,12 +4,14 @@ import DataTable from '@/components/tables/DataTable.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { errorMessage } from '@/services/api';
+import { useLanguageStore } from '@/stores/language';
 import { adminApi } from '../api';
 import { copy } from '../copy';
 import { useAdminQuery } from '../useAdminQuery';
 import { download } from '../download';
 
 const languages = useAdminQuery((signal) => adminApi.get('/languages', { signal }));
+const interfaceLanguage = useLanguageStore();
 const selected = ref(null);
 const translation = ref(null);
 const importText = ref('');
@@ -62,7 +64,7 @@ function saveLanguage() {
         const response = await adminApi.put(`/languages/${encodeURIComponent(code)}`, settings);
         selected.value = response.data;
         newLanguage.value = false;
-        await languages.load();
+        await Promise.all([languages.load(), interfaceLanguage.refresh()]);
         const translations = await adminApi.get(`/translations/${encodeURIComponent(code)}`);
         translation.value = translations.data;
         importText.value = JSON.stringify(translations.data.entries, null, 2);
@@ -96,7 +98,7 @@ function importTranslations() {
             throw new Error('Provide a JSON object of translation keys and text.');
         }
         translation.value = (await adminApi.put(`/translations/${encodeURIComponent(model.code)}`, { entries: map })).data;
-        await languages.load();
+        await Promise.all([languages.load(), interfaceLanguage.refresh()]);
         selected.value = languages.data.value?.find((language) => language.code === model.code) ?? selected.value;
     });
 }

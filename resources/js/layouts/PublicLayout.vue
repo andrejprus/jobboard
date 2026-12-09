@@ -39,7 +39,10 @@ watch(() => authStore.isEmployer, async (employer) => {
     } catch { canPublish.value = false }
 }, { immediate: true })
 
-const cabinetLabel = computed(() => CABINET_LABELS[authStore.cabinet] ?? '')
+const cabinetLabel = computed(() => {
+    const fallback = CABINET_LABELS[authStore.cabinet];
+    return fallback ? language.text(`navigation.workspace.${authStore.cabinet}`, fallback) : '';
+})
 
 // The router guard asks /api/user once before the first page renders (see router/index.js).
 
@@ -97,7 +100,7 @@ const navigation = [
                 <UiIcon name="candidate" size="primary" />
                 <span class="hidden max-w-40 truncate text-sm font-semibold leading-6 text-strong xl:block">{{ authStore.user?.name }}</span>
              </div>
-             <router-link v-if="canPublish" to="/employer/jobs/new" class="workspace-action inline-flex items-center gap-2 text-sm font-semibold text-info"><UiIcon name="add" size="button" /> Post a job</router-link>
+             <router-link v-if="canPublish" to="/employer/jobs/new" class="workspace-action inline-flex items-center gap-2 text-sm font-semibold text-info"><UiIcon name="add" size="button" /> {{ language.text('navigation.postJob') }}</router-link>
              <router-link v-if="cabinetLabel" :to="authStore.homePath" class="text-sm font-semibold leading-6 text-on-primary bg-primary px-3 py-2 rounded-md hover:bg-action-hover" data-test="cabinet-link">{{ cabinetLabel }}</router-link>
              <button @click="handleLogout" class="text-sm font-semibold leading-6 text-strong hover:text-danger">{{ language.text('navigation.logout', 'Log out') }}</button>
         </div>
@@ -115,7 +118,7 @@ const navigation = [
             </template>
             <template v-else>
               <p class="break-words px-3 py-2 text-secondary">{{ authStore.user?.name }}</p>
-              <RouterLink v-if="canPublish" to="/employer/jobs/new" class="rounded-md px-3 py-2.5 text-info hover:bg-canvas" @click="mobileMenuOpen = false">Post a job</RouterLink>
+              <RouterLink v-if="canPublish" to="/employer/jobs/new" class="rounded-md px-3 py-2.5 text-info hover:bg-canvas" @click="mobileMenuOpen = false">{{ language.text('navigation.postJob') }}</RouterLink>
               <RouterLink v-if="cabinetLabel" :to="authStore.homePath" class="rounded-md px-3 py-2.5 text-primary hover:bg-canvas" data-test="cabinet-link" @click="mobileMenuOpen = false">{{ cabinetLabel }}</RouterLink>
               <button type="button" class="rounded-md px-3 py-2.5 text-left text-danger hover:bg-canvas" @click="handleLogout(); mobileMenuOpen = false">{{ language.text('navigation.logout', 'Log out') }}</button>
             </template>

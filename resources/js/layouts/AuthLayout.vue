@@ -3,6 +3,9 @@ import { RouterLink, RouterView } from 'vue-router';
 import LanguageSelect from '@/components/navigation/LanguageSelect.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import SkipLink from '@/components/navigation/SkipLink.vue';
+import { useLanguageStore } from '@/stores/language';
+
+const { text: t } = useLanguageStore();
 </script>
 
 <template>
@@ -17,7 +20,7 @@ import SkipLink from '@/components/navigation/SkipLink.vue';
         <div class="flex items-center gap-4">
           <LanguageSelect />
           <RouterLink to="/jobs" class="workspace-action inline-flex items-center gap-2 text-caption text-info">
-            <UiIcon name="back" /> Browse jobs
+            <UiIcon name="back" /> {{ t('navigation.browseJobs') }}
           </RouterLink>
         </div>
       </div>

@@ -1,11 +1,17 @@
+<script setup>
+import { useLanguageStore } from '@/stores/language';
+
+const { text: t } = useLanguageStore();
+</script>
+
 <template>
   <div class="max-w-3xl mx-auto py-24 px-4 text-center">
     <p class="text-base font-semibold text-primary">404</p>
-    <h1 class="mt-4 text-3xl font-bold tracking-tight text-strong sm:text-5xl">Page not found</h1>
-    <p class="mt-6 text-base leading-7 text-secondary">Sorry, we couldn't find the page you're looking for.</p>
+    <h1 class="mt-4 text-3xl font-bold tracking-tight text-strong sm:text-5xl">{{ t('errors.notFound.title') }}</h1>
+    <p class="mt-6 text-base leading-7 text-secondary">{{ t('errors.notFound.description') }}</p>
     <div class="mt-10 flex items-center justify-center gap-x-6">
-      <router-link to="/" class="rounded-md bg-primary px-3.5 py-2.5 text-sm font-semibold text-on-primary shadow-sm hover:bg-action-hover">Go back home</router-link>
-      <router-link to="/jobs" class="text-sm font-semibold text-strong">Browse jobs <span aria-hidden="true">&rarr;</span></router-link>
+      <router-link to="/" class="rounded-md bg-primary px-3.5 py-2.5 text-sm font-semibold text-on-primary shadow-sm hover:bg-action-hover">{{ t('errors.notFound.home') }}</router-link>
+      <router-link to="/jobs" class="text-sm font-semibold text-strong">{{ t('navigation.browseJobs') }} <span aria-hidden="true">&rarr;</span></router-link>
     </div>
   </div>
 </template>

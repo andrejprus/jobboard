@@ -141,7 +141,6 @@ final class RecruitmentValidationTest extends TestCase
 
     public function test_a_nested_pipeline_error_uses_the_selected_language(): void
     {
-        DB::table('managed_languages')->insert(['code' => 'lt', 'name' => 'Lietuvių', 'active' => true]);
         Sanctum::actingAs($this->employer());
 
         $this->putJson(self::API.'/pipeline/stages', ['stages' => [
@@ -149,6 +148,7 @@ final class RecruitmentValidationTest extends TestCase
             ['key' => 'screen', 'name' => 'Atranka'],
         ]], ['Accept-Language' => 'lt'])
             ->assertUnprocessable()
+            ->assertHeader('Content-Language', 'lt')
             ->assertJsonPath('errors.stages.0', 'Pirmajame etape turi būti naudojama paraiškos būsena „Išsiųsta“.');
     }
 

@@ -94,5 +94,5 @@ test('switches the locale and keeps it across a full reload', async ({ page }) =
     await expect(page.getByRole('navigation', { name: 'Global' }).getByRole('link', { name: 'Компании', exact: true })).toBeVisible();
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
-    await expect(page.getByLabel('Interface language')).toHaveValue('ru');
+    await expect(page.getByTestId('interface-language')).toHaveValue('ru');
 });

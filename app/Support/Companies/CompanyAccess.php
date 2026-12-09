@@ -39,6 +39,12 @@ final class CompanyAccess
 
     public const STAGES_MANAGE = 'stages.manage';
 
+    public const OFFERS_VIEW = 'offers.view';
+
+    public const OFFERS_MANAGE = 'offers.manage';
+
+    public const OFFERS_APPROVE = 'offers.approve';
+
     public const ROLES = [
         'company_administrator', 'hr_manager', 'recruiter', 'hiring_manager', 'interviewer', 'viewer',
     ];
@@ -47,7 +53,7 @@ final class CompanyAccess
         self::JOBS_VIEW, self::JOBS_MANAGE, self::APPLICATIONS_VIEW, self::APPLICATIONS_MANAGE,
         self::CANDIDATES_SEARCH, self::COMPANY_MANAGE, self::TEAM_MANAGE, self::ANALYTICS_VIEW,
         self::INTERVIEWS_MANAGE, self::NOTES_VIEW, self::SCORECARDS_WRITE, self::TASKS_MANAGE,
-        self::TALENT_MANAGE, self::STAGES_MANAGE,
+        self::TALENT_MANAGE, self::STAGES_MANAGE, self::OFFERS_VIEW, self::OFFERS_MANAGE, self::OFFERS_APPROVE,
     ];
 
     private const ASSIGNED_ROLES = ['recruiter', 'hiring_manager', 'interviewer', 'viewer'];
@@ -58,10 +64,12 @@ final class CompanyAccess
             self::JOBS_VIEW, self::JOBS_MANAGE, self::APPLICATIONS_VIEW, self::APPLICATIONS_MANAGE,
             self::CANDIDATES_SEARCH, self::ANALYTICS_VIEW, self::INTERVIEWS_MANAGE, self::NOTES_VIEW,
             self::SCORECARDS_WRITE, self::TASKS_MANAGE, self::TALENT_MANAGE, self::STAGES_MANAGE,
+            self::OFFERS_VIEW, self::OFFERS_MANAGE,
         ],
         'recruiter' => [
             self::JOBS_VIEW, self::JOBS_MANAGE, self::APPLICATIONS_VIEW, self::APPLICATIONS_MANAGE,
             self::CANDIDATES_SEARCH, self::INTERVIEWS_MANAGE, self::NOTES_VIEW, self::TASKS_MANAGE,
+            self::OFFERS_VIEW, self::OFFERS_MANAGE,
         ],
         'hiring_manager' => [
             self::JOBS_VIEW, self::APPLICATIONS_VIEW, self::APPLICATIONS_MANAGE, self::NOTES_VIEW,
@@ -74,7 +82,7 @@ final class CompanyAccess
     private const JOB_SCOPED = [
         self::JOBS_VIEW, self::JOBS_MANAGE, self::APPLICATIONS_VIEW, self::APPLICATIONS_MANAGE,
         self::ANALYTICS_VIEW, self::INTERVIEWS_MANAGE, self::NOTES_VIEW, self::SCORECARDS_WRITE,
-        self::TASKS_MANAGE,
+        self::TASKS_MANAGE, self::OFFERS_VIEW, self::OFFERS_MANAGE, self::OFFERS_APPROVE,
     ];
 
     private const COMPANY_WIDE = [self::COMPANY_MANAGE, self::TEAM_MANAGE, self::STAGES_MANAGE, self::TALENT_MANAGE];

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1\Employer;
 
+use App\Actions\Recruitment\ManageRecruitmentOffer;
+use App\Actions\Recruitment\TransitionApplicationStage;
 use App\Http\Requests\Employer\AssignApplicationRequest;
 use App\Http\Requests\Employer\MoveApplicationRequest;
 use App\Http\Requests\Employer\RecruitmentApplicationIndexRequest;
@@ -62,6 +64,7 @@ final class PipelineController
             'can_manage' => $scope->can(CompanyAccess::APPLICATIONS_MANAGE),
             'can_write_notes' => $scope->can(CompanyAccess::NOTES_VIEW) && $scope->can(CompanyAccess::APPLICATIONS_MANAGE),
             'can_score' => $scope->can(CompanyAccess::SCORECARDS_WRITE),
+            'can_view_offers' => $scope->can(CompanyAccess::OFFERS_VIEW),
         ]]);
     }
 
@@ -151,32 +154,15 @@ final class PipelineController
                 return $record;
             }
 
-            $changedAt = now();
-            $case = DB::table('recruitment_cases')->where('application_id', $record->id)->first();
             $status = $stage['public_status'] ?? $record->public_status ?? $record->status;
-            $values = [
-                'company_id' => $scope->company->id,
-                'stage_key' => $stage['key'],
-                'public_status' => $status,
-                'closing_reason' => in_array($status, ['closed', 'rejected'], true) ? ($data['closing_reason'] ?? null) : null,
-                'stage_changed_at' => $changedAt,
-                'updated_at' => $changedAt,
-            ];
-            DB::table('recruitment_cases')->updateOrInsert(['application_id' => $record->id], [
-                ...$values, 'created_at' => $case->created_at ?? $changedAt,
-            ]);
-            DB::table('recruitment_stage_transitions')->insert([
-                'application_id' => $record->id,
-                'company_id' => $scope->company->id,
-                'actor_id' => $scope->actor->id,
-                'from_stage' => $previous,
-                'to_stage' => $stage['key'],
-                'public_status' => $status === ($record->public_status ?? $record->status) ? null : $status,
-                'created_at' => $changedAt,
-            ]);
+            ManageRecruitmentOffer::assertManualStageAllowed($record, $scope->company->id, $status);
+            TransitionApplicationStage::record(
+                $record, $scope->company->id, $scope->actor->id, $previous, $stage['key'], $status,
+                in_array($status, ['closed', 'rejected'], true) ? ($data['closing_reason'] ?? null) : null,
+            );
 
             return ApplicationQuery::cards($scope, CompanyAccess::APPLICATIONS_MANAGE)->findOrFail($application);
-        });
+        }, attempts: 3);
 
         return response()->json(['data' => (new ApplicationEmployerResource($record))->resolve($request)]);
     }

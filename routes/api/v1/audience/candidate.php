@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\Candidate\AccountDataController;
 use App\Http\Controllers\Api\V1\Candidate\ApplicationController;
+use App\Http\Controllers\Api\V1\Candidate\OfferController;
 use App\Http\Controllers\Api\V1\Candidate\DashboardController;
 use App\Http\Controllers\Api\V1\Candidate\DiscoveryController;
 use App\Http\Controllers\Api\V1\Candidate\NotificationController;
@@ -58,6 +59,10 @@ Route::middleware('can:resumes.own')->group(function () {
 Route::middleware('can:applications.own')->group(function () {
     Route::get('/applications', [ApplicationController::class, 'index'])->name('applications.index');
     Route::patch('/applications/{id}/withdraw', [ApplicationController::class, 'withdraw'])->whereNumber('id')->name('applications.withdraw');
+    Route::get('/applications/{application}/offers', [OfferController::class, 'index'])
+        ->whereNumber('application')->name('applications.offers.index');
+    Route::post('/applications/{application}/offers/{offer}/response', [OfferController::class, 'respond'])
+        ->whereNumber(['application', 'offer'])->name('applications.offers.respond');
 });
 
 Route::get('/jobs', [DiscoveryController::class, 'jobs'])->name('jobs');

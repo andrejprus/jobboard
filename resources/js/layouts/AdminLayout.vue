@@ -59,7 +59,7 @@ async function logout() {
 
 <template>
   <div class="admin-shell min-h-screen" :data-sidebar-collapsed="collapsed">
-    <SkipLink :label="copy.layout.skipLink" />
+    <SkipLink />
 
     <div v-if="drawerOpen" class="admin-backdrop fixed inset-0 z-30 lg:hidden" aria-hidden="true" data-test="drawer-backdrop" @click="hideDrawer()" />
 
@@ -70,19 +70,19 @@ async function logout() {
       :class="drawerOpen ? 'translate-x-0' : '-translate-x-full invisible lg:visible'"
       :role="drawerOpen ? 'dialog' : undefined"
       :aria-modal="drawerOpen ? 'true' : undefined"
-      :aria-label="drawerOpen ? copy.layout.navLabel : undefined"
+      :aria-label="drawerOpen ? language.text('navigation.adminArea', copy.layout.navLabel) : undefined"
       data-test="admin-sidebar"
     >
       <div class="admin-sidebar__brand flex h-14 shrink-0 items-center justify-between px-4">
         <RouterLink v-slot="{ href, navigate }" to="/admin" custom>
           <a :href="href" class="admin-sidebar__brand-link" @click="navigate">{{ copy.layout.brand }}</a>
         </RouterLink>
-        <button type="button" class="admin-sidebar__close rounded p-1 lg:hidden" :aria-label="copy.layout.closeNav" data-test="drawer-close" @click="hideDrawer({ restoreFocus: true })">
+        <button type="button" class="admin-sidebar__close rounded p-1 lg:hidden" :aria-label="language.text('navigation.close', copy.layout.closeNav)" data-test="drawer-close" @click="hideDrawer({ restoreFocus: true })">
           <UiIcon name="close" size="navigation" />
         </button>
       </div>
 
-      <nav :aria-label="copy.layout.navLabel" class="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
+      <nav :aria-label="language.text('navigation.adminArea', copy.layout.navLabel)" class="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
         <section v-for="section in sections" :key="section.id" class="admin-sidebar__section" :data-section="section.id">
           <h2 class="admin-sidebar__heading px-2">{{ language.text('navigation.admin.section.' + section.id, section.label) }}</h2>
           <ul role="list">
@@ -97,7 +97,7 @@ async function logout() {
                 >
                   <UiIcon :name="item.icon" size="navigation" />
                   <span class="workspace-nav-label min-w-0 flex-1 wrap-anywhere">{{ language.text('navigation.admin.' + item.id, item.label) }}</span>
-                  <span v-if="item.soon" class="admin-sidebar__soon shrink-0 rounded px-1.5" data-test="soon-badge">{{ copy.layout.soon }}</span>
+                  <span v-if="item.soon" class="admin-sidebar__soon shrink-0 rounded px-1.5" data-test="soon-badge">{{ language.text('navigation.soon', copy.layout.soon) }}</span>
                 </a>
               </RouterLink>
             </li>
@@ -106,7 +106,7 @@ async function logout() {
       </nav>
 
       <div class="admin-sidebar__footer shrink-0 px-2 py-3">
-        <RouterLink to="/" class="admin-sidebar__link flex items-center rounded px-2 py-1.5" data-test="back-to-site">{{ copy.layout.backToSite }}</RouterLink>
+        <RouterLink to="/" class="admin-sidebar__link flex items-center rounded px-2 py-1.5" data-test="back-to-site">{{ language.text('navigation.backToSite', copy.layout.backToSite) }}</RouterLink>
       </div>
     </aside>
 
@@ -116,7 +116,7 @@ async function logout() {
           ref="drawerToggle"
           type="button"
           class="rounded p-1.5 lg:hidden"
-          :aria-label="copy.layout.openNav"
+          :aria-label="language.text('navigation.open', copy.layout.openNav)"
           aria-controls="admin-sidebar"
           :aria-expanded="drawerOpen ? 'true' : 'false'"
           data-test="drawer-toggle"
@@ -126,14 +126,14 @@ async function logout() {
         </button>
 
       <button type="button" class="workspace-action hidden min-h-9 min-w-9 items-center justify-center rounded-md text-secondary hover:bg-surface-muted lg:inline-flex"
-        :aria-label="collapsed ? 'Expand sidebar' : 'Collapse sidebar'" :aria-expanded="!collapsed" aria-controls="admin-sidebar" @click="collapsed = !collapsed">
+        :aria-label="collapsed ? language.text('navigation.expand') : language.text('navigation.collapse')" :aria-expanded="!collapsed" aria-controls="admin-sidebar" @click="collapsed = !collapsed">
         <UiIcon :name="collapsed ? 'sidebar-open' : 'sidebar-close'" size="navigation" />
       </button>
         <div class="ml-auto flex items-center gap-3">
           <div v-if="$slots.environment" data-slot="environment"><slot name="environment" /></div>
           <div v-if="$slots['system-status']" data-slot="system-status"><slot name="system-status" /></div>
 
-          <RouterLink v-if="auth.can('admin.users')" to="/admin/users" class="workspace-action inline-flex min-h-9 items-center rounded-md px-2 text-secondary hover:bg-surface-muted" aria-label="Search users"><UiIcon name="search" size="navigation" /></RouterLink>
+          <RouterLink v-if="auth.can('admin.users')" to="/admin/users" class="workspace-action inline-flex min-h-9 items-center rounded-md px-2 text-secondary hover:bg-surface-muted" :aria-label="language.text('navigation.searchUsers')"><UiIcon name="search" size="navigation" /></RouterLink>
           <LanguageSelect />
         <div ref="menuRoot" class="relative">
             <button
@@ -147,13 +147,13 @@ async function logout() {
             >
               <UiAvatar :name="auth.user?.name" :src="auth.user?.avatar" size="sm" decorative />
               <span class="sr-only max-w-40 truncate sm:not-sr-only">{{ auth.user?.name }}</span>
-              <span class="sr-only">{{ copy.layout.userMenu }}</span>
+              <span class="sr-only">{{ language.text('navigation.accountMenu', copy.layout.userMenu) }}</span>
               <UiIcon name="expand" size="inline" />
             </button>
             <div v-if="menuOpen" id="admin-user-menu" class="admin-usermenu absolute right-0 mt-2 w-60 rounded-md py-1 shadow-ui-overlay" data-test="user-menu">
               <p class="wrap-anywhere px-3 py-2 text-xs text-muted">{{ auth.user?.email }}</p>
-              <RouterLink v-if="auth.can('admin.settings')" to="/admin/settings" class="workspace-action flex items-center gap-2 rounded-md px-3 py-2 text-sm text-secondary hover:bg-surface-muted"><UiIcon name="candidate" /> Profile settings</RouterLink>
-              <RouterLink to="/account/sessions" class="workspace-action flex items-center gap-2 rounded-md px-3 py-2 text-sm text-secondary hover:bg-surface-muted"><UiIcon name="security" /> Active sessions</RouterLink>
+              <RouterLink v-if="auth.can('admin.settings')" to="/admin/settings" class="workspace-action flex items-center gap-2 rounded-md px-3 py-2 text-sm text-secondary hover:bg-surface-muted"><UiIcon name="candidate" /> {{ language.text('navigation.profileSettings') }}</RouterLink>
+              <RouterLink to="/account/sessions" class="workspace-action flex items-center gap-2 rounded-md px-3 py-2 text-sm text-secondary hover:bg-surface-muted"><UiIcon name="security" /> {{ language.text('navigation.activeSessions') }}</RouterLink>
               <button type="button" class="admin-usermenu__item block w-full px-3 py-2 text-left" data-test="logout" @click="logout"><UiIcon name="logout" class="mr-1" />{{ language.text('navigation.logout', copy.layout.logout) }}</button>
             </div>
           </div>
@@ -161,7 +161,7 @@ async function logout() {
       </header>
 
       <main id="main" tabindex="-1" class="admin-main px-4 py-5 focus:outline-none lg:px-6">
-        <FlashNotice class="mb-4" :notices="flash.items" :label="copy.layout.notices" :dismiss-label="copy.layout.dismissNotice" @dismiss="flash.dismiss" />
+        <FlashNotice class="mb-4" :notices="flash.items" :label="language.text('navigation.notifications', copy.layout.notices)" :dismiss-label="language.text('navigation.dismissNotice', copy.layout.dismissNotice)" @dismiss="flash.dismiss" />
         <RouterView />
       </main>
     </div>

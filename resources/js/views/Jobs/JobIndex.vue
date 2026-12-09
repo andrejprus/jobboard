@@ -32,7 +32,7 @@ const handleFilterUpdate = (newFilters) => {
       
       <!-- Header -->
       <div class="mb-8">
-        <h1 class="text-3xl font-bold text-strong mb-4">Find Your Dream Job</h1>
+        <h1 class="text-3xl font-bold text-strong mb-4">{{ language.text('jobs.search.title') }}</h1>
         
         <JobFilters :initialFilters="filters" @update:filters="handleFilterUpdate" />
       </div>
@@ -40,7 +40,7 @@ const handleFilterUpdate = (newFilters) => {
       <!-- Job List -->
       <div v-if="jobStore.loading" class="text-center py-12">
         <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto"></div>
-        <p class="mt-4 text-muted">Loading jobs...</p>
+        <p class="mt-4 text-muted">{{ language.text('jobs.search.loading') }}</p>
       </div>
 
       <div v-else-if="jobStore.error" class="space-y-4 py-12 text-center">
@@ -60,7 +60,7 @@ const handleFilterUpdate = (newFilters) => {
 
       <!-- No Results -->
       <div v-if="!jobStore.loading && !jobStore.error && jobStore.jobs.length === 0" class="text-center py-12 bg-surface rounded-lg shadow-sm">
-        <p class="text-muted text-lg">No jobs found matching your criteria.</p>
+        <p class="text-muted text-lg">{{ language.text('jobs.search.empty') }}</p>
       </div>
 
       <!-- Pagination -->
@@ -70,17 +70,17 @@ const handleFilterUpdate = (newFilters) => {
             @click="goToPage(jobStore.pagination.currentPage - 1)"
             class="px-4 py-2 border rounded-md disabled:opacity-50 hover:bg-canvas"
          >
-            Previous
+            {{ language.text('jobs.search.previous') }}
          </button>
          <span class="px-4 py-2 text-secondary align-middle inline-flex items-center">
-            Page {{ jobStore.pagination.currentPage }} of {{ jobStore.pagination.lastPage }}
+            {{ language.text('jobs.search.page', undefined, { page: jobStore.pagination.currentPage, total: jobStore.pagination.lastPage }) }}
          </span>
          <button 
             :disabled="jobStore.pagination.currentPage === jobStore.pagination.lastPage"
              @click="goToPage(jobStore.pagination.currentPage + 1)"
             class="px-4 py-2 border rounded-md disabled:opacity-50 hover:bg-canvas"
          >
-            Next
+            {{ language.text('jobs.search.next') }}
          </button>
       </div>
 

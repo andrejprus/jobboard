@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Api\V1\Candidate;
 use App\Http\Requests\Candidate\StorePrivacyRequest;
 use App\Http\Resources\Candidate\ApplicationResource;
 use App\Http\Resources\Candidate\ProfileEntryResource;
+use App\Http\Resources\Candidate\RecruitmentOfferResource;
 use App\Http\Resources\Candidate\ResumeResource;
 use App\Http\Resources\Candidate\SavedSearchResource;
 use App\Models\Candidate\Profile;
 use App\Models\Candidate\ProfileEntry;
 use App\Models\Candidate\Resume;
 use App\Models\Candidate\SavedSearch;
+use App\Models\Recruitment\RecruitmentOffer;
 use App\Support\Candidates\CandidatePrivacy;
 use App\Support\Candidates\ProfileInput;
 use Illuminate\Http\JsonResponse;
@@ -61,6 +63,9 @@ class AccountDataController
 
         $applications = $user->applications()->with('job.company')->get();
         ApplicationController::prepare($applications);
+        $offers = RecruitmentOffer::query()
+            ->whereIn('application_id', $user->applications()->select('applications.id'))
+            ->whereNotNull('sent_at')->orderBy('id')->get();
         $data = [
             'account' => $user->only(['id', 'name', 'email', 'created_at', 'email_verified_at']),
             'profile' => ProfileInput::profileProjection(Profile::query()->where('user_id', $user->id)->value('data') ?? []),
@@ -68,6 +73,10 @@ class AccountDataController
             'profile_entries' => ProfileEntryResource::collection(ProfileEntry::query()->where('user_id', $user->id)->get())->resolve($request),
             'resumes' => ResumeResource::collection(Resume::query()->where('user_id', $user->id)->with(['versions', 'grants.company:id,name'])->get())->resolve($request),
             'applications' => ApplicationResource::collection($applications)->resolve($request),
+            'job_offers' => $offers->map(fn (RecruitmentOffer $offer) => [
+                'application_id' => $offer->application_id,
+                ...(new RecruitmentOfferResource($offer))->resolve($request),
+            ]),
             'favorite_job_ids' => DB::table('candidate_favorites')->where('user_id', $user->id)->pluck('job_id'),
             'saved_searches' => SavedSearchResource::collection(SavedSearch::query()->where('user_id', $user->id)->get())->resolve($request),
             'privacy' => CandidatePrivacy::read($user),

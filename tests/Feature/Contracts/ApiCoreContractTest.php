@@ -279,11 +279,37 @@ final class ApiCoreContractTest extends TestCase
         $this->assertNotNull($job->fresh()->archived_at);
     }
 
-    private function contractRequest(string $operationName, array $routeParameters = [], array $body = []): TestResponse
+    public function test_job_offer_contract_projects_only_the_authorized_version(): void
+    {
+        $owner = $this->employer();
+        $candidate = $this->seeker();
+        $job = JobListing::factory()->for($owner->company)->create();
+        $application = Application::factory()->for($job, 'job')->for($candidate)->create();
+        $params = ['application' => $application->id];
+        $employer = 'audience.employer.applications.offers.';
+        $seeker = 'audience.candidate.applications.offers.';
+        $fields = ['title' => 'Engineer', 'terms' => 'Full-time employment', 'expires_on' => now()->addWeek()->toDateString()];
+
+        Sanctum::actingAs($owner);
+        $id = $this->contractRequest($employer.'store', $params, $fields, 201)->json('data.id');
+        $this->contractRequest($employer.'index', $params)->assertJsonPath('data.0.status', 'draft');
+        $params['offer'] = $id;
+        $this->contractRequest($employer.'update', $params, [...$fields, 'revision' => 1]);
+        foreach (['submit', 'approve', 'send'] as $index => $action) {
+            $this->contractRequest($employer.'action', $params, ['action' => $action, 'revision' => $index + 2]);
+        }
+
+        Sanctum::actingAs($candidate);
+        $this->contractRequest($seeker.'index', ['application' => $application->id])
+            ->assertJsonPath('meta.can_respond', true)->assertJsonMissingPath('data.0.revision');
+        $this->contractRequest($seeker.'respond', $params, ['response' => 'decline'])->assertJsonPath('data.status', 'declined');
+    }
+
+    private function contractRequest(string $operationName, array $routeParameters = [], array $body = [], int $status = 200): TestResponse
     {
         $contract = $this->contract();
         $operation = $contract->operations->{$operationName};
-        $response = $this->json($operation->method, route($operationName, $routeParameters, false), $body)->assertOk();
+        $response = $this->json($operation->method, route($operationName, $routeParameters, false), $body)->assertStatus($status);
         $decoded = json_decode($response->getContent(), flags: JSON_THROW_ON_ERROR);
         $this->assertSchema($contract->schemas->{$operation->schema}, $decoded, $operationName);
 

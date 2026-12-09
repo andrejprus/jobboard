@@ -2,7 +2,10 @@
 import { formatScreeningAnswer } from '@/modules/applications/screening';
 import { ref } from 'vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
+import UiButton from '@/components/ui/UiButton.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
+import { useLanguageStore } from '@/stores/language';
+import CandidateOfferPanel from '../components/CandidateOfferPanel.vue';
 import CandidatePagination from '../components/CandidatePagination.vue';
 import candidateApi from '../api';
 import { button, card, day, link, primary, statusLabel, useCandidateResource, useMutation } from '../career';
@@ -10,6 +13,15 @@ import { button, card, day, link, primary, statusLabel, useCandidateResource, us
 const { data, meta, busy, error, refresh } = useCandidateResource((page) => candidateApi.get('/applications', { params: { page } }));
 const { saving, issue, notice, mutate } = useMutation();
 const confirming = ref(null);
+const openOffers = ref(null);
+const language = useLanguageStore();
+const applicationStatus = (status) => language.text(`offers.applicationStatus.${status}`, statusLabel(status));
+
+function offerResponse(application, offer) {
+    application.status = offer.status === 'accepted' ? 'offer_accepted' : 'reviewed';
+    application.can_withdraw = offer.status !== 'accepted';
+    application.history.push({ status: application.status, created_at: offer.responded_at });
+}
 
 async function withdraw(application) {
     const done = await mutate(async () => {
@@ -39,7 +51,7 @@ async function withdraw(application) {
                     </h2>
                     <p class="mt-1 text-sm text-secondary">{{ application.job?.company?.name }} · {{ day(application.created_at) }}</p>
                 </div>
-                <span class="rounded-full bg-info-surface px-3 py-1 text-sm font-medium text-info">{{ statusLabel(application.status) }}</span>
+                <span class="rounded-full bg-info-surface px-3 py-1 text-sm font-medium text-info">{{ applicationStatus(application.status) }}</span>
             </div>
             <details class="mt-4 rounded-md bg-canvas p-3 text-sm">
                 <summary class="cursor-pointer font-medium text-strong">Application details</summary>
@@ -58,7 +70,7 @@ async function withdraw(application) {
                     <div>
                         <h3 class="font-semibold">Status history</h3>
                         <ol class="mt-1 space-y-1">
-                            <li v-for="(event, index) in application.history" :key="index">{{ statusLabel(event.status) }} · {{ day(event.created_at) }}</li>
+                            <li v-for="(event, index) in application.history" :key="index">{{ applicationStatus(event.status) }} · {{ day(event.created_at) }}</li>
                         </ol>
                     </div>
                     <div class="flex flex-wrap gap-3">
@@ -70,6 +82,15 @@ async function withdraw(application) {
                     </div>
                 </div>
             </details>
+            <div class="mt-3">
+                <UiButton variant="secondary" :aria-expanded="openOffers === application.id" :aria-controls="`offers-${application.id}`"
+                    @click="openOffers = openOffers === application.id ? null : application.id">
+                    {{ language.text('offers.heading') }}
+                </UiButton>
+                <div :id="`offers-${application.id}`">
+                    <CandidateOfferPanel v-if="openOffers === application.id" :application-id="application.id" @responded="offerResponse(application, $event)" />
+                </div>
+            </div>
             <div v-if="application.can_withdraw" class="mt-3 flex flex-wrap items-center gap-2 text-sm">
                 <template v-if="confirming === application.id">
                     Withdraw this application?

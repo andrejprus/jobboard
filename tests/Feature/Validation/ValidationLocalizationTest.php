@@ -5,7 +5,6 @@ namespace Tests\Feature\Validation;
 use App\Support\Jobs\JobFormValidation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
@@ -37,10 +36,8 @@ final class ValidationLocalizationTest extends TestCase
 
     public function test_managed_locale_applies_to_the_real_422_payload(): void
     {
-        DB::table('managed_languages')->insert(['code' => 'lt', 'name' => 'Lietuvių', 'active' => true, 'is_default' => false]);
-
         $response = $this->getJson('/api/v1/countries?per_page=51', ['Accept-Language' => 'lt'])
-            ->assertUnprocessable()->assertJsonValidationErrors('per_page');
+            ->assertUnprocessable()->assertHeader('Content-Language', 'lt')->assertJsonValidationErrors('per_page');
 
         $error = mb_strtolower($response->json('errors.per_page.0'));
         $this->assertStringContainsString('puslapio dydis', $error);

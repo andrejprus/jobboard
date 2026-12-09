@@ -3,25 +3,29 @@ import { onMounted, ref } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 
 const language = useLanguageStore();
-const failure = ref('');
+const failure = ref(false);
 onMounted(() => language.initialize());
 
 async function change(event) {
-    failure.value = '';
+    failure.value = false;
     try {
         await language.change(event.target.value);
     } catch {
-        failure.value = 'Could not change language.';
+        failure.value = true;
         event.target.value = language.current;
     }
 }
 </script>
 
 <template>
-  <div v-if="language.enabled" class="grid gap-1">
-    <select :value="language.current" aria-label="Interface language" class="max-w-36 rounded-md border-subtle px-2 py-1 text-xs text-strong" @change="change">
-      <option v-for="item in language.languages" :key="item.code" :value="item.code">{{ item.name }}</option>
+  <div v-if="language.enabled" class="relative min-w-0">
+    <select :value="language.pending ?? language.current" :aria-label="language.text('navigation.language.label')"
+      :aria-busy="language.pending !== null" class="form-control min-h-11 w-24 max-w-full text-xs sm:w-32"
+      data-test="interface-language" @change="change">
+      <option v-for="item in language.languages" :key="item.code" :value="item.code" :lang="item.code">{{ item.name }}</option>
     </select>
-    <p v-if="failure" role="alert" class="text-xs text-danger">{{ failure }}</p>
+    <p v-if="failure" role="alert" class="absolute right-0 z-30 mt-1 w-40 rounded-md bg-surface p-2 text-xs text-danger shadow-ui-overlay">
+      {{ language.text('navigation.language.error') }}
+    </p>
   </div>
 </template>

@@ -63,6 +63,24 @@ class CompanyTest extends TestCase
         $this->getJson('/api/companies/unknown')->assertNotFound()->assertJsonStructure(['message']);
     }
 
+    public function test_v1_company_vacancies_are_paginated_in_stable_order(): void
+    {
+        $company = Company::factory()->create(['slug' => 'acme']);
+        $jobs = JobListing::factory()->count(12)->for($company)->create(['created_at' => now()]);
+        JobListing::factory()->for($company)->create(['status' => 'closed']);
+        JobListing::factory()->for($company)->create(['is_draft' => true]);
+        JobListing::factory()->create();
+
+        $url = '/api/v1/public/companies/acme';
+        $first = $this->getJson($url)->assertOk()->assertJsonCount(10, 'data.jobs')
+            ->assertJsonPath('data.jobs_count', 12)->assertJsonPath('meta.jobs.last_page', 2);
+        $second = $this->getJson($url.'?page=2')->assertOk()->assertJsonCount(2, 'data.jobs')->assertJsonPath('meta.jobs.current_page', 2);
+        $seen = [...array_column($first->json('data.jobs'), 'id'), ...array_column($second->json('data.jobs'), 'id')];
+        $this->assertSame(array_reverse($jobs->modelKeys()), $seen);
+        $this->getJson($url.'?page=0')->assertUnprocessable()->assertJsonValidationErrors('page');
+        $this->getJson('/api/companies/acme')->assertOk()->assertJsonCount(12, 'jobs');
+    }
+
     public function test_store_creates_the_employers_company(): void
     {
         $employer = $this->employerWithoutCompany();

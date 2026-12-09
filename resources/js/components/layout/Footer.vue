@@ -1,18 +1,24 @@
+<script setup>
+import { useLanguageStore } from '@/stores/language';
+
+const { text: t } = useLanguageStore();
+</script>
+
 <template>
   <footer class="bg-surface border-t border-subtle mt-auto">
     <div class="mx-auto max-w-7xl overflow-hidden px-6 py-10 sm:py-16 lg:px-8">
-      <nav class="-mb-6 columns-2 sm:flex sm:justify-center sm:space-x-12" aria-label="Footer">
+      <nav class="-mb-6 columns-2 sm:flex sm:justify-center sm:space-x-12" :aria-label="t('navigation.footer')">
         <div class="pb-6">
-          <router-link to="/" class="text-sm leading-6 text-secondary hover:text-strong">Home</router-link>
+          <router-link to="/" class="text-sm leading-6 text-secondary hover:text-strong">{{ t('navigation.public.home') }}</router-link>
         </div>
         <div class="pb-6">
-            <router-link to="/jobs" class="text-sm leading-6 text-secondary hover:text-strong">Find Jobs</router-link>
+            <router-link to="/jobs" class="text-sm leading-6 text-secondary hover:text-strong">{{ t('navigation.public.jobs') }}</router-link>
         </div>
         <div class="pb-6">
-            <router-link to="/about" class="text-sm leading-6 text-secondary hover:text-strong">About</router-link>
+            <router-link to="/about" class="text-sm leading-6 text-secondary hover:text-strong">{{ t('navigation.public.about') }}</router-link>
         </div>
         <div class="pb-6">
-            <router-link to="/contact" class="text-sm leading-6 text-secondary hover:text-strong">Contact</router-link>
+            <router-link to="/contact" class="text-sm leading-6 text-secondary hover:text-strong">{{ t('navigation.public.contact') }}</router-link>
         </div>
       </nav>
       <div class="mt-10 flex justify-center space-x-10">

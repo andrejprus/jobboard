@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Candidate;
 
+use App\Actions\Recruitment\ManageRecruitmentOffer;
 use App\Http\Resources\Candidate\ApplicationResource;
 use App\Models\Candidate\ResumeVersion;
 use App\Models\Conversation;
@@ -21,10 +22,10 @@ class ApplicationController
         return ApplicationResource::collection($page);
     }
 
-    public function withdraw(Request $request, int $id): ApplicationResource
+    public function withdraw(Request $request, ManageRecruitmentOffer $offers, int $id): ApplicationResource
     {
-        $application = DB::transaction(function () use ($request, $id) {
-            $application = $request->user()->applications()->with('job.company')->findOrFail($id);
+        $application = DB::transaction(function () use ($request, $offers, $id) {
+            $application = $request->user()->applications()->with('job.company')->lockForUpdate()->findOrFail($id);
             self::prepare(new Collection([$application]));
             if ($application->withdrawn_at) {
                 return $application;
@@ -32,6 +33,7 @@ class ApplicationController
 
             abort_unless(Applications::canWithdraw(Applications::publicStatus($application)), 409, 'This application can no longer be withdrawn.');
             $application->forceFill(['withdrawn_at' => now()])->save();
+            $offers->withdrawWithApplication($application);
             self::prepare(new Collection([$application]));
 
             return $application;

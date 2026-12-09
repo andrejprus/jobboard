@@ -46,14 +46,26 @@ final class ActivityController
             ->selectRaw("'event-' || activity.id AS id, activity.action, activity.subject_type, activity.subject_id, activity.created_at, actors.name AS actor");
 
         $applicationRead = $scope->can(CompanyAccess::APPLICATIONS_VIEW);
+        $visibleOffers = $scope->can(CompanyAccess::OFFERS_VIEW)
+            ? DB::table('recruitment_offers')->where('company_id', $scope->company->id)->select('id')
+                ->whereIn('application_id', $scope->applications(CompanyAccess::OFFERS_VIEW)->select('id'))
+            : null;
+        $activity->where(fn (Builder $query) => $query->where('activity.subject_type', '!=', 'offer')
+            ->when($visibleOffers, fn (Builder $query) => $query->orWhere(fn (Builder $offers) => $offers
+                ->where('activity.subject_type', 'offer')->whereIn('activity.subject_id', $visibleOffers))));
+
         if (! $scope->can(CompanyAccess::TEAM_MANAGE)) {
-            $activity->where(function (Builder $query) use ($scope, $applicationRead) {
+            $activity->where(function (Builder $query) use ($scope, $applicationRead, $visibleOffers) {
                 $query->where('activity.actor_id', $scope->actor->id);
                 if ($applicationRead) {
                     $query->orWhere(fn (Builder $response) => $response->where('activity.action', 'interview.responded')
                         ->whereIn('activity.subject_id', DB::table('recruitment_interviews')->where('company_id', $scope->company->id)
                             ->whereIn('application_id', $scope->applications()->select('id'))
                             ->select('recruitment_interviews.id')));
+                }
+                if ($visibleOffers) {
+                    $query->orWhere(fn (Builder $response) => $response->where('activity.subject_type', 'offer')
+                        ->whereIn('activity.action', ['offer.accepted', 'offer.declined']));
                 }
             });
         }

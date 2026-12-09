@@ -10,6 +10,8 @@
     "audience.candidate.dashboard": {"method": "GET", "uri": "api/v1/candidate/dashboard", "schema": "CandidateDashboardResponse"},
     "audience.candidate.applications.index": {"method": "GET", "uri": "api/v1/candidate/applications", "schema": "CandidateApplicationPage", "middleware": ["can:applications.own"]},
     "audience.candidate.applications.withdraw": {"method": "PATCH", "uri": "api/v1/candidate/applications/{id}/withdraw", "schema": "CandidateApplicationResponse", "middleware": ["can:applications.own"]},
+    "audience.candidate.applications.offers.index": {"method": "GET", "uri": "api/v1/candidate/applications/{application}/offers", "schema": "CandidateOfferPage", "middleware": ["can:applications.own"]},
+    "audience.candidate.applications.offers.respond": {"method": "POST", "uri": "api/v1/candidate/applications/{application}/offers/{offer}/response", "schema": "CandidateOfferResponse", "middleware": ["can:applications.own"]},
     "audience.candidate.application-resume": {"method": "GET", "uri": "api/v1/candidate/applications/{application}/resume"},
     "audience.employer.dashboard": {"method": "GET", "uri": "api/v1/employer/dashboard", "schema": "EmployerDashboardResponse"},
     "audience.employer.jobs.index": {"method": "GET", "uri": "api/v1/employer/jobs", "schema": "EmployerJobPage"},
@@ -17,6 +19,10 @@
     "audience.employer.applications.index": {"method": "GET", "uri": "api/v1/employer/applications", "schema": "EmployerApplicationPage", "middleware": ["can:applications.inbox"]},
     "audience.employer.applications.show": {"method": "GET", "uri": "api/v1/employer/applications/{application}", "schema": "EmployerApplicationDetailResponse", "middleware": ["can:applications.inbox"]},
     "audience.employer.applications.move": {"method": "PATCH", "uri": "api/v1/employer/applications/{application}/stage", "schema": "EmployerApplicationResponse", "middleware": ["can:applications.inbox"]},
+    "audience.employer.applications.offers.index": {"method": "GET", "uri": "api/v1/employer/applications/{application}/offers", "schema": "EmployerOfferPage", "middleware": ["can:applications.inbox"]},
+    "audience.employer.applications.offers.store": {"method": "POST", "uri": "api/v1/employer/applications/{application}/offers", "schema": "EmployerOfferResponse", "middleware": ["can:applications.inbox"]},
+    "audience.employer.applications.offers.update": {"method": "PATCH", "uri": "api/v1/employer/applications/{application}/offers/{offer}", "schema": "EmployerOfferResponse", "middleware": ["can:applications.inbox"]},
+    "audience.employer.applications.offers.action": {"method": "POST", "uri": "api/v1/employer/applications/{application}/offers/{offer}/actions", "schema": "EmployerOfferResponse", "middleware": ["can:applications.inbox"]},
     "audience.employer.application-resume": {"method": "GET", "uri": "api/v1/employer/applications/{application}/resume"},
     "audience.admin.dashboard": {"method": "GET", "uri": "api/v1/admin/dashboard", "schema": "AdminDashboardResponse", "middleware": ["can:admin.overview"]},
     "audience.admin.applications.resume": {"method": "POST", "uri": "api/v1/admin/applications/{application}/resume", "middleware": ["can:admin.pii"]}
@@ -84,8 +90,22 @@
       "cover_letter": "string|null", "has_resume": "boolean", "answers": "array|object", "closing_reason": "string|null",
       "notes": [{"id": "integer", "author_id": "integer|null", "body": "string", "created_at": "string|null"}, 100],
       "history": [{"id": "integer", "actor_id": "integer|null", "from_stage": "string|null", "to_stage": "string", "public_status": "string|null", "created_at": "string|null"}, 100],
-      "can_manage": "boolean", "can_write_notes": "boolean", "can_score": "boolean"
+      "can_manage": "boolean", "can_write_notes": "boolean", "can_score": "boolean", "can_view_offers": "boolean"
     },
+    "CandidateOffer": {
+      "id": "integer", "version": "integer", "title": "string", "terms": "string", "status": "string",
+      "expires_on": "string", "sent_at": "string|null", "responded_at": "string|null"
+    },
+    "EmployerOffer": {"$extends": "CandidateOffer", "revision": "integer"},
+    "CandidateOfferResponse": {"data": "@CandidateOffer"},
+    "EmployerOfferResponse": {"data": "@EmployerOffer"},
+    "CandidateOfferPageMeta": {"$extends": "PageMeta", "can_respond": "boolean"},
+    "EmployerOfferPageMeta": {
+      "$extends": "PageMeta", "can_manage": "boolean", "can_approve": "boolean",
+      "application_open": "boolean", "can_create": "boolean"
+    },
+    "CandidateOfferPage": {"data": ["@CandidateOffer", 10], "links": "@PageLinks", "meta": "@CandidateOfferPageMeta"},
+    "EmployerOfferPage": {"data": ["@EmployerOffer", 10], "links": "@PageLinks", "meta": "@EmployerOfferPageMeta"},
     "CandidateDashboardResponse": {
       "data": {
         "completion": {"percent": "integer", "missing": ["string", 10]},
