@@ -1,0 +1,2045 @@
+{
+  "version": "2026-12-09.1",
+  "retrieved_at": "2026-12-09",
+  "license_notice": "Selected records, converted hierarchy and labels. Individual source licensing and exceptions apply.",
+  "sources": {
+    "geonames": {
+      "publisher": "GeoNames",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "url": "https://www.geonames.org/",
+      "files": {
+        "AD.zip": {
+          "url": "https://download.geonames.org/export/dump/AD.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:39:18 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "AL.zip": {
+          "url": "https://download.geonames.org/export/dump/AL.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:39:41 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "AM.zip": {
+          "url": "https://download.geonames.org/export/dump/AM.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:39:42 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "AT.zip": {
+          "url": "https://download.geonames.org/export/dump/AT.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:39:49 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "AX.zip": {
+          "url": "https://download.geonames.org/export/dump/AX.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:39:55 GMT",
+          "retrieved_at": "2026-12-09"
+        },
+        "AZ.zip": {
+          "url": "https://download.geonames.org/export/dump/AZ.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:39:55 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "BA.zip": {
+          "url": "https://download.geonames.org/export/dump/BA.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:39:57 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "BE.zip": {
+          "url": "https://download.geonames.org/export/dump/BE.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:40:00 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "BG.zip": {
+          "url": "https://download.geonames.org/export/dump/BG.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:40:01 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "BY.zip": {
+          "url": "https://download.geonames.org/export/dump/BY.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:40:12 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "CH.zip": {
+          "url": "https://download.geonames.org/export/dump/CH.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:40:25 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "CY.zip": {
+          "url": "https://download.geonames.org/export/dump/CY.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:41:05 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "CZ.zip": {
+          "url": "https://download.geonames.org/export/dump/CZ.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:41:07 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "DE.zip": {
+          "url": "https://download.geonames.org/export/dump/DE.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:41:15 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "DK.zip": {
+          "url": "https://download.geonames.org/export/dump/DK.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:41:15 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "EE.zip": {
+          "url": "https://download.geonames.org/export/dump/EE.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:41:19 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "ES.zip": {
+          "url": "https://download.geonames.org/export/dump/ES.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:41:25 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "FI.zip": {
+          "url": "https://download.geonames.org/export/dump/FI.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:41:42 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "FR.zip": {
+          "url": "https://download.geonames.org/export/dump/FR.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:41:50 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "GB.zip": {
+          "url": "https://download.geonames.org/export/dump/GB.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:41:53 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "GE.zip": {
+          "url": "https://download.geonames.org/export/dump/GE.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:41:54 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "GF.zip": {
+          "url": "https://download.geonames.org/export/dump/GF.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:41:54 GMT",
+          "retrieved_at": "2026-12-09"
+        },
+        "GP.zip": {
+          "url": "https://download.geonames.org/export/dump/GP.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:41:55 GMT",
+          "retrieved_at": "2026-12-09"
+        },
+        "GR.zip": {
+          "url": "https://download.geonames.org/export/dump/GR.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:41:57 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "HR.zip": {
+          "url": "https://download.geonames.org/export/dump/HR.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:42:00 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "HU.zip": {
+          "url": "https://download.geonames.org/export/dump/HU.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:42:01 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "IE.zip": {
+          "url": "https://download.geonames.org/export/dump/IE.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:42:14 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "IS.zip": {
+          "url": "https://download.geonames.org/export/dump/IS.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:42:47 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "IT.zip": {
+          "url": "https://download.geonames.org/export/dump/IT.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:42:51 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "LI.zip": {
+          "url": "https://download.geonames.org/export/dump/LI.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:43:12 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "LT.zip": {
+          "url": "https://download.geonames.org/export/dump/LT.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:43:15 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "LU.zip": {
+          "url": "https://download.geonames.org/export/dump/LU.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:43:15 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "LV.zip": {
+          "url": "https://download.geonames.org/export/dump/LV.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:43:16 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "MC.zip": {
+          "url": "https://download.geonames.org/export/dump/MC.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:43:21 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "MD.zip": {
+          "url": "https://download.geonames.org/export/dump/MD.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:43:21 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "ME.zip": {
+          "url": "https://download.geonames.org/export/dump/ME.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:43:22 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "MK.zip": {
+          "url": "https://download.geonames.org/export/dump/MK.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:43:24 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "MQ.zip": {
+          "url": "https://download.geonames.org/export/dump/MQ.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:43:27 GMT",
+          "retrieved_at": "2026-12-09"
+        },
+        "MT.zip": {
+          "url": "https://download.geonames.org/export/dump/MT.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:43:28 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "NL.zip": {
+          "url": "https://download.geonames.org/export/dump/NL.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:43:51 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "NO.zip": {
+          "url": "https://download.geonames.org/export/dump/NO.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:44:08 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "PL.zip": {
+          "url": "https://download.geonames.org/export/dump/PL.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:44:30 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "PT.zip": {
+          "url": "https://download.geonames.org/export/dump/PT.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:44:32 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "RE.zip": {
+          "url": "https://download.geonames.org/export/dump/RE.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:44:32 GMT",
+          "retrieved_at": "2026-12-09"
+        },
+        "RO.zip": {
+          "url": "https://download.geonames.org/export/dump/RO.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:44:35 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "RS.zip": {
+          "url": "https://download.geonames.org/export/dump/RS.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:44:36 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "RU.zip": {
+          "url": "https://download.geonames.org/export/dump/RU.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:44:52 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "SE.zip": {
+          "url": "https://download.geonames.org/export/dump/SE.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:44:58 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "SI.zip": {
+          "url": "https://download.geonames.org/export/dump/SI.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:44:58 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "SK.zip": {
+          "url": "https://download.geonames.org/export/dump/SK.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:44:59 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "SM.zip": {
+          "url": "https://download.geonames.org/export/dump/SM.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:45:00 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "TR.zip": {
+          "url": "https://download.geonames.org/export/dump/TR.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:45:20 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "UA.zip": {
+          "url": "https://download.geonames.org/export/dump/UA.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:45:26 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "VA.zip": {
+          "url": "https://download.geonames.org/export/dump/VA.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:46:33 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "XK.zip": {
+          "url": "https://download.geonames.org/export/dump/XK.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:46:37 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "YT.zip": {
+          "url": "https://download.geonames.org/export/dump/YT.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:46:41 GMT",
+          "retrieved_at": "2026-12-09"
+        },
+        "admin1CodesASCII.txt": {
+          "url": "https://download.geonames.org/export/dump/admin1CodesASCII.txt",
+          "last_modified": "Wed, 09 Dec 2026 02:46:46 GMT",
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "admin2Codes.txt": {
+          "url": "https://download.geonames.org/export/dump/admin2Codes.txt",
+          "last_modified": "Wed, 09 Dec 2026 02:46:46 GMT",
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "alternateNamesV2.zip": {
+          "url": "https://download.geonames.org/export/dump/alternateNamesV2.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:52:00 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        },
+        "countryInfo.txt": {
+          "url": "https://download.geonames.org/export/dump/countryInfo.txt",
+          "last_modified": "Wed, 09 Dec 2026 02:52:18 GMT",
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "featureCodes_en.txt": {
+          "url": "https://download.geonames.org/export/dump/featureCodes_en.txt",
+          "last_modified": "Wed, 09 Dec 2026 02:37:11 GMT",
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "hierarchy.zip": {
+          "url": "https://download.geonames.org/export/dump/hierarchy.zip",
+          "last_modified": "Wed, 09 Dec 2026 02:52:07 GMT",
+          "content_type": "application/zip",
+          "retrieved_at": "2026-12-09"
+        }
+      }
+    },
+    "cldr": {
+      "publisher": "Unicode® CLDR 48.1",
+      "license": "Unicode License v3",
+      "license_url": "https://www.unicode.org/license.txt",
+      "url": "https://cldr.unicode.org/",
+      "files": {
+        "cldr-az.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/az/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-be.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/be/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-bg.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/bg/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-bs.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/bs/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-ca.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/ca/territories.json",
+          "last_modified": null,
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-cs.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/cs/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-da.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/da/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-de.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/de/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-el.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/el/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-en.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/en/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-es.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/es/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-et.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/et/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-fi.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/fi/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-fr.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/fr/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-ga.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/ga/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-hr.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/hr/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-hu.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/hu/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-hy.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/hy/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-is.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/is/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-it.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/it/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-ka.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/ka/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-lb.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/lb/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-lt.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/lt/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-lv.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/lv/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-mk.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/mk/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-mt.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/mt/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-nl.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/nl/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-no.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/no/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-pl.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/pl/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-pt.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/pt/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-ro.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/ro/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-ru.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/ru/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-sk.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/sk/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-sl.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/sl/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-sq.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/sq/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-sr.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/sr/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-sv.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/sv/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-tr.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/tr/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "cldr-uk.json": {
+          "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/48.1.0/cldr-json/cldr-localenames-full/main/uk/territories.json",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        }
+      }
+    },
+    "lt_address_register": {
+      "publisher": "VĮ Registrų centras, Address Register",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "url": "https://data.gov.lt/datasets/1287/",
+      "files": {
+        "lt-apskritys.csv": {
+          "url": "https://www.registrucentras.lt/aduomenys/?byla=adr_apskritys.csv",
+          "last_modified": null,
+          "content_type": "text/plain;charset=UTF-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "lt-gyvenamosios_vietoves.csv": {
+          "url": "https://www.registrucentras.lt/aduomenys/?byla=adr_gyvenamosios_vietoves.csv",
+          "last_modified": null,
+          "content_type": "text/plain;charset=UTF-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "lt-savivaldybes.csv": {
+          "url": "https://www.registrucentras.lt/aduomenys/?byla=adr_savivaldybes.csv",
+          "last_modified": null,
+          "content_type": "text/plain;charset=UTF-8",
+          "retrieved_at": "2026-12-09"
+        }
+      }
+    },
+    "lv_address_register": {
+      "publisher": "Valsts zemes dienests, Valsts adrešu reģistrs",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "url": "https://data.gov.lv/dati/dataset/varis-atvertie-dati",
+      "files": {
+        "aw_ciems.csv": {
+          "url": "https://data.gov.lv/dati/dataset/6b06a7e8-dedf-4705-a47b-2a7c51177473/resource/0d3810f4-1ac0-4fba-8b10-0188084a361b/download/aw_ciems.csv",
+          "last_modified": "Wed, 09 Dec 2026 04:46:44 GMT",
+          "content_type": "text/csv",
+          "retrieved_at": "2026-12-09"
+        },
+        "aw_novads.csv": {
+          "url": "https://data.gov.lv/dati/dataset/6b06a7e8-dedf-4705-a47b-2a7c51177473/resource/c62c60bb-58d4-4f26-82c0-5b630769f9d1/download/aw_novads.csv",
+          "last_modified": "Wed, 09 Dec 2026 04:47:17 GMT",
+          "content_type": "text/csv",
+          "retrieved_at": "2026-12-09"
+        },
+        "aw_pagasts.csv": {
+          "url": "https://data.gov.lv/dati/dataset/6b06a7e8-dedf-4705-a47b-2a7c51177473/resource/6ba8c905-27a1-443a-b9c6-256a0777425b/download/aw_pagasts.csv",
+          "last_modified": "Wed, 09 Dec 2026 04:47:19 GMT",
+          "content_type": "text/csv",
+          "retrieved_at": "2026-12-09"
+        },
+        "aw_pilseta.csv": {
+          "url": "https://data.gov.lv/dati/dataset/6b06a7e8-dedf-4705-a47b-2a7c51177473/resource/ee02baa4-2bc3-4f77-a6cb-5427a3e9befe/download/aw_pilseta.csv",
+          "last_modified": "Wed, 09 Dec 2026 04:47:22 GMT",
+          "content_type": "text/csv",
+          "retrieved_at": "2026-12-09"
+        },
+        "lv-ckan.json": {
+          "url": "https://data.gov.lv/dati/api/3/action/package_show?id=varis-atvertie-dati",
+          "last_modified": null,
+          "content_type": "application/json;charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        }
+      }
+    },
+    "ee_ehak": {
+      "publisher": "Haldus- ja asustusjaotus: Maa- ja Ruumiamet 09.11.2026",
+      "license": "Maa- ja Ruumiamet open data terms",
+      "license_url": "https://kataster.ee/sites/default/files/documents/2024-03/MTP_andmeteenuste_kasutustingimused.pdf",
+      "url": "https://geoportaal.maaruum.ee/est/Ruumiandmed/Haldus-ja-asustusjaotus-p119.html",
+      "files": {
+        "ee-places.zip": {
+          "url": "https://s3.pilw.io/rp-kemit-kataster/EHAK/asustusyksus_shp.zip",
+          "last_modified": "Mon, 09 Nov 2026 12:35:13 GMT",
+          "content_type": "binary/octet-stream",
+          "retrieved_at": "2026-12-09"
+        }
+      }
+    },
+    "pl_teryt": {
+      "publisher": "Główny Urząd Statystyczny, TERYT (TERC and SIMC), 2026-01-01",
+      "license": "Public-sector reuse with attribution",
+      "license_url": "https://bip.stat.gov.pl/kontakt/ponowne-wykorzystywanie-informacji-sektora-publicznego/",
+      "url": "https://eteryt.stat.gov.pl/",
+      "files": {
+        "pl-SIMC.csv": {
+          "url": "https://raw.githubusercontent.com/KGPSP/SGR-ANALIZA/main/materialy_referencyjne/teryt-referencyjny-2026-07-17/csv/SIMC_Urzedowy_2026-07-17.csv",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        },
+        "pl-TERC.csv": {
+          "url": "https://raw.githubusercontent.com/KGPSP/SGR-ANALIZA/main/materialy_referencyjne/teryt-referencyjny-2026-07-17/csv/TERC_Urzedowy_2026-07-17.csv",
+          "last_modified": null,
+          "content_type": "text/plain; charset=utf-8",
+          "retrieved_at": "2026-12-09"
+        }
+      }
+    },
+    "de_gv_isys": {
+      "publisher": "Statistisches Bundesamt (Destatis), GV100AD, 30.09.2026",
+      "license": "Reuse with attribution",
+      "license_url": "https://www.destatis.de/DE/Service/Impressum/copyright-allgemein.html",
+      "url": "https://www.destatis.de/DE/Themen/Laender-Regionen/Regionales/Gemeindeverzeichnis/_inhalt.html",
+      "files": {
+        "de-gv100-ad.zip": {
+          "url": "https://www.destatis.de/DE/Themen/Laender-Regionen/Regionales/Gemeindeverzeichnis/Administrativ/Archiv/GV100ADQ/GV100AD3QAktuell.zip?__blob=publicationFile&v=17",
+          "last_modified": "Fri, 28 Aug 2026 08:57:23 GMT",
+          "retrieved_at": "2026-12-09"
+        }
+      }
+    },
+    "de_bkg_gn250": {
+      "publisher": "© BKG (2026), data status 31.12.2024",
+      "license": "dl-de/by-2-0",
+      "license_url": "https://www.govdata.de/dl-de/by-2-0",
+      "url": "https://www.bkg.bund.de",
+      "data_providers": "https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf",
+      "files": {
+        "de-bkg.zip": {
+          "url": "https://daten.gdz.bkg.bund.de/produkte/sonstige/gn250/aktuell/gn250.utm32s.csv.zip",
+          "last_modified": "Fri, 18 Sep 2026 08:49:58 GMT",
+          "retrieved_at": "2026-12-09"
+        }
+      }
+    }
+  },
+  "files": {
+    "countries.json": {
+      "records": 50,
+      "sha256": "277c2eac788d40d8ab03ee418fd8f689d1e73a2e94f42604db16025235f701f9"
+    },
+    "LT/regions.json": {
+      "records": 10,
+      "sha256": "a0b6addb52c54d8d59b0d29df889114ae0d24b24e22821b54184758cd7ca0707"
+    },
+    "LT/cities.jsonl": {
+      "records": 20881,
+      "sha256": "393a160630a2cb78afaf2bf804874d71b7159c47f5dd0b8f6471ad15d8c639a1"
+    },
+    "LV/regions.json": {
+      "records": 42,
+      "sha256": "f64614aaddf0b70238515b4f9eb5fa1868a1ad74bcaf5994e938225f49090c8f"
+    },
+    "LV/cities.jsonl": {
+      "records": 6338,
+      "sha256": "d4bf2bbb4f0df3dd6e1f746ef045498a59641d66d68dc647a85264d01713122e"
+    },
+    "EE/regions.json": {
+      "records": 15,
+      "sha256": "ed64ddb8d4392caa877045d7cd2f0cf00a25f04c7e910c8f1400f70acb49a5b2"
+    },
+    "EE/cities.jsonl": {
+      "records": 4717,
+      "sha256": "ff75617cca9faa1b3fbf6d0b8fdd7fbbcb78abb2be45f1e43488cc44ff20076a"
+    },
+    "PL/regions.json": {
+      "records": 16,
+      "sha256": "eec414eda878f0d329763234e3ee5fa5a8904aaf3c4ed9b81894e8468e227df2"
+    },
+    "PL/cities.jsonl": {
+      "records": 101865,
+      "sha256": "ce0cd04f1216bb3f90cb556a397858994757e554e108194c90ea3a41ee53c5a7"
+    },
+    "DE/regions.json": {
+      "records": 16,
+      "sha256": "58ed8b04b101aed2b37cb66f53aa7568daf77f13c0b4959bca2a8823983a3842"
+    },
+    "DE/cities.jsonl": {
+      "records": 46957,
+      "sha256": "bcf0ff46bd2ee8b90361e967e3f3a5eacc6249efce274bf28c667b68f11ae00d"
+    },
+    "FR/regions.json": {
+      "records": 18,
+      "sha256": "ac705805121d24a25716a6d95387c960a14bed619ac6a7d252698ed8ba25b0cd"
+    },
+    "FR/cities.jsonl": {
+      "records": 85917,
+      "sha256": "fc86918740646c6dbc770235fa3ad9a624f37540174664a48982d98a521c79a1"
+    },
+    "IT/regions.json": {
+      "records": 20,
+      "sha256": "0d3161b10fa006f5ef8b10ee208eaeaf6d7c859f541149a31d97600e57335cee"
+    },
+    "IT/cities.jsonl": {
+      "records": 62843,
+      "sha256": "21ac50257a01272d102194ed0db2987a3fd545e4f5e0c3bbaf9c73e6af32ad17"
+    },
+    "ES/regions.json": {
+      "records": 19,
+      "sha256": "c32a5bb06ccfff00c287f0a6740cdc886c959e82b486a4e51f3623257f5fb562"
+    },
+    "ES/cities.jsonl": {
+      "records": 30672,
+      "sha256": "365165bf419f19ec9e896e6fb7b5bab949bc3e0032b4bbe97d708d327806b804"
+    },
+    "PT/regions.json": {
+      "records": 20,
+      "sha256": "5c9509a694001c51d43b93c931ea86aecd53de142176c7ffe5cc70e873f734d3"
+    },
+    "PT/cities.jsonl": {
+      "records": 16610,
+      "sha256": "933902d5df74ec16e50b19038399798717911810806a8fb49700b6baaa9d298f"
+    },
+    "NL/regions.json": {
+      "records": 12,
+      "sha256": "f493f69dda0eb32da914e517ab1117c4fc0a3ce22822ba033965ee6de5d84c35"
+    },
+    "NL/cities.jsonl": {
+      "records": 7787,
+      "sha256": "ec03241918d76e04dda036cfb5c300184d29e09b0567729ba19c62498c72705c"
+    },
+    "BE/regions.json": {
+      "records": 3,
+      "sha256": "667d567e50983e8142e59408f0cb4f52580d7ff740b0439f26600cddf81f70bd"
+    },
+    "BE/cities.jsonl": {
+      "records": 12664,
+      "sha256": "032c7e73068f9253a60463851a31824ff0e0e1ccbb78237d9a6e92ff4cb35d25"
+    },
+    "LU/regions.json": {
+      "records": 12,
+      "sha256": "7fab5d04212339b84a43c8fa4017cc6d601d016231df4035123817ac5a6e3cb0"
+    },
+    "LU/cities.jsonl": {
+      "records": 692,
+      "sha256": "b8f35341e21f7d5abb962b37e4f66263c6e58a8cd583d5b9070f3c6a5df88a4c"
+    },
+    "AT/regions.json": {
+      "records": 9,
+      "sha256": "150667093f6a8cbd98485bcfbbd70ef2ac7e2b405555a074f27f0225cad0a03f"
+    },
+    "AT/cities.jsonl": {
+      "records": 20907,
+      "sha256": "008fa626388c800507c46228903b55df3a0d2f41adf8f731eeb963ac605ce3f9"
+    },
+    "CZ/regions.json": {
+      "records": 14,
+      "sha256": "4723396a69994dbe2ecfac55e903fa07e329871b523c0156efcb4d8d9972873d"
+    },
+    "CZ/cities.jsonl": {
+      "records": 16626,
+      "sha256": "de95c6ebf86043d8882e7f1863514e100b923d4dbc45703404a17140cab02d67"
+    },
+    "SK/regions.json": {
+      "records": 8,
+      "sha256": "8305d3353075871019bcea4d6b7c4f0e71900999e7d73589f8ed21126c860c93"
+    },
+    "SK/cities.jsonl": {
+      "records": 5031,
+      "sha256": "e02d42995ab4bac9a0665773976063a7491659606a19326e2a0780964b8b34bd"
+    },
+    "HU/regions.json": {
+      "records": 20,
+      "sha256": "7539b0354dd35609aa8adaa00cb96e3b26dfa539c5be356a63e86a29f9c3af29"
+    },
+    "HU/cities.jsonl": {
+      "records": 15858,
+      "sha256": "ab9967e2d69c2085ef604df9cd4a929d65d4b70380b1dcac6a8b81767cad02dd"
+    },
+    "RO/regions.json": {
+      "records": 42,
+      "sha256": "e79ebce01225cdb2975085f5b302be19a3bede015782121acde2e5b9b1e260da"
+    },
+    "RO/cities.jsonl": {
+      "records": 18239,
+      "sha256": "34043c72ecbe288bb88bd50f1ec2c9c6c5c3ea604cdad4a1e117e1e039e77dd3"
+    },
+    "BG/regions.json": {
+      "records": 28,
+      "sha256": "a68e04c630b9e4fb1fdd6779765ca325947560b33ff2d241a0f29c427f1a923f"
+    },
+    "BG/cities.jsonl": {
+      "records": 7152,
+      "sha256": "a6f065dca379b9407ac11477775ac5590d59c776ee2a281ec666f103836833ec"
+    },
+    "HR/regions.json": {
+      "records": 21,
+      "sha256": "3ee9410512d57dd10bb076b4d6651845f991796c19eb48cccf0434a53baab7ae"
+    },
+    "HR/cities.jsonl": {
+      "records": 11513,
+      "sha256": "312b4e1f5d76b20e01efdc06bdcd69a674fa8f506157ed94bdada7d281bd24c0"
+    },
+    "SI/regions.json": {
+      "records": 212,
+      "sha256": "dd5798120299e66190719fd54bc0baf18829ee24099cad62fad472e6817f7bd3"
+    },
+    "SI/cities.jsonl": {
+      "records": 6562,
+      "sha256": "0c232adefb1525440ac529eccc9232573116572cb5aee210ebbd657fe4f2fcb6"
+    },
+    "GR/regions.json": {
+      "records": 14,
+      "sha256": "b951798f99949e258b87ebdd379c103734220cb18fb6b656baa76c7027219490"
+    },
+    "GR/cities.jsonl": {
+      "records": 14997,
+      "sha256": "84a69986f20c6988b1e1c3573eb98767d3c174c86dd1836d7d489f97f0347760"
+    },
+    "CY/regions.json": {
+      "records": 6,
+      "sha256": "7f80d4c7dbb3374fdd84dbad1653c5d225e5774578f33d8fc7df9bbe784352b7"
+    },
+    "CY/cities.jsonl": {
+      "records": 806,
+      "sha256": "51cdc556443a729c407801639092957dbfc2d7b41fef17e46ef9ceecd35c8f52"
+    },
+    "MT/regions.json": {
+      "records": 68,
+      "sha256": "2b97e604ddbee91fa9c3e8dd3892dfde78a2ae282db486ed3bc67631155f19b2"
+    },
+    "MT/cities.jsonl": {
+      "records": 287,
+      "sha256": "72817ad81df78d23706ba7504fe4ce181a5959bbcbdabda8471afb1b6c92903e"
+    },
+    "DK/regions.json": {
+      "records": 5,
+      "sha256": "83aae0946b1d178df924cf086f4aa09d1ca48f5946ec21146a2c3c53800d4de8"
+    },
+    "DK/cities.jsonl": {
+      "records": 7289,
+      "sha256": "5ca8e346aab63f7f1916841204b11bcff9857c035a016eafcce86713e6b28ad6"
+    },
+    "SE/regions.json": {
+      "records": 21,
+      "sha256": "9f53a03b8d611ff04e8eb189d5fab79155329417de867e0e5da617ad8fc4a76a"
+    },
+    "SE/cities.jsonl": {
+      "records": 28468,
+      "sha256": "2ddc2fe2f86517240b5d92a09568da5dfcae21997c644ea4174c2d7c13b056cc"
+    },
+    "FI/regions.json": {
+      "records": 19,
+      "sha256": "4341ad2882a897439ef822c05d1c649a0e95f00a1547c67d409f077c022762f8"
+    },
+    "FI/cities.jsonl": {
+      "records": 29533,
+      "sha256": "ecae3d73e121891698047e4d7cbd2d02369f136d43446d07cf02d44798eba3f6"
+    },
+    "IE/regions.json": {
+      "records": 26,
+      "sha256": "3e5427ba653a85c58df622e57024c406473313c13d83745fcadd2af1fe2a0c0b"
+    },
+    "IE/cities.jsonl": {
+      "records": 12158,
+      "sha256": "9a07ac8ff19e62550b7e9158e83fc821a2aa3d0fb80548a9204c329cfbbed091"
+    },
+    "GB/regions.json": {
+      "records": 4,
+      "sha256": "93bb673bb2a7aeff15c9034ac63d9c3999c4d35860564a20c57823306ba1b85a"
+    },
+    "GB/cities.jsonl": {
+      "records": 43683,
+      "sha256": "5d62779e2998e41b1809418c0238573071ce8187ef332c8152ee77c0ed668052"
+    },
+    "NO/regions.json": {
+      "records": 15,
+      "sha256": "237e5b8e70d31582845d4acbd55915acf3e6d36a7fdab2c36af668ff6cef169d"
+    },
+    "NO/cities.jsonl": {
+      "records": 13803,
+      "sha256": "23262536fefd3c0cb6bd11a17414adb027e6ccf8f3e88824898879659a1f7902"
+    },
+    "CH/regions.json": {
+      "records": 26,
+      "sha256": "fc903070128f56d96e3351a145e1272131eda5a16759002c2dfe539f2cdb4363"
+    },
+    "CH/cities.jsonl": {
+      "records": 13185,
+      "sha256": "167c35bbd86e195505711793730da2e406014f50566800cdfdf4786354542a17"
+    },
+    "IS/regions.json": {
+      "records": 64,
+      "sha256": "fa46ba87bdf9ab50aa59f47f0b8c914897443ba4c5ca9337981a84fc040d27b8"
+    },
+    "IS/cities.jsonl": {
+      "records": 116,
+      "sha256": "08aafeb70577c3de72a199a6b75727c2dff3710122dca499453b33097b713dd8"
+    },
+    "LI/regions.json": {
+      "records": 11,
+      "sha256": "49459b091e1999268da6d833e603103b35360575b29d6db23ed342e653f82a7d"
+    },
+    "LI/cities.jsonl": {
+      "records": 360,
+      "sha256": "56c0c6f7b8ccb0b13d186b380920f00fb7e82f755f1b0a7cab9c7e52843cdf53"
+    },
+    "UA/regions.json": {
+      "records": 27,
+      "sha256": "f61817f345169012a5f3cd01941a924fce9d00a8f2369305e549542b6f0289c3"
+    },
+    "UA/cities.jsonl": {
+      "records": 33338,
+      "sha256": "f5ed36fd4f200e3978cb80efa653a94f19b42105b429b86660ae61ae0a09c9ec"
+    },
+    "MD/regions.json": {
+      "records": 37,
+      "sha256": "0ccba9feb0165b0c999246579f7043a36565ef3292ce750f7c9a60f991f5ac5e"
+    },
+    "MD/cities.jsonl": {
+      "records": 1795,
+      "sha256": "8b4d245d0a7111fbf402f69ff687f03bf4ef003df241c620924a358cf6ac53a1"
+    },
+    "RS/regions.json": {
+      "records": 25,
+      "sha256": "948a182023fa2120ae6c21296432279322ccb8ed4957d44c4338108854f81f3a"
+    },
+    "RS/cities.jsonl": {
+      "records": 9506,
+      "sha256": "f67f2ca9a1fda628c726edc5a983b1eafb0862cd1697ba3bcc927c6cf0f54603"
+    },
+    "ME/regions.json": {
+      "records": 25,
+      "sha256": "fa6e630dbece5cb47e3a4b85736ce41cab80bbe3171156e6a20b4b49950fb289"
+    },
+    "ME/cities.jsonl": {
+      "records": 4012,
+      "sha256": "9877b13800b49f5af8d800c23a1f109b851b136243cb945eaf0ea85cda62e2a7"
+    },
+    "AL/regions.json": {
+      "records": 12,
+      "sha256": "16ded1e1586fff92f5cad081a233563e216565534ff8feab6972aed057cb5f88"
+    },
+    "AL/cities.jsonl": {
+      "records": 4436,
+      "sha256": "cc449c8fd94c68385d6d97d41091c17ea1e1ec75281e3655d0f4f7a5621aaa7b"
+    },
+    "BA/regions.json": {
+      "records": 3,
+      "sha256": "7731cb382788240008d16b20b9c68b50d6debe232b264e398e913d8ca1a82e5d"
+    },
+    "BA/cities.jsonl": {
+      "records": 21179,
+      "sha256": "571aba96612796d7cc295bd3a7ebd4b4ce1265f03991f2114305c30726f9c929"
+    },
+    "MK/regions.json": {
+      "records": 71,
+      "sha256": "1a6362334cc4e0eefb12944108b061777f5904dd8bc4cbf4ff92cb385f9f7958"
+    },
+    "MK/cities.jsonl": {
+      "records": 2509,
+      "sha256": "f0e4f453c06fd0e965e23ac32c7a8e4b1611c90992881a3db8b866001e429c4d"
+    },
+    "AD/regions.json": {
+      "records": 7,
+      "sha256": "f36a4baec51cf9fce6b1e8c484c1546b2d2004077f617cc1e7c9b48af1774de1"
+    },
+    "AD/cities.jsonl": {
+      "records": 72,
+      "sha256": "0c2ab9fa83f7c5a4be59bf31e24ea9b6115a69813b97986e504fda64085938bd"
+    },
+    "MC/regions.json": {
+      "records": 0,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "MC/cities.jsonl": {
+      "records": 14,
+      "sha256": "1f52de334dc01aa652af5aefbbf8d80907fbd88353548480d92396b07e531cc6"
+    },
+    "SM/regions.json": {
+      "records": 9,
+      "sha256": "d7b7cac834849f4b15df3a9e2b2b7356ad537a8daf2904da274dc0f8c3418e75"
+    },
+    "SM/cities.jsonl": {
+      "records": 21,
+      "sha256": "adde34f00c38e05f37f85eba68f2016b2f452913cf0c62887ab246d5cbb05d98"
+    },
+    "VA/regions.json": {
+      "records": 0,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "VA/cities.jsonl": {
+      "records": 1,
+      "sha256": "4f4449a82937d65d95cf1ebb1cc75320def0631101c189444ac7b81e71edec5d"
+    },
+    "BY/regions.json": {
+      "records": 7,
+      "sha256": "361dfd15024766532abcfd897817eb549bbb00eb6ded88e6a3da436af96188e1"
+    },
+    "BY/cities.jsonl": {
+      "records": 24340,
+      "sha256": "94e48e597613a174ec0edd9f94177df742c316c45e196d3bcfd3d29b250cbd25"
+    },
+    "RU/regions.json": {
+      "records": 83,
+      "sha256": "371290405d3d5b67e680232b983f6b39559ec255c0e53db73764d81d28b68b6c"
+    },
+    "RU/cities.jsonl": {
+      "records": 191992,
+      "sha256": "fe7de839561ff6b41f9182943d216dafa43fabd43c14a78e105cf2bc31da6355"
+    },
+    "TR/regions.json": {
+      "records": 81,
+      "sha256": "a25dc39d56da63734dcf2edf977a031e1ec4cf29317defb7bd4375ce53add06e"
+    },
+    "TR/cities.jsonl": {
+      "records": 54852,
+      "sha256": "759766176e834dde3cec6d1f8ca55c4de26dfae784e976a085bef200268ab1ae"
+    },
+    "GE/regions.json": {
+      "records": 12,
+      "sha256": "60a1ba0e1ef348a552bf1381b0edc0fd4b5bf74edb353478472dcc6ce0de3511"
+    },
+    "GE/cities.jsonl": {
+      "records": 4796,
+      "sha256": "167c8c015fe4e55a50b28aafef3b476d990008b3e00fe99a5fb7b124cf197982"
+    },
+    "AM/regions.json": {
+      "records": 11,
+      "sha256": "f677347c5aa62353227a106bcd8647d013ab75d8ee1bc7ec7444196eaa275984"
+    },
+    "AM/cities.jsonl": {
+      "records": 1384,
+      "sha256": "77d32646eb0953ff45193bff4e367c2641afdc2ebd8a719b48f0223e244a9f01"
+    },
+    "AZ/regions.json": {
+      "records": 71,
+      "sha256": "282ee014cc2d6e7db344fe1a67781f89be843bafc7f3431efa38fc0e6f80f4db"
+    },
+    "AZ/cities.jsonl": {
+      "records": 5051,
+      "sha256": "7acbd0096f84041679c36c113be61edf58e781a22efec11334e21e58c301067d"
+    },
+    "XK/regions.json": {
+      "records": 7,
+      "sha256": "56e62cdde50cd71e0cb4a52896b63ac3bf7061d53aa673322c7fb4c13cf8e8e3"
+    },
+    "XK/cities.jsonl": {
+      "records": 2590,
+      "sha256": "71dd9de40dbe0d68423d51cb1162a43e04929d79a94eb59f8f5d958af99f02ca"
+    }
+  },
+  "coverage": {
+    "LT": {
+      "regions": 10,
+      "settlements": 20881,
+      "types": {
+        "city": 103,
+        "homestead": 1520,
+        "railway_settlement": 7,
+        "town": 264,
+        "village": 18987
+      },
+      "translations": 16578,
+      "skipped": 0,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {}
+    },
+    "LV": {
+      "regions": 42,
+      "settlements": 6338,
+      "types": {
+        "city": 82,
+        "village": 6256
+      },
+      "translations": 5711,
+      "skipped": 4819,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "historical": 4819
+      }
+    },
+    "EE": {
+      "regions": 15,
+      "settlements": 4717,
+      "types": {
+        "borough": 13,
+        "city": 47,
+        "city_district": 13,
+        "town": 185,
+        "village": 4459
+      },
+      "translations": 4275,
+      "skipped": 0,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {}
+    },
+    "PL": {
+      "regions": 16,
+      "settlements": 101865,
+      "types": {
+        "city": 1026,
+        "city_district": 37,
+        "city_part": 6759,
+        "colony": 4367,
+        "colony_part": 9,
+        "hamlet": 2102,
+        "settlement": 5785,
+        "settlement_part": 38139,
+        "village": 43641
+      },
+      "translations": 4663,
+      "skipped": 0,
+      "duplicates": 0,
+      "corrected_links": 1,
+      "details": {
+        "corrected_parent": 1
+      }
+    },
+    "DE": {
+      "regions": 16,
+      "settlements": 46957,
+      "types": {
+        "city": 2060,
+        "district": 36070,
+        "municipality": 8301,
+        "settlement": 140,
+        "town": 386
+      },
+      "translations": 8913,
+      "skipped": 196,
+      "duplicates": 10614,
+      "corrected_links": 5,
+      "details": {
+        "unincorporated": 196,
+        "merged_duplicate": 10614,
+        "corrected_parent": 5
+      }
+    },
+    "FR": {
+      "regions": 18,
+      "settlements": 85917,
+      "types": {
+        "city": 6,
+        "district": 1655,
+        "locality": 688,
+        "settlement": 83532,
+        "village": 36
+      },
+      "translations": 18732,
+      "skipped": 253,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 253
+      }
+    },
+    "IT": {
+      "regions": 20,
+      "settlements": 62843,
+      "types": {
+        "city": 1,
+        "district": 953,
+        "locality": 3603,
+        "settlement": 58278,
+        "village": 8
+      },
+      "translations": 4710,
+      "skipped": 208,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 208
+      }
+    },
+    "ES": {
+      "regions": 19,
+      "settlements": 30672,
+      "types": {
+        "city": 1,
+        "district": 1384,
+        "locality": 137,
+        "settlement": 29125,
+        "village": 25
+      },
+      "translations": 4783,
+      "skipped": 244,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 244
+      }
+    },
+    "PT": {
+      "regions": 20,
+      "settlements": 16610,
+      "types": {
+        "city": 1,
+        "district": 42,
+        "locality": 56,
+        "settlement": 16508,
+        "village": 3
+      },
+      "translations": 537,
+      "skipped": 5,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 5
+      }
+    },
+    "NL": {
+      "regions": 12,
+      "settlements": 7787,
+      "types": {
+        "city": 1,
+        "district": 820,
+        "locality": 226,
+        "settlement": 6739,
+        "village": 1
+      },
+      "translations": 1408,
+      "skipped": 16,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 15,
+        "unmapped": 1
+      }
+    },
+    "BE": {
+      "regions": 3,
+      "settlements": 12664,
+      "types": {
+        "city": 1,
+        "district": 184,
+        "locality": 13,
+        "settlement": 12465,
+        "village": 1
+      },
+      "translations": 796,
+      "skipped": 11,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 11
+      }
+    },
+    "LU": {
+      "regions": 12,
+      "settlements": 692,
+      "types": {
+        "city": 1,
+        "district": 51,
+        "locality": 68,
+        "settlement": 572
+      },
+      "translations": 264,
+      "skipped": 0,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {}
+    },
+    "AT": {
+      "regions": 9,
+      "settlements": 20907,
+      "types": {
+        "city": 1,
+        "district": 841,
+        "locality": 415,
+        "settlement": 19615,
+        "village": 35
+      },
+      "translations": 1627,
+      "skipped": 7,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 7
+      }
+    },
+    "CZ": {
+      "regions": 14,
+      "settlements": 16626,
+      "types": {
+        "city": 1,
+        "district": 160,
+        "locality": 4,
+        "settlement": 16461
+      },
+      "translations": 1817,
+      "skipped": 9,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 9
+      }
+    },
+    "SK": {
+      "regions": 8,
+      "settlements": 5031,
+      "types": {
+        "city": 1,
+        "district": 53,
+        "locality": 31,
+        "settlement": 4946
+      },
+      "translations": 514,
+      "skipped": 38,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 31,
+        "unmapped": 7
+      }
+    },
+    "HU": {
+      "regions": 20,
+      "settlements": 15858,
+      "types": {
+        "city": 1,
+        "district": 5875,
+        "locality": 75,
+        "settlement": 9906,
+        "village": 1
+      },
+      "translations": 804,
+      "skipped": 166,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "unmapped": 156,
+        "excluded_feature": 10
+      }
+    },
+    "RO": {
+      "regions": 42,
+      "settlements": 18239,
+      "types": {
+        "city": 1,
+        "district": 2811,
+        "locality": 4,
+        "settlement": 15421,
+        "village": 2
+      },
+      "translations": 1440,
+      "skipped": 8,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "unmapped": 2,
+        "excluded_feature": 6
+      }
+    },
+    "BG": {
+      "regions": 28,
+      "settlements": 7152,
+      "types": {
+        "city": 1,
+        "district": 1093,
+        "locality": 87,
+        "settlement": 5971
+      },
+      "translations": 902,
+      "skipped": 87,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 87
+      }
+    },
+    "HR": {
+      "regions": 21,
+      "settlements": 11513,
+      "types": {
+        "city": 1,
+        "district": 163,
+        "locality": 410,
+        "settlement": 10937,
+        "village": 2
+      },
+      "translations": 807,
+      "skipped": 118,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 101,
+        "unmapped": 17
+      }
+    },
+    "SI": {
+      "regions": 212,
+      "settlements": 6562,
+      "types": {
+        "city": 1,
+        "district": 12,
+        "locality": 187,
+        "settlement": 6361,
+        "village": 1
+      },
+      "translations": 5967,
+      "skipped": 78,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "unmapped": 19,
+        "excluded_feature": 59
+      }
+    },
+    "GR": {
+      "regions": 14,
+      "settlements": 14997,
+      "types": {
+        "city": 1,
+        "district": 664,
+        "locality": 98,
+        "settlement": 14233,
+        "village": 1
+      },
+      "translations": 6989,
+      "skipped": 561,
+      "duplicates": 0,
+      "corrected_links": 1,
+      "details": {
+        "excluded_feature": 559,
+        "unmapped": 2,
+        "corrected_parent": 1
+      }
+    },
+    "CY": {
+      "regions": 6,
+      "settlements": 806,
+      "types": {
+        "city": 1,
+        "district": 42,
+        "locality": 1,
+        "settlement": 761,
+        "village": 1
+      },
+      "translations": 282,
+      "skipped": 16,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 15,
+        "unmapped": 1
+      }
+    },
+    "MT": {
+      "regions": 68,
+      "settlements": 287,
+      "types": {
+        "city": 1,
+        "district": 96,
+        "locality": 1,
+        "settlement": 189
+      },
+      "translations": 302,
+      "skipped": 0,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {}
+    },
+    "DK": {
+      "regions": 5,
+      "settlements": 7289,
+      "types": {
+        "city": 1,
+        "district": 168,
+        "locality": 664,
+        "settlement": 6455,
+        "village": 1
+      },
+      "translations": 359,
+      "skipped": 12,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 12
+      }
+    },
+    "SE": {
+      "regions": 21,
+      "settlements": 28468,
+      "types": {
+        "city": 1,
+        "district": 488,
+        "locality": 102,
+        "settlement": 27863,
+        "village": 14
+      },
+      "translations": 962,
+      "skipped": 5,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 5
+      }
+    },
+    "FI": {
+      "regions": 19,
+      "settlements": 29533,
+      "types": {
+        "city": 2,
+        "district": 4668,
+        "locality": 158,
+        "settlement": 24673,
+        "village": 32
+      },
+      "translations": 28610,
+      "skipped": 39,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 38,
+        "unmapped": 1
+      }
+    },
+    "IE": {
+      "regions": 26,
+      "settlements": 12158,
+      "types": {
+        "city": 1,
+        "district": 162,
+        "locality": 3886,
+        "settlement": 8102,
+        "village": 7
+      },
+      "translations": 1227,
+      "skipped": 1,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 1
+      }
+    },
+    "GB": {
+      "regions": 4,
+      "settlements": 43683,
+      "types": {
+        "city": 1,
+        "district": 9389,
+        "locality": 2143,
+        "settlement": 32145,
+        "village": 5
+      },
+      "translations": 1834,
+      "skipped": 30,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "unmapped": 6,
+        "excluded_feature": 24
+      }
+    },
+    "NO": {
+      "regions": 15,
+      "settlements": 13803,
+      "types": {
+        "city": 1,
+        "district": 615,
+        "locality": 797,
+        "settlement": 12385,
+        "village": 5
+      },
+      "translations": 709,
+      "skipped": 10,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 9,
+        "unmapped": 1
+      }
+    },
+    "CH": {
+      "regions": 26,
+      "settlements": 13185,
+      "types": {
+        "city": 1,
+        "district": 1772,
+        "locality": 3534,
+        "settlement": 7874,
+        "village": 4
+      },
+      "translations": 2401,
+      "skipped": 15,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 15
+      }
+    },
+    "IS": {
+      "regions": 64,
+      "settlements": 116,
+      "types": {
+        "city": 1,
+        "district": 1,
+        "locality": 3,
+        "settlement": 110,
+        "village": 1
+      },
+      "translations": 157,
+      "skipped": 1,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "unmapped": 1
+      }
+    },
+    "LI": {
+      "regions": 11,
+      "settlements": 360,
+      "types": {
+        "city": 1,
+        "district": 293,
+        "locality": 17,
+        "settlement": 49
+      },
+      "translations": 37,
+      "skipped": 1,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "unmapped": 1
+      }
+    },
+    "UA": {
+      "regions": 27,
+      "settlements": 33338,
+      "types": {
+        "city": 1,
+        "district": 879,
+        "locality": 12,
+        "settlement": 32441,
+        "village": 5
+      },
+      "translations": 39974,
+      "skipped": 423,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 415,
+        "unmapped": 8
+      }
+    },
+    "MD": {
+      "regions": 37,
+      "settlements": 1795,
+      "types": {
+        "city": 1,
+        "district": 16,
+        "locality": 2,
+        "settlement": 1776
+      },
+      "translations": 2329,
+      "skipped": 21,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 1,
+        "unmapped": 20
+      }
+    },
+    "RS": {
+      "regions": 25,
+      "settlements": 9506,
+      "types": {
+        "city": 1,
+        "district": 20,
+        "locality": 1035,
+        "settlement": 8450
+      },
+      "translations": 1316,
+      "skipped": 9,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "unmapped": 3,
+        "excluded_feature": 6
+      }
+    },
+    "ME": {
+      "regions": 25,
+      "settlements": 4012,
+      "types": {
+        "city": 1,
+        "district": 15,
+        "locality": 529,
+        "settlement": 3467
+      },
+      "translations": 217,
+      "skipped": 29,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 26,
+        "unmapped": 3
+      }
+    },
+    "AL": {
+      "regions": 12,
+      "settlements": 4436,
+      "types": {
+        "city": 1,
+        "district": 278,
+        "locality": 4,
+        "settlement": 4152,
+        "village": 1
+      },
+      "translations": 460,
+      "skipped": 12,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 12
+      }
+    },
+    "BA": {
+      "regions": 3,
+      "settlements": 21179,
+      "types": {
+        "city": 1,
+        "district": 24,
+        "locality": 2418,
+        "settlement": 18735,
+        "village": 1
+      },
+      "translations": 670,
+      "skipped": 807,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "unmapped": 237,
+        "excluded_feature": 570
+      }
+    },
+    "MK": {
+      "regions": 71,
+      "settlements": 2509,
+      "types": {
+        "city": 1,
+        "district": 98,
+        "locality": 153,
+        "settlement": 2257
+      },
+      "translations": 975,
+      "skipped": 264,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 140,
+        "unmapped": 124
+      }
+    },
+    "AD": {
+      "regions": 7,
+      "settlements": 72,
+      "types": {
+        "city": 1,
+        "district": 10,
+        "locality": 2,
+        "settlement": 59
+      },
+      "translations": 108,
+      "skipped": 0,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {}
+    },
+    "MC": {
+      "regions": 0,
+      "settlements": 14,
+      "types": {
+        "city": 1,
+        "district": 13
+      },
+      "translations": 13,
+      "skipped": 0,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {}
+    },
+    "SM": {
+      "regions": 9,
+      "settlements": 21,
+      "types": {
+        "city": 1,
+        "settlement": 20
+      },
+      "translations": 80,
+      "skipped": 3,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "unmapped": 3
+      }
+    },
+    "VA": {
+      "regions": 0,
+      "settlements": 1,
+      "types": {
+        "city": 1
+      },
+      "translations": 6,
+      "skipped": 0,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {}
+    },
+    "BY": {
+      "regions": 7,
+      "settlements": 24340,
+      "types": {
+        "city": 1,
+        "district": 301,
+        "locality": 15,
+        "settlement": 24017,
+        "village": 6
+      },
+      "translations": 24678,
+      "skipped": 2546,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "unmapped": 1225,
+        "excluded_feature": 1321
+      }
+    },
+    "RU": {
+      "regions": 83,
+      "settlements": 191992,
+      "types": {
+        "city": 1,
+        "district": 2953,
+        "locality": 45,
+        "settlement": 188974,
+        "village": 19
+      },
+      "translations": 46256,
+      "skipped": 11274,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 11106,
+        "unmapped": 168
+      }
+    },
+    "TR": {
+      "regions": 81,
+      "settlements": 54852,
+      "types": {
+        "city": 1,
+        "district": 1888,
+        "locality": 126,
+        "settlement": 52823,
+        "village": 14
+      },
+      "translations": 2761,
+      "skipped": 222,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 221,
+        "unmapped": 1
+      }
+    },
+    "GE": {
+      "regions": 12,
+      "settlements": 4796,
+      "types": {
+        "city": 1,
+        "district": 32,
+        "locality": 2,
+        "settlement": 4761
+      },
+      "translations": 5763,
+      "skipped": 622,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "unmapped": 577,
+        "excluded_feature": 45
+      }
+    },
+    "AM": {
+      "regions": 11,
+      "settlements": 1384,
+      "types": {
+        "city": 1,
+        "district": 93,
+        "locality": 18,
+        "settlement": 1208,
+        "village": 64
+      },
+      "translations": 2655,
+      "skipped": 887,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 870,
+        "unmapped": 17
+      }
+    },
+    "AZ": {
+      "regions": 71,
+      "settlements": 5051,
+      "types": {
+        "city": 1,
+        "district": 46,
+        "locality": 3,
+        "settlement": 5001
+      },
+      "translations": 7790,
+      "skipped": 243,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "excluded_feature": 227,
+        "unmapped": 16
+      }
+    },
+    "XK": {
+      "regions": 7,
+      "settlements": 2590,
+      "types": {
+        "city": 1,
+        "district": 33,
+        "locality": 309,
+        "settlement": 2247
+      },
+      "translations": 106,
+      "skipped": 14,
+      "duplicates": 0,
+      "corrected_links": 0,
+      "details": {
+        "unmapped": 8,
+        "excluded_feature": 6
+      }
+    }
+  }
+}

@@ -3,6 +3,8 @@
 namespace App\Support\Jobs;
 
 use App\Models\Company;
+use App\Models\Country;
+use App\Rules\ValidLocationHierarchy;
 use App\Models\JobListing;
 use App\Models\User;
 use App\Support\Cabinets\NativeReferences;
@@ -38,7 +40,14 @@ final class JobFormValidation
 
     public static function draft(array $form): array
     {
-        return self::validate($form, false);
+        $form = self::validate($form, false);
+        $errors = [];
+        self::location($form, $errors, complete: false);
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        return $form;
     }
 
     public static function publication(array $form, Company $company, User $actor, ?JobListing $job, bool $publish): array
@@ -155,8 +164,6 @@ final class JobFormValidation
             $rules['form.category_id'][] = NativeReferences::exists('categories', 'categories');
             $rules['form.job_type_id'][] = NativeReferences::exists('job_types', 'employment_types');
             $rules['form.subcategory_id'][] = self::referenceId('subcategories');
-            $rules['form.location.region_id'][] = self::referenceId('regions');
-            $rules['form.location.city_id'][] = self::referenceId('cities');
             $rules['form.required_skill_ids.*'][] = NativeReferences::exists('skills', 'skills');
             $rules['form.preferred_skill_ids.*'][] = NativeReferences::exists('skills', 'skills');
         }
@@ -255,32 +262,34 @@ final class JobFormValidation
         self::location($form, $errors);
     }
 
-    private static function location(array $form, array &$errors): void
+    private static function location(array $form, array &$errors, bool $complete = true): void
     {
         $place = $form['location'] ?? [];
-        $country = isset($place['country']) ? self::referenceCode('countries', $place['country']) : null;
-        $physical = $form['work_format'] !== 'remote';
-        if (($physical || isset($place['country'])) && $country === null) {
-            $errors['form.location.country'] = 'Choose an active country for this location.';
+        ['country' => $country, 'region' => $region, 'city' => $city, 'errors' => $hierarchy] =
+            ValidLocationHierarchy::check($place['country'] ?? null, $place['region_id'] ?? null, $place['city_id'] ?? null);
+        foreach ($hierarchy as $field => $message) {
+            $errors['form.location.'.$field] = $message;
         }
-        $region = $place['region_id'] ?? null;
-        if ($region !== null && ($country === null || ! DB::table('reference_entries')
-            ->where(['kind' => 'regions', 'id' => $region, 'parent_id' => $country->id, 'active' => true])->exists())) {
-            $errors['form.location.region_id'] = 'Choose a region in the selected country.';
+
+        if ($complete && $form['work_format'] !== 'remote' && $hierarchy === []) {
+            if ($country === null) {
+                $errors['form.location.country'] = __('geography.invalid_country');
+            } elseif ($region === null && $country->regions()->where('is_active', true)->exists()) {
+                $errors['form.location.region_id'] = __('geography.region_required');
+            } elseif ($city === null && ($region?->cities() ?? $country->directCities())->where('is_active', true)->exists()) {
+                $errors['form.location.city_id'] = __('geography.city_required');
+            } elseif ($city === null && empty($place['city_name'])) {
+                $errors['form.location.city_name'] = __('geography.city_required');
+            }
         }
-        $city = $place['city_id'] ?? null;
-        $parent = $region ?? $country?->id;
-        $cities = DB::table('reference_entries')->where(['kind' => 'cities', 'parent_id' => $parent, 'active' => true]);
-        if ($city !== null && ($parent === null || ! (clone $cities)->where('id', $city)->exists())) {
-            $errors['form.location.city_id'] = 'Choose a city in the selected location.';
-        } elseif ($city === null && $physical && $parent !== null && $cities->exists()) {
-            $errors['form.location.city_id'] = 'Choose a registered city for this location.';
-        } elseif ($city === null && $physical && empty($place['city_name'])) {
-            $errors['form.location.city_name'] = 'Enter the city where this job is based.';
-        }
-        foreach ($place['remote_countries'] ?? [] as $index => $remote) {
-            if (! self::referenceCode('countries', $remote)) {
-                $errors['form.location.remote_countries.'.$index] = 'Choose an active country.';
+
+        $remote = $place['remote_countries'] ?? [];
+        if ($remote !== []) {
+            $active = Country::query()->where('is_active', true)->whereIn('code', $remote)->pluck('code')->all();
+            foreach ($remote as $index => $code) {
+                if (! in_array($code, $active, true)) {
+                    $errors['form.location.remote_countries.'.$index] = __('geography.invalid_country');
+                }
             }
         }
     }
@@ -340,6 +349,10 @@ final class JobFormValidation
 
     public static function referenceCode(string $kind, string $code): ?object
     {
+        if ($kind === 'countries') {
+            return Country::query()->where(['code' => strtoupper($code), 'is_active' => true])->first();
+        }
+
         return DB::table('reference_entries')->where(['kind' => $kind, 'active' => true])->whereRaw('LOWER(code) = ?', [mb_strtolower($code)])->first();
     }
 

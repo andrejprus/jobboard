@@ -2,6 +2,7 @@
 
 namespace App\Support\Candidates;
 
+use App\Rules\ValidLocationHierarchy;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
@@ -46,21 +47,14 @@ final class ProfileTaxonomy
         $code = $data['country_code'] ?? null;
         $regionId = $data['region_id'] ?? null;
         $cityId = $data['city_id'] ?? null;
-        $country = self::reference('countries', $code);
-        if (! $country && ($code !== null || $regionId !== null || $cityId !== null)) {
-            throw ValidationException::withMessages(['country_code' => 'Choose an active country.']);
-        }
-
-        $region = $regionId === null ? null : DB::table('reference_entries')
-            ->where(['id' => $regionId, 'kind' => 'regions', 'active' => true, 'parent_id' => $country->id])->first();
-        if ($regionId !== null && ! $region) {
-            throw ValidationException::withMessages(['region_id' => 'Choose a region in the selected country.']);
-        }
-
-        $city = $cityId === null ? null : DB::table('reference_entries')
-            ->where(['id' => $cityId, 'kind' => 'cities', 'active' => true, 'parent_id' => $region?->id ?? $country->id])->first();
-        if ($cityId !== null && ! $city) {
-            throw ValidationException::withMessages(['city_id' => 'Choose a city in the selected country or region.']);
+        ['country' => $country, 'region' => $region, 'city' => $city, 'errors' => $errors] =
+            ValidLocationHierarchy::check($code, $regionId, $cityId);
+        if ($errors !== []) {
+            if (isset($errors['country'])) {
+                $errors['country_code'] = $errors['country'];
+                unset($errors['country']);
+            }
+            throw ValidationException::withMessages($errors);
         }
 
         return [

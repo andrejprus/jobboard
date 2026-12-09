@@ -1,0 +1,336 @@
+[
+  {
+    "country_code": "EE",
+    "code": "EE-37",
+    "name": "Harju maakond",
+    "native_name": "Harju maakond",
+    "type": "county",
+    "source": "ee_ehak",
+    "external_id": "0037",
+    "labels": {
+      "en": "Harju",
+      "de": "Kreis Harju",
+      "es": "Condado de Harju",
+      "fr": "Harju",
+      "lt": "Harju apskritis",
+      "lv": "Harju apriņķis",
+      "uk": "Гар'юмаа",
+      "ru": "Харьюмаа",
+      "pt": "Harjumaa",
+      "it": "Harjumaa",
+      "pl": "Harjumaa"
+    }
+  },
+  {
+    "country_code": "EE",
+    "code": "EE-39",
+    "name": "Hiiu maakond",
+    "native_name": "Hiiu maakond",
+    "type": "county",
+    "source": "ee_ehak",
+    "external_id": "0039",
+    "labels": {
+      "en": "Hiiu County",
+      "de": "Kreis Hiiu",
+      "es": "Condado de Hiiu",
+      "fr": "Hiiu",
+      "lt": "Hyju apskritis",
+      "lv": "Hījumā apriņķis",
+      "uk": "Хіюмаа",
+      "ru": "Хийумаа",
+      "pt": "Hiiumaa",
+      "it": "Hiiumaa",
+      "pl": "Hiiumaa"
+    }
+  },
+  {
+    "country_code": "EE",
+    "code": "EE-45",
+    "name": "Ida-Viru maakond",
+    "native_name": "Ida-Viru maakond",
+    "type": "county",
+    "source": "ee_ehak",
+    "external_id": "0045",
+    "labels": {
+      "en": "Ida-Viru County",
+      "de": "Kreis Ida-Viru",
+      "es": "Condado de Ida-Viru",
+      "fr": "Comté de Viru-Est",
+      "lt": "Rytų Viru apskritis",
+      "lv": "Austrumviru apriņķis",
+      "uk": "Іда-Вірумаа",
+      "pl": "Virumaa Wschodnia",
+      "ru": "Ида-Вирумаа",
+      "pt": "Ida-Virumaa"
+    }
+  },
+  {
+    "country_code": "EE",
+    "code": "EE-50",
+    "name": "Jõgeva maakond",
+    "native_name": "Jõgeva maakond",
+    "type": "county",
+    "source": "ee_ehak",
+    "external_id": "0050",
+    "labels": {
+      "en": "Jõgeva County",
+      "de": "Kreis Jõgeva",
+      "es": "Condado de Jõgeva",
+      "fr": "Comté de Jõgeva",
+      "lt": "Jegevos apskritis",
+      "lv": "Jegevas apriņķis",
+      "uk": "Йигевамаа",
+      "ru": "Йыгевамаа",
+      "pt": "Jogevamaa"
+    },
+    "alternate_names": [
+      "Jõgevamaa"
+    ]
+  },
+  {
+    "country_code": "EE",
+    "code": "EE-52",
+    "name": "Järva maakond",
+    "native_name": "Järva maakond",
+    "type": "county",
+    "source": "ee_ehak",
+    "external_id": "0052",
+    "labels": {
+      "en": "Järva County",
+      "de": "Kreis Järva",
+      "es": "Condado de Järva",
+      "fr": "Comté de Järva",
+      "lt": "Jervos apskritis",
+      "lv": "Jervas apriņķis",
+      "uk": "Ярвамаа",
+      "ru": "Ярвамаа",
+      "pt": "Jaervamaa"
+    },
+    "alternate_names": [
+      "Järvamaa"
+    ]
+  },
+  {
+    "country_code": "EE",
+    "code": "EE-56",
+    "name": "Lääne maakond",
+    "native_name": "Lääne maakond",
+    "type": "county",
+    "source": "ee_ehak",
+    "external_id": "0056",
+    "labels": {
+      "de": "Kreis Lääne",
+      "en": "Lääne",
+      "es": "Condado de Lääne",
+      "fr": "Comté de Lääne",
+      "lt": "Lenės apskritis",
+      "lv": "Lēnes apriņķis",
+      "uk": "Ляянемаа",
+      "ru": "Ляэнемаа",
+      "pt": "Ocidental"
+    },
+    "alternate_names": [
+      "Laeaene"
+    ]
+  },
+  {
+    "country_code": "EE",
+    "code": "EE-60",
+    "name": "Lääne-Viru maakond",
+    "native_name": "Lääne-Viru maakond",
+    "type": "county",
+    "source": "ee_ehak",
+    "external_id": "0060",
+    "labels": {
+      "en": "Lääne-Viru County",
+      "de": "Kreis Lääne-Viru",
+      "es": "Condado de Lääne-Viru",
+      "fr": "Comté de Viru-Ouest",
+      "lt": "Vakarų Viru apskritis",
+      "lv": "Rietumviru apriņķis",
+      "uk": "Ляяне-Вірумаа",
+      "pl": "Virumaa Zachodnia",
+      "ru": "Ляэне-Вирумаа",
+      "pt": "Viru Ocidental"
+    },
+    "alternate_names": [
+      "Laeaene-Virumaa",
+      "Lääne-Virumaa"
+    ]
+  },
+  {
+    "country_code": "EE",
+    "code": "EE-64",
+    "name": "Põlva maakond",
+    "native_name": "Põlva maakond",
+    "type": "county",
+    "source": "ee_ehak",
+    "external_id": "0064",
+    "labels": {
+      "en": "Põlva County",
+      "de": "Kreis Põlva",
+      "es": "Condado de Põlva",
+      "fr": "Comté de Põlva",
+      "lt": "Pelvos apskritis",
+      "lv": "Pelvas apriņķis",
+      "uk": "Пилвамаа",
+      "ru": "Пылвамаа",
+      "pt": "Polvamaa"
+    },
+    "alternate_names": [
+      "Põlvamaa"
+    ]
+  },
+  {
+    "country_code": "EE",
+    "code": "EE-68",
+    "name": "Pärnu maakond",
+    "native_name": "Pärnu maakond",
+    "type": "county",
+    "source": "ee_ehak",
+    "external_id": "0068",
+    "labels": {
+      "en": "Pärnu County",
+      "de": "Kreis Pärnu",
+      "es": "Condado de Pärnu",
+      "fr": "Comté de Pärnu",
+      "lt": "Pernu apskritis",
+      "lv": "Pērnavas apriņķis",
+      "uk": "Пярнумаа",
+      "pl": "Parnawa",
+      "ru": "Пярнумаа",
+      "pt": "Paernumaa"
+    },
+    "alternate_names": [
+      "Pärnumaa"
+    ]
+  },
+  {
+    "country_code": "EE",
+    "code": "EE-71",
+    "name": "Rapla maakond",
+    "native_name": "Rapla maakond",
+    "type": "county",
+    "source": "ee_ehak",
+    "external_id": "0071",
+    "labels": {
+      "en": "Rapla County",
+      "de": "Kreis Rapla",
+      "es": "Condado de Rapla",
+      "fr": "Comté de Rapla",
+      "lt": "Raplos apskritis",
+      "lv": "Raplas apriņķis",
+      "uk": "Рапламаа",
+      "ru": "Рапламаа",
+      "pt": "Raplamaa"
+    }
+  },
+  {
+    "country_code": "EE",
+    "code": "EE-74",
+    "name": "Saare maakond",
+    "native_name": "Saare maakond",
+    "type": "county",
+    "source": "ee_ehak",
+    "external_id": "0074",
+    "labels": {
+      "en": "Saare",
+      "es": "Condado de Saare",
+      "fr": "Saare",
+      "lv": "Sāremā apriņķis",
+      "lt": "Sarės apskritis",
+      "uk": "Сааремаа",
+      "pl": "Saaremaa",
+      "ru": "Сааремаа",
+      "de": "Kreis Saare",
+      "it": "Saaremaa",
+      "pt": "Saare"
+    }
+  },
+  {
+    "country_code": "EE",
+    "code": "EE-79",
+    "name": "Tartu maakond",
+    "native_name": "Tartu maakond",
+    "type": "county",
+    "source": "ee_ehak",
+    "external_id": "0079",
+    "labels": {
+      "de": "Kreis Tartu",
+      "en": "Tartu",
+      "es": "Condado de Tartu",
+      "fr": "Comté de Tartu",
+      "lt": "Tartu apskritis",
+      "lv": "Tartu apriņķis",
+      "uk": "Тартумаа",
+      "pl": "Tartu",
+      "ru": "Тартумаа",
+      "pt": "Tartu"
+    }
+  },
+  {
+    "country_code": "EE",
+    "code": "EE-81",
+    "name": "Valga maakond",
+    "native_name": "Valga maakond",
+    "type": "county",
+    "source": "ee_ehak",
+    "external_id": "0081",
+    "labels": {
+      "en": "Valgamaa",
+      "de": "Kreis Valga",
+      "es": "Condado de Valga",
+      "fr": "Comté de Valga",
+      "lt": "Valgos apskritis",
+      "lv": "Valgas apriņķis",
+      "uk": "Валгамаа",
+      "ru": "Валгамаа",
+      "pt": "Valgamaa"
+    }
+  },
+  {
+    "country_code": "EE",
+    "code": "EE-84",
+    "name": "Viljandi maakond",
+    "native_name": "Viljandi maakond",
+    "type": "county",
+    "source": "ee_ehak",
+    "external_id": "0084",
+    "labels": {
+      "en": "Viljandi County",
+      "de": "Kreis Viljandi",
+      "es": "Condado de Viljandi",
+      "fr": "Viljandi",
+      "lt": "Viljandžio apskritis",
+      "lv": "Viljandi apriņķis",
+      "uk": "Вільяндімаа",
+      "ru": "Вильяндимаа",
+      "pt": "Viljandimaa",
+      "it": "Viljandimaa",
+      "pl": "Viljandimaa"
+    }
+  },
+  {
+    "country_code": "EE",
+    "code": "EE-87",
+    "name": "Võru maakond",
+    "native_name": "Võru maakond",
+    "type": "county",
+    "source": "ee_ehak",
+    "external_id": "0087",
+    "labels": {
+      "en": "Võru County",
+      "de": "Kreis Võru",
+      "es": "Condado de Võru",
+      "fr": "Comté de Võru",
+      "lt": "Veru apskritis",
+      "lv": "Veru apriņķis",
+      "uk": "Вирумаа",
+      "ru": "Вырумаа",
+      "pt": "Vorumaa"
+    },
+    "alternate_names": [
+      "Võrumaa"
+    ]
+  }
+]

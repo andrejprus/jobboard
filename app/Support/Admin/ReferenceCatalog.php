@@ -5,6 +5,7 @@ namespace App\Support\Admin;
 use App\Models\Category;
 use App\Models\JobType;
 use App\Models\Skill;
+use App\Support\Geography\GeographicReferences;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -28,6 +29,10 @@ final class ReferenceCatalog
     public function entries(string $kind, bool $includeInactive = false): Builder
     {
         abort_unless(in_array($kind, self::KINDS, true), 404);
+
+        if (isset(GeographicReferences::KINDS[$kind])) {
+            return GeographicReferences::entries($kind, $includeInactive);
+        }
 
         $model = self::NATIVE[$kind] ?? null;
 
@@ -64,6 +69,7 @@ final class ReferenceCatalog
     public function write(string $kind, ?int $id, array $data): object
     {
         abort_unless(in_array($kind, self::KINDS, true), 404);
+        abort_if(isset(GeographicReferences::KINDS[$kind]), 405);
         $record = $id === null ? null : $this->find($kind, $id);
         $nativeModel = self::NATIVE[$kind] ?? null;
         $code = $record?->code ?? ($data['code'] ?? Str::slug($data['name']));
@@ -126,8 +132,6 @@ final class ReferenceCatalog
         $allowedParents = match ($kind) {
             'subcategories' => ['categories'],
             'positions' => ['categories', 'subcategories'],
-            'regions' => ['countries'],
-            'cities' => ['countries', 'regions'],
             default => [],
         };
 

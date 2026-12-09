@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { useAuthStore } from '@/stores/auth';
+import { useLanguageStore } from '@/stores/language';
 import WorkspaceStatus from '../components/WorkspaceStatus.vue';
 import WorkspacePagination from '../components/WorkspacePagination.vue';
 import OperationNotice from '../components/OperationNotice.vue';
@@ -12,7 +13,7 @@ import { field, formatDate, humanize, panel, primaryButton, secondaryButton, use
 
 const route = useRoute();
 const auth = useAuthStore();
-const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+const language = useLanguageStore();
 const page = ref(1);
 const mine = ref(false);
 const from = ref('');
@@ -60,7 +61,6 @@ function save() {
         const { application_id, ...values } = form;
         values.starts_at = new Date(values.starts_at).toISOString();
         values.ends_at = new Date(values.ends_at).toISOString();
-        values.timezone = timezone;
         if (editing.value) await employerApi.patch(`/interviews/${editing.value}`, values, { params: params.value });
         else await employerApi.post('/interviews', { ...values, application_id }, { params: params.value });
         edit(null);
@@ -98,8 +98,8 @@ function updateStatus(row, status) {
               <p class="font-semibold">{{ row.job.title }}</p>
               <span class="rounded-full bg-surface-muted px-2 py-1 text-xs">{{ humanize(row.status) }}</span>
             </div>
-            <p class="text-secondary">{{ formatDate(row.starts_at, row.timezone) }} – {{ formatDate(row.ends_at, row.timezone) }} · {{ row.timezone }}</p>
-            <p v-if="row.proposed_at" class="font-medium text-info">Proposed {{ formatDate(row.proposed_at, row.timezone) }}</p>
+            <p class="text-secondary"><time :datetime="row.starts_at">{{ formatDate(row.starts_at) }}</time> – <time :datetime="row.ends_at">{{ formatDate(row.ends_at) }}</time></p>
+            <p v-if="row.proposed_at" class="font-medium text-info">{{ language.text('interviews.proposedTime') }} <time :datetime="row.proposed_at">{{ formatDate(row.proposed_at) }}</time></p>
             <p class="text-secondary">{{ humanize(row.format) }}<span v-if="row.location"> · {{ row.location }}</span></p>
             <div class="flex flex-wrap gap-2">
               <RouterLink :to="scoped(`/employer/applications/${row.application_id}`)" :class="secondaryButton">Application</RouterLink>
@@ -125,8 +125,8 @@ function updateStatus(row, status) {
           </select>
         </label>
         <div class="grid gap-3 sm:grid-cols-2">
-          <label class="block space-y-1 text-sm"><span>Start ({{ timezone }})</span><input v-model="form.starts_at" type="datetime-local" required :class="field"></label>
-          <label class="block space-y-1 text-sm"><span>End ({{ timezone }})</span><input v-model="form.ends_at" type="datetime-local" required :class="field"></label>
+          <label class="block space-y-1 text-sm"><span>{{ language.text('interviews.start') }}</span><input v-model="form.starts_at" type="datetime-local" required :class="field"></label>
+          <label class="block space-y-1 text-sm"><span>{{ language.text('interviews.end') }}</span><input v-model="form.ends_at" type="datetime-local" required :class="field"></label>
         </div>
         <label class="block space-y-1 text-sm">
           <span>Format</span>

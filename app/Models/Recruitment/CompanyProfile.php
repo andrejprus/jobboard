@@ -11,7 +11,7 @@ class CompanyProfile extends Model
     public $incrementing = false;
 
     public const FIELDS = [
-        'legal_name', 'registration_number', 'vat_number', 'country', 'legal_address', 'office_address',
+        'legal_name', 'registration_number', 'vat_number', 'country', 'country_code', 'region_id', 'city_id', 'legal_address', 'office_address',
         'industry', 'size', 'employee_count', 'founded_year', 'phone', 'email', 'social_links',
         'cover_url', 'office_photos', 'history', 'mission', 'culture', 'work_conditions',
         'benefits', 'development', 'hiring_process',

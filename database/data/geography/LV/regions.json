@@ -1,0 +1,752 @@
+[
+  {
+    "country_code": "LV",
+    "code": "LV-0001000",
+    "name": "Rīga",
+    "native_name": "Rīga",
+    "type": "state_city",
+    "source": "lv_address_register",
+    "external_id": "100003003",
+    "labels": {
+      "ru": "Рига",
+      "lt": "Ryga",
+      "et": "Riia",
+      "en": "Riga",
+      "es": "Riga",
+      "fr": "Riga",
+      "de": "Riga",
+      "pt": "Riga"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0002000",
+    "name": "Daugavpils",
+    "native_name": "Daugavpils",
+    "type": "state_city",
+    "source": "lv_address_register",
+    "external_id": "100003011",
+    "labels": {
+      "de": "Dünaburg",
+      "pl": "Dyneburg",
+      "lt": "Daugpilis",
+      "ru": "Даугавпилс",
+      "uk": "Даугавпілс",
+      "et": "Väinalinn"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0003000",
+    "name": "Jelgava",
+    "native_name": "Jelgava",
+    "type": "state_city",
+    "source": "lv_address_register",
+    "external_id": "100003028",
+    "labels": {
+      "uk": "Єлгава",
+      "pl": "Jełgawa",
+      "ru": "Елгава"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0004000",
+    "name": "Jūrmala",
+    "native_name": "Jūrmala",
+    "type": "state_city",
+    "source": "lv_address_register",
+    "external_id": "100003036",
+    "alternate_names": [
+      "Jurmala"
+    ]
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0005000",
+    "name": "Liepāja",
+    "native_name": "Liepāja",
+    "type": "state_city",
+    "source": "lv_address_register",
+    "external_id": "100003044",
+    "labels": {
+      "de": "Libau",
+      "pl": "Lipawa",
+      "lt": "Liepoja",
+      "uk": "Лієпая",
+      "ru": "Лиепая",
+      "en": "Liepaja",
+      "es": "Liepaja",
+      "fr": "Liepaja",
+      "pt": "Liepaja"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0006000",
+    "name": "Rēzekne",
+    "native_name": "Rēzekne",
+    "type": "state_city",
+    "source": "lv_address_register",
+    "external_id": "100003052",
+    "alternate_names": [
+      "Rezekne"
+    ]
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0007000",
+    "name": "Ventspils",
+    "native_name": "Ventspils",
+    "type": "state_city",
+    "source": "lv_address_register",
+    "external_id": "100003060",
+    "labels": {
+      "lt": "Ventspilis",
+      "pl": "Windawa",
+      "ru": "Вентспилс",
+      "uk": "Вентспілс"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0020000",
+    "name": "Aizkraukles novads",
+    "native_name": "Aizkraukles novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016630",
+    "labels": {
+      "en": "Aizkraukle Municipality",
+      "es": "Aizkraukle Municipality",
+      "fr": "Aizkraukle Municipality",
+      "de": "Aizkraukle Municipality",
+      "pt": "Aizkraukle Municipality"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0021000",
+    "name": "Alūksnes novads",
+    "native_name": "Alūksnes novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100015694",
+    "labels": {
+      "en": "Alūksne Municipality",
+      "de": "Bezirk Alūksne",
+      "pt": "Município de Aluksne",
+      "lt": "Alūksnės savivaldybė",
+      "uk": "Алуксненський край",
+      "it": "Alūksne",
+      "es": "municipalidad de Alūksne",
+      "et": "Alūksne piirkond",
+      "ru": "Алуксненский край",
+      "fr": "Alūksne",
+      "pl": "Gmina Alūksnē"
+    },
+    "alternate_names": [
+      "Aluksne Municipality"
+    ]
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0022000",
+    "name": "Augšdaugavas novads",
+    "native_name": "Augšdaugavas novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016462",
+    "labels": {
+      "de": "Bezirk Augšdaugava",
+      "ru": "Аугшдаугавский край",
+      "lt": "Aukštutinės Dauguvos savivaldybė",
+      "en": "Augšdaugava Municipality",
+      "fr": "Augšdaugava",
+      "es": "municipio de Augšdaugava",
+      "et": "Augšdaugava piirkond",
+      "uk": "Аугшдаугавський край",
+      "pt": "Município de Augsdaugava"
+    },
+    "alternate_names": [
+      "Augsdaugava Municipality"
+    ]
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0023000",
+    "name": "Ādažu novads",
+    "native_name": "Ādažu novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016501",
+    "labels": {
+      "lv": "Ādažu Novads",
+      "en": "Ādaži",
+      "es": "Adazi",
+      "fr": "Adazi",
+      "de": "Adazi",
+      "pt": "Adazi"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0024000",
+    "name": "Balvu novads",
+    "native_name": "Balvu novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016438",
+    "labels": {
+      "en": "Balvi Municipality",
+      "es": "Balvi Municipality",
+      "fr": "Balvi Municipality",
+      "de": "Balvi Municipality",
+      "pt": "Balvi Municipality"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0025000",
+    "name": "Bauskas novads",
+    "native_name": "Bauskas novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016575",
+    "labels": {
+      "en": "Bauska Municipality",
+      "es": "Bauska Municipality",
+      "fr": "Bauska Municipality",
+      "de": "Bauska Municipality",
+      "pt": "Bauska Municipality"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0026000",
+    "name": "Cēsu novads",
+    "native_name": "Cēsu novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016487",
+    "labels": {
+      "en": "Cēsis Municipality",
+      "de": "Bezirk Cēsis",
+      "ru": "Цесисский край",
+      "lt": "Cėsių savivaldybė",
+      "fr": "Cēsis",
+      "uk": "Цесіський край",
+      "es": "Municipio de Cēsis",
+      "et": "Cēsise piirkond",
+      "pl": "Gmina Kieś",
+      "pt": "Cesis Municipality"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0027000",
+    "name": "Dienvidkurzemes novads",
+    "native_name": "Dienvidkurzemes novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016495",
+    "labels": {
+      "de": "Bezirk Dienvidkurzeme",
+      "ru": "Южно-Курземский край",
+      "lt": "Pietų Kuršo savivaldybė",
+      "en": "South Kurzeme Municipality",
+      "it": "comune della Curlandia meridionale",
+      "fr": "commune de Courlande du Sud",
+      "es": "municipio de Curlandia del Sur",
+      "et": "Lõuna-Kuramaa piirkond",
+      "uk": "Південнокурземський край",
+      "pt": "Município de Kurzeme do Sul"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0028000",
+    "name": "Dobeles novads",
+    "native_name": "Dobeles novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016622",
+    "labels": {
+      "en": "Dobele Municipality",
+      "es": "Dobele Municipality",
+      "fr": "Dobele Municipality",
+      "de": "Dobele Municipality",
+      "pt": "Dobele Municipality"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0029000",
+    "name": "Gulbenes novads",
+    "native_name": "Gulbenes novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100015854",
+    "labels": {
+      "en": "Gulbene Municipality",
+      "de": "Bezirk Gulbene",
+      "ru": "Гулбенский край",
+      "pt": "Município de Gulbene",
+      "lt": "Gulbenės savivaldybė",
+      "fr": "Gulbene",
+      "uk": "Гулбенський край",
+      "it": "Comune di Gulbene",
+      "es": "municipalidad de Gulbene",
+      "et": "Gulbene piirkond",
+      "pl": "Gmina Gulbene"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0030000",
+    "name": "Jelgavas novads",
+    "native_name": "Jelgavas novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016534",
+    "labels": {
+      "en": "Jelgava Municipality",
+      "es": "Jelgava Municipality",
+      "fr": "Jelgava Municipality",
+      "de": "Jelgava Municipality",
+      "pt": "Jelgava Municipality"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0031000",
+    "name": "Jēkabpils novads",
+    "native_name": "Jēkabpils novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016421",
+    "labels": {
+      "en": "Jēkabpils Municipality",
+      "lt": "Jėkabpilio savivaldybė",
+      "de": "Bezirk Jakobstadt",
+      "es": "Municipio de Jēkabpils",
+      "et": "Jēkabpilsi piirkond",
+      "it": "Jēkabpils (comune)",
+      "uk": "Єкабпілський край",
+      "ru": "Екабпилсский край",
+      "pl": "Gmina Jēkabpils",
+      "fr": "Jekabpils Municipality",
+      "pt": "Jekabpils Municipality"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0032000",
+    "name": "Krāslavas novads",
+    "native_name": "Krāslavas novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016743",
+    "labels": {
+      "en": "Krāslava Municipality",
+      "es": "Kraslava Municipality",
+      "fr": "Kraslava Municipality",
+      "de": "Kraslava Municipality",
+      "pt": "Kraslava Municipality"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0033000",
+    "name": "Kuldīgas novads",
+    "native_name": "Kuldīgas novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016696",
+    "labels": {
+      "en": "Kuldīga Municipality",
+      "es": "Kuldiga Municipality",
+      "fr": "Kuldiga Municipality",
+      "de": "Kuldiga Municipality",
+      "pt": "Kuldiga Municipality"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0034000",
+    "name": "Ķekavas novads",
+    "native_name": "Ķekavas novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016470",
+    "labels": {
+      "lv": "Ķekavas Novads",
+      "en": "Ķekava",
+      "de": "Bezirk Ķekava",
+      "ru": "Кекавский край",
+      "lt": "Kekavos savivaldybė",
+      "fr": "Ķekava",
+      "uk": "Кекавський край",
+      "it": "Ķekava",
+      "es": "municipio de Ķekava",
+      "et": "Ķekava piirkond",
+      "pl": "Gmina Ķekava",
+      "pt": "Kekava"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0035000",
+    "name": "Limbažu novads",
+    "native_name": "Limbažu novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016606",
+    "labels": {
+      "en": "Limbaži Municipality",
+      "es": "Limbazi Municipality",
+      "fr": "Limbazi Municipality",
+      "de": "Limbazi Municipality",
+      "pt": "Limbazi Municipality"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0036000",
+    "name": "Līvānu novads",
+    "native_name": "Līvānu novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100015243",
+    "labels": {
+      "lv": "Līvānu Novads",
+      "en": "Līvāni",
+      "de": "Bezirk Līvāni",
+      "pt": "Livani",
+      "lt": "Lyvanų savivaldybė",
+      "uk": "Ліванський край",
+      "it": "Līvāni",
+      "es": "municipalidad de Līvāni",
+      "et": "Līvāni piirkond",
+      "ru": "Ливанский край",
+      "fr": "Līvāni",
+      "pl": "Gmina Līvāni"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0037000",
+    "name": "Ludzas novads",
+    "native_name": "Ludzas novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016751",
+    "labels": {
+      "en": "Ludza Municipality",
+      "es": "Ludza Municipality",
+      "fr": "Ludza Municipality",
+      "de": "Ludza Municipality",
+      "pt": "Ludza Municipality"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0038001",
+    "name": "Madonas novads",
+    "native_name": "Madonas novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016671"
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0039000",
+    "name": "Mārupes novads",
+    "native_name": "Mārupes novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016583",
+    "labels": {
+      "lv": "Mārupes Novads",
+      "en": "Mārupe",
+      "es": "Marupe",
+      "fr": "Marupe",
+      "de": "Marupe",
+      "pt": "Marupe"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0040000",
+    "name": "Ogres novads",
+    "native_name": "Ogres novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016688",
+    "labels": {
+      "en": "Ogre",
+      "de": "Bezirk Ogre",
+      "ru": "Огрский край",
+      "lt": "Uogrės savivaldybė",
+      "fr": "Ogre",
+      "uk": "Огрський край",
+      "es": "Municipio de Ogre",
+      "et": "Ogre piirkond",
+      "pl": "Gmina Ogre",
+      "pt": "Ogre"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0041000",
+    "name": "Olaines novads",
+    "native_name": "Olaines novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016077",
+    "labels": {
+      "lv": "Olaines Novads",
+      "en": "Olaine",
+      "de": "Bezirk Olaine",
+      "pt": "Município de Olaine",
+      "lt": "Uolainės savivaldybė",
+      "uk": "Олайнський край",
+      "it": "Comune di Olaine",
+      "es": "municipalidad de Olaine",
+      "et": "Olaine piirkond",
+      "ru": "Олайнский край",
+      "fr": "Olaine",
+      "pl": "Gmina Olaine"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0042000",
+    "name": "Preiļu novads",
+    "native_name": "Preiļu novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016727",
+    "labels": {
+      "ru": "Прейльский край"
+    },
+    "alternate_names": [
+      "Preilu novads"
+    ]
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0043000",
+    "name": "Rēzeknes novads",
+    "native_name": "Rēzeknes novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016542",
+    "labels": {
+      "en": "Rēzekne Municipality",
+      "es": "Rezekne Municipality",
+      "fr": "Rezekne Municipality",
+      "de": "Rezekne Municipality",
+      "pt": "Rezekne Municipality"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0044000",
+    "name": "Ropažu novads",
+    "native_name": "Ropažu novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016784",
+    "labels": {
+      "en": "Ropaži Municipality",
+      "de": "Bezirk Ropaži",
+      "ru": "Ропажский край",
+      "pt": "Município de Ropazi",
+      "lt": "Ruopažų savivaldybė",
+      "fr": "Ropaži",
+      "uk": "Ропажський край",
+      "it": "Ropaži",
+      "es": "Municipalidad de Ropaži",
+      "et": "Ropaži piirkond",
+      "pl": "Gmina Ropaži"
+    },
+    "alternate_names": [
+      "Ropazi Municipality"
+    ]
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0045000",
+    "name": "Salaspils novads",
+    "native_name": "Salaspils novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100015485",
+    "labels": {
+      "en": "Salaspils Municipality",
+      "de": "Bezirk Salaspils",
+      "pt": "Município de Salaspils",
+      "lt": "Salaspilio savivaldybė",
+      "uk": "Саласпілський край",
+      "it": "comune di Salaspils",
+      "es": "municipalidad de Salaspils",
+      "et": "Salaspilsi piirkond",
+      "ru": "Саласпилсский край",
+      "fr": "Salaspils",
+      "pl": "Gmina Salaspils"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0046000",
+    "name": "Saldus novads",
+    "native_name": "Saldus novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016663",
+    "alternate_names": [
+      "Saldus Rajons"
+    ]
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0047000",
+    "name": "Saulkrastu novads",
+    "native_name": "Saulkrastu novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016550",
+    "labels": {
+      "en": "Saulkrasti Municipality",
+      "es": "Municipio de Saulkrasti",
+      "fr": "Municipalité de Saulkrasti",
+      "de": "Saulkrasti Gemeinde",
+      "pt": "Município de Saulkrasti"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0048000",
+    "name": "Siguldas novads",
+    "native_name": "Siguldas novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016768",
+    "labels": {
+      "en": "Sigulda Municipality",
+      "es": "Municipio de Sigulda",
+      "fr": "Municipalité de Sigulda",
+      "de": "Sigulda Gemeinde",
+      "pt": "Município de Sigulda"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0049000",
+    "name": "Smiltenes novads",
+    "native_name": "Smiltenes novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016735",
+    "labels": {
+      "en": "Smiltene Municipality",
+      "es": "Municipio de Smiltene",
+      "fr": "Municipalité de Smiltene",
+      "de": "Smiltene Gemeinde",
+      "pt": "Município de Smiltene"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0051000",
+    "name": "Talsu novads",
+    "native_name": "Talsu novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016390"
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0052000",
+    "name": "Tukuma novads",
+    "native_name": "Tukuma novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016710",
+    "labels": {
+      "en": "Tukums Municipality",
+      "de": "Bezirk Tukums",
+      "ru": "Тукумский край",
+      "lt": "Tukumo savivaldybė",
+      "fr": "Tukums",
+      "uk": "Тукумський край",
+      "it": "Tukums",
+      "es": "municipalidad de Tukums",
+      "et": "Tukumsi piirkond",
+      "pl": "Gmina Tukums",
+      "pt": "Tukums Municipality"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0053000",
+    "name": "Valkas novads",
+    "native_name": "Valkas novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016286",
+    "labels": {
+      "en": "Valka Municipality",
+      "et": "Valka",
+      "de": "Bezirk Valka",
+      "pt": "Município de Valka",
+      "lt": "Valkos savivaldybė",
+      "uk": "Валкський край",
+      "it": "Comune di Valka",
+      "es": "Municipalidad de Valka",
+      "ru": "Валкский край",
+      "fr": "Valka",
+      "pl": "Gmina Valka"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0054000",
+    "name": "Valmieras novads",
+    "native_name": "Valmieras novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016647",
+    "labels": {
+      "lv": "Valmiera",
+      "en": "Valmiera",
+      "es": "Valmiera",
+      "fr": "Valmiera",
+      "de": "Valmiera",
+      "pt": "Valmiera"
+    }
+  },
+  {
+    "country_code": "LV",
+    "code": "LV-0056000",
+    "name": "Ventspils novads",
+    "native_name": "Ventspils novads",
+    "type": "municipality",
+    "source": "lv_address_register",
+    "external_id": "100016333",
+    "labels": {
+      "de": "Bezirk Ventspils",
+      "pt": "Município de Ventspils",
+      "lt": "Ventspilio savivaldybė",
+      "uk": "Вентспілський край",
+      "en": "Ventspils Municipality",
+      "it": "Ventspils",
+      "es": "municipalidad de Ventspils",
+      "et": "Ventspilsi piirkond",
+      "ru": "Вентспилсский край",
+      "fr": "Ventspils",
+      "pl": "Gmina Windawa"
+    }
+  }
+]

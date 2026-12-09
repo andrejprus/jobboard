@@ -1,6 +1,10 @@
+import { setup } from '@storybook/vue3-vite';
+import { createPinia } from 'pinia';
 import './stories.css';
 import '../resources/js/components/ui/library/ui.css';
 import '../resources/js/components/forms/forms.css';
+
+setup((app) => app.use(createPinia()));
 
 const viewports = {
     mobile1: { name: 'Mobile · 390 × 844', styles: { width: '390px', height: '844px' } },

@@ -1,0 +1,295 @@
+[
+  {
+    "country_code": "NO",
+    "code": "NO-03",
+    "name": "Oslo Fylke",
+    "native_name": "Oslo Fylke",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3143242",
+    "labels": {
+      "fr": "Oslo",
+      "de": "Oslo",
+      "en": "Oslo",
+      "es": "Oslo",
+      "pt": "Oslo"
+    },
+    "alternate_names": [
+      "Oslo County"
+    ]
+  },
+  {
+    "country_code": "NO",
+    "code": "NO-11",
+    "name": "Rogaland Fylke",
+    "native_name": "Rogaland Fylke",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3141558",
+    "labels": {
+      "fr": "Rogaland",
+      "de": "Rogaland",
+      "en": "Rogaland",
+      "pt": "Rogaland",
+      "lt": "Rugalandas",
+      "lv": "Rūgalanne",
+      "uk": "Ругаланн",
+      "it": "Rogaland",
+      "es": "Rogaland",
+      "et": "Rogaland",
+      "ru": "Ругаланн",
+      "pl": "Rogaland"
+    }
+  },
+  {
+    "country_code": "NO",
+    "code": "NO-15",
+    "name": "Møre og Romsdal fylke",
+    "native_name": "Møre og Romsdal fylke",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3145495",
+    "labels": {
+      "fr": "Møre og Romsdal",
+      "de": "Møre og Romsdal",
+      "en": "Møre og Romsdal",
+      "es": "More og Romsdal",
+      "pt": "More og Romsdal"
+    },
+    "alternate_names": [
+      "More og Romsdal fylke"
+    ]
+  },
+  {
+    "country_code": "NO",
+    "code": "NO-18",
+    "name": "Nordland Fylke",
+    "native_name": "Nordland Fylke",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3144301",
+    "labels": {
+      "fr": "Nordland",
+      "de": "Nordland",
+      "en": "Nordland",
+      "pt": "Nordland",
+      "it": "Nordland",
+      "ru": "Нурланн",
+      "lt": "Nordlandas",
+      "lv": "Nūrlanne",
+      "uk": "Нурланн",
+      "es": "Nordland",
+      "et": "Nordland",
+      "pl": "Nordland"
+    }
+  },
+  {
+    "country_code": "NO",
+    "code": "NO-31",
+    "name": "Østfold",
+    "native_name": "Østfold",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3143188",
+    "labels": {
+      "lt": "Estfoldas",
+      "lv": "Estfolla",
+      "uk": "Естфол",
+      "ru": "Эстфолл"
+    },
+    "alternate_names": [
+      "Ostfold",
+      "Ostfold fylke",
+      "Østfold fylke"
+    ]
+  },
+  {
+    "country_code": "NO",
+    "code": "NO-32",
+    "name": "Akershus fylke",
+    "native_name": "Akershus fylke",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3163480",
+    "labels": {
+      "en": "Akershus",
+      "fr": "Akershus",
+      "de": "Akershus",
+      "ru": "фюльке Акерсхус",
+      "pt": "Akershus",
+      "lt": "Akershusas",
+      "lv": "Ākešhusa",
+      "uk": "Акерсгус",
+      "it": "Akershus",
+      "es": "Akershus",
+      "et": "Akershus",
+      "pl": "Akershus"
+    }
+  },
+  {
+    "country_code": "NO",
+    "code": "NO-33",
+    "name": "Buskerud fylke",
+    "native_name": "Buskerud fylke",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3159665",
+    "labels": {
+      "en": "Buskerud",
+      "fr": "Buskerud",
+      "de": "Buskerud",
+      "es": "Buskerud",
+      "pt": "Buskerud"
+    }
+  },
+  {
+    "country_code": "NO",
+    "code": "NO-34",
+    "name": "Innlandet",
+    "native_name": "Innlandet",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "12110598",
+    "labels": {
+      "ru": "Иннландет",
+      "uk": "Іннланнет"
+    }
+  },
+  {
+    "country_code": "NO",
+    "code": "NO-39",
+    "name": "Vestfold fylke",
+    "native_name": "Vestfold fylke",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3132015",
+    "labels": {
+      "en": "Vestfold",
+      "fr": "Vestfold",
+      "de": "Vestfold",
+      "pt": "Vestfold",
+      "lt": "Vestfoldas",
+      "lv": "Vestfolda",
+      "uk": "Вестфолл",
+      "it": "Vestfold",
+      "es": "Vestfold",
+      "et": "Vestfold",
+      "ru": "Вестфолл",
+      "pl": "Vestfold"
+    }
+  },
+  {
+    "country_code": "NO",
+    "code": "NO-40",
+    "name": "Telemark fylke",
+    "native_name": "Telemark fylke",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3134723",
+    "labels": {
+      "en": "Telemark",
+      "fr": "Telemark",
+      "de": "Telemark",
+      "pt": "Telemark",
+      "lt": "Telemarkas",
+      "uk": "Телемарк",
+      "it": "Telemark",
+      "es": "Telemark",
+      "et": "Telemark",
+      "ru": "Телемарк",
+      "pl": "Telemark"
+    }
+  },
+  {
+    "country_code": "NO",
+    "code": "NO-42",
+    "name": "Agder",
+    "native_name": "Agder",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "12110596",
+    "labels": {
+      "lv": "Agdere",
+      "uk": "Агдер"
+    }
+  },
+  {
+    "country_code": "NO",
+    "code": "NO-46",
+    "name": "Vestland",
+    "native_name": "Vestland",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "12110600",
+    "labels": {
+      "ru": "Вестланн",
+      "lv": "Vestlanne",
+      "uk": "Вестланн"
+    }
+  },
+  {
+    "country_code": "NO",
+    "code": "NO-50",
+    "name": "Trøndelag",
+    "native_name": "Trøndelag",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "11862827",
+    "labels": {
+      "de": "Tröndelag",
+      "lt": "Triondelagas",
+      "lv": "Trendelāga",
+      "uk": "Тренделаґ",
+      "ru": "Трёнделаг"
+    },
+    "alternate_names": [
+      "Trondelag"
+    ]
+  },
+  {
+    "country_code": "NO",
+    "code": "NO-55",
+    "name": "Troms Fylke",
+    "native_name": "Troms Fylke",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3133897",
+    "labels": {
+      "fr": "Troms",
+      "de": "Troms",
+      "en": "Troms",
+      "pt": "Troms",
+      "lt": "Trumsas",
+      "lv": "Trumse",
+      "uk": "Трумс",
+      "it": "Troms",
+      "es": "Troms",
+      "et": "Troms",
+      "ru": "Тромс",
+      "pl": "Troms"
+    }
+  },
+  {
+    "country_code": "NO",
+    "code": "NO-56",
+    "name": "Finnmark Fylke",
+    "native_name": "Finnmark Fylke",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "780166",
+    "labels": {
+      "de": "Finnmark",
+      "fr": "Finnmark",
+      "en": "Finnmark",
+      "pt": "Finnmark",
+      "lt": "Finmarkas",
+      "lv": "Finnmarka",
+      "uk": "Фіннмарк",
+      "it": "Finnmark",
+      "es": "Finnmark",
+      "et": "Finnmark",
+      "ru": "Финнмарк",
+      "pl": "Finnmark"
+    }
+  }
+]

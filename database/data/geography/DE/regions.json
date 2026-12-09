@@ -1,0 +1,327 @@
+[
+  {
+    "country_code": "DE",
+    "code": "DE-BB",
+    "name": "Brandenburg",
+    "native_name": "Brandenburg",
+    "type": "state",
+    "source": "de_gv_isys",
+    "external_id": "12",
+    "labels": {
+      "es": "Brandenburgo",
+      "fr": "Brandebourg",
+      "it": "Brandeburgo",
+      "lt": "Brandenburgas",
+      "lv": "Brandenburga",
+      "pl": "Brandenburgia",
+      "pt": "Brandemburgo",
+      "ru": "Бранденбург",
+      "uk": "Бранденбург"
+    }
+  },
+  {
+    "country_code": "DE",
+    "code": "DE-BE",
+    "name": "Berlin",
+    "native_name": "Berlin",
+    "type": "state",
+    "source": "de_gv_isys",
+    "external_id": "11",
+    "labels": {
+      "de": "Land Berlin",
+      "es": "Estado de Berlín",
+      "fr": "État de Berlin",
+      "it": "Stato di Berlino",
+      "uk": "Берлін",
+      "et": "Berliin",
+      "pt": "Berlim",
+      "lv": "Berlīne",
+      "lt": "Berlynas",
+      "ru": "Берлин",
+      "en": "State of Berlin"
+    }
+  },
+  {
+    "country_code": "DE",
+    "code": "DE-BW",
+    "name": "Baden-Württemberg",
+    "native_name": "Baden-Württemberg",
+    "type": "state",
+    "source": "de_gv_isys",
+    "external_id": "08",
+    "labels": {
+      "es": "Baden-Wurtemberg",
+      "fr": "Bade-Wurtemberg",
+      "en": "Baden-Wurttemberg",
+      "lt": "Badenas-Viurtembergas",
+      "lv": "Bādene-Virtemberga",
+      "uk": "Баден-Вюртемберг",
+      "pl": "Badenia-Wirtembergia",
+      "ru": "Баден-Вюртемберг"
+    }
+  },
+  {
+    "country_code": "DE",
+    "code": "DE-BY",
+    "name": "Bayern",
+    "native_name": "Bayern",
+    "type": "state",
+    "source": "de_gv_isys",
+    "external_id": "09",
+    "labels": {
+      "es": "Baviera",
+      "en": "Bavaria",
+      "pl": "Bawaria",
+      "fr": "Bavière",
+      "et": "Baieri",
+      "it": "Baviera",
+      "lt": "Bavarija",
+      "lv": "Bavārija",
+      "pt": "Baviera",
+      "ru": "Бавария",
+      "uk": "Баварія"
+    }
+  },
+  {
+    "country_code": "DE",
+    "code": "DE-HB",
+    "name": "Bremen",
+    "native_name": "Bremen",
+    "type": "state",
+    "source": "de_gv_isys",
+    "external_id": "04",
+    "labels": {
+      "es": "Ciudad libre hanseática de Bremen",
+      "fr": "Ville libre hanséatique de Brême",
+      "it": "Città libera anseatica di Brema",
+      "lt": "Brėmenas",
+      "lv": "Brēmene",
+      "et": "Bremeni liidumaa",
+      "uk": "Бремен",
+      "pl": "Brema",
+      "ru": "Бремен",
+      "de": "Freie Hansestadt Bremen",
+      "en": "Free Hanseatic City of Bremen"
+    }
+  },
+  {
+    "country_code": "DE",
+    "code": "DE-HE",
+    "name": "Hessen",
+    "native_name": "Hessen",
+    "type": "state",
+    "source": "de_gv_isys",
+    "external_id": "06",
+    "labels": {
+      "fr": "Hesse",
+      "en": "Hesse",
+      "it": "Assia",
+      "ru": "Гессен",
+      "pl": "Hesja",
+      "pt": "Hesse",
+      "lt": "Hesenas",
+      "lv": "Hesene",
+      "uk": "Гессен"
+    }
+  },
+  {
+    "country_code": "DE",
+    "code": "DE-HH",
+    "name": "Hamburg",
+    "native_name": "Hamburg",
+    "type": "state",
+    "source": "de_gv_isys",
+    "external_id": "02",
+    "labels": {
+      "de": "Freie und Hansestadt Hamburg",
+      "es": "Ciudad-estado de Hamburgo",
+      "fr": "Ville-État de Hambourg",
+      "it": "Città-Stato di Amburgo",
+      "pt": "Hamburgo",
+      "ru": "Гамбург",
+      "uk": "Гамбург",
+      "lt": "Hamburgas",
+      "lv": "Hamburga",
+      "en": "Free and Hanseatic City of Hamburg"
+    }
+  },
+  {
+    "country_code": "DE",
+    "code": "DE-MV",
+    "name": "Mecklenburg-Vorpommern",
+    "native_name": "Mecklenburg-Vorpommern",
+    "type": "state",
+    "source": "de_gv_isys",
+    "external_id": "13",
+    "labels": {
+      "fr": "Mecklembourg-Poméranie",
+      "it": "Meclemburgo-Pomerania Anteriore",
+      "pt": "Mecklemburgo-Pomerânia Ocidental",
+      "ru": "Мекленбург — Передняя Померания",
+      "lt": "Meklenburgas-Pomeranija",
+      "lv": "Mēklenburga-Priekšpomerānija",
+      "uk": "Мекленбург-Передня Померанія",
+      "pl": "Meklemburgia-Pomorze Przednie"
+    }
+  },
+  {
+    "country_code": "DE",
+    "code": "DE-NI",
+    "name": "Niedersachsen",
+    "native_name": "Niedersachsen",
+    "type": "state",
+    "source": "de_gv_isys",
+    "external_id": "03",
+    "labels": {
+      "en": "Lower Saxony",
+      "es": "Baja Sajonia",
+      "fr": "Basse-Saxe",
+      "it": "Bassa Sassonia",
+      "lt": "Žemutinė Saksonija",
+      "lv": "Lejassaksija",
+      "pl": "Dolna Saksonia",
+      "pt": "Baixa Saxônia",
+      "ru": "Нижняя Саксония",
+      "uk": "Нижня Саксонія",
+      "et": "Alam-Saksi"
+    }
+  },
+  {
+    "country_code": "DE",
+    "code": "DE-NW",
+    "name": "Nordrhein-Westfalen",
+    "native_name": "Nordrhein-Westfalen",
+    "type": "state",
+    "source": "de_gv_isys",
+    "external_id": "05",
+    "labels": {
+      "es": "Renania del Norte-Westfalia",
+      "fr": "Rhénanie du Nord-Westphalie",
+      "en": "North Rhine-Westphalia",
+      "ru": "Северный Рейн-Вестфалия",
+      "it": "Renania Settentrionale-Vestfalia",
+      "pt": "Renânia do Norte-Vestfália",
+      "lt": "Šiaurės Reinas-Vestfalija",
+      "lv": "Ziemeļreina-Vestfālene",
+      "uk": "Північний Рейн-Вестфалія",
+      "pl": "Nadrenia Północna-Westfalia"
+    }
+  },
+  {
+    "country_code": "DE",
+    "code": "DE-RP",
+    "name": "Rheinland-Pfalz",
+    "native_name": "Rheinland-Pfalz",
+    "type": "state",
+    "source": "de_gv_isys",
+    "external_id": "07",
+    "labels": {
+      "en": "Rhineland-Palatinate",
+      "fr": "Rhénanie-Palatinat",
+      "it": "Renania-Palatinato",
+      "uk": "Рейнланд-Пфальц",
+      "lv": "Reinzeme-Pfalca",
+      "lt": "Reino kraštas-Pfalcas",
+      "pl": "Nadrenia-Palatynat",
+      "pt": "Renânia-Palatinado",
+      "ru": "Рейнланд-Пфальц"
+    }
+  },
+  {
+    "country_code": "DE",
+    "code": "DE-SH",
+    "name": "Schleswig-Holstein",
+    "native_name": "Schleswig-Holstein",
+    "type": "state",
+    "source": "de_gv_isys",
+    "external_id": "01",
+    "labels": {
+      "lt": "Šlėzvigas-Holšteinas",
+      "lv": "Šlēsviga-Holšteina",
+      "uk": "Шлезвіг-Гольштейн",
+      "pl": "Szlezwik-Holsztyn",
+      "ru": "Шлезвиг-Гольштейн"
+    }
+  },
+  {
+    "country_code": "DE",
+    "code": "DE-SL",
+    "name": "Saarland",
+    "native_name": "Saarland",
+    "type": "state",
+    "source": "de_gv_isys",
+    "external_id": "10",
+    "labels": {
+      "es": "Sarre",
+      "et": "Saarimaa",
+      "fr": "Sarre",
+      "lt": "Saro kraštas",
+      "lv": "Zāra",
+      "pl": "Saara",
+      "pt": "Sarre",
+      "ru": "Саар",
+      "uk": "Саарланд"
+    }
+  },
+  {
+    "country_code": "DE",
+    "code": "DE-SN",
+    "name": "Sachsen",
+    "native_name": "Sachsen",
+    "type": "state",
+    "source": "de_gv_isys",
+    "external_id": "14",
+    "labels": {
+      "fr": "État libre de Saxe",
+      "en": "Saxony",
+      "it": "Sassonia",
+      "pt": "Saxónia",
+      "ru": "Саксония",
+      "lt": "Saksonija",
+      "lv": "Saksija",
+      "uk": "Саксонія",
+      "et": "Saksimaa",
+      "pl": "Saksonia"
+    }
+  },
+  {
+    "country_code": "DE",
+    "code": "DE-ST",
+    "name": "Sachsen-Anhalt",
+    "native_name": "Sachsen-Anhalt",
+    "type": "state",
+    "source": "de_gv_isys",
+    "external_id": "15",
+    "labels": {
+      "es": "Sajonia-Anhalt",
+      "fr": "Saxe-Anhalt",
+      "en": "Saxony-Anhalt",
+      "it": "Sassonia-Anhalt",
+      "lt": "Saksonija-Anhaltas",
+      "pl": "Saksonia-Anhalt",
+      "pt": "Saxônia-Anhalt",
+      "ru": "Саксония-Анхальт",
+      "uk": "Саксонія-Ангальт",
+      "lv": "Saksija-Anhalte",
+      "et": "Saksi-Anhalt"
+    }
+  },
+  {
+    "country_code": "DE",
+    "code": "DE-TH",
+    "name": "Thüringen",
+    "native_name": "Thüringen",
+    "type": "state",
+    "source": "de_gv_isys",
+    "external_id": "16",
+    "labels": {
+      "fr": "Thuringe",
+      "en": "Free State of Thuringia",
+      "it": "Turingia",
+      "pl": "Thuringia",
+      "pt": "Turingia",
+      "ru": "Тюрингия",
+      "uk": "Тюрингія"
+    }
+  }
+]

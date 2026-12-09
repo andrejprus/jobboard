@@ -1,0 +1,385 @@
+[
+  {
+    "country_code": "FI",
+    "code": "FI-01",
+    "name": "Åland",
+    "native_name": "Åland",
+    "type": "autonomous_region",
+    "source": "geonames",
+    "external_id": "661882",
+    "labels": {
+      "en": "Åland Islands",
+      "it": "Isole Åland",
+      "ru": "Аландские острова",
+      "pl": "Wyspy Alandzkie",
+      "pt": "Ilhas Aland",
+      "es": "Islas Aland",
+      "uk": "Аландські острови",
+      "et": "Ahvenamaa",
+      "lt": "Alandų salos",
+      "lv": "Olandes salas"
+    }
+  },
+  {
+    "country_code": "FI",
+    "code": "FI-02",
+    "name": "Etelä-Karjala",
+    "native_name": "Etelä-Karjala",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "830699",
+    "labels": {
+      "en": "South Karelia",
+      "fr": "Carélie du Sud",
+      "de": "Südkarelien",
+      "es": "Carelia del Sur",
+      "pt": "Carélia do Sul"
+    },
+    "alternate_names": [
+      "South Karelia Region"
+    ]
+  },
+  {
+    "country_code": "FI",
+    "code": "FI-03",
+    "name": "Etelä-Pohjanmaa",
+    "native_name": "Etelä-Pohjanmaa",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "830682",
+    "labels": {
+      "fr": "Ostrobotnie du Sud",
+      "de": "Südösterbotten",
+      "es": "Ostrobotnia del Sur",
+      "it": "Ostrobotnia meridionale",
+      "et": "Lõuna-Pohjanmaa",
+      "lt": "Pietų Pohjanma",
+      "uk": "Південна Пог'янмаа",
+      "pt": "Ostrobótnia do Sul",
+      "ru": "Южная Остроботния",
+      "en": "South Ostrobothnia",
+      "lv": "Dienvidpohjanmā"
+    }
+  },
+  {
+    "country_code": "FI",
+    "code": "FI-04",
+    "name": "Etelä-Savo",
+    "native_name": "Etelä-Savo",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "830695",
+    "labels": {
+      "fr": "Savonie du Sud",
+      "en": "South Savo",
+      "ru": "Южное Саво",
+      "de": "Südsavo",
+      "pt": "Savónia do Sul",
+      "lt": "Pietų Savas",
+      "lv": "Dienvidsavo",
+      "uk": "Південна Савонія",
+      "it": "Savo meridionale",
+      "es": "Savonia del Sur",
+      "et": "Lõuna-Savo",
+      "pl": "Sawonia Południowa"
+    },
+    "alternate_names": [
+      "Southern Savonia"
+    ]
+  },
+  {
+    "country_code": "FI",
+    "code": "FI-05",
+    "name": "Kainuu",
+    "native_name": "Kainuu",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "830664",
+    "labels": {
+      "lt": "Kainū",
+      "uk": "Кайнуу",
+      "ru": "Кайнуу",
+      "lv": "Kainū"
+    }
+  },
+  {
+    "country_code": "FI",
+    "code": "FI-06",
+    "name": "Kanta-Häme",
+    "native_name": "Kanta-Häme",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "830705",
+    "labels": {
+      "ru": "Канта-Хяме",
+      "pt": "Tavastia Própria",
+      "lt": "Vidurio Hemė",
+      "lv": "Kantaheme",
+      "uk": "Канта-Гяме",
+      "es": "Tavastia Propia"
+    },
+    "alternate_names": [
+      "Kanta-Haeme"
+    ]
+  },
+  {
+    "country_code": "FI",
+    "code": "FI-07",
+    "name": "Keski-Pohjanmaa",
+    "native_name": "Keski-Pohjanmaa",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "830675",
+    "labels": {
+      "fr": "Ostrobotnie-Centrale",
+      "en": "Central Ostrobothnia",
+      "ru": "Центральная Остроботния",
+      "de": "Mittelösterbotten",
+      "pt": "Ostrobótnia Central",
+      "lt": "Vidurio Pohjanma",
+      "lv": "Viduspohjanmā",
+      "uk": "Центральна Пог'янмаа",
+      "it": "Ostrobotnia centrale",
+      "es": "Ostrobotnia Central",
+      "et": "Kesk-Pohjanmaa",
+      "pl": "Ostrobotnia Środkowa"
+    }
+  },
+  {
+    "country_code": "FI",
+    "code": "FI-08",
+    "name": "Keski-Suomi",
+    "native_name": "Keski-Suomi",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "830685",
+    "labels": {
+      "fr": "Finlande-Centrale",
+      "it": "Finlandia Centrale",
+      "en": "Central Finland Region",
+      "ru": "Центральная Финляндия",
+      "de": "Mittelfinnland",
+      "es": "Finlandia Central",
+      "pt": "Finlândia Central"
+    },
+    "alternate_names": [
+      "Central Finland"
+    ]
+  },
+  {
+    "country_code": "FI",
+    "code": "FI-09",
+    "name": "Kymenlaakso",
+    "native_name": "Kymenlaakso",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "830703",
+    "labels": {
+      "fr": "Vallée de la Kymi",
+      "lt": "Kiumenlaksas",
+      "uk": "Кюменлааксо",
+      "ru": "Кюменлааксо",
+      "lv": "Kjumenlākso"
+    }
+  },
+  {
+    "country_code": "FI",
+    "code": "FI-10",
+    "name": "Lappi",
+    "native_name": "Lappi",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "830603",
+    "labels": {
+      "en": "Lapland Region",
+      "ru": "Лапландия",
+      "es": "Laponia",
+      "de": "Lappland",
+      "pt": "Lapônia",
+      "lt": "Lapija",
+      "lv": "Lapzeme",
+      "uk": "Лапландія",
+      "it": "Regione della Lapponia",
+      "et": "Lapi maakond",
+      "fr": "Laponie",
+      "pl": "Laponia"
+    },
+    "alternate_names": [
+      "Lapland"
+    ]
+  },
+  {
+    "country_code": "FI",
+    "code": "FI-11",
+    "name": "Pirkanmaa",
+    "native_name": "Pirkanmaa",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "830704",
+    "labels": {
+      "lt": "Pirkanma",
+      "uk": "Пірканмаа",
+      "ru": "Пирканмаа",
+      "lv": "Pirkanmā"
+    }
+  },
+  {
+    "country_code": "FI",
+    "code": "FI-12",
+    "name": "Pohjanmaa",
+    "native_name": "Pohjanmaa",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "830676",
+    "labels": {
+      "fr": "Ostrobotnie",
+      "en": "Ostrobothnia",
+      "es": "Ostrobotnia",
+      "it": "Ostrobotnia",
+      "lt": "Pohjanma",
+      "uk": "Пог'янмаа",
+      "pl": "Ostrobotnia",
+      "pt": "Ostrobótnia",
+      "ru": "Остроботния",
+      "de": "Österbotten",
+      "lv": "Pohjanmā"
+    }
+  },
+  {
+    "country_code": "FI",
+    "code": "FI-13",
+    "name": "Pohjois-Karjala",
+    "native_name": "Pohjois-Karjala",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "830686",
+    "labels": {
+      "en": "North Karelia",
+      "fr": "Carélie du Nord",
+      "ru": "Северная Карелия",
+      "de": "Nordkarelien",
+      "pt": "Carélia do Norte",
+      "lt": "Šiaurės Karelija",
+      "lv": "Ziemeļkarēlija",
+      "uk": "Північна Карелія",
+      "it": "Carelia settentrionale",
+      "es": "Carelia del Norte",
+      "et": "Põhja-Karjala",
+      "pl": "Karelia Północna"
+    }
+  },
+  {
+    "country_code": "FI",
+    "code": "FI-14",
+    "name": "Pohjois-Pohjanmaa",
+    "native_name": "Pohjois-Pohjanmaa",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "830667",
+    "labels": {
+      "fr": "Ostrobotnie du Nord",
+      "en": "North Ostrobothnia",
+      "de": "Nordösterbotten",
+      "es": "Ostrobotnia del Norte",
+      "it": "Ostrobotnia settentrionale",
+      "et": "Põhja-Pohjanmaa",
+      "lt": "Šiaurės Pohjanma",
+      "uk": "Північна Пог'янмаа",
+      "pt": "Ostrobótnia do Norte",
+      "ru": "Северная Остроботния",
+      "lv": "Ziemeļpohjanmā"
+    }
+  },
+  {
+    "country_code": "FI",
+    "code": "FI-15",
+    "name": "Pohjois-Savo",
+    "native_name": "Pohjois-Savo",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "830690",
+    "labels": {
+      "fr": "Savonie du Nord",
+      "en": "Northern Savonia",
+      "ru": "Северное Саво",
+      "de": "Nordsavo",
+      "pt": "Savónia do Norte",
+      "lt": "Šiaurės Savas",
+      "lv": "Ziemeļsavo",
+      "uk": "Північна Савонія",
+      "it": "Savo settentrionale",
+      "es": "Savonia del Norte",
+      "et": "Põhja-Savo"
+    },
+    "alternate_names": [
+      "North Savo"
+    ]
+  },
+  {
+    "country_code": "FI",
+    "code": "FI-16",
+    "name": "Päijät-Häme",
+    "native_name": "Päijät-Häme",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "831040",
+    "labels": {
+      "en": "Paijat-Hame",
+      "ru": "Пяйят-Хяме"
+    },
+    "alternate_names": [
+      "Paijat-Hame Region"
+    ]
+  },
+  {
+    "country_code": "FI",
+    "code": "FI-17",
+    "name": "Satakunta",
+    "native_name": "Satakunta",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "831041",
+    "labels": {
+      "uk": "Сатакунта",
+      "ru": "Сатакунта",
+      "en": "Satakunta Region"
+    }
+  },
+  {
+    "country_code": "FI",
+    "code": "FI-18",
+    "name": "Uusimaa",
+    "native_name": "Uusimaa",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "830709",
+    "labels": {
+      "et": "Uusimaa maakond",
+      "uk": "Уусімаа",
+      "lt": "Ūsima",
+      "ru": "Уусимаа",
+      "lv": "Ūsimā"
+    }
+  },
+  {
+    "country_code": "FI",
+    "code": "FI-19",
+    "name": "Varsinais-Suomi",
+    "native_name": "Varsinais-Suomi",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "830708",
+    "labels": {
+      "fr": "Finlande du Sud-Ouest",
+      "es": "Finlandia Propia",
+      "et": "Päris-Soome",
+      "uk": "Південно-Західна Фінляндія",
+      "lt": "Pietvakarių Suomija",
+      "pt": "Finlândia Própria",
+      "ru": "Варсинайс-Суоми",
+      "en": "Southwest Finland",
+      "lv": "Dienvidrietumsomija",
+      "pl": "Finlandia Południowo-Zachodnia"
+    }
+  }
+]

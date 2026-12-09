@@ -2,9 +2,14 @@
 
 namespace Tests;
 
+use App\Models\City;
 use App\Models\Company;
+use App\Models\Country;
+use App\Models\Region;
 use App\Models\User;
 use App\Support\Cabinets\AdminLevel;
+use App\Support\Geography\GeographyNames;
+use Illuminate\Support\Str;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
@@ -39,6 +44,24 @@ abstract class TestCase extends BaseTestCase
     protected function admin(AdminLevel|string $level = AdminLevel::Owner, array $attributes = []): User
     {
         return User::factory()->admin($level)->create($attributes);
+    }
+
+    protected function geographicRegion(string $countryCode, string $code, string $name): Region
+    {
+        $country = Country::query()->where('code', $countryCode)->firstOrFail();
+
+        return $country->regions()->create([
+            'code' => $code, 'name' => $name, 'native_name' => $name, 'slug' => Str::slug($name),
+            'search_name' => GeographyNames::normalize($name), 'type' => 'region',
+        ]);
+    }
+
+    protected function geographicCity(Region $region, string $name): City
+    {
+        return $region->cities()->create([
+            'country_id' => $region->country_id, 'name' => $name, 'native_name' => $name, 'slug' => Str::slug($name),
+            'search_name' => GeographyNames::normalize($name), 'type' => 'city',
+        ]);
     }
 
     /**

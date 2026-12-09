@@ -62,6 +62,16 @@ Route::middleware('can:admin.moderation')->group(function () {
     Route::put('/content/{slug}/{locale}', [ContentController::class, 'update'])->where(['slug' => '[a-z0-9][a-z0-9-]{0,79}', 'locale' => ManagedLanguage::CODE])->name('content.update');
 });
 
+Route::prefix('geography')->name('geography.')->middleware('can:admin.references')->group(function () {
+    require base_path('routes/api/v1/geography.php');
+    Route::get('export', [\App\Http\Controllers\Api\V1\Admin\GeographyAdminController::class, 'export'])
+        ->middleware('throttle:4,1')->name('export');
+    Route::post('{kind}', [\App\Http\Controllers\Api\V1\Admin\GeographyAdminController::class, 'write'])
+        ->whereIn('kind', ['countries', 'regions', 'cities'])->middleware('throttle:25,1')->name('store');
+    Route::patch('{kind}/{entry}', [\App\Http\Controllers\Api\V1\Admin\GeographyAdminController::class, 'write'])
+        ->whereIn('kind', ['countries', 'regions', 'cities'])->whereNumber('entry')->middleware('throttle:25,1')->name('update');
+});
+
 Route::middleware('can:admin.references')->group(function () {
     Route::get('/references', [ReferenceController::class, 'kinds'])->name('references.kinds');
     Route::get('/references/{kind}', [ReferenceController::class, 'index'])->name('references.index');

@@ -95,7 +95,7 @@ const lists = computed(() => [
                     <ul v-else class="mt-2 divide-y divide-slate-200">
                         <li v-for="invitation in data.interview_invitations" :key="invitation.id" class="py-3 text-sm">
                             <RouterLink :to="{ path: '/candidate/interviews', query: { interview_id: invitation.id } }" :class="link">{{ invitation.job }}</RouterLink>
-                            <p class="text-secondary">{{ invitation.company }} · {{ moment(invitation.starts_at, invitation.timezone) }}</p>
+                            <p class="text-secondary">{{ invitation.company }} · <time :datetime="invitation.starts_at">{{ moment(invitation.starts_at) }}</time></p>
                         </li>
                     </ul>
                 </section>

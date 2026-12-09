@@ -1,0 +1,39 @@
+name: JobBoard quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26.14.0'
+          cache: npm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          extensions: pdo_sqlite, mbstring, dom, fileinfo, intl, zip, gd
+          coverage: none
+          tools: composer:v2
+      - run: composer install --no-interaction --prefer-dist
+      - run: npm ci
+      - run: php vendor/bin/phpunit
+      - run: npm test
+      - run: npm run build
+      - run: npm run check:architecture
+      - run: npx playwright install chromium
+      - run: npm run test:e2e
+      - run: npm run build-storybook
+      - run: node tools/testing/check-storybook.mjs
+      - run: npm run test:visual

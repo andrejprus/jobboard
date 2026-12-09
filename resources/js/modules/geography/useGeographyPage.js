@@ -30,6 +30,10 @@ export function useGeographyPage({ path, scope, locale, query, debounce = 250, p
                     signal, params: { q: term || undefined, page: number, per_page: perPage, locale: language },
                 });
                 if (signal.aborted) return;
+                if (!Array.isArray(result?.data)) {
+                    error.value = true;
+                    return;
+                }
                 records.value = result.data;
                 lastPage.value = result.meta?.last_page ?? 1;
             } catch {

@@ -1,6 +1,8 @@
 <script setup>
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
+import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import api from '@/services/api';
+import LocationSelector from '@/components/forms/LocationSelector.vue';
+import { useGeographyLabels } from '@/modules/geography/labels';
 import debounce from 'lodash/debounce';
 
 const props = defineProps({
@@ -13,6 +15,18 @@ const props = defineProps({
 const emit = defineEmits(['update:filters']);
 
 const filters = ref({ ...props.initialFilters });
+const { text } = useGeographyLabels();
+const location = computed(() => ({
+    country: filters.value.country_code ?? null,
+    region: filters.value.region_id ?? null,
+    city: filters.value.city_id ?? null,
+}));
+
+function updateLocation({ country, region, city }) {
+    Object.assign(filters.value, { country_code: country, region_id: region, city_id: city });
+    if ('location' in filters.value) filters.value.location = '';
+}
+
 const categories = ref([]);
 const jobTypes = ref([]);
 
@@ -91,5 +105,8 @@ onBeforeUnmount(() => emitUpdate.cancel());
         </select>
     </div>
 
+    <div class="md:col-span-3">
+        <LocationSelector :model-value="location" :label="text('location')" @update:model-value="updateLocation" />
+    </div>
   </div>
 </template>

@@ -1,0 +1,78 @@
+[
+  {
+    "country_code": "BE",
+    "code": "BE-BRU",
+    "name": "Région de Bruxelles-Capitale",
+    "native_name": "Région de Bruxelles-Capitale",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "2800867",
+    "labels": {
+      "en": "Brussels-Capital Region",
+      "es": "Región de Bruselas-Capital",
+      "fr": "Bruxelles-Capitale",
+      "de": "Region Brüssel-Hauptstadt",
+      "it": "Regione di Bruxelles-Capitale",
+      "pt": "Bruxelas-Capital",
+      "ru": "Брюссельский столичный регион",
+      "lt": "Briuselio-sostinės regionas",
+      "lv": "Briseles galvaspilsētas reģions",
+      "uk": "Брюссельський столичний регіон",
+      "et": "Pealinna Brüsseli piirkond",
+      "pl": "Region Stołeczny Brukseli"
+    },
+    "alternate_names": [
+      "Brussels Capital"
+    ]
+  },
+  {
+    "country_code": "BE",
+    "code": "BE-VLG",
+    "name": "Vlaanderen",
+    "native_name": "Vlaanderen",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3337388",
+    "labels": {
+      "fr": "Région Flamande",
+      "en": "Flemish Region",
+      "de": "Flandern",
+      "pt": "Flandres",
+      "es": "Flandes",
+      "lt": "Flandrija",
+      "uk": "Фламандський регіон",
+      "it": "Regione fiamminga",
+      "et": "Flandria",
+      "ru": "Фламандский регион",
+      "pl": "Region Flamandzki"
+    },
+    "alternate_names": [
+      "Flanders"
+    ]
+  },
+  {
+    "country_code": "BE",
+    "code": "BE-WAL",
+    "name": "Wallonie",
+    "native_name": "Wallonie",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3337387",
+    "labels": {
+      "es": "Valonia",
+      "it": "Regione Vallone",
+      "de": "Wallonische Region",
+      "pt": "Valônia",
+      "en": "Walloon Region",
+      "ru": "Валлония",
+      "lt": "Valonija",
+      "lv": "Valonija",
+      "uk": "Валлонія",
+      "et": "Valloonia",
+      "pl": "Walonia"
+    },
+    "alternate_names": [
+      "Wallonia"
+    ]
+  }
+]

@@ -24,6 +24,7 @@ export const navSections = [
             { id: 'moderation', icon: 'security', label: 'Moderation', to: '/admin/moderation', status: 'ready', ability: 'admin.moderation' },
             { id: 'verification', icon: 'verification', label: 'Verification', to: '/admin/verification', status: 'ready', ability: 'admin.companies' },
             { id: 'references', icon: 'portfolio', label: 'Reference data', to: '/admin/references', status: 'ready', ability: 'admin.references' },
+            { id: 'geography', icon: 'website', label: 'Geography', to: '/admin/geography', status: 'ready', ability: 'admin.references' },
             { id: 'translations', icon: 'languages', label: 'Translations', to: '/admin/translations', status: 'ready', ability: 'admin.languages' },
             { id: 'content', icon: 'documents', label: 'Content', to: '/admin/content', status: 'ready', ability: 'admin.moderation' },
         ],

@@ -1,0 +1,637 @@
+[
+  {
+    "country_code": "UA",
+    "code": "UA-05",
+    "name": "Вінницька область",
+    "native_name": "Вінницька область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "689559",
+    "labels": {
+      "ru": "Винницкая область",
+      "fr": "Oblast de Vinnytsia",
+      "de": "Oblast Winnyzja",
+      "en": "Vinnytsia Oblast",
+      "pt": "Oblast de Vinnytsia",
+      "it": "oblast' di Vinnycja",
+      "lt": "Vinycios sritis",
+      "lv": "Vinnicas apgabals",
+      "es": "Óblast de Vínnytsia",
+      "et": "Vinnõtsja oblast",
+      "pl": "obwód winnicki"
+    },
+    "alternate_names": [
+      "Vinnytsia",
+      "Vinnytsya Oblast"
+    ]
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-07",
+    "name": "Волинська Область",
+    "native_name": "Волинська Область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "689064",
+    "labels": {
+      "ru": "Волынская область",
+      "fr": "Oblast de Volhynie",
+      "de": "Oblast Wolyn",
+      "en": "Volyn Oblast",
+      "pt": "Oblast de Volínia",
+      "it": "oblast' di Volinia",
+      "lt": "Voluinės sritis",
+      "lv": "Volīnijas apgabals",
+      "es": "Óblast de Volyn",
+      "et": "Volõõnia oblast",
+      "pl": "obwód wołyński"
+    },
+    "alternate_names": [
+      "Volyn",
+      "Volynska Oblast"
+    ]
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-09",
+    "name": "Луганська Область",
+    "native_name": "Луганська Область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "702657",
+    "labels": {
+      "ru": "Луганская область",
+      "fr": "Oblast de Louhansk",
+      "de": "Oblast Luhansk",
+      "en": "Luhansk Oblast",
+      "pt": "Oblast de Lugansk",
+      "it": "oblast' di Luhans'k",
+      "lt": "Luhansko sritis",
+      "lv": "Luhanskas apgabals",
+      "es": "Oblast de Lugansk",
+      "et": "Luganski oblast",
+      "pl": "obwód ługański"
+    },
+    "alternate_names": [
+      "Luhansk",
+      "Luhanska Oblast"
+    ]
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-12",
+    "name": "Дніпропетровська область",
+    "native_name": "Дніпропетровська область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "709929",
+    "labels": {
+      "fr": "Oblast de Dnipropétrovsk",
+      "ru": "Днепропетровская область",
+      "de": "Oblast Dnipropetrowsk",
+      "pl": "Obwód dniepropetrowski",
+      "en": "Dnipropetrovsk Oblast",
+      "es": "Dnipropetrovsk",
+      "pt": "Dnipropetrovsk"
+    }
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-14",
+    "name": "Донецька Область",
+    "native_name": "Донецька Область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "709716",
+    "labels": {
+      "ru": "Донецкая область",
+      "fr": "Oblast de Donetsk",
+      "de": "Oblast Donezk",
+      "en": "Donetsk Oblast",
+      "pt": "Oblast de Donetsk",
+      "it": "oblast' di Donec'k",
+      "lt": "Donecko sritis",
+      "lv": "Doņeckas apgabals",
+      "es": "Óblast de Donetsk",
+      "et": "Donetski oblast",
+      "pl": "obwód doniecki"
+    },
+    "alternate_names": [
+      "Donetsk",
+      "Donetska Oblast"
+    ]
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-18",
+    "name": "Житомирська Область",
+    "native_name": "Житомирська Область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "686966",
+    "labels": {
+      "ru": "Житомирская область",
+      "fr": "Oblast de Jytomyr",
+      "de": "Oblast Schytomyr",
+      "en": "Zhytomyr Oblast",
+      "pl": "Obwód żytomierski",
+      "es": "Zhytomyr",
+      "pt": "Zhytomyr"
+    }
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-21",
+    "name": "Закарпатська Область",
+    "native_name": "Закарпатська Область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "687869",
+    "labels": {
+      "ru": "Закарпатская область",
+      "fr": "Oblast de Transcarpatie",
+      "de": "Oblast Transkarpatien",
+      "pl": "Obwód zakarpacki",
+      "en": "Zakarpattia Oblast",
+      "pt": "Oblast da Transcarpátia",
+      "it": "oblast' di Transcarpazia",
+      "lt": "Užkarpatės sritis",
+      "lv": "Aizkarpatu apgabals",
+      "es": "Óblast de Transcarpacia",
+      "et": "Taga-Karpaatia"
+    },
+    "alternate_names": [
+      "Zakarpattia"
+    ]
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-23",
+    "name": "Запорізька область",
+    "native_name": "Запорізька область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "687699",
+    "labels": {
+      "ru": "Запорожская область",
+      "pl": "Obwód zaporoski",
+      "fr": "Oblast de Zaporijjia",
+      "de": "Oblast Saporischschja",
+      "en": "Zaporizhzhia Oblast",
+      "pt": "Oblast de Zaporíjia",
+      "it": "oblast' di Zaporižžja",
+      "lt": "Zaporožės sritis",
+      "lv": "Zaporožjes apgabals",
+      "es": "Óblast de Zaporiyia",
+      "et": "Zaporižžja oblast"
+    },
+    "alternate_names": [
+      "Zaporizhzhia",
+      "Zaporizhzhya Oblast"
+    ]
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-26",
+    "name": "Івано-Франківська область",
+    "native_name": "Івано-Франківська область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "707470",
+    "labels": {
+      "ru": "Ивано-Франковская область",
+      "pl": "Obwód iwanofrankiwski",
+      "fr": "Oblast d'Ivano-Frankivsk",
+      "de": "Oblast Iwano-Frankiwsk",
+      "en": "Ivano-Frankivsk Oblast",
+      "pt": "Oblast de Ivano-Frankivsk",
+      "it": "oblast' di Ivano-Frankivs'k",
+      "lt": "Ivano Frankivsko sritis",
+      "lv": "Ivanofrankivskas apgabals",
+      "es": "Óblast de Ivano-Frankivsk",
+      "et": "Ivano-Frankivski oblast"
+    },
+    "alternate_names": [
+      "Ivano-Frankivsk"
+    ]
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-30",
+    "name": "Місто Київ",
+    "native_name": "Місто Київ",
+    "type": "special_status_city",
+    "source": "geonames",
+    "external_id": "703447",
+    "labels": {
+      "ru": "Киев",
+      "en": "Kyiv City",
+      "fr": "Municipalité de Kiev",
+      "de": "Stadt Kiew",
+      "es": "Ciudad de Kyiv",
+      "pt": "Cidade de Kyiv"
+    },
+    "alternate_names": [
+      "Misto Kyiv"
+    ]
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-32",
+    "name": "Київська область",
+    "native_name": "Київська область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "703446",
+    "labels": {
+      "es": "Oblast de Kyiv",
+      "pl": "Obwód kijowski",
+      "fr": "Oblast de Kyïv",
+      "de": "Oblast Kiew",
+      "et": "Kiievi oblast",
+      "it": "Oblast di Kyiv",
+      "lt": "Kijevo sritis",
+      "ru": "Киевская область",
+      "en": "Kyiv Oblast",
+      "pt": "Kiev"
+    }
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-35",
+    "name": "Кіровоградська область",
+    "native_name": "Кіровоградська область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "705811",
+    "labels": {
+      "ru": "Кировоградская область",
+      "fr": "Oblast de Kirovohrad",
+      "de": "Oblast Kirowohrad",
+      "pl": "Obwód kirowohradzki",
+      "en": "Kirovohrad Oblast",
+      "pt": "Oblast de Kirovogrado",
+      "it": "oblast' di Kirovohrad",
+      "lt": "Kirovohrado sritis",
+      "lv": "Kirovogradas apgabals",
+      "es": "Óblast de Kirovogrado",
+      "et": "Kirovogradi oblast"
+    },
+    "alternate_names": [
+      "Kirovohrad"
+    ]
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-40",
+    "name": "Місто Севастополь",
+    "native_name": "Місто Севастополь",
+    "type": "special_status_city",
+    "source": "geonames",
+    "external_id": "694422",
+    "labels": {
+      "ru": "Gorod Sevastopol",
+      "fr": "Municipalité de Sébastopol",
+      "de": "Stadt Sewastopol",
+      "en": "Sevastopol City",
+      "es": "Ciudad de Sevastópol",
+      "pt": "Cidade de Sebastópol"
+    },
+    "alternate_names": [
+      "Sebastopol City"
+    ]
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-43",
+    "name": "Республіка Крим",
+    "native_name": "Республіка Крим",
+    "type": "autonomous_republic",
+    "source": "geonames",
+    "external_id": "703883",
+    "labels": {
+      "ru": "Крым",
+      "en": "Autonomous Republic of Crimea",
+      "fr": "République autonome de Crimée",
+      "de": "Autonome Republik Krim",
+      "pl": "Republika Autonomiczna Krymu",
+      "pt": "República Autónoma da Crimeia",
+      "it": "Repubblica autonoma di Crimea",
+      "lt": "Krymo autonominė respublika",
+      "lv": "Krimas Autonomā Republika",
+      "es": "República autónoma de Crimea",
+      "et": "Krimmi Autonoomne Vabariik"
+    },
+    "alternate_names": [
+      "Crimea"
+    ]
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-46",
+    "name": "Львівська Область",
+    "native_name": "Львівська Область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "702549",
+    "labels": {
+      "ru": "Львовская область",
+      "fr": "Oblast de Lviv",
+      "de": "Oblast Lwiw",
+      "en": "Lviv Oblast",
+      "pl": "Obwód lwowski",
+      "pt": "Oblast de Lviv",
+      "it": "oblast' di Leopoli",
+      "lt": "Lvovo sritis",
+      "lv": "Ļvovas apgabals",
+      "es": "Óblast de Leópolis",
+      "et": "Lvivi oblast"
+    },
+    "alternate_names": [
+      "Lviv",
+      "Lvivska Oblast"
+    ]
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-48",
+    "name": "Миколаївська область",
+    "native_name": "Миколаївська область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "700567",
+    "labels": {
+      "ru": "Николаевская область",
+      "fr": "Oblast de Mykolaïv",
+      "de": "Oblast Mykolajiw",
+      "en": "Mykolaiv Oblast",
+      "pt": "Oblast de Mykolaiv",
+      "it": "oblast' di Mykolaïv",
+      "lt": "Mykolajivo sritis",
+      "lv": "Nikolajevas apgabals",
+      "es": "Óblast de Mikoláyiv",
+      "et": "Mõkolajivi oblast",
+      "pl": "obwód mikołajowski"
+    },
+    "alternate_names": [
+      "Mykolaiv",
+      "Mykolayiv Oblast"
+    ]
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-51",
+    "name": "Одеська Область",
+    "native_name": "Одеська Область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "698738",
+    "labels": {
+      "es": "Óblast de Odesa",
+      "fr": "Oblast d'Odessa",
+      "pl": "obwód odeski",
+      "de": "Oblast Odessa",
+      "et": "Odessa oblast",
+      "it": "oblast' di Odessa",
+      "lt": "Odesos sritis",
+      "ru": "Одесская область",
+      "pt": "Oblast de Odessa",
+      "en": "Odesa Oblast",
+      "lv": "Odesas apgabals"
+    },
+    "alternate_names": [
+      "Odesa",
+      "Odeska Oblast"
+    ]
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-53",
+    "name": "Полтавська область",
+    "native_name": "Полтавська область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "696634",
+    "labels": {
+      "es": "Óblast de Poltava",
+      "pl": "obwód połtawski",
+      "de": "Oblast Poltawa",
+      "et": "Poltava oblast",
+      "it": "oblast' di Poltava",
+      "lv": "Poltavas apgabals",
+      "ru": "Полтавская область",
+      "fr": "oblast de Poltava",
+      "lt": "Poltavos sritis",
+      "en": "Poltava Oblast",
+      "pt": "Oblast de Poltava"
+    },
+    "alternate_names": [
+      "Poltava"
+    ]
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-56",
+    "name": "Рівненська Область",
+    "native_name": "Рівненська Область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "695592",
+    "labels": {
+      "ru": "Ровненская область",
+      "fr": "Oblast de Rivne",
+      "de": "Oblast Riwne",
+      "en": "Rivne Oblast",
+      "es": "Óblast de Rivne",
+      "pl": "Obwód rówieński",
+      "pt": "Rivne"
+    }
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-59",
+    "name": "Sumska Oblast",
+    "native_name": "Sumska Oblast",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "692196",
+    "labels": {
+      "es": "Óblast de Sumy",
+      "pl": "obwód sumski",
+      "de": "Oblast Sumy",
+      "et": "Sumõ oblast",
+      "it": "oblast' di Sumy",
+      "lt": "Sumų sritis",
+      "ru": "Сумская область",
+      "fr": "Oblast de Soumy",
+      "en": "Sumy Oblast",
+      "pt": "Oblast de Sumi",
+      "lv": "Sumu apgabals"
+    },
+    "alternate_names": [
+      "Sumy"
+    ]
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-61",
+    "name": "Тернопільська Область",
+    "native_name": "Тернопільська Область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "691649",
+    "labels": {
+      "ru": "Тернопольская область",
+      "pl": "Obwód tarnopolski",
+      "fr": "Oblast de Ternopil",
+      "de": "Oblast Ternopil",
+      "en": "Ternopil Oblast",
+      "pt": "Oblast de Ternopil",
+      "it": "oblast' di Ternopil'",
+      "lt": "Ternopilio sritis",
+      "lv": "Ternopiļas apgabals",
+      "es": "Óblast de Ternópil",
+      "et": "Ternopili oblast"
+    },
+    "alternate_names": [
+      "Ternopil"
+    ]
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-63",
+    "name": "Харківська Область",
+    "native_name": "Харківська Область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "706482",
+    "labels": {
+      "ru": "Харьковская область",
+      "en": "Kharkiv Oblast",
+      "fr": "Oblast de Kharkiv",
+      "de": "Oblast Charkiw",
+      "pt": "Oblast de Kharkiv",
+      "it": "oblast' di Charkiv",
+      "lt": "Charkovo sritis",
+      "lv": "Harkovas apgabals",
+      "es": "Óblast de Járkov",
+      "et": "Harkivi oblast",
+      "pl": "obwód charkowski"
+    },
+    "alternate_names": [
+      "Kharkiv"
+    ]
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-65",
+    "name": "Херсонська область",
+    "native_name": "Херсонська область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "706442",
+    "labels": {
+      "es": "Óblast de Jersón",
+      "pl": "Obwód chersoński",
+      "de": "Oblast Cherson",
+      "et": "Hersoni oblast",
+      "it": "Oblast' di Cherson",
+      "lt": "Chersono sritis",
+      "ru": "Херсонская область",
+      "fr": "Oblast de Kherson",
+      "en": "Kherson Oblast",
+      "pt": "Kherson"
+    }
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-68",
+    "name": "Хмельницька область",
+    "native_name": "Хмельницька область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "706370",
+    "labels": {
+      "ru": "Хмельницкая область",
+      "fr": "Oblast de Khmelnytskyï",
+      "de": "Oblast Chmelnyzkyj",
+      "en": "Khmelnytskyi Oblast",
+      "pt": "Oblast de Khmelnitski",
+      "it": "oblast' di Chmel'nyc'kyj",
+      "lt": "Chmelnyckio sritis",
+      "lv": "Hmeļnickas apgabals",
+      "es": "Óblast de Jmelnitski",
+      "et": "Hmelnõtskõi oblast",
+      "pl": "obwód chmielnicki"
+    },
+    "alternate_names": [
+      "Khmelnytskyi"
+    ]
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-71",
+    "name": "Черкаська область",
+    "native_name": "Черкаська область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "710802",
+    "labels": {
+      "ru": "Черкасская область",
+      "fr": "Oblast de Tcherkassy",
+      "de": "Oblast Tscherkassy",
+      "pl": "Obwód czerkaski",
+      "en": "Cherkasy Oblast",
+      "pt": "Oblast de Tcherkássi",
+      "it": "oblast' di Čerkasy",
+      "lt": "Čerkasų sritis",
+      "lv": "Čerkasu apgabals",
+      "es": "Óblast de Cherkasy",
+      "et": "Tšerkassõ oblast"
+    },
+    "alternate_names": [
+      "Cherkasy"
+    ]
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-74",
+    "name": "Chernihivska Oblast",
+    "native_name": "Chernihivska Oblast",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "710734",
+    "labels": {
+      "ru": "Черниговская область",
+      "en": "Chernihiv Oblast",
+      "fr": "Oblast de Tchernihiv",
+      "de": "Oblast Tschernihiw",
+      "pt": "Oblast de Tchernihiv",
+      "it": "oblast' di Černihiv",
+      "lt": "Černigovo sritis",
+      "lv": "Čerņigovas apgabals",
+      "es": "Óblast de Chernígov",
+      "et": "Tšernihivi oblast",
+      "pl": "obwód czernihowski"
+    }
+  },
+  {
+    "country_code": "UA",
+    "code": "UA-77",
+    "name": "Чернівецька область",
+    "native_name": "Чернівецька область",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "710720",
+    "labels": {
+      "en": "Chernivtsi Oblast",
+      "ru": "Черновицкая область",
+      "fr": "Oblast de Tchernivtsi",
+      "de": "Oblast Tscherniwzi",
+      "pl": "Obwód czerniowiecki",
+      "pt": "Oblast de Chernivtsi",
+      "lv": "Čerņivcu apgabals",
+      "es": "Chernivtsi"
+    }
+  }
+]

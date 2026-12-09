@@ -1,0 +1,768 @@
+[
+  {
+    "country_code": "IS",
+    "code": "IS-0000",
+    "name": "Reykjavíkurborg",
+    "native_name": "Reykjavíkurborg",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3413831",
+    "alternate_names": [
+      "Reykjavikurborg"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-1000",
+    "name": "Kópavogur",
+    "native_name": "Kópavogur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3415215",
+    "alternate_names": [
+      "Kopavogsbaer",
+      "Kópavogsbær"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-1100",
+    "name": "Seltjarnarneskaupstaður",
+    "native_name": "Seltjarnarneskaupstaður",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3413544",
+    "alternate_names": [
+      "Seltjarnarneskaupstadur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-1300",
+    "name": "Garðabær",
+    "native_name": "Garðabær",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3417190",
+    "labels": {
+      "lt": "Gardabairas",
+      "uk": "Ґардабаїр",
+      "ru": "Гардабайр"
+    },
+    "alternate_names": [
+      "Gardabaer"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-1400",
+    "name": "Hafnarfjarðarkaupstaður",
+    "native_name": "Hafnarfjarðarkaupstaður",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3416708",
+    "alternate_names": [
+      "Hafnarfjardarkaupstadur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-1604",
+    "name": "Mosfellsbær",
+    "native_name": "Mosfellsbær",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3414383",
+    "labels": {
+      "en": "Mosfellsbaer"
+    }
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-1606",
+    "name": "Kjósarhreppur",
+    "native_name": "Kjósarhreppur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3415359",
+    "alternate_names": [
+      "Kjosarhreppur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-2000",
+    "name": "Reykjanesbær",
+    "native_name": "Reykjanesbær",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3426211",
+    "alternate_names": [
+      "Reykjanesbaer"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-2300",
+    "name": "Grindavíkurbær",
+    "native_name": "Grindavíkurbær",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "9192633",
+    "alternate_names": [
+      "Grindavikurbaer"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-2506",
+    "name": "Sveitarfélagið Vogar",
+    "native_name": "Sveitarfélagið Vogar",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "9192632",
+    "alternate_names": [
+      "Sveitarfelagid Vogar"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-2507",
+    "name": "Suðurnesjabær",
+    "native_name": "Suðurnesjabær",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "12200082",
+    "alternate_names": [
+      "Sudurnesjabaer"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-3000",
+    "name": "Akraneskaupstaður",
+    "native_name": "Akraneskaupstaður",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3418655",
+    "alternate_names": [
+      "Akraneskaupstadur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-3506",
+    "name": "Skorradalshreppur",
+    "native_name": "Skorradalshreppur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3413282"
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-3511",
+    "name": "Hvalfjarðarsveit",
+    "native_name": "Hvalfjarðarsveit",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "9192471",
+    "alternate_names": [
+      "Hvalfjardarsveit"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-3609",
+    "name": "Borgarbyggð",
+    "native_name": "Borgarbyggð",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3418080",
+    "alternate_names": [
+      "Borgarbyggd"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-3709",
+    "name": "Grundarfjarðarbær",
+    "native_name": "Grundarfjarðarbær",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3426207",
+    "alternate_names": [
+      "Grundarfjardarbaer"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-3713",
+    "name": "Eyja- og Miklaholtshreppur",
+    "native_name": "Eyja- og Miklaholtshreppur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3417538"
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-3714",
+    "name": "Snæfellsbær",
+    "native_name": "Snæfellsbær",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3426209",
+    "alternate_names": [
+      "Snaefellsbaer"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-3716",
+    "name": "Stykkishólmur-Helgafellssveit",
+    "native_name": "Stykkishólmur-Helgafellssveit",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "12508725",
+    "alternate_names": [
+      "Stykkisholmur-Helgafellssveit"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-3811",
+    "name": "Dalabyggð",
+    "native_name": "Dalabyggð",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3426206",
+    "alternate_names": [
+      "Dalabyggd"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-4100",
+    "name": "Bolungarvíkurkaupstaður",
+    "native_name": "Bolungarvíkurkaupstaður",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3426188",
+    "alternate_names": [
+      "Bolungarvikurkaupstadur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-4200",
+    "name": "Ísafjarðarbær",
+    "native_name": "Ísafjarðarbær",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3415669",
+    "alternate_names": [
+      "Isafjardarbaer"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-4502",
+    "name": "Reykhólahreppur",
+    "native_name": "Reykhólahreppur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3413878",
+    "alternate_names": [
+      "Reykholahreppur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-4604",
+    "name": "Tálknafjarðarhreppur",
+    "native_name": "Tálknafjarðarhreppur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3412697",
+    "alternate_names": [
+      "Talknafjardarhreppur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-4607",
+    "name": "Vesturbyggð",
+    "native_name": "Vesturbyggð",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3426215",
+    "alternate_names": [
+      "Vesturbyggd"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-4803",
+    "name": "Súðavíkurhreppur",
+    "native_name": "Súðavíkurhreppur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3412885",
+    "alternate_names": [
+      "Sudavikurhreppur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-4901",
+    "name": "Árneshreppur",
+    "native_name": "Árneshreppur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3418510",
+    "alternate_names": [
+      "Arneshreppur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-4902",
+    "name": "Kaldrananeshreppur",
+    "native_name": "Kaldrananeshreppur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3415588"
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-4911",
+    "name": "Strandabyggð",
+    "native_name": "Strandabyggð",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "9192470",
+    "alternate_names": [
+      "Strandabyggd"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-5200",
+    "name": "Sveitarfélagið Skagafjörður",
+    "native_name": "Sveitarfélagið Skagafjörður",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3345263",
+    "alternate_names": [
+      "Sveitarfelagid Skagafjoerdur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-5508",
+    "name": "Húnaþing Vestra",
+    "native_name": "Húnaþing Vestra",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3426210",
+    "alternate_names": [
+      "Hunathing Vestra"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-5609",
+    "name": "Sveitarfélagið Skagaströnd",
+    "native_name": "Sveitarfélagið Skagaströnd",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "9192469",
+    "alternate_names": [
+      "Sveitarfelagid Skagastroend"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-5611",
+    "name": "Skagabyggð",
+    "native_name": "Skagabyggð",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3413488",
+    "alternate_names": [
+      "Skagabyggd"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-5613",
+    "name": "Húnabyggð",
+    "native_name": "Húnabyggð",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "12504066",
+    "alternate_names": [
+      "Hunabyggd"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-6000",
+    "name": "Akureyrarkaupstaður",
+    "native_name": "Akureyrarkaupstaður",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "2633275",
+    "alternate_names": [
+      "Akureyrarkaupstadur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-6100",
+    "name": "Norðurþing",
+    "native_name": "Norðurþing",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "9192054",
+    "alternate_names": [
+      "Nordurthing"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-6250",
+    "name": "Fjallabyggð",
+    "native_name": "Fjallabyggð",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "9192468",
+    "alternate_names": [
+      "Fjallabyggd"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-6400",
+    "name": "Dalvíkurbyggð",
+    "native_name": "Dalvíkurbyggð",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "2632286",
+    "alternate_names": [
+      "Dalvikurbyggd"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-6513",
+    "name": "Eyjafjarðarsveit",
+    "native_name": "Eyjafjarðarsveit",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3345264",
+    "alternate_names": [
+      "Eyjafjardarsveit"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-6515",
+    "name": "Hörgársveit",
+    "native_name": "Hörgársveit",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "9192070",
+    "alternate_names": [
+      "Hoergarsveit"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-6601",
+    "name": "Svalbarðsstrandarhreppur",
+    "native_name": "Svalbarðsstrandarhreppur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "2626312",
+    "alternate_names": [
+      "Svalbardsstrandarhreppur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-6602",
+    "name": "Grýtubakkahreppur",
+    "native_name": "Grýtubakkahreppur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "2631018",
+    "alternate_names": [
+      "Grytubakkahreppur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-6611",
+    "name": "Tjörneshreppur",
+    "native_name": "Tjörneshreppur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "2625781",
+    "alternate_names": [
+      "Tjoerneshreppur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-6612",
+    "name": "Þingeyjarsveit",
+    "native_name": "Þingeyjarsveit",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3345266",
+    "alternate_names": [
+      "THingeyjarsveit"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-6709",
+    "name": "Langanesbyggð",
+    "native_name": "Langanesbyggð",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "9192036",
+    "alternate_names": [
+      "Langanesbyggd"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-7300",
+    "name": "Fjarðabyggð",
+    "native_name": "Fjarðabyggð",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3345270",
+    "alternate_names": [
+      "Fjardabyggd"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-7400",
+    "name": "Múlaþing",
+    "native_name": "Múlaþing",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "12504084",
+    "alternate_names": [
+      "Mulathing"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-7502",
+    "name": "Vopnafjarðarhreppur",
+    "native_name": "Vopnafjarðarhreppur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "2625192",
+    "alternate_names": [
+      "Vopnafjardarhreppur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-7505",
+    "name": "Fljótsdalshreppur",
+    "native_name": "Fljótsdalshreppur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "2631712",
+    "alternate_names": [
+      "Fljotsdalshreppur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-7708",
+    "name": "Sveitarfélagið Hornafjörður",
+    "native_name": "Sveitarfélagið Hornafjörður",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3345272",
+    "alternate_names": [
+      "Sveitarfelagid Hornafjoerdur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-8000",
+    "name": "Vestmannaeyjar",
+    "native_name": "Vestmannaeyjar",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3412095",
+    "labels": {
+      "fr": "Îles Vestmann"
+    },
+    "alternate_names": [
+      "Vestmannaeyjabaer",
+      "Vestmannaeyjabær"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-8200",
+    "name": "Sveitarfélagið Árborg",
+    "native_name": "Sveitarfélagið Árborg",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3426218",
+    "alternate_names": [
+      "Sveitarfelagid Arborg"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-8508",
+    "name": "Mýrdalshreppur",
+    "native_name": "Mýrdalshreppur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3345273",
+    "alternate_names": [
+      "Myrdalshreppur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-8509",
+    "name": "Skaftárhreppur",
+    "native_name": "Skaftárhreppur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "2627072",
+    "alternate_names": [
+      "Skaftarhreppur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-8610",
+    "name": "Ásahreppur",
+    "native_name": "Ásahreppur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3418486",
+    "alternate_names": [
+      "Asahreppur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-8613",
+    "name": "Rangárþing Eystra",
+    "native_name": "Rangárþing Eystra",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3345274",
+    "alternate_names": [
+      "Rangarthing Eystra"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-8614",
+    "name": "Rangárþing Ytra",
+    "native_name": "Rangárþing Ytra",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3345275",
+    "alternate_names": [
+      "Rangarthing Ytra"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-8710",
+    "name": "Hrunamannahreppur",
+    "native_name": "Hrunamannahreppur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3415916"
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-8716",
+    "name": "Hveragerðisbær",
+    "native_name": "Hveragerðisbær",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3415760",
+    "alternate_names": [
+      "Hveragerdisbaer"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-8717",
+    "name": "Sveitarfélagið Ölfus",
+    "native_name": "Sveitarfélagið Ölfus",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3414073",
+    "alternate_names": [
+      "Sveitarfelagid OElfus"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-8719",
+    "name": "Grímsnes- og Grafningshreppur",
+    "native_name": "Grímsnes- og Grafningshreppur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3426217",
+    "alternate_names": [
+      "Grimsnes- og Grafningshreppur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-8720",
+    "name": "Skeiða- og Gnúpverjahreppur",
+    "native_name": "Skeiða- og Gnúpverjahreppur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3345276",
+    "alternate_names": [
+      "Skeida- og Gnupverjahreppur"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-8721",
+    "name": "Bláskógabyggð",
+    "native_name": "Bláskógabyggð",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3426216",
+    "alternate_names": [
+      "Blaskogabyggd"
+    ]
+  },
+  {
+    "country_code": "IS",
+    "code": "IS-8722",
+    "name": "Flóahreppur",
+    "native_name": "Flóahreppur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "9192636",
+    "alternate_names": [
+      "Floahreppur"
+    ]
+  }
+]

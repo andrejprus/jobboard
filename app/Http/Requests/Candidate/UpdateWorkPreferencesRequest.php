@@ -24,6 +24,12 @@ final class UpdateWorkPreferencesRequest extends FormRequest
             }
         }
 
+        if (is_array($this->input('preferred_countries'))) {
+            $this->merge(['preferred_countries' => array_map(
+                fn ($value) => is_string($value) ? strtoupper($value) : $value, $this->input('preferred_countries'),
+            )]);
+        }
+
         $currency = $this->input('expected_salary_currency');
         if (is_string($currency)) {
             $this->merge(['expected_salary_currency' => strtolower(trim($currency))]);
@@ -76,6 +82,10 @@ final class UpdateWorkPreferencesRequest extends FormRequest
 
     private function reference(string $kind, string $field = 'id'): Exists
     {
+        if (isset(\App\Support\Geography\GeographicReferences::KINDS[$kind])) {
+            return Rule::exists($kind, $field)->where('is_active', true);
+        }
+
         return Rule::exists('reference_entries', $field)->where('kind', $kind)->where('active', true);
     }
 }

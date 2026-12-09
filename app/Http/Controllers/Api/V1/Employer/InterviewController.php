@@ -155,7 +155,7 @@ final class InterviewController
         $activity = $interview->exists ? 'interview.rescheduled' : 'interview.scheduled';
         $interview->fill([
             'organizer_id' => $organizer->id, 'starts_at' => $start, 'ends_at' => $end,
-            'proposed_at' => null, 'timezone' => $data['timezone'], 'format' => $data['format'],
+            'proposed_at' => null, 'timezone' => $data['timezone'] ?? $interview->timezone ?? 'UTC', 'format' => $data['format'],
             'location' => $data['location'] ?? null, 'contact' => $data['contact'] ?? null,
             'instructions' => $data['instructions'] ?? null, 'status' => 'invited',
         ]);

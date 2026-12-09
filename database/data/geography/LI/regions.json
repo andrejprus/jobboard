@@ -1,0 +1,139 @@
+[
+  {
+    "country_code": "LI",
+    "code": "LI-01",
+    "name": "Gemeinde Balzers",
+    "native_name": "Gemeinde Balzers",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3042074",
+    "alternate_names": [
+      "Balzers"
+    ]
+  },
+  {
+    "country_code": "LI",
+    "code": "LI-02",
+    "name": "Eschen",
+    "native_name": "Eschen",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3042069",
+    "labels": {
+      "lt": "Ešenas",
+      "uk": "Ешен",
+      "ru": "Эшен"
+    }
+  },
+  {
+    "country_code": "LI",
+    "code": "LI-03",
+    "name": "Gamprin",
+    "native_name": "Gamprin",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3042063",
+    "labels": {
+      "lt": "Gamprinas",
+      "uk": "Гампрін",
+      "ru": "Гамприн"
+    }
+  },
+  {
+    "country_code": "LI",
+    "code": "LI-04",
+    "name": "Mauren",
+    "native_name": "Mauren",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3042056",
+    "labels": {
+      "lt": "Maurenas",
+      "uk": "Маурен",
+      "ru": "Маурен"
+    }
+  },
+  {
+    "country_code": "LI",
+    "code": "LI-05",
+    "name": "Planken",
+    "native_name": "Planken",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3042050"
+  },
+  {
+    "country_code": "LI",
+    "code": "LI-06",
+    "name": "Ruggell",
+    "native_name": "Ruggell",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3042047",
+    "labels": {
+      "lt": "Rugelis",
+      "uk": "Руґґель",
+      "ru": "Руггелль"
+    }
+  },
+  {
+    "country_code": "LI",
+    "code": "LI-07",
+    "name": "Schaan",
+    "native_name": "Schaan",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3042042",
+    "labels": {
+      "lt": "Šanas",
+      "uk": "Шаан",
+      "ru": "Шан"
+    }
+  },
+  {
+    "country_code": "LI",
+    "code": "LI-08",
+    "name": "Schellenberg",
+    "native_name": "Schellenberg",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3042038"
+  },
+  {
+    "country_code": "LI",
+    "code": "LI-09",
+    "name": "Triesen",
+    "native_name": "Triesen",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3042036",
+    "labels": {
+      "lt": "Tryzenas",
+      "uk": "Трізен",
+      "ru": "Тризен"
+    }
+  },
+  {
+    "country_code": "LI",
+    "code": "LI-10",
+    "name": "Triesenberg",
+    "native_name": "Triesenberg",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3042034",
+    "labels": {
+      "lt": "Tryzenbergas",
+      "uk": "Трізенберг",
+      "ru": "Тризенберг"
+    }
+  },
+  {
+    "country_code": "LI",
+    "code": "LI-11",
+    "name": "Vaduz",
+    "native_name": "Vaduz",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3042031"
+  }
+]

@@ -1,0 +1,241 @@
+[
+  {
+    "country_code": "LT",
+    "code": "LT-AL",
+    "name": "Alytaus apskritis",
+    "native_name": "Alytaus apskritis",
+    "type": "county",
+    "source": "lt_address_register",
+    "external_id": "1",
+    "labels": {
+      "en": "Alytus County",
+      "de": "Bezirk Alytus",
+      "pt": "Alytus",
+      "lv": "Alītas apriņķis",
+      "uk": "Алітуський повіт",
+      "it": "contea di Alytus",
+      "es": "Provincia de Alytus",
+      "et": "Alytuse maakond",
+      "ru": "Алитусский уезд",
+      "fr": "Alytus",
+      "pl": "Okręg olicki"
+    }
+  },
+  {
+    "country_code": "LT",
+    "code": "LT-KL",
+    "name": "Klaipėdos apskritis",
+    "native_name": "Klaipėdos apskritis",
+    "type": "county",
+    "source": "lt_address_register",
+    "external_id": "3",
+    "labels": {
+      "en": "Klaipėda County",
+      "de": "Bezirk Klaipėda",
+      "pt": "Klaipėda",
+      "lv": "Klaipēdas apriņķis",
+      "uk": "Клайпедський повіт",
+      "it": "contea di Klaipėda",
+      "es": "Provincia de Klaipėda",
+      "et": "Klaipėda maakond",
+      "ru": "Клайпедский уезд",
+      "fr": "Klaipėda",
+      "pl": "Okręg kłajpedzki"
+    },
+    "alternate_names": [
+      "Klaipeda County"
+    ]
+  },
+  {
+    "country_code": "LT",
+    "code": "LT-KU",
+    "name": "Kauno apskritis",
+    "native_name": "Kauno apskritis",
+    "type": "county",
+    "source": "lt_address_register",
+    "external_id": "2",
+    "labels": {
+      "en": "Kaunas County",
+      "de": "Bezirk Kaunas",
+      "pt": "Kaunas",
+      "lv": "Kauņas apriņķis",
+      "uk": "Каунаський повіт",
+      "it": "contea di Kaunas",
+      "es": "Provincia de Kaunas",
+      "et": "Kaunase maakond",
+      "ru": "Каунасский уезд",
+      "fr": "Kaunas",
+      "pl": "okręg kowieński"
+    }
+  },
+  {
+    "country_code": "LT",
+    "code": "LT-MR",
+    "name": "Marijampolės apskritis",
+    "native_name": "Marijampolės apskritis",
+    "type": "county",
+    "source": "lt_address_register",
+    "external_id": "4",
+    "labels": {
+      "en": "Marijampolė County",
+      "de": "Bezirk Marijampolė",
+      "pt": "Marijampolė",
+      "lv": "Marijampoles apriņķis",
+      "uk": "Маріямпольський повіт",
+      "it": "contea di Marijampolė",
+      "es": "Marijampolė",
+      "et": "Marijampolė maakond",
+      "ru": "Мариямпольский уезд",
+      "fr": "Marijampolė",
+      "pl": "Okręg mariampolski"
+    },
+    "alternate_names": [
+      "Marijampole County"
+    ]
+  },
+  {
+    "country_code": "LT",
+    "code": "LT-PN",
+    "name": "Panevėžio apskritis",
+    "native_name": "Panevėžio apskritis",
+    "type": "county",
+    "source": "lt_address_register",
+    "external_id": "5",
+    "labels": {
+      "lt": "Panevėžio Apskritis",
+      "en": "Panevėžys County",
+      "de": "Bezirk Panevėžys",
+      "pt": "Panevėžys",
+      "lv": "Panevēžas apriņķis",
+      "uk": "Паневежиський повіт",
+      "it": "contea di Panevėžys",
+      "es": "Provincia de Panevėžys",
+      "et": "Panevėžysi maakond",
+      "ru": "Паневежский уезд",
+      "fr": "Panevėžys",
+      "pl": "Okręg poniewieski"
+    },
+    "alternate_names": [
+      "Panevezys"
+    ]
+  },
+  {
+    "country_code": "LT",
+    "code": "LT-SA",
+    "name": "Šiaulių apskritis",
+    "native_name": "Šiaulių apskritis",
+    "type": "county",
+    "source": "lt_address_register",
+    "external_id": "6",
+    "labels": {
+      "en": "Šiauliai County",
+      "de": "Bezirk Schaulen",
+      "pt": "Šiauliai",
+      "lv": "Šauļu apriņķis",
+      "uk": "Шяуляйський повіт",
+      "it": "contea di Šiauliai",
+      "es": "Provincia de Šiauliai",
+      "et": "Šiauliai maakond",
+      "ru": "Шяуляйский уезд",
+      "fr": "Šiauliai",
+      "pl": "Okręg szawelski"
+    },
+    "alternate_names": [
+      "Siauliai"
+    ]
+  },
+  {
+    "country_code": "LT",
+    "code": "LT-TA",
+    "name": "Tauragės apskritis",
+    "native_name": "Tauragės apskritis",
+    "type": "county",
+    "source": "lt_address_register",
+    "external_id": "7",
+    "labels": {
+      "en": "Tauragė County",
+      "de": "Bezirk Tauragė",
+      "pt": "Tauragė",
+      "lv": "Tauraģes apriņķis",
+      "uk": "Таурагський повіт",
+      "it": "contea di Tauragė",
+      "es": "Provincia de Tauragė",
+      "et": "Tauragė maakond",
+      "ru": "Таурагский уезд",
+      "fr": "Tauragė",
+      "pl": "Okręg tauroski"
+    },
+    "alternate_names": [
+      "Taurage County"
+    ]
+  },
+  {
+    "country_code": "LT",
+    "code": "LT-TE",
+    "name": "Telšių apskritis",
+    "native_name": "Telšių apskritis",
+    "type": "county",
+    "source": "lt_address_register",
+    "external_id": "8",
+    "labels": {
+      "en": "Telšiai County",
+      "de": "Bezirk Telschen",
+      "pt": "Telšiai",
+      "lv": "Telšu apriņķis",
+      "uk": "Тельшяйський повіт",
+      "it": "contea di Telšiai",
+      "es": "Provincia de Telšiai",
+      "et": "Telšiai maakond",
+      "ru": "Тельшяйский уезд",
+      "fr": "Telšiai",
+      "pl": "Okręg telszański"
+    },
+    "alternate_names": [
+      "Telsiai"
+    ]
+  },
+  {
+    "country_code": "LT",
+    "code": "LT-UT",
+    "name": "Utenos apskritis",
+    "native_name": "Utenos apskritis",
+    "type": "county",
+    "source": "lt_address_register",
+    "external_id": "9",
+    "labels": {
+      "en": "Utena County",
+      "de": "Bezirk Utena",
+      "pt": "Utena",
+      "lv": "Utenas apriņķis",
+      "uk": "Утенський повіт",
+      "it": "contea di Utena",
+      "es": "Provincia de Utena",
+      "et": "Utena maakond",
+      "ru": "Утенский уезд",
+      "fr": "Utena",
+      "pl": "Okręg uciański"
+    }
+  },
+  {
+    "country_code": "LT",
+    "code": "LT-VL",
+    "name": "Vilniaus apskritis",
+    "native_name": "Vilniaus apskritis",
+    "type": "county",
+    "source": "lt_address_register",
+    "external_id": "10",
+    "labels": {
+      "en": "Vilnius County",
+      "de": "Bezirk Vilnius",
+      "pt": "Vilnius",
+      "lv": "Viļņas apriņķis",
+      "uk": "Вільнюський повіт",
+      "it": "contea di Vilnius",
+      "es": "Provincia de Vilna",
+      "et": "Vilniuse maakond",
+      "ru": "Вильнюсский уезд",
+      "fr": "Vilnius",
+      "pl": "Okręg wileński"
+    }
+  }
+]

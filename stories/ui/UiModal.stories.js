@@ -10,7 +10,7 @@ export default {
     args: { title: 'Interview details', description: 'System design with the backend team.' },
     render: dialogStory(UiModal, {
         trigger: 'View interview details',
-        body: () => h(UiText, null, () => 'Wednesday at 10:30 in Europe/Vilnius.'),
+        body: () => h(UiText, null, () => 'Wednesday at 10:30.'),
     }),
 };
 

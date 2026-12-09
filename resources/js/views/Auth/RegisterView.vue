@@ -7,6 +7,8 @@ import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormPhoneInput from '@/components/forms/FormPhoneInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
+import LocationSelector from '@/components/forms/LocationSelector.vue';
+import { useGeographyLabels } from '@/modules/geography/labels';
 import UiButton from '@/components/ui/UiButton.vue';
 import api from '@/services/api';
 import { safeRedirect } from '@/router/redirect';
@@ -23,36 +25,27 @@ const loading = ref(false);
 const lookupError = ref('');
 const submitting = ref(false);
 const loaded = ref(false);
-const countries = ref([]);
+const { text } = useGeographyLabels();
+const accountLocation = ref({ country: null, region: null, city: null });
+const companyLocation = ref({ country: null, region: null, city: null });
 const languages = ref([]);
 const terms = ref(null);
 const form = reactive({
     first_name: '', last_name: '', email: '', password: '', password_confirmation: '',
-    preferred_locale: '', country_code: '', terms_accepted: false, marketing_consent: false,
-    company_name: '', company_country: '', company_registration_number: '', phone: '', work_email: '',
+    preferred_locale: '', terms_accepted: false, marketing_consent: false,
+    company_name: '', company_registration_number: '', phone: '', work_email: '',
 });
 
 async function lookup() {
     loading.value = true;
     lookupError.value = '';
     try {
-        const [languageResponse, countryResponse] = await Promise.all([
-            api.get('/v1/public/languages'),
-            api.get('/v1/public/references/countries', { params: { per_page: 50 } }),
-        ]);
+        const languageResponse = await api.get('/v1/public/languages');
         const languageRows = languageResponse.data.data;
         languages.value = languageRows.map((entry) => ({ value: entry.code, label: entry.name }));
         form.preferred_locale = languageRows.find((entry) => entry.is_default)?.code ?? languageRows[0]?.code ?? '';
-        const countryRows = [...countryResponse.data.data];
-        const lastPage = countryResponse.data.meta?.last_page ?? 1;
-        if (lastPage > 1) {
-            const extraPages = await Promise.all(Array.from({ length: lastPage - 1 }, (_, index) =>
-                api.get('/v1/public/references/countries', { params: { page: index + 2, per_page: 50 } })));
-            countryRows.push(...extraPages.flatMap((page) => page.data.data));
-        }
-        countries.value = countryRows.map((entry) => ({ value: entry.code, label: entry.name }));
-        loaded.value = countries.value.length > 0 && languages.value.length > 0;
-        if (!loaded.value) lookupError.value = 'Registration countries or languages are unavailable.';
+        loaded.value = languages.value.length > 0;
+        if (!loaded.value) lookupError.value = 'Registration languages are unavailable.';
     } catch {
         lookupError.value = 'Could not load registration options.';
     } finally {
@@ -79,9 +72,14 @@ async function register() {
     if (submitting.value || !loaded.value || !props.audience) return;
     submitting.value = true;
     try {
-        const { company_name, company_country, company_registration_number, phone, work_email, ...account } = form;
-        const business = employer.value ? { company_name, company_country, company_registration_number, phone, work_email } : {};
-        await auth.register(props.audience, { ...account, ...business });
+        const { company_name, company_registration_number, phone, work_email, ...account } = form;
+        const { country: country_code, region: region_id, city: city_id } = accountLocation.value;
+        const { country: company_country, region: company_region_id, city: company_city_id } = companyLocation.value;
+        const geography = employer.value ? { country_code } : { country_code, region_id, city_id };
+        const business = employer.value ? {
+            company_name, company_country, company_region_id, company_city_id, company_registration_number, phone, work_email,
+        } : {};
+        await auth.register(props.audience, { ...account, ...geography, ...business });
         const next = safeRedirect(route.query.redirect, auth.homePath);
         await router.push({ path: '/email/verify', query: { next } });
     } catch {
@@ -133,27 +131,24 @@ async function register() {
         <FormField id="email" name="email" label="Email address" :error="auth.errors.email" required>
           <FormEmailInput v-model.trim="form.email" autocomplete="username" autocapitalize="none" autocorrect="off" :spellcheck="false" maxlength="255" />
         </FormField>
-        <div class="grid gap-4 sm:grid-cols-2">
-          <FormField id="country_code" name="country_code" label="Your country" :error="auth.errors.country_code" required>
-            <FormSelect v-model="form.country_code" autocomplete="country" placeholder="Choose a country" :options="countries" />
-          </FormField>
-          <FormField id="preferred_locale" name="preferred_locale" label="Preferred language" :error="auth.errors.preferred_locale" required>
-            <FormSelect v-model="form.preferred_locale" autocomplete="language" placeholder="Choose a language" :options="languages" />
-          </FormField>
-        </div>
+        <FormField id="country_code" name="country_code" :error="[auth.errors.country_code, auth.errors.region_id, auth.errors.city_id].flat().filter(Boolean)" required>
+          <LocationSelector v-model="accountLocation" :country-label="text('yourCountry')"
+            :max-level="employer ? 'country' : 'city'" region-id="region_id" city-id="city_id" required-level="country" />
+        </FormField>
+        <FormField id="preferred_locale" name="preferred_locale" label="Preferred language" :error="auth.errors.preferred_locale" required>
+          <FormSelect v-model="form.preferred_locale" autocomplete="language" placeholder="Choose a language" :options="languages" />
+        </FormField>
         <fieldset v-if="employer" class="space-y-4 rounded-lg border border-subtle p-4">
           <legend class="px-1 text-sm font-semibold text-strong">Company details</legend>
           <FormField id="company_name" name="company_name" label="Company name" :error="auth.errors.company_name" required>
             <FormInput v-model.trim="form.company_name" autocomplete="organization" maxlength="150" />
           </FormField>
-          <div class="grid gap-4 sm:grid-cols-2">
-            <FormField id="company_country" name="company_country" label="Registration country" :error="auth.errors.company_country" required>
-              <FormSelect v-model="form.company_country" autocomplete="section-company country" placeholder="Choose a country" :options="countries" />
-            </FormField>
-            <FormField id="company_registration_number" name="company_registration_number" label="Registration number (optional)" :error="auth.errors.company_registration_number">
-              <FormInput v-model.trim="form.company_registration_number" maxlength="64" />
-            </FormField>
-          </div>
+          <FormField id="company_country" name="company_country" :error="[auth.errors.company_country, auth.errors.company_region_id, auth.errors.company_city_id].flat().filter(Boolean)" required>
+            <LocationSelector v-model="companyLocation" :country-label="text('companyCountry')" region-id="company_region_id" city-id="company_city_id" required-level="country" />
+          </FormField>
+          <FormField id="company_registration_number" name="company_registration_number" label="Registration number (optional)" :error="auth.errors.company_registration_number">
+            <FormInput v-model.trim="form.company_registration_number" maxlength="64" />
+          </FormField>
           <div class="grid gap-4 sm:grid-cols-2">
           <FormField id="phone" name="phone" label="Company phone" :error="auth.errors.phone" required>
             <FormPhoneInput v-model.trim="form.phone" autocomplete="work tel" maxlength="32" />

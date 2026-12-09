@@ -15,7 +15,7 @@
 php tools/perf/measure.php --label=current --runs=5 --endpoint=jobs.index --api=v1
 ```
 
-Инструмент создаёт SQLite и файлы из фикстур и удаляет временный каталог после работы. Команда и флаги описаны в [инструкции стенда](../tools/perf/README.md). До сравнения подтвердите одинаковый fingerprint и отсутствие необъяснённых изменений статуса. Историческая точка сравнения сохранена как [таблица](perf/baseline-before.md) и [исходный JSON](perf/results-before.json). Актуальные результаты проверки и подтверждённые отклонения ведутся в [реестре](cabinets/register.md).
+Инструмент создаёт SQLite, публичный и приватный диски из фикстур и удаляет временный каталог после работы. Команда и флаги описаны в [инструкции стенда](../tools/perf/README.md). До сравнения подтвердите одинаковый fingerprint и отсутствие необъяснённых изменений статуса. Историческая точка сравнения сохранена как [таблица](perf/baseline-before.md) и [исходный JSON](perf/results-before.json). Доступны текущие результаты [совместимых запросов](perf/results-modernization.json), [маршрутов v1](perf/results-modernization-v1.json) и [сравнение в отчёте](reports/ultimate-modernization-report.md).
 
 ## Браузер
 

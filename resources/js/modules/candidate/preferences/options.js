@@ -27,9 +27,6 @@ export const fieldDefaults = {
 export const references = {
     desired_categories: { kind: 'categories' },
     preferred_industries: { kind: 'industries' },
-    preferred_countries: { kind: 'countries', valueKey: 'code', upper: true },
-    preferred_regions: { kind: 'regions' },
-    preferred_cities: { kind: 'cities' },
     preferred_employment_types: { kind: 'employment_types' },
     preferred_work_modes: { kind: 'work_formats', valueKey: 'code' },
     preferred_contract_types: { kind: 'contract_types', valueKey: 'code' },

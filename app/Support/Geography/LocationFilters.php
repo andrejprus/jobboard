@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Support\Geography;
+
+use App\Rules\ValidLocationHierarchy;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Validation\ValidationException;
+
+final class LocationFilters
+{
+    public static function rules(): array
+    {
+        return [
+            'country_code' => ['nullable', 'string', 'alpha:ascii', 'size:2'],
+            'region_id' => ['nullable', 'integer', 'min:1'],
+            'city_id' => ['nullable', 'integer', 'min:1'],
+        ];
+    }
+
+    public static function resolve(array $filters, bool $fail = true): array
+    {
+        $place = ValidLocationHierarchy::check($filters['country_code'] ?? null, $filters['region_id'] ?? null, $filters['city_id'] ?? null);
+        if ($fail && $place['errors'] !== []) {
+            $errors = $place['errors'];
+            if (isset($errors['country'])) {
+                $errors['country_code'] = $errors['country'];
+                unset($errors['country']);
+            }
+            throw ValidationException::withMessages($errors);
+        }
+
+        return $place;
+    }
+
+    public static function jobs(Builder $query, array $filters): Builder
+    {
+        ['country' => $country, 'region' => $region, 'city' => $city, 'errors' => $errors] = self::resolve($filters, fail: false);
+        if ($errors !== []) {
+            return $query->whereRaw('1 = 0');
+        }
+        if ($country === null) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $matches) use ($country, $region, $city): void {
+            $matches->whereHas('jobFormDetails', fn (Builder $form) => $form
+                ->where('data->location->country', $country->code)
+                ->when($region !== null, fn (Builder $location) => $location->where('data->location->region_id', $region->id))
+                ->when($city !== null, fn (Builder $location) => $location->where('data->location->city_id', $city->id)));
+
+            // Legacy jobs only have display names. An unscoped or ambiguous city text is insufficient for a regional match.
+            if ($region === null || ($city !== null && self::hasUniqueCityName($city))) {
+                $matches->orWhere(fn (Builder $legacy) => $legacy
+                    ->whereDoesntHave('jobFormDetails', fn (Builder $form) => $form->whereNotNull('data->location->country'))
+                    ->whereIn('job_listings.country', [$country->code, $country->name, $country->native_name])
+                    ->when($city !== null, fn (Builder $location) => $location->where('job_listings.city', $city->name)));
+            }
+        });
+    }
+
+    public static function candidates(Builder $query, array $filters): Builder
+    {
+        ['country' => $country, 'region' => $region, 'city' => $city] = self::resolve($filters);
+        if ($country === null) {
+            return $query;
+        }
+
+        return $query->whereHas('careerProfile', function (Builder $profile) use ($country, $region, $city): void {
+            $profile->where(function (Builder $matches) use ($country, $region, $city): void {
+                $matches->where(fn (Builder $record) => $record
+                    ->whereIn('data->country_code', [$country->code, strtolower($country->code)])
+                    ->when($region !== null, fn (Builder $location) => $location->where('data->region_id', $region->id))
+                    ->when($city !== null, fn (Builder $location) => $location->where('data->city_id', $city->id)));
+
+                if ($region === null || ($city !== null && self::hasUniqueCityName($city))) {
+                    $matches->orWhere(fn (Builder $legacy) => $legacy
+                        ->whereNull('data->country_code')
+                        ->whereIn('data->country', [$country->code, $country->name, $country->native_name])
+                        ->when($city !== null, fn (Builder $location) => $location->where('data->city', $city->name)));
+                }
+            });
+        });
+    }
+
+    private static function hasUniqueCityName(\App\Models\City $city): bool
+    {
+        return ! \App\Models\City::query()->where('country_id', $city->country_id)
+            ->where('search_name', $city->search_name)->whereKeyNot($city->id)->exists();
+    }
+}

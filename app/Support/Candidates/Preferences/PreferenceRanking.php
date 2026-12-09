@@ -3,6 +3,7 @@
 namespace App\Support\Candidates\Preferences;
 
 use Illuminate\Database\Eloquent\Builder;
+use App\Support\Geography\GeographicReferences;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -248,14 +249,14 @@ final class PreferenceRanking
             return [];
         }
 
-        return DB::table('reference_entries')->where(['kind' => $kind, 'active' => true])->whereIn('id', $ids)
+        return GeographicReferences::entries($kind)->whereIn('id', $ids)
             ->get(['code', 'name'])->flatMap(fn ($entry) => [$entry->code, $entry->name])->unique()->values()->all();
     }
 
     private function codeLabels(string $kind, array $codes): array
     {
-        return DB::table('reference_entries')->where(['kind' => $kind, 'active' => true])
-            ->whereIn(DB::raw('LOWER(code)'), array_map(mb_strtolower(...), $codes))->pluck('name')->all();
+        return GeographicReferences::entries($kind)
+            ->whereIn('code', array_map(mb_strtolower(...), $codes))->pluck('name')->all();
     }
 
     private function choice(string $field, array $values, int $weight): void

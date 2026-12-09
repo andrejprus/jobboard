@@ -58,7 +58,6 @@ export const preferences = [
 
 export const localization = [
     field('locale', 'Preferred language code', 'text', { maxlength: 8 }),
-    field('timezone', 'Time zone (e.g. Europe/Vilnius)'),
 ];
 
 const place = [field('country', 'Country'), field('city', 'City')];

@@ -77,13 +77,15 @@ class JobFormWorkflowTest extends TestCase
         $data['salary'] = ['min' => 500, 'max' => 400, 'currency' => 'EUR', 'period' => 'monthly'];
         $data['experience_min'] = 8;
         $data['experience_max'] = 4;
-        $data['location'] = ['country' => 'LT', 'city_id' => DB::table('reference_entries')->insertGetId([
-            'kind' => 'cities', 'code' => 'riga', 'name' => 'Riga', 'parent_id' => DB::table('reference_entries')->where(['kind' => 'countries', 'code' => 'lv'])->value('id'),
-        ])];
+        $riga = $this->geographicRegion('LV', 'LV-RIX', 'Rīga');
+        $data['location'] = ['country' => 'LT', 'city_id' => $this->geographicCity($riga, 'Rīga')->id];
         Sanctum::actingAs($owner);
+        $this->postJson(self::API.'/drafts', ['form' => $data])->assertUnprocessable()
+            ->assertJsonValidationErrors('form.location.city_id');
+        unset($data['location']['city_id']);
         $draft = $this->postJson(self::API.'/drafts', ['form' => $data])->assertCreated()->json('data.id');
         $this->postJson(self::API.'/drafts/'.$draft.'/publish', ['revision' => 1])->assertUnprocessable()
-            ->assertJsonValidationErrors(['form.recruiter_id', 'form.salary.max', 'form.experience_max', 'form.location.city_id']);
+            ->assertJsonValidationErrors(['form.recruiter_id', 'form.salary.max', 'form.experience_max']);
         $this->assertDatabaseCount('job_listings', 0);
     }
 

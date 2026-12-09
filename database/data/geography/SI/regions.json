@@ -1,0 +1,3392 @@
+[
+  {
+    "country_code": "SI",
+    "code": "SI-01",
+    "name": "Občina Ajdovščina",
+    "native_name": "Občina Ajdovščina",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3204853",
+    "labels": {
+      "de": "Gemeinde Ajdovščina",
+      "pt": "Ajdovščina",
+      "lt": "Aidovščina",
+      "lv": "Ajdovščinas pašvaldība",
+      "uk": "Айдовщина",
+      "en": "Municipality of Ajdovščina",
+      "it": "Comune di Aidussina",
+      "es": "Municipio de Ajdovščina",
+      "ru": "Айдовшчина",
+      "fr": "Ajdovščina",
+      "pl": "Gmina Ajdovščina"
+    },
+    "alternate_names": [
+      "Municipality of Ajdovscina"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-02",
+    "name": "Občina Beltinci",
+    "native_name": "Občina Beltinci",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239282",
+    "labels": {
+      "en": "Municipality of Beltinci"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-03",
+    "name": "Občina Bled",
+    "native_name": "Občina Bled",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239103",
+    "labels": {
+      "fr": "Bled",
+      "en": "Municipality of Bled",
+      "es": "Bled",
+      "pt": "Bled"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-04",
+    "name": "Občina Bohinj",
+    "native_name": "Občina Bohinj",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239101",
+    "labels": {
+      "de": "Gemeinde Bohinj",
+      "en": "Municipality of Bohinj",
+      "it": "Bohinj",
+      "pt": "Bohinj",
+      "lt": "Bochinio savivaldybė",
+      "lv": "Bohinjas pašvaldība",
+      "uk": "Бохінь",
+      "es": "Municipalidad del Cayo",
+      "ru": "Бохинь",
+      "fr": "Municipalité de Bohinj",
+      "pl": "Gmina Bohinj"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-05",
+    "name": "Občina Borovnica",
+    "native_name": "Občina Borovnica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239073",
+    "labels": {
+      "fr": "Borovnica",
+      "en": "Municipality of Borovnica",
+      "es": "Borovnica",
+      "de": "Borovnica",
+      "pt": "Borovnica"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-06",
+    "name": "Občina Bovec",
+    "native_name": "Občina Bovec",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239100",
+    "labels": {
+      "en": "Municipality of Bovec"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-07",
+    "name": "Občina Brda",
+    "native_name": "Občina Brda",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239083",
+    "labels": {
+      "en": "Municipality of Brda"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-08",
+    "name": "Občina Brežice",
+    "native_name": "Občina Brežice",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3203411",
+    "labels": {
+      "en": "Municipality of Brežice"
+    },
+    "alternate_names": [
+      "Municipality of Brezice"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-09",
+    "name": "Občina Brezovica",
+    "native_name": "Občina Brezovica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239071",
+    "labels": {
+      "en": "Municipality of Brezovica"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-11",
+    "name": "Mestna občina Celje",
+    "native_name": "Mestna občina Celje",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3202780",
+    "labels": {
+      "en": "Urban Municipality of Celje"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-12",
+    "name": "Občina Cerklje na Gorenjskem",
+    "native_name": "Občina Cerklje na Gorenjskem",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239110",
+    "labels": {
+      "en": "Municipality of Cerklje na Gorenjskem",
+      "uk": "Церклє-на-Горенськем",
+      "pl": "Gmina Cerklje na Gorenjskem",
+      "es": "Cerklje na Gorenjskem",
+      "fr": "Cerklje na Gorenjskem",
+      "de": "Cerklje na Gorenjskem",
+      "pt": "Cerklje na Gorenjskem"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-13",
+    "name": "Občina Cerknica",
+    "native_name": "Občina Cerknica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3202707",
+    "labels": {
+      "en": "Municipality of Cerknica"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-14",
+    "name": "Občina Cerkno",
+    "native_name": "Občina Cerkno",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239091",
+    "labels": {
+      "it": "Circhina",
+      "lt": "Cerknas",
+      "uk": "Церкно",
+      "en": "Municipality of Cerkno",
+      "es": "Cerkno",
+      "fr": "Cerkno",
+      "de": "Cerkno",
+      "pt": "Cerkno"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-15",
+    "name": "Občina Črenšovci",
+    "native_name": "Občina Črenšovci",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239286",
+    "labels": {
+      "en": "Municipality of Črenšovci"
+    },
+    "alternate_names": [
+      "Municipality of Crensovci"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-16",
+    "name": "Občina Črna na Koroškem",
+    "native_name": "Občina Črna na Koroškem",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239181",
+    "labels": {
+      "de": "Črna na Koroškem",
+      "pt": "Črna na Koroškem",
+      "lt": "Črna na Koroškemo savivaldybė",
+      "lv": "Črna na Koroškemas pašvaldība",
+      "uk": "Чрна-на-Корошкем",
+      "en": "Municipality of Črna na Koroškem",
+      "it": "Črna na Koroškem",
+      "ru": "Чрна-на-Корошкем",
+      "fr": "Črna na Koroškem",
+      "pl": "Gmina Črna na Koroškem",
+      "es": "Crna na Koroskem Municipio"
+    },
+    "alternate_names": [
+      "Municipality of Crna na Koroskem"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-17",
+    "name": "Občina Črnomelj",
+    "native_name": "Občina Črnomelj",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3202332",
+    "labels": {
+      "de": "Gemeinde Črnomelj",
+      "pt": "Cronmelj",
+      "lt": "Črnomelio savivaldybė",
+      "lv": "Črnomeljas pašvaldība",
+      "uk": "Чрномель",
+      "en": "Municipality of Črnomelj",
+      "it": "Črnomelj",
+      "es": "Črnomelj",
+      "ru": "Чрномель",
+      "fr": "Municipalité de Črnomelj",
+      "pl": "Gmina Črnomelj"
+    },
+    "alternate_names": [
+      "Municipality of Crnomelj"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-19",
+    "name": "Občina Divača",
+    "native_name": "Občina Divača",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239051",
+    "labels": {
+      "en": "Municipality of Divača"
+    },
+    "alternate_names": [
+      "Municipality of Divaca"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-20",
+    "name": "Občina Dobrepolje",
+    "native_name": "Občina Dobrepolje",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239193",
+    "labels": {
+      "en": "Municipality of Dobrepolje"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-22",
+    "name": "Občina Dol pri Ljubljani",
+    "native_name": "Občina Dol pri Ljubljani",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239115",
+    "labels": {
+      "en": "Municipality of Dol pri Ljubljani",
+      "uk": "Дол-при-Любляні",
+      "pl": "Gmina Dol pri Ljubljani",
+      "de": "Dol pri Ljubljani",
+      "pt": "Dol pri Ljubljani",
+      "lt": "Dol pri Liublianos savivaldybė",
+      "lv": "Dol Pri Ļjubļaņes pašvaldība",
+      "it": "Dol pri Ljubljani",
+      "es": "Dol pri Ljubljani",
+      "ru": "Доль-при-Любляне",
+      "fr": "Dol pri Ljubljani"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-24",
+    "name": "Občina Dornava",
+    "native_name": "Občina Dornava",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239248",
+    "labels": {
+      "uk": "Дорнава",
+      "pl": "Gmina Dornava",
+      "en": "Municipality of Dornava",
+      "de": "Dornava",
+      "pt": "Dornava",
+      "lt": "Dornavos savivaldybė",
+      "lv": "Dornavas pašvaldība",
+      "it": "Dornava",
+      "es": "Municipalidad del Dornava",
+      "ru": "Дорнава",
+      "fr": "Dornava"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-25",
+    "name": "Občina Dravograd",
+    "native_name": "Občina Dravograd",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3201252",
+    "labels": {
+      "en": "Municipality of Dravograd"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-26",
+    "name": "Občina Duplek",
+    "native_name": "Občina Duplek",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239216",
+    "labels": {
+      "en": "Municipality of Duplek"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-27",
+    "name": "Občina Gorenja vas - Poljane",
+    "native_name": "Občina Gorenja vas - Poljane",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239095",
+    "labels": {
+      "de": "Gorenja vas-Poljane",
+      "pt": "Gorenja vas-Poljane",
+      "lt": "Gorenja vas Poljanės savivaldybė",
+      "lv": "Gorenjas Vas–Poljanes pašvaldība",
+      "uk": "Гореня вас-Поляне",
+      "en": "Municipality of Gorenja Vas–Poljane",
+      "it": "Gorenja vas-Poljane",
+      "es": "Gorenja vas-Poljane",
+      "ru": "Горенья-вас-Поляне",
+      "fr": "Gorenja vas-Poljane",
+      "pl": "Gmina Gorenja vas-Poljane"
+    },
+    "alternate_names": [
+      "Municipality of Gorenja Vas-Poljane"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-28",
+    "name": "Občina Gorišnica",
+    "native_name": "Občina Gorišnica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239245",
+    "labels": {
+      "en": "Municipality of Gorišnica"
+    },
+    "alternate_names": [
+      "Municipality of Gorisnica"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-29",
+    "name": "Občina Gornja Radgona",
+    "native_name": "Občina Gornja Radgona",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3200196",
+    "labels": {
+      "en": "Municipality of Gornja Radgona"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-30",
+    "name": "Občina Gornji Grad",
+    "native_name": "Občina Gornji Grad",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239133",
+    "labels": {
+      "en": "Municipality of Gornji Grad"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-31",
+    "name": "Občina Gornji Petrovci",
+    "native_name": "Občina Gornji Petrovci",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239275",
+    "labels": {
+      "en": "Municipality of Gornji Petrovci"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-32",
+    "name": "Občina Grosuplje",
+    "native_name": "Občina Grosuplje",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3199522",
+    "labels": {
+      "en": "Municipality of Grosuplje"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-34",
+    "name": "Občina Hrastnik",
+    "native_name": "Občina Hrastnik",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3199296",
+    "labels": {
+      "uk": "Храстник",
+      "pl": "Gmina Hrastnik",
+      "ru": "Храстник",
+      "de": "Gemeinde Hrastnik",
+      "pt": "Município de Hrastnik",
+      "lt": "Hrastniko savivaldybė",
+      "lv": "Hrastnikas pašvaldība",
+      "en": "Municipality of Hrastnik",
+      "it": "Hrastnik",
+      "es": "Municipalidad del Hrastnik",
+      "fr": "Municipalité de Hrastnik"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-35",
+    "name": "Občina Hrpelje - Kozina",
+    "native_name": "Občina Hrpelje - Kozina",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239050",
+    "labels": {
+      "en": "Municipality of Hrpelje–Kozina"
+    },
+    "alternate_names": [
+      "Municipality of Hrpelje-Kozina"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-36",
+    "name": "Občina Idrija",
+    "native_name": "Občina Idrija",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3199169",
+    "labels": {
+      "it": "Idria",
+      "uk": "Ідрія",
+      "ru": "Идрия",
+      "en": "Municipality of Idrija",
+      "es": "Idrija",
+      "fr": "Idrija",
+      "de": "Idrija",
+      "pt": "Idrija"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-37",
+    "name": "Občina Ig",
+    "native_name": "Občina Ig",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239069",
+    "labels": {
+      "de": "Gemeinde Ig",
+      "pt": "Ig",
+      "lt": "Igas",
+      "lv": "Igas pašvaldība",
+      "uk": "Іг",
+      "en": "Municipality of Ig",
+      "it": "Ig",
+      "es": "Municipalidad del Ig",
+      "ru": "Иг",
+      "fr": "Ig",
+      "pl": "Gmina Ig"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-38",
+    "name": "Občina Ilirska Bistrica",
+    "native_name": "Občina Ilirska Bistrica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3199130",
+    "labels": {
+      "it": "Bisterza",
+      "uk": "Ілірська Бистриця",
+      "pl": "Gmina Ilirska Bistrica",
+      "ru": "Илирска-Бистрица",
+      "en": "Municipality of Ilirska Bistrica",
+      "es": "Ilirska Bistrica",
+      "fr": "Ilirska Bistrica",
+      "de": "Ilirska Bistrica",
+      "pt": "Ilirska Bistrica"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-39",
+    "name": "Občina Ivančna Gorica",
+    "native_name": "Občina Ivančna Gorica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239191",
+    "labels": {
+      "en": "Municipality of Ivančna Gorica"
+    },
+    "alternate_names": [
+      "Municipality of Ivancna Gorica"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-40",
+    "name": "Občina Izola",
+    "native_name": "Občina Izola",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3199016",
+    "labels": {
+      "it": "Comune di Isola",
+      "uk": "Ізола",
+      "pl": "Gmina Izola",
+      "ru": "Изола",
+      "en": "Municipality of Izola",
+      "es": "Izola-Isola",
+      "fr": "Izola-Isola",
+      "de": "Izola-Isola",
+      "pt": "Izola-Isola"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-42",
+    "name": "Občina Juršinci",
+    "native_name": "Občina Juršinci",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239251",
+    "labels": {
+      "en": "Municipality of Juršinci"
+    },
+    "alternate_names": [
+      "Municipality of Jursinci"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-44",
+    "name": "Občina Kanal ob Soči",
+    "native_name": "Občina Kanal ob Soči",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239086",
+    "labels": {
+      "de": "Gemeinde Kanal ob Soči",
+      "ru": "Канал об Сочи",
+      "pt": "Kanal ob Soči",
+      "uk": "Канал",
+      "en": "Municipality of Kanal ob Soči",
+      "it": "Comune di Canale d'Isonzo",
+      "pl": "Gmina Kanal ob Soči",
+      "es": "Kanal ob Soci Municipio",
+      "fr": "Kanal ob Soci Municipalité"
+    },
+    "alternate_names": [
+      "Municipality of Kanal ob Soci"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-45",
+    "name": "Občina Kidričevo",
+    "native_name": "Občina Kidričevo",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239227",
+    "labels": {
+      "en": "Municipality of Kidričevo"
+    },
+    "alternate_names": [
+      "Municipality of Kidricevo"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-46",
+    "name": "Občina Kobarid",
+    "native_name": "Občina Kobarid",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239098",
+    "labels": {
+      "de": "Kobarid",
+      "pt": "Kobarid",
+      "lt": "Kobarido savivaldybė",
+      "lv": "Kobaridas pašvaldība",
+      "uk": "Кобарид",
+      "en": "Municipality of Kobarid",
+      "it": "Comune di Caporetto",
+      "es": "Kobarid",
+      "ru": "Кобарид",
+      "fr": "Kobarid",
+      "pl": "Gmina Kobarid"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-47",
+    "name": "Občina Kobilje",
+    "native_name": "Občina Kobilje",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239280",
+    "labels": {
+      "en": "Municipality of Kobilje"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-49",
+    "name": "Občina Komen",
+    "native_name": "Občina Komen",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239078",
+    "labels": {
+      "en": "Municipality of Komen"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-50",
+    "name": "Mestna občina Koper",
+    "native_name": "Mestna občina Koper",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3197752",
+    "labels": {
+      "it": "Comune Città di Capodistria",
+      "uk": "Копер",
+      "lt": "Koperis",
+      "ru": "Копер",
+      "en": "Urban Municipality of Koper",
+      "es": "Koper-Capodistria",
+      "fr": "Koper-Capodistria",
+      "de": "Koper-Capodistria",
+      "pt": "Koper-Capodistria"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-51",
+    "name": "Občina Kozje",
+    "native_name": "Občina Kozje",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239243",
+    "labels": {
+      "en": "Municipality of Kozje"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-52",
+    "name": "Mestna občina Kranj",
+    "native_name": "Mestna občina Kranj",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3197377",
+    "labels": {
+      "en": "Urban Municipality of Kranj"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-53",
+    "name": "Občina Kranjska Gora",
+    "native_name": "Občina Kranjska Gora",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239105",
+    "labels": {
+      "de": "Kronau",
+      "en": "Municipality of Kranjska Gora",
+      "es": "Kranjska Gora",
+      "fr": "Kranjska Gora",
+      "pt": "Kranjska Gora"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-54",
+    "name": "Mestna občina Krško",
+    "native_name": "Mestna občina Krško",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3197146",
+    "labels": {
+      "en": "Urban Municipality of Krško"
+    },
+    "alternate_names": [
+      "Urban Municipality of Krsko"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-55",
+    "name": "Občina Kungota",
+    "native_name": "Občina Kungota",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239213",
+    "labels": {
+      "en": "Municipality of Kungota"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-57",
+    "name": "Občina Laško",
+    "native_name": "Občina Laško",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3196759",
+    "labels": {
+      "de": "Gemeinde Laško",
+      "pt": "Laško",
+      "lt": "Laško savivaldybė",
+      "lv": "Laško pašvaldība",
+      "uk": "Лашко",
+      "en": "Municipality of Laško",
+      "it": "Laško",
+      "es": "Laško",
+      "ru": "Лашко",
+      "fr": "Laško",
+      "pl": "Gmina Laško"
+    },
+    "alternate_names": [
+      "Municipality of Lasko"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-61",
+    "name": "Mestna občina Ljubljana",
+    "native_name": "Mestna občina Ljubljana",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239318",
+    "labels": {
+      "en": "Urban Municipality of Ljubljana",
+      "fr": "Ljubljana",
+      "it": "Lubiana",
+      "de": "Stadtgemeinde Ljubljana",
+      "ru": "Любляна",
+      "uk": "Любляна",
+      "es": "Municipalidad de la Ciudad de Liubliana",
+      "pl": "Gmina miejska Lublana",
+      "pt": "Ljubljana"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-62",
+    "name": "Občina Ljubno",
+    "native_name": "Občina Ljubno",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239184",
+    "labels": {
+      "en": "Municipality of Ljubno"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-64",
+    "name": "Občina Logatec",
+    "native_name": "Občina Logatec",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3196288",
+    "labels": {
+      "en": "Municipality of Logatec",
+      "lt": "Logatecas",
+      "uk": "Логатець",
+      "pl": "Logatec",
+      "ru": "Логатец",
+      "de": "Gemeinde Logatec",
+      "pt": "Logatec",
+      "lv": "Logatecas pašvaldība",
+      "it": "Comune di Longatico",
+      "es": "Logatec",
+      "fr": "Logatec"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-66",
+    "name": "Občina Loški Potok",
+    "native_name": "Občina Loški Potok",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239059",
+    "labels": {
+      "en": "Municipality of Loški Potok"
+    },
+    "alternate_names": [
+      "Municipality of Loski Potok"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-68",
+    "name": "Občina Lukovica",
+    "native_name": "Občina Lukovica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239188",
+    "labels": {
+      "en": "Municipality of Lukovica",
+      "uk": "Луковиця",
+      "pl": "Gmina Lukovica",
+      "de": "Lukovica",
+      "pt": "Lukovica",
+      "lt": "Lukovicos savivaldybė",
+      "lv": "Lukovicas pašvaldība",
+      "it": "Lukovica",
+      "es": "Lukovica",
+      "ru": "Луковица",
+      "fr": "Lukovica"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-71",
+    "name": "Občina Medvode",
+    "native_name": "Občina Medvode",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239113",
+    "labels": {
+      "en": "Municipality of Medvode"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-72",
+    "name": "Občina Mengeš",
+    "native_name": "Občina Mengeš",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239114",
+    "labels": {
+      "en": "Municipality of Mengeš"
+    },
+    "alternate_names": [
+      "Municipality of Menges"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-73",
+    "name": "Občina Metlika",
+    "native_name": "Občina Metlika",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3195213",
+    "labels": {
+      "de": "Möttling",
+      "en": "Municipality of Metlika",
+      "es": "Metlika",
+      "fr": "Metlika",
+      "pt": "Metlika"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-74",
+    "name": "Občina Mežica",
+    "native_name": "Občina Mežica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239177",
+    "labels": {
+      "en": "Municipality of Mežica"
+    },
+    "alternate_names": [
+      "Municipality of Mezica"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-76",
+    "name": "Občina Mislinja",
+    "native_name": "Občina Mislinja",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239207",
+    "labels": {
+      "uk": "Мислиня",
+      "pl": "Gmina Mislinja",
+      "ru": "Мислиня",
+      "en": "Municipality of Mislinja",
+      "es": "Mislinja",
+      "fr": "Mislinja",
+      "de": "Mislinja",
+      "pt": "Mislinja"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-77",
+    "name": "Občina Moravče",
+    "native_name": "Občina Moravče",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239132",
+    "labels": {
+      "en": "Municipality of Moravče"
+    },
+    "alternate_names": [
+      "Municipality of Moravce"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-78",
+    "name": "Občina Moravske Toplice",
+    "native_name": "Občina Moravske Toplice",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239279",
+    "labels": {
+      "uk": "Моравське Топлице",
+      "pl": "Gmina Moravske Toplice",
+      "en": "Municipality of Moravske Toplice",
+      "de": "Gemeinde Moravske Toplice",
+      "pt": "Município de Moravske Toplice",
+      "lt": "Moravskės Toplisės savivaldybė",
+      "lv": "Moravskes Toplices province",
+      "it": "Moravske Toplice",
+      "es": "Municipalidad del Moravske Toplice",
+      "ru": "Моравске Топлице",
+      "fr": "Moravske Toplice"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-79",
+    "name": "Občina Mozirje",
+    "native_name": "Občina Mozirje",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3194791",
+    "labels": {
+      "en": "Municipality of Mozirje"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-80",
+    "name": "Mestna občina Murska Sobota",
+    "native_name": "Mestna občina Murska Sobota",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3194647",
+    "labels": {
+      "en": "Urban Municipality of Murska Sobota"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-81",
+    "name": "Občina Muta",
+    "native_name": "Občina Muta",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239179",
+    "labels": {
+      "en": "Municipality of Muta"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-82",
+    "name": "Občina Naklo",
+    "native_name": "Občina Naklo",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239104",
+    "labels": {
+      "en": "Municipality of Naklo"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-83",
+    "name": "Občina Nazarje",
+    "native_name": "Občina Nazarje",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239294",
+    "labels": {
+      "en": "Municipality of Nazarje"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-84",
+    "name": "Mestna občina Nova Gorica",
+    "native_name": "Mestna občina Nova Gorica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3194451",
+    "labels": {
+      "en": "Urban Municipality of Nova Gorica"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-86",
+    "name": "Občina Odranci",
+    "native_name": "Občina Odranci",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239285",
+    "labels": {
+      "en": "Municipality of Odranci"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-87",
+    "name": "Občina Ormož",
+    "native_name": "Občina Ormož",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3193964",
+    "labels": {
+      "en": "Municipality of Ormož"
+    },
+    "alternate_names": [
+      "Municipality of Ormoz"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-88",
+    "name": "Občina Osilnica",
+    "native_name": "Občina Osilnica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239061",
+    "labels": {
+      "en": "Municipality of Osilnica"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-89",
+    "name": "Občina Pesnica",
+    "native_name": "Občina Pesnica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239215",
+    "labels": {
+      "en": "Municipality of Pesnica",
+      "pl": "Gmina Pesnica",
+      "uk": "Песниця",
+      "de": "Pesnica",
+      "pt": "Pesnica",
+      "lt": "Pesnicos savivaldybė",
+      "lv": "Pesnicas pašvaldība",
+      "it": "Pesnica",
+      "es": "Pesnica",
+      "ru": "Песница",
+      "fr": "Pesnica"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-91",
+    "name": "Občina Pivka",
+    "native_name": "Občina Pivka",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239054",
+    "labels": {
+      "en": "Municipality of Pivka",
+      "uk": "Півка",
+      "pl": "Gmina Pivka",
+      "de": "Gemeinde Pivka",
+      "pt": "Pivka",
+      "lt": "Pivkos savivaldybė",
+      "lv": "Pivkas pašvaldība",
+      "it": "San Pietro del Carso",
+      "es": "Municipalidad del Pivka",
+      "ru": "Пивка",
+      "fr": "Pivka"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-92",
+    "name": "Občina Podčetrtek",
+    "native_name": "Občina Podčetrtek",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239241",
+    "labels": {
+      "en": "Municipality of Podčetrtek"
+    },
+    "alternate_names": [
+      "Municipality of Podcetrtek"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-94",
+    "name": "Občina Postojna",
+    "native_name": "Občina Postojna",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3192672",
+    "labels": {
+      "it": "Postumia",
+      "lt": "Postoina",
+      "uk": "Постойна",
+      "pl": "Gmina Postojna",
+      "ru": "Постойна",
+      "es": "Postoina",
+      "en": "Municipality of Postojna",
+      "fr": "Postojna",
+      "de": "Postojna",
+      "pt": "Postojna"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-97",
+    "name": "Občina Puconci",
+    "native_name": "Občina Puconci",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239268",
+    "labels": {
+      "en": "Municipality of Puconci"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-98",
+    "name": "Občina Rače-Fram",
+    "native_name": "Občina Rače-Fram",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239224",
+    "labels": {
+      "en": "Municipality of Rače–Fram"
+    },
+    "alternate_names": [
+      "Municipality of Race-Fram"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-99",
+    "name": "Občina Radeče",
+    "native_name": "Občina Radeče",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239189",
+    "labels": {
+      "de": "Gemeinde Radeče",
+      "ru": "Радече",
+      "en": "Municipality of Radeče",
+      "uk": "Радече",
+      "pl": "Gmina Radeče",
+      "es": "Radece Municipio",
+      "fr": "Radece Municipalité",
+      "pt": "Radece Município"
+    },
+    "alternate_names": [
+      "Municipality of Radece"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-A1",
+    "name": "Občina Radenci",
+    "native_name": "Občina Radenci",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239262",
+    "labels": {
+      "uk": "Раденці",
+      "pl": "Gmina Radenci",
+      "en": "Municipality of Radenci"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-A2",
+    "name": "Občina Radlje ob Dravi",
+    "native_name": "Občina Radlje ob Dravi",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3192120",
+    "labels": {
+      "uk": "Радлє-об-Драві",
+      "ru": "Радле-об-Дравы",
+      "en": "Municipality of Radlje ob Dravi",
+      "es": "Radlje ob Dravi",
+      "fr": "Radlje ob Dravi",
+      "de": "Radlje ob Dravi",
+      "pt": "Radlje ob Dravi"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-A3",
+    "name": "Občina Radovljica",
+    "native_name": "Občina Radovljica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3192062",
+    "labels": {
+      "en": "Municipality of Radovljica",
+      "uk": "Радовлиця",
+      "ru": "Радовлица",
+      "de": "Radmannsdorf",
+      "pt": "Radovljica",
+      "lt": "Radovlicos savivaldybė",
+      "lv": "Radovļjicas pašvaldība",
+      "it": "Radovljica",
+      "es": "Radovljica",
+      "fr": "Radovljica",
+      "pl": "Gmina Radovljica"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-A6",
+    "name": "Občina Rogaševci",
+    "native_name": "Občina Rogaševci",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239270",
+    "labels": {
+      "en": "Municipality of Rogašovci"
+    },
+    "alternate_names": [
+      "Municipality of Rogasovci"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-A7",
+    "name": "Občina Rogaška Slatina",
+    "native_name": "Občina Rogaška Slatina",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239234",
+    "labels": {
+      "en": "Municipality of Rogaška Slatina"
+    },
+    "alternate_names": [
+      "Municipality of Rogaska Slatina"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-A8",
+    "name": "Občina Rogatec",
+    "native_name": "Občina Rogatec",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239237",
+    "labels": {
+      "en": "Municipality of Rogatec"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-B1",
+    "name": "Občina Semič",
+    "native_name": "Občina Semič",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239195",
+    "labels": {
+      "en": "Municipality of Semič"
+    },
+    "alternate_names": [
+      "Municipality of Semic"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-B2",
+    "name": "Občina Šenčur",
+    "native_name": "Občina Šenčur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239111",
+    "labels": {
+      "en": "Municipality of Šenčur"
+    },
+    "alternate_names": [
+      "Municipality of Sencur"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-B3",
+    "name": "Občina Šentilj",
+    "native_name": "Občina Šentilj",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239214",
+    "labels": {
+      "en": "Municipality of Šentilj"
+    },
+    "alternate_names": [
+      "Municipality of Sentilj"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-B4",
+    "name": "Občina Šentjernej",
+    "native_name": "Občina Šentjernej",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239197",
+    "labels": {
+      "en": "Municipality of Šentjernej"
+    },
+    "alternate_names": [
+      "Municipality of Sentjernej"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-B6",
+    "name": "Občina Sevnica",
+    "native_name": "Občina Sevnica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3190949",
+    "labels": {
+      "de": "Gemeinde Sevnica",
+      "pt": "Município de Sevnica",
+      "lt": "Sevnicos savivaldybė",
+      "lv": "Sevnicas pašvaldība",
+      "uk": "Севниця",
+      "en": "Municipality of Sevnica",
+      "it": "Comune di Sevnica",
+      "es": "Municipalidad del Sevnica",
+      "ru": "Севница",
+      "fr": "Municipalité de Sevnica",
+      "pl": "Gmina Sevnica"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-B7",
+    "name": "Občina Sežana",
+    "native_name": "Občina Sežana",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3190944",
+    "labels": {
+      "en": "Municipality of Sežana"
+    },
+    "alternate_names": [
+      "Municipality of Sezana"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-B8",
+    "name": "Občina Škocjan",
+    "native_name": "Občina Škocjan",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239199",
+    "labels": {
+      "en": "Municipality of Škocjan"
+    },
+    "alternate_names": [
+      "Municipality of Skocjan"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-B9",
+    "name": "Občina Škofja Loka",
+    "native_name": "Občina Škofja Loka",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3190716",
+    "labels": {
+      "en": "Municipality of Škofja Loka",
+      "uk": "Шкофя Лока",
+      "de": "Gemeinde Škofja Loka",
+      "pt": "Skofja Loka",
+      "lt": "Škofja Lokos savivaldybė",
+      "lv": "Škofjas Lokas pašvaldība",
+      "it": "Škofja Loka",
+      "es": "Škofja Loka",
+      "ru": "Шкофья-Лока",
+      "fr": "Škofja Loka",
+      "pl": "Gmina Škofja Loka"
+    },
+    "alternate_names": [
+      "Municipality of Skofja Loka"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-C1",
+    "name": "Občina Škofljica",
+    "native_name": "Občina Škofljica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239066",
+    "labels": {
+      "en": "Municipality of Škofljica"
+    },
+    "alternate_names": [
+      "Municipality of Skofljica"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-C2",
+    "name": "Mestna Občina Slovenj Gradec",
+    "native_name": "Mestna Občina Slovenj Gradec",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3190535",
+    "labels": {
+      "en": "Urban Municipality of Slovenj Gradec"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-C4",
+    "name": "Občina Slovenske Konjice",
+    "native_name": "Občina Slovenske Konjice",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3190529",
+    "labels": {
+      "pl": "Gmina Slovenske Konjice",
+      "ru": "Словенске-Конице",
+      "uk": "Словенське Коніце",
+      "en": "Municipality of Slovenske Konjice",
+      "es": "Konjice Eslovena",
+      "fr": "Konjice Slovène",
+      "de": "Slowenische Konjice",
+      "pt": "Konjice Eslovena"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-C5",
+    "name": "Občina Šmarje pri Jelšah",
+    "native_name": "Občina Šmarje pri Jelšah",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3190509",
+    "labels": {
+      "en": "Municipality of Šmarje pri Jelšah"
+    },
+    "alternate_names": [
+      "Municipality of Smarje pri Jelsah"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-C6",
+    "name": "Občina Šmartno ob Paki",
+    "native_name": "Občina Šmartno ob Paki",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239187",
+    "labels": {
+      "en": "Municipality of Šmartno ob Paki"
+    },
+    "alternate_names": [
+      "Municipality of Smartno ob Paki"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-C7",
+    "name": "Občina Šoštanj",
+    "native_name": "Občina Šoštanj",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239185",
+    "labels": {
+      "en": "Municipality of Šoštanj"
+    },
+    "alternate_names": [
+      "Municipality of Sostanj"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-C8",
+    "name": "Občina Starše",
+    "native_name": "Občina Starše",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239226",
+    "labels": {
+      "en": "Municipality of Starše"
+    },
+    "alternate_names": [
+      "Municipality of Starse"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-C9",
+    "name": "Občina Štore",
+    "native_name": "Občina Štore",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239200",
+    "labels": {
+      "en": "Municipality of Štore"
+    },
+    "alternate_names": [
+      "Municipality of Store"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-D1",
+    "name": "Občina Sveti Jurij ob Ščavnici",
+    "native_name": "Občina Sveti Jurij ob Ščavnici",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239259",
+    "labels": {
+      "en": "Municipality of Sveti Jurij ob Ščavnici"
+    },
+    "alternate_names": [
+      "Municipality of Sveti Jurij ob Scavnici"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-D2",
+    "name": "Občina Tolmin",
+    "native_name": "Občina Tolmin",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3189037",
+    "labels": {
+      "en": "Municipality of Tolmin"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-D3",
+    "name": "Občina Trbovlje",
+    "native_name": "Občina Trbovlje",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3188914",
+    "labels": {
+      "en": "Municipality of Trbovlje"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-D4",
+    "name": "Občina Trebnje",
+    "native_name": "Občina Trebnje",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3188885",
+    "labels": {
+      "en": "Municipality of Trebnje",
+      "uk": "Требнє",
+      "pl": "Gmina Trebnje",
+      "de": "Gemeinde Trebnje",
+      "pt": "Trebnje kommune",
+      "lt": "Trebnės savivaldybė",
+      "lv": "Trebnjes pašvaldība",
+      "it": "Comune di Trebnje",
+      "es": "Municipalidad del Trebnje",
+      "ru": "Требне",
+      "fr": "Municipalité de Trebnje"
+    },
+    "alternate_names": [
+      "Trebnje"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-D5",
+    "name": "Občina Tržič",
+    "native_name": "Občina Tržič",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3188687",
+    "labels": {
+      "en": "Municipality of Tržič"
+    },
+    "alternate_names": [
+      "Municipality of Trzic"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-D6",
+    "name": "Občina Turnišče",
+    "native_name": "Občina Turnišče",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239283",
+    "labels": {
+      "en": "Municipality of Turnišče"
+    },
+    "alternate_names": [
+      "Municipality of Turnisce"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-D7",
+    "name": "Mestna občina Velenje",
+    "native_name": "Mestna občina Velenje",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3189074",
+    "labels": {
+      "en": "Urban Municipality of Velenje"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-D8",
+    "name": "Občina Velike Lašče",
+    "native_name": "Občina Velike Lašče",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239062",
+    "labels": {
+      "en": "Municipality of Velike Lašče"
+    },
+    "alternate_names": [
+      "Municipality of Velike Lasce"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-E1",
+    "name": "Občina Vipava",
+    "native_name": "Občina Vipava",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239075",
+    "labels": {
+      "en": "Municipality of Vipava"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-E2",
+    "name": "Občina Vitanje",
+    "native_name": "Občina Vitanje",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239204",
+    "labels": {
+      "uk": "Витанє",
+      "pl": "Gmina Vitanje",
+      "en": "Municipality of Vitanje"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-E3",
+    "name": "Občina Vodice",
+    "native_name": "Občina Vodice",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239112",
+    "labels": {
+      "uk": "Водице",
+      "en": "Municipality of Vodice"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-E5",
+    "name": "Občina Vrhnika",
+    "native_name": "Občina Vrhnika",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3187213",
+    "labels": {
+      "en": "Municipality of Vrhnika"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-E6",
+    "name": "Občina Vuzenica",
+    "native_name": "Občina Vuzenica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239180",
+    "labels": {
+      "en": "Municipality of Vuzenica"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-E7",
+    "name": "Občina Zagorje ob Savi",
+    "native_name": "Občina Zagorje ob Savi",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3186905",
+    "labels": {
+      "de": "Gemeinde Zagorje ob Savi",
+      "pt": "Zagorje ob Savi",
+      "fr": "Zagorje ob Savi",
+      "uk": "Загорє-об-Саві",
+      "en": "Municipality of Zagorje ob Savi",
+      "pl": "Gmina Zagorje ob Savi",
+      "es": "Municipio de Zagorje ob Savi"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-E9",
+    "name": "Občina Zavrč",
+    "native_name": "Občina Zavrč",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239247",
+    "labels": {
+      "en": "Municipality of Zavrč"
+    },
+    "alternate_names": [
+      "Municipality of Zavrc"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-F1",
+    "name": "Občina Železniki",
+    "native_name": "Občina Železniki",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239093",
+    "labels": {
+      "de": "Železniki",
+      "pt": "Železniki",
+      "lt": "Železnikai",
+      "lv": "Železniku pašvaldība",
+      "uk": "Железники",
+      "en": "Municipality of Železniki",
+      "it": "Železniki",
+      "es": "Železniki",
+      "ru": "Железники",
+      "fr": "Železniki",
+      "pl": "Gmina Železniki"
+    },
+    "alternate_names": [
+      "Municipality of Zelezniki"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-F2",
+    "name": "Občina Žiri",
+    "native_name": "Občina Žiri",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239087",
+    "labels": {
+      "en": "Municipality of Žiri"
+    },
+    "alternate_names": [
+      "Municipality of Ziri"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-F3",
+    "name": "Občina Zreče",
+    "native_name": "Občina Zreče",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239205",
+    "labels": {
+      "de": "Gemeinde Zreče",
+      "pt": "Zreče",
+      "lt": "Zrečės savivaldybė",
+      "lv": "Zrečes pašvaldība",
+      "uk": "Зрече",
+      "en": "Municipality of Zreče",
+      "it": "Zreče",
+      "es": "Municipalidad del Zreče",
+      "ru": "Жрече",
+      "fr": "Zreče",
+      "pl": "Gmina Zreče"
+    },
+    "alternate_names": [
+      "Municipality of Zrece"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-F4",
+    "name": "Občina Benedikt",
+    "native_name": "Občina Benedikt",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344930",
+    "labels": {
+      "en": "Municipality of Benedikt"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-F5",
+    "name": "Občina Bistrica ob Sotli",
+    "native_name": "Občina Bistrica ob Sotli",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344912",
+    "labels": {
+      "en": "Municipality of Bistrica ob Sotli"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-F6",
+    "name": "Občina Bloke",
+    "native_name": "Občina Bloke",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344899",
+    "labels": {
+      "en": "Municipality of Bloke"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-F7",
+    "name": "Občina Braslovče",
+    "native_name": "Občina Braslovče",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344905",
+    "labels": {
+      "en": "Municipality of Braslovče"
+    },
+    "alternate_names": [
+      "Municipality of Braslovce"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-F8",
+    "name": "Občina Cankova",
+    "native_name": "Občina Cankova",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344938",
+    "labels": {
+      "en": "Municipality of Cankova"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-F9",
+    "name": "Občina Cerkvenjak",
+    "native_name": "Občina Cerkvenjak",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344929",
+    "labels": {
+      "en": "Municipality of Cerkvenjak"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-G1",
+    "name": "Občina Destrnik",
+    "native_name": "Občina Destrnik",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344926",
+    "labels": {
+      "en": "Municipality of Destrnik",
+      "pl": "Gmina Destrnik",
+      "uk": "Дестрник",
+      "de": "Destrnik",
+      "pt": "Destrnik",
+      "lt": "Destrniko savivaldybė",
+      "lv": "Destrnikas municipalitāte",
+      "it": "Destrnik",
+      "es": "Municipalidad del Destrnik",
+      "ru": "Дестрник",
+      "fr": "Destrnik"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-G2",
+    "name": "Občina Dobje",
+    "native_name": "Občina Dobje",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344913",
+    "labels": {
+      "en": "Municipality of Dobje"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-G3",
+    "name": "Občina Dobrna",
+    "native_name": "Občina Dobrna",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344914",
+    "labels": {
+      "en": "Municipality of Dobrna",
+      "uk": "Добрна",
+      "pl": "Gmina Dobrna",
+      "es": "Dobrna",
+      "fr": "Dobrna",
+      "de": "Dobrna",
+      "pt": "Dobrna"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-G4",
+    "name": "Občina Dobrova - Polhov Gradec",
+    "native_name": "Občina Dobrova - Polhov Gradec",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239096",
+    "labels": {
+      "en": "Municipality of Dobrova–Polhov Gradec"
+    },
+    "alternate_names": [
+      "Municipality of Dobrova-Polhov Gradec"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-G5",
+    "name": "Občina Dobrovnik",
+    "native_name": "Občina Dobrovnik",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344936",
+    "labels": {
+      "en": "Municipality of Dobrovnik"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-G6",
+    "name": "Občina Dolenjske Toplice",
+    "native_name": "Občina Dolenjske Toplice",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344910",
+    "labels": {
+      "en": "Municipality of Dolenjske Toplice",
+      "uk": "Доленьське Топлице",
+      "pl": "Gmina Dolenjske Toplice",
+      "de": "Gemeinde Dolenjske Toplice",
+      "pt": "Dolenjske Toplice",
+      "lt": "Dolenskės Toplicės savivaldybė",
+      "lv": "Dolenjskes Toplices pašvaldība",
+      "it": "Dolenjske Toplice",
+      "es": "Municipalidad Dolenjske Toplice",
+      "ru": "Доленьске-Топлице",
+      "fr": "Dolenjske Toplice"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-G7",
+    "name": "Občina Domžale",
+    "native_name": "Občina Domžale",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3201729",
+    "labels": {
+      "en": "Municipality of Domžale"
+    },
+    "alternate_names": [
+      "Municipality of Domzale"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-G8",
+    "name": "Občina Grad",
+    "native_name": "Občina Grad",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344939",
+    "labels": {
+      "en": "Municipality of Grad",
+      "uk": "Град",
+      "de": "Gemeinde Grad",
+      "pt": "Grad",
+      "lt": "Grado savivaldybė",
+      "lv": "Gradas pašvaldība",
+      "it": "Grad",
+      "es": "Grad",
+      "ru": "Град",
+      "fr": "Grad",
+      "pl": "Gmina Grad"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-G9",
+    "name": "Občina Hajdina",
+    "native_name": "Občina Hajdina",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344922",
+    "labels": {
+      "en": "Municipality of Hajdina",
+      "pl": "Gmina Hajdina",
+      "de": "Hajdina",
+      "pt": "Hajdina",
+      "lt": "Hajdinos savivaldybė",
+      "lv": "Hajdinas pašvaldība",
+      "uk": "Хайдина",
+      "it": "Hajdina",
+      "es": "Municipalidade del Hajdina",
+      "ru": "Хайдина",
+      "fr": "Hajdina"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-H1",
+    "name": "Občina Hoče - Slivnica",
+    "native_name": "Občina Hoče - Slivnica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344920",
+    "labels": {
+      "en": "Municipality of Hoče–Slivnica"
+    },
+    "alternate_names": [
+      "Municipality of Hoce-Slivnica",
+      "Municipality of Hoče-Slivnica"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-H2",
+    "name": "Občina Hodoš",
+    "native_name": "Občina Hodoš",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344940",
+    "labels": {
+      "en": "Municipality of Hodoš"
+    },
+    "alternate_names": [
+      "Municipality of Hodos"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-H3",
+    "name": "Občina Horjul",
+    "native_name": "Občina Horjul",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344897",
+    "labels": {
+      "en": "Municipality of Horjul"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-H4",
+    "name": "Občina Jesenice",
+    "native_name": "Občina Jesenice",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3198646",
+    "labels": {
+      "en": "Municipality of Jesenice"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-H5",
+    "name": "Občina Jezersko",
+    "native_name": "Občina Jezersko",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344894",
+    "labels": {
+      "en": "Municipality of Jezersko"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-H6",
+    "name": "Občina Kamnik",
+    "native_name": "Občina Kamnik",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3198364",
+    "labels": {
+      "en": "Municipality of Kamnik"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-H7",
+    "name": "Občina Kočevje",
+    "native_name": "Občina Kočevje",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3197942",
+    "labels": {
+      "en": "Municipality of Kočevje"
+    },
+    "alternate_names": [
+      "Municipality of Kocevje"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-H8",
+    "name": "Občina Komenda",
+    "native_name": "Občina Komenda",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344896",
+    "labels": {
+      "en": "Municipality of Komenda",
+      "uk": "Коменда",
+      "pl": "Gmina Komenda",
+      "de": "Gemeinde Komenda",
+      "pt": "Komenda",
+      "lt": "Komendos savivaldybė",
+      "lv": "Komendas pašvaldība",
+      "it": "Komenda",
+      "es": "Komenda",
+      "ru": "Коменда",
+      "fr": "Komenda"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-H9",
+    "name": "Občina Kostel",
+    "native_name": "Občina Kostel",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344908",
+    "labels": {
+      "en": "Municipality of Kostel"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-I1",
+    "name": "Občina Križevci",
+    "native_name": "Občina Križevci",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344932",
+    "labels": {
+      "en": "Municipality of Križevci"
+    },
+    "alternate_names": [
+      "Municipality of Krizevci"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-I2",
+    "name": "Občina Kuzma",
+    "native_name": "Občina Kuzma",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239272",
+    "labels": {
+      "en": "Municipality of Kuzma"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-I3",
+    "name": "Občina Lenart",
+    "native_name": "Občina Lenart",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3196684",
+    "labels": {
+      "en": "Municipality of Lenart"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-I4",
+    "name": "Občina Lendava",
+    "native_name": "Občina Lendava",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344935",
+    "labels": {
+      "uk": "Лендава",
+      "ru": "Лендава",
+      "en": "Municipality of Lendava",
+      "es": "Lendava-Lendva",
+      "fr": "Lendava-Lendva",
+      "de": "Lendava-Lendva",
+      "pt": "Lendava-Lendva"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-I5",
+    "name": "Občina Litija",
+    "native_name": "Občina Litija",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3196424",
+    "labels": {
+      "en": "Municipality of Litija"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-I6",
+    "name": "Občina Ljutomer",
+    "native_name": "Občina Ljutomer",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3196306",
+    "labels": {
+      "en": "Municipality of Ljutomer",
+      "uk": "Лютомер",
+      "pl": "Gmina Ljutomer",
+      "es": "Ljutomer",
+      "fr": "Ljutomer",
+      "de": "Ljutomer",
+      "pt": "Ljutomer"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-I7",
+    "name": "Občina Loška dolina",
+    "native_name": "Občina Loška dolina",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239056",
+    "labels": {
+      "de": "Loška Dolina",
+      "pt": "Loška Dolina",
+      "lt": "Loškos Dolinos savivaldybė",
+      "lv": "Loška Dolinas pašvaldība",
+      "uk": "Лошка Долина",
+      "en": "Municipality of Loška Dolina",
+      "it": "Comune di Loška Dolina",
+      "es": "Loška Dolina",
+      "ru": "Лошка-Долина",
+      "fr": "Loška Dolina",
+      "pl": "Gmina Loška dolina"
+    },
+    "alternate_names": [
+      "Municipality of Loska Dolina",
+      "Obcina Loska Dolina",
+      "Občina Loška Dolina"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-I8",
+    "name": "Občina Lovrenc na Pohorju",
+    "native_name": "Občina Lovrenc na Pohorju",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344918",
+    "labels": {
+      "en": "Municipality of Lovrenc na Pohorju"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-I9",
+    "name": "Občina Luče",
+    "native_name": "Občina Luče",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239134",
+    "labels": {
+      "en": "Municipality of Luče"
+    },
+    "alternate_names": [
+      "Municipality of Luce"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-J1",
+    "name": "Občina Majšperk",
+    "native_name": "Občina Majšperk",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239229",
+    "labels": {
+      "en": "Municipality of Majšperk"
+    },
+    "alternate_names": [
+      "Municipality of Majsperk"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-J2",
+    "name": "Mestna občina Maribor",
+    "native_name": "Mestna občina Maribor",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3195505",
+    "labels": {
+      "lv": "Mariboras pilsētas pašvaldība",
+      "lt": "Mariboro miesto savivaldybė",
+      "uk": "Марибор",
+      "ru": "Марибор",
+      "es": "Ciudad Maribor",
+      "de": "Stadtgemeinde Maribor",
+      "pt": "Cidade Municipal de Maribor",
+      "en": "Urban Municipality of Maribor",
+      "it": "Comune di Maribor",
+      "fr": "Maribor",
+      "pl": "Gmina miejska Maribor"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-J3",
+    "name": "Občina Markovci",
+    "native_name": "Občina Markovci",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344925",
+    "labels": {
+      "en": "Municipality of Markovci"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-J4",
+    "name": "Občina Miklavž na Dravskem polju",
+    "native_name": "Občina Miklavž na Dravskem polju",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344921",
+    "labels": {
+      "en": "Municipality of Miklavž na Dravskem Polju"
+    },
+    "alternate_names": [
+      "Municipality of Miklavz na Dravskem Polju"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-J5",
+    "name": "Občina Miren - Kostanjevica",
+    "native_name": "Občina Miren - Kostanjevica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239080",
+    "labels": {
+      "en": "Municipality of Miren–Kostanjevica"
+    },
+    "alternate_names": [
+      "Municipality of Miren-Kostanjevica"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-J6",
+    "name": "Občina Mirna Peč",
+    "native_name": "Občina Mirna Peč",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344911",
+    "labels": {
+      "de": "Gemeinde Mirna Peč",
+      "pt": "Mirna Peč",
+      "lt": "Mirna Pečo savivaldybė",
+      "lv": "Mirna Pečas pašvaldība",
+      "uk": "Мирна Печ",
+      "en": "Municipality of Mirna Peč",
+      "it": "Mirna Peč",
+      "es": "Mirna Peč",
+      "ru": "Мирна Печ",
+      "fr": "Mirna Peč",
+      "pl": "Gmina Mirna Peč"
+    },
+    "alternate_names": [
+      "Municipality of Mirna Pec"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-J7",
+    "name": "Mestna občina Novo mesto",
+    "native_name": "Mestna občina Novo mesto",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3194350",
+    "labels": {
+      "en": "Urban Municipality of Novo Mesto"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-J8",
+    "name": "Občina Oplotnica",
+    "native_name": "Občina Oplotnica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344915",
+    "labels": {
+      "pl": "Gmina Oplotnica",
+      "de": "Oplotnica",
+      "pt": "Oplotnica",
+      "lt": "Oplotnicos savivaldybė",
+      "lv": "Oplotnicas pašvaldība",
+      "uk": "Оплотниця",
+      "en": "Municipality of Oplotnica",
+      "it": "Oplotnica",
+      "es": "Oplotnica",
+      "ru": "Оплотница",
+      "fr": "Oplotnica"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-J9",
+    "name": "Občina Piran",
+    "native_name": "Občina Piran",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3193340",
+    "labels": {
+      "it": "Comune di Pirano",
+      "en": "Municipality of Piran",
+      "es": "Piran-Pirano",
+      "fr": "Piran-Pirano",
+      "de": "Piran-Pirano",
+      "pt": "Piran-Pirano"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-K1",
+    "name": "Občina Podlehnik",
+    "native_name": "Občina Podlehnik",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344924",
+    "labels": {
+      "en": "Municipality of Podlehnik"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-K2",
+    "name": "Občina Podvelka",
+    "native_name": "Občina Podvelka",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344916",
+    "labels": {
+      "uk": "Подвелка",
+      "pl": "Gmina Podvelka",
+      "ru": "Подвелка",
+      "en": "Municipality of Podvelka",
+      "es": "Podvelka",
+      "fr": "Podvelka",
+      "de": "Podvelka",
+      "pt": "Podvelka"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-K3",
+    "name": "Občina Polzela",
+    "native_name": "Občina Polzela",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344906",
+    "labels": {
+      "en": "Municipality of Polzela"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-K4",
+    "name": "Občina Prebold",
+    "native_name": "Občina Prebold",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344907",
+    "labels": {
+      "en": "Municipality of Prebold",
+      "uk": "Преболд",
+      "de": "Prebold",
+      "pt": "Prebold",
+      "lt": "Preboldo savivaldybė",
+      "lv": "Preboldas pašvaldība",
+      "it": "Prebold",
+      "es": "Prebold",
+      "ru": "Преболд",
+      "fr": "Prebold",
+      "pl": "Gmina Prebold"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-K5",
+    "name": "Občina Preddvor",
+    "native_name": "Občina Preddvor",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239107",
+    "labels": {
+      "en": "Municipality of Preddvor"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-K6",
+    "name": "Občina Prevalje",
+    "native_name": "Občina Prevalje",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344902",
+    "labels": {
+      "lt": "Prevalės",
+      "uk": "Превалє",
+      "pl": "Gmina Prevalje",
+      "ru": "Превалье",
+      "en": "Municipality of Prevalje",
+      "es": "Prevalje",
+      "fr": "Prevalje",
+      "de": "Prevalje",
+      "pt": "Prevalje"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-K7",
+    "name": "Mestna občina Ptuj",
+    "native_name": "Mestna občina Ptuj",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3192240",
+    "labels": {
+      "lt": "Ptujus",
+      "uk": "Птуй",
+      "ru": "Птуй",
+      "en": "Urban Municipality of Ptuj",
+      "es": "Ptuj",
+      "fr": "Ptuj",
+      "de": "Ptuj",
+      "pt": "Ptuj"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-K8",
+    "name": "Občina Ravne na Koroškem",
+    "native_name": "Občina Ravne na Koroškem",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239175",
+    "labels": {
+      "en": "Municipality of Ravne na Koroškem"
+    },
+    "alternate_names": [
+      "Municipality of Ravne na Koroskem"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-K9",
+    "name": "Občina Razkrižje",
+    "native_name": "Občina Razkrižje",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344941",
+    "labels": {
+      "en": "Municipality of Razkrižje"
+    },
+    "alternate_names": [
+      "Municipality of Razkrizje"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-L1",
+    "name": "Občina Ribnica",
+    "native_name": "Občina Ribnica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3191679",
+    "labels": {
+      "en": "Municipality of Ribnica"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-L2",
+    "name": "Občina Ribnica na Pohorju",
+    "native_name": "Občina Ribnica na Pohorju",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344917",
+    "labels": {
+      "en": "Municipality of Ribnica na Pohorju"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-L3",
+    "name": "Občina Ruše",
+    "native_name": "Občina Ruše",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239211",
+    "labels": {
+      "de": "Gemeinde Ruše",
+      "pt": "Município de Ruse",
+      "lt": "Rušės savivaldybė",
+      "lv": "Rušes pašvaldība",
+      "uk": "Руше",
+      "en": "Municipality of Ruše",
+      "it": "Comune di Ruše",
+      "es": "Ruše",
+      "ru": "Руше",
+      "fr": "Municipalité de Ruše",
+      "pl": "Gmina Ruše"
+    },
+    "alternate_names": [
+      "Municipality of Ruse"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-L4",
+    "name": "Občina Šalovci",
+    "native_name": "Občina Šalovci",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344943",
+    "labels": {
+      "en": "Municipality of Šalovci"
+    },
+    "alternate_names": [
+      "Municipality of Salovci"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-L5",
+    "name": "Občina Selnica ob Dravi",
+    "native_name": "Občina Selnica ob Dravi",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344919",
+    "labels": {
+      "en": "Municipality of Selnica ob Dravi"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-L6",
+    "name": "Občina Šempeter - Vrtojba",
+    "native_name": "Občina Šempeter - Vrtojba",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344898",
+    "labels": {
+      "en": "Municipality of Šempeter–Vrtojba"
+    },
+    "alternate_names": [
+      "Municipality of Sempeter-Vrtojba"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-L7",
+    "name": "Občina Šentjur",
+    "native_name": "Občina Šentjur",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3191028",
+    "labels": {
+      "en": "Municipality of Šentjur",
+      "uk": "Шентюр",
+      "de": "Gemeinde Šentjur",
+      "pt": "Sentjur",
+      "lt": "Šentjuro savivaldybė",
+      "lv": "Šentjuras pašvaldība",
+      "it": "Comune di Šentjur",
+      "es": "Šentjur",
+      "ru": "Шентьюр",
+      "fr": "Municipalité de Šentjur",
+      "pl": "Gmina Šentjur"
+    },
+    "alternate_names": [
+      "Municipality of Sentjur"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-L8",
+    "name": "Občina Slovenska Bistrica",
+    "native_name": "Občina Slovenska Bistrica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3190533",
+    "labels": {
+      "pl": "Gmina Slovenska Bistrica",
+      "ru": "Словенска-Бистрица",
+      "uk": "Словенська Бистриця",
+      "en": "Municipality of Slovenska Bistrica",
+      "es": "Bistrica Eslovena",
+      "fr": "Bistrica Slovène",
+      "de": "Slowenische Bistrica",
+      "pt": "Bistrica Eslovena"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-L9",
+    "name": "Občina Šmartno pri Litiji",
+    "native_name": "Občina Šmartno pri Litiji",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344942",
+    "labels": {
+      "en": "Municipality of Šmartno pri Litiji"
+    },
+    "alternate_names": [
+      "Municipality of Smartno pri Litiji"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-M1",
+    "name": "Občina Sodražica",
+    "native_name": "Občina Sodražica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344900",
+    "labels": {
+      "en": "Municipality of Sodražica"
+    },
+    "alternate_names": [
+      "Municipality of Sodrazica"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-M2",
+    "name": "Občina Solčava",
+    "native_name": "Občina Solčava",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344895",
+    "labels": {
+      "de": "Solčava",
+      "ru": "Солчава",
+      "pt": "Solčava",
+      "fr": "Solčava",
+      "uk": "Солчава",
+      "en": "Municipality of Solčava",
+      "it": "Solčava",
+      "pl": "Gmina Solčava",
+      "es": "Solcava Municipio"
+    },
+    "alternate_names": [
+      "Municipality of Solcava"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-M3",
+    "name": "Občina Sveta Ana",
+    "native_name": "Občina Sveta Ana",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344931",
+    "labels": {
+      "de": "Sveta Ana",
+      "pt": "Sveta Ana",
+      "lt": "Šventosios Anos savivaldybė",
+      "lv": "Sveta Anas pašvaldība",
+      "uk": "Света Ана",
+      "en": "Municipality of Sveta Ana",
+      "it": "Sveta Ana",
+      "es": "Sveta Ana",
+      "ru": "Света-Ана",
+      "fr": "Sveta Ana",
+      "pl": "Gmina Sveta Ana"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-M4",
+    "name": "Občina Sveti Andraž v Slovenskih goricah",
+    "native_name": "Občina Sveti Andraž v Slovenskih goricah",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344928",
+    "labels": {
+      "en": "Municipality of Sveti Andraž v Slovenskih Goricah"
+    },
+    "alternate_names": [
+      "Municipality of Sveti Andraz v Slovenskih Goricah"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-M5",
+    "name": "Občina Tabor",
+    "native_name": "Občina Tabor",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344904",
+    "labels": {
+      "uk": "Табор",
+      "en": "Municipality of Tabor"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-M6",
+    "name": "Občina Tišina",
+    "native_name": "Občina Tišina",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344937",
+    "labels": {
+      "en": "Municipality of Tišina"
+    },
+    "alternate_names": [
+      "Municipality of Tisina"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-M7",
+    "name": "Občina Trnovska vas",
+    "native_name": "Občina Trnovska vas",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344927",
+    "labels": {
+      "en": "Municipality of Trnovska Vas"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-M8",
+    "name": "Občina Trzin",
+    "native_name": "Občina Trzin",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344901",
+    "labels": {
+      "en": "Municipality of Trzin"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-M9",
+    "name": "Občina Velika Polana",
+    "native_name": "Občina Velika Polana",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344934",
+    "labels": {
+      "en": "Municipality of Velika Polana"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-N1",
+    "name": "Občina Veržej",
+    "native_name": "Občina Veržej",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344933",
+    "labels": {
+      "en": "Municipality of Veržej"
+    },
+    "alternate_names": [
+      "Municipality of Verzej"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-N2",
+    "name": "Občina Videm",
+    "native_name": "Občina Videm",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239231",
+    "labels": {
+      "en": "Municipality of Videm"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-N3",
+    "name": "Občina Vojnik",
+    "native_name": "Občina Vojnik",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3239202",
+    "labels": {
+      "en": "Municipality of Vojnik"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-N4",
+    "name": "Občina Vransko",
+    "native_name": "Občina Vransko",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344903",
+    "labels": {
+      "en": "Municipality of Vransko"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-N5",
+    "name": "Občina Žalec",
+    "native_name": "Občina Žalec",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3186843",
+    "labels": {
+      "en": "Municipality of Žalec"
+    },
+    "alternate_names": [
+      "Municipality of Zalec"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-N6",
+    "name": "Občina Žetale",
+    "native_name": "Občina Žetale",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344923",
+    "labels": {
+      "en": "Municipality of Žetale"
+    },
+    "alternate_names": [
+      "Municipality of Zetale"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-N7",
+    "name": "Občina Žirovnica",
+    "native_name": "Občina Žirovnica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344893",
+    "labels": {
+      "en": "Municipality of Žirovnica"
+    },
+    "alternate_names": [
+      "Municipality of Zirovnica"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-N8",
+    "name": "Občina Žužemberk",
+    "native_name": "Občina Žužemberk",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3344909",
+    "labels": {
+      "en": "Municipality of Žužemberk"
+    },
+    "alternate_names": [
+      "Municipality of Zuzemberk"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-N9",
+    "name": "Občina Apače",
+    "native_name": "Občina Apače",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "8133579",
+    "labels": {
+      "en": "Municipality of Apače"
+    },
+    "alternate_names": [
+      "Municipality of Apace",
+      "Obcina Apace"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-O1",
+    "name": "Občina Cirkulane",
+    "native_name": "Občina Cirkulane",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "8133580",
+    "labels": {
+      "en": "Municipality of Cirkulane"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-O2",
+    "name": "Občina Gorje",
+    "native_name": "Občina Gorje",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "8986279",
+    "labels": {
+      "en": "Municipality of Gorje",
+      "uk": "Горє",
+      "pl": "Gmina Gorje",
+      "de": "Gorje",
+      "ru": "Горье",
+      "pt": "Gorje",
+      "fr": "Gorje",
+      "it": "Gorje",
+      "es": "Gorje"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-O3",
+    "name": "Občina Kostanjevica na Krki",
+    "native_name": "Občina Kostanjevica na Krki",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "8133581",
+    "labels": {
+      "en": "Municipality of Kostanjevica na Krki"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-O4",
+    "name": "Občina Log - Dragomer",
+    "native_name": "Občina Log - Dragomer",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "8133582",
+    "labels": {
+      "en": "Municipality of Log–Dragomer",
+      "uk": "Лог-Драгомер",
+      "pl": "Gmina Log-Dragomer",
+      "es": "Log-Dragomer",
+      "fr": "Log-Dragomer",
+      "de": "Log-Dragomer",
+      "pt": "Log-Dragomer"
+    },
+    "alternate_names": [
+      "Log–Dragomer",
+      "Municipality of Log-Dragomer"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-O5",
+    "name": "Občina Makole",
+    "native_name": "Občina Makole",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "8133583",
+    "labels": {
+      "en": "Municipality of Makole"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-O6",
+    "name": "Občina Mirna",
+    "native_name": "Občina Mirna",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "11288255",
+    "labels": {
+      "en": "Municipality of Mirna"
+    },
+    "alternate_names": [
+      "Mirna"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-O7",
+    "name": "Občina Mokronog - Trebelno",
+    "native_name": "Občina Mokronog - Trebelno",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "8133584",
+    "labels": {
+      "de": "Gemeinde Mokronog-Trebelno",
+      "ru": "Мокроног-Требелно",
+      "pt": "Mokronog-Trebelno",
+      "fr": "Mokronog-Trebelno",
+      "uk": "Мокроног-Требелно",
+      "en": "Municipality of Mokronog–Trebelno",
+      "it": "Mokronog-Trebelno",
+      "es": "Mokronog-Trebelno",
+      "pl": "Gmina Mokronog-Trebelno"
+    },
+    "alternate_names": [
+      "Municipality of Mokronog-Trebelno"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-O8",
+    "name": "Občina Poljčane",
+    "native_name": "Občina Poljčane",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "8133585",
+    "labels": {
+      "en": "Municipality of Poljčane"
+    },
+    "alternate_names": [
+      "Municipality of Poljcane",
+      "Obcina Poljcane"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-O9",
+    "name": "Občina Rečica ob Savinji",
+    "native_name": "Občina Rečica ob Savinji",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "8133586",
+    "labels": {
+      "en": "Municipality of Rečica ob Savinji"
+    },
+    "alternate_names": [
+      "Municipality of Recica ob Savinji",
+      "Obcina Recica ob Savinji"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-P1",
+    "name": "Občina Renče-Vogrsko",
+    "native_name": "Občina Renče-Vogrsko",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "8133587",
+    "labels": {
+      "it": "Commune di Ranziano-Voghersca",
+      "en": "Municipality of Renče–Vogrsko",
+      "es": "Rence-Vogrsko",
+      "fr": "Rence-Vogrsko",
+      "de": "Rence-Vogrsko",
+      "pt": "Rence-Vogrsko"
+    },
+    "alternate_names": [
+      "Municipality of Rence-Vogrsko",
+      "Obcina Rence-Vogrsko"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-P2",
+    "name": "Občina Šentrupert",
+    "native_name": "Občina Šentrupert",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "8133592",
+    "labels": {
+      "de": "Sankt Ruprecht",
+      "en": "Municipality of Šentrupert",
+      "es": "Sentrupert",
+      "fr": "Sentrupert",
+      "pt": "Sentrupert"
+    },
+    "alternate_names": [
+      "Municipality of Sentrupert",
+      "Obcina Sentrupert"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-P3",
+    "name": "Občina Šmarješke Toplice",
+    "native_name": "Občina Šmarješke Toplice",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "8133593",
+    "labels": {
+      "en": "Municipality of Šmarješke Toplice"
+    },
+    "alternate_names": [
+      "Municipality of Smarjeske Toplice"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-P4",
+    "name": "Občina Središče ob Dravi",
+    "native_name": "Občina Središče ob Dravi",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "8133588",
+    "labels": {
+      "en": "Municipality of Središče ob Dravi"
+    },
+    "alternate_names": [
+      "Municipality of Sredisce ob Dravi",
+      "Obcina Sredisce ob Dravi"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-P5",
+    "name": "Občina Straža",
+    "native_name": "Občina Straža",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "8133589",
+    "labels": {
+      "en": "Municipality of Straža"
+    },
+    "alternate_names": [
+      "Municipality of Straza",
+      "Obcina Straza"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-P6",
+    "name": "Občina Sveta Trojica v Slovenskih goricah",
+    "native_name": "Občina Sveta Trojica v Slovenskih goricah",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "8133590",
+    "labels": {
+      "en": "Municipality of Sveta Trojica v Slovenskih Goricah"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-P7",
+    "name": "Občina Sveti Jurij v Slovenskih goricah",
+    "native_name": "Občina Sveti Jurij v Slovenskih goricah",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "8469236",
+    "labels": {
+      "en": "Municipality of Sveti Jurij v Slovenskih Goricah"
+    }
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-P8",
+    "name": "Občina Sveti Tomaž",
+    "native_name": "Občina Sveti Tomaž",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "8133591",
+    "labels": {
+      "en": "Municipality of Sveti Tomaž"
+    },
+    "alternate_names": [
+      "Municipality of Sveti Tomaz",
+      "Obcina Sveti Tomaz"
+    ]
+  },
+  {
+    "country_code": "SI",
+    "code": "SI-P9",
+    "name": "Občina Ankaran",
+    "native_name": "Občina Ankaran",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "11288217",
+    "labels": {
+      "it": "Comune di Ancarano",
+      "de": "Ankaran",
+      "en": "Municipality of Ankaran",
+      "pl": "Gmina Ankaran",
+      "es": "Ankaran Municipality",
+      "fr": "Ankaran Municipality",
+      "pt": "Ankaran Municipality"
+    }
+  }
+]

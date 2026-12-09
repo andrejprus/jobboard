@@ -9,6 +9,7 @@
 | Карьера | `candidate_profiles`, `candidate_profile_entries`, `candidate_resumes`, `resume_versions`. Предпочтения хранятся в `candidate_profiles.data.job_preferences`. |
 | Работодатель | `company_members`, `company_profiles`, `recruitment_cases`, `recruitment_stage_transitions`. Операции связаны с конкретной компанией. |
 | Сообщения | `conversations`, `messages`, `message_attachments`. Контекст диалога проверяется при обращении. |
+| География | `countries`, `regions`, `cities`. Составной внешний ключ связывает регион и страну поселения. Для прямой связи города со страной действуют отдельные ограничения. Структурированный адрес компании хранит ссылки на эти таблицы. [География](modules/geography.md) |
 | Администрирование | `audit_logs`, `security_events`, `reports`, `api_request_metrics`, `managed_languages`, `translation_versions`. |
 
 Точные имена столбцов, ограничения ключей и индексы определяют [миграции](../database/migrations/). Таблицы данных содержат ссылки на файлы, а доступ к самим файлам проверяют контроллеры. [Политика приватности](privacy.md)

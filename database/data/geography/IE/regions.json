@@ -1,0 +1,356 @@
+[
+  {
+    "country_code": "IE",
+    "code": "IE-CE",
+    "name": "Clare",
+    "native_name": "Clare",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2965479",
+    "labels": {
+      "en": "County Clare"
+    }
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-CN",
+    "name": "An Cabhán",
+    "native_name": "An Cabhán",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2965534",
+    "labels": {
+      "en": "County Cavan"
+    },
+    "alternate_names": [
+      "An Cabhan"
+    ]
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-CO",
+    "name": "Contae Chorcaí",
+    "native_name": "Contae Chorcaí",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2965139",
+    "labels": {
+      "en": "County Cork"
+    }
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-CW",
+    "name": "Ceatharlach",
+    "native_name": "Ceatharlach",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2965767",
+    "labels": {
+      "en": "County Carlow"
+    }
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-D",
+    "name": "Baile Átha Cliath",
+    "native_name": "Baile Átha Cliath",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "7778677",
+    "alternate_names": [
+      "Dublin City"
+    ]
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-DL",
+    "name": "Dún na nGall",
+    "native_name": "Dún na nGall",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2964751",
+    "labels": {
+      "en": "County Donegal"
+    }
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-G",
+    "name": "Contae na Gaillimhe",
+    "native_name": "Contae na Gaillimhe",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2964179",
+    "labels": {
+      "en": "County Galway"
+    }
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-KE",
+    "name": "Cill Dara",
+    "native_name": "Cill Dara",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2963435",
+    "labels": {
+      "en": "County Kildare"
+    },
+    "alternate_names": [
+      "Kildare"
+    ]
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-KK",
+    "name": "Cill Chainnigh",
+    "native_name": "Cill Chainnigh",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2963397",
+    "labels": {
+      "en": "County Kilkenny",
+      "lt": "Kilkenis",
+      "ru": "Килкенни",
+      "uk": "Кілкенні"
+    },
+    "alternate_names": [
+      "Kilkenny"
+    ]
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-KY",
+    "name": "Kerry",
+    "native_name": "Kerry",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2963517",
+    "labels": {
+      "en": "County Kerry"
+    }
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-LD",
+    "name": "An Longfort",
+    "native_name": "An Longfort",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2962839",
+    "labels": {
+      "en": "County Longford"
+    }
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-LH",
+    "name": "Louth",
+    "native_name": "Louth",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2962793",
+    "labels": {
+      "en": "County Louth"
+    }
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-LK",
+    "name": "Limerick City and County Council",
+    "native_name": "Limerick City and County Council",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "11611445",
+    "labels": {
+      "en": "Limerick"
+    }
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-LM",
+    "name": "Liatroim",
+    "native_name": "Liatroim",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2962975",
+    "labels": {
+      "es": "Condado de Leitrim",
+      "fr": "Comté de Leitrim",
+      "it": "Contea di Leitrim",
+      "lt": "Leitrimo grafystė",
+      "uk": "Літрім",
+      "pt": "Condado de Leitrim",
+      "ru": "Литрим"
+    },
+    "alternate_names": [
+      "County Leitrim"
+    ]
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-LS",
+    "name": "Contae Laoise",
+    "native_name": "Contae Laoise",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2963031",
+    "labels": {
+      "en": "County Laois"
+    },
+    "alternate_names": [
+      "Laois"
+    ]
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-MH",
+    "name": "Meath",
+    "native_name": "Meath",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2962661",
+    "labels": {
+      "en": "County Meath"
+    }
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-MN",
+    "name": "Muineachán",
+    "native_name": "Muineachán",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2962567",
+    "alternate_names": [
+      "County Monaghan"
+    ]
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-MO",
+    "name": "Contae Mhaigh Eo",
+    "native_name": "Contae Mhaigh Eo",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2962666",
+    "labels": {
+      "en": "County Mayo"
+    },
+    "alternate_names": [
+      "Mayo County"
+    ]
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-OY",
+    "name": "Uíbh Fhailí",
+    "native_name": "Uíbh Fhailí",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2962187",
+    "labels": {
+      "en": "County Offaly"
+    },
+    "alternate_names": [
+      "Uibh Fhaili"
+    ]
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-RN",
+    "name": "Ros Comáin",
+    "native_name": "Ros Comáin",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2961731",
+    "labels": {
+      "en": "County Roscommon"
+    },
+    "alternate_names": [
+      "Roscommon"
+    ]
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-SO",
+    "name": "Sligeach",
+    "native_name": "Sligeach",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2961422",
+    "labels": {
+      "en": "County Sligo"
+    },
+    "alternate_names": [
+      "Sligo"
+    ]
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-TA",
+    "name": "Tiobraid Árann",
+    "native_name": "Tiobraid Árann",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2961191",
+    "labels": {
+      "en": "County Tipperary"
+    }
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-WD",
+    "name": "County Waterford",
+    "native_name": "County Waterford",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "11611446",
+    "labels": {
+      "en": "Waterford"
+    }
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-WH",
+    "name": "Contae na hIarmhí",
+    "native_name": "Contae na hIarmhí",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2960972",
+    "labels": {
+      "en": "County Westmeath"
+    },
+    "alternate_names": [
+      "Westmeath"
+    ]
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-WW",
+    "name": "Cill Mhantáin",
+    "native_name": "Cill Mhantáin",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2960935",
+    "labels": {
+      "en": "County Wicklow"
+    },
+    "alternate_names": [
+      "Wicklow"
+    ]
+  },
+  {
+    "country_code": "IE",
+    "code": "IE-WX",
+    "name": "Wexford",
+    "native_name": "Wexford",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2960963",
+    "labels": {
+      "en": "County Wexford"
+    }
+  }
+]

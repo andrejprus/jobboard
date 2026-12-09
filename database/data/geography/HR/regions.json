@@ -1,0 +1,389 @@
+[
+  {
+    "country_code": "HR",
+    "code": "HR-01",
+    "name": "Bjelovarsko-bilogorska županija",
+    "native_name": "Bjelovarsko-bilogorska županija",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337511",
+    "labels": {
+      "it": "Bjelovar e Bilogora",
+      "de": "Gespanschaft Bjelovar-Bilogora",
+      "en": "Bjelovar-Bilogora County",
+      "es": "Bjelovar-Bilogora",
+      "fr": "Bjelovar-Bilogora",
+      "pt": "Bjelovar-Bilogora"
+    }
+  },
+  {
+    "country_code": "HR",
+    "code": "HR-02",
+    "name": "Brodsko-posavska županija",
+    "native_name": "Brodsko-posavska županija",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337512",
+    "labels": {
+      "es": "Brod-Posavina",
+      "de": "Gespanschaft Brod-Posavina",
+      "it": "Brod e Posavina",
+      "en": "Brod-Posavina County",
+      "fr": "Brod-Posavina",
+      "pt": "Brod-Posavina"
+    }
+  },
+  {
+    "country_code": "HR",
+    "code": "HR-03",
+    "name": "Dubrovačko-neretvanska županija",
+    "native_name": "Dubrovačko-neretvanska županija",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337513",
+    "labels": {
+      "es": "Dubrovnik - Neretva",
+      "fr": "Dubrovnik-Neretva",
+      "it": "Regione raguseo-narentana",
+      "de": "Gespanschaft Dubrovnik-Neretva",
+      "en": "Dubrovnik-Neretva County",
+      "pt": "Dubrovnik-Neretva",
+      "ru": "Дубровницко-Неретванская жупания",
+      "uk": "Дубровницько-Неретванська жупанія"
+    }
+  },
+  {
+    "country_code": "HR",
+    "code": "HR-04",
+    "name": "Istarska županija",
+    "native_name": "Istarska županija",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337514",
+    "labels": {
+      "es": "Istria",
+      "en": "Istria County",
+      "it": "Regione istriana",
+      "de": "Gespanschaft Istrien",
+      "fr": "Istrie",
+      "pt": "Ístria"
+    }
+  },
+  {
+    "country_code": "HR",
+    "code": "HR-05",
+    "name": "Karlovačka županija",
+    "native_name": "Karlovačka županija",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337515",
+    "labels": {
+      "de": "Gespanschaft Karlovac",
+      "it": "Karlovac",
+      "en": "Karlovac County",
+      "es": "Karlovac",
+      "fr": "Karlovac",
+      "pt": "Karlovac"
+    }
+  },
+  {
+    "country_code": "HR",
+    "code": "HR-06",
+    "name": "Koprivničko-križevačka županija",
+    "native_name": "Koprivničko-križevačka županija",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337518",
+    "labels": {
+      "en": "Koprivnica-Križevci County",
+      "it": "Koprivnica e Krizevci",
+      "de": "Gespanschaft Koprivnica-Križevci",
+      "es": "Koprivnica-Krizevci",
+      "fr": "Koprivnica-Krizevci",
+      "pt": "Koprivnica-Krizevci"
+    },
+    "alternate_names": [
+      "Koprivnica-Krizevci County",
+      "Koprivnica-Križevci"
+    ]
+  },
+  {
+    "country_code": "HR",
+    "code": "HR-07",
+    "name": "Krapinsko-zagorska županija",
+    "native_name": "Krapinsko-zagorska županija",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337519",
+    "labels": {
+      "es": "Krapina-Zagorje",
+      "en": "Krapina-Zagorje County",
+      "it": "Krapina e Zagorje",
+      "de": "Gespanschaft Krapina-Zagorje",
+      "fr": "Krapina-Zagorje",
+      "pt": "Krapina-Zagorje"
+    }
+  },
+  {
+    "country_code": "HR",
+    "code": "HR-08",
+    "name": "Ličko-senjska županija",
+    "native_name": "Ličko-senjska županija",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337520",
+    "labels": {
+      "en": "Lika-Senj County",
+      "it": "Lika e Segna",
+      "de": "Gespanschaft Lika-Senj",
+      "es": "Lika-Senj",
+      "fr": "Lika-Senj",
+      "pt": "Lika-Senj"
+    }
+  },
+  {
+    "country_code": "HR",
+    "code": "HR-09",
+    "name": "Međimurska županija",
+    "native_name": "Međimurska županija",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337521",
+    "labels": {
+      "it": "Regione del Međimurje",
+      "de": "Gespanschaft Međimurje",
+      "en": "Međimurje County",
+      "ru": "Меджимурская жупания",
+      "uk": "Меджимурська жупанія",
+      "es": "Medimurje",
+      "fr": "Medimurje",
+      "pt": "Medimúrje"
+    },
+    "alternate_names": [
+      "Megimurje",
+      "Megimurje County",
+      "Međimurje"
+    ]
+  },
+  {
+    "country_code": "HR",
+    "code": "HR-10",
+    "name": "Osječko-baranjska županija",
+    "native_name": "Osječko-baranjska županija",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337522",
+    "labels": {
+      "es": "Osijek-Baranja",
+      "it": "Osijek e Baranja",
+      "de": "Gespanschaft Osijek-Baranja",
+      "en": "County of Osijek-Baranja",
+      "fr": "Osijek-Baranja",
+      "pt": "Osijek-Baranja"
+    },
+    "alternate_names": [
+      "Osijek-Baranja County"
+    ]
+  },
+  {
+    "country_code": "HR",
+    "code": "HR-11",
+    "name": "Požeško-slavonska županija",
+    "native_name": "Požeško-slavonska županija",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337523",
+    "labels": {
+      "es": "Pozega-Eslavonia",
+      "it": "Pozega e Slavonia",
+      "en": "Požega-Slavonia County",
+      "de": "Gespanschaft Požega-Slawonien",
+      "fr": "Pozega-Slavonia",
+      "pt": "Pozega-Slavonia"
+    },
+    "alternate_names": [
+      "Pozega-Slavonia County",
+      "Požega-Slavonia"
+    ]
+  },
+  {
+    "country_code": "HR",
+    "code": "HR-12",
+    "name": "Primorsko-goranska županija",
+    "native_name": "Primorsko-goranska županija",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337524",
+    "labels": {
+      "es": "Primorje - Gorski Kotar",
+      "it": "Regione litoraneo-montana",
+      "de": "Gespanschaft Primorje-Gorski kotar",
+      "en": "Primorje-Gorski Kotar County",
+      "fr": "Primorje-Gorski Kotar",
+      "pt": "Primorje-Gorski Kotar"
+    }
+  },
+  {
+    "country_code": "HR",
+    "code": "HR-13",
+    "name": "Šibensko-kninska županija",
+    "native_name": "Šibensko-kninska županija",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337525",
+    "labels": {
+      "es": "Sibenik-Knin",
+      "it": "Regione di Sebenico e Tenin",
+      "de": "Gespanschaft Šibenik-Knin",
+      "en": "Šibenik-Knin County",
+      "fr": "Sibenik-Knin",
+      "pt": "Sibenik-Knin"
+    },
+    "alternate_names": [
+      "Sibenik-Knin County",
+      "Šibenik-Knin"
+    ]
+  },
+  {
+    "country_code": "HR",
+    "code": "HR-14",
+    "name": "Sisačko-moslavačka županija",
+    "native_name": "Sisačko-moslavačka županija",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337526",
+    "labels": {
+      "es": "Sisak-Moslavina",
+      "it": "Sisak e Moslavina",
+      "de": "Gespanschaft Sisak-Moslavina",
+      "en": "Sisak-Moslavina County",
+      "fr": "Sisak-Moslavina",
+      "pt": "Sisak-Moslavina"
+    }
+  },
+  {
+    "country_code": "HR",
+    "code": "HR-15",
+    "name": "Splitsko-dalmatinska županija",
+    "native_name": "Splitsko-dalmatinska županija",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337527",
+    "labels": {
+      "es": "Split-Dalmatia",
+      "en": "Split-Dalmatia County",
+      "fr": "Split-Dalmatie",
+      "it": "Regione spalatino-dalmata",
+      "de": "Gespanschaft Split-Dalmatien",
+      "pt": "Split-Dalmatia",
+      "ru": "Сплитско-Далматинская жупания",
+      "uk": "Сплітсько-Далматинська жупанія"
+    }
+  },
+  {
+    "country_code": "HR",
+    "code": "HR-16",
+    "name": "Varaždinska županija",
+    "native_name": "Varaždinska županija",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337528",
+    "labels": {
+      "en": "Varaždin County",
+      "it": "Varazdin",
+      "de": "Gespanschaft Varaždin",
+      "es": "Varazdin",
+      "fr": "Varazdin",
+      "pt": "Varazdin"
+    },
+    "alternate_names": [
+      "Varazdin County",
+      "Varaždin"
+    ]
+  },
+  {
+    "country_code": "HR",
+    "code": "HR-17",
+    "name": "Virovitičko-podravska županija",
+    "native_name": "Virovitičko-podravska županija",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337533",
+    "labels": {
+      "en": "Virovitica-Podravina County",
+      "it": "Virovitica e Podravina",
+      "de": "Gespanschaft Virovitica-Podravina",
+      "es": "Virovitica-Podravina",
+      "fr": "Virovitica-Podravina",
+      "pt": "Virovitica-Podravina"
+    }
+  },
+  {
+    "country_code": "HR",
+    "code": "HR-18",
+    "name": "Vukovarsko-srijemska županija",
+    "native_name": "Vukovarsko-srijemska županija",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337529",
+    "labels": {
+      "es": "Vukovar-Srijem",
+      "it": "Vukovar e Sirmia",
+      "en": "Vukovar-Srijem County",
+      "de": "Gespanschaft Vukovar-Syrmien",
+      "fr": "Vukovar-Srijem",
+      "pt": "Vukovar-Srijem"
+    }
+  },
+  {
+    "country_code": "HR",
+    "code": "HR-19",
+    "name": "Zadarska županija",
+    "native_name": "Zadarska županija",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337530",
+    "labels": {
+      "de": "Gespanschaft Zadar",
+      "it": "Regione zaratina",
+      "en": "Zadar County",
+      "es": "Zadar",
+      "fr": "Zadar",
+      "pt": "Zadar"
+    }
+  },
+  {
+    "country_code": "HR",
+    "code": "HR-20",
+    "name": "Zagrebačka županija",
+    "native_name": "Zagrebačka županija",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337531",
+    "labels": {
+      "it": "Regione di Zagabria",
+      "de": "Gespanschaft Zagreb",
+      "en": "Zagreb County",
+      "es": "Zagreb",
+      "fr": "Zagreb",
+      "pt": "Zagreb"
+    }
+  },
+  {
+    "country_code": "HR",
+    "code": "HR-21",
+    "name": "Grad Zagreb",
+    "native_name": "Grad Zagreb",
+    "type": "capital_city",
+    "source": "geonames",
+    "external_id": "3337532",
+    "labels": {
+      "de": "Stadt Zagreb",
+      "fr": "Ville de Zagreb",
+      "it": "Città di Zagabria",
+      "en": "City of Zagreb",
+      "es": "Zagreb",
+      "pt": "Zagreb"
+    }
+  }
+]

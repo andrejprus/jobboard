@@ -19,10 +19,10 @@ class ProfessionalEditorsTest extends TestCase
 
     public function test_identity_links_phone_and_related_location_are_validated(): void
     {
-        $country = $this->reference('countries', 'lt');
-        $region = $this->reference('regions', 'vilnius-region', $country);
-        $city = $this->reference('cities', 'vilnius', $region);
-        $otherCity = $this->reference('cities', 'riga', $this->reference('countries', 'lv'));
+        $county = $this->geographicRegion('LT', 'LT-VL', 'Vilniaus apskritis');
+        $region = $county->id;
+        $city = $this->geographicCity($county, 'Vilnius')->id;
+        $otherCity = $this->geographicCity($this->geographicRegion('LV', 'LV-RIX', 'Rīga'), 'Rīga')->id;
         $candidate = $this->seeker();
         Sanctum::actingAs($candidate);
         $this->patchJson(self::API.'/profile', [

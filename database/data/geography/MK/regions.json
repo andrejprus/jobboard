@@ -1,0 +1,1337 @@
+[
+  {
+    "country_code": "MK",
+    "code": "MK-01",
+    "name": "Општина Арачиново",
+    "native_name": "Општина Арачиново",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863831",
+    "labels": {
+      "en": "Arachinovo",
+      "es": "Arachinovo",
+      "fr": "Arachinovo",
+      "de": "Arachinovo",
+      "pt": "Arachinovo"
+    },
+    "alternate_names": [
+      "Opstina Aracinovo",
+      "Opština Aračinovo"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-04",
+    "name": "Општина Берово",
+    "native_name": "Општина Берово",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863485",
+    "labels": {
+      "en": "Berovo",
+      "es": "Berovo",
+      "fr": "Berovo",
+      "de": "Berovo",
+      "pt": "Berovo"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-06",
+    "name": "Општина Битола",
+    "native_name": "Општина Битола",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863486",
+    "labels": {
+      "en": "Bitola",
+      "es": "Bitola",
+      "fr": "Bitola",
+      "de": "Bitola",
+      "pt": "Bitola"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-08",
+    "name": "Општина Богданци",
+    "native_name": "Општина Богданци",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "862950",
+    "labels": {
+      "en": "Bogdanci Municipality",
+      "es": "Municipalidad de Bogdanci",
+      "uk": "Богданці",
+      "pl": "Gmina Bogdanci",
+      "ru": "Богданци",
+      "de": "Opština Bogdanci",
+      "pt": "Município de Bogdanci",
+      "lt": "Bogdancio savivaldybė",
+      "lv": "Bogdancu pašvaldība",
+      "it": "Bogdanci",
+      "fr": "Bogdanci"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-11",
+    "name": "Општина Босилово",
+    "native_name": "Општина Босилово",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "862946",
+    "labels": {
+      "en": "Bosilovo Municipality",
+      "es": "Municipalidad de Bosilovo",
+      "uk": "Босилово",
+      "pl": "Gmina Bosiłowo",
+      "ru": "Босилово",
+      "de": "Opština Bosilovo",
+      "pt": "Município de Bosilovo",
+      "lt": "Bosiolovo savivaldybė",
+      "lv": "Bosilovo pašvaldība",
+      "it": "Bosilovo",
+      "fr": "Bosilovo"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-12",
+    "name": "Општина Брвеница",
+    "native_name": "Општина Брвеница",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863835",
+    "labels": {
+      "en": "Brvenica Municipality",
+      "es": "Municipio de Brvenica",
+      "fr": "Brvenitsa",
+      "uk": "Брвениця",
+      "pl": "Gmina Brwenica",
+      "ru": "Брвеница",
+      "de": "Brvenica",
+      "pt": "Brvenica"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-18",
+    "name": "Општина Центар Жупа",
+    "native_name": "Општина Центар Жупа",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863841",
+    "labels": {
+      "en": "Centar Zhupa",
+      "es": "Centar Zhupa",
+      "fr": "Centar Zhupa",
+      "de": "Centar Zhupa",
+      "pt": "Centar Zhupa"
+    },
+    "alternate_names": [
+      "Opstina Centar Zupa",
+      "Opština Centar Župa"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-19",
+    "name": "Opština Češinovo-Obleševo",
+    "native_name": "Opština Češinovo-Obleševo",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "862977",
+    "labels": {
+      "en": "Češinovo-Obleševo",
+      "es": "Municipalidad de Češinovo-Obleševo",
+      "fr": "Tchéchinovo-Obléchévo",
+      "it": "Češinovo-Obleševo",
+      "uk": "Чешиново-Облешево",
+      "pl": "Gmina Czeszinowo-Obleszewo",
+      "de": "Cesinovo-Oblesevo",
+      "pt": "Cesinovo-Oblesevo"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-20",
+    "name": "Општина Чучер-Сандево",
+    "native_name": "Општина Чучер-Сандево",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863842",
+    "labels": {
+      "en": "Chucher Sandevo",
+      "es": "Chucher Sandevo",
+      "fr": "Chucher Sandevo",
+      "de": "Chucher Sandevo",
+      "pt": "Chucher Sandevo"
+    },
+    "alternate_names": [
+      "Opstina Cucer-Sandevo",
+      "Opština Čučer-Sandevo"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-22",
+    "name": "Општина Делчево",
+    "native_name": "Општина Делчево",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863844",
+    "labels": {
+      "en": "Delchevo",
+      "es": "Delchevo",
+      "fr": "Delchevo",
+      "de": "Delchevo",
+      "pt": "Delchevo"
+    },
+    "alternate_names": [
+      "Opstina Delcevo",
+      "Opština Delčevo"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-25",
+    "name": "Општина Демир Капија",
+    "native_name": "Општина Демир Капија",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "862961",
+    "labels": {
+      "en": "Demir Kapija",
+      "es": "Demir Kapija",
+      "fr": "Demir Kapija",
+      "de": "Demir Kapija",
+      "pt": "Demir Kapija"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-28",
+    "name": "Општина Долнени",
+    "native_name": "Општина Долнени",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863849",
+    "labels": {
+      "en": "Dolneni Municipality",
+      "es": "Municipalidad de Dolneni",
+      "uk": "Долнени",
+      "ru": "Долнени",
+      "de": "Opština Dolneni",
+      "pt": "Município de Dolneni",
+      "lt": "Dolnenio savivaldybė",
+      "lv": "Dolnenu pašvaldība",
+      "it": "Dolneni",
+      "fr": "Dolneni",
+      "pl": "Powiat Dolneni"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-33",
+    "name": "Општина Гевгелија",
+    "native_name": "Општина Гевгелија",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863854",
+    "labels": {
+      "en": "Gevgelija",
+      "es": "Gevgelija",
+      "fr": "Gevgelija",
+      "de": "Gevgelija",
+      "pt": "Gevgelija"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-35",
+    "name": "Општина Градско",
+    "native_name": "Општина Градско",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "862974",
+    "labels": {
+      "en": "Gradsko Municipality",
+      "es": "Municipalidad de Gradsko",
+      "uk": "Градсько",
+      "ru": "Градско",
+      "de": "Opština Gradsko",
+      "pt": "Município de Glarus",
+      "lt": "Gradsko savivaldybė",
+      "lv": "Gradsko pašvaldība",
+      "it": "Gradsko",
+      "fr": "Gradsko",
+      "pl": "Gmina Gradsko"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-36",
+    "name": "Ilinden",
+    "native_name": "Ilinden",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863856",
+    "labels": {
+      "en": "Ilinden Municipality",
+      "es": "Municipalidad de Ilinden",
+      "uk": "Ілинден",
+      "pl": "Gmina Ilinden",
+      "ru": "Илинден",
+      "de": "Opština Ilinden",
+      "pt": "Município de Ilinden",
+      "lt": "Ilindeno savivaldybė",
+      "lv": "Ilindenas pašvaldība"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-40",
+    "name": "Општина Карбинци",
+    "native_name": "Општина Карбинци",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "862960",
+    "labels": {
+      "en": "Karbinci Municipality",
+      "es": "Municipalidad de Karbinci",
+      "fr": "Karbinci",
+      "uk": "Карбинці",
+      "ru": "Карбинци",
+      "de": "Opština Karbinci",
+      "pt": "Karbinci",
+      "lt": "Karbinčio savivaldybė",
+      "lv": "Karbinci",
+      "it": "Karbinci",
+      "pl": "Karbinci"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-43",
+    "name": "Општина Кичево",
+    "native_name": "Општина Кичево",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863862",
+    "labels": {
+      "en": "Kichevo",
+      "es": "Kichevo",
+      "fr": "Kichevo",
+      "de": "Kichevo",
+      "pt": "Kichevo"
+    },
+    "alternate_names": [
+      "Opstina Kicevo",
+      "Opština Kičevo"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-46",
+    "name": "Општина Кочани",
+    "native_name": "Општина Кочани",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863865",
+    "labels": {
+      "en": "Kochani",
+      "es": "Kochani",
+      "fr": "Kochani",
+      "de": "Kochani",
+      "pt": "Kochani"
+    },
+    "alternate_names": [
+      "Opstina Kocani",
+      "Opština Kočani"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-47",
+    "name": "Општина Конче",
+    "native_name": "Општина Конче",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "862953",
+    "labels": {
+      "en": "Konche",
+      "es": "Konche",
+      "fr": "Konche",
+      "de": "Konche",
+      "pt": "Konche"
+    },
+    "alternate_names": [
+      "Opstina Konce",
+      "Opština Konče"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-51",
+    "name": "Општина Кратово",
+    "native_name": "Општина Кратово",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "789090",
+    "labels": {
+      "en": "Kratovo",
+      "es": "Kratovo",
+      "fr": "Kratovo",
+      "de": "Kratovo",
+      "pt": "Kratovo"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-52",
+    "name": "Општина Крива Паланка",
+    "native_name": "Општина Крива Паланка",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863869",
+    "labels": {
+      "en": "Kriva Palanka",
+      "es": "Kriva Palanka",
+      "fr": "Kriva Palanka",
+      "de": "Kriva Palanka",
+      "pt": "Kriva Palanka"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-53",
+    "name": "Општина Кривогаштани",
+    "native_name": "Општина Кривогаштани",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863870",
+    "labels": {
+      "en": "Krivogashtani",
+      "es": "Krivogashtani",
+      "fr": "Krivogashtani",
+      "de": "Krivogashtani",
+      "pt": "Krivogashtani"
+    },
+    "alternate_names": [
+      "Opstina Krivogastani",
+      "Opština Krivogaštani"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-54",
+    "name": "Општина Крушево",
+    "native_name": "Општина Крушево",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863871",
+    "labels": {
+      "en": "Krushevo",
+      "es": "Krushevo",
+      "fr": "Krushevo",
+      "de": "Krushevo",
+      "pt": "Krushevo"
+    },
+    "alternate_names": [
+      "Opstina Krusevo",
+      "Opština Kruševo"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-59",
+    "name": "Општина Липково",
+    "native_name": "Општина Липково",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863875",
+    "labels": {
+      "en": "Opstina Lipkovo",
+      "es": "Lipkovo",
+      "fr": "Lipkovo",
+      "de": "Lipkovo",
+      "pt": "Lipkovo"
+    },
+    "alternate_names": [
+      "Opština Lipkovo"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-60",
+    "name": "Општина Лозово",
+    "native_name": "Општина Лозово",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "862975",
+    "labels": {
+      "en": "Lozovo Municipality",
+      "es": "Municipalidad de Lozovo",
+      "uk": "Лозово",
+      "pl": "Gmina Łozowo",
+      "ru": "Лозово",
+      "de": "Opština Lozovo",
+      "pt": "Lozovo",
+      "lt": "Lozovo savivaldybė",
+      "lv": "Lozovo pašvaldība",
+      "it": "Lozovo",
+      "fr": "Lozovo"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-62",
+    "name": "Општина Македонска Каменица",
+    "native_name": "Општина Македонска Каменица",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "862956",
+    "labels": {
+      "en": "Makedonska Kamenica Municipality",
+      "es": "Municipalidad de Makedonska Kamenica",
+      "fr": "Makedonska Kamenica",
+      "uk": "Македонська-Камениця",
+      "ru": "Македонска-Каменица",
+      "de": "Opština Makedonska Kamenica",
+      "pt": "Makedonska Kamencia kommune",
+      "lt": "Makedonijos Kamenicos provincija",
+      "lv": "Maķedonijas Kamenicas province",
+      "it": "Makedonska Kamenica",
+      "pl": "Gmina Makedonska Kamenica"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-69",
+    "name": "Општина Неготино",
+    "native_name": "Општина Неготино",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863881",
+    "labels": {
+      "en": "Negotino",
+      "es": "Negotino",
+      "fr": "Negotino",
+      "de": "Negotino",
+      "pt": "Negotino"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-72",
+    "name": "Општина Ново Село",
+    "native_name": "Општина Ново Село",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "862945",
+    "labels": {
+      "en": "Novo Selo",
+      "es": "Novo Selo",
+      "fr": "Novo Selo",
+      "de": "Novo Selo",
+      "pt": "Novo Selo"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-78",
+    "name": "Општина Пехчево",
+    "native_name": "Општина Пехчево",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "862938",
+    "labels": {
+      "en": "Pehchevo",
+      "es": "Pehchevo",
+      "fr": "Pehchevo",
+      "de": "Pehchevo",
+      "pt": "Pehchevo"
+    },
+    "alternate_names": [
+      "Opstina Pehcevo",
+      "Opština Pehčevo"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-79",
+    "name": "Општина Петровец",
+    "native_name": "Општина Петровец",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863886",
+    "labels": {
+      "en": "Petrovec",
+      "es": "Petrovec",
+      "fr": "Petrovec",
+      "de": "Petrovec",
+      "pt": "Petrovec"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-80",
+    "name": "Општина Пласница",
+    "native_name": "Општина Пласница",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863887",
+    "labels": {
+      "en": "Plasnica Municipality",
+      "es": "Municipalidad de Plasnica",
+      "fr": "Plasnica",
+      "uk": "Пласниця",
+      "de": "Opština Plasnica",
+      "pt": "Município de Plasnica",
+      "lt": "Plasnicos savivaldybė",
+      "lv": "Plasnicas pašvaldība",
+      "it": "Plasnica",
+      "ru": "Пласница",
+      "pl": "Gmina Plasnica"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-83",
+    "name": "Општина Пробиштип",
+    "native_name": "Општина Пробиштип",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863889",
+    "labels": {
+      "en": "Probishtip",
+      "es": "Probishtip",
+      "fr": "Probishtip",
+      "de": "Probishtip",
+      "pt": "Probishtip"
+    },
+    "alternate_names": [
+      "Opstina Probistip",
+      "Opština Probištip"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-84",
+    "name": "Општина Радовиш",
+    "native_name": "Општина Радовиш",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863890",
+    "labels": {
+      "en": "Radovish",
+      "es": "Radovish",
+      "fr": "Radovish",
+      "de": "Radovish",
+      "pt": "Radovish"
+    },
+    "alternate_names": [
+      "Opstina Radovis",
+      "Opština Radoviš"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-85",
+    "name": "Општина Ранковце",
+    "native_name": "Општина Ранковце",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863891",
+    "labels": {
+      "en": "Opstina Rankovce",
+      "es": "Rankovce",
+      "fr": "Rankovce",
+      "de": "Rankovce",
+      "pt": "Rankovce"
+    },
+    "alternate_names": [
+      "Opština Rankovce"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-86",
+    "name": "Општина Ресен",
+    "native_name": "Општина Ресен",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "786339",
+    "labels": {
+      "en": "Resen Municipality",
+      "es": "Municipalidad de Resen",
+      "uk": "Ресен",
+      "pt": "Município de Resen",
+      "de": "Opština Resen",
+      "lt": "Reseno savivaldybė",
+      "lv": "Reseņas pašvaldība",
+      "it": "Resen",
+      "ru": "Ресен",
+      "fr": "Resen",
+      "pl": "Gmina Resen"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-87",
+    "name": "Општина Росоман",
+    "native_name": "Општина Росоман",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "862973",
+    "labels": {
+      "en": "Rosoman Municipality",
+      "es": "Municipalidad de Rosoman",
+      "uk": "Росоман",
+      "de": "Opština Rosoman",
+      "ru": "Росоман",
+      "pt": "Município de Rosoman",
+      "fr": "Rosoman",
+      "it": "Rosoman",
+      "pl": "Gmina Rosoman"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-92",
+    "name": "Општина Сопиште",
+    "native_name": "Општина Сопиште",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863896",
+    "alternate_names": [
+      "Opstina Sopiste",
+      "Opština Sopište",
+      "Sopiste",
+      "Sopište"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-97",
+    "name": "Општина Старо Нагоричане",
+    "native_name": "Општина Старо Нагоричане",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863899",
+    "labels": {
+      "en": "Staro Nagorichane",
+      "es": "Staro Nagorichane",
+      "fr": "Staro Nagorichane",
+      "de": "Staro Nagorichane",
+      "pt": "Staro Nagorichane"
+    },
+    "alternate_names": [
+      "Opstina Staro Nagoricane",
+      "Opština Staro Nagoričane"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-98",
+    "name": "Општина Штип",
+    "native_name": "Општина Штип",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863900",
+    "labels": {
+      "en": "Shtip",
+      "es": "Shtip",
+      "fr": "Shtip",
+      "de": "Shtip",
+      "pt": "Shtip"
+    },
+    "alternate_names": [
+      "Opstina Stip",
+      "Opština Štip"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-A2",
+    "name": "Општина Студеничани",
+    "native_name": "Општина Студеничани",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863903",
+    "labels": {
+      "en": "Studenichani",
+      "es": "Studenichani",
+      "fr": "Studenichani",
+      "de": "Studenichani",
+      "pt": "Studenichani"
+    },
+    "alternate_names": [
+      "Opstina Studenicani",
+      "Opština Studeničani"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-A4",
+    "name": "Општина Свети Николе",
+    "native_name": "Општина Свети Николе",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863905",
+    "labels": {
+      "en": "Sveti Nikole Municipality",
+      "es": "Municipalidad de Sveti Nikole",
+      "fr": "Sveti Nikole",
+      "uk": "Светий Николе",
+      "de": "Opština Sveti Nikole",
+      "pt": "Município de Sveki Nikole",
+      "lt": "Šventosios Nikolės savivaldybė",
+      "lv": "Sveti Nikole pašvaldība",
+      "it": "Sveti Nikole",
+      "ru": "Свети-Николе",
+      "pl": "Gmina Sveti Nikole"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-A5",
+    "name": "Општина Теарце",
+    "native_name": "Општина Теарце",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863906",
+    "labels": {
+      "en": "Tearce Municipality",
+      "es": "Municipalidad de Tearce",
+      "fr": "Tearce",
+      "uk": "Теарце",
+      "de": "Opština Tearce",
+      "pt": "Município de Tearce",
+      "lt": "Tercės savivaldybė",
+      "lv": "Tearces pašvaldība",
+      "it": "Tearce",
+      "ru": "Теарце",
+      "pl": "Gmina Tearce"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-A9",
+    "name": "Општина Василево",
+    "native_name": "Општина Василево",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "862947",
+    "labels": {
+      "en": "Vasilevo",
+      "es": "Vasilevo",
+      "fr": "Vasilevo",
+      "de": "Vasilevo",
+      "pt": "Vasilevo"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-B3",
+    "name": "Општина Вевчани",
+    "native_name": "Општина Вевчани",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863911",
+    "labels": {
+      "en": "Vevchani",
+      "es": "Vevchani",
+      "fr": "Vevchani",
+      "de": "Vevchani",
+      "pt": "Vevchani"
+    },
+    "alternate_names": [
+      "Opstina Vevcani",
+      "Opština Vevčani"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-B4",
+    "name": "Општина Виница",
+    "native_name": "Општина Виница",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863912",
+    "labels": {
+      "en": "Vinica",
+      "es": "Vinica",
+      "fr": "Vinica",
+      "de": "Vinica",
+      "pt": "Vinica"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-B7",
+    "name": "Општина Врапчиште",
+    "native_name": "Општина Врапчиште",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863914",
+    "labels": {
+      "en": "Vrapchishte",
+      "es": "Vrapchishte",
+      "fr": "Vrapchishte",
+      "de": "Vrapchishte",
+      "pt": "Vrapchishte"
+    },
+    "alternate_names": [
+      "Opstina Vrapciste",
+      "Opština Vrapčište"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-C2",
+    "name": "Општина Зелениково",
+    "native_name": "Општина Зелениково",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863918",
+    "labels": {
+      "en": "Zelenikovo",
+      "es": "Zelenikovo",
+      "fr": "Zelenikovo",
+      "de": "Zelenikovo",
+      "pt": "Zelenikovo"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-C3",
+    "name": "Општина Желино",
+    "native_name": "Општина Желино",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863919",
+    "labels": {
+      "en": "Zhelino",
+      "es": "Zhelino",
+      "fr": "Zhelino",
+      "de": "Zhelino",
+      "pt": "Zhelino"
+    },
+    "alternate_names": [
+      "Opstina Zelino",
+      "Opština Želino"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-C6",
+    "name": "Општина Зрновци",
+    "native_name": "Општина Зрновци",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "862958",
+    "labels": {
+      "en": "Zrnovci Municipality",
+      "es": "Municipalidad de Zrnovci",
+      "fr": "Zrnovci",
+      "uk": "Зрновці",
+      "ru": "Зрновци",
+      "pt": "Município de Zrnovci",
+      "de": "Opština Zrnovci",
+      "lt": "Zrnovcio savivaldybė",
+      "lv": "Zrnovci pašvaldība",
+      "it": "Zrnovci",
+      "pl": "Gmina Zrnovci"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-C7",
+    "name": "Општина Боговиње",
+    "native_name": "Општина Боговиње",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863834",
+    "labels": {
+      "fr": "Bogovinyé",
+      "pl": "Bogowińe",
+      "ru": "Боговинье",
+      "en": "Bogovinje",
+      "es": "Bogovinje",
+      "de": "Bogovinje",
+      "pt": "Bogovinje"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-C9",
+    "name": "Општина Чашка",
+    "native_name": "Општина Чашка",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863838",
+    "labels": {
+      "en": "Čaška Municipality",
+      "es": "Municipalidad de Čaška",
+      "fr": "Čaška",
+      "uk": "Чашка",
+      "pl": "Gmina Czaszka",
+      "de": "Opština Čaška",
+      "pt": "Município de Caska",
+      "lt": "Čaškos savivaldybė",
+      "lv": "Čaškas pašvaldība",
+      "it": "Čaška",
+      "ru": "Чашка"
+    },
+    "alternate_names": [
+      "Chashka",
+      "Opstina Caska"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-D2",
+    "name": "Општина Дебар",
+    "native_name": "Општина Дебар",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863843",
+    "labels": {
+      "en": "Debar",
+      "es": "Debar",
+      "fr": "Debar",
+      "de": "Debar",
+      "pt": "Debar"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-D3",
+    "name": "Општина Демир Хисар",
+    "native_name": "Општина Демир Хисар",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863846",
+    "labels": {
+      "en": "Demir Hisar",
+      "es": "Demir Hisar",
+      "fr": "Demir Hisar",
+      "de": "Demir Hisar",
+      "pt": "Demir Hisar"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-D4",
+    "name": "Гостивар",
+    "native_name": "Гостивар",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863855",
+    "labels": {
+      "lv": "Gostivara",
+      "lt": "Gostivaras",
+      "pl": "Gostiwar",
+      "en": "Gostivar",
+      "es": "Gostivar",
+      "fr": "Gostivar",
+      "de": "Gostivar",
+      "pt": "Gostivar"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-D5",
+    "name": "Општина Јегуновце",
+    "native_name": "Општина Јегуновце",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863858",
+    "labels": {
+      "en": "Jegunovce Municipality",
+      "es": "Municipio de Jegunovce",
+      "fr": "Yégounovtsé",
+      "uk": "Єгуновце",
+      "ru": "Егуновце",
+      "de": "Jegunovce",
+      "pt": "Jegunovce"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-D6",
+    "name": "Кавадарци",
+    "native_name": "Кавадарци",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863861",
+    "labels": {
+      "en": "Kavadarci",
+      "es": "Kavadarci",
+      "fr": "Kavadarci",
+      "de": "Kavadarci",
+      "pt": "Kavadarci"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-D7",
+    "name": "Општина Куманово",
+    "native_name": "Општина Куманово",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863873",
+    "labels": {
+      "en": "Kumanovo",
+      "es": "Kumanovo",
+      "fr": "Kumanovo",
+      "de": "Kumanovo",
+      "pt": "Kumanovo"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-D8",
+    "name": "Општина Македонски Брод",
+    "native_name": "Општина Македонски Брод",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863877",
+    "labels": {
+      "en": "Makedonski Brod",
+      "es": "Makedonski Brod",
+      "fr": "Makedonski Brod",
+      "de": "Makedonski Brod",
+      "pt": "Makedonski Brod"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-D9",
+    "name": "Општина Могила",
+    "native_name": "Општина Могила",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863488",
+    "labels": {
+      "en": "Mogila",
+      "es": "Mogila",
+      "fr": "Mogila",
+      "de": "Mogila",
+      "pt": "Mogila"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-E1",
+    "name": "Општина Новаци",
+    "native_name": "Општина Новаци",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863468",
+    "labels": {
+      "en": "Novaci",
+      "es": "Novaci",
+      "fr": "Novaci",
+      "de": "Novaci",
+      "pt": "Novaci"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-E2",
+    "name": "Општина Охрид",
+    "native_name": "Општина Охрид",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863883",
+    "labels": {
+      "en": "Ohrid",
+      "es": "Ohrid",
+      "fr": "Ohrid",
+      "de": "Ohrid",
+      "pt": "Ohrid"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-E3",
+    "name": "Општина Прилеп",
+    "native_name": "Општина Прилеп",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863888",
+    "labels": {
+      "en": "Prilep",
+      "es": "Prilep",
+      "fr": "Prilep",
+      "de": "Prilep",
+      "pt": "Prilep"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-E4",
+    "name": "Општина Маврово и Ростуша",
+    "native_name": "Општина Маврово и Ростуша",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863892",
+    "labels": {
+      "de": "Opština Mavrovo i Rostuša",
+      "en": "Mavrovo and Rostuša Municipality",
+      "es": "Municipalidad de Mavrovo y Rostuša",
+      "fr": "Mavrovo i Rostuše",
+      "it": "Mavrovo e Rostuša",
+      "uk": "Маврово і Ростуша",
+      "pl": "Gmina Mawrowo-Rostusza",
+      "ru": "Маврово и Ростуша",
+      "pt": "Município de Mavroso e Rostusa",
+      "lt": "Marvrovo ir Rostušos savivaldybė",
+      "lv": "Mavrovo un Rostušas pašvaldība"
+    },
+    "alternate_names": [
+      "Mavrovo and Rostusa",
+      "Mavrovo and Rostuša",
+      "Opstina Mavrovo i Rostuse",
+      "Opština Mavrovo i Rostuše"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-E5",
+    "name": "Општина Дојран",
+    "native_name": "Општина Дојран",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "862949",
+    "labels": {
+      "en": "Dojran",
+      "es": "Dojran",
+      "fr": "Dojran",
+      "de": "Dojran",
+      "pt": "Dojran"
+    },
+    "alternate_names": [
+      "Opstina Dojran",
+      "Opština Dojran"
+    ]
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-E6",
+    "name": "Општина Струга",
+    "native_name": "Општина Струга",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863901",
+    "labels": {
+      "en": "Struga",
+      "es": "Struga",
+      "fr": "Struga",
+      "de": "Struga",
+      "pt": "Struga"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-E7",
+    "name": "Општина Струмица",
+    "native_name": "Општина Струмица",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863902",
+    "labels": {
+      "en": "Strumica",
+      "es": "Strumica",
+      "fr": "Strumica",
+      "de": "Strumica",
+      "pt": "Strumica"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-E8",
+    "name": "Општина Тетово",
+    "native_name": "Општина Тетово",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863907",
+    "labels": {
+      "en": "Tetovo",
+      "es": "Tetovo",
+      "fr": "Tetovo",
+      "de": "Tetovo",
+      "pt": "Tetovo"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-E9",
+    "name": "Општина Валандово",
+    "native_name": "Општина Валандово",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "784732",
+    "labels": {
+      "en": "Valandovo Municipality",
+      "es": "Municipalidad de Valandovo",
+      "uk": "Валандово",
+      "ru": "Валандово",
+      "de": "Opština Valandovo",
+      "pt": "Município de Valandovo",
+      "fr": "Valandovo",
+      "it": "Valandovo",
+      "pl": "Gmina Wałandowo"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-F1",
+    "name": "Општина Велес",
+    "native_name": "Општина Велес",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "863909",
+    "labels": {
+      "en": "Veles",
+      "es": "Veles",
+      "fr": "Veles",
+      "de": "Veles",
+      "pt": "Veles"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-F5",
+    "name": "Општина Дебрца",
+    "native_name": "Општина Дебрца",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "7056271",
+    "labels": {
+      "de": "Opština Debarca",
+      "en": "Debarca Municipality",
+      "es": "Municipalidad de Debarca",
+      "fr": "Debrca",
+      "uk": "Дебарця",
+      "pl": "Gmina Debarca",
+      "ru": "Дебарца",
+      "pt": "Município de Debarca",
+      "lt": "Debarcos savivaldybė",
+      "lv": "Debarcas pašvaldība",
+      "it": "Debarca"
+    }
+  },
+  {
+    "country_code": "MK",
+    "code": "MK-F6",
+    "name": "Grad Skopje",
+    "native_name": "Grad Skopje",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "11398357"
+  }
+]

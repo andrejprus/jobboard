@@ -4,6 +4,8 @@ import FormDatePicker from '@/components/forms/FormDatePicker.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
+import LocationSelector from '@/components/forms/LocationSelector.vue';
+import { useGeographyLabels } from '@/modules/geography/labels';
 import FormMultiSelect from '@/components/forms/FormMultiSelect.vue';
 import FormNumberInput from '@/components/forms/FormNumberInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
@@ -18,6 +20,7 @@ import { candidateApi } from '../api';
 import { fieldDefaults, references, remotePreferences, salaryPeriods, salaryTaxTypes, searchStatuses, willingness } from './options';
 
 const language = useLanguageStore();
+const { text: geoText, locale } = useGeographyLabels();
 const form = reactive(structuredClone(fieldDefaults));
 const origin = reactive({ latitude: null, longitude: null });
 const saved = ref(null);
@@ -33,6 +36,18 @@ const errors = ref({});
 const geoError = ref('');
 const locating = ref(false);
 const recommendationsEnabled = ref(null);
+const emptyLocation = () => ({ country: null, region: null, city: null });
+const locationChoice = ref(emptyLocation());
+const locationDetails = ref({});
+const locations = reactive({ countries: {}, regions: {}, cities: {} });
+const locationFields = [
+    { field: 'country', kind: 'countries' }, { field: 'region', kind: 'regions' }, { field: 'city', kind: 'cities' },
+];
+const canAddLocation = computed(() => locationFields.some(({ field, kind }) => {
+    const value = locationChoice.value[field];
+    const current = form[`preferred_${kind}`];
+    return value !== null && !current.includes(value) && current.length < 20;
+}));
 
 const fieldIds = computed(() => Object.fromEntries(Object.keys(errors.value).map((field) => [
     field,
@@ -46,33 +61,13 @@ const pendingPatch = computed(() => saved.value === null ? {} : Object.fromEntri
     }).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(saved.value[key])),
 ));
 
-const selectedCountryIds = computed(() => new Set((options.preferred_countries ?? [])
-    .filter((country) => form.preferred_countries.includes(country.value)).map((country) => country.id)));
-const regionOptions = computed(() => (options.preferred_regions ?? [])
-    .filter((region) => selectedCountryIds.value.size === 0 || selectedCountryIds.value.has(region.parent_id)));
-const cityOptions = computed(() => {
-    const regionsById = new Map((options.preferred_regions ?? []).map((region) => [region.id, region.parent_id]));
-    const regionsByCountry = new Map();
-    for (const id of form.preferred_regions) {
-        const country = regionsById.get(id);
-        const regions = regionsByCountry.get(country) ?? [];
-        regions.push(id);
-        regionsByCountry.set(country, regions);
-    }
-    return (options.preferred_cities ?? []).filter((city) => {
-        const country = regionsById.get(city.parent_id) ?? city.parent_id;
-        const regions = regionsByCountry.get(country) ?? [];
-        return (selectedCountryIds.value.size === 0 || selectedCountryIds.value.has(country))
-            && (!regionsById.has(city.parent_id) || regions.length === 0 || regions.includes(city.parent_id));
-    });
-});
-
 function matches(field) {
     return Object.entries(errors.value).flatMap(([path, messages]) =>
         path === field || path.startsWith(`${field}.`) ? messages : []);
 }
 
-function apply(data) {
+function apply(data, places = {}) {
+    for (const { kind } of locationFields) locations[kind] = places[kind] ?? {};
     const next = Object.fromEntries(Object.keys(fieldDefaults).map((key) => [key, data[key] ?? fieldDefaults[key]]));
     saved.value = structuredClone(next);
     Object.assign(form, next);
@@ -84,8 +79,8 @@ async function loadPreferences() {
     loading.value = true;
     loadError.value = '';
     try {
-        const { data } = await candidateApi.get('/preferences');
-        apply(data);
+        const { data, places } = await candidateApi.get('/preferences');
+        apply(data, places);
     } catch (failure) {
         loadError.value = errorMessage(failure, 'Could not load preferences.');
     } finally {
@@ -112,32 +107,34 @@ async function loadCatalogs() {
     }
 }
 
-function updateCountries(value) {
-    form.preferred_countries = value;
-    form.preferred_regions = form.preferred_regions.filter((id) => regionOptions.value.some((option) => option.id === id));
-    form.preferred_cities = form.preferred_cities.filter((id) => cityOptions.value.some((option) => option.id === id));
-}
-
-function updateRegions(value) {
-    form.preferred_regions = value;
-    form.preferred_cities = form.preferred_cities.filter((id) => cityOptions.value.some((option) => option.id === id));
-}
-
-function approximateLocation() {
-    geoError.value = '';
-    if (!navigator.geolocation) {
-        geoError.value = 'Browser location is unavailable. You can enter approximate coordinates instead.';
-        return;
+function addLocation() {
+    for (const { field, kind } of locationFields) {
+        const value = locationChoice.value[field];
+        const target = form[`preferred_${kind}`];
+        if (value !== null && !target.includes(value) && target.length < 20) {
+            target.push(value);
+            locations[kind][value] = locationDetails.value[field];
+        }
     }
-    locating.value = true;
-    navigator.geolocation.getCurrentPosition(({ coords }) => {
-        origin.latitude = Number(coords.latitude.toFixed(3));
-        origin.longitude = Number(coords.longitude.toFixed(3));
-        locating.value = false;
-    }, () => {
-        geoError.value = 'The browser could not share your location. You can enter approximate coordinates instead.';
-        locating.value = false;
-    }, { enableHighAccuracy: false, maximumAge: 300000, timeout: 8000 });
+    locationChoice.value = emptyLocation();
+}
+
+function removeLocation(kind, value) {
+    const key = `preferred_${kind}`;
+    form[key] = form[key].filter((selected) => selected !== value);
+    if (kind === 'countries' && locations.countries[value]) {
+        const country = locations.countries[value].id;
+        form.preferred_regions = form.preferred_regions.filter((id) => locations.regions[id]?.country_id !== country);
+        form.preferred_cities = form.preferred_cities.filter((id) => locations.cities[id]?.country_id !== country);
+    }
+    if (kind === 'regions') {
+        form.preferred_cities = form.preferred_cities.filter((id) => locations.cities[id]?.region_id !== value);
+    }
+}
+
+function placeName(kind, value) {
+    const record = locations[kind][value];
+    return record?.labels?.[locale.value] ?? record?.name ?? String(value);
 }
 
 async function save() {
@@ -147,8 +144,8 @@ async function save() {
     saveError.value = '';
     errors.value = {};
     try {
-        const { data } = await candidateApi.patch('/preferences', pendingPatch.value);
-        apply(data);
+        const { data, places } = await candidateApi.patch('/preferences', pendingPatch.value);
+        apply(data, places);
         confirmation.value = 'Work preferences saved.';
     } catch (failure) {
         errors.value = failure?.response?.data?.errors ?? {};
@@ -197,16 +194,19 @@ onMounted(() => {
           </div>
         </SettingsSection>
 
-        <SettingsSection title="Locations">
-          <div class="grid gap-4 sm:grid-cols-3">
-            <FormField id="preferred_countries" name="preferred_countries" label="Countries" :error="matches('preferred_countries')">
-              <FormMultiSelect :model-value="form.preferred_countries" :options="options.preferred_countries ?? []" :size="4" :loading="catalogsLoading" @update:model-value="updateCountries" />
-            </FormField>
-            <FormField id="preferred_regions" name="preferred_regions" label="Regions" :error="matches('preferred_regions')">
-              <FormMultiSelect :model-value="form.preferred_regions" :options="regionOptions" :size="4" :loading="catalogsLoading" @update:model-value="updateRegions" />
-            </FormField>
-            <FormField id="preferred_cities" name="preferred_cities" label="Cities" :error="matches('preferred_cities')">
-              <FormMultiSelect v-model="form.preferred_cities" :options="cityOptions" :size="4" :loading="catalogsLoading" />
+        <SettingsSection :title="geoText('location')">
+          <LocationSelector v-model="locationChoice" id="preferred_countries" @selection-change="locationDetails = $event" />
+          <UiButton variant="secondary" :disabled="!canAddLocation" @click="addLocation">{{ geoText('addPreference') }}</UiButton>
+          <div v-for="{ kind } in locationFields" :key="kind">
+            <FormField v-if="form[`preferred_${kind}`].length || matches(`preferred_${kind}`).length"
+              :id="kind === 'countries' ? 'preferred_saved_countries' : `preferred_${kind}`" :label="geoText(kind)"
+              :error="matches(`preferred_${kind}`)">
+              <ul class="flex flex-wrap gap-2">
+                <li v-for="value in form[`preferred_${kind}`]" :key="value">
+                  <UiButton variant="secondary" size="sm" :aria-label="geoText('removePreference', { name: placeName(kind, value) })"
+                    @click="removeLocation(kind, value)">{{ placeName(kind, value) }} <span aria-hidden="true">×</span></UiButton>
+                </li>
+              </ul>
             </FormField>
           </div>
           <div class="grid gap-4 sm:grid-cols-2">

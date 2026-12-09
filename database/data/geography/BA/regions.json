@@ -1,0 +1,70 @@
+[
+  {
+    "country_code": "BA",
+    "code": "BA-01",
+    "name": "Federacija Bosne i Hercegovine",
+    "native_name": "Federacija Bosne i Hercegovine",
+    "type": "entity",
+    "source": "geonames",
+    "external_id": "3229999",
+    "labels": {
+      "es": "Federación de Bosnia y Herzegovina",
+      "en": "Federation of Bosnia and Herzegovina",
+      "fr": "Fédération de Bosnie-et-Herzégovine",
+      "de": "Föderation Bosnien und Herzegowina",
+      "ru": "Федерация Боснии и Герцеговины",
+      "it": "Federazione di Bosnia ed Erzegovina",
+      "pt": "Federação da Bósnia e Herzegovina",
+      "uk": "Федерація Боснії і Герцеговини"
+    },
+    "alternate_names": [
+      "Federation of B&H"
+    ]
+  },
+  {
+    "country_code": "BA",
+    "code": "BA-02",
+    "name": "Republika Srpska",
+    "native_name": "Republika Srpska",
+    "type": "entity",
+    "source": "geonames",
+    "external_id": "3230000",
+    "labels": {
+      "es": "República Serbia",
+      "fr": "République serbe de Bosnie",
+      "it": "Repubblica Serba di Bosnia ed Erzegovina",
+      "pt": "República Srpska",
+      "ru": "Республика Сербская",
+      "uk": "Республіка Сербська"
+    },
+    "alternate_names": [
+      "Srpska"
+    ]
+  },
+  {
+    "country_code": "BA",
+    "code": "BA-BRC",
+    "name": "Brčko distrikt",
+    "native_name": "Brčko distrikt",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "3294903",
+    "labels": {
+      "de": "Brčko-Distrikt",
+      "en": "Brčko District",
+      "it": "Distretto di Brčko",
+      "es": "Distrito de Brčko",
+      "pt": "Brcko",
+      "fr": "Brčko",
+      "et": "Brčko ringkond",
+      "lt": "Brčko apygarda",
+      "uk": "Округ Брчко",
+      "pl": "Dystrykt Brczko",
+      "ru": "Округ Брчко",
+      "lv": "Brčko apgabals"
+    },
+    "alternate_names": [
+      "Brcko District"
+    ]
+  }
+]

@@ -1,0 +1,363 @@
+[
+  {
+    "country_code": "FR",
+    "code": "FR-20R",
+    "name": "Corse",
+    "native_name": "Corse",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3023519",
+    "labels": {
+      "en": "Corsica",
+      "de": "Korsika",
+      "it": "Corsica",
+      "es": "Córcega",
+      "pt": "Córsega"
+    }
+  },
+  {
+    "country_code": "FR",
+    "code": "FR-971",
+    "name": "Guadeloupe",
+    "native_name": "Guadeloupe",
+    "type": "overseas_region",
+    "source": "geonames",
+    "external_id": "3579143",
+    "labels": {
+      "es": "Guadalupe",
+      "it": "Guadalupa",
+      "lt": "Gvadelupa",
+      "lv": "Gvadelupa",
+      "pl": "Gwadelupa",
+      "pt": "Guadalupe",
+      "ru": "Гваделупа",
+      "uk": "Гваделупа"
+    }
+  },
+  {
+    "country_code": "FR",
+    "code": "FR-972",
+    "name": "Martinique",
+    "native_name": "Martinique",
+    "type": "overseas_region",
+    "source": "geonames",
+    "external_id": "3570311",
+    "labels": {
+      "es": "Martinica",
+      "it": "Martinica",
+      "lt": "Martinika",
+      "lv": "Martinika",
+      "pl": "Martynika",
+      "pt": "Martinica",
+      "ru": "Мартиника",
+      "uk": "Мартиніка"
+    }
+  },
+  {
+    "country_code": "FR",
+    "code": "FR-973",
+    "name": "Guyane",
+    "native_name": "Guyane",
+    "type": "overseas_region",
+    "source": "geonames",
+    "external_id": "3381670",
+    "labels": {
+      "fr": "Guyane Française",
+      "en": "French Guiana",
+      "de": "Französisch-Guayana",
+      "es": "Guayana Francesa",
+      "et": "Prantsuse Guajaana",
+      "it": "Guyana francese",
+      "lt": "Prancūzijos Gviana",
+      "lv": "Francijas Gviāna",
+      "pl": "Gujana Francuska",
+      "pt": "Guiana Francesa",
+      "ru": "Французская Гвиана",
+      "uk": "Французька Гвіана"
+    }
+  },
+  {
+    "country_code": "FR",
+    "code": "FR-974",
+    "name": "La Réunion",
+    "native_name": "La Réunion",
+    "type": "overseas_region",
+    "source": "geonames",
+    "external_id": "935317",
+    "labels": {
+      "de": "Réunion",
+      "en": "Réunion",
+      "es": "Reunión",
+      "et": "Réunion",
+      "it": "Riunione",
+      "lt": "Reunjonas",
+      "lv": "Reinjona",
+      "pl": "Reunion",
+      "pt": "Reunião",
+      "ru": "Реюньон",
+      "uk": "Реюньйон"
+    }
+  },
+  {
+    "country_code": "FR",
+    "code": "FR-976",
+    "name": "Mayotte",
+    "native_name": "Mayotte",
+    "type": "overseas_region",
+    "source": "geonames",
+    "external_id": "1024031",
+    "labels": {
+      "lt": "Mayotte’as",
+      "lv": "Majota",
+      "pl": "Majotta",
+      "ru": "Майотта",
+      "uk": "Майот"
+    }
+  },
+  {
+    "country_code": "FR",
+    "code": "FR-ARA",
+    "name": "Auvergne-Rhône-Alpes",
+    "native_name": "Auvergne-Rhône-Alpes",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "11071625",
+    "labels": {
+      "it": "Alvernia-Rodano-Alpi",
+      "pt": "Auvérnia-Ródano-Alpes",
+      "ru": "Овернь — Рона — Альпы",
+      "lt": "Overnė-Rona-Alpės",
+      "lv": "Overņa-Rona-Alpi",
+      "uk": "Овернь-Рона-Альпи",
+      "es": "Auvernia-Ródano-Alpes",
+      "pl": "Owernia-Rodan-Alpy"
+    },
+    "alternate_names": [
+      "Auvergne-Rhone-Alpes"
+    ]
+  },
+  {
+    "country_code": "FR",
+    "code": "FR-BFC",
+    "name": "Bourgogne-Franche-Comté",
+    "native_name": "Bourgogne-Franche-Comté",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "11071619",
+    "labels": {
+      "it": "Borgogna-Franca Contea",
+      "pt": "Borgonha-Franco-Condado",
+      "ru": "Бургундия — Франш-Конте",
+      "lt": "Burgundija–Franš Kontė",
+      "lv": "Burgundija—Franškontē",
+      "uk": "Бургундія-Франш-Конте",
+      "es": "Borgoña-Franco Condado",
+      "pl": "Burgundia-Franche-Comté"
+    },
+    "alternate_names": [
+      "Bourgogne-Franche-Comte"
+    ]
+  },
+  {
+    "country_code": "FR",
+    "code": "FR-BRE",
+    "name": "Bretagne",
+    "native_name": "Bretagne",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3030293",
+    "labels": {
+      "es": "Bretaña",
+      "en": "Brittany Region",
+      "pl": "Bretania",
+      "fr": "Région Bretagne",
+      "it": "Bretagna",
+      "pt": "Bretanha",
+      "ru": "Бретань",
+      "uk": "Бретань",
+      "lt": "Bretanė",
+      "lv": "Bretaņa"
+    },
+    "alternate_names": [
+      "Brittany"
+    ]
+  },
+  {
+    "country_code": "FR",
+    "code": "FR-CVL",
+    "name": "Centre-Val de Loire",
+    "native_name": "Centre-Val de Loire",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3027939",
+    "labels": {
+      "it": "Centro-Valle della Loira",
+      "es": "Centro-Valle de Loira",
+      "pt": "Centro-Vale do Loire",
+      "ru": "Центр — Долина Луары",
+      "lt": "Centras",
+      "lv": "Centrs-Valdeluāra",
+      "uk": "Центр — Долина Луари",
+      "et": "Keskpiirkond",
+      "pl": "Region Centralny-Dolina Loary"
+    }
+  },
+  {
+    "country_code": "FR",
+    "code": "FR-GES",
+    "name": "Grand Est",
+    "native_name": "Grand Est",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "11071622",
+    "labels": {
+      "pt": "Grande Leste",
+      "ru": "Гранд-Эст",
+      "lt": "Grand Estas",
+      "lv": "Grandesta",
+      "uk": "Гранд-Ест",
+      "es": "Gran Este",
+      "it": "Gran Este"
+    }
+  },
+  {
+    "country_code": "FR",
+    "code": "FR-HDF",
+    "name": "Hauts-de-France",
+    "native_name": "Hauts-de-France",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "11071624",
+    "labels": {
+      "it": "Nord-Passo di Calais-Piccardia",
+      "pt": "Altos da França",
+      "lt": "Aukštutinė Prancūzija",
+      "lv": "Odefransa",
+      "uk": "О-де-Франс",
+      "es": "Alta Francia",
+      "ru": "О-де-Франс"
+    }
+  },
+  {
+    "country_code": "FR",
+    "code": "FR-IDF",
+    "name": "Région Île-de-France",
+    "native_name": "Région Île-de-France",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3012874",
+    "labels": {
+      "en": "Île-de-France Region",
+      "de": "Île-de-France",
+      "es": "Isla de Francia",
+      "pt": "Ilha de França",
+      "it": "Île-de-France",
+      "ru": "Иль-де-Франс",
+      "lt": "Il de Fransas",
+      "lv": "Ildefransa",
+      "uk": "Іль-де-Франс",
+      "et": "Île-de-France",
+      "pl": "Île-de-France"
+    },
+    "alternate_names": [
+      "Ile-de-France"
+    ]
+  },
+  {
+    "country_code": "FR",
+    "code": "FR-NAQ",
+    "name": "Nouvelle-Aquitaine",
+    "native_name": "Nouvelle-Aquitaine",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "11071620",
+    "labels": {
+      "it": "Aquitania-Limosino-Poitou-Charentes",
+      "en": "New Aquitaine",
+      "es": "Nueva Aquitania",
+      "de": "Neuguitanien",
+      "pt": "Nova Aquitânia"
+    }
+  },
+  {
+    "country_code": "FR",
+    "code": "FR-NOR",
+    "name": "Normandie",
+    "native_name": "Normandie",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "11071621",
+    "labels": {
+      "en": "Normandy",
+      "it": "Normandia",
+      "es": "Normandía",
+      "pt": "Normandia",
+      "uk": "Нормандія",
+      "ru": "Нормандия",
+      "pl": "Normandia"
+    }
+  },
+  {
+    "country_code": "FR",
+    "code": "FR-OCC",
+    "name": "Région Occitanie",
+    "native_name": "Région Occitanie",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "11071623",
+    "labels": {
+      "en": "Occitanie",
+      "it": "Occitania",
+      "de": "Okzitanien",
+      "es": "Occitania",
+      "pt": "Occitânia"
+    }
+  },
+  {
+    "country_code": "FR",
+    "code": "FR-PAC",
+    "name": "Région Provence-Alpes-Côte d'Azur",
+    "native_name": "Région Provence-Alpes-Côte d'Azur",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "2985244",
+    "labels": {
+      "es": "Provenza-Alpes-Costa Azul",
+      "pl": "Prowansja-Alpy-Lazurowe Wybrzeże",
+      "de": "Provence-Alpes-Côte d’Azur",
+      "et": "Provence-Alpes-Côte d'Azur",
+      "it": "Provenza-Alpi-Costa Azzurra",
+      "lt": "Provansas-Alpės-Žydrasis Krantas",
+      "pt": "Provença-Alpes-Costa Azul",
+      "ru": "Прованс — Альпы — Лазурный Берег",
+      "en": "Provence-Alpes-Côte d'Azur Region",
+      "lv": "Provansa-Alpi-Azūra Krasts",
+      "uk": "Прованс-Альпи-Лазурний берег"
+    },
+    "alternate_names": [
+      "Provence-Alpes-Cote d'Azur"
+    ]
+  },
+  {
+    "country_code": "FR",
+    "code": "FR-PDL",
+    "name": "Région Pays de la Loire",
+    "native_name": "Région Pays de la Loire",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "2988289",
+    "labels": {
+      "es": "Países del Loira",
+      "en": "Pays de la Loire Region",
+      "de": "Pays de la Loire",
+      "pt": "País do Loire",
+      "it": "Paesi della Loira",
+      "lt": "Luaros kraštas",
+      "lv": "Luāra",
+      "uk": "Пеї-де-ла-Луар",
+      "pl": "Kraj Loary",
+      "ru": "Пеи-де-ла-Луар",
+      "et": "Pays de la Loire"
+    }
+  }
+]

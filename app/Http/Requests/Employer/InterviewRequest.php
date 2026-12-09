@@ -22,7 +22,7 @@ class InterviewRequest extends FormRequest
             'application_id' => [$this->isMethod('POST') ? 'required' : 'prohibited', 'integer', 'min:1'],
             'starts_at' => ['required_unless:status,cancelled,completed', 'date', 'after:now'],
             'ends_at' => ['required_unless:status,cancelled,completed', 'date', 'after:starts_at'],
-            'timezone' => ['required_unless:status,cancelled,completed', 'timezone'],
+            'timezone' => ['sometimes', 'nullable', 'timezone'],
             'format' => ['required_unless:status,cancelled,completed', Rule::in(['remote', 'onsite', 'phone'])],
             'location' => ['nullable', Rule::when($this->input('format') === 'remote', ['url:https']), 'string', 'max:500'],
             'contact' => ['nullable', 'string', 'max:255'],

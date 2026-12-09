@@ -4,24 +4,30 @@ import { useRoute } from 'vue-router';
 import api, { errorMessage } from '@/services/api';
 import CandidateSummary from '@/components/ui/CandidateSummary.vue';
 import SkillPicker from '@/components/SkillPicker.vue';
+import LocationSelector from '@/components/forms/LocationSelector.vue';
+import { useGeographyLabels } from '@/modules/geography/labels';
 
 const route = useRoute();
+const { text } = useGeographyLabels();
+const location = ref({ country: null, region: null, city: null });
 const candidates = ref([]);
 const page = ref(1);
 const lastPage = ref(1);
 const total = ref(0);
-const filters = ref({ profession: '', country: '', city: '', experience: '', qualification: '', education: '', certificate: '', language: '', work_format: '', available_by: '' });
-const filterLabels = { profession: 'Profession', country: 'Country', city: 'City', experience: 'Minimum years of experience', qualification: 'Qualification', education: 'Education level', certificate: 'Certificate', language: 'Language', work_format: 'Work format', available_by: 'Available by' };
+const filters = ref({ profession: '', experience: '', qualification: '', education: '', certificate: '', language: '', work_format: '', available_by: '' });
+const filterLabels = { profession: 'Profession', experience: 'Minimum years of experience', qualification: 'Qualification', education: 'Education level', certificate: 'Certificate', language: 'Language', work_format: 'Work format', available_by: 'Available by' };
 const loading = ref(false);
 const error = ref('');
 const searchQuery = ref('');
 const selectedSkills = ref([]);
+const showLocation = ref(false);
 
 const search = async (targetPage = 1) => {
     loading.value = true;
     error.value = '';
     try {
-        const params = Object.fromEntries(Object.entries(filters.value).filter(([, value]) => value !== ''));
+        const geography = { country_code: location.value.country, region_id: location.value.region, city_id: location.value.city };
+        const params = Object.fromEntries(Object.entries({ ...filters.value, ...geography }).filter(([, value]) => value != null && value !== ''));
         if (route.query.company_id) params.company_id = route.query.company_id;
         if (targetPage > 1) params.page = targetPage;
         if (searchQuery.value.trim()) params.search = searchQuery.value.trim();
@@ -63,8 +69,9 @@ watch(() => route.query.company_id, () => search(), { immediate: true });
                     <SkillPicker v-model="selectedSkills" label="Skills (Smart Search)" input-id="candidate-skills" />
                 </div>
             </div>
-            <details class="mt-5">
+            <details class="mt-5" @toggle="showLocation = $event.target.open">
                 <summary class="cursor-pointer text-sm font-semibold text-strong">Advanced filters</summary>
+                <div v-if="showLocation" class="mt-3"><LocationSelector v-model="location" :label="text('location')" /></div>
                 <div class="mt-3 grid gap-3 sm:grid-cols-3">
                     <label v-for="(label, name) in filterLabels" :key="name" class="grid gap-1 text-sm font-medium text-secondary">
                         {{ label }}

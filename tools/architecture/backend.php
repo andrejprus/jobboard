@@ -20,6 +20,11 @@ use RecursiveIteratorIterator;
 use RuntimeException;
 use Throwable;
 
+/**
+ * Inspect explicit Laravel API boundaries without booting the app.
+ * Values are followed within one method. Arbitrary service calls and possible lazy loads
+ * need separate integration tests.
+ */
 final class BackendArchitecture
 {
     private const MODEL = 'model';
@@ -132,8 +137,9 @@ final class BackendArchitecture
     {
         $remaining = [];
         foreach ($baseline as $row) {
-            if (! is_array($row) || ! isset($row['path'], $row['rule'], $row['digest'], $row['count'])
+            if (! is_array($row) || ! isset($row['path'], $row['rule'], $row['digest'], $row['scope'], $row['source'], $row['count'])
                 || ! is_string($row['path']) || ! is_string($row['rule']) || ! is_string($row['digest'])
+                || ! is_string($row['scope']) || ! is_string($row['source'])
                 || ! preg_match('/\A[0-9a-f]{64}\z/', $row['digest']) || ! is_int($row['count']) || $row['count'] < 1) {
                 throw new InvalidArgumentException('Malformed architecture baseline entry.');
             }
@@ -280,9 +286,24 @@ final class BackendArchitecture
         foreach ($node->getSubNodeNames() as $property) {
             $this->walk($node->$property, $variables, $path, $scope, $resource, $httpReturn);
         }
+        if ($node instanceof Stmt\Expression && $node->expr instanceof Expr\MethodCall) {
+            $query = $node->expr;
+            while ($query instanceof Expr\MethodCall) {
+                $query = $query->var;
+            }
+            if ($query instanceof Expr\Variable && is_string($query->name)) {
+                $current = $variables[$query->name] ?? null;
+                $result = $this->type($node->expr, $variables);
+                if ($current !== null && $result !== null && in_array($current['kind'], self::BUILDERS, true)
+                    && $current['kind'] === $result['kind'] && $result['bounded']) {
+                    $variables[$query->name] = $result;
+                }
+            }
+        }
         if (($node instanceof Expr\Assign || $node instanceof Expr\AssignRef) && $node->var instanceof Expr\Variable && is_string($node->var->name)) {
             $type = $this->type($node->expr, $variables);
             if ($type === null && $this->isPayload($node->expr)) {
+                // An array captures the values at assignment, even when a variable is reassigned later.
                 $type = ['kind' => 'payload', 'source' => $node->expr, 'variables' => $variables];
             }
             $variables[$node->var->name] = $type;
@@ -432,6 +453,12 @@ final class BackendArchitecture
         if ($node instanceof Expr\New_ && $this->isModel($model = $this->name($node->class))) {
             return $this->typed(self::MODEL, $node, $model);
         }
+        if ($node instanceof Expr\New_ && $this->name($node->class) === 'illuminate\database\eloquent\collection') {
+            return $this->typed('models', $node, bounded: true);
+        }
+        if ($node instanceof Expr\FuncCall && $this->name($node->name) === 'request' && $this->argument($node) === null) {
+            return $this->typed('request', $node);
+        }
         if ($node instanceof Expr\FuncCall && $this->name($node->name) === 'collect') {
             $data = $this->type($this->argument($node), $variables);
 
@@ -460,15 +487,12 @@ final class BackendArchitecture
         }
         if ($node instanceof Expr\MethodCall || $node instanceof Expr\NullsafeMethodCall) {
             $method = $this->identifier($node->name);
-            if ($method === 'user' && $node->var instanceof Expr\FuncCall && $this->name($node->var->name) === 'request') {
-                return $this->typed(self::MODEL, $node, 'app\models\user');
-            }
             $receiver = $this->type($node->var, $variables);
             if ($receiver !== null && $receiver['kind'] !== 'payload') {
                 $type = $this->chain($node, $method, $receiver);
                 if ($type !== null) {
                     $type['origins'] = $receiver['origins'] ?? [];
-                    if ($node->var instanceof Expr\Variable && $receiver['source'] !== $node->var) {
+                    if ($node->var instanceof Expr\Variable && ! $receiver['source'] instanceof Expr\Variable) {
                         $type['origins'][] = $receiver['source'];
                     }
                 }
@@ -543,8 +567,11 @@ final class BackendArchitecture
             return true;
         }
         if ($node instanceof Expr\StaticCall) {
-            return $this->name($node->class) === 'illuminate\support\facades\validator'
-                && in_array($this->identifier($node->name), ['make', 'validate'], true);
+            $class = $this->name($node->class);
+            $method = $this->identifier($node->name);
+
+            return $class === 'illuminate\support\facades\validator' && in_array($method, ['make', 'validate'], true)
+                || $class === 'illuminate\support\facades\request' && in_array($method, self::VALIDATION, true);
         }
         if ($node instanceof Expr\MethodCall || $node instanceof Expr\NullsafeMethodCall) {
             return in_array($this->identifier($node->name), self::VALIDATION, true)
@@ -583,10 +610,22 @@ final class BackendArchitecture
         if ($node instanceof Expr\Assign || $node instanceof Expr\AssignOp || $node instanceof Expr\AssignRef
             || $node instanceof Expr\PreInc || $node instanceof Expr\PostInc || $node instanceof Expr\PreDec || $node instanceof Expr\PostDec) {
             return ($node->var instanceof Expr\PropertyFetch || $node->var instanceof Expr\ArrayDimFetch)
-                && $this->onResource($node->var);
+                && $this->mutatesModel($node->var->var, $variables);
         }
 
         return false;
+    }
+
+    private function mutatesModel(Expr $target, array $variables): bool
+    {
+        while ($target instanceof Expr\PropertyFetch || $target instanceof Expr\ArrayDimFetch) {
+            if ($target instanceof Expr\PropertyFetch && $this->isThis($target->var) && $this->identifier($target->name) === 'resource') {
+                return true;
+            }
+            $target = $target->var;
+        }
+
+        return ($this->type($target, $variables)['kind'] ?? null) === self::MODEL;
     }
 
     private function onResource(Expr $node): bool
@@ -605,6 +644,7 @@ final class BackendArchitecture
 
     private function report(string $rule, Expr $node, string $path, string $scope, ?array $type = null): void
     {
+        // Include assignments that supplied the value without making line shifts change the fingerprint.
         $nodes = $type === null ? [$node] : [$node, $type['source'], ...($type['origins'] ?? [])];
         $source = implode(' <- ', array_unique(array_map($this->printer->prettyPrintExpr(...), $nodes)));
         $this->findings[] = [

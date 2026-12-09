@@ -18,7 +18,6 @@ final class CityResource extends LocationResource
             'latitude' => $this->latitude === null ? null : (float) $this->latitude,
             'longitude' => $this->longitude === null ? null : (float) $this->longitude,
             'population' => $this->population,
-            'timezone' => $this->timezone,
             'is_capital' => (bool) $this->is_capital,
             'is_regional_capital' => (bool) $this->is_regional_capital,
             'has_children' => false,

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Candidate\CandidateDirectoryRequest;
 use App\Http\Resources\CandidateDirectoryResource;
 use App\Models\Company;
 use App\Models\JobListing;
@@ -12,6 +13,7 @@ use App\Support\Cabinets\CandidateMatchEvidence;
 use App\Support\Cabinets\CandidateVisibility;
 use App\Support\Candidates\CandidateActivity;
 use App\Support\Companies\CompanyAccess;
+use App\Support\Geography\LocationFilters;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,26 +21,11 @@ use Illuminate\Support\Facades\DB;
 
 class CandidateController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(CandidateDirectoryRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'search' => 'nullable|string|max:255',
-            'profession' => 'nullable|string|max:100',
-            'country' => 'nullable|string|max:100',
-            'city' => 'nullable|string|max:100',
-            'qualification' => 'nullable|string|max:100',
-            'experience' => 'nullable|numeric|min:0|max:100',
-            'relocate' => 'nullable|boolean',
-            'language' => 'nullable|string|max:100',
-            'education' => 'nullable|string|max:150',
-            'certificate' => 'nullable|string|max:150',
-            'work_format' => 'nullable|string|max:150',
-            'available_by' => 'nullable|date_format:Y-m-d',
-            'salary_max' => 'nullable|numeric|min:0|max:1000000000',
-            'currency' => 'required_with:salary_max|nullable|alpha:ascii|size:3',
-        ]);
+        $data = $request->validated();
         $company = $this->company($request);
-        $query = CandidateVisibility::query($company)->with(['skills', 'settings', 'careerProfile']);
+        $query = LocationFilters::candidates(CandidateVisibility::query($company), $data)->with(['skills', 'settings', 'careerProfile']);
 
         $search = trim($data['search'] ?? '');
         if ($search !== '') {

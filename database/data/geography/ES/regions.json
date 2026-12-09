@@ -1,0 +1,424 @@
+[
+  {
+    "country_code": "ES",
+    "code": "ES-AN",
+    "name": "Andalucía",
+    "native_name": "Andalucía",
+    "type": "autonomous_community",
+    "source": "geonames",
+    "external_id": "2593109",
+    "labels": {
+      "es": "Comunidad Autónoma de Andalucía",
+      "en": "Andalusia",
+      "de": "Andalusien",
+      "fr": "Andalousie",
+      "ru": "Андалусия",
+      "pt": "Andaluzia",
+      "uk": "Андалусія",
+      "lv": "Andalūzija",
+      "lt": "Andalūzija",
+      "et": "Andaluusia",
+      "pl": "Andaluzja",
+      "it": "Andalusia"
+    }
+  },
+  {
+    "country_code": "ES",
+    "code": "ES-AR",
+    "name": "Aragón",
+    "native_name": "Aragón",
+    "type": "autonomous_community",
+    "source": "geonames",
+    "external_id": "3336899",
+    "labels": {
+      "es": "Comunidad Autónoma de Aragón",
+      "en": "Aragon",
+      "de": "Aragonien",
+      "fr": "Aragon",
+      "ru": "Арагон",
+      "it": "Aragona",
+      "pt": "Aragão",
+      "uk": "Арагон"
+    }
+  },
+  {
+    "country_code": "ES",
+    "code": "ES-AS",
+    "name": "Principado de Asturias",
+    "native_name": "Principado de Asturias",
+    "type": "autonomous_community",
+    "source": "geonames",
+    "external_id": "3114710",
+    "labels": {
+      "es": "Asturias",
+      "en": "Asturias",
+      "de": "Asturien",
+      "fr": "Asturies",
+      "ru": "Астурия",
+      "it": "Asturie",
+      "pt": "Astúrias",
+      "lt": "Astūrija",
+      "lv": "Astūrija",
+      "uk": "Астурія",
+      "et": "Astuuria",
+      "pl": "Asturia"
+    },
+    "alternate_names": [
+      "Principality of Asturias"
+    ]
+  },
+  {
+    "country_code": "ES",
+    "code": "ES-CB",
+    "name": "Comunidad Autónoma de Cantabria",
+    "native_name": "Comunidad Autónoma de Cantabria",
+    "type": "autonomous_community",
+    "source": "geonames",
+    "external_id": "3336898",
+    "labels": {
+      "de": "Kantabrien",
+      "fr": "Cantabrie",
+      "en": "Cantabria",
+      "ru": "Кантабрия",
+      "it": "Cantabria",
+      "lv": "Kantabrija",
+      "lt": "Kantabrija",
+      "uk": "Кантабрія",
+      "et": "Kantaabria",
+      "pl": "Kantabria",
+      "pt": "Cantábria"
+    }
+  },
+  {
+    "country_code": "ES",
+    "code": "ES-CE",
+    "name": "Ciudad Autónoma de Ceuta",
+    "native_name": "Ciudad Autónoma de Ceuta",
+    "type": "autonomous_city",
+    "source": "geonames",
+    "external_id": "2519582",
+    "labels": {
+      "en": "Ceuta",
+      "de": "Ceuta",
+      "et": "Ceuta",
+      "fr": "Ceuta",
+      "it": "Ceuta",
+      "pl": "Ceuta",
+      "pt": "Ceuta",
+      "ru": "Сеута",
+      "uk": "Сеута"
+    }
+  },
+  {
+    "country_code": "ES",
+    "code": "ES-CL",
+    "name": "Castilla y León",
+    "native_name": "Castilla y León",
+    "type": "autonomous_community",
+    "source": "geonames",
+    "external_id": "3336900",
+    "labels": {
+      "es": "Comunidad Autónoma de Castilla y León",
+      "de": "Nordkastilien",
+      "fr": "Castille-et-León",
+      "en": "Castille and León",
+      "ru": "Кастилия и Леон",
+      "it": "Castiglia e León",
+      "uk": "Кастилія і Леон",
+      "et": "Castilla-León",
+      "pt": "Castela e Leão",
+      "lt": "Kastilija ir Leonas",
+      "lv": "Kastīlija un Leona",
+      "pl": "Kastylia i León"
+    },
+    "alternate_names": [
+      "Castilla y Leon",
+      "Castille and Leon"
+    ]
+  },
+  {
+    "country_code": "ES",
+    "code": "ES-CM",
+    "name": "Castilla-La Mancha",
+    "native_name": "Castilla-La Mancha",
+    "type": "autonomous_community",
+    "source": "geonames",
+    "external_id": "2593111",
+    "labels": {
+      "en": "Castille-La Mancha",
+      "es": "Comunidad Autónoma de Castilla-La Mancha",
+      "de": "Südkastilien",
+      "fr": "Castille-La-Manche",
+      "ru": "Кастилия — Ла-Манча",
+      "it": "Castiglia-La Mancia",
+      "uk": "Кастилія-Ла-Манча",
+      "et": "Castilla–La Mancha",
+      "lv": "Kastīlija-Lamanča",
+      "lt": "Kastilija ir La Manča",
+      "pl": "Kastylia-La Mancha",
+      "pt": "Castela-Mancha"
+    }
+  },
+  {
+    "country_code": "ES",
+    "code": "ES-CN",
+    "name": "Canarias",
+    "native_name": "Canarias",
+    "type": "autonomous_community",
+    "source": "geonames",
+    "external_id": "2593110",
+    "labels": {
+      "es": "Comunidad Autónoma de Canarias",
+      "en": "Canary Islands",
+      "de": "Kanarische Inseln",
+      "fr": "Canaries",
+      "ru": "Канарские Острова",
+      "it": "Isole Canarie",
+      "pt": "Canárias",
+      "et": "Kanaari saared",
+      "uk": "Канарські острови",
+      "lt": "Kanarų salos",
+      "lv": "Kanāriju Salas",
+      "pl": "Wyspy Kanaryjskie"
+    }
+  },
+  {
+    "country_code": "ES",
+    "code": "ES-CT",
+    "name": "Catalunya",
+    "native_name": "Catalunya",
+    "type": "autonomous_community",
+    "source": "geonames",
+    "external_id": "3336901",
+    "labels": {
+      "es": "Comunidad Autónoma de Cataluña",
+      "fr": "Catalogne",
+      "it": "Catalogna",
+      "en": "Catalonia",
+      "de": "Katalonien",
+      "ru": "Каталония",
+      "pt": "Catalunha",
+      "uk": "Каталонія"
+    }
+  },
+  {
+    "country_code": "ES",
+    "code": "ES-EX",
+    "name": "Comunidad Autónoma de Extremadura",
+    "native_name": "Comunidad Autónoma de Extremadura",
+    "type": "autonomous_community",
+    "source": "geonames",
+    "external_id": "2593112",
+    "labels": {
+      "de": "Estremadura",
+      "fr": "Estrémadure",
+      "en": "Extremadura",
+      "ru": "Эстремадура",
+      "it": "Estremadura",
+      "lv": "Estremadura",
+      "lt": "Estremadūra",
+      "uk": "Естремадура",
+      "pl": "Estremadura",
+      "pt": "Estremadura",
+      "et": "Extremadura"
+    }
+  },
+  {
+    "country_code": "ES",
+    "code": "ES-GA",
+    "name": "Galicia",
+    "native_name": "Galicia",
+    "type": "autonomous_community",
+    "source": "geonames",
+    "external_id": "3336902",
+    "labels": {
+      "es": "Comunidad Autónoma de Galicia",
+      "pt": "A Galiza",
+      "de": "Galicien",
+      "fr": "Galice",
+      "ru": "Галисия",
+      "it": "Galizia",
+      "uk": "Галісія",
+      "lt": "Galisija",
+      "lv": "Galisija",
+      "pl": "Galicja"
+    }
+  },
+  {
+    "country_code": "ES",
+    "code": "ES-IB",
+    "name": "Illes Balears",
+    "native_name": "Illes Balears",
+    "type": "autonomous_community",
+    "source": "geonames",
+    "external_id": "2521383",
+    "labels": {
+      "de": "Balearische Inseln",
+      "en": "Balearic Islands",
+      "es": "Comunidad Autónoma de las Islas Baleares",
+      "fr": "Îles Baléares",
+      "ru": "Балеарские Острова",
+      "pt": "Ilhas Baleares",
+      "it": "Isole Baleari",
+      "uk": "Балеарські острови"
+    },
+    "alternate_names": [
+      "Comunitat Autonoma de les Illes Balears",
+      "Comunitat Autònoma de les Illes Balears"
+    ]
+  },
+  {
+    "country_code": "ES",
+    "code": "ES-MC",
+    "name": "Región de Murcia",
+    "native_name": "Región de Murcia",
+    "type": "autonomous_community",
+    "source": "geonames",
+    "external_id": "2513413",
+    "labels": {
+      "en": "Murcia",
+      "de": "Region Murcia",
+      "fr": "Région de Murcie",
+      "ru": "Мурсия",
+      "it": "Provincia di Murcia",
+      "pt": "Região de Múrcia",
+      "lt": "Mursija",
+      "lv": "Mursijas reģions",
+      "uk": "Мурсія",
+      "et": "Murcia autonoomne piirkond",
+      "pl": "Murcja"
+    },
+    "alternate_names": [
+      "Region de Murcia"
+    ]
+  },
+  {
+    "country_code": "ES",
+    "code": "ES-MD",
+    "name": "Comunidad de Madrid",
+    "native_name": "Comunidad de Madrid",
+    "type": "autonomous_community",
+    "source": "geonames",
+    "external_id": "3117732",
+    "labels": {
+      "es": "Comunidad Autónoma de Madrid",
+      "en": "Madrid",
+      "de": "Madrid",
+      "fr": "Communauté de Madrid",
+      "ru": "Область Мадрид",
+      "it": "Madrid",
+      "pt": "Comunidade de Madrid",
+      "lt": "Madridas",
+      "lv": "Madrides apgabals",
+      "uk": "Мадрид",
+      "et": "Madridi autonoomne piirkond",
+      "pl": "Madryt"
+    }
+  },
+  {
+    "country_code": "ES",
+    "code": "ES-ML",
+    "name": "Ciudad Autónoma de Melilla",
+    "native_name": "Ciudad Autónoma de Melilla",
+    "type": "autonomous_city",
+    "source": "geonames",
+    "external_id": "6362988",
+    "labels": {
+      "ru": "Мелилья",
+      "en": "Melilla",
+      "fr": "Melilla",
+      "de": "Melilla",
+      "pt": "Melilha",
+      "uk": "Мелілья"
+    }
+  },
+  {
+    "country_code": "ES",
+    "code": "ES-NC",
+    "name": "Comunidad Foral de Navarra",
+    "native_name": "Comunidad Foral de Navarra",
+    "type": "autonomous_community",
+    "source": "geonames",
+    "external_id": "3115609",
+    "labels": {
+      "en": "Navarre",
+      "fr": "Communauté Forale de Navarre",
+      "de": "Autonome Region Navarra",
+      "ru": "Наварра",
+      "pt": "Navarra",
+      "it": "Navarra",
+      "lt": "Navara",
+      "lv": "Navarra",
+      "uk": "Наварра",
+      "et": "Navarra",
+      "pl": "Nawarra"
+    }
+  },
+  {
+    "country_code": "ES",
+    "code": "ES-PV",
+    "name": "Euskadi",
+    "native_name": "Euskadi",
+    "type": "autonomous_community",
+    "source": "geonames",
+    "external_id": "3336903",
+    "labels": {
+      "es": "Comunidad Autónoma del País Vasco",
+      "en": "Basque Country",
+      "de": "Baskenland",
+      "fr": "Pays Basque",
+      "ru": "Страна Басков",
+      "it": "Paesi Baschi",
+      "pt": "País Basco",
+      "uk": "Країна Басків"
+    },
+    "alternate_names": [
+      "Euskal Autonomia Erkidegoa"
+    ]
+  },
+  {
+    "country_code": "ES",
+    "code": "ES-RI",
+    "name": "Comunidad Autónoma de La Rioja",
+    "native_name": "Comunidad Autónoma de La Rioja",
+    "type": "autonomous_community",
+    "source": "geonames",
+    "external_id": "3336897",
+    "labels": {
+      "fr": "La Rioja",
+      "en": "La Rioja",
+      "ru": "Риоха",
+      "it": "La Rioja",
+      "lv": "Larjoha",
+      "lt": "La Riocha",
+      "uk": "Ла-Ріоха",
+      "pt": "La Rioja",
+      "de": "La Rioja",
+      "et": "La Rioja",
+      "pl": "La Rioja"
+    }
+  },
+  {
+    "country_code": "ES",
+    "code": "ES-VC",
+    "name": "Comunitat Valenciana",
+    "native_name": "Comunitat Valenciana",
+    "type": "autonomous_community",
+    "source": "geonames",
+    "external_id": "2593113",
+    "labels": {
+      "en": "Valencia",
+      "es": "Comunidad Valenciana",
+      "de": "Landes Valencia",
+      "fr": "Communauté Valencienne",
+      "ru": "Область Валенсия",
+      "it": "Valenza",
+      "pt": "Comunidade Valenciana",
+      "lt": "Valensija",
+      "lv": "Valensijas apgabals",
+      "uk": "Валенсія",
+      "et": "Valencia autonoomne piirkond",
+      "pl": "Walencja"
+    }
+  }
+]

@@ -1,30 +1,51 @@
 <script setup>
-import { computed } from 'vue';
-import { FormCheckbox, FormMultiSelect, FormNumberInput, FormSelect } from '@/components/forms';
+import { computed, shallowRef } from 'vue';
+import { FormCheckbox, FormField, FormMultiSelect, FormNumberInput, FormSelect, LocationSelector } from '@/components/forms';
 import { UiHeading } from '@/components/ui';
 import JobField from './JobField.vue';
-import { enumRows, optionRows } from './jobFormFields';
+import { useGeographyLabels } from '@/modules/geography/labels';
+import { enumRows, fieldId, optionRows } from './jobFormFields';
 
 const props = defineProps({ form: Object, options: Object, errors: Object });
 const data = computed(() => props.options.references);
-const country = computed(() => data.value.countries.find((entry) => entry.code === props.form.location.country));
-const regions = computed(() => data.value.regions.filter((entry) => entry.parent_id === country.value?.id));
-const cities = computed(() => data.value.cities.filter((entry) => entry.parent_id === (props.form.location.region_id || country.value?.id)));
+const { text } = useGeographyLabels();
+const selection = shallowRef({});
+const location = computed(() => ({
+    country: props.form.location.country,
+    region: props.form.location.region_id,
+    city: props.form.location.city_id,
+}));
+const locationErrors = computed(() => ['country', 'region_id', 'city_id'].flatMap((key) => props.errors[`location.${key}`] ?? []));
+const acceptsLegacyName = computed(() => {
+    const { country, region } = selection.value;
+    return !location.value.city && (props.form.location.city_name || region?.cities_count === 0
+        || (country?.regions_count === 0 && country?.cities_count === 0));
+});
+
+function updateLocation({ country, region, city }) {
+    const place = props.form.location;
+    if (place.city_id !== city || place.country !== country || place.region_id !== region) place.city_name = '';
+    Object.assign(place, { country, region_id: region, city_id: city });
+}
+
+function updateSelection(records) {
+    selection.value = records;
+    const city = records.city;
+    if (city && city.id === props.form.location.city_id) props.form.location.city_name = city.native_name || city.name;
+}
 </script>
 
 <template>
   <div class="grid gap-6">
     <section class="grid gap-4">
-      <UiHeading as="h2" size="md">Work location</UiHeading>
+      <UiHeading as="h2" size="md">{{ text('workLocation') }}</UiHeading>
+      <FormField :id="fieldId('location.country')" :error="locationErrors" :required="form.work_format !== 'remote'">
+        <LocationSelector :model-value="location" :country-label="text('workCountry')" required-level="country"
+          :region-id="fieldId('location.region_id')" :city-id="fieldId('location.city_id')"
+          @update:model-value="updateLocation" @selection-change="updateSelection" />
+      </FormField>
       <div class="grid gap-4 sm:grid-cols-2">
-        <JobField v-model="form.location.country" name="location.country" label="Workplace country" :errors="errors"
-          :control="FormSelect" :options="optionRows(data.countries, 'code')" :required="form.work_format !== 'remote'"
-          @update:model-value="form.location.region_id = null; form.location.city_id = null; form.location.city_name = ''" />
-        <JobField v-if="regions.length || form.location.region_id" v-model="form.location.region_id" name="location.region_id"
-          label="Region" :errors="errors" :control="FormSelect" :options="optionRows(regions)" @update:model-value="form.location.city_id = null" />
-        <JobField v-if="cities.length || form.location.city_id" v-model="form.location.city_id" name="location.city_id"
-          label="Registered city" :errors="errors" :control="FormSelect" :options="optionRows(cities)" :required="form.work_format !== 'remote'" />
-        <JobField v-else-if="form.location.country || form.location.city_name" v-model="form.location.city_name" name="location.city_name" label="City"
+        <JobField v-if="acceptsLegacyName" v-model="form.location.city_name" name="location.city_name" :label="text('legacyCity')"
           :errors="errors" :maxlength="120" :required="form.work_format !== 'remote'" />
         <JobField v-model="form.location.postal_code" name="location.postal_code" label="Postal code" :errors="errors" :maxlength="20" />
         <JobField v-model="form.location.latitude" name="location.latitude" label="Latitude"

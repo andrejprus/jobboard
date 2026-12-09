@@ -1,0 +1,428 @@
+[
+  {
+    "country_code": "HU",
+    "code": "HU-01",
+    "name": "Bács-Kiskun vármegye",
+    "native_name": "Bács-Kiskun vármegye",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3055744",
+    "labels": {
+      "en": "Bács-Kiskun county",
+      "pl": "Komitat Bács-Kiskun",
+      "de": "Komitat Bács-Kiskun",
+      "es": "Bács-Kiskun",
+      "fr": "Bács-Kiskun",
+      "it": "Provincia di Bács-Kiskun",
+      "pt": "Bács-Kiskun",
+      "ru": "Бач-Кишкун",
+      "lt": "Bač Kiškūnas",
+      "lv": "Bāčas-Kiškunas meģe",
+      "uk": "Бач-Кішкун",
+      "et": "Bács-Kiskuni komitaat"
+    },
+    "alternate_names": [
+      "Bacs-Kiskun",
+      "Bacs-Kiskun county"
+    ]
+  },
+  {
+    "country_code": "HU",
+    "code": "HU-02",
+    "name": "Baranya megye",
+    "native_name": "Baranya megye",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3055399",
+    "labels": {
+      "en": "Baranya",
+      "it": "Provincia di Baranya",
+      "de": "Branau",
+      "es": "Baranya",
+      "fr": "Baranya",
+      "pt": "Baranya"
+    },
+    "alternate_names": [
+      "Baranya county"
+    ]
+  },
+  {
+    "country_code": "HU",
+    "code": "HU-03",
+    "name": "Békés megye",
+    "native_name": "Békés megye",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "722433",
+    "labels": {
+      "it": "Provincia di Békés",
+      "en": "Bekes County",
+      "es": "Bekes County",
+      "fr": "Bekes County",
+      "de": "Bekes County",
+      "pt": "Bekes County"
+    }
+  },
+  {
+    "country_code": "HU",
+    "code": "HU-04",
+    "name": "Borsod-Abaúj-Zemplén megye",
+    "native_name": "Borsod-Abaúj-Zemplén megye",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "722064",
+    "labels": {
+      "en": "Borsod-Abauj Zemplen county",
+      "pl": "Komitat Borsod-Abaúj-Zemplén",
+      "de": "Komitat Borsod-Abaúj-Zemplén",
+      "fr": "Borsod-Abaúj-Zemplén",
+      "it": "Provincia di Borsod-Abaúj-Zemplén",
+      "pt": "Borsod-Abaúj-Zemplén",
+      "ru": "Боршод-Абауй-Земплен",
+      "es": "Borsod-Abauj-Zemplen"
+    }
+  },
+  {
+    "country_code": "HU",
+    "code": "HU-05",
+    "name": "Budapest",
+    "native_name": "Budapest",
+    "type": "capital_city",
+    "source": "geonames",
+    "external_id": "3054638"
+  },
+  {
+    "country_code": "HU",
+    "code": "HU-06",
+    "name": "Csongrád megye",
+    "native_name": "Csongrád megye",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "721589",
+    "alternate_names": [
+      "Csongrad",
+      "Csongrad megye",
+      "Csongrád"
+    ]
+  },
+  {
+    "country_code": "HU",
+    "code": "HU-08",
+    "name": "Fejér megye",
+    "native_name": "Fejér megye",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3053028",
+    "labels": {
+      "pl": "Komitat Fejér",
+      "de": "Komitat Fejér",
+      "fr": "Fejér",
+      "en": "Fejér",
+      "it": "Provincia di Fejér",
+      "pt": "Fejér",
+      "ru": "Фейер",
+      "es": "Fejer"
+    },
+    "alternate_names": [
+      "Fejer megye"
+    ]
+  },
+  {
+    "country_code": "HU",
+    "code": "HU-09",
+    "name": "Győr-Moson-Sopron megye",
+    "native_name": "Győr-Moson-Sopron megye",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3051977",
+    "labels": {
+      "pl": "Komitat Győr-Moson-Sopron",
+      "de": "Komitat Győr-Moson-Sopron",
+      "en": "Győr-Moson-Sopron",
+      "it": "Provincia di Győr-Moson-Sopron",
+      "pt": "Győr-Moson-Sopron",
+      "ru": "Дьёр-Мошон-Шопрон",
+      "es": "Gyor-Moson-Sopron",
+      "fr": "Gyor-Moson-Sopron"
+    },
+    "alternate_names": [
+      "Gyor-Moson-Sopron megye"
+    ]
+  },
+  {
+    "country_code": "HU",
+    "code": "HU-10",
+    "name": "Hajdú-Bihar vármegye",
+    "native_name": "Hajdú-Bihar vármegye",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "720293",
+    "labels": {
+      "en": "Hajdú-Bihar County",
+      "pl": "Komitat Hajdú-Bihar",
+      "de": "Komitat Hajdú-Bihar",
+      "it": "contea di Hajdú-Bihar",
+      "pt": "Hajdú-Bihar",
+      "ru": "Хайду-Бихар",
+      "et": "Hajdú-Bihari komitaat",
+      "lt": "Haidū Biharas",
+      "lv": "Hajdū-Biharas meģe",
+      "uk": "Гайду-Бігар",
+      "es": "Hajdú-Bihar",
+      "fr": "Hajdú-Bihar"
+    },
+    "alternate_names": [
+      "Hajdu-Bihar"
+    ]
+  },
+  {
+    "country_code": "HU",
+    "code": "HU-11",
+    "name": "Heves vármegye",
+    "native_name": "Heves vármegye",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "720002",
+    "labels": {
+      "de": "Komitat Heves",
+      "pt": "Heves",
+      "lt": "Hevešas",
+      "lv": "Hevešas meģe",
+      "uk": "Гевеш",
+      "en": "Heves County",
+      "it": "provincia di Heves",
+      "es": "Heves",
+      "et": "Hevesi komitaat",
+      "ru": "Хевеш",
+      "fr": "Heves",
+      "pl": "Komitat Heves"
+    },
+    "alternate_names": [
+      "Heves megye"
+    ]
+  },
+  {
+    "country_code": "HU",
+    "code": "HU-12",
+    "name": "Komárom-Esztergom megye",
+    "native_name": "Komárom-Esztergom megye",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3049518",
+    "labels": {
+      "pl": "Komitat Komárom-Esztergom",
+      "de": "Komitat Komárom-Esztergom",
+      "fr": "Komárom-Esztergom",
+      "en": "Komárom-Esztergom",
+      "it": "Komárom-Esztergom",
+      "pt": "Komárom-Esztergom",
+      "ru": "Комаром-Эстергом",
+      "et": "Komárom-Esztergomi komitaat",
+      "lt": "Komaromas-Estergomas",
+      "lv": "Komāromas-Estergomas meģe",
+      "uk": "Комаром-Естерґом",
+      "es": "Komarom-Esztergom"
+    }
+  },
+  {
+    "country_code": "HU",
+    "code": "HU-14",
+    "name": "Nógrád megye",
+    "native_name": "Nógrád megye",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3047348",
+    "alternate_names": [
+      "Nograd",
+      "Nograd megye",
+      "Nógrád"
+    ]
+  },
+  {
+    "country_code": "HU",
+    "code": "HU-16",
+    "name": "Pest vármegye",
+    "native_name": "Pest vármegye",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3046431",
+    "labels": {
+      "de": "Komitat Pest",
+      "pt": "Pest",
+      "lt": "Peštas",
+      "lv": "Peštas meģe",
+      "uk": "Пешт",
+      "en": "Pest County",
+      "it": "contea di Pest",
+      "es": "Pest",
+      "et": "Pesti komitaat",
+      "ru": "Пешт",
+      "fr": "Pest",
+      "pl": "Komitat Pest"
+    },
+    "alternate_names": [
+      "Pest megye"
+    ]
+  },
+  {
+    "country_code": "HU",
+    "code": "HU-17",
+    "name": "Somogy vármegye",
+    "native_name": "Somogy vármegye",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3045226",
+    "labels": {
+      "de": "Komitat Somogy",
+      "pt": "Somogy",
+      "lt": "Šomodis",
+      "lv": "Šomoģas meģe",
+      "uk": "Шомодь",
+      "en": "Somogy County",
+      "it": "provincia di Somogy",
+      "es": "Somogy",
+      "et": "Somogyi komitaat",
+      "ru": "Шомодь",
+      "fr": "Somogy",
+      "pl": "Komitat Somogy"
+    },
+    "alternate_names": [
+      "Somogy megye"
+    ]
+  },
+  {
+    "country_code": "HU",
+    "code": "HU-18",
+    "name": "Szabolcs-Szatmár-Bereg megye",
+    "native_name": "Szabolcs-Szatmár-Bereg megye",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "715593",
+    "labels": {
+      "pl": "Komitat Szabolcs-Szatmár-Bereg",
+      "de": "Komitat Szabolcs-Szatmár-Bereg",
+      "fr": "Szabolcs-Szatmár-Bereg",
+      "en": "Szabolcs-Szatmár-Bereg",
+      "it": "Provincia di Szabolcs-Szatmár-Bereg",
+      "pt": "Szabolcs-Szatmár-Bereg",
+      "ru": "Сабольч-Сатмар-Берег",
+      "et": "Szabolcs-Szatmár-Beregi komitaat",
+      "lt": "Sabolčas-Satmaras-Beregas",
+      "lv": "Sabolčas-Satmāras-Beregas meģe",
+      "uk": "Саболч-Сатмар-Береґ",
+      "es": "Szabolcs-Szatmar-Bereg"
+    }
+  },
+  {
+    "country_code": "HU",
+    "code": "HU-20",
+    "name": "Jász-Nagykun-Szolnok vármegye",
+    "native_name": "Jász-Nagykun-Szolnok vármegye",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "719637",
+    "labels": {
+      "en": "Jász-Nagykun-Szolnok County",
+      "pl": "Komitat Jász-Nagykun-Szolnok",
+      "de": "Komitat Jász-Nagykun-Szolnok",
+      "fr": "Jász-Nagykun-Szolnok",
+      "it": "provincia di Jász-Nagykun-Szolnok",
+      "pt": "Jász-Nagykun-Szolnok",
+      "ru": "Яс-Надькун-Сольнок",
+      "et": "Jász-Nagykun-Szolnoki komitaat",
+      "lt": "Jasas-Nadkūnas-Solnokas",
+      "lv": "Jāsas-Naģkunas-Solnokas meģe",
+      "uk": "Яс-Надькун-Сольнок",
+      "es": "Jász-Nagykun-Szolnok"
+    },
+    "alternate_names": [
+      "Jasz-Nagykun-Szolnok"
+    ]
+  },
+  {
+    "country_code": "HU",
+    "code": "HU-21",
+    "name": "Tolna vármegye",
+    "native_name": "Tolna vármegye",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3043845",
+    "labels": {
+      "de": "Komitat Tolna",
+      "pt": "Tolna",
+      "lt": "Tolna",
+      "lv": "Tolnas meģe",
+      "uk": "Толна",
+      "en": "Tolna County",
+      "it": "provincia di Tolna",
+      "es": "Tolna",
+      "et": "Tolna komitaat",
+      "ru": "Тольна",
+      "fr": "Tolna",
+      "pl": "Komitat Tolna"
+    },
+    "alternate_names": [
+      "Tolna megye"
+    ]
+  },
+  {
+    "country_code": "HU",
+    "code": "HU-22",
+    "name": "Vas megye",
+    "native_name": "Vas megye",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3043047",
+    "labels": {
+      "de": "Komitat Vas",
+      "en": "Vas County",
+      "it": "provincia di Vas",
+      "pt": "Vas",
+      "ru": "Ваш",
+      "pl": "Komitat Vas",
+      "fr": "Vas",
+      "lt": "Vašas",
+      "lv": "Vašas meģe",
+      "uk": "Ваш",
+      "es": "Vas",
+      "et": "Vasi komitaat"
+    }
+  },
+  {
+    "country_code": "HU",
+    "code": "HU-23",
+    "name": "Veszprém megye",
+    "native_name": "Veszprém megye",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3042925",
+    "alternate_names": [
+      "Veszprem",
+      "Veszprem megye",
+      "Veszprém"
+    ]
+  },
+  {
+    "country_code": "HU",
+    "code": "HU-24",
+    "name": "Zala megye",
+    "native_name": "Zala megye",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3042613",
+    "labels": {
+      "pl": "Komitat Zala",
+      "de": "Komitat Zala",
+      "es": "Zala",
+      "fr": "Zala",
+      "en": "Zala County",
+      "it": "provincia di Zala",
+      "pt": "Zala",
+      "ru": "Зала",
+      "lt": "Zala",
+      "lv": "Zalas meģe",
+      "uk": "Зала",
+      "et": "Zala komitaat"
+    }
+  }
+]

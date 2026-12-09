@@ -7,7 +7,7 @@ import { mobileViewport } from './storyExamples';
 export default {
     title: 'UI/Sheet',
     component: UiSheet,
-    args: { title: 'Interview invitation', description: 'Wednesday at 10:30, Europe/Vilnius.' },
+    args: { title: 'Interview invitation', description: 'Wednesday at 10:30.' },
     globals: mobileViewport,
     render: dialogStory(UiSheet, {
         trigger: 'View interview invitation',

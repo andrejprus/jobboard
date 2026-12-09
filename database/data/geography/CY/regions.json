@@ -1,0 +1,149 @@
+[
+  {
+    "country_code": "CY",
+    "code": "CY-01",
+    "name": "Επαρχία Αμμοχώστου",
+    "native_name": "Επαρχία Αμμοχώστου",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "146615",
+    "labels": {
+      "en": "Ammochostos",
+      "fr": "Famagouste",
+      "de": "Bezirk Famagusta",
+      "pt": "Famagusta",
+      "lt": "Famagustos apygarda",
+      "uk": "Фамагуста",
+      "it": "distretto di Famagosta",
+      "es": "Famagusta",
+      "ru": "Фамагуста",
+      "pl": "Dystrykt Famagusta"
+    },
+    "alternate_names": [
+      "Famagusta District"
+    ]
+  },
+  {
+    "country_code": "CY",
+    "code": "CY-02",
+    "name": "Επαρχία Κερύνειας",
+    "native_name": "Επαρχία Κερύνειας",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "146411",
+    "labels": {
+      "en": "Keryneia",
+      "fr": "Kyrenia",
+      "de": "Bezirk Kyrenia",
+      "pt": "Kyrenia",
+      "lt": "Kirenijos apygarda",
+      "lv": "Kerinijas eparhija",
+      "uk": "Киренія",
+      "it": "distretto di Kyrenia",
+      "es": "Girne",
+      "ru": "Кирения",
+      "pl": "Dystrykt Kirenia"
+    },
+    "alternate_names": [
+      "Kyrenia District"
+    ]
+  },
+  {
+    "country_code": "CY",
+    "code": "CY-03",
+    "name": "Επαρχία Λάρνακας",
+    "native_name": "Επαρχία Λάρνακας",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "146398",
+    "labels": {
+      "en": "Larnaka",
+      "fr": "Larnaca",
+      "de": "Bezirk Larnaka",
+      "pt": "Larnaca",
+      "lt": "Larnakos apygarda",
+      "lv": "Larnakas eparhija",
+      "uk": "Ларнака",
+      "it": "distretto di Larnaca",
+      "es": "Lárnaca",
+      "ru": "Ларнака",
+      "pl": "Dystrykt Larnaka"
+    },
+    "alternate_names": [
+      "Eparchia Larnakas",
+      "Eparchía Lárnakas"
+    ]
+  },
+  {
+    "country_code": "CY",
+    "code": "CY-04",
+    "name": "Επαρχία Λευκωσίας",
+    "native_name": "Επαρχία Λευκωσίας",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "146267",
+    "labels": {
+      "en": "Nicosia",
+      "fr": "NIcosie",
+      "de": "Bezirk Nikosia",
+      "pt": "Nicósia",
+      "lt": "Nikosijos apygarda",
+      "lv": "Nikosijas eparhija",
+      "uk": "Нікосія",
+      "it": "distretto di Nicosia",
+      "es": "distrito de Nicosia",
+      "ru": "Никосия",
+      "pl": "Dystrykt Nikozja"
+    },
+    "alternate_names": [
+      "Nicosia District"
+    ]
+  },
+  {
+    "country_code": "CY",
+    "code": "CY-05",
+    "name": "Επαρχία Λεμεσού",
+    "native_name": "Επαρχία Λεμεσού",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "146383",
+    "labels": {
+      "en": "Limassol District",
+      "fr": "Limassol",
+      "de": "Bezirk Limassol",
+      "pt": "Limassol",
+      "lt": "Limasolio apygarda",
+      "lv": "Limasolas eparhija",
+      "uk": "Лімасол",
+      "it": "distretto di Limassol",
+      "es": "Limasol",
+      "ru": "Лимасол",
+      "pl": "Dystrykt Limassol"
+    }
+  },
+  {
+    "country_code": "CY",
+    "code": "CY-06",
+    "name": "Επαρχία Πάφου",
+    "native_name": "Επαρχία Πάφου",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "146213",
+    "labels": {
+      "en": "Pafos",
+      "fr": "Paphos",
+      "de": "Bezirk Paphos",
+      "pt": "Pafos",
+      "lt": "Pafoso apygarda",
+      "lv": "Pafas eparhija",
+      "uk": "Пафос",
+      "it": "distretto di Pafo",
+      "es": "Pafos",
+      "ru": "Пафос",
+      "pl": "Dystrykt Pafos"
+    },
+    "alternate_names": [
+      "Paphos District"
+    ]
+  }
+]

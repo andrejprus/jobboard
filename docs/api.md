@@ -4,12 +4,13 @@
 
 | Группа | Операции | Исходники |
 | --- | --- | --- |
+| `/api/v1` | `countries`, `countries/{country}/regions`, `countries/{country}/cities`, `regions/{region}/cities`, `cities/{city}`, `locations/search` | [География](modules/geography.md) |
 | `/api/v1/public` | `jobs`, `companies`, доступные публичные профили, `references/{kind}`, `languages`, `translations/{locale}`, `content/{slug}` | [public.php](../routes/api/v1/audience/public.php) |
 | `/api/v1/account` | `register/candidate`, `register/employer`, `login`, `forgot-password`, `reset-password`, `verification/send`, `sessions` | [account.php](../routes/api/v1/account.php) |
 | `/api/v1/candidate` | `profile`, `preferences`, `resumes`, `applications`, `interviews`, `recommendations`, `favorites`, `saved-searches`, `privacy`, `notifications` | [candidate.php](../routes/api/v1/audience/candidate.php) · [редактор предпочтений](../routes/api/v1/audience/candidate-preferences.php) · [расширения резюме](../routes/api/v1/audience/candidate-resume-extensions.php) |
 | `/api/v1/employer` | `company`, `companies`, `team`, `jobs`, `job-form`, `applications`, `pipeline`, `candidate-search`, `interviews`, `tasks`, `talent-pool`, `scorecards`, `analytics`, `reports` | [employer.php](../routes/api/v1/audience/employer.php) · [job-form.php](../routes/api/v1/audience/job-form.php) |
 | Оба рабочих кабинета | Участники чата получают список, историю, действия и вложения по `messages`. Создание диалога доступно работодателю. | [chat.php](../routes/api/v1/audience/chat.php) · [основные маршруты](../routes/api.php) |
-| `/api/v1/admin` | `dashboard`, каталоги, `moderation`, `references`, `translations`, `monitoring`, `security`, `audit-log`, `backup` | [admin.php](../routes/api/v1/audience/admin.php) |
+| `/api/v1/admin` | `dashboard`, каталоги, `geography`, `moderation`, `references`, `translations`, `monitoring`, `security`, `audit-log`, `backup` | [admin.php](../routes/api/v1/audience/admin.php) |
 
 ## Ответы, ошибки и вложения
 
@@ -18,6 +19,7 @@
 - Используйте `multipart/form-data` для загрузки файла. Axios устанавливает границу multipart автоматически. Для приватного скачивания и форматов отчётов обрабатывайте бинарный ответ. Серверное имя файла и политика доступа приходят с авторизованного маршрута.
 - Заголовок `Accept-Language` задаёт предпочтение из числа активных локалей, `Content-Language` сообщает выбранный язык. [Локализация](localization.md)
 - Работодатель передаёт `company_id` при выборе конкретного контекста. Контекст вычисляется на сервере из владения и действующего членства. Ссылки на чужие сущности не расширяют область доступа. [Команды](modules/company-teams.md)
+- При создании и переносе интервью передавайте `starts_at` и `ends_at` в ISO 8601. Сервер сохраняет момент события в UTC и отдаёт ISO 8601. Браузер отображает локальные дату и время. В действующих формах нет отдельного поля для часового пояса. [Правило проекта](../AGENTS.md)
 
 ## Изменить контракт
 

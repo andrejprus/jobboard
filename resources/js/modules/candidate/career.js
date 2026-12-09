@@ -44,8 +44,8 @@ export function useCandidateResource(load) {
 
 const isoDate = (value) => /^\d{4}-\d{2}-\d{2} \d/.test(value) ? `${value.replace(' ', 'T')}Z` : value;
 
-export const moment = (value, timezone) => new Date(isoDate(value)).toLocaleString(document.documentElement.lang || undefined, {
-    dateStyle: 'medium', timeStyle: 'short', ...(timezone ? { timeZone: timezone } : {}),
+export const moment = (value) => new Date(isoDate(value)).toLocaleString(document.documentElement.lang || undefined, {
+    dateStyle: 'medium', timeStyle: 'short',
 });
 
 export const day = (value) => value ? new Date(value.length === 10 ? `${value}T00:00:00` : isoDate(value)).toLocaleDateString(document.documentElement.lang || undefined, {

@@ -1,0 +1,154 @@
+[
+  {
+    "country_code": "AD",
+    "code": "AD-02",
+    "name": "Parròquia de Canillo",
+    "native_name": "Parròquia de Canillo",
+    "type": "parish",
+    "source": "geonames",
+    "external_id": "3041203",
+    "labels": {
+      "fr": "Canillo",
+      "es": "Canillo",
+      "it": "parrocchia di Canillo",
+      "lt": "Kaniljas",
+      "uk": "Канільйо",
+      "ru": "Канильо",
+      "de": "Canillo",
+      "pt": "Canillo",
+      "lv": "Kaniljo",
+      "en": "Canillo",
+      "et": "Canillo vald",
+      "pl": "Canillo"
+    }
+  },
+  {
+    "country_code": "AD",
+    "code": "AD-03",
+    "name": "Parròquia d'Encamp",
+    "native_name": "Parròquia d'Encamp",
+    "type": "parish",
+    "source": "geonames",
+    "external_id": "3040684",
+    "labels": {
+      "en": "Encamp",
+      "fr": "Encamp",
+      "es": "Encamp",
+      "de": "Encamp",
+      "pt": "Encamp",
+      "lt": "Enkampas",
+      "lv": "Enkampa",
+      "uk": "Енкамп",
+      "it": "parrocchia di Encamp",
+      "ru": "Энкамп",
+      "pl": "Encamp"
+    }
+  },
+  {
+    "country_code": "AD",
+    "code": "AD-04",
+    "name": "Parròquia de la Massana",
+    "native_name": "Parròquia de la Massana",
+    "type": "parish",
+    "source": "geonames",
+    "external_id": "3040131",
+    "labels": {
+      "fr": "La Massana",
+      "es": "La Massana",
+      "de": "La Massana",
+      "pt": "La Massana",
+      "lt": "La Masana",
+      "lv": "Lamasana",
+      "uk": "Ла-Массана",
+      "en": "La Massana",
+      "it": "parrocchia di La Massana",
+      "ru": "Ла-Масана",
+      "pl": "La Massana"
+    }
+  },
+  {
+    "country_code": "AD",
+    "code": "AD-05",
+    "name": "Parròquia d'Ordino",
+    "native_name": "Parròquia d'Ordino",
+    "type": "parish",
+    "source": "geonames",
+    "external_id": "3039676",
+    "labels": {
+      "en": "Ordino",
+      "fr": "Ordino",
+      "es": "Ordino",
+      "lt": "Ordinas",
+      "uk": "Ордіно",
+      "ru": "Ордино",
+      "de": "Ordino",
+      "pt": "Ordino",
+      "lv": "Ordino",
+      "it": "parrocchia di Ordino",
+      "pl": "Ordino"
+    }
+  },
+  {
+    "country_code": "AD",
+    "code": "AD-06",
+    "name": "Parròquia de Sant Julià de Lòria",
+    "native_name": "Parròquia de Sant Julià de Lòria",
+    "type": "parish",
+    "source": "geonames",
+    "external_id": "3039162",
+    "labels": {
+      "en": "Sant Julià de Loria",
+      "fr": "Sant Julià de Lòria",
+      "es": "Sant Julià de Lòria",
+      "lt": "Sant Chulija de Lorija",
+      "uk": "Сант-Жулія-де-Лорія",
+      "ru": "Сан-Джулия-де-Лория",
+      "de": "Sant Julià de Lòria",
+      "pt": "Sant Julià de Lòria",
+      "lv": "Santžulija de Lorija",
+      "it": "Sant Julià de Lòria",
+      "pl": "Sant Julià de Lòria"
+    },
+    "alternate_names": [
+      "Sant Julia de Loria"
+    ]
+  },
+  {
+    "country_code": "AD",
+    "code": "AD-07",
+    "name": "Parròquia d'Andorra la Vella",
+    "native_name": "Parròquia d'Andorra la Vella",
+    "type": "parish",
+    "source": "geonames",
+    "external_id": "3041566",
+    "labels": {
+      "en": "Andorra la Vella",
+      "es": "Andorra la Vella",
+      "fr": "Andorre-la-Vieille",
+      "ru": "Андорра-ла-Велья",
+      "uk": "Андорра-ла-Велья"
+    }
+  },
+  {
+    "country_code": "AD",
+    "code": "AD-08",
+    "name": "Parròquia d'Escaldes-Engordany",
+    "native_name": "Parròquia d'Escaldes-Engordany",
+    "type": "parish",
+    "source": "geonames",
+    "external_id": "3338529",
+    "labels": {
+      "en": "Escaldes-Engordany",
+      "fr": "Escaldes-Engordany",
+      "es": "Escaldes-Engordany",
+      "lt": "Eskaldesas-Engordanias",
+      "uk": "Ескальдес-Енгордань",
+      "ru": "Эскальдес-Энгордань",
+      "de": "Escaldes-Engordany",
+      "pt": "Escaldes-Engordany",
+      "lv": "Eskaldesa-Engordaņa",
+      "it": "parrocchia di Escaldes-Engordany",
+      "pl": "Escaldes-Engordany"
+    }
+  }
+]

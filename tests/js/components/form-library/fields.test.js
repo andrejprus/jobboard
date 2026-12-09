@@ -3,13 +3,13 @@ import { defineComponent, h, nextTick, ref } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 import * as forms from '@/components/forms';
 
-const expected = [
+const expected = ['LocationSelector', ...[
     'Field', 'Label', 'Description', 'Error', 'ErrorSummary', 'Input', 'Textarea', 'Select',
     'Combobox', 'MultiSelect', 'Checkbox', 'RadioGroup', 'Switch', 'DatePicker', 'DateRangePicker',
     'TimePicker', 'PhoneInput', 'EmailInput', 'PasswordInput', 'NumberInput', 'CurrencyInput',
     'SalaryRange', 'FileUpload', 'ImageUpload', 'RichTextEditor', 'TagInput', 'SkillsSelect',
     'LanguageSelect', 'LocationSelect', 'Stepper',
-].map((suffix) => `Form${suffix}`);
+].map((suffix) => `Form${suffix}`)];
 
 function modelView(Component, initial, props = {}, slots = {}) {
     const value = ref(initial);

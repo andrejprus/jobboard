@@ -14,12 +14,14 @@ final class GeographyNames
         $ascii = Str::transliterate($name, '');
         $latin = preg_replace('/[^a-z0-9]+/', ' ', strtolower($ascii));
 
-        return trim($latin) ?: trim(preg_replace('/[^\pL\pN]+/u', ' ', mb_strtolower($name)));
+        return trim($latin) ?: trim(preg_replace('/[^\pL\pN]+/u', ' ', mb_strtolower($name)) ?? '');
     }
 
     public static function aliases(array $names): string
     {
-        return implode(' | ', array_values(array_unique(array_filter(array_map(self::normalize(...), $names)))));
+        $aliases = array_values(array_unique(array_filter(array_map(self::normalize(...), $names))));
+
+        return $aliases === [] ? '' : ' '.implode(' | ', $aliases).' ';
     }
 
     public static function invalidateCache(): void

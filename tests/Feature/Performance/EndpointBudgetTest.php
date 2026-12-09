@@ -4,6 +4,7 @@ namespace Tests\Feature\Performance;
 
 use App\Models\Conversation;
 use App\Models\JobListing;
+use App\Models\Skill;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +33,29 @@ class EndpointBudgetTest extends TestCase
         $baseline = $this->inboxQueries(1);
         $addThreads(24);
         $this->assertLessThanOrEqual($baseline + 2, $this->inboxQueries(25));
+    }
+
+    public function test_candidate_search_uses_indexed_privacy_and_skill_lookups(): void
+    {
+        Sanctum::actingAs($this->employer());
+        $skill = Skill::create(['name' => 'Candidate search fixture']);
+
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+        try {
+            $this->getJson('/api/v1/employer/candidate-search?'.http_build_query(['skills' => [$skill->id]]))->assertOk();
+            $queries = DB::getQueryLog();
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+
+        $count = collect($queries)->first(fn (array $statement) => str_contains($statement['query'], 'candidate_profile_reviews')
+            && str_contains($statement['query'], 'skill_user') && str_starts_with($statement['query'], 'select count'));
+        $this->assertNotNull($count);
+        $plan = implode("\n", array_column(DB::select('EXPLAIN QUERY PLAN '.$count['query'], $count['bindings']), 'detail'));
+        $this->assertMatchesRegularExpression('/SEARCH skill_user USING (?:COVERING )?INDEX skill_user_candidate_skill/', $plan);
+        $this->assertMatchesRegularExpression('/SEARCH applications USING (?:COVERING )?INDEX applications_candidate_job/', $plan);
     }
 
     private function inboxQueries(int $count): int

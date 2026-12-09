@@ -1,0 +1,269 @@
+[
+  {
+    "country_code": "GR",
+    "code": "GR-736572",
+    "name": "Αυτόνομη Μοναστική Πολιτεία Αγίου Όρους",
+    "native_name": "Αυτόνομη Μοναστική Πολιτεία Αγίου Όρους",
+    "type": "autonomous_monastic_state",
+    "source": "geonames",
+    "external_id": "736572",
+    "labels": {
+      "en": "Autonomous Monastic State of the Holy Mountain",
+      "fr": "République monastique du Mont Athos",
+      "it": "Monte Athos",
+      "de": "Athos",
+      "es": "Monte Athos",
+      "pt": "Monte Athos"
+    },
+    "alternate_names": [
+      "Mount Athos"
+    ]
+  },
+  {
+    "country_code": "GR",
+    "code": "GR-ESYE11",
+    "name": "Ανατολική Μακεδονία και Θράκη",
+    "native_name": "Ανατολική Μακεδονία και Θράκη",
+    "type": "administrative_region",
+    "source": "geonames",
+    "external_id": "6697803",
+    "labels": {
+      "fr": "Macédoine-Orientale-et-Thrace",
+      "en": "East Macedonia and Thrace",
+      "it": "Macedonia Orientale e Tracia",
+      "de": "Ostmakedonien und Thrakien",
+      "pt": "Macedônia Oriental e Trácia",
+      "lt": "Rytų Makedonijos ir Trakijos periferija",
+      "lv": "Austrummaķedonijas un Trāķijas perifērija",
+      "uk": "Східна Македонія та Фракія",
+      "es": "Macedonia Oriental y Tracia",
+      "et": "Ida-Makedoonia ja Traakia",
+      "ru": "Восточная Македония и Фракия",
+      "pl": "Region Macedonia Wschodnia i Tracja"
+    },
+    "alternate_names": [
+      "Eastern Macedonia and Thrace"
+    ]
+  },
+  {
+    "country_code": "GR",
+    "code": "GR-ESYE12",
+    "name": "Κεντρική Μακεδονία",
+    "native_name": "Κεντρική Μακεδονία",
+    "type": "administrative_region",
+    "source": "geonames",
+    "external_id": "6697801",
+    "labels": {
+      "fr": "Macédoine-Centrale",
+      "en": "Central Macedonia",
+      "it": "Macedonia Centrale",
+      "de": "Zentralmakedonien",
+      "pt": "Macedônia Central",
+      "lt": "Centrinės Makedonijos periferija",
+      "lv": "Centrālās Maķedonijas perifērija",
+      "uk": "Центральна Македонія",
+      "es": "Macedonia Central",
+      "et": "Kesk-Makedoonia",
+      "ru": "Центральная Македония",
+      "pl": "Region Macedonia Środkowa"
+    }
+  },
+  {
+    "country_code": "GR",
+    "code": "GR-ESYE13",
+    "name": "Δυτική Μακεδονία",
+    "native_name": "Δυτική Μακεδονία",
+    "type": "administrative_region",
+    "source": "geonames",
+    "external_id": "6697811",
+    "labels": {
+      "fr": "Macédoine-Occidentale",
+      "en": "West Macedonia",
+      "it": "Macedonia Occidentale",
+      "de": "Westmakedonien",
+      "pt": "Macedônia Ocidental",
+      "lt": "Vakarų Makedonijos periferija",
+      "lv": "Rietummaķedonijas perifērija",
+      "uk": "Західна Македонія",
+      "es": "Macedonia Occidental",
+      "et": "Lääne-Makedoonia",
+      "ru": "Западная Македония",
+      "pl": "Region Macedonia Zachodnia"
+    },
+    "alternate_names": [
+      "Western Macedonia"
+    ]
+  },
+  {
+    "country_code": "GR",
+    "code": "GR-ESYE14",
+    "name": "Θεσσαλία",
+    "native_name": "Θεσσαλία",
+    "type": "administrative_region",
+    "source": "geonames",
+    "external_id": "6697809",
+    "labels": {
+      "fr": "Thessalie",
+      "en": "Thessaly",
+      "it": "Tessaglia",
+      "de": "Thessalien",
+      "es": "Tesalia",
+      "pt": "Tessália"
+    }
+  },
+  {
+    "country_code": "GR",
+    "code": "GR-ESYE21",
+    "name": "Ήπειρος",
+    "native_name": "Ήπειρος",
+    "type": "administrative_region",
+    "source": "geonames",
+    "external_id": "6697804",
+    "labels": {
+      "fr": "Épire",
+      "en": "Epirus",
+      "it": "Epiro",
+      "es": "Epiro",
+      "de": "Epirus",
+      "pt": "Épiro"
+    }
+  },
+  {
+    "country_code": "GR",
+    "code": "GR-ESYE22",
+    "name": "Ιόνια Νησιά",
+    "native_name": "Ιόνια Νησιά",
+    "type": "administrative_region",
+    "source": "geonames",
+    "external_id": "6697805",
+    "labels": {
+      "fr": "Îles Ioniennes",
+      "en": "Ionian Islands",
+      "it": "Isole Ionie",
+      "de": "Ionische Inseln",
+      "es": "Islas Jónicas",
+      "pt": "Ilhas Jônicas"
+    }
+  },
+  {
+    "country_code": "GR",
+    "code": "GR-ESYE23",
+    "name": "Δυτική Ελλάδα",
+    "native_name": "Δυτική Ελλάδα",
+    "type": "administrative_region",
+    "source": "geonames",
+    "external_id": "6697810",
+    "labels": {
+      "fr": "Grèce-Occidentale",
+      "en": "West Greece",
+      "it": "Grecia Occidentale",
+      "de": "Westgriechenland",
+      "es": "Grecia Occidental",
+      "pt": "Grécia Ocidental"
+    },
+    "alternate_names": [
+      "Western Greece"
+    ]
+  },
+  {
+    "country_code": "GR",
+    "code": "GR-ESYE24",
+    "name": "Κεντρική Ελλάδα",
+    "native_name": "Κεντρική Ελλάδα",
+    "type": "administrative_region",
+    "source": "geonames",
+    "external_id": "6697800",
+    "labels": {
+      "fr": "Grèce-Centrale",
+      "en": "Central Greece",
+      "it": "Grecia Centrale",
+      "de": "Mittelgriechenland",
+      "es": "Grecia Central",
+      "pt": "Grécia Central"
+    }
+  },
+  {
+    "country_code": "GR",
+    "code": "GR-ESYE25",
+    "name": "Πελοπόννησος",
+    "native_name": "Πελοπόννησος",
+    "type": "administrative_region",
+    "source": "geonames",
+    "external_id": "6697807",
+    "labels": {
+      "fr": "Péloponnèse",
+      "en": "Peloponnese",
+      "it": "Peloponneso",
+      "de": "Peloponnes",
+      "es": "Peloponeso",
+      "pt": "Peloponeso"
+    }
+  },
+  {
+    "country_code": "GR",
+    "code": "GR-ESYE31",
+    "name": "Αττική",
+    "native_name": "Αττική",
+    "type": "administrative_region",
+    "source": "geonames",
+    "external_id": "6692632",
+    "labels": {
+      "fr": "Attique",
+      "de": "Attika",
+      "en": "Attica",
+      "es": "Ática",
+      "pt": "Ática"
+    }
+  },
+  {
+    "country_code": "GR",
+    "code": "GR-ESYE41",
+    "name": "Βόρειο Αιγαίο",
+    "native_name": "Βόρειο Αιγαίο",
+    "type": "administrative_region",
+    "source": "geonames",
+    "external_id": "6697806",
+    "labels": {
+      "fr": "Égée-Septentrionale",
+      "en": "North Aegean",
+      "it": "Egeo Settentrionale",
+      "de": "Nördliche Ägäis",
+      "es": "Egeo Septentrional",
+      "pt": "Egeu Setentrional"
+    }
+  },
+  {
+    "country_code": "GR",
+    "code": "GR-ESYE42",
+    "name": "Νότιο Αιγαίο",
+    "native_name": "Νότιο Αιγαίο",
+    "type": "administrative_region",
+    "source": "geonames",
+    "external_id": "6697808",
+    "labels": {
+      "fr": "Égée-Méridionale",
+      "en": "South Aegean",
+      "it": "Egeo Meridionale",
+      "de": "Südliche Ägäis",
+      "es": "Egeo Meridional",
+      "pt": "Egeu Meridional"
+    }
+  },
+  {
+    "country_code": "GR",
+    "code": "GR-ESYE43",
+    "name": "Κρήτη",
+    "native_name": "Κρήτη",
+    "type": "administrative_region",
+    "source": "geonames",
+    "external_id": "6697802",
+    "labels": {
+      "fr": "Crète",
+      "en": "Crete",
+      "it": "Creta",
+      "de": "Kreta",
+      "es": "Creta",
+      "pt": "Creta"
+    }
+  }
+]

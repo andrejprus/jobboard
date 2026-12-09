@@ -28,7 +28,6 @@ export const identityFields = {
     ],
     location: [
         field('location', 'Location', 'location'),
-        field('timezone', 'Time zone', 'timezone'),
         field('preferred_locale', 'Preferred interface language', 'managed-language'),
     ],
 };

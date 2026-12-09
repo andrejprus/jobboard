@@ -1,0 +1,151 @@
+[
+  {
+    "country_code": "SM",
+    "code": "SM-01",
+    "name": "Acquaviva",
+    "native_name": "Acquaviva",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3345303",
+    "labels": {
+      "lt": "Akvaviva",
+      "lv": "Akvaviva",
+      "uk": "Аккуавіва",
+      "ru": "Аккуавива"
+    },
+    "alternate_names": [
+      "Castello di Acquaviva"
+    ]
+  },
+  {
+    "country_code": "SM",
+    "code": "SM-02",
+    "name": "Chiesanuova",
+    "native_name": "Chiesanuova",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3178807",
+    "labels": {
+      "lt": "Kjezanuova",
+      "uk": "К'єзануова",
+      "ru": "Кьезануова",
+      "lv": "Kjezanuova"
+    }
+  },
+  {
+    "country_code": "SM",
+    "code": "SM-03",
+    "name": "Castello di Domagnano",
+    "native_name": "Castello di Domagnano",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3345305",
+    "labels": {
+      "fr": "Domagnano",
+      "en": "Domagnano",
+      "es": "Domagnano",
+      "de": "Domagnano",
+      "pt": "Domagnano"
+    }
+  },
+  {
+    "country_code": "SM",
+    "code": "SM-04",
+    "name": "Faetano",
+    "native_name": "Faetano",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3345306",
+    "labels": {
+      "lt": "Faetanas",
+      "lv": "Featāno",
+      "uk": "Фаетано",
+      "ru": "Фаэтано"
+    },
+    "alternate_names": [
+      "Castello di Faetano"
+    ]
+  },
+  {
+    "country_code": "SM",
+    "code": "SM-05",
+    "name": "Fiorentino",
+    "native_name": "Fiorentino",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3345307",
+    "labels": {
+      "lt": "Fiorentinas",
+      "lv": "Fiorentīno",
+      "uk": "Фйорентіно",
+      "ru": "Фьорентино"
+    },
+    "alternate_names": [
+      "Castello di Fiorentino"
+    ]
+  },
+  {
+    "country_code": "SM",
+    "code": "SM-06",
+    "name": "Borgo Maggiore",
+    "native_name": "Borgo Maggiore",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3345304",
+    "labels": {
+      "lt": "Borgo Madžorė",
+      "lv": "Borgo Madžore",
+      "uk": "Борго-Маджоре",
+      "ru": "Борго-Маджоре"
+    },
+    "alternate_names": [
+      "Castello di Borgo Maggiore"
+    ]
+  },
+  {
+    "country_code": "SM",
+    "code": "SM-07",
+    "name": "Castello di San Marino Città",
+    "native_name": "Castello di San Marino Città",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3345302",
+    "labels": {
+      "fr": "San Marino",
+      "en": "San Marino",
+      "es": "San Marino",
+      "de": "San Marino",
+      "pt": "San Marino"
+    },
+    "alternate_names": [
+      "Castello di San Marino Citta"
+    ]
+  },
+  {
+    "country_code": "SM",
+    "code": "SM-08",
+    "name": "Montegiardino",
+    "native_name": "Montegiardino",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3345308",
+    "labels": {
+      "lt": "Montedžardinas",
+      "lv": "Montedžardino",
+      "uk": "Монтеджардіно",
+      "ru": "Монтеджардино"
+    },
+    "alternate_names": [
+      "Castello di Montegiardino"
+    ]
+  },
+  {
+    "country_code": "SM",
+    "code": "SM-09",
+    "name": "Serravalle",
+    "native_name": "Serravalle",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3166650"
+  }
+]

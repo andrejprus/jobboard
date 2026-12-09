@@ -1,0 +1,109 @@
+[
+  {
+    "country_code": "XK",
+    "code": "XK-10096138",
+    "name": "Ferizaj District",
+    "native_name": "Ferizaj District",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "10096138",
+    "labels": {
+      "fr": "Ferizaj/Uroševac",
+      "es": "Ferizaj",
+      "de": "Ferizaj",
+      "pt": "Ferizaj"
+    }
+  },
+  {
+    "country_code": "XK",
+    "code": "XK-10096859",
+    "name": "Gjakova District",
+    "native_name": "Gjakova District",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "10096859",
+    "labels": {
+      "fr": "Gjakovë/Đakovica",
+      "es": "Gjakova",
+      "de": "Gjakova",
+      "pt": "Gjakova"
+    }
+  },
+  {
+    "country_code": "XK",
+    "code": "XK-10097357",
+    "name": "Gjilan District",
+    "native_name": "Gjilan District",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "10097357",
+    "labels": {
+      "fr": "Gjilan/Gnjilane",
+      "es": "Gjilan",
+      "de": "Gjilan",
+      "pt": "Gjilan"
+    }
+  },
+  {
+    "country_code": "XK",
+    "code": "XK-10097358",
+    "name": "Mitrovica District",
+    "native_name": "Mitrovica District",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "10097358",
+    "labels": {
+      "fr": "Mitrovicë/Kosovska Mitrovica",
+      "es": "Mitrovica",
+      "de": "Mitrovica",
+      "pt": "Mitrovica"
+    }
+  },
+  {
+    "country_code": "XK",
+    "code": "XK-10097359",
+    "name": "Pec District",
+    "native_name": "Pec District",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "10097359",
+    "labels": {
+      "en": "Pec",
+      "fr": "Pejë/Peć",
+      "de": "Bezirk Peja",
+      "es": "Peć",
+      "pt": "Peć"
+    }
+  },
+  {
+    "country_code": "XK",
+    "code": "XK-10097360",
+    "name": "Pristina District",
+    "native_name": "Pristina District",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "10097360",
+    "labels": {
+      "en": "Pristina Districte",
+      "fr": "Pristina",
+      "es": "Pristina",
+      "de": "Pristina",
+      "pt": "Pristina"
+    }
+  },
+  {
+    "country_code": "XK",
+    "code": "XK-10097361",
+    "name": "Prizren District",
+    "native_name": "Prizren District",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "10097361",
+    "labels": {
+      "fr": "Prizren",
+      "es": "Prizren",
+      "de": "Prizren",
+      "pt": "Prizren"
+    }
+  }
+]

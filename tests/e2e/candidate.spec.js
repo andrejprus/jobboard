@@ -1,6 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { pdfDocument, signIn } from './helpers';
 
+test('candidate settings offer a language preference and no time zone controls', async ({ page }) => {
+    await signIn(page, 'seeker', '/candidate/settings');
+    await expect(page.getByRole('heading', { name: 'Account settings' })).toBeVisible();
+    await expect(page.getByLabel('Preferred language')).toBeVisible();
+    await expect(page.getByText(/time zone|timezone|Europe\/Vilnius/i)).toHaveCount(0);
+    await expect(page.locator('[name="timezone"], #timezone')).toHaveCount(0);
+});
+
 test('job search applies a category and shows actual matching vacancies', async ({ page }) => {
     await page.goto('/jobs');
     const list = await page.request.get('/api/v1/public/jobs?search=Platform%20Engineer%20E2E');

@@ -1,0 +1,190 @@
+[
+  {
+    "country_code": "LU",
+    "code": "LU-CA",
+    "name": "Kanton Kapellen",
+    "native_name": "Kanton Kapellen",
+    "type": "canton",
+    "source": "geonames",
+    "external_id": "2960696",
+    "labels": {
+      "de": "Kanton Capellen",
+      "en": "Capellen",
+      "es": "Capellen",
+      "fr": "Capellen",
+      "pt": "Capellen"
+    }
+  },
+  {
+    "country_code": "LU",
+    "code": "LU-CL",
+    "name": "Klierf",
+    "native_name": "Klierf",
+    "type": "canton",
+    "source": "geonames",
+    "external_id": "2960683",
+    "labels": {
+      "de": "Clerf",
+      "fr": "Clervaux",
+      "en": "Clervaux",
+      "es": "Clervaux",
+      "pt": "Clervaux"
+    }
+  },
+  {
+    "country_code": "LU",
+    "code": "LU-DI",
+    "name": "Dikrech",
+    "native_name": "Dikrech",
+    "type": "canton",
+    "source": "geonames",
+    "external_id": "2960656",
+    "labels": {
+      "de": "Kanton Diekirch",
+      "en": "Diekirch",
+      "es": "Diekirch",
+      "fr": "Diekirch",
+      "pt": "Diekirch"
+    }
+  },
+  {
+    "country_code": "LU",
+    "code": "LU-EC",
+    "name": "Iechternach",
+    "native_name": "Iechternach",
+    "type": "canton",
+    "source": "geonames",
+    "external_id": "2960629",
+    "labels": {
+      "fr": "Canton d'Echternach",
+      "de": "Kanton Echternach",
+      "en": "Echternach",
+      "es": "Echternach",
+      "pt": "Echternach"
+    }
+  },
+  {
+    "country_code": "LU",
+    "code": "LU-ES",
+    "name": "Esch-sur-Alzette",
+    "native_name": "Esch-sur-Alzette",
+    "type": "canton",
+    "source": "geonames",
+    "external_id": "2960599",
+    "labels": {
+      "fr": "Canton d'Esch-sur-Alzette"
+    }
+  },
+  {
+    "country_code": "LU",
+    "code": "LU-GR",
+    "name": "Gréiwemaacher",
+    "native_name": "Gréiwemaacher",
+    "type": "canton",
+    "source": "geonames",
+    "external_id": "2960514",
+    "labels": {
+      "de": "Kanton Grevenmacher",
+      "en": "Grevenmacher",
+      "es": "Grevenmacher",
+      "fr": "Grevenmacher",
+      "pt": "Grevenmacher"
+    }
+  },
+  {
+    "country_code": "LU",
+    "code": "LU-LU",
+    "name": "Lëtzebuerg",
+    "native_name": "Lëtzebuerg",
+    "type": "canton",
+    "source": "geonames",
+    "external_id": "2960315",
+    "labels": {
+      "de": "Luxemburg",
+      "fr": "Luxembourg Campagne",
+      "en": "Luxembourg",
+      "es": "Luxemburgo",
+      "pt": "Luxemburgo"
+    }
+  },
+  {
+    "country_code": "LU",
+    "code": "LU-ME",
+    "name": "Miersch",
+    "native_name": "Miersch",
+    "type": "canton",
+    "source": "geonames",
+    "external_id": "2960275",
+    "labels": {
+      "de": "Kanton Mersch",
+      "en": "Mersch",
+      "es": "Mersch",
+      "fr": "Mersch",
+      "pt": "Mersch"
+    }
+  },
+  {
+    "country_code": "LU",
+    "code": "LU-RD",
+    "name": "Kanton Redange",
+    "native_name": "Kanton Redange",
+    "type": "canton",
+    "source": "geonames",
+    "external_id": "2960161",
+    "labels": {
+      "de": "Redingen",
+      "en": "Redange",
+      "es": "Redange",
+      "fr": "Redange",
+      "pt": "Redange"
+    }
+  },
+  {
+    "country_code": "LU",
+    "code": "LU-RM",
+    "name": "Réimech",
+    "native_name": "Réimech",
+    "type": "canton",
+    "source": "geonames",
+    "external_id": "2960152",
+    "labels": {
+      "de": "Kanton Remich",
+      "en": "Remich",
+      "es": "Remich",
+      "fr": "Remich",
+      "pt": "Remich"
+    }
+  },
+  {
+    "country_code": "LU",
+    "code": "LU-VD",
+    "name": "Veianen",
+    "native_name": "Veianen",
+    "type": "canton",
+    "source": "geonames",
+    "external_id": "2960020",
+    "labels": {
+      "de": "Kanton Vianden",
+      "en": "Vianden",
+      "es": "Vianden",
+      "fr": "Vianden",
+      "pt": "Vianden"
+    }
+  },
+  {
+    "country_code": "LU",
+    "code": "LU-WI",
+    "name": "Wolz",
+    "native_name": "Wolz",
+    "type": "canton",
+    "source": "geonames",
+    "external_id": "2959975",
+    "labels": {
+      "de": "Kanton Wiltz",
+      "en": "Wiltz",
+      "es": "Wiltz",
+      "fr": "Wiltz",
+      "pt": "Wiltz"
+    }
+  }
+]

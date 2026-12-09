@@ -27,4 +27,5 @@ export { default as FormTagInput } from './FormTagInput.vue';
 export { default as FormSkillsSelect } from './FormSkillsSelect.vue';
 export { default as FormLanguageSelect } from './FormLanguageSelect.vue';
 export { default as FormLocationSelect } from './FormLocationSelect.vue';
+export { default as LocationSelector } from './LocationSelector.vue';
 export { default as FormStepper } from './FormStepper.vue';

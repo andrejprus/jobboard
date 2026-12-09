@@ -28,7 +28,7 @@ final class JobFormController
         $company = $context->require(CompanyAccess::JOBS_MANAGE);
         $reference = [];
         foreach ([
-            'categories', 'subcategories', 'employment_types', 'work_formats', 'countries', 'regions', 'cities',
+            'categories', 'subcategories', 'employment_types', 'work_formats', 'countries',
             'currencies', 'languages', 'language_levels', 'education_levels', 'contract_types',
         ] as $kind) {
             $reference[$kind] = $catalog->entries($kind)->get()->map(static function (object $entry) use ($kind): array {
@@ -41,6 +41,8 @@ final class JobFormController
                 ];
             });
         }
+
+        $reference += ['regions' => [], 'cities' => []];
 
         $members = CompanyMember::query()->where(['company_id' => $company->id, 'active' => true])->pluck('user_id');
         $recruiters = User::query()->employers()->whereNull('blocked_at')->whereIn('id', $members->push($company->user_id))

@@ -1,0 +1,296 @@
+[
+  {
+    "country_code": "CZ",
+    "code": "CZ-52",
+    "name": "Hlavní město Praha",
+    "native_name": "Hlavní město Praha",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3067695",
+    "labels": {
+      "es": "Praga",
+      "fr": "Prague",
+      "de": "Prag",
+      "pl": "Praga",
+      "en": "Prague",
+      "it": "Praga",
+      "pt": "Praga",
+      "ru": "Прага"
+    },
+    "alternate_names": [
+      "Hlavni mesto Praha"
+    ]
+  },
+  {
+    "country_code": "CZ",
+    "code": "CZ-78",
+    "name": "Jihomoravský kraj",
+    "native_name": "Jihomoravský kraj",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3339536",
+    "labels": {
+      "de": "Südmährische Region",
+      "es": "Región de Moravia Meridional",
+      "pl": "Kraj południowomorawski",
+      "en": "South Moravian",
+      "et": "Lõuna-Morava maakond",
+      "it": "Moravia meridionale",
+      "lt": "Pietų Moravijos kraštas",
+      "pt": "Morávia do Sul",
+      "fr": "Moravie-du-Sud",
+      "uk": "Південноморавський край",
+      "ru": "Южноморавский край",
+      "lv": "Dienvidmorāvijas apgabals"
+    },
+    "alternate_names": [
+      "Jihomoravsky kraj"
+    ]
+  },
+  {
+    "country_code": "CZ",
+    "code": "CZ-79",
+    "name": "Jihočeský kraj",
+    "native_name": "Jihočeský kraj",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3339537",
+    "labels": {
+      "fr": "Bohême-du-Sud",
+      "es": "Región de Bohemia Meridional",
+      "it": "Boemia meridionale",
+      "et": "Lõuna-Tšehhi maakond",
+      "lt": "Pietų Čekijos kraštas",
+      "lv": "Dienvidčehijas apgabals",
+      "uk": "Південночеський край",
+      "pl": "Kraj południowoczeski",
+      "pt": "Boêmia do Sul",
+      "ru": "Южночешский край",
+      "de": "Südböhmische Region",
+      "en": "South Bohemian Region"
+    },
+    "alternate_names": [
+      "Jihocesky kraj"
+    ]
+  },
+  {
+    "country_code": "CZ",
+    "code": "CZ-80",
+    "name": "Kraj Vysočina",
+    "native_name": "Kraj Vysočina",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3339538",
+    "labels": {
+      "de": "Region Hochland",
+      "en": "Vysocina",
+      "es": "Vysocina",
+      "fr": "Vysocina",
+      "pt": "Vysocina"
+    },
+    "alternate_names": [
+      "Kraj Vysocina"
+    ]
+  },
+  {
+    "country_code": "CZ",
+    "code": "CZ-81",
+    "name": "Karlovarský kraj",
+    "native_name": "Karlovarský kraj",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3339539",
+    "labels": {
+      "de": "Karlsbader Region",
+      "en": "Carlsbad Region",
+      "es": "Región de Carlsbad",
+      "fr": "Région de Carlsbad",
+      "pt": "Região de Carlsbad"
+    },
+    "alternate_names": [
+      "Karlovarsky kraj"
+    ]
+  },
+  {
+    "country_code": "CZ",
+    "code": "CZ-82",
+    "name": "Královéhradecký kraj",
+    "native_name": "Královéhradecký kraj",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3339540",
+    "labels": {
+      "de": "Königgrätzer Region",
+      "en": "Hradec Králové Region",
+      "es": "Región de Hradec Králové",
+      "fr": "Région de Hradec Králové",
+      "pt": "Região de Hradec Králové"
+    },
+    "alternate_names": [
+      "Hradec Kralove Region",
+      "Kralovehradecky kraj"
+    ]
+  },
+  {
+    "country_code": "CZ",
+    "code": "CZ-83",
+    "name": "Liberecký kraj",
+    "native_name": "Liberecký kraj",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3339541",
+    "labels": {
+      "de": "Reichenberger Region",
+      "en": "Liberec Region",
+      "es": "Región de Liberec",
+      "fr": "Région de Liberec",
+      "pt": "Região de Liberec"
+    },
+    "alternate_names": [
+      "Liberecky kraj"
+    ]
+  },
+  {
+    "country_code": "CZ",
+    "code": "CZ-84",
+    "name": "Olomoucký kraj",
+    "native_name": "Olomoucký kraj",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3339542",
+    "labels": {
+      "de": "Olmützer Region",
+      "en": "Olomouc Region",
+      "es": "Región de Olomouc",
+      "fr": "Région d'Olomouc",
+      "pt": "Região de Olomouc"
+    },
+    "alternate_names": [
+      "Olomoucky kraj"
+    ]
+  },
+  {
+    "country_code": "CZ",
+    "code": "CZ-85",
+    "name": "Moravskoslezský kraj",
+    "native_name": "Moravskoslezský kraj",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3339573",
+    "labels": {
+      "fr": "Moravie-Silésie",
+      "de": "Mährisch-Schlesische Region",
+      "en": "Moravian-Silesian Region",
+      "es": "Región de Moravia-Silesia",
+      "pt": "Região de Morávia-Silésia"
+    },
+    "alternate_names": [
+      "Moravskoslezsky kraj"
+    ]
+  },
+  {
+    "country_code": "CZ",
+    "code": "CZ-86",
+    "name": "Pardubický kraj",
+    "native_name": "Pardubický kraj",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3339574",
+    "labels": {
+      "de": "Pardubitzer Region",
+      "en": "Pardubice Region",
+      "es": "Región de Pardubice",
+      "fr": "Région de Pardubice",
+      "pt": "Região de Pardubice"
+    },
+    "alternate_names": [
+      "Pardubicky kraj"
+    ]
+  },
+  {
+    "country_code": "CZ",
+    "code": "CZ-87",
+    "name": "Plzeňský kraj",
+    "native_name": "Plzeňský kraj",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3339575",
+    "labels": {
+      "de": "Pilsner Region",
+      "en": "Plzeň Region",
+      "es": "Región de Plzeň",
+      "fr": "Région de Plzeň",
+      "pt": "Região de Plzeň"
+    },
+    "alternate_names": [
+      "Plzen Region",
+      "Plzensky kraj"
+    ]
+  },
+  {
+    "country_code": "CZ",
+    "code": "CZ-88",
+    "name": "Středočeský kraj",
+    "native_name": "Středočeský kraj",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3339576",
+    "labels": {
+      "fr": "Bohême-Centrale",
+      "en": "Central Bohemia",
+      "es": "Región de Bohemia Central",
+      "it": "Boemia centrale",
+      "et": "Kesk-Tšehhi maakond",
+      "lt": "Vidurio Čekijos kraštas",
+      "uk": "Центральночеський край",
+      "pl": "Kraj środkowoczeski",
+      "pt": "Boêmia Central",
+      "ru": "Среднечешский край",
+      "lv": "Centrālčehijas apgabals",
+      "de": "Mittelböhmen"
+    },
+    "alternate_names": [
+      "Stredocesky kraj"
+    ]
+  },
+  {
+    "country_code": "CZ",
+    "code": "CZ-89",
+    "name": "Ústecký kraj",
+    "native_name": "Ústecký kraj",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3339577",
+    "labels": {
+      "de": "Aussiger Region",
+      "en": "Ústí nad Labem Region",
+      "es": "Región de Ústí nad Labem",
+      "fr": "Région d'Ústí nad Labem",
+      "pt": "Região de Ústí nad Labem"
+    },
+    "alternate_names": [
+      "Ustecky kraj",
+      "Usti nad Labem Region"
+    ]
+  },
+  {
+    "country_code": "CZ",
+    "code": "CZ-90",
+    "name": "Zlínský kraj",
+    "native_name": "Zlínský kraj",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3339578",
+    "labels": {
+      "en": "Zlín",
+      "de": "Zliner Region",
+      "es": "Zlín",
+      "fr": "Zlín",
+      "pt": "Zlín"
+    },
+    "alternate_names": [
+      "Zlin",
+      "Zlinsky kraj"
+    ]
+  }
+]

@@ -13,6 +13,7 @@ export const adminRoutes = [
             { path: 'moderation', name: 'admin.moderation', component: () => import('./views/AdminCatalogView.vue'), props: { page: 'moderation' }, meta: { ability: 'admin.moderation' } },
             { path: 'verification', name: 'admin.verification', component: () => import('./views/AdminCatalogView.vue'), props: { page: 'verification' }, meta: { ability: 'admin.companies' } },
             { path: 'references', name: 'admin.references', component: () => import('./views/AdminReferenceView.vue'), props: { page: 'references' }, meta: { ability: 'admin.references' } },
+            { path: 'geography', name: 'admin.geography', component: () => import('./views/AdminGeographyView.vue'), meta: { ability: 'admin.references' } },
             { path: 'translations', name: 'admin.translations', component: () => import('./views/AdminLanguageView.vue'), props: { page: 'translations' }, meta: { ability: 'admin.languages' } },
             { path: 'content', name: 'admin.content', component: () => import('./views/AdminContentView.vue'), props: { page: 'content' }, meta: { ability: 'admin.moderation' } },
             { path: 'analytics', name: 'admin.analytics', component: () => import('./views/AdminDashboardView.vue'), props: { page: 'analytics' }, meta: { ability: 'admin.overview' } },

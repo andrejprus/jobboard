@@ -1,0 +1,379 @@
+[
+  {
+    "country_code": "IT",
+    "code": "IT-21",
+    "name": "Piemonte",
+    "native_name": "Piemonte",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3170831",
+    "labels": {
+      "es": "Región de Piamonte",
+      "de": "Piemont",
+      "fr": "Piémont",
+      "en": "Piedmont",
+      "lt": "Pjemontas",
+      "lv": "Pjemonta",
+      "uk": "Пємонт",
+      "pl": "Piemont",
+      "ru": "Пьемонт"
+    }
+  },
+  {
+    "country_code": "IT",
+    "code": "IT-23",
+    "name": "Valle d’Aosta",
+    "native_name": "Valle d’Aosta",
+    "type": "autonomous_region",
+    "source": "geonames",
+    "external_id": "3164857",
+    "labels": {
+      "fr": "Vallée d'Aoste",
+      "en": "Aosta Valley",
+      "es": "Valle de Aosta",
+      "de": "Aostatal",
+      "pt": "Vale de Aosta"
+    },
+    "alternate_names": [
+      "Regione Autonoma Valle d'Aosta"
+    ]
+  },
+  {
+    "country_code": "IT",
+    "code": "IT-25",
+    "name": "Lombardia",
+    "native_name": "Lombardia",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3174618",
+    "labels": {
+      "de": "Lombardei",
+      "fr": "Lombardie",
+      "en": "Lombardy",
+      "es": "Región de Lombardía",
+      "ru": "Ломбардия",
+      "uk": "Ломбардія"
+    }
+  },
+  {
+    "country_code": "IT",
+    "code": "IT-32",
+    "name": "Trentino-Alto Adige",
+    "native_name": "Trentino-Alto Adige",
+    "type": "autonomous_region",
+    "source": "geonames",
+    "external_id": "3165244",
+    "labels": {
+      "pl": "Południowy Tyrol",
+      "es": "Región de Trentino-Alto Adigio",
+      "pt": "Tirol Meridional",
+      "ru": "Больцано",
+      "fr": "Trentin-Haut-Adige",
+      "de": "Trentino-Südtirol"
+    }
+  },
+  {
+    "country_code": "IT",
+    "code": "IT-34",
+    "name": "Veneto",
+    "native_name": "Veneto",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3164604",
+    "labels": {
+      "de": "Venetien",
+      "fr": "Vénétie",
+      "es": "Región de Véneto",
+      "lt": "Venetas",
+      "uk": "Венето",
+      "pl": "Wenecja Euganejska",
+      "pt": "Vêneto",
+      "ru": "Венеция"
+    }
+  },
+  {
+    "country_code": "IT",
+    "code": "IT-36",
+    "name": "Friuli Venezia Giulia",
+    "native_name": "Friuli Venezia Giulia",
+    "type": "autonomous_region",
+    "source": "geonames",
+    "external_id": "3176525",
+    "labels": {
+      "de": "Friaul-Julisch Venetien",
+      "fr": "Frioul-Vénétie julienne",
+      "es": "Región de Friuli-Venecia Julia",
+      "ru": "Фриули-Венеция-Джулия",
+      "uk": "Фріулі-Венеція-Джулія",
+      "pt": "Friul-Veneza Júlia"
+    }
+  },
+  {
+    "country_code": "IT",
+    "code": "IT-42",
+    "name": "Liguria",
+    "native_name": "Liguria",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3174725",
+    "labels": {
+      "es": "Región de Liguria",
+      "fr": "Ligurie",
+      "de": "Ligurien",
+      "et": "Liguuria",
+      "lt": "Ligūrija",
+      "lv": "Ligūrija",
+      "uk": "Лігурія",
+      "pt": "Ligúria",
+      "ru": "Лигурия"
+    }
+  },
+  {
+    "country_code": "IT",
+    "code": "IT-45",
+    "name": "Regione Emilia-Romagna",
+    "native_name": "Regione Emilia-Romagna",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3177401",
+    "labels": {
+      "es": "Región de Emilia-Romaña",
+      "fr": "Émilie-Romagne",
+      "en": "Emilia-Romagna",
+      "pt": "Emília-Romanha",
+      "de": "Emilia-Romagna"
+    }
+  },
+  {
+    "country_code": "IT",
+    "code": "IT-52",
+    "name": "Toscana",
+    "native_name": "Toscana",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3165361",
+    "labels": {
+      "pl": "Toskania",
+      "en": "Tuscany",
+      "es": "Región de Toscana",
+      "fr": "Toscane",
+      "de": "Toskana",
+      "lt": "Toskana",
+      "lv": "Toskāna",
+      "ru": "Тоскана",
+      "uk": "Тоскана"
+    }
+  },
+  {
+    "country_code": "IT",
+    "code": "IT-55",
+    "name": "Umbria",
+    "native_name": "Umbria",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3165048",
+    "labels": {
+      "de": "Umbrien",
+      "fr": "Ombrie",
+      "es": "Región de Umbría",
+      "lt": "Umbrija",
+      "uk": "Умбрія",
+      "lv": "Umbrija",
+      "pt": "Úmbria",
+      "ru": "Умбрия"
+    }
+  },
+  {
+    "country_code": "IT",
+    "code": "IT-57",
+    "name": "Marche",
+    "native_name": "Marche",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3174004",
+    "labels": {
+      "en": "The Marches",
+      "de": "Marken",
+      "fr": "Marches",
+      "es": "Región de Las Marcas",
+      "uk": "Марке",
+      "lt": "Markė",
+      "lv": "Marke",
+      "pt": "Marcas",
+      "ru": "Марке"
+    }
+  },
+  {
+    "country_code": "IT",
+    "code": "IT-62",
+    "name": "Lazio",
+    "native_name": "Lazio",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3174976",
+    "labels": {
+      "es": "Región de Lacio",
+      "de": "Latium",
+      "fr": "Latium",
+      "lv": "Lacio",
+      "lt": "Lacijus",
+      "uk": "Лаціо",
+      "pl": "Lacjum",
+      "pt": "Lácio",
+      "ru": "Лацио"
+    }
+  },
+  {
+    "country_code": "IT",
+    "code": "IT-65",
+    "name": "Abruzzo",
+    "native_name": "Abruzzo",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3183560",
+    "labels": {
+      "fr": "Abruzzes",
+      "de": "Abruzzen",
+      "es": "Región de Los Abruzos",
+      "lt": "Abrucai",
+      "lv": "Abruco",
+      "uk": "Абруццо",
+      "pl": "Abruzja",
+      "pt": "Abruzos",
+      "ru": "Абруццо"
+    }
+  },
+  {
+    "country_code": "IT",
+    "code": "IT-67",
+    "name": "Molise",
+    "native_name": "Molise",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3173222",
+    "labels": {
+      "es": "Región de Molise",
+      "lt": "Molizė",
+      "lv": "Molize",
+      "uk": "Молізе",
+      "ru": "Молизе"
+    }
+  },
+  {
+    "country_code": "IT",
+    "code": "IT-72",
+    "name": "Campania",
+    "native_name": "Campania",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3181042",
+    "labels": {
+      "de": "Kampanien",
+      "fr": "Campanie",
+      "es": "Región de Campania",
+      "lt": "Kampanija",
+      "lv": "Kampānija",
+      "uk": "Кампанія",
+      "pl": "Kampania",
+      "pt": "Campânia",
+      "ru": "Кампания"
+    }
+  },
+  {
+    "country_code": "IT",
+    "code": "IT-75",
+    "name": "Puglia",
+    "native_name": "Puglia",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3169778",
+    "labels": {
+      "en": "Apulia",
+      "de": "Apulien",
+      "fr": "Pouilles",
+      "es": "Región de Apulia",
+      "lt": "Apulija",
+      "lv": "Apūlija",
+      "et": "Apuulia",
+      "uk": "Апулія",
+      "pt": "Apúlia",
+      "ru": "Апулия"
+    }
+  },
+  {
+    "country_code": "IT",
+    "code": "IT-77",
+    "name": "Basilicata",
+    "native_name": "Basilicata",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3182306",
+    "labels": {
+      "fr": "Basilicate",
+      "en": "Basilicate",
+      "de": "Basilikata",
+      "lv": "Bazilikata",
+      "lt": "Bazilikata",
+      "uk": "Базиліката",
+      "ru": "Базиликата",
+      "es": "Región de Basilicata"
+    }
+  },
+  {
+    "country_code": "IT",
+    "code": "IT-78",
+    "name": "Calabria",
+    "native_name": "Calabria",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "2525468",
+    "labels": {
+      "es": "Región de Calabria",
+      "de": "Kalabrien",
+      "fr": "Calabre",
+      "pl": "Kalabria",
+      "pt": "Calábria",
+      "ru": "Калабрия",
+      "lt": "Kalabrija",
+      "uk": "Калабрія",
+      "lv": "Kalabrija"
+    }
+  },
+  {
+    "country_code": "IT",
+    "code": "IT-82",
+    "name": "Sicilia",
+    "native_name": "Sicilia",
+    "type": "autonomous_region",
+    "source": "geonames",
+    "external_id": "2523119",
+    "labels": {
+      "de": "Sizilien",
+      "pl": "Sycylia",
+      "fr": "Sicile",
+      "en": "Sicily",
+      "et": "Sitsiilia maakond",
+      "lt": "Sicilija",
+      "pt": "Sicília",
+      "ru": "Сицилия",
+      "uk": "Сицилія",
+      "lv": "Sicīlija"
+    }
+  },
+  {
+    "country_code": "IT",
+    "code": "IT-88",
+    "name": "Sardegna",
+    "native_name": "Sardegna",
+    "type": "autonomous_region",
+    "source": "geonames",
+    "external_id": "2523228",
+    "labels": {
+      "fr": "Sardaigne",
+      "en": "Sardinia",
+      "de": "Sardinien",
+      "es": "Región de Cerdeña",
+      "pt": "Sardenha"
+    }
+  }
+]

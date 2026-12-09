@@ -8,6 +8,7 @@ use App\Models\JobListing;
 use App\Models\User;
 use App\Support\BooleanSearch;
 use App\Support\Candidates\Preferences\PreferenceRanking;
+use App\Support\Geography\LocationFilters;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -23,6 +24,7 @@ final class JobDiscovery
     public static function rules(): array
     {
         return [
+            ...LocationFilters::rules(),
             'search' => 'nullable|string|max:255',
             'category_id' => 'nullable|integer|exists:categories,id',
             'type' => 'nullable|integer|exists:job_types,id',
@@ -37,7 +39,7 @@ final class JobDiscovery
             BooleanSearch::whereContains($query, 'job_listings.location', $filters['location']);
         }
 
-        return $query;
+        return LocationFilters::jobs($query, $filters);
     }
 
     public static function recommendations(User $user): Builder

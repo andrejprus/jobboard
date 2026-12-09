@@ -16,6 +16,7 @@ abstract class LocationResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $name,
+            'canonical_name' => $this->name,
             'label' => $name,
             'native_name' => $this->native_name,
             'slug' => $this->slug,

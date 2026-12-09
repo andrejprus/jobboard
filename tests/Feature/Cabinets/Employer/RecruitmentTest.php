@@ -117,13 +117,14 @@ class RecruitmentTest extends TestCase
         Sanctum::actingAs($owner);
         $input = [
             'application_id' => $application->id,
-            'starts_at' => now()->addDay()->toIso8601String(),
-            'ends_at' => now()->addDay()->addHour()->toIso8601String(),
-            'timezone' => 'Europe/Vilnius',
+            'starts_at' => now()->addDay()->setTimezone('+03:00')->toIso8601String(),
+            'ends_at' => now()->addDay()->addHour()->setTimezone('+03:00')->toIso8601String(),
             'format' => 'remote',
             'location' => 'https://meeting.example/one',
         ];
-        $id = $this->postJson(self::API.'/interviews', $input)->assertCreated()->json('data.id');
+        $id = $this->postJson(self::API.'/interviews', $input)->assertCreated()
+            ->assertJsonPath('data.starts_at', \Illuminate\Support\Carbon::parse($input['starts_at'])->utc()->toIso8601String())
+            ->json('data.id');
         $this->postJson(self::API.'/interviews', $input)->assertUnprocessable();
 
         Sanctum::actingAs($this->seeker());
@@ -134,5 +135,15 @@ class RecruitmentTest extends TestCase
             ->assertJsonMissingPath('data.0.organizer_id');
         $this->patchJson('/api/v1/candidate/interviews/'.$id, ['status' => 'accepted'])
             ->assertOk()->assertJsonPath('data.status', 'accepted');
+
+        Sanctum::actingAs($owner);
+        $newStart = now()->addDays(2);
+        $this->patchJson(self::API.'/interviews/'.$id, [
+            'starts_at' => $newStart->copy()->setTimezone('-05:00')->toIso8601String(),
+            'ends_at' => $newStart->copy()->addHour()->setTimezone('-05:00')->toIso8601String(),
+            'format' => 'remote',
+            'location' => $input['location'],
+        ])->assertOk()->assertJsonPath('data.starts_at', $newStart->copy()->utc()->toIso8601String())
+            ->assertJsonPath('data.status', 'invited');
     }
 }

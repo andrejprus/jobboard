@@ -11,13 +11,17 @@ final class WorkPreferencesController
 {
     public function show(Request $request): JsonResponse
     {
-        return response()->json(['data' => WorkPreferences::read($request->user())])->header('Cache-Control', 'no-store');
+        return $this->response(WorkPreferences::read($request->user()));
     }
 
     public function update(UpdateWorkPreferencesRequest $request): JsonResponse
     {
-        return response()->json([
-            'data' => WorkPreferences::update($request->user(), $request->validated()),
-        ])->header('Cache-Control', 'no-store');
+        return $this->response(WorkPreferences::update($request->user(), $request->validated()));
+    }
+
+    private function response(array $data): JsonResponse
+    {
+        return response()->json(['data' => $data, 'places' => WorkPreferences::places($data)])
+            ->header('Cache-Control', 'no-store');
     }
 }

@@ -6,6 +6,7 @@ defineOptions({ inheritAttrs: false });
 const props = defineProps({
     ...fieldProps,
     options: { type: Array, default: () => [] },
+    selectedLabel: String,
     filter: { type: Boolean, default: true },
     clearable: Boolean,
     satisfied: Boolean,
@@ -14,7 +15,7 @@ const props = defineProps({
     clearLabel: { type: String, default: 'Clear selection' },
 });
 const model = defineModel({ default: null });
-const emit = defineEmits(['search', 'select', 'clear']);
+const emit = defineEmits(['search', 'select', 'clear', 'close']);
 const control = useFormControl(props);
 const { id, name, unavailable, locked, required, readonly } = control;
 const searchInput = ref(null);
@@ -25,7 +26,7 @@ const active = ref(-1);
 
 const options = computed(() => optionList(props.options));
 const selected = computed(() => options.value.find((option) => Object.is(option.value, model.value)));
-const displayedValue = computed(() => selected.value?.label ?? (model.value == null ? '' : String(model.value)));
+const displayedValue = computed(() => selected.value?.label ?? props.selectedLabel ?? (model.value == null ? '' : String(model.value)));
 const visibleChoices = computed(() => {
     const term = props.filter && filtered.value ? text.value.trim().toLocaleLowerCase() : '';
     return term ? options.value.filter((option) => option.label.toLocaleLowerCase().includes(term)) : options.value;
@@ -57,10 +58,12 @@ function begin() {
 }
 
 function close() {
+    const wasOpen = opened.value;
     opened.value = false;
     filtered.value = false;
     active.value = -1;
     text.value = displayedValue.value;
+    if (wasOpen) emit('close');
 }
 
 function search(event) {
@@ -128,7 +131,7 @@ function keyboard(event) {
             <input ref="searchInput" v-bind="{ ...$attrs, ...control.attributes($attrs) }" :name="undefined"
                 :required="required && !satisfied && !readonly" autocomplete="off" type="text" role="combobox"
                 :aria-expanded="opened" :aria-controls="listId" :aria-activedescendant="activeId"
-                :aria-autocomplete="filter ? 'list' : 'none'" class="form-control" :value="text"
+                :aria-autocomplete="$attrs['aria-autocomplete'] || (filter ? 'list' : 'none')" class="form-control" :value="text"
                 @focus="begin" @blur="close" @input="search" @keydown="keyboard"
                 @compositionend="emit('search', text)">
             <button v-if="clearable && model != null && !locked" type="button" class="form-action" @mousedown.prevent @click="clear">{{ clearLabel }}</button>

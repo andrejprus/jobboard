@@ -11,7 +11,7 @@ import { button, card, input, primary, useCandidateResource, useMutation } from 
 
 const props = defineProps({ mode: { type: String, default: 'jobs' } });
 const route = useRoute();
-const keys = ['search', 'category_id', 'type', 'location'];
+const keys = ['search', 'category_id', 'type', 'location', 'country_code', 'region_id', 'city_id'];
 const routeFilters = () => Object.fromEntries(keys.map((key) => [key, typeof route.query[key] === 'string' ? route.query[key] : '']));
 const filters = ref(routeFilters());
 const title = ref('');
@@ -55,12 +55,6 @@ async function favorite(job) {
     <PageHeader :title="description[0]" :description="description[1]" />
     <template v-if="mode === 'jobs'">
         <JobFilters :key="route.fullPath" :initial-filters="filters" @update:filters="apply" />
-        <form :class="card" class="mb-5 flex flex-wrap items-end gap-3" @submit.prevent="apply({})">
-            <label class="min-w-45 flex-1 text-sm font-medium text-strong">Location
-                <input v-model="filters.location" :class="input" type="search" maxlength="150" placeholder="City or remote">
-            </label>
-            <button :class="button" type="submit">Search location</button>
-        </form>
         <form :class="card" class="mb-5 flex flex-wrap items-end gap-3" @submit.prevent="saveSearch">
             <label class="min-w-45 flex-1 text-sm font-medium text-strong">Name this search
                 <input v-model="title" :class="input" required maxlength="100" placeholder="Backend roles in Vilnius">

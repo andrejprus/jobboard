@@ -117,7 +117,7 @@ final readonly class PublishJobForm
         $location = $data['location'] ?? [];
         $country = isset($location['country']) ? JobFormValidation::referenceCode('countries', $location['country'])?->name : null;
         $city = ! empty($location['city_id'])
-            ? DB::table('reference_entries')->where('id', $location['city_id'])->value('name')
+            ? DB::table('cities')->where('id', $location['city_id'])->value('name')
             : ($location['city_name'] ?? null);
         $place = array_filter([$city, $country]);
         $salary = $data['salary'] ?? [];

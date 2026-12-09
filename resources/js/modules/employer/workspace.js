@@ -92,11 +92,11 @@ export function messageFor(error) {
     return details.length ? details.join(' ') : response?.message || 'The request could not be completed.';
 }
 
-export function formatDate(date, timezone) {
+export function formatDate(date) {
     if (!date) return '—';
     const value = new Date(date.includes('T') ? date : date.replace(' ', 'T') + 'Z');
     return value.toLocaleString(undefined, {
-        dateStyle: 'medium', timeStyle: 'short', ...(timezone ? { timeZone: timezone } : {}),
+        dateStyle: 'medium', timeStyle: 'short',
     });
 }
 

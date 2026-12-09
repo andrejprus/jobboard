@@ -1,0 +1,276 @@
+[
+  {
+    "country_code": "GE",
+    "code": "GE-02",
+    "name": "აფხაზეთი",
+    "native_name": "აფხაზეთი",
+    "type": "autonomous_republic",
+    "source": "geonames",
+    "external_id": "6643410",
+    "labels": {
+      "en": "Abkhazia",
+      "ru": "Абхазия",
+      "de": "Abchasien",
+      "es": "Abjasia",
+      "fr": "Abkhazie",
+      "it": "Abcasia",
+      "uk": "Абхазія",
+      "pt": "Abecásia",
+      "lt": "Abchazija",
+      "lv": "Abhāzija",
+      "et": "Abhaasia",
+      "pl": "Abchazja"
+    }
+  },
+  {
+    "country_code": "GE",
+    "code": "GE-04",
+    "name": "აჭარა",
+    "native_name": "აჭარა",
+    "type": "autonomous_republic",
+    "source": "geonames",
+    "external_id": "615929",
+    "labels": {
+      "en": "Adjara",
+      "ru": "Аджария",
+      "de": "Adscharien",
+      "fr": "Adjarie",
+      "uk": "Аджарія",
+      "es": "Ayaria",
+      "pt": "Adjara",
+      "it": "Agiaria",
+      "lt": "Adžarija",
+      "lv": "Adžārija",
+      "et": "Adžaaria",
+      "pl": "Adżaria"
+    }
+  },
+  {
+    "country_code": "GE",
+    "code": "GE-51",
+    "name": "ქალაქი თბილისი",
+    "native_name": "ქალაქი თბილისი",
+    "type": "capital_city",
+    "source": "geonames",
+    "external_id": "611716",
+    "labels": {
+      "pt": "Tiblíssi",
+      "ru": "Тбилиси",
+      "de": "Tiflis",
+      "uk": "Тбілісі",
+      "en": "Tbilisi",
+      "es": "Tiflis",
+      "et": "Thbilisi",
+      "fr": "Tbilissi",
+      "it": "Tbilisi",
+      "lt": "Tbilisis",
+      "lv": "Tbilisi",
+      "pl": "Tbilisi"
+    },
+    "alternate_names": [
+      "K'alak'i T'bilisi"
+    ]
+  },
+  {
+    "country_code": "GE",
+    "code": "GE-65",
+    "name": "გურიის მხარე",
+    "native_name": "გურიის მხარე",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "865538",
+    "labels": {
+      "de": "Gurien",
+      "fr": "Gourie",
+      "lt": "Gurija",
+      "uk": "Ґурія",
+      "ru": "Гурия",
+      "pt": "Guria",
+      "lv": "Gurija",
+      "en": "Guria",
+      "it": "Guria",
+      "es": "Guria",
+      "et": "Guria",
+      "pl": "Guria"
+    }
+  },
+  {
+    "country_code": "GE",
+    "code": "GE-66",
+    "name": "იმერეთის მხარე",
+    "native_name": "იმერეთის მხარე",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "865539",
+    "labels": {
+      "de": "Imeretien",
+      "es": "Imericia",
+      "fr": "Iméréthie",
+      "it": "Imerezia",
+      "et": "Imerethi",
+      "uk": "Імереті",
+      "lt": "Imeretija",
+      "pl": "Imeretia",
+      "ru": "Имеретия",
+      "pt": "Imereti",
+      "lv": "Imeretija",
+      "en": "Imereti"
+    }
+  },
+  {
+    "country_code": "GE",
+    "code": "GE-67",
+    "name": "კახეთის მხარე",
+    "native_name": "კახეთის მხარე",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "865537",
+    "labels": {
+      "de": "Kachetien",
+      "es": "Región de Kajetia",
+      "fr": "Kakhétie",
+      "it": "Cachezia",
+      "lt": "Kachetija",
+      "uk": "Кахеті",
+      "et": "Kahhethi",
+      "pl": "Kachetia",
+      "ru": "Кахетия",
+      "pt": "Cachétia",
+      "en": "Kakheti"
+    }
+  },
+  {
+    "country_code": "GE",
+    "code": "GE-68",
+    "name": "ქვემო ქართლის მხარე",
+    "native_name": "ქვემო ქართლის მხარე",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "865536",
+    "labels": {
+      "de": "Niederkartlien",
+      "et": "Khvemo Kharthli",
+      "lt": "Kvemo Kartlis",
+      "uk": "Квемо Картлі",
+      "pl": "Dolna Kartlia",
+      "ru": "Квемо-Картли",
+      "es": "Kvemo Kartli",
+      "pt": "Kvemo Kartli",
+      "lv": "Lejaskartlija",
+      "en": "Kvemo Kartli",
+      "it": "Kvemo Kartli",
+      "fr": "Basse Kartlie"
+    }
+  },
+  {
+    "country_code": "GE",
+    "code": "GE-69",
+    "name": "მცხეთა-მთიანეთი",
+    "native_name": "მცხეთა-მთიანეთი",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "865541",
+    "labels": {
+      "de": "Mzcheta-Mtianeti",
+      "es": "Mtsjeta-Mtianeti",
+      "et": "Mtshetha-Mthianethi",
+      "lt": "Mccheta-Mtianetija",
+      "uk": "Мцхета-Мтіанеті",
+      "pl": "Mccheta-Mtianetia",
+      "ru": "Мцхета-Мтианети",
+      "pt": "Mtskheta-Mtianeti",
+      "lv": "Mcheta-Mtianeti",
+      "en": "Mtskheta-Mtianeti",
+      "it": "Mtskheta-Mtianeti",
+      "fr": "Mtskheta-Mtianeti"
+    }
+  },
+  {
+    "country_code": "GE",
+    "code": "GE-70",
+    "name": "რაჭა-ლეჩხუმი და ქვემო სვანეთი",
+    "native_name": "რაჭა-ლეჩხუმი და ქვემო სვანეთი",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "865542",
+    "labels": {
+      "de": "Ratscha-Letschchumi und Niederswanetien",
+      "it": "Racha-Lechkhumi e Kvemo Svaneti",
+      "ru": "Рача-Лечхуми и Нижняя Сванетия",
+      "en": "Racha-Lechkhumi and Kvemo Svaneti",
+      "es": "Racha-Lechkhumi y Kvemo Svaneti",
+      "fr": "Racha-Lechkhumi et Kvemo Svaneti",
+      "pt": "Racha-Lechkhumi e Kvemo Svaneti"
+    }
+  },
+  {
+    "country_code": "GE",
+    "code": "GE-71",
+    "name": "სამეგრელო-ზემო სვანეთი",
+    "native_name": "სამეგრელო-ზემო სვანეთი",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "865543",
+    "labels": {
+      "en": "Samegrelo and Zemo Svaneti",
+      "de": "Mingrelien und Oberswanetien",
+      "pt": "Samegrelo-Zemo Svaneti",
+      "lt": "Samegrelas - Zemo Svanetija",
+      "lv": "Megrelija-Augšvanetija",
+      "uk": "Самеґрело-Земо Сванеті",
+      "it": "Mingrelia-Alta Svanezia",
+      "es": "Samegrelo-Zemo Svaneti",
+      "et": "Samegrelo–Zemo Svanethi",
+      "ru": "Самегрело — Земо-Сванети",
+      "fr": "Mingrélie-Haute Svanétie",
+      "pl": "Megrelia i Górna Swanetia"
+    },
+    "alternate_names": [
+      "Samegrelo-Zemo Svanetis Mkhare"
+    ]
+  },
+  {
+    "country_code": "GE",
+    "code": "GE-72",
+    "name": "სამცხე-ჯავახეთის მხარე",
+    "native_name": "სამცხე-ჯავახეთის მხარე",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "865544",
+    "labels": {
+      "de": "Samzche-Dschawachetien",
+      "es": "Región de Samtsje-Yavajeti",
+      "fr": "Samtskhé-Djavakhétie",
+      "et": "Samtshe-Džavahhethi",
+      "lt": "Samcchė-Džavachetija",
+      "uk": "Самцхе-Джавахеті",
+      "pl": "Samcche-Dżawachetia",
+      "ru": "Самцхе-Джавахети",
+      "en": "Samtskhe-Javakheti",
+      "pt": "Samtskhe-Javakheti"
+    }
+  },
+  {
+    "country_code": "GE",
+    "code": "GE-73",
+    "name": "შიდა ქართლის მხარე",
+    "native_name": "შიდა ქართლის მხარე",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "865540",
+    "labels": {
+      "de": "Innerkartlien",
+      "et": "Šida Kharthli",
+      "lt": "Šida Kartlis",
+      "uk": "Шида-Картлі",
+      "pl": "Wewnętrzna Kartlia",
+      "ru": "Шида-Картли",
+      "es": "Shida Kartli",
+      "pt": "Shida Kartli",
+      "lv": "Iekšējā Kartlija",
+      "en": "Shida Kartli",
+      "it": "Shida Kartli",
+      "fr": "Kartlie intérieure"
+    }
+  }
+]

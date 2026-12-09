@@ -1,0 +1,391 @@
+[
+  {
+    "country_code": "PL",
+    "code": "PL-02",
+    "name": "Dolnośląskie",
+    "native_name": "Dolnośląskie",
+    "type": "voivodeship",
+    "source": "pl_teryt",
+    "external_id": "02",
+    "labels": {
+      "pl": "Województwo dolnośląskie",
+      "de": "Niederschlesien",
+      "fr": "voïvodie de Basse-Silésie",
+      "es": "Voivodato de Baja Silesia",
+      "en": "Lower Silesian Voivodeship",
+      "et": "Alam-Sileesia vojevoodkond",
+      "it": "voivodato della Bassa Slesia",
+      "lt": "Žemutinės Silezijos vaivadija",
+      "lv": "Lejassilēzijas vojevodiste",
+      "pt": "Voivodia da Baixa Silésia",
+      "ru": "Нижнесилезское воеводство",
+      "uk": "Нижня Сілезія"
+    },
+    "alternate_names": [
+      "Lower Silesia"
+    ]
+  },
+  {
+    "country_code": "PL",
+    "code": "PL-04",
+    "name": "Kujawsko-Pomorskie",
+    "native_name": "Kujawsko-Pomorskie",
+    "type": "voivodeship",
+    "source": "pl_teryt",
+    "external_id": "04",
+    "labels": {
+      "pl": "Województwo kujawsko-pomorskie",
+      "de": "Woiwodschaft Kujawien-Pommern",
+      "en": "Kujawsko-Pomorskie Voivodship",
+      "es": "Voivodato de Cuyavia y Pomerania",
+      "et": "Kujawy-Pomorze vojevoodkond",
+      "fr": "Voïvodie de Cujavie-Poméranie",
+      "it": "Voivodato di Cuiavia-Pomerania",
+      "lt": "Kujavijos Pamario vaivadija",
+      "pt": "Cujávia-Pomerânia",
+      "ru": "Куявско-Поморское воеводство"
+    }
+  },
+  {
+    "country_code": "PL",
+    "code": "PL-06",
+    "name": "Lubelskie",
+    "native_name": "Lubelskie",
+    "type": "voivodeship",
+    "source": "pl_teryt",
+    "external_id": "06",
+    "labels": {
+      "pl": "Województwo lubelskie",
+      "de": "Woiwodschaft Lublin",
+      "es": "Voivodato de Lublin",
+      "fr": "voïvodie de Lublin",
+      "en": "Lublin Voivodeship",
+      "et": "Lublini vojevoodkond",
+      "it": "voivodato di Lublino",
+      "lt": "Liublino vaivadija",
+      "pt": "Voivodia de Lublin",
+      "ru": "Люблинское воеводство",
+      "lv": "Ļubļinas vojevodiste",
+      "uk": "Люблінське воєводство"
+    },
+    "alternate_names": [
+      "Lublin"
+    ]
+  },
+  {
+    "country_code": "PL",
+    "code": "PL-08",
+    "name": "Lubuskie",
+    "native_name": "Lubuskie",
+    "type": "voivodeship",
+    "source": "pl_teryt",
+    "external_id": "08",
+    "labels": {
+      "pl": "województwo lubuskie",
+      "de": "Woiwodschaft Lebus",
+      "en": "Lubusz Voivodship",
+      "es": "Voivodato de Lubusz",
+      "et": "Lubuszi vojevoodkond",
+      "fr": "voïvodie de Lubusz",
+      "it": "voivodato di Lubusz",
+      "lt": "Liubušo vaivadija",
+      "pt": "Voivodia da Lubúsquia",
+      "ru": "Любушское воеводство",
+      "lv": "Lubušas vojevodiste",
+      "uk": "Любуське воєводство"
+    },
+    "alternate_names": [
+      "Lubusz"
+    ]
+  },
+  {
+    "country_code": "PL",
+    "code": "PL-10",
+    "name": "Łódzkie",
+    "native_name": "Łódzkie",
+    "type": "voivodeship",
+    "source": "pl_teryt",
+    "external_id": "10",
+    "labels": {
+      "de": "Woiwodschaft Łódź",
+      "es": "Voivodato de Łódź",
+      "fr": "voïvodie de Łódź",
+      "en": "Łódź Voivodeship",
+      "et": "Łódźi vojevoodkond",
+      "it": "voivodato di Łódź",
+      "lt": "Lodzės vaivadija",
+      "ru": "Лодзинское воеводство",
+      "pl": "Województwo łódzkie",
+      "pt": "Voivodia de Łódź",
+      "lv": "Lodzas vojevodiste",
+      "uk": "Лодзинське воєводство"
+    },
+    "alternate_names": [
+      "Lodz Voivodeship"
+    ]
+  },
+  {
+    "country_code": "PL",
+    "code": "PL-12",
+    "name": "Małopolskie",
+    "native_name": "Małopolskie",
+    "type": "voivodeship",
+    "source": "pl_teryt",
+    "external_id": "12",
+    "labels": {
+      "pl": "Województwo małopolskie",
+      "en": "Lesser Poland Voivodeship",
+      "de": "Woiwodschaft Kleinpolen",
+      "es": "Voivodato de Pequeña Polonia",
+      "fr": "voïvodie de Petite-Pologne",
+      "et": "Väike-Poola vojevoodkond",
+      "it": "voivodato della Piccola Polonia",
+      "lt": "Mažosios Lenkijos vaivadija",
+      "lv": "Mazpolijas vojevodiste",
+      "pt": "Voivodia da Pequena Polónia",
+      "ru": "Малопольское воеводство",
+      "uk": "Малопольське воєводство"
+    },
+    "alternate_names": [
+      "Lesser Poland"
+    ]
+  },
+  {
+    "country_code": "PL",
+    "code": "PL-14",
+    "name": "Mazowieckie",
+    "native_name": "Mazowieckie",
+    "type": "voivodeship",
+    "source": "pl_teryt",
+    "external_id": "14",
+    "labels": {
+      "pl": "Województwo mazowieckie",
+      "de": "Woiwodschaft Masowien",
+      "en": "Masovian Voivodeship",
+      "es": "Voivodato de Mazovia",
+      "fr": "Voïvodie de Mazovie",
+      "et": "Masoovia vojevoodkond",
+      "it": "Voivodato della Masovia",
+      "lt": "Mazovijos vaivadija",
+      "pt": "Voivodia da Mazóvia",
+      "ru": "Мазовецкое воеводство"
+    },
+    "alternate_names": [
+      "Mazovia"
+    ]
+  },
+  {
+    "country_code": "PL",
+    "code": "PL-16",
+    "name": "Opolskie",
+    "native_name": "Opolskie",
+    "type": "voivodeship",
+    "source": "pl_teryt",
+    "external_id": "16",
+    "labels": {
+      "pl": "Województwo opolskie",
+      "de": "Woiwodschaft Oppeln",
+      "en": "Opole Voivodeship",
+      "es": "Opole",
+      "fr": "Voïvodie d'Opole",
+      "et": "Opole vojevoodkond",
+      "it": "Voivodato di Opole",
+      "lt": "Opolės vaivadija",
+      "pt": "Província de Opole",
+      "ru": "Опольское воеводство"
+    }
+  },
+  {
+    "country_code": "PL",
+    "code": "PL-18",
+    "name": "Podkarpackie",
+    "native_name": "Podkarpackie",
+    "type": "voivodeship",
+    "source": "pl_teryt",
+    "external_id": "18",
+    "labels": {
+      "pl": "województwo podkarpackie",
+      "de": "Woiwodschaft Karpatenvorland",
+      "fr": "Basses-Carpates",
+      "es": "Voivodato de Subcarpacia",
+      "en": "Subcarpathian Voivodeship",
+      "et": "Podkarpacie vojevoodkond",
+      "it": "voivodato della Precarpazia",
+      "lt": "Pakarpatės vaivadija",
+      "lv": "Piekarpatu vojevodiste",
+      "pt": "Voivodia da Subcarpácia",
+      "ru": "Подкарпатское воеводство",
+      "uk": "Підкарпатське воєводство"
+    },
+    "alternate_names": [
+      "Subcarpathia"
+    ]
+  },
+  {
+    "country_code": "PL",
+    "code": "PL-20",
+    "name": "Podlaskie",
+    "native_name": "Podlaskie",
+    "type": "voivodeship",
+    "source": "pl_teryt",
+    "external_id": "20",
+    "labels": {
+      "pl": "Województwo podlaskie",
+      "de": "Woiwodschaft Podlachien",
+      "es": "Podlaquia",
+      "en": "Podlasie Voivodship",
+      "et": "Podlaasia vojevoodkond",
+      "fr": "Voïvodie de Podlachie",
+      "it": "Voivodato di Podlachia",
+      "lt": "Palenkės vaivadija",
+      "pt": "Podláquia",
+      "ru": "Подляское воеводство"
+    },
+    "alternate_names": [
+      "Podlasie"
+    ]
+  },
+  {
+    "country_code": "PL",
+    "code": "PL-22",
+    "name": "Pomorskie",
+    "native_name": "Pomorskie",
+    "type": "voivodeship",
+    "source": "pl_teryt",
+    "external_id": "22",
+    "labels": {
+      "pl": "Województwo pomorskie",
+      "de": "Woiwodschaft Pommern",
+      "et": "Pomorze vojevoodkond",
+      "fr": "Voïvodie de Poméranie",
+      "ru": "Поморское воеводство",
+      "en": "Pomeranian Voivodeship",
+      "es": "Pomerania",
+      "lt": "Pamario vaivadija",
+      "pt": "Pomerânia"
+    }
+  },
+  {
+    "country_code": "PL",
+    "code": "PL-24",
+    "name": "Śląskie",
+    "native_name": "Śląskie",
+    "type": "voivodeship",
+    "source": "pl_teryt",
+    "external_id": "24",
+    "labels": {
+      "pl": "Województwo śląskie",
+      "de": "Woiwodschaft Schlesien",
+      "et": "Sileesia vojevoodkond",
+      "fr": "Voïvodie de Silésie",
+      "it": "Voivodato di Slesia",
+      "lt": "Silezijos vaivadija",
+      "ru": "Силезское воеводство",
+      "en": "Silesian Voivodeship",
+      "es": "Silesia",
+      "pt": "Silésia"
+    }
+  },
+  {
+    "country_code": "PL",
+    "code": "PL-26",
+    "name": "Świętokrzyskie",
+    "native_name": "Świętokrzyskie",
+    "type": "voivodeship",
+    "source": "pl_teryt",
+    "external_id": "26",
+    "labels": {
+      "pl": "Województwo świętokrzyskie",
+      "de": "Woiwodschaft Heiligkreuz",
+      "en": "Świętokrzyskie Voivodship",
+      "es": "Voivodato de Santa Cruz",
+      "et": "Święty Krzyżi vojevoodkond",
+      "fr": "Voïvodie de Sainte-Croix",
+      "it": "Voivodato di Santacroce",
+      "lt": "Švento Kryžiaus vaivadija",
+      "pt": "Província de Santa Cruz",
+      "ru": "Свентокшишское воеводство"
+    },
+    "alternate_names": [
+      "Swietokrzyskie"
+    ]
+  },
+  {
+    "country_code": "PL",
+    "code": "PL-28",
+    "name": "Warmińsko-Mazurskie",
+    "native_name": "Warmińsko-Mazurskie",
+    "type": "voivodeship",
+    "source": "pl_teryt",
+    "external_id": "28",
+    "labels": {
+      "pl": "Województwo warmińsko-mazurskie",
+      "de": "Woiwodschaft Ermland-Masuren",
+      "fr": "voïvodie de Varmie-Mazurie",
+      "es": "Voivodato de Varmia y Masuria",
+      "en": "Warmian-Masurian Voivodeship",
+      "et": "Warmia-Masuuria vojevoodkond",
+      "it": "voivodato della Varmia-Masuria",
+      "lt": "Varmijos Mozūrų vaivadija",
+      "lv": "Varmijas-Mazūrijas vojevodiste",
+      "pt": "Voivodia da Vármia-Masúria",
+      "ru": "Варминско-Мазурское воеводство",
+      "uk": "Вармінсько-Мазурське воєводство"
+    },
+    "alternate_names": [
+      "Warmia-Masuria"
+    ]
+  },
+  {
+    "country_code": "PL",
+    "code": "PL-30",
+    "name": "Wielkopolskie",
+    "native_name": "Wielkopolskie",
+    "type": "voivodeship",
+    "source": "pl_teryt",
+    "external_id": "30",
+    "labels": {
+      "pl": "województwo wielkopolskie",
+      "de": "Woiwodschaft Großpolen",
+      "en": "Greater Poland Voivodeship",
+      "es": "Voivodato de Gran Polonia",
+      "fr": "voïvodie de Grande-Pologne",
+      "et": "Suur-Poola vojevoodkond",
+      "it": "voivodato della Grande Polonia",
+      "lt": "Didžiosios Lenkijos vaivadija",
+      "lv": "Lielpolijas vojevodiste",
+      "pt": "Voivodia da Grande Polónia",
+      "ru": "Великопольское воеводство",
+      "uk": "Великопольське воєводство"
+    },
+    "alternate_names": [
+      "Greater Poland"
+    ]
+  },
+  {
+    "country_code": "PL",
+    "code": "PL-32",
+    "name": "Zachodniopomorskie",
+    "native_name": "Zachodniopomorskie",
+    "type": "voivodeship",
+    "source": "pl_teryt",
+    "external_id": "32",
+    "labels": {
+      "pl": "województwo zachodniopomorskie",
+      "de": "Woiwodschaft Westpommern",
+      "fr": "Poméranie-Occidentale",
+      "en": "West Pomeranian Voivodeship",
+      "et": "Lääne-Pomorze vojevoodkond",
+      "it": "voivodato della Pomerania Occidentale",
+      "lt": "Vakarų Pamario vaivadija",
+      "lv": "Rietumpomožes vojevodiste",
+      "ru": "Западно-Поморское воеводство",
+      "pt": "Voivodia da Pomerânia Ocidental",
+      "uk": "Західнопоморське воєводство",
+      "es": "Voivodato de Pomerania Occidental"
+    },
+    "alternate_names": [
+      "West Pomerania"
+    ]
+  }
+]

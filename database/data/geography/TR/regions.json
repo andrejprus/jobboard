@@ -1,0 +1,1640 @@
+[
+  {
+    "country_code": "TR",
+    "code": "TR-02",
+    "name": "Adıyaman",
+    "native_name": "Adıyaman",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "325329",
+    "labels": {
+      "en": "Adıyaman Province",
+      "lv": "Adijamanas ils",
+      "uk": "Адияман",
+      "it": "provincia di Adıyaman",
+      "es": "Provincia de Adıyaman",
+      "et": "Adıyamani provints",
+      "ru": "Адыяман"
+    },
+    "alternate_names": [
+      "Adiyaman",
+      "Adiyaman Province"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-03",
+    "name": "Afyonkarahisar",
+    "native_name": "Afyonkarahisar",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "325302",
+    "labels": {
+      "en": "Afyonkarahisar Province",
+      "it": "provincia di Afyonkarahisar",
+      "ru": "Афьонкарахисар",
+      "lt": "Afjonkarachisaro provincija",
+      "lv": "Afjonas ils",
+      "uk": "Афьонкарахісар",
+      "es": "Provincia de Afyonkarahisar",
+      "et": "Afyonkarahisari provints"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-04",
+    "name": "Ağrı",
+    "native_name": "Ağrı",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "325163",
+    "labels": {
+      "es": "Provincia de Agri",
+      "en": "Ağrı Province",
+      "it": "provincia di Ağrı",
+      "ru": "Агры",
+      "lt": "Agrio provincija",
+      "lv": "Agri ils",
+      "uk": "Агри",
+      "et": "Ağrı provints"
+    },
+    "alternate_names": [
+      "Agri"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-05",
+    "name": "Amasya",
+    "native_name": "Amasya",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "752014",
+    "labels": {
+      "es": "Provincia de Amasya",
+      "en": "Amasya Province",
+      "it": "provincia di Amasya",
+      "et": "Amasya provints",
+      "lv": "Amasjas ils",
+      "uk": "Амасья",
+      "ru": "Амасья",
+      "lt": "Amasjos provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-07",
+    "name": "Antalya",
+    "native_name": "Antalya",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "323776",
+    "labels": {
+      "es": "Provincia de Antalya",
+      "en": "Antalya Province",
+      "pt": "Antália",
+      "lv": "Antaljas ils",
+      "et": "Antalya provints",
+      "lt": "Antalijos provincija",
+      "uk": "Анталья",
+      "ru": "Анталья"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-08",
+    "name": "Artvin",
+    "native_name": "Artvin",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "751816",
+    "labels": {
+      "es": "Provincia de Artvin",
+      "en": "Artvin Province",
+      "it": "Provincia di Artvin",
+      "lv": "Artvinas ils",
+      "uk": "Артвін",
+      "ru": "Артвин",
+      "et": "Artvini provints",
+      "lt": "Artvino provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-09",
+    "name": "Aydın",
+    "native_name": "Aydın",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "322819",
+    "labels": {
+      "es": "Provincia de Aydin",
+      "en": "Aydın Province",
+      "pt": "Aidim",
+      "it": "provincia di Aydın",
+      "lv": "Ajdinas ils",
+      "uk": "Айдин",
+      "ru": "Айдын",
+      "et": "Aydıni provints"
+    },
+    "alternate_names": [
+      "Aydin"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-10",
+    "name": "Balıkesir",
+    "native_name": "Balıkesir",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "322164",
+    "labels": {
+      "es": "Provincia de Balıkesir",
+      "en": "Balıkesir Province",
+      "it": "provincia di Balıkesir",
+      "uk": "Баликесір",
+      "lv": "Balikesiras ils",
+      "ru": "Балыкесир",
+      "et": "Balıkesiri provints",
+      "lt": "Balikesiro provincija"
+    },
+    "alternate_names": [
+      "Balikesir"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-11",
+    "name": "Bilecik",
+    "native_name": "Bilecik",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "321122",
+    "labels": {
+      "es": "Provincia de Bilecik",
+      "en": "Bilecik Province",
+      "it": "provincia di Bilecik",
+      "lv": "Biledžikas ils",
+      "uk": "Біледжик",
+      "ru": "Биледжик",
+      "et": "Bileciki provints",
+      "lt": "Biledžiko provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-12",
+    "name": "Bingöl",
+    "native_name": "Bingöl",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "321079",
+    "labels": {
+      "es": "Provincia de Bingöl",
+      "en": "Bingöl Province",
+      "it": "provincia di Bingöl",
+      "lv": "Bingelas ils",
+      "uk": "Бінґель",
+      "ru": "Бингёль",
+      "et": "Bingöli provints",
+      "lt": "Bingelo provincija"
+    },
+    "alternate_names": [
+      "Bingoel"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-13",
+    "name": "Bitlis",
+    "native_name": "Bitlis",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "321022",
+    "labels": {
+      "es": "Provincia de Bitlis",
+      "en": "Bitlis Province",
+      "it": "provincia di Bitlis",
+      "lv": "Bitlisas ils",
+      "uk": "Бітліс",
+      "ru": "Битлис",
+      "et": "Bitlisi provints",
+      "lt": "Bitliso provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-14",
+    "name": "Bolu",
+    "native_name": "Bolu",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "750510",
+    "labels": {
+      "es": "Provincia de Bolu",
+      "en": "Bolu Province",
+      "it": "provincia di Bolu",
+      "lv": "Bolu ils",
+      "uk": "Болу",
+      "ru": "Болу",
+      "et": "Bolu provints",
+      "lt": "Bolo provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-15",
+    "name": "Burdur",
+    "native_name": "Burdur",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "320390",
+    "labels": {
+      "es": "Provincia de Burdur",
+      "en": "Burdur Province",
+      "it": "provincia di Burdur",
+      "lv": "Burduras ils",
+      "uk": "Бурдур",
+      "ru": "Бурдур",
+      "et": "Burduri provints",
+      "lt": "Burduro provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-16",
+    "name": "Bursa İli",
+    "native_name": "Bursa İli",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "750268",
+    "labels": {
+      "en": "Bursa Province",
+      "pt": "Bursa",
+      "it": "provincia di Bursa",
+      "ru": "Бурса",
+      "de": "Bursa",
+      "lt": "Bursos provincija",
+      "lv": "Bursas ils",
+      "uk": "Бурса",
+      "es": "Provincia de Bursa",
+      "et": "Bursa provints",
+      "fr": "Bursa",
+      "pl": "Bursa"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-17",
+    "name": "Çanakkale",
+    "native_name": "Çanakkale",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "749778",
+    "labels": {
+      "es": "Provincia de Çanakkale",
+      "en": "Çanakkale Province",
+      "it": "provincia di Çanakkale",
+      "lv": "Čanakales ils",
+      "uk": "Чанаккале",
+      "ru": "Чанаккале",
+      "et": "Çanakkale provints",
+      "lt": "Čanakalės provincija"
+    },
+    "alternate_names": [
+      "Canakkale"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-19",
+    "name": "Çorum",
+    "native_name": "Çorum",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "748877",
+    "labels": {
+      "es": "Provincia de Çorum",
+      "en": "Çorum Province",
+      "it": "provincia di Çorum",
+      "lv": "Čorumas ils",
+      "uk": "Чорум",
+      "ru": "Чорум",
+      "et": "Çorumi provints"
+    },
+    "alternate_names": [
+      "Corum"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-20",
+    "name": "Denizli",
+    "native_name": "Denizli",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "317106",
+    "labels": {
+      "es": "Provincia de Denizli",
+      "en": "Denizli Province",
+      "it": "Provincia di Denizli",
+      "uk": "Денізлі",
+      "lv": "Denizli ils",
+      "ru": "Денизли",
+      "et": "Denizli provints",
+      "lt": "Denizlio provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-21",
+    "name": "Diyarbakır",
+    "native_name": "Diyarbakır",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "316540",
+    "labels": {
+      "en": "Diyarbakır Province",
+      "lt": "Dijarbakiro provincija",
+      "lv": "Dijarbakiras ils",
+      "uk": "Діярбакир",
+      "it": "provincia di Diyarbakır",
+      "es": "Provincia de Diyarbakır",
+      "et": "Diyarbakıri provints",
+      "ru": "Диярбакыр"
+    },
+    "alternate_names": [
+      "Diyarbakir",
+      "Diyarbakir Province"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-22",
+    "name": "Edirne",
+    "native_name": "Edirne",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "747711",
+    "labels": {
+      "es": "Provincia de Edirne",
+      "en": "Edirne Province",
+      "it": "provincia di Edirne",
+      "lv": "Edirnes ils",
+      "uk": "Едірне",
+      "ru": "Эдирне",
+      "et": "Edirne provints",
+      "lt": "Edirnės provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-23",
+    "name": "Elazığ",
+    "native_name": "Elazığ",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "315807",
+    "labels": {
+      "lt": "Elazigo provincija",
+      "lv": "Elazīgas ils",
+      "uk": "Елязиг",
+      "it": "provincia di Elâzığ",
+      "es": "Provincia de Elazığ",
+      "et": "Elazıği provints",
+      "ru": "Элязыг",
+      "fr": "Elâzığ"
+    },
+    "alternate_names": [
+      "Elazig"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-24",
+    "name": "Erzincan",
+    "native_name": "Erzincan",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "315372",
+    "labels": {
+      "es": "Provincia de Erzincan",
+      "en": "Erzincan Province",
+      "it": "provincia di Erzincan",
+      "lv": "Erzindžanas ils",
+      "uk": "Ерзінджан",
+      "ru": "Эрзинджан",
+      "et": "Erzincani provints",
+      "lt": "Erzindžano provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-25",
+    "name": "Erzurum",
+    "native_name": "Erzurum",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "315367",
+    "labels": {
+      "es": "Provincia de Erzurum",
+      "en": "Erzurum Province",
+      "et": "Erzurumi provints",
+      "it": "provincia di Erzurum",
+      "lv": "Erzurumas ils",
+      "uk": "Ерзурум",
+      "ru": "Эрзурум",
+      "lt": "Erzurumo provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-26",
+    "name": "Eskişehir",
+    "native_name": "Eskişehir",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "315201",
+    "labels": {
+      "es": "Provincia de Eskişehir",
+      "en": "Eskişehir Province",
+      "it": "provincia di Eskişehir",
+      "lv": "Eskišehiras ils",
+      "uk": "Ескішехір",
+      "ru": "Эскишехир",
+      "et": "Eskişehiri provints",
+      "lt": "Eskišehiro provincija"
+    },
+    "alternate_names": [
+      "Eskisehir"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-28",
+    "name": "Giresun",
+    "native_name": "Giresun",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "746878",
+    "labels": {
+      "es": "Provincia de Giresun",
+      "en": "Giresun Province",
+      "lv": "Giresunas ils",
+      "it": "provincia di Giresun",
+      "uk": "Ґіресун",
+      "ru": "Гиресун",
+      "et": "Giresuni provints",
+      "lt": "Giresuno provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-31",
+    "name": "Hatay",
+    "native_name": "Hatay",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "312394",
+    "labels": {
+      "es": "Provincia de Hatay",
+      "en": "Hatay Province",
+      "it": "provincia di Hatay",
+      "lv": "Hatajas ils",
+      "uk": "Хатай",
+      "ru": "Хатай",
+      "et": "Hatay provints",
+      "lt": "Chatajus"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-32",
+    "name": "Mersin",
+    "native_name": "Mersin",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "311728",
+    "labels": {
+      "es": "Provincia de Mersin",
+      "en": "Mersin Province",
+      "it": "provincia di Mersin",
+      "et": "Mersini provints",
+      "lv": "Mersinas ils",
+      "uk": "Мерсін",
+      "ru": "Мерсин",
+      "lt": "Mersino provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-33",
+    "name": "Isparta",
+    "native_name": "Isparta",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "311071",
+    "labels": {
+      "es": "Provincia de Isparta",
+      "en": "Isparta Province",
+      "it": "provincia di Isparta",
+      "lv": "Ispartas ils",
+      "uk": "Испарта",
+      "ru": "Ыспарта",
+      "et": "Isparta provints",
+      "lt": "Ispartos provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-34",
+    "name": "İstanbul",
+    "native_name": "İstanbul",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "745042",
+    "labels": {
+      "en": "Istanbul",
+      "es": "Provincia de Estambul",
+      "ru": "Стамбул",
+      "uk": "Стамбул",
+      "de": "Istanbul",
+      "pt": "Istambul",
+      "it": "provincia di Istanbul",
+      "lt": "Stambulo provincija",
+      "lv": "Stambulas ils",
+      "et": "İstanbuli provints",
+      "fr": "Istanbul",
+      "pl": "Stambuł"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-35",
+    "name": "İzmir",
+    "native_name": "İzmir",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "311044",
+    "labels": {
+      "en": "İzmir Province",
+      "pt": "Esmirna",
+      "it": "provincia di Smirne",
+      "ru": "Измир",
+      "de": "Izmir",
+      "lt": "Izmiro provincija",
+      "lv": "Izmiras ils",
+      "uk": "Ізмір",
+      "es": "Provincia de Esmirna",
+      "et": "İzmiri provints",
+      "fr": "Izmir"
+    },
+    "alternate_names": [
+      "Izmir Province"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-37",
+    "name": "Kastamonu",
+    "native_name": "Kastamonu",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "743881",
+    "labels": {
+      "es": "Provincia de Kastamonu",
+      "en": "Kastamonu Province",
+      "lv": "Kastamonu ils",
+      "it": "provincia di Kastamonu",
+      "uk": "Кастамону",
+      "ru": "Кастамону",
+      "et": "Kastamonu provints",
+      "lt": "Kastamono provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-38",
+    "name": "Kayseri",
+    "native_name": "Kayseri",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "308463",
+    "labels": {
+      "es": "Provincia de Kayseri",
+      "en": "Kayseri Province",
+      "lv": "Kajseri ils",
+      "it": "provincia di Kayseri",
+      "uk": "Кайсері",
+      "ru": "Кайсери",
+      "et": "Kayseri provints",
+      "lt": "Kaiserio provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-39",
+    "name": "Kırklareli",
+    "native_name": "Kırklareli",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "743165",
+    "labels": {
+      "en": "Kırklareli Province",
+      "lv": "Kirkraleri ils",
+      "es": "Provincia de Kırklareli",
+      "it": "provincia di Kırklareli",
+      "uk": "Киркларелі",
+      "ru": "Кыркларели",
+      "et": "Kırklareli provints",
+      "lt": "Kirklarelio provincija"
+    },
+    "alternate_names": [
+      "Kirklareli"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-40",
+    "name": "Kırşehir",
+    "native_name": "Kırşehir",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "307513",
+    "labels": {
+      "en": "Kırşehir Province",
+      "lv": "Kiršehiras ils",
+      "es": "Provincia de Kırşehir",
+      "it": "provincia di Kırşehir",
+      "uk": "Киршехір",
+      "ru": "Кыршехир",
+      "et": "Kırşehiri provints",
+      "lt": "Kiršehiro provincija"
+    },
+    "alternate_names": [
+      "Kirsehir"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-41",
+    "name": "Kocaeli",
+    "native_name": "Kocaeli",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "742865",
+    "labels": {
+      "en": "Kocaeli Province",
+      "lv": "Kodžaeli ils",
+      "it": "provincia di Kocaeli",
+      "es": "Provincia de Kocaeli",
+      "uk": "Коджаелі",
+      "ru": "Коджаэли",
+      "et": "Kocaeli provints",
+      "lt": "Kodžaelis"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-43",
+    "name": "Kütahya",
+    "native_name": "Kütahya",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "305267",
+    "labels": {
+      "es": "Provincia de Kütahya",
+      "en": "Kütahya Province",
+      "lv": "Kitahjas ils",
+      "it": "provincia di Kütahya",
+      "uk": "Кютах'я",
+      "ru": "Кютахья",
+      "et": "Kütahya provints",
+      "lt": "Kutachjos provincija"
+    },
+    "alternate_names": [
+      "Kuetahya"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-44",
+    "name": "Malatya",
+    "native_name": "Malatya",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "304919",
+    "labels": {
+      "es": "Provincia de Malatya",
+      "en": "Malatya Province",
+      "it": "provincia di Malatya",
+      "lv": "Malatjas ils",
+      "uk": "Малатья",
+      "ru": "Малатья",
+      "et": "Malatya provints",
+      "lt": "Malatajos provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-45",
+    "name": "Manisa",
+    "native_name": "Manisa",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "304825",
+    "labels": {
+      "es": "Provincia de Manisa",
+      "en": "Manisa Province",
+      "it": "provincia di Manisa",
+      "lv": "Manisas ils",
+      "uk": "Маніса",
+      "ru": "Маниса",
+      "et": "Manisa provints",
+      "lt": "Manisos provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-46",
+    "name": "Kahramanmaraş",
+    "native_name": "Kahramanmaraş",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "310858",
+    "labels": {
+      "es": "Provincia de Kahramanmaraş",
+      "en": "Kahramanmaraş Province",
+      "it": "provincia di Kahramanmaraş",
+      "lv": "Kahramanmarašas ils",
+      "uk": "Кахраманмараш",
+      "ru": "Кахраманмараш",
+      "et": "Kahramanmaraşi provints",
+      "lt": "Kahramanmarašo provincija"
+    },
+    "alternate_names": [
+      "Kahramanmaras"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-48",
+    "name": "Muğla",
+    "native_name": "Muğla",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "304183",
+    "labels": {
+      "en": "Muğla Province",
+      "es": "Provincia de Muğla",
+      "it": "Provincia di Muğla",
+      "lv": "Muglas ils",
+      "uk": "Мугла",
+      "ru": "Мугла",
+      "et": "Muğla provints"
+    },
+    "alternate_names": [
+      "Mugla"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-49",
+    "name": "Muş",
+    "native_name": "Muş",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "304041",
+    "labels": {
+      "es": "provincia de Muş",
+      "en": "Muş Province",
+      "it": "provincia di Muş",
+      "lv": "Mušas ils",
+      "uk": "Муш",
+      "ru": "Муш",
+      "et": "Muşi provints",
+      "lt": "Mušo provincija"
+    },
+    "alternate_names": [
+      "Mus"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-50",
+    "name": "Nevşehir",
+    "native_name": "Nevşehir",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "303830",
+    "labels": {
+      "en": "Nevşehir Province",
+      "lt": "Nevšechiro provincija",
+      "lv": "Nevšehiras ils",
+      "uk": "Невшехір",
+      "it": "provincia di Nevşehir",
+      "es": "Provincia de Nevşehir",
+      "et": "Nevşehiri provints",
+      "ru": "Невшехир"
+    },
+    "alternate_names": [
+      "Nevsehir",
+      "Nevsehir Province"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-52",
+    "name": "Ordu",
+    "native_name": "Ordu",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "741098",
+    "labels": {
+      "es": "Provincia de Ordu",
+      "it": "provincia di Ordu",
+      "lv": "Ordu ils",
+      "uk": "Орду",
+      "ru": "Орду",
+      "et": "Ordu provints",
+      "lt": "Ordu provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-53",
+    "name": "Rize",
+    "native_name": "Rize",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "740481",
+    "labels": {
+      "en": "Rize Province",
+      "lt": "Rizės provincija",
+      "lv": "Rizes ils",
+      "uk": "іл Різе",
+      "it": "provincia di Rize",
+      "es": "Provincia de Rize",
+      "et": "Rize provints",
+      "ru": "Ризе",
+      "pl": "Prowincja Rize"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-54",
+    "name": "Sakarya",
+    "native_name": "Sakarya",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "740352",
+    "labels": {
+      "es": "Provincia de Sakarya",
+      "en": "Sakarya Province",
+      "it": "provincia di Sakarya",
+      "et": "Sakarya provints",
+      "lv": "Sakarjas ils",
+      "uk": "Сакар'я",
+      "ru": "Сакарья",
+      "lt": "Sakarajos provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-55",
+    "name": "Samsun İli",
+    "native_name": "Samsun İli",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "740263",
+    "labels": {
+      "es": "Provincia de Samsun",
+      "en": "Samsun Province",
+      "de": "Samsun",
+      "fr": "Samsun",
+      "pt": "Samsun",
+      "it": "provincia di Samsun",
+      "et": "Samsuni provints",
+      "lv": "Samsunas ils",
+      "uk": "Самсун",
+      "ru": "Самсун",
+      "pl": "Samsun"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-57",
+    "name": "Sinop",
+    "native_name": "Sinop",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "739598",
+    "labels": {
+      "es": "Provincia de Sinope",
+      "en": "Sinop Province",
+      "it": "provincia di Sinope",
+      "lv": "Sinopas ils",
+      "uk": "Сіноп",
+      "pl": "Synopa",
+      "ru": "Синоп",
+      "et": "Sinopi provints",
+      "lt": "Sinopo provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-58",
+    "name": "Sivas",
+    "native_name": "Sivas",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "300617",
+    "labels": {
+      "es": "Provincia de Sivas",
+      "en": "Sivas Province",
+      "it": "provincia di Sivas",
+      "lv": "Sivasas ils",
+      "uk": "Сівас",
+      "ru": "Сивас",
+      "et": "Sivasi provints",
+      "lt": "Sivaso provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-59",
+    "name": "Tekirdağ",
+    "native_name": "Tekirdağ",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "738926",
+    "labels": {
+      "es": "Provincia de Tekirdağ",
+      "en": "Tekirdağ Province",
+      "it": "provincia di Tekirdağ",
+      "lv": "Tekirdāgas ils",
+      "uk": "Текірдаг",
+      "ru": "Текирдаг",
+      "et": "Tekirdaği provints",
+      "lt": "Tekirdago provincija"
+    },
+    "alternate_names": [
+      "Tekirdag"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-60",
+    "name": "Tokat",
+    "native_name": "Tokat",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "738742",
+    "labels": {
+      "lt": "Tokato provincija",
+      "lv": "Tokatas ils",
+      "uk": "Токат",
+      "en": "Tokat Province",
+      "it": "provincia di Tokat",
+      "es": "Provincia de Tokat",
+      "et": "Tokati provints",
+      "ru": "Токат"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-61",
+    "name": "Trabzon",
+    "native_name": "Trabzon",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "738647",
+    "labels": {
+      "es": "Provincia de Trebisonda",
+      "en": "Trabzon Province",
+      "it": "provincia di Trebisonda",
+      "lv": "Trabzonas ils",
+      "uk": "Трабзон",
+      "pt": "Trebizonda",
+      "ru": "Трабзон",
+      "et": "Trabzoni provints",
+      "lt": "Trabzono provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-62",
+    "name": "Tunceli",
+    "native_name": "Tunceli",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "298845",
+    "labels": {
+      "es": "Provincia de Tunceli",
+      "en": "Tunceli Province",
+      "it": "provincia di Tunceli",
+      "lv": "Tundželi ils",
+      "uk": "Тунджелі",
+      "ru": "Тунджели",
+      "et": "Tunceli provints",
+      "lt": "Tundželio provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-63",
+    "name": "Şanlıurfa",
+    "native_name": "Şanlıurfa",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "298332",
+    "labels": {
+      "es": "Provincia de Sanliurfa",
+      "en": "Şanlıurfa Province",
+      "lt": "Šanliurfos provincija",
+      "lv": "Šanliurfas ils",
+      "uk": "Шанлиурфа",
+      "it": "provincia di Şanlıurfa",
+      "et": "Şanlıurfa provints",
+      "ru": "Шанлыурфа"
+    },
+    "alternate_names": [
+      "Sanliurfa"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-64",
+    "name": "Uşak",
+    "native_name": "Uşak",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "298298",
+    "labels": {
+      "es": "Provincia de Uşak",
+      "en": "Uşak Province",
+      "it": "provincia di Uşak",
+      "lv": "Ušakas ils",
+      "uk": "Ушак",
+      "ru": "Ушак",
+      "et": "Uşaki provints",
+      "lt": "Ušako provincija"
+    },
+    "alternate_names": [
+      "Usak"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-65",
+    "name": "Van",
+    "native_name": "Van",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "298113",
+    "labels": {
+      "es": "Provincia de Van",
+      "en": "Van Province",
+      "it": "provincia di Van",
+      "lv": "Vanas ils",
+      "uk": "Ван",
+      "pl": "Wan",
+      "ru": "Ван",
+      "et": "Vani provints",
+      "lt": "Vano provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-66",
+    "name": "Yozgat",
+    "native_name": "Yozgat",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "296560",
+    "labels": {
+      "es": "Provincia de Yozgat",
+      "en": "Yozgat Province",
+      "it": "provincia di Yozgat",
+      "lv": "Jozgatas ils",
+      "uk": "Йозгат",
+      "ru": "Йозгат",
+      "et": "Yozgati provints",
+      "lt": "Jozgato provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-68",
+    "name": "Ankara",
+    "native_name": "Ankara",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "323784",
+    "labels": {
+      "es": "Provincia de Ankara",
+      "en": "Ankara Province",
+      "pt": "Ancara",
+      "lv": "Ankaras ils",
+      "uk": "Анкара",
+      "it": "provincia di Ankara",
+      "et": "Ankara provints",
+      "ru": "Анкара"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-69",
+    "name": "Gümüşhane",
+    "native_name": "Gümüşhane",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "746423",
+    "labels": {
+      "en": "Gümüşhane Province",
+      "lv": "Gimišhanes ils",
+      "uk": "Ґюмюшхане",
+      "it": "provincia di Gümüşhane",
+      "es": "Provincia de Gümüşhane",
+      "et": "Gümüşhane provints",
+      "ru": "Гюмюшхане"
+    },
+    "alternate_names": [
+      "Guemueshane",
+      "Guemueshane Province"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-70",
+    "name": "Hakkâri",
+    "native_name": "Hakkâri",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "312888",
+    "labels": {
+      "es": "Provincia de Hakkâri",
+      "fr": "Hakkari",
+      "en": "Hakkâri Province",
+      "it": "provincia di Hakkâri",
+      "ru": "Хаккяри",
+      "lt": "Hakario provincija",
+      "lv": "Hakari ils",
+      "uk": "Гаккярі",
+      "et": "Hakkâri provints",
+      "pl": "Hakkari"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-71",
+    "name": "Konya",
+    "native_name": "Konya",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "306569",
+    "labels": {
+      "es": "Provincia de Konya",
+      "en": "Konya Province",
+      "it": "provincia di Konya",
+      "lv": "Konjas ils",
+      "uk": "Конья",
+      "ru": "Конья",
+      "et": "Konya provints",
+      "lt": "Konjos provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-72",
+    "name": "Mardin",
+    "native_name": "Mardin",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "304794",
+    "labels": {
+      "es": "Provincia de Mardin",
+      "en": "Mardin Province",
+      "it": "provincia di Mardin",
+      "lv": "Mardinas ils",
+      "uk": "Мардін",
+      "ru": "Мардин",
+      "et": "Mardini provints",
+      "lt": "Mardino provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-73",
+    "name": "Niğde",
+    "native_name": "Niğde",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "303826",
+    "labels": {
+      "en": "Niğde Province",
+      "lt": "Nigdės provincija",
+      "lv": "Nīgdes ils",
+      "uk": "Нігде",
+      "it": "provincia di Niğde",
+      "es": "Provincia de Niğde",
+      "et": "Niğde provints",
+      "ru": "Нигде"
+    },
+    "alternate_names": [
+      "Nigde",
+      "Nigde Province"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-74",
+    "name": "Siirt",
+    "native_name": "Siirt",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "300821",
+    "labels": {
+      "es": "Provincia de Siirt",
+      "en": "Siirt Province",
+      "it": "provincia di Siirt",
+      "lv": "Siirtas ils",
+      "uk": "Сіїрт",
+      "ru": "Сиирт",
+      "et": "Siirti provints",
+      "lt": "Siirto provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-75",
+    "name": "Aksaray",
+    "native_name": "Aksaray",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "443185",
+    "labels": {
+      "es": "Provincia de Aksaray",
+      "en": "Aksaray Province",
+      "it": "provincia di Aksaray",
+      "lv": "Aksarajas ils",
+      "uk": "Аксарай",
+      "ru": "Аксарай",
+      "et": "Aksaray provints",
+      "lt": "Aksarajaus provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-76",
+    "name": "Batman",
+    "native_name": "Batman",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "443186",
+    "labels": {
+      "es": "Provincia de Batman",
+      "en": "Batman Province",
+      "it": "provincia di Batman",
+      "lv": "Batmanas ils",
+      "uk": "Батман",
+      "ru": "Батман",
+      "et": "Batmani provints",
+      "lt": "Betmeno provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-77",
+    "name": "Bayburt",
+    "native_name": "Bayburt",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "862471",
+    "labels": {
+      "en": "Bayburt Province",
+      "it": "provincia di Bayburt",
+      "ru": "Байбурт",
+      "lt": "Baiburto provincija",
+      "lv": "Bajburtas ils",
+      "uk": "провінція Байбурт",
+      "es": "Provincia de Bayburt",
+      "et": "Bayburti provints"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-78",
+    "name": "Karaman",
+    "native_name": "Karaman",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "443187",
+    "labels": {
+      "es": "Provincia de Karaman",
+      "en": "Karaman Province",
+      "lv": "Karamanas ils",
+      "it": "provincia di Karaman",
+      "uk": "Караман",
+      "ru": "Караман",
+      "et": "Karamani provints",
+      "lt": "Karamano provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-79",
+    "name": "Kırıkkale",
+    "native_name": "Kırıkkale",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "443188",
+    "labels": {
+      "es": "Provincia de Kırıkkale",
+      "en": "Kırıkkale Province",
+      "lv": "Kirikales ils",
+      "it": "provincia di Kırıkkale",
+      "uk": "Кириккале",
+      "ru": "Кырыккале",
+      "et": "Kırıkkale provints",
+      "lt": "Kirikalės provincija"
+    },
+    "alternate_names": [
+      "Kirikkale"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-80",
+    "name": "Şırnak",
+    "native_name": "Şırnak",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "443189",
+    "labels": {
+      "es": "Provincia de Şırnak",
+      "en": "Şırnak Province",
+      "it": "provincia di Şırnak",
+      "et": "Şırnaki provints",
+      "lv": "Širnakas ils",
+      "uk": "Ширнак",
+      "ru": "Ширнак",
+      "lt": "Širnako provincija"
+    },
+    "alternate_names": [
+      "Sirnak"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-81",
+    "name": "Adana",
+    "native_name": "Adana",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "325361",
+    "labels": {
+      "es": "Provincia de Adana",
+      "en": "Adana Province",
+      "it": "Provincia di Adana",
+      "lv": "Adanas ils",
+      "uk": "Адана",
+      "ru": "Адана",
+      "et": "Adana provints"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-82",
+    "name": "Çankırı",
+    "native_name": "Çankırı",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "749747",
+    "labels": {
+      "es": "Provincia de Çankırı",
+      "en": "Çankırı Province",
+      "it": "provincia di Çankırı",
+      "lv": "Čankiri ils",
+      "uk": "Чанкири",
+      "ru": "Чанкыры",
+      "et": "Çankırı provints",
+      "lt": "Čankirio provincija"
+    },
+    "alternate_names": [
+      "Cankiri"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-83",
+    "name": "Gaziantep",
+    "native_name": "Gaziantep",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "314829",
+    "labels": {
+      "es": "Provincia de Gaziantep",
+      "en": "Gaziantep Province",
+      "it": "provincia di Gaziantep",
+      "uk": "Ґазіантеп",
+      "lv": "Gaziantepas ils",
+      "ru": "Газиантеп",
+      "et": "Gaziantepi provints",
+      "lt": "Gaziantepo provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-84",
+    "name": "Kars",
+    "native_name": "Kars",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "743942",
+    "labels": {
+      "en": "Kars Province",
+      "de": "Provinz Kars",
+      "lv": "Karsas ils",
+      "uk": "Карс",
+      "es": "Província de Kars",
+      "et": "Karsi provints",
+      "ru": "Карс",
+      "fr": "Province de Kars"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-85",
+    "name": "Zonguldak",
+    "native_name": "Zonguldak",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "737021",
+    "labels": {
+      "en": "Zonguldak Province",
+      "lt": "Zonguldako provincija",
+      "lv": "Zonguldakas ils",
+      "uk": "Зонгулдак",
+      "it": "provincia di Zonguldak",
+      "es": "Provincia de Zonguldak",
+      "et": "Zonguldaki provints",
+      "ru": "Зонгулдак"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-86",
+    "name": "Ardahan",
+    "native_name": "Ardahan",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "862470",
+    "labels": {
+      "es": "Provincia de Ardahan",
+      "en": "Ardahan Province",
+      "it": "provincia di Ardahan",
+      "lv": "Ardahanas ils",
+      "uk": "Ардахан",
+      "ru": "Ардахан",
+      "et": "Ardahani provints",
+      "lt": "Ardahano provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-87",
+    "name": "Bartın",
+    "native_name": "Bartın",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "862467",
+    "labels": {
+      "en": "Bartın Province",
+      "it": "provincia di Bartın",
+      "lv": "Bartinas ils",
+      "uk": "Бартин",
+      "ru": "Бартын",
+      "et": "Bartıni provints",
+      "lt": "Bartino provincija"
+    },
+    "alternate_names": [
+      "Bartin"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-88",
+    "name": "Iğdır",
+    "native_name": "Iğdır",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "443184",
+    "labels": {
+      "es": "Provincia de Iğdır",
+      "en": "Iğdır Province",
+      "it": "provincia di Iğdır",
+      "lv": "Īgdiras ils",
+      "uk": "Игдир",
+      "ru": "Ыгдыр",
+      "et": "Iğdıri provints"
+    },
+    "alternate_names": [
+      "Igdir"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-89",
+    "name": "Karabük",
+    "native_name": "Karabük",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "862468",
+    "labels": {
+      "en": "Karabük Province",
+      "lt": "Karabjuko provincija",
+      "lv": "Karabikas ils",
+      "uk": "Карабюк",
+      "it": "provincia di Karabük",
+      "es": "Provincia de Karabük",
+      "et": "Karabüki provints",
+      "ru": "Карабюк"
+    },
+    "alternate_names": [
+      "Karabuek",
+      "Karabuek Province"
+    ]
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-90",
+    "name": "Kilis",
+    "native_name": "Kilis",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "443213",
+    "labels": {
+      "es": "Provincia de Kilis",
+      "en": "Kilis Province",
+      "lv": "Kilisas ils",
+      "it": "provincia di Kilis",
+      "uk": "Кіліс",
+      "ru": "Килис",
+      "et": "Kilisi provints",
+      "lt": "Kilio provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-91",
+    "name": "Osmaniye",
+    "native_name": "Osmaniye",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "443183",
+    "labels": {
+      "es": "Provincia de Osmaniye",
+      "en": "Osmaniye Province",
+      "it": "provincia di Osmaniye",
+      "lv": "Osmanijes ils",
+      "uk": "Османіє",
+      "ru": "Османие",
+      "et": "Osmaniye provints",
+      "lt": "Osmanijės provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-92",
+    "name": "Yalova",
+    "native_name": "Yalova",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "862469",
+    "labels": {
+      "es": "Provincia de Yalova",
+      "en": "Yalova Province",
+      "it": "provincia di Yalova",
+      "lv": "Jalovas ils",
+      "uk": "Ялова",
+      "ru": "Ялова",
+      "et": "Yalova provints",
+      "lt": "Jalovos provincija"
+    }
+  },
+  {
+    "country_code": "TR",
+    "code": "TR-93",
+    "name": "Düzce",
+    "native_name": "Düzce",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "865521",
+    "alternate_names": [
+      "Duezce",
+      "Duzce"
+    ]
+  }
+]

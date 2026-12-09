@@ -1,0 +1,19 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Support\Geography\ImportGeographyAction;
+use App\Support\Geography\ImportGeographyDataset;
+use Illuminate\Database\Seeder;
+
+class GeographySeeder extends Seeder
+{
+    public function run(ImportGeographyAction $import): void
+    {
+        $import->run(seed: function (ImportGeographyDataset $dataset): void {
+            $this->callWith(CountriesSeeder::class, ['dataset' => $dataset]);
+            $this->callWith(RegionsSeeder::class, ['dataset' => $dataset]);
+            $this->callWith(CitiesSeeder::class, ['dataset' => $dataset]);
+        });
+    }
+}

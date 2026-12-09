@@ -18,6 +18,11 @@ export function sessionHeaders(page) {
     return { Accept: 'application/json', Origin: new URL(page.url()).origin };
 }
 
+export async function chooseCountry(page, field, name) {
+    await page.getByRole('combobox', { name: field, exact: true }).fill(name);
+    await page.getByRole('listbox', { name: field, exact: true }).getByRole('option', { name }).click();
+}
+
 export function pdfDocument() {
     const stream = 'BT /F1 14 Tf 50 700 Td (Fixture candidate resume) Tj ET';
     const objects = [

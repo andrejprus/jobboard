@@ -1,0 +1,1045 @@
+[
+  {
+    "country_code": "RO",
+    "code": "RO-01",
+    "name": "Județul Alba",
+    "native_name": "Județul Alba",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "686581",
+    "labels": {
+      "en": "Alba County",
+      "de": "Kreis Alba",
+      "pt": "Alba",
+      "lt": "Albos apskritis",
+      "lv": "Albas žudecs",
+      "uk": "Алба",
+      "it": "distretto di Alba",
+      "es": "Alba",
+      "et": "Alba maakond",
+      "ru": "Алба",
+      "fr": "Alba",
+      "pl": "Okręg Alba"
+    }
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-02",
+    "name": "Județul Arad",
+    "native_name": "Județul Arad",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "686253",
+    "labels": {
+      "en": "Arad County",
+      "de": "Kreis Arad",
+      "pt": "Arad",
+      "lt": "Arado apskritis",
+      "lv": "Aradas žudecs",
+      "uk": "Арад",
+      "it": "distretto di Arad",
+      "es": "Arad",
+      "et": "Aradi maakond",
+      "ru": "Арад",
+      "fr": "Arad",
+      "pl": "Okręg Arad"
+    }
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-03",
+    "name": "Județul Argeș",
+    "native_name": "Județul Argeș",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "686192",
+    "labels": {
+      "en": "Argeș County",
+      "de": "Kreis Argeș",
+      "pt": "Argeș",
+      "lt": "Ardžešo apskritis",
+      "lv": "Ardžešas žudecs",
+      "uk": "Арджеш",
+      "it": "distretto di Argeș",
+      "es": "Argeș",
+      "et": "Argeși maakond",
+      "ru": "Арджеш",
+      "fr": "Argeș",
+      "pl": "Okręg Ardżesz"
+    },
+    "alternate_names": [
+      "Arges",
+      "Argeş"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-04",
+    "name": "Județul Bacău",
+    "native_name": "Județul Bacău",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "685947",
+    "labels": {
+      "en": "Bacău County",
+      "de": "Kreis Bacău",
+      "pt": "Bacău",
+      "lt": "Bakeu apskritis",
+      "lv": "Bakeu žudecs",
+      "uk": "Бакеу",
+      "it": "distretto di Bacău",
+      "es": "Bacău",
+      "et": "Bacău maakond",
+      "ru": "Бакэу",
+      "fr": "Bacău",
+      "pl": "Okręg Bacău"
+    },
+    "alternate_names": [
+      "Bacau",
+      "Bacau County"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-05",
+    "name": "Județul Bihor",
+    "native_name": "Județul Bihor",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "684878",
+    "labels": {
+      "en": "Bihor County",
+      "de": "Kreis Bihor",
+      "pt": "Bihor",
+      "lt": "Bihoro apskritis",
+      "lv": "Bihoras žudecs",
+      "uk": "Біхор",
+      "it": "distretto di Bihor",
+      "es": "Bihor",
+      "et": "Bihori maakond",
+      "ru": "Бихор",
+      "fr": "Bihor",
+      "pl": "Okręg Bihor"
+    }
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-06",
+    "name": "Județul Bistrița-Năsăud",
+    "native_name": "Județul Bistrița-Năsăud",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "684647",
+    "labels": {
+      "en": "Bistrița-Năsăud County",
+      "de": "Kreis Bistrița-Năsăud",
+      "pt": "Bistrița-Năsăud",
+      "lt": "Bistricos-Neseudo apskritis",
+      "lv": "Bistricas-Neseudas žudecs",
+      "uk": "Бистриця-Несеуд",
+      "it": "distretto di Bistrița-Năsăud",
+      "es": "Bistrița-Năsăud",
+      "et": "Bistrița-Năsăudi maakond",
+      "ru": "Бистрица-Нэсэуд",
+      "fr": "Bistrița-Năsăud",
+      "pl": "Okręg Bistrița-Năsăud"
+    },
+    "alternate_names": [
+      "Bistrita-Nasaud",
+      "Bistrita-Nasaud County",
+      "Bistriţa-Năsăud"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-07",
+    "name": "Județul Botoșani",
+    "native_name": "Județul Botoșani",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "684038",
+    "labels": {
+      "en": "Botoșani County",
+      "de": "Kreis Botoșani",
+      "pt": "Botoșani",
+      "lt": "Botošanio apskritis",
+      "lv": "Botošanu žudecs",
+      "uk": "Ботошань",
+      "it": "distretto di Botoșani",
+      "es": "Botoșani",
+      "et": "Botoșani maakond",
+      "ru": "Ботошани",
+      "fr": "Botoșani",
+      "pl": "Okręg Botoszany"
+    },
+    "alternate_names": [
+      "Botosani",
+      "Botosani County",
+      "Botoşani"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-08",
+    "name": "Județul Brăila",
+    "native_name": "Județul Brăila",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "683901",
+    "labels": {
+      "en": "Brăila County",
+      "de": "Kreis Brăila",
+      "pt": "Brăila",
+      "lt": "Breilos apskritis",
+      "lv": "Breilas žudecs",
+      "uk": "Бреїла",
+      "it": "distretto di Brăila",
+      "es": "Brăila",
+      "et": "Brăila maakond",
+      "ru": "Брэила",
+      "fr": "Brăila",
+      "pl": "Okręg Braiła"
+    },
+    "alternate_names": [
+      "Braila",
+      "Braila County"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-09",
+    "name": "Județul Brașov",
+    "native_name": "Județul Brașov",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "683843",
+    "labels": {
+      "en": "Brașov County",
+      "de": "Kreis Brașov",
+      "pt": "Brașov",
+      "lt": "Brašovo apskritis",
+      "lv": "Brašovas žudecs",
+      "uk": "Брашов",
+      "it": "distretto di Brașov",
+      "es": "Brașov",
+      "et": "Brașovi maakond",
+      "ru": "Брашов",
+      "fr": "Brașov",
+      "pl": "Okręg Braszów"
+    },
+    "alternate_names": [
+      "Brasov",
+      "Brasov County",
+      "Braşov"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-10",
+    "name": "București",
+    "native_name": "București",
+    "type": "capital_municipality",
+    "source": "geonames",
+    "external_id": "683504",
+    "labels": {
+      "fr": "Bucarest",
+      "en": "Bucharest",
+      "es": "Bucarest",
+      "de": "Bukarest",
+      "pt": "Bucareste"
+    },
+    "alternate_names": [
+      "Bucuresti"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-11",
+    "name": "Județul Buzău",
+    "native_name": "Județul Buzău",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "683121",
+    "labels": {
+      "en": "Buzău County",
+      "de": "Kreis Buzău",
+      "pt": "Buzău",
+      "lt": "Buzeu apskritis",
+      "lv": "Buzeu žudecs",
+      "uk": "Бузеу",
+      "it": "distretto di Buzău",
+      "es": "Buzău",
+      "et": "Buzău maakond",
+      "ru": "Бузэу",
+      "fr": "Buzău",
+      "pl": "Okręg Buzău"
+    },
+    "alternate_names": [
+      "Buzau",
+      "Buzau County"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-12",
+    "name": "Județul Caraș-Severin",
+    "native_name": "Județul Caraș-Severin",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "682714",
+    "labels": {
+      "en": "Caraș-Severin County",
+      "de": "Kreis Caraș-Severin",
+      "pt": "Caraș-Severin",
+      "lt": "Karašo-Severino apskritis",
+      "lv": "Karašas-Severinas žudecs",
+      "uk": "Караш-Северін",
+      "it": "distretto di Caraș-Severin",
+      "es": "distrito de Caraș-Severin",
+      "et": "Caraș-Severini maakond",
+      "ru": "Караш-Северин",
+      "fr": "Caraș-Severin",
+      "pl": "Okręg Caraș-Severin"
+    },
+    "alternate_names": [
+      "Caras-Severin",
+      "Caras-Severin County",
+      "Caraş-Severin"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-13",
+    "name": "Județul Cluj",
+    "native_name": "Județul Cluj",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "681291",
+    "labels": {
+      "de": "Kreis Klausenburg",
+      "en": "Cluj County",
+      "pt": "Cluj",
+      "lt": "Klužo apskritis",
+      "lv": "Klužas žudecs",
+      "uk": "Клуж",
+      "it": "distretto di Cluj",
+      "es": "Cluj",
+      "et": "Cluji maakond",
+      "ru": "Клуж",
+      "fr": "Cluj",
+      "pl": "Okręg Kluż"
+    }
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-14",
+    "name": "Județul Constanța",
+    "native_name": "Județul Constanța",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "680962",
+    "labels": {
+      "en": "Constanța County",
+      "de": "Kreis Constanța",
+      "pt": "Constança",
+      "lt": "Konstancos apskritis",
+      "lv": "Konstancas žudecs",
+      "uk": "Констанца",
+      "it": "distretto di Costanza",
+      "es": "Constanța",
+      "et": "Constanța maakond",
+      "ru": "Констанца",
+      "fr": "Constanța",
+      "pl": "Okręg Konstanca"
+    },
+    "alternate_names": [
+      "Constanta",
+      "Constanta County"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-15",
+    "name": "Județul Covasna",
+    "native_name": "Județul Covasna",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "680428",
+    "labels": {
+      "en": "Covasna County",
+      "de": "Kreis Covasna",
+      "pt": "Covasna",
+      "lt": "Kovasnos apskritis",
+      "lv": "Kovasnas žudecs",
+      "uk": "Ковасна",
+      "it": "distretto di Covasna",
+      "es": "Covasna",
+      "et": "Covasna maakond",
+      "ru": "Ковасна",
+      "fr": "Covasna",
+      "pl": "Okręg Covasna"
+    }
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-16",
+    "name": "Dâmbovița",
+    "native_name": "Dâmbovița",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "679385",
+    "labels": {
+      "en": "Dâmbovița County",
+      "de": "Kreis Dâmbovița",
+      "lt": "Dimbovicos apskritis",
+      "lv": "Dimbovicas žudecs",
+      "uk": "Димбовіца",
+      "it": "distretto di Dâmbovița",
+      "et": "Dâmbovița maakond",
+      "ru": "Дымбовица",
+      "pl": "Okręg Dymbowica"
+    },
+    "alternate_names": [
+      "Dambovita",
+      "Dambovita County",
+      "Dâmboviţa"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-17",
+    "name": "Județul Dolj",
+    "native_name": "Județul Dolj",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "679134",
+    "labels": {
+      "en": "Dolj County",
+      "de": "Kreis Dolj",
+      "pt": "Dolj",
+      "lt": "Dolžo apskritis",
+      "lv": "Dolžas žudecs",
+      "uk": "Долж",
+      "it": "distretto di Dolj",
+      "es": "Dolj",
+      "et": "Dolji maakond",
+      "ru": "Долж",
+      "fr": "Dolj",
+      "pl": "Okręg Dolj"
+    }
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-18",
+    "name": "Județul Galați",
+    "native_name": "Județul Galați",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "677692",
+    "labels": {
+      "en": "Galați County",
+      "de": "Kreis Galați",
+      "pt": "Galați",
+      "lt": "Galacio apskritis",
+      "lv": "Galacas žudecs",
+      "uk": "Галац",
+      "it": "distretto di Galați",
+      "es": "Galați",
+      "et": "Galați maakond",
+      "ru": "Галац",
+      "fr": "Județ de Galați",
+      "pl": "Okręg Gałacz"
+    },
+    "alternate_names": [
+      "Galati",
+      "Galati County",
+      "Galaţi"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-19",
+    "name": "Județul Gorj",
+    "native_name": "Județul Gorj",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "676898",
+    "labels": {
+      "en": "Gorj County",
+      "de": "Kreis Gorj",
+      "pt": "Gorj",
+      "lt": "Goržo apskritis",
+      "lv": "Goržas žudecs",
+      "uk": "Горж",
+      "it": "distretto di Gorj",
+      "es": "Gorj",
+      "et": "Gorji maakond",
+      "ru": "Горж",
+      "fr": "Gorj",
+      "pl": "Okręg Gorj"
+    }
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-20",
+    "name": "Județul Harghita",
+    "native_name": "Județul Harghita",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "676309",
+    "labels": {
+      "en": "Harghita County",
+      "es": "Condado de Harghita",
+      "fr": "Comté de Harghita",
+      "de": "Kreis Harghita",
+      "pt": "Condado de Harghita"
+    },
+    "alternate_names": [
+      "Harghita"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-21",
+    "name": "Județul Hunedoara",
+    "native_name": "Județul Hunedoara",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "675917",
+    "labels": {
+      "en": "Hunedoara County",
+      "de": "Hunedoara",
+      "pt": "Hunedoara",
+      "lt": "Hunedoaros apskritis",
+      "lv": "Hunedoaras žudecs",
+      "uk": "Гунедоара",
+      "it": "distretto di Hunedoara",
+      "es": "Hunedoara",
+      "et": "Hunedoara maakond",
+      "ru": "Хунедоара",
+      "fr": "Hunedoara",
+      "pl": "Okręg Hunedoara"
+    }
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-22",
+    "name": "Județul Ialomița",
+    "native_name": "Județul Ialomița",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "675848",
+    "labels": {
+      "en": "Ialomița County",
+      "de": "Kreis Ialomița",
+      "pt": "Ialomița",
+      "lt": "Jalomicos apskritis",
+      "lv": "Jalomicas žudecs",
+      "uk": "Яломіца",
+      "it": "distretto di Ialomița",
+      "es": "Ialomița",
+      "et": "Ialomița maakond",
+      "ru": "Яломица",
+      "fr": "Ialomița",
+      "pl": "Okręg Jałomica"
+    },
+    "alternate_names": [
+      "Ialomita",
+      "Ialomita County",
+      "Ialomiţa"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-23",
+    "name": "Județul Iași",
+    "native_name": "Județul Iași",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "675809",
+    "labels": {
+      "en": "Iași County",
+      "de": "Kreis Iași",
+      "pt": "Iași",
+      "lt": "Jasų apskritis",
+      "lv": "Jasu žudecs",
+      "uk": "Ясси",
+      "it": "distretto di Iași",
+      "es": "Condado de Iași",
+      "et": "Iași maakond",
+      "ru": "Яссы",
+      "fr": "Județ de Iași",
+      "pl": "Okręg Jassy"
+    },
+    "alternate_names": [
+      "Iasi",
+      "Iasi County",
+      "Iaşi"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-25",
+    "name": "Județul Maramureș",
+    "native_name": "Județul Maramureș",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "673887",
+    "labels": {
+      "en": "Maramureş County",
+      "de": "Kreis Maramureș",
+      "pt": "Maramureș",
+      "lt": "Maramurešo apskritis",
+      "uk": "Марамуреш",
+      "it": "distretto di Maramureș",
+      "es": "Maramureș",
+      "et": "Maramureși maakond",
+      "ru": "Марамуреш",
+      "fr": "Maramureș",
+      "pl": "Okręg Marmarosz"
+    },
+    "alternate_names": [
+      "Maramures",
+      "Maramureş"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-26",
+    "name": "Județul Mehedinți",
+    "native_name": "Județul Mehedinți",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "673612",
+    "labels": {
+      "en": "Mehedinți County",
+      "de": "Kreis Mehedinți",
+      "pt": "Mehedinți",
+      "lt": "Mehedincio apskritis",
+      "lv": "Mehedincu žudecs",
+      "uk": "Мехедінць",
+      "it": "distretto di Mehedinți",
+      "es": "Mehedinți",
+      "et": "Mehedinți maakond",
+      "ru": "Мехединци",
+      "fr": "Mehedinți",
+      "pl": "Okręg Mehedinți"
+    },
+    "alternate_names": [
+      "Mehedinti",
+      "Mehedinti County",
+      "Mehedinţi"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-27",
+    "name": "Județul Mureș",
+    "native_name": "Județul Mureș",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "672628",
+    "labels": {
+      "de": "Kreis Mieresch",
+      "en": "Mureș County",
+      "pt": "Mureș",
+      "lt": "Murešo apskritis",
+      "lv": "Murešas žudecs",
+      "uk": "Муреш",
+      "it": "distretto di Mureș",
+      "es": "Mureș",
+      "et": "Mureși maakond",
+      "ru": "Муреш",
+      "fr": "Mureș",
+      "pl": "Okręg Marusza"
+    },
+    "alternate_names": [
+      "Mures",
+      "Mures County",
+      "Mureş"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-28",
+    "name": "Județul Neamț",
+    "native_name": "Județul Neamț",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "672460",
+    "labels": {
+      "en": "Neamț County",
+      "de": "Kreis Neamț",
+      "pt": "Neamț",
+      "lt": "Niamco apskritis",
+      "lv": "Njamcas žudecs",
+      "uk": "Нямц",
+      "it": "distretto di Neamț",
+      "es": "Neamț",
+      "et": "Neamți maakond",
+      "ru": "Нямц",
+      "fr": "Neamț",
+      "pl": "Okręg Neamț"
+    },
+    "alternate_names": [
+      "Neamt",
+      "Neamt County",
+      "Neamţ"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-29",
+    "name": "Județul Olt",
+    "native_name": "Județul Olt",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "671857",
+    "labels": {
+      "de": "Kreis Olt",
+      "en": "Olt County",
+      "fr": "Olt",
+      "it": "distretto di Olt",
+      "et": "Olti maakond",
+      "lt": "Olto apskritis",
+      "uk": "Олт",
+      "pl": "Okręg Aluta",
+      "ru": "Олт",
+      "pt": "Olt",
+      "lv": "Oltas žudecs",
+      "es": "Olt"
+    }
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-30",
+    "name": "Județul Prahova",
+    "native_name": "Județul Prahova",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "669737",
+    "labels": {
+      "de": "Kreis Prahova",
+      "en": "Prahova",
+      "fr": "Prahova",
+      "it": "distretto di Prahova",
+      "et": "Prahova maakond",
+      "lt": "Prahovos apskritis",
+      "uk": "Прахова",
+      "pl": "Okręg Prahova",
+      "ru": "Прахова",
+      "es": "Prahova",
+      "pt": "Prahova",
+      "lv": "Prahovas žudecs"
+    }
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-31",
+    "name": "Județul Sălaj",
+    "native_name": "Județul Sălaj",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "668248",
+    "labels": {
+      "en": "Sălaj County",
+      "de": "Kreis Sălaj",
+      "pt": "Sălaj",
+      "lt": "Selažo apskritis",
+      "lv": "Selažas žudecs",
+      "uk": "Селаж",
+      "it": "distretto di Sălaj",
+      "es": "Sălaj",
+      "et": "Sălaji maakond",
+      "ru": "Сэлаж",
+      "fr": "Sălaj",
+      "pl": "Okręg Sălaj"
+    },
+    "alternate_names": [
+      "Salaj",
+      "Salaj County"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-32",
+    "name": "Județul Satu Mare",
+    "native_name": "Județul Satu Mare",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "667869",
+    "labels": {
+      "de": "Komitat Sathmar",
+      "en": "Satu Mare County",
+      "pt": "Satu Mare",
+      "lt": "Satu Marės apskritis",
+      "lv": "Satumares žudecs",
+      "uk": "Сату-Маре",
+      "it": "distretto di Satu Mare",
+      "es": "Satu Mare",
+      "et": "Satu Mare maakond",
+      "ru": "Сату-Маре",
+      "fr": "Satu Mare",
+      "pl": "Okręg Satu Mare"
+    }
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-33",
+    "name": "Județul Sibiu",
+    "native_name": "Județul Sibiu",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "667267",
+    "labels": {
+      "de": "Sibiu",
+      "en": "Sibiu County",
+      "pt": "Sibiu",
+      "lt": "Sibiu apskritis",
+      "lv": "Sibiu žudecs",
+      "uk": "Сібіу",
+      "it": "distretto di Sibiu",
+      "es": "Sibiu",
+      "et": "Sibiu maakond",
+      "ru": "Сибиу",
+      "fr": "Sibiu",
+      "pl": "Okręg Sybin"
+    }
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-34",
+    "name": "Județul Suceava",
+    "native_name": "Județul Suceava",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "665849",
+    "labels": {
+      "en": "Suceava",
+      "fr": "Bucovine",
+      "de": "Kreis Suceava",
+      "pt": "Suceava",
+      "lt": "Sučavos apskritis",
+      "lv": "Sučavas žudecs",
+      "uk": "Сучава",
+      "it": "distretto di Suceava",
+      "es": "Suceava",
+      "et": "Suceava maakond",
+      "ru": "Сучава",
+      "pl": "Okręg Suczawa"
+    }
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-35",
+    "name": "Județul Teleorman",
+    "native_name": "Județul Teleorman",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "665283",
+    "labels": {
+      "en": "Teleorman County",
+      "de": "Kreis Teleorman",
+      "pt": "Teleorman",
+      "lt": "Teleormano apskritis",
+      "lv": "Teleormanas žudecs",
+      "uk": "Телеорман",
+      "it": "distretto di Teleorman",
+      "es": "Teleorman",
+      "et": "Teleormani maakond",
+      "ru": "Телеорман",
+      "fr": "Teleorman",
+      "pl": "Okręg Teleorman"
+    }
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-36",
+    "name": "Județul Timiș",
+    "native_name": "Județul Timiș",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "665091",
+    "labels": {
+      "de": "Kreis Temesch",
+      "en": "Timiș County",
+      "pt": "Timiș",
+      "lt": "Timišo apskritis",
+      "lv": "Timišas žudecs",
+      "uk": "Тіміш",
+      "it": "distretto di Timiș",
+      "es": "Timiș",
+      "et": "Timiși maakond",
+      "ru": "Тимиш",
+      "fr": "Timiș",
+      "pl": "Okręg Temesz"
+    },
+    "alternate_names": [
+      "Timis",
+      "Timis County",
+      "Timiş"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-37",
+    "name": "Județul Tulcea",
+    "native_name": "Județul Tulcea",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "664517",
+    "labels": {
+      "en": "Tulcea County",
+      "de": "Kreis Tulcea",
+      "pt": "Tulcea",
+      "lt": "Tulčos apskritis",
+      "lv": "Tulčas žudecs",
+      "uk": "Тульча",
+      "it": "distretto di Tulcea",
+      "es": "Tulcea",
+      "et": "Tulcea maakond",
+      "ru": "Тулча",
+      "fr": "Tulcea",
+      "pl": "Okręg Tulcza"
+    }
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-38",
+    "name": "Județul Vaslui",
+    "native_name": "Județul Vaslui",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "663116",
+    "labels": {
+      "en": "Vaslui County",
+      "es": "Condado de Vaslui",
+      "fr": "Comté de Vaslui",
+      "de": "Kreis Vaslui",
+      "pt": "Condado de Vaslui"
+    },
+    "alternate_names": [
+      "Vaslui"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-39",
+    "name": "Județul Vâlcea",
+    "native_name": "Județul Vâlcea",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "662892",
+    "labels": {
+      "en": "Vâlcea County",
+      "de": "Kreis Vâlcea",
+      "pt": "Vâlcea",
+      "lt": "Vilčos apskritis",
+      "lv": "Vilčas žudecs",
+      "uk": "Вилча",
+      "it": "distretto di Vâlcea",
+      "es": "Vâlcea",
+      "et": "Vâlcea maakond",
+      "ru": "Вылча",
+      "fr": "Vâlcea",
+      "pl": "Okręg Vâlcea"
+    },
+    "alternate_names": [
+      "Valcea",
+      "Valcea County"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-40",
+    "name": "Județul Vrancea",
+    "native_name": "Județul Vrancea",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "662447",
+    "labels": {
+      "de": "Kreis Vrancea",
+      "en": "Vrancea County",
+      "fr": "Vrancea",
+      "it": "distretto di Vrancea",
+      "et": "Vrancea maakond",
+      "lt": "Vrančos apskritis",
+      "uk": "Вранча",
+      "pl": "Okręg Vrancea",
+      "ru": "Вранча",
+      "pt": "Vrancea",
+      "lv": "Vrančas žudecs",
+      "es": "Vrancea"
+    }
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-41",
+    "name": "Județul Călărași",
+    "native_name": "Județul Călărași",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "683016",
+    "labels": {
+      "en": "Călărași County",
+      "de": "Kreis Călărași",
+      "pt": "Călărași",
+      "lt": "Kelerašio apskritis",
+      "lv": "Kelerašu žudecs",
+      "uk": "Келераш",
+      "it": "distretto di Călărași",
+      "es": "Călărași",
+      "et": "Călărași maakond",
+      "ru": "Кэлэраши",
+      "fr": "Călărași",
+      "pl": "Okręg Călărași"
+    },
+    "alternate_names": [
+      "Calarasi",
+      "Calarasi County",
+      "Călăraşi"
+    ]
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-42",
+    "name": "Județul Giurgiu",
+    "native_name": "Județul Giurgiu",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "677104",
+    "labels": {
+      "en": "Giurgiu County",
+      "de": "Kreis Giurgiu",
+      "pt": "Giurgiu",
+      "lt": "Džurdžu apskritis",
+      "lv": "Džurdžu žudecs",
+      "uk": "Джурджу",
+      "it": "distretto di Giurgiu",
+      "es": "Giurgiu",
+      "et": "Giurgiu maakond",
+      "ru": "Джурджу",
+      "fr": "Giurgiu",
+      "pl": "Okręg Giurgiu"
+    }
+  },
+  {
+    "country_code": "RO",
+    "code": "RO-43",
+    "name": "Ilfov",
+    "native_name": "Ilfov",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "865518",
+    "labels": {
+      "de": "Kreis Ilfov",
+      "it": "distretto di Ilfov",
+      "uk": "Ілфов",
+      "et": "Ilfovi maakond",
+      "lt": "Ilfovo apskritis",
+      "pl": "Okręg Ilfov",
+      "ru": "Илфов",
+      "lv": "Ilfovas žudecs"
+    }
+  }
+]

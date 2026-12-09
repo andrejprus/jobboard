@@ -1,0 +1,801 @@
+[
+  {
+    "country_code": "MT",
+    "code": "MT-01",
+    "name": "Ħ’Attard",
+    "native_name": "Ħ’Attard",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299700",
+    "alternate_names": [
+      "Attard"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-02",
+    "name": "Ħal Balzan",
+    "native_name": "Ħal Balzan",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299701",
+    "labels": {
+      "lt": "Balzanas",
+      "ru": "Бальцан",
+      "en": "Balzan",
+      "es": "Balzan",
+      "de": "Balzan",
+      "pt": "Balzan"
+    }
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-03",
+    "name": "Il-Birgu",
+    "native_name": "Il-Birgu",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299702"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-04",
+    "name": "Birkirkara",
+    "native_name": "Birkirkara",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299703",
+    "labels": {
+      "ru": "Биркиркара"
+    }
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-05",
+    "name": "Birżebbuġa",
+    "native_name": "Birżebbuġa",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299704",
+    "alternate_names": [
+      "Birzebbuga"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-06",
+    "name": "Bormla",
+    "native_name": "Bormla",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299705"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-07",
+    "name": "Ħad-Dingli",
+    "native_name": "Ħad-Dingli",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299706",
+    "alternate_names": [
+      "Dingli"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-08",
+    "name": "Il-Fgura",
+    "native_name": "Il-Fgura",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299707"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-09",
+    "name": "Il-Furjana",
+    "native_name": "Il-Furjana",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299708",
+    "labels": {
+      "en": "Floriana",
+      "es": "Floriana",
+      "fr": "Floriana",
+      "de": "Floriana",
+      "pt": "Floriana"
+    }
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-10",
+    "name": "Il-Fontana",
+    "native_name": "Il-Fontana",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299709"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-11",
+    "name": "Għajnsielem",
+    "native_name": "Għajnsielem",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299710",
+    "labels": {
+      "lt": "Gajnsilemas",
+      "ru": "Айнсилем",
+      "en": "Ghajnsielem",
+      "es": "Ghajnsielem",
+      "fr": "Ghajnsielem",
+      "de": "Ghajnsielem",
+      "pt": "Ghajnsielem"
+    }
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-12",
+    "name": "L-Għarb",
+    "native_name": "L-Għarb",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299711",
+    "alternate_names": [
+      "L-Gharb"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-13",
+    "name": "Ħal Għargħur",
+    "native_name": "Ħal Għargħur",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299712",
+    "alternate_names": [
+      "Hal Gharghur"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-14",
+    "name": "L-Għasri",
+    "native_name": "L-Għasri",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299713",
+    "alternate_names": [
+      "L-Ghasri"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-15",
+    "name": "Ħal Għaxaq",
+    "native_name": "Ħal Għaxaq",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299714",
+    "alternate_names": [
+      "Hal Ghaxaq"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-16",
+    "name": "Il-Gudja",
+    "native_name": "Il-Gudja",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299715"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-17",
+    "name": "Il-Gżira",
+    "native_name": "Il-Gżira",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299716",
+    "alternate_names": [
+      "Il-Gzira"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-18",
+    "name": "Il-Ħamrun",
+    "native_name": "Il-Ħamrun",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299717",
+    "alternate_names": [
+      "Il-Hamrun"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-19",
+    "name": "L-Iklin",
+    "native_name": "L-Iklin",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299718"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-20",
+    "name": "L-Imdina",
+    "native_name": "L-Imdina",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299719"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-21",
+    "name": "L-Imġarr",
+    "native_name": "L-Imġarr",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299720",
+    "alternate_names": [
+      "L-Imgarr"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-22",
+    "name": "L-Imqabba",
+    "native_name": "L-Imqabba",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299721"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-23",
+    "name": "L-Imsida",
+    "native_name": "L-Imsida",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299722"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-24",
+    "name": "L-Imtarfa",
+    "native_name": "L-Imtarfa",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299723",
+    "labels": {
+      "en": "Mtarfa",
+      "es": "Mtarfa",
+      "fr": "Mtarfa",
+      "de": "Mtarfa",
+      "pt": "Mtarfa"
+    }
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-25",
+    "name": "L-Isla",
+    "native_name": "L-Isla",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299724",
+    "labels": {
+      "en": "Senglea",
+      "es": "Senglea",
+      "fr": "Senglea",
+      "de": "Senglea",
+      "pt": "Senglea"
+    }
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-26",
+    "name": "Il-Kalkara",
+    "native_name": "Il-Kalkara",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299725"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-27",
+    "name": "Ta’ Kerċem",
+    "native_name": "Ta’ Kerċem",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299726",
+    "alternate_names": [
+      "Ta' Kercem"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-28",
+    "name": "Ħal Kirkop",
+    "native_name": "Ħal Kirkop",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299727",
+    "alternate_names": [
+      "Kirkop"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-29",
+    "name": "Ħal Lija",
+    "native_name": "Ħal Lija",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299728",
+    "alternate_names": [
+      "Lija"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-30",
+    "name": "Ħal Luqa",
+    "native_name": "Ħal Luqa",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299729",
+    "alternate_names": [
+      "Luqa"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-31",
+    "name": "Il-Marsa",
+    "native_name": "Il-Marsa",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299730"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-32",
+    "name": "Marsaskala",
+    "native_name": "Marsaskala",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299731"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-33",
+    "name": "Marsaxlokk",
+    "native_name": "Marsaxlokk",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299732"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-34",
+    "name": "Il-Mellieħa",
+    "native_name": "Il-Mellieħa",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299733",
+    "alternate_names": [
+      "Il-Mellieha"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-35",
+    "name": "Il-Mosta",
+    "native_name": "Il-Mosta",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299734"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-36",
+    "name": "Il-Munxar",
+    "native_name": "Il-Munxar",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299735"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-37",
+    "name": "In-Nadur",
+    "native_name": "In-Nadur",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299736"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-38",
+    "name": "In-Naxxar",
+    "native_name": "In-Naxxar",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299737"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-39",
+    "name": "Paola",
+    "native_name": "Paola",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299738"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-40",
+    "name": "Pembroke",
+    "native_name": "Pembroke",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299739"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-41",
+    "name": "Tal-Pietà",
+    "native_name": "Tal-Pietà",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299740",
+    "alternate_names": [
+      "Tal-Pieta"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-42",
+    "name": "Il-Qala",
+    "native_name": "Il-Qala",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299741"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-43",
+    "name": "Ħal Qormi",
+    "native_name": "Ħal Qormi",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299742",
+    "alternate_names": [
+      "Qormi"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-44",
+    "name": "Il-Qrendi",
+    "native_name": "Il-Qrendi",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299743"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-45",
+    "name": "Ir-Rabat",
+    "native_name": "Ir-Rabat",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299744"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-46",
+    "name": "Ir-Rabat",
+    "native_name": "Ir-Rabat",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299745",
+    "labels": {
+      "en": "Victoria",
+      "es": "Victoria",
+      "fr": "Victoria",
+      "de": "Victoria",
+      "pt": "Vitória"
+    }
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-47",
+    "name": "Ħal Safi",
+    "native_name": "Ħal Safi",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299746",
+    "alternate_names": [
+      "Safi"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-48",
+    "name": "San Ġwann",
+    "native_name": "San Ġwann",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299747",
+    "labels": {
+      "en": "Saint John",
+      "es": "Saint John",
+      "fr": "Saint John",
+      "de": "Saint John",
+      "pt": "Saint John"
+    }
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-49",
+    "name": "San Ġiljan",
+    "native_name": "San Ġiljan",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299748",
+    "labels": {
+      "en": "Saint Julian",
+      "es": "Saint Julian",
+      "fr": "Saint Julian",
+      "de": "Saint Julian",
+      "pt": "Saint Julian"
+    },
+    "alternate_names": [
+      "Saint Julian's"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-50",
+    "name": "San Lawrenz",
+    "native_name": "San Lawrenz",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299749",
+    "labels": {
+      "en": "Saint Lawrence",
+      "es": "Saint Lawrence",
+      "fr": "Saint Lawrence",
+      "de": "Saint Lawrence",
+      "pt": "Saint Lawrence"
+    }
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-51",
+    "name": "Santa Luċija",
+    "native_name": "Santa Luċija",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299750",
+    "labels": {
+      "en": "Saint Lucia",
+      "es": "Saint Lucia",
+      "fr": "Saint Lucia",
+      "de": "Saint Lucia",
+      "pt": "Saint Lucia"
+    }
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-52",
+    "name": "San Pawl il-Baħar",
+    "native_name": "San Pawl il-Baħar",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299751",
+    "labels": {
+      "en": "Saint Paul’s Bay",
+      "de": "St. Paul's Bay",
+      "es": "Saint Paul's Bay",
+      "fr": "Saint Paul's Bay",
+      "pt": "Saint Paul's Bay"
+    }
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-53",
+    "name": "Santa Venera",
+    "native_name": "Santa Venera",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299752",
+    "labels": {
+      "en": "Saint Venera",
+      "es": "Saint Venera",
+      "fr": "Saint Venera",
+      "de": "Saint Venera",
+      "pt": "Saint Venera"
+    }
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-54",
+    "name": "Ta’ Sannat",
+    "native_name": "Ta’ Sannat",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299753",
+    "alternate_names": [
+      "Sannat"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-55",
+    "name": "Is-Siġġiewi",
+    "native_name": "Is-Siġġiewi",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299754",
+    "alternate_names": [
+      "Is-Siggiewi"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-56",
+    "name": "Tas-Sliema",
+    "native_name": "Tas-Sliema",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299755"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-57",
+    "name": "Is-Swieqi",
+    "native_name": "Is-Swieqi",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299756"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-58",
+    "name": "Ħal Tarxien",
+    "native_name": "Ħal Tarxien",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299757",
+    "alternate_names": [
+      "Tarxien"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-59",
+    "name": "Ta’ Xbiex",
+    "native_name": "Ta’ Xbiex",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299758",
+    "alternate_names": [
+      "Ta' Xbiex"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-60",
+    "name": "Il-Belt Valletta",
+    "native_name": "Il-Belt Valletta",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8334638",
+    "labels": {
+      "en": "Valletta",
+      "es": "Valletta",
+      "fr": "Valletta",
+      "de": "Valletta",
+      "pt": "Valletta"
+    }
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-61",
+    "name": "Ix-Xagħra",
+    "native_name": "Ix-Xagħra",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299759",
+    "alternate_names": [
+      "Ix-Xaghra"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-62",
+    "name": "Ix-Xewkija",
+    "native_name": "Ix-Xewkija",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299760"
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-63",
+    "name": "Ix-Xgħajra",
+    "native_name": "Ix-Xgħajra",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299761",
+    "alternate_names": [
+      "Ix-Xghajra"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-64",
+    "name": "Ħaż-Żabbar",
+    "native_name": "Ħaż-Żabbar",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299762",
+    "alternate_names": [
+      "Haz-Zabbar"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-65",
+    "name": "Ħaż-Żebbuġ",
+    "native_name": "Ħaż-Żebbuġ",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299763",
+    "alternate_names": [
+      "Haz-Zebbug"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-66",
+    "name": "Iż-Żebbuġ",
+    "native_name": "Iż-Żebbuġ",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299764",
+    "alternate_names": [
+      "Iz-Zebbug"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-67",
+    "name": "Iż-Żejtun",
+    "native_name": "Iż-Żejtun",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299765",
+    "alternate_names": [
+      "Iz-Zejtun"
+    ]
+  },
+  {
+    "country_code": "MT",
+    "code": "MT-68",
+    "name": "Iż-Żurrieq",
+    "native_name": "Iż-Żurrieq",
+    "type": "local_council",
+    "source": "geonames",
+    "external_id": "8299766",
+    "alternate_names": [
+      "Iz-Zurrieq"
+    ]
+  }
+]

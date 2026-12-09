@@ -5,6 +5,8 @@ namespace App\Support\Candidates\Preferences;
 use App\Models\Candidate\Profile;
 use App\Models\User;
 use Illuminate\Support\Arr;
+use App\Support\Geography\GeographicReferences;
+use App\Support\Geography\SearchLocationsQuery;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -109,6 +111,23 @@ final class WorkPreferences
         return (int) $integer * 100 + (int) str_pad($fraction, 2, '0');
     }
 
+    public static function places(array $data): array
+    {
+        $locations = app(SearchLocationsQuery::class);
+
+        return [
+            'countries' => $locations->available('country', admin: true)->whereIn('code', $data['preferred_countries'])
+                ->get(['id', 'code', 'name', 'native_name', 'labels'])->keyBy('code')->map(fn ($country) =>
+                    $country->only(['id', 'code', 'name', 'native_name', 'labels']))->all(),
+            'regions' => $locations->available('region', admin: true)->whereKey($data['preferred_regions'])
+                ->get(['id', 'country_id', 'name', 'native_name', 'labels'])->keyBy('id')->map(fn ($region) =>
+                    $region->only(['id', 'country_id', 'name', 'native_name', 'labels']))->all(),
+            'cities' => $locations->available('city', admin: true)->whereKey($data['preferred_cities'])
+                ->get(['id', 'country_id', 'region_id', 'name', 'native_name', 'labels'])->keyBy('id')->map(fn ($city) =>
+                    $city->only(['id', 'country_id', 'region_id', 'name', 'native_name', 'labels']))->all(),
+        ];
+    }
+
     private static function normalize(array $changes): array
     {
         foreach ($changes as $field => &$value) {
@@ -158,8 +177,11 @@ final class WorkPreferences
 
         $keys = array_map(fn (string $value) => mb_strtolower(trim($value)), $values);
 
-        return DB::table('reference_entries')->where(['kind' => $kind, 'active' => true])
-            ->where(fn ($query) => $query->whereIn(DB::raw('LOWER(code)'), $keys)->orWhereIn(DB::raw('LOWER(name)'), $keys))
+        $entries = isset(GeographicReferences::KINDS[$kind])
+            ? GeographicReferences::entries($kind)
+            : DB::table('reference_entries')->where(['kind' => $kind, 'active' => true]);
+
+        return $entries->where(fn ($query) => $query->whereIn(DB::raw('LOWER(code)'), $keys)->orWhereIn(DB::raw('LOWER(name)'), $keys))
             ->pluck($resultField)->all();
     }
 
@@ -175,31 +197,27 @@ final class WorkPreferences
 
     private static function geographyErrors(array $data): array
     {
-        $countryIds = DB::table('reference_entries')->where(['kind' => 'countries', 'active' => true])
-            ->whereIn(DB::raw('UPPER(code)'), $data['preferred_countries'])->pluck('id')->all();
-        $selectedRegions = DB::table('reference_entries')->where(['kind' => 'regions', 'active' => true])
-            ->whereIn('id', $data['preferred_regions'])->pluck('parent_id', 'id');
-        $cities = DB::table('reference_entries as city')->join('reference_entries as parent', 'parent.id', '=', 'city.parent_id')
-            ->where('city.kind', 'cities')->where('city.active', true)->where('parent.active', true)
-            ->whereIn('city.id', $data['preferred_cities'])->get([
-                'city.id', 'parent.id as parent_id', 'parent.kind as parent_kind', 'parent.parent_id as parent_country_id',
-            ])->keyBy('id');
+        $locations = app(SearchLocationsQuery::class);
+        $countryIds = $locations->available('country')->whereIn('code', $data['preferred_countries'])->pluck('id')->all();
+        $selectedRegions = $locations->available('region')->whereKey($data['preferred_regions'])->pluck('country_id', 'id');
+        $cities = $locations->available('city')->whereKey($data['preferred_cities'])
+            ->get(['id', 'region_id', 'country_id'])->keyBy('id');
 
         $errors = [];
         foreach ($data['preferred_regions'] as $index => $region) {
             $country = $selectedRegions[$region] ?? null;
             if ($country === null || ($countryIds !== [] && ! in_array($country, $countryIds, true))) {
-                $errors["preferred_regions.{$index}"] = 'Choose a region in one of the selected countries.';
+                $errors["preferred_regions.{$index}"] = __('geography.invalid_region');
             }
         }
 
         foreach ($data['preferred_cities'] as $index => $city) {
             $record = $cities[$city] ?? null;
-            $country = $record?->parent_kind === 'regions' ? $record->parent_country_id : $record?->parent_id;
+            $country = $record?->country_id;
             $regionsForCountry = $selectedRegions->filter(fn ($parent) => $parent === $country);
             if ($country === null || ($countryIds !== [] && ! in_array($country, $countryIds, true))
-                || ($regionsForCountry->isNotEmpty() && $record?->parent_kind === 'regions' && ! $regionsForCountry->has($record->parent_id))) {
-                $errors["preferred_cities.{$index}"] = 'Choose a city in one of the selected countries or regions.';
+                || ($regionsForCountry->isNotEmpty() && ! $regionsForCountry->has($record?->region_id))) {
+                $errors["preferred_cities.{$index}"] = __('geography.invalid_city');
             }
         }
 

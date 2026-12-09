@@ -1,0 +1,282 @@
+[
+  {
+    "country_code": "NL",
+    "code": "NL-DR",
+    "name": "Drenthe",
+    "native_name": "Drenthe",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "2756631",
+    "labels": {
+      "ru": "Дренте",
+      "es": "Drente",
+      "pt": "Drente",
+      "lt": "Drentė",
+      "lv": "Drente",
+      "uk": "Дренте",
+      "et": "Drenthe provints"
+    },
+    "alternate_names": [
+      "Provincie Drenthe"
+    ]
+  },
+  {
+    "country_code": "NL",
+    "code": "NL-FL",
+    "name": "Flevoland",
+    "native_name": "Flevoland",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "3319179",
+    "labels": {
+      "ru": "Флеволанд",
+      "es": "Flevolanda",
+      "pt": "Flevolândia",
+      "lt": "Flevolandas",
+      "lv": "Flevolande",
+      "uk": "Флеволанд"
+    },
+    "alternate_names": [
+      "Provincie Flevoland"
+    ]
+  },
+  {
+    "country_code": "NL",
+    "code": "NL-FR",
+    "name": "Fryslân",
+    "native_name": "Fryslân",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "2755812",
+    "labels": {
+      "fr": "Frise",
+      "ru": "Фрисланд",
+      "de": "Friesland",
+      "es": "Frisia",
+      "it": "Frisia",
+      "en": "Friesland",
+      "pt": "Frísia",
+      "lt": "Fryzija",
+      "lv": "Frīzlande",
+      "uk": "Фрисландія",
+      "et": "Friisimaa provints",
+      "pl": "Fryzja"
+    },
+    "alternate_names": [
+      "Provincie Friesland"
+    ]
+  },
+  {
+    "country_code": "NL",
+    "code": "NL-GE",
+    "name": "Gelderland",
+    "native_name": "Gelderland",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "2755634",
+    "labels": {
+      "fr": "Gueldre",
+      "ru": "Гелдерланд",
+      "es": "Güeldres",
+      "it": "Gheldria",
+      "pt": "Guéldria",
+      "lv": "Gelderlande",
+      "lt": "Gelderlandas",
+      "uk": "Гелдерланд",
+      "et": "Gelderlandi provints",
+      "pl": "Geldria"
+    },
+    "alternate_names": [
+      "Provincie Gelderland"
+    ]
+  },
+  {
+    "country_code": "NL",
+    "code": "NL-GR",
+    "name": "Groningen",
+    "native_name": "Groningen",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "2755249",
+    "labels": {
+      "fr": "Province de Groningue",
+      "ru": "Гронинген",
+      "en": "Province of Groningen",
+      "es": "Provincia de Groninga",
+      "it": "Provincia di Groningen",
+      "pt": "Groninga",
+      "lt": "Groningeno provincija",
+      "lv": "Groningena",
+      "uk": "Гронінген",
+      "et": "Groningeni provints"
+    },
+    "alternate_names": [
+      "Provincie Groningen"
+    ]
+  },
+  {
+    "country_code": "NL",
+    "code": "NL-LI",
+    "name": "Limburg",
+    "native_name": "Limburg",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "2751596",
+    "labels": {
+      "fr": "Limbourg",
+      "ru": "Лимбург",
+      "es": "Limburgo",
+      "it": "Limburgo",
+      "pt": "Limburgo",
+      "lt": "Limburgo provincija",
+      "lv": "Limburga",
+      "uk": "Лімбург",
+      "et": "Limburgi provints",
+      "pl": "Limburgia"
+    },
+    "alternate_names": [
+      "Provincie Limburg"
+    ]
+  },
+  {
+    "country_code": "NL",
+    "code": "NL-NB",
+    "name": "Noord-Brabant",
+    "native_name": "Noord-Brabant",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "2749990",
+    "labels": {
+      "de": "Nordbrabant",
+      "en": "North Brabant",
+      "es": "Brabante Septentrional",
+      "pl": "Brabancja Północna",
+      "et": "Põhja-Brabant",
+      "it": "Brabante Settentrionale",
+      "pt": "Brabante do Norte",
+      "ru": "Северный Брабант",
+      "fr": "Brabant-Septentrional",
+      "lt": "Šiaurės Brabantas",
+      "lv": "Ziemeļbrabante",
+      "uk": "Північний Брабант"
+    },
+    "alternate_names": [
+      "Provincie Noord-Brabant"
+    ]
+  },
+  {
+    "country_code": "NL",
+    "code": "NL-NH",
+    "name": "Noord-Holland",
+    "native_name": "Noord-Holland",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "2749879",
+    "labels": {
+      "en": "North Holland",
+      "fr": "Hollande-Septentrionale",
+      "ru": "Северная Голландия",
+      "es": "Holanda Septentrional",
+      "it": "Olanda Settentrionale",
+      "pt": "Holanda do Norte",
+      "de": "Nordholland",
+      "lt": "Šiaurės Olandija",
+      "lv": "Ziemeļholande",
+      "uk": "Північна Голландія",
+      "et": "Põhja-Holland",
+      "pl": "Holandia Północna"
+    },
+    "alternate_names": [
+      "Provincie Noord-Holland"
+    ]
+  },
+  {
+    "country_code": "NL",
+    "code": "NL-OV",
+    "name": "Overijssel",
+    "native_name": "Overijssel",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "2748838",
+    "labels": {
+      "ru": "Оверайссел",
+      "pt": "Overissel",
+      "lt": "Overeiselis",
+      "lv": "Overeisela",
+      "uk": "Оверейсел",
+      "et": "Overijsseli provints"
+    },
+    "alternate_names": [
+      "Provincie Overijssel"
+    ]
+  },
+  {
+    "country_code": "NL",
+    "code": "NL-UT",
+    "name": "Utrecht",
+    "native_name": "Utrecht",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "2745909",
+    "labels": {
+      "ru": "Утрехт",
+      "pt": "Utreque",
+      "lt": "Utrechto",
+      "lv": "Utrehta",
+      "uk": "Утрехт"
+    },
+    "alternate_names": [
+      "Provincie Utrecht"
+    ]
+  },
+  {
+    "country_code": "NL",
+    "code": "NL-ZE",
+    "name": "Zeeland",
+    "native_name": "Zeeland",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "2744011",
+    "labels": {
+      "es": "Zelanda",
+      "fr": "Zélande",
+      "ru": "Зеландия",
+      "it": "Zelanda",
+      "pt": "Zelândia",
+      "lt": "Zelandijos provincija",
+      "lv": "Zēlande",
+      "uk": "Зеландія",
+      "et": "Zeelandi provints",
+      "pl": "Zelandia"
+    },
+    "alternate_names": [
+      "Provincie Zeeland"
+    ]
+  },
+  {
+    "country_code": "NL",
+    "code": "NL-ZH",
+    "name": "Zuid-Holland",
+    "native_name": "Zuid-Holland",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "2743698",
+    "labels": {
+      "de": "Südholland",
+      "en": "South Holland",
+      "es": "Holanda Meridional",
+      "pl": "Holandia Południowa",
+      "et": "Lõuna-Holland",
+      "it": "Olanda Meridionale",
+      "pt": "Holanda do Sul",
+      "ru": "Южная Голландия",
+      "fr": "Hollande-Méridionale",
+      "lt": "Pietų Olandija",
+      "lv": "Dienvidholande",
+      "uk": "Південна Голландія"
+    },
+    "alternate_names": [
+      "Provincie Zuid-Holland"
+    ]
+  }
+]

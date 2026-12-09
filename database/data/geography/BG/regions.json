@@ -1,0 +1,516 @@
+[
+  {
+    "country_code": "BG",
+    "code": "BG-38",
+    "name": "Област Благоевград",
+    "native_name": "Област Благоевград",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "733192",
+    "labels": {
+      "en": "Blagoevgrad",
+      "es": "Blagoevgrad",
+      "fr": "Blagoevgrad",
+      "de": "Blagoevgrad",
+      "pt": "Blagoevgrad"
+    }
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-39",
+    "name": "Област Бургас",
+    "native_name": "Област Бургас",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "732771",
+    "labels": {
+      "en": "Burgas",
+      "es": "Burgas",
+      "fr": "Burgas",
+      "de": "Burgas",
+      "pt": "Burgas"
+    }
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-40",
+    "name": "Област Добрич",
+    "native_name": "Област Добрич",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "726419",
+    "labels": {
+      "en": "Dobrich",
+      "es": "Dobrich",
+      "fr": "Dobrich",
+      "de": "Dobrich",
+      "pt": "Dobrich"
+    },
+    "alternate_names": [
+      "Oblast Dobrich"
+    ]
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-41",
+    "name": "Област Габрово",
+    "native_name": "Област Габрово",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "864552",
+    "labels": {
+      "de": "Oblast Gabrowo",
+      "en": "Gabrovo",
+      "es": "Provincia de Gabrovo",
+      "it": "Distretto di Gabrovo",
+      "uk": "Габровська область",
+      "et": "Gabrovo piirkond",
+      "pl": "Obwód Gabrowo",
+      "ru": "Габровская область",
+      "lt": "Gabrovo sritis",
+      "fr": "Gabrovo",
+      "pt": "Gabrovo"
+    }
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-42",
+    "name": "Област София град",
+    "native_name": "Област София град",
+    "type": "capital_province",
+    "source": "geonames",
+    "external_id": "731061",
+    "labels": {
+      "en": "Sofia-Capital",
+      "es": "Sofia-Capital",
+      "fr": "Sofia-Capital",
+      "de": "Sofia-Capital",
+      "pt": "Sofia-Capital"
+    },
+    "alternate_names": [
+      "Sofia-Grad"
+    ]
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-43",
+    "name": "Област Хасково",
+    "native_name": "Област Хасково",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "730436",
+    "labels": {
+      "en": "Haskovo",
+      "es": "Haskovo",
+      "fr": "Haskovo",
+      "de": "Haskovo",
+      "pt": "Haskovo"
+    }
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-44",
+    "name": "Област Кърджали",
+    "native_name": "Област Кърджали",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "864553",
+    "labels": {
+      "en": "Kardzhali",
+      "es": "Kardzhali",
+      "fr": "Kardzhali",
+      "de": "Kardzhali",
+      "pt": "Kardzhali"
+    },
+    "alternate_names": [
+      "Oblast Kardzhali"
+    ]
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-45",
+    "name": "Област Кюстендил",
+    "native_name": "Област Кюстендил",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "864554",
+    "labels": {
+      "en": "Kyustendil",
+      "es": "Kyustendil",
+      "fr": "Kyustendil",
+      "de": "Kyustendil",
+      "pt": "Kyustendil"
+    },
+    "alternate_names": [
+      "Oblast Kyustendil"
+    ]
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-46",
+    "name": "Област Ловеч",
+    "native_name": "Област Ловеч",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "729560",
+    "labels": {
+      "en": "Lovech",
+      "es": "Lovech",
+      "fr": "Lovech",
+      "de": "Lovech",
+      "pt": "Lovech"
+    }
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-47",
+    "name": "Област Монтана",
+    "native_name": "Област Монтана",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "453753",
+    "labels": {
+      "en": "Montana",
+      "es": "Montana",
+      "fr": "Montana",
+      "de": "Montana",
+      "pt": "Montana"
+    },
+    "alternate_names": [
+      "Oblast Montana"
+    ]
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-48",
+    "name": "Област Пазарджик",
+    "native_name": "Област Пазарджик",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "728379",
+    "labels": {
+      "en": "Pazardzhik",
+      "es": "Pazardzhik",
+      "fr": "Pazardzhik",
+      "de": "Pazardzhik",
+      "pt": "Pazardzhik"
+    }
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-49",
+    "name": "Област Перник",
+    "native_name": "Област Перник",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "728331",
+    "labels": {
+      "en": "Pernik",
+      "es": "Pernik",
+      "fr": "Pernik",
+      "de": "Pernik",
+      "pt": "Pernik"
+    }
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-50",
+    "name": "Област Плевен",
+    "native_name": "Област Плевен",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "728204",
+    "labels": {
+      "en": "Pleven",
+      "es": "Pleven",
+      "fr": "Pleven",
+      "de": "Pleven",
+      "pt": "Pleven"
+    },
+    "alternate_names": [
+      "Oblast Pleven"
+    ]
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-51",
+    "name": "Пловдив",
+    "native_name": "Пловдив",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "728194",
+    "labels": {
+      "en": "Plovdiv",
+      "es": "Plovdiv",
+      "fr": "Plovdiv",
+      "de": "Plovdiv",
+      "pt": "Plovdiv"
+    }
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-52",
+    "name": "Област Разград",
+    "native_name": "Област Разград",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "453751",
+    "labels": {
+      "en": "Razgrad",
+      "es": "Razgrad",
+      "fr": "Razgrad",
+      "de": "Razgrad",
+      "pt": "Razgrad"
+    },
+    "alternate_names": [
+      "Oblast Razgrad"
+    ]
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-53",
+    "name": "Област Русе",
+    "native_name": "Област Русе",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "727524",
+    "labels": {
+      "en": "Ruse",
+      "es": "Ruse",
+      "fr": "Ruse",
+      "de": "Ruse",
+      "pt": "Ruse"
+    },
+    "alternate_names": [
+      "Oblast Ruse"
+    ]
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-54",
+    "name": "Област Шумен",
+    "native_name": "Област Шумен",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "864555",
+    "labels": {
+      "en": "Shumen",
+      "es": "Shumen",
+      "fr": "Shumen",
+      "de": "Shumen",
+      "pt": "Shumen"
+    },
+    "alternate_names": [
+      "Oblast Shumen"
+    ]
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-55",
+    "name": "Област Силистра",
+    "native_name": "Област Силистра",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "864556",
+    "labels": {
+      "en": "Silistra",
+      "es": "Silistra",
+      "fr": "Silistra",
+      "de": "Silistra",
+      "pt": "Silistra"
+    },
+    "alternate_names": [
+      "Oblast Silistra"
+    ]
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-56",
+    "name": "Област Сливен",
+    "native_name": "Област Сливен",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "864557",
+    "labels": {
+      "en": "Sliven",
+      "es": "Sliven",
+      "fr": "Sliven",
+      "de": "Sliven",
+      "pt": "Sliven"
+    },
+    "alternate_names": [
+      "Oblast Sliven"
+    ]
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-57",
+    "name": "Област Смолян",
+    "native_name": "Област Смолян",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "864558",
+    "labels": {
+      "en": "Smolyan",
+      "es": "Smolyan",
+      "fr": "Smolyan",
+      "de": "Smolyan",
+      "pt": "Smolyan"
+    },
+    "alternate_names": [
+      "Oblast Smolyan"
+    ]
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-58",
+    "name": "Софийска област",
+    "native_name": "Софийска област",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "727012",
+    "labels": {
+      "de": "Oblast Sofia",
+      "en": "Sofia Province",
+      "es": "Provincia de Sofía",
+      "it": "Distretto di Sofia",
+      "et": "Sofia piirkond",
+      "lt": "Sofijos sritis",
+      "uk": "Софійська область",
+      "pl": "Obwód sofijski",
+      "pt": "Sófia",
+      "ru": "Софийская область",
+      "fr": "Sofia"
+    }
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-59",
+    "name": "Област Стара Загора",
+    "native_name": "Област Стара Загора",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "864559",
+    "labels": {
+      "en": "Stara Zagora",
+      "es": "Stara Zagora",
+      "fr": "Stara Zagora",
+      "de": "Stara Zagora",
+      "pt": "Stara Zagora"
+    },
+    "alternate_names": [
+      "Oblast Stara Zagora"
+    ]
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-60",
+    "name": "Област Търговище",
+    "native_name": "Област Търговище",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "864560",
+    "labels": {
+      "en": "Targovishte",
+      "es": "Targovishte",
+      "fr": "Targovishte",
+      "de": "Targovishte",
+      "pt": "Targovishte"
+    },
+    "alternate_names": [
+      "Oblast Targovishte"
+    ]
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-61",
+    "name": "Област Варна",
+    "native_name": "Област Варна",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "726051",
+    "labels": {
+      "en": "Varna",
+      "es": "Varna",
+      "fr": "Varna",
+      "de": "Varna",
+      "pt": "Varna"
+    }
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-62",
+    "name": "Област Велико Търново",
+    "native_name": "Област Велико Търново",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "864561",
+    "labels": {
+      "en": "Veliko Tarnovo",
+      "es": "Veliko Tarnovo",
+      "fr": "Veliko Tarnovo",
+      "de": "Veliko Tarnovo",
+      "pt": "Veliko Tarnovo"
+    },
+    "alternate_names": [
+      "Oblast Veliko Tarnovo"
+    ]
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-63",
+    "name": "Област Видин",
+    "native_name": "Област Видин",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "864562",
+    "labels": {
+      "en": "Vidin",
+      "es": "Vidin",
+      "fr": "Vidin",
+      "de": "Vidin",
+      "pt": "Vidin"
+    },
+    "alternate_names": [
+      "Oblast Vidin"
+    ]
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-64",
+    "name": "Област Враца",
+    "native_name": "Област Враца",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "725713",
+    "labels": {
+      "en": "Vratsa",
+      "es": "Vratsa",
+      "fr": "Vratsa",
+      "de": "Vratsa",
+      "pt": "Vratsa"
+    },
+    "alternate_names": [
+      "Oblast Vratsa"
+    ]
+  },
+  {
+    "country_code": "BG",
+    "code": "BG-65",
+    "name": "Област Ямбол",
+    "native_name": "Област Ямбол",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "864563",
+    "labels": {
+      "en": "Yambol",
+      "es": "Yambol",
+      "fr": "Yambol",
+      "de": "Yambol",
+      "pt": "Yambol"
+    },
+    "alternate_names": [
+      "Oblast Yambol"
+    ]
+  }
+]

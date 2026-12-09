@@ -1,0 +1,163 @@
+[
+  {
+    "country_code": "BY",
+    "code": "BY-01",
+    "name": "Брэсцкая Вобласць",
+    "native_name": "Брэсцкая Вобласць",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "629631",
+    "labels": {
+      "ru": "Брестская Область",
+      "en": "Brest Oblast",
+      "lt": "Bresto sritis",
+      "fr": "Brest",
+      "es": "Brest",
+      "de": "Brest",
+      "pt": "Brest"
+    }
+  },
+  {
+    "country_code": "BY",
+    "code": "BY-02",
+    "name": "Гомельская вобласць",
+    "native_name": "Гомельская вобласць",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "628281",
+    "labels": {
+      "ru": "Gomelskaya Oblast",
+      "lt": "Gomelio sritis",
+      "fr": "Voblast de Homiel",
+      "en": "Homyel’ Voblasc’",
+      "es": "Provincia de Homyel",
+      "uk": "Гомєльська область",
+      "de": "Gomel Oblast",
+      "pt": "Região de Gomel"
+    },
+    "alternate_names": [
+      "Homyel' Voblasc'"
+    ]
+  },
+  {
+    "country_code": "BY",
+    "code": "BY-03",
+    "name": "Гродзенская Вобласць",
+    "native_name": "Гродзенская Вобласць",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "628035",
+    "labels": {
+      "ru": "Гродненская Область",
+      "en": "Grodnenskaya",
+      "lt": "Gardino sritis",
+      "fr": "Hrodna",
+      "es": "Grodno",
+      "de": "Grodno",
+      "pt": "Grodno"
+    },
+    "alternate_names": [
+      "Grodno Oblast"
+    ]
+  },
+  {
+    "country_code": "BY",
+    "code": "BY-04",
+    "name": "Мінск",
+    "native_name": "Мінск",
+    "type": "capital_city",
+    "source": "geonames",
+    "external_id": "625143",
+    "labels": {
+      "en": "Minsk City",
+      "lt": "Minskas",
+      "ru": "Минск",
+      "fr": "Minsk",
+      "pt": "Minsk",
+      "de": "Minsk",
+      "uk": "Мінськ",
+      "es": "Minsk",
+      "et": "Minsk",
+      "it": "Minsk",
+      "lv": "Minska",
+      "pl": "Mińsk"
+    },
+    "alternate_names": [
+      "Horad Minsk"
+    ]
+  },
+  {
+    "country_code": "BY",
+    "code": "BY-05",
+    "name": "Мінская Вобласць",
+    "native_name": "Мінская Вобласць",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "625142",
+    "labels": {
+      "ru": "Минская Область",
+      "en": "Minsk Region",
+      "lt": "Minsko sritis",
+      "fr": "Minsk",
+      "de": "Woblast Minsk",
+      "pt": "Voblast de Minsk",
+      "lv": "Minskas apgabals",
+      "uk": "Мінська область",
+      "it": "Regione di Minsk",
+      "es": "Provincia de Minsk",
+      "et": "Minski oblast",
+      "pl": "obwód miński"
+    },
+    "alternate_names": [
+      "Minsk Oblast"
+    ]
+  },
+  {
+    "country_code": "BY",
+    "code": "BY-06",
+    "name": "Магілёўская Вобласць",
+    "native_name": "Магілёўская Вобласць",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "625073",
+    "labels": {
+      "ru": "Могилевская область",
+      "en": "Mogilev Region",
+      "lt": "Mogiliavo sritis",
+      "fr": "Mahiliow",
+      "es": "Moguilev",
+      "de": "Mogiljow",
+      "pt": "Moguilev"
+    },
+    "alternate_names": [
+      "Mogilev",
+      "Mogilyov Oblast"
+    ]
+  },
+  {
+    "country_code": "BY",
+    "code": "BY-07",
+    "name": "Віцебская Вобласць",
+    "native_name": "Віцебская Вобласць",
+    "type": "oblast",
+    "source": "geonames",
+    "external_id": "620134",
+    "labels": {
+      "ru": "Витебская Область",
+      "en": "Vitebsk Region",
+      "lt": "Vitebsko sritis",
+      "fr": "Vitebsk",
+      "de": "Wizebskaja Woblasz",
+      "pt": "Voblast de Viciebsk",
+      "lv": "Vitebskas apgabals",
+      "uk": "Вітебська область",
+      "it": "Regione di Vicebsk",
+      "es": "Provincia de Vítebsk",
+      "et": "Viciebski oblast",
+      "pl": "obwód witebski"
+    },
+    "alternate_names": [
+      "Vitebsk Oblast"
+    ]
+  }
+]

@@ -83,6 +83,6 @@ class DatabaseSeeder extends Seeder
             $job->skills()->attach($skills->random(rand(1, 4))->pluck('id'));
         }
 
-        $this->call(AdminSeeder::class);
+        $this->call([AdminSeeder::class, GeographySeeder::class]);
     }
 }

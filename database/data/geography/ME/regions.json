@@ -1,0 +1,372 @@
+[
+  {
+    "country_code": "ME",
+    "code": "ME-01",
+    "name": "Општина Андријевица",
+    "native_name": "Општина Андријевица",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3343959",
+    "alternate_names": [
+      "Andrijevica"
+    ]
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-02",
+    "name": "Општина Бар",
+    "native_name": "Општина Бар",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3204508",
+    "alternate_names": [
+      "Bar"
+    ]
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-03",
+    "name": "Општина Беране",
+    "native_name": "Општина Беране",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3199070",
+    "alternate_names": [
+      "Berane"
+    ]
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-04",
+    "name": "Бијело Поље",
+    "native_name": "Бијело Поље",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3204173",
+    "labels": {
+      "lt": "Bijelo Polė",
+      "uk": "Бієло-Полє",
+      "ru": "Биело-Поле",
+      "en": "Bijelo Polje",
+      "es": "Bijelo Polje",
+      "fr": "Bijelo Polje",
+      "de": "Bijelo Polje",
+      "pt": "Bijelo Polje"
+    }
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-05",
+    "name": "Општина Будва",
+    "native_name": "Општина Будва",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3203104",
+    "alternate_names": [
+      "Budva"
+    ]
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-06",
+    "name": "Општина Цетиње",
+    "native_name": "Општина Цетиње",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3202640",
+    "alternate_names": [
+      "Cetinje"
+    ]
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-07",
+    "name": "Оптшина Даниловград",
+    "native_name": "Оптшина Даниловград",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3202193",
+    "alternate_names": [
+      "Danilovgrad"
+    ]
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-08",
+    "name": "Херцег Нови",
+    "native_name": "Херцег Нови",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3199393",
+    "labels": {
+      "it": "Castelnuovo",
+      "lt": "Herceg Novis",
+      "uk": "Херцег-Новий",
+      "ru": "Херцег-Нови",
+      "en": "Herceg Novi",
+      "es": "Herceg Novi",
+      "fr": "Herceg Novi",
+      "de": "Herceg Novi",
+      "pt": "Herceg Novi"
+    }
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-09",
+    "name": "Општина Колашин",
+    "native_name": "Општина Колашин",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3197895",
+    "alternate_names": [
+      "Opstina Kolasin",
+      "Opština Kolašin"
+    ]
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-10",
+    "name": "Котор",
+    "native_name": "Котор",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3197537",
+    "labels": {
+      "it": "Cattaro",
+      "lt": "Kotoras",
+      "en": "Kotor",
+      "es": "Kotor",
+      "fr": "Kotor",
+      "de": "Kotor",
+      "pt": "Kotor"
+    }
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-11",
+    "name": "Општина Мојковац",
+    "native_name": "Општина Мојковац",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3194925",
+    "labels": {
+      "lt": "Moikovacas",
+      "uk": "Мойковац",
+      "ru": "Мойковац",
+      "en": "Mojkovac",
+      "es": "Mojkovac",
+      "fr": "Mojkovac",
+      "de": "Mojkovac",
+      "pt": "Mojkovac"
+    }
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-12",
+    "name": "Општина Никшић",
+    "native_name": "Општина Никшић",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3194493",
+    "alternate_names": [
+      "Opstina Niksic",
+      "Opština Nikšić"
+    ]
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-13",
+    "name": "Opština Plav",
+    "native_name": "Opština Plav",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3193227",
+    "alternate_names": [
+      "Opstina Plav"
+    ]
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-14",
+    "name": "Општина Пљевља",
+    "native_name": "Општина Пљевља",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3193160",
+    "alternate_names": [
+      "Pljevlja"
+    ]
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-15",
+    "name": "Општина Плужине",
+    "native_name": "Општина Плужине",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3193129",
+    "alternate_names": [
+      "Opstina Pluzine",
+      "Opština Plužine"
+    ]
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-16",
+    "name": "Подгорица",
+    "native_name": "Подгорица",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3189077",
+    "alternate_names": [
+      "Podgorica"
+    ]
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-17",
+    "name": "Рожаје",
+    "native_name": "Рожаје",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "786233",
+    "labels": {
+      "en": "Rožaje Municipality",
+      "de": "Gemeinde Rožaje",
+      "ru": "Рожае",
+      "pt": "Rožaje",
+      "lt": "Rožajės opština",
+      "fr": "Rožaje",
+      "uk": "Рожає",
+      "es": "Municipio de Rožaje",
+      "et": "Rožaje vald",
+      "pl": "Gmina Rožaje"
+    },
+    "alternate_names": [
+      "Opstina Rozaje",
+      "Opština Rožaje",
+      "Rozaje Municipality"
+    ]
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-18",
+    "name": "Општина Шавник",
+    "native_name": "Општина Шавник",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3191221",
+    "alternate_names": [
+      "Opstina Savnik",
+      "Opština Šavnik"
+    ]
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-19",
+    "name": "Општина Тиват",
+    "native_name": "Општина Тиват",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3189071",
+    "alternate_names": [
+      "Tivat"
+    ]
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-20",
+    "name": "Општина Улцињ",
+    "native_name": "Општина Улцињ",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3188514",
+    "alternate_names": [
+      "Ulcinj"
+    ]
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-21",
+    "name": "Општина Жабљак",
+    "native_name": "Општина Жабљак",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "3186995",
+    "alternate_names": [
+      "Opstina Zabljak",
+      "Opština Žabljak"
+    ]
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-22",
+    "name": "Opština Gusinje",
+    "native_name": "Opština Gusinje",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "11497642",
+    "labels": {
+      "de": "Gemeinde Gusinje",
+      "ru": "Гусине",
+      "en": "Gusinje Municipality",
+      "es": "Municipio de Gusinje",
+      "pl": "Gmina Gusinje",
+      "fr": "Municipalité de Gusinje",
+      "pt": "Município de Gusinje"
+    },
+    "alternate_names": [
+      "Gusinje"
+    ]
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-23",
+    "name": "Opština Petnjica",
+    "native_name": "Opština Petnjica",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "11497643",
+    "labels": {
+      "de": "Gemeinde Petnjica",
+      "ru": "Петница",
+      "en": "Petnjica Municipality",
+      "es": "Municipio de Petnjica",
+      "pl": "Gmina Petnjica",
+      "fr": "Municipalité de Petnjica",
+      "pt": "Município de Petnjica"
+    },
+    "alternate_names": [
+      "Petnjica"
+    ]
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-24",
+    "name": "Тузи",
+    "native_name": "Тузи",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "12104729",
+    "labels": {
+      "de": "Gemeinde Tuzi",
+      "en": "Tuzi Municipality",
+      "pl": "Gmina Tuzi",
+      "es": "Municipio de Tuzi",
+      "fr": "Municipalité de Tuzi",
+      "pt": "Município de Tuzi"
+    },
+    "alternate_names": [
+      "Tuzi"
+    ]
+  },
+  {
+    "country_code": "ME",
+    "code": "ME-25",
+    "name": "Zeta",
+    "native_name": "Zeta",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "12640530"
+  }
+]

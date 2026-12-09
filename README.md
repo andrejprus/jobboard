@@ -25,6 +25,10 @@ JobBoard объединяет публичную доску вакансий, л
 - [Устранение неполадок](#устранение-неполадок)
 - [Текущие ограничения](#текущие-ограничения)
 
+## География
+
+Общий справочник связывает страны, административные регионы и населённые пункты. Подключены все 27 стран ЕС и указанные в манифесте дополнительные страны и территории. Выбор местоположения доступен в рабочих формах и фильтрах, а дерево и CSV — в разделе **Geography** на `/admin/geography`. [Установка и обновление справочника](docs/modules/geography.md) · [Источники и лицензии](docs/geography-sources.md)
+
 ## Возможности и сценарии
 
 ### Публичный сайт
@@ -153,6 +157,7 @@ test -e .env || cp .env.example .env
 test -e database/database.sqlite || touch database/database.sqlite
 php artisan key:generate
 php artisan migrate
+php artisan db:seed --class=GeographySeeder
 php artisan storage:link
 npm ci
 npm run build
@@ -200,6 +205,7 @@ npm run build
 ```bash
 php artisan migrate:status
 php artisan migrate
+php artisan db:seed --class=GeographySeeder
 php artisan resumes:privatize
 npm ci
 npm run build
@@ -426,6 +432,7 @@ composer check-platform-reqs
 composer test
 npm test
 npm run build
+npm run check:architecture
 ```
 
 PHPUnit использует SQLite `:memory:` и фикстуры. Настройки тестов используют тестовые драйверы сессий, кеша, очереди и почты. Обычная проверка оставляет текущий файл базы нетронутым. Для адресной проверки доступов запускайте каталог тестов кабинетов.
@@ -445,6 +452,18 @@ npm run test:coverage
 
 Для pcov нужен установленный модуль PHP. Vitest пишет отчёт в `coverage/`. Сборка Vite создаёт манифест и статические ассеты в `public/build/`.
 
+Сквозные сценарии Chromium используют временную SQLite, отдельное хранилище и заново собранный frontend. Для визуальных тестов предусмотрены проверенные эталоны macOS. Обычный прогон проверяет существующие эталоны без их обновления.
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+npm run build-storybook
+node tools/testing/check-storybook.mjs
+npm run test:visual
+```
+
+Для разработки компонентов служит команда `npm run storybook`. Изменения интерфейса сверяйте с примерами и требованиями доступности. [Design System](docs/design-system/README.md) · [Руководство по тестированию](docs/testing.md)
+
 Ручная проверка в браузере на локальной базе с фикстурами.
 
 1. Откройте `/jobs` без входа, перейдите к вакансии и компании, проверьте переход на форму входа из закрытого кабинета.
@@ -454,7 +473,7 @@ npm run test:coverage
 5. Войдите как администратор, откройте каталоги, фильтр, действие модерации и журнал. Проверьте, что технический раздел требует соответствующего права.
 6. Проверьте интерфейс с узкой шириной, переход по Tab, видимость фокуса, ошибки форм, загрузку и пустые состояния. Убедитесь, что публичный экран, формы входа, кабинеты и страница ошибки используют собранный локальный шрифт.
 
-Текущие результаты и оставшиеся пункты фиксируются в реестре. Исторические планы и инвентаризации хранятся отдельно. [Реестр проекта](docs/cabinets/register.md) · [Документы миграции](docs/migration/)
+Текущие результаты, фактические замеры и оставшиеся пункты фиксируются в реестре и отчёте. [Реестр проекта](docs/cabinets/register.md) · [Критерии приёмки](GATES.md) · [Отчёт о модернизации](docs/reports/ultimate-modernization-report.md) · [Документы миграции](docs/migration/)
 
 ## Устранение неполадок
 

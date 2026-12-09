@@ -1,0 +1,834 @@
+[
+  {
+    "country_code": "MD",
+    "code": "MD-51",
+    "name": "Găgăuzia",
+    "native_name": "Găgăuzia",
+    "type": "autonomous_territory",
+    "source": "geonames",
+    "external_id": "858895",
+    "labels": {
+      "en": "Gagauzia",
+      "ru": "Гагаузия",
+      "uk": "Автономне територіальне утворення Гагаузія",
+      "de": "Gagausien",
+      "pt": "Gagaúzia",
+      "it": "Gagauzia",
+      "lt": "Gagaūzija",
+      "lv": "Gagauzija",
+      "es": "Gagaúzia",
+      "et": "Gagauusia",
+      "fr": "Gagaouzie",
+      "pl": "Gagauzja"
+    }
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-57",
+    "name": "Municipiul Chișinău",
+    "native_name": "Municipiul Chișinău",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "618069",
+    "labels": {
+      "en": "Chișinău Municipality",
+      "ru": "Кишинёв",
+      "es": "Municipio de Chisináu",
+      "fr": "Municipalité de Chişinău",
+      "de": "Gemeinde Chişinău",
+      "pt": "Município de Chisináu",
+      "uk": "Кишинів"
+    },
+    "alternate_names": [
+      "Chisinau Municipality",
+      "Municipiul Chisinau",
+      "Municipiul Chişinău"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-58",
+    "name": "Unitățile Administrativ-Teritoriale din stînga Nistrului",
+    "native_name": "Unitățile Administrativ-Teritoriale din stînga Nistrului",
+    "type": "territorial_unit",
+    "source": "geonames",
+    "external_id": "858889",
+    "labels": {
+      "de": "Transnistrien",
+      "en": "Administrative-Territorial Units of the Left Bank of the Dniester",
+      "ru": "Административно-территориальные единицы левобережья Днестра",
+      "uk": "Автономні територіальні утворення з особливим правовим статусом Придністров'я",
+      "pt": "Unidade territorial autónoma da Transnístria",
+      "fr": "Transnistrie",
+      "es": "Unidad territorial autónoma con un estatus jurídico especial Transnistria",
+      "et": "Dnestri vasakkalda autonoomne territoriaalüksus"
+    },
+    "alternate_names": [
+      "Transnistria"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-59",
+    "name": "АнеНий-Ной",
+    "native_name": "АнеНий-Ной",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "617715",
+    "labels": {
+      "pl": "Rejon Anenii Noi",
+      "fr": "Anenii Noi",
+      "en": "Anenii Noi District",
+      "pt": "Anenii Noi",
+      "ru": "Новоаненский район",
+      "de": "Rajon Anenii Noi",
+      "es": "Distrito de Anenii Noi",
+      "it": "distretto di Anenii Noi",
+      "lt": "Naujųjų Anėnų rajonas",
+      "uk": "Аненій-Нойський район",
+      "lv": "Aneni Nojas rajons"
+    }
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-60",
+    "name": "Municipiul Bălţi",
+    "native_name": "Municipiul Bălţi",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "873909",
+    "alternate_names": [
+      "Balti",
+      "Bălţi",
+      "Municipiul Balti"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-61",
+    "name": "Районул Басарабяска",
+    "native_name": "Районул Басарабяска",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "618565",
+    "labels": {
+      "pl": "Rejon Basarabeasca",
+      "fr": "Basarabeasca",
+      "en": "Basarabeasca District",
+      "pt": "Basarabeasca",
+      "ru": "Бессарабский район",
+      "de": "Rajon Basarabeasca",
+      "es": "Distrito de Basarabeasca",
+      "it": "distretto di Basarabeasca",
+      "et": "Basarabeasca rajoon",
+      "lt": "Basarabiaskos rajonas",
+      "uk": "Бессарабський район",
+      "lv": "Besarabjaskas rajons"
+    }
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-62",
+    "name": "Municipiul Bender",
+    "native_name": "Municipiul Bender",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "861487",
+    "labels": {
+      "en": "Bender Municipality",
+      "ru": "Бендеры",
+      "es": "Municipio de Bender",
+      "fr": "Municipalité de Bender",
+      "de": "Gemeinde Bender",
+      "pt": "Município de Bender"
+    }
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-63",
+    "name": "Районул Бричень",
+    "native_name": "Районул Бричень",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "618511",
+    "labels": {
+      "pl": "Rejon Briceni",
+      "fr": "Briceni",
+      "en": "Briceni District",
+      "pt": "Briceni",
+      "ru": "Бричанский район",
+      "de": "Rajon Briceni",
+      "es": "Distrito de Briceni",
+      "it": "distretto di Briceni",
+      "lt": "Bričenio rajonas",
+      "uk": "Бричанський район",
+      "lv": "Bričenu rajons"
+    }
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-64",
+    "name": "Raionul Cahul",
+    "native_name": "Raionul Cahul",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "618164",
+    "labels": {
+      "pl": "Rejon Kaguł",
+      "fr": "Cahul",
+      "en": "Cahul",
+      "pt": "Cahul",
+      "ru": "Кагульский район",
+      "de": "Rajon Cahul",
+      "lt": "Kahulio rajonas",
+      "lv": "Kahulas rajons",
+      "uk": "Кагульський район",
+      "it": "distretto di Cahul",
+      "es": "Distrito de Cahul"
+    }
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-65",
+    "name": "Raionul Cantemir",
+    "native_name": "Raionul Cantemir",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "618142",
+    "labels": {
+      "pl": "Rejon Cantemir",
+      "en": "Cantemir District",
+      "pt": "Cantemir",
+      "ru": "Кантемирский район",
+      "de": "Rajon Cantemir",
+      "es": "Distrito de Cantemir",
+      "fr": "Cantemir",
+      "it": "distretto di Cantemir",
+      "lt": "Kantemyro rajonas",
+      "uk": "Кантемірський район",
+      "lv": "Kantemiras rajons"
+    }
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-66",
+    "name": "Raionul Călăraşi",
+    "native_name": "Raionul Călăraşi",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "618162",
+    "alternate_names": [
+      "Calarasi",
+      "Călăraşi",
+      "Raionul Calarasi"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-67",
+    "name": "Raionul Căuşeni",
+    "native_name": "Raionul Căuşeni",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "618119",
+    "alternate_names": [
+      "Causeni",
+      "Căuşeni",
+      "Raionul Causeni"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-68",
+    "name": "Районул Чимишлия",
+    "native_name": "Районул Чимишлия",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "618430",
+    "labels": {
+      "pl": "Rejon Cimișlia",
+      "fr": "Cimișlia",
+      "en": "Cimișlia District",
+      "pt": "Cimișlia",
+      "ru": "Чимишлийский район",
+      "de": "Rajon Cimișlia",
+      "lt": "Čimišlijos rajonas",
+      "lv": "Čimišlijas rajons",
+      "uk": "Чимішлійський район",
+      "it": "distretto di Cimișlia",
+      "es": "Distrito de Cimișlia"
+    },
+    "alternate_names": [
+      "Cimislia",
+      "Cimişlia"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-69",
+    "name": "Criuleni",
+    "native_name": "Criuleni",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "617962",
+    "labels": {
+      "pl": "Rejon Criuleni",
+      "en": "Criuleni District",
+      "ru": "Криулянский район",
+      "de": "Rajon Criuleni",
+      "es": "Distrito de Criuleni",
+      "it": "distretto di Criuleni",
+      "lt": "Kriulenio rajonas",
+      "uk": "Кріуленський район",
+      "lv": "Krjulenu rajons"
+    }
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-70",
+    "name": "Raionul Dondușeni",
+    "native_name": "Raionul Dondușeni",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "618381",
+    "labels": {
+      "pl": "Rejon Dondușeni",
+      "fr": "Dondușeni",
+      "en": "Dondușeni District",
+      "pt": "Dondușeni",
+      "ru": "Дондюшанский район",
+      "de": "Rajon Dondușeni",
+      "lt": "Dondušenio rajonas",
+      "lv": "Dondušenu rajons",
+      "uk": "Дондушенський район",
+      "it": "distretto di Dondușeni",
+      "es": "Distrito de Dondușeni"
+    },
+    "alternate_names": [
+      "Donduseni",
+      "Donduşeni"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-71",
+    "name": "Районул Дрокия",
+    "native_name": "Районул Дрокия",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "618369",
+    "labels": {
+      "pl": "Rejon Drochia",
+      "fr": "Raion de Drochia",
+      "en": "Drochia",
+      "pt": "Condado de Drochia",
+      "ru": "Дрокиевский район",
+      "es": "Drochia",
+      "de": "Drochia"
+    },
+    "alternate_names": [
+      "Raionul Drochia"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-72",
+    "name": "Raionul Dubăsari",
+    "native_name": "Raionul Dubăsari",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "618363",
+    "labels": {
+      "de": "Rajon Dubăsari",
+      "pt": "Dubăsari",
+      "lt": "Dubosarų rajonas",
+      "lv": "Dubesaru rajons",
+      "uk": "Дубесарський район",
+      "en": "Dubăsari District",
+      "it": "distretto di Dubăsari",
+      "es": "Distrito de Dubăsari",
+      "ru": "Дубоссарский район",
+      "fr": "Dubăsari",
+      "pl": "Rejon Dubosary"
+    },
+    "alternate_names": [
+      "Dubasari District",
+      "Raionul Dubasari"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-73",
+    "name": "Районул Единец",
+    "native_name": "Районул Единец",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "617077",
+    "labels": {
+      "pl": "Rejon Edineţ",
+      "fr": "Raion de Edineţ",
+      "en": "Raionul Edineţ",
+      "pt": "Condado de Edineţ",
+      "ru": "Единецкий район",
+      "es": "Distrito de Edinet",
+      "de": "Distrikt Edinet"
+    },
+    "alternate_names": [
+      "Raionul Edinet"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-74",
+    "name": "Raionul Fălești",
+    "native_name": "Raionul Fălești",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "618345",
+    "labels": {
+      "en": "Fălești District",
+      "pl": "Rejon Fălești",
+      "fr": "Falești",
+      "pt": "Fălești",
+      "ru": "Фалештский район",
+      "de": "Rajon Fălești",
+      "lt": "Feleščio rajonas",
+      "lv": "Feleštu rajons",
+      "uk": "Фалештський район",
+      "it": "distretto di Fălești",
+      "es": "Distrito de Fălești"
+    },
+    "alternate_names": [
+      "Falesti",
+      "Făleşti"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-75",
+    "name": "Районул Флорешть",
+    "native_name": "Районул Флорешть",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "618331",
+    "labels": {
+      "pl": "Rejon Florești",
+      "fr": "Florești",
+      "en": "Floreşti",
+      "pt": "Florești",
+      "ru": "Флорештский район",
+      "de": "Rajon Florești",
+      "lt": "Floreščio rajonas",
+      "lv": "Floreštu rajons",
+      "uk": "Флорештський район",
+      "it": "distretto di Florești",
+      "es": "Distrito de Florești"
+    },
+    "alternate_names": [
+      "Floresti"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-76",
+    "name": "Районул Глодень",
+    "native_name": "Районул Глодень",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "618260",
+    "labels": {
+      "pl": "Rejon Glodeni",
+      "fr": "Glodeni",
+      "en": "Glodeni",
+      "pt": "Glodeni",
+      "ru": "Глодянский район",
+      "de": "Rajon Glodeni",
+      "es": "Distrito de Glodeni",
+      "it": "distretto di Glodeni",
+      "lt": "Glodenio rajonas",
+      "uk": "Глоденський район",
+      "lv": "Glodenu rajons"
+    }
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-77",
+    "name": "Районул Хынчешть",
+    "native_name": "Районул Хынчешть",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "858803",
+    "labels": {
+      "pl": "Rejon Hîncești",
+      "fr": "Hîncești",
+      "en": "Hîncești District",
+      "pt": "Hîncești",
+      "ru": "Хынчештский район",
+      "de": "Rajon Hîncești",
+      "lt": "Hinčeščio rajonas",
+      "lv": "Hinčeštu rajons",
+      "uk": "Гинчештський район",
+      "it": "distretto di Hîncești",
+      "es": "Distrito de Hîncești"
+    },
+    "alternate_names": [
+      "Hincesti",
+      "Hînceşti"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-78",
+    "name": "Raionul Ialoveni",
+    "native_name": "Raionul Ialoveni",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "617991",
+    "labels": {
+      "pl": "Rejon Ialoveni",
+      "fr": "Ialoveni",
+      "en": "Ialoveni District",
+      "pt": "Ialoveni",
+      "ru": "Яловенский район",
+      "de": "Rajon Ialoveni",
+      "lt": "Jalovenio rajonas",
+      "lv": "Jalovenu rajons",
+      "uk": "Яловенський район",
+      "it": "distretto di Ialoveni",
+      "es": "Distrito de Ialoveni"
+    }
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-79",
+    "name": "Районул Леова",
+    "native_name": "Районул Леова",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "617903",
+    "labels": {
+      "pl": "Rejon Leova",
+      "fr": "Leova",
+      "en": "Leova District",
+      "pt": "Leova",
+      "ru": "Леовский район",
+      "de": "Rajon Leova",
+      "es": "Distrito de Leova",
+      "it": "distretto di Leova",
+      "lt": "Leovos rajonas",
+      "uk": "Леовський район",
+      "lv": "Leovas rajons"
+    }
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-80",
+    "name": "Районул Ниспорень",
+    "native_name": "Районул Ниспорень",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "617754",
+    "labels": {
+      "pl": "Rejon Nisporeni",
+      "fr": "Nisporeni",
+      "en": "Nisporeni District",
+      "pt": "Nisporeni",
+      "ru": "Ниспоренский район",
+      "de": "Rajon Nisporeni",
+      "es": "Distrito de Nisporeni",
+      "it": "distretto di Nisporeni",
+      "lt": "Nisporenio rajonas",
+      "uk": "Ніспоренський район",
+      "lv": "Nisperonu rajons"
+    }
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-81",
+    "name": "Районул Окниця",
+    "native_name": "Районул Окниця",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "617656",
+    "labels": {
+      "pl": "Rejon Ocniţa",
+      "fr": "Raion de Ocniţa",
+      "en": "Raionul Ocniţa",
+      "pt": "Condado de Ocniţa",
+      "ru": "Окницкий район",
+      "es": "Distrito de Ocnita",
+      "de": "Distrikt Ocnita"
+    },
+    "alternate_names": [
+      "Raionul Ocnita"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-82",
+    "name": "Районул Орхей",
+    "native_name": "Районул Орхей",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "617639",
+    "labels": {
+      "pl": "Rejon Orgiejów",
+      "fr": "Raion dOrhei",
+      "en": "Orhei District",
+      "pt": "Condado de Orhei",
+      "ru": "Оргеевский район",
+      "de": "Rajon Orhei",
+      "es": "Distrito de Orhei",
+      "it": "Distretto di Orhei",
+      "uk": "Оргіївський район",
+      "lt": "Orhėjaus rajonas"
+    },
+    "alternate_names": [
+      "Orhei"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-83",
+    "name": "Raionul Rezina",
+    "native_name": "Raionul Rezina",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "617501",
+    "labels": {
+      "pl": "Rejon Rezina",
+      "fr": "Rezina",
+      "en": "Rezina District",
+      "pt": "Rezina",
+      "ru": "Резинский район",
+      "de": "Rajon Rezina",
+      "es": "Distrito de Rezina",
+      "it": "distretto di Rezina",
+      "uk": "Резинський район",
+      "lt": "Rezinos rajonas",
+      "lv": "Rezinas rajons"
+    }
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-84",
+    "name": "Районул Рышкань",
+    "native_name": "Районул Рышкань",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "617483",
+    "labels": {
+      "pl": "Rejon Rîșcani",
+      "fr": "Rîșcani",
+      "en": "Rîșcani District",
+      "pt": "Rîșcani",
+      "ru": "Рышканский район",
+      "de": "Rajon Rîșcani",
+      "es": "Distrito de Rîșcani",
+      "it": "distretto di Rîșcani",
+      "uk": "Ришканський район",
+      "lt": "Raškanio rajonas",
+      "lv": "Riškanu rajons"
+    },
+    "alternate_names": [
+      "Riscani",
+      "Rîşcani"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-85",
+    "name": "Районул Сынӂерей",
+    "native_name": "Районул Сынӂерей",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "617913",
+    "labels": {
+      "pl": "Rejon Sîngerei",
+      "fr": "Sîngerei",
+      "en": "Sîngerei District",
+      "pt": "Sîngerei",
+      "ru": "Сынжерейский район",
+      "de": "Rajon Sîngerei",
+      "es": "Distrito de Sîngerei",
+      "it": "distretto di Sîngerei",
+      "uk": "Синжерейський район",
+      "lt": "Sindžerėjaus rajonas",
+      "lv": "Sindžerejas rajons"
+    },
+    "alternate_names": [
+      "Singerei"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-86",
+    "name": "Raionul Șoldănești",
+    "native_name": "Raionul Șoldănești",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "858808",
+    "labels": {
+      "pl": "Rejon Șoldănești",
+      "fr": "Șoldănești",
+      "en": "Șoldănești District",
+      "pt": "Șoldănești",
+      "ru": "Шолданештский район",
+      "de": "Rajon Șoldănești",
+      "es": "Distrito de Șoldănești",
+      "it": "distretto di Șoldănești",
+      "uk": "Шолданештський район",
+      "lt": "Šoldeneščio rajonas",
+      "lv": "Šoldeneštu rajons"
+    },
+    "alternate_names": [
+      "Soldanesti",
+      "Şoldăneşti"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-87",
+    "name": "Районул Сорока",
+    "native_name": "Районул Сорока",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "617366",
+    "labels": {
+      "pl": "Rejon Soroca",
+      "fr": "Soroca",
+      "en": "Soroca District",
+      "pt": "Distrito de Soroca",
+      "ru": "Сорокский район",
+      "de": "Rajon Soroca",
+      "lt": "Sorokos rajonas",
+      "lv": "Sorokas rajons",
+      "uk": "Сороцький район",
+      "it": "distretto di Soroca",
+      "es": "Distrito de Soroca"
+    },
+    "alternate_names": [
+      "Raionul Soroca"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-88",
+    "name": "Raionul Ștefan Vodă",
+    "native_name": "Raionul Ștefan Vodă",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "617283",
+    "labels": {
+      "ru": "Суворовский Район",
+      "en": "Stefan-Voda",
+      "es": "Stefan-Voda",
+      "fr": "Stefan-Voda",
+      "de": "Stefan-Voda",
+      "pt": "Stefan-Voda"
+    },
+    "alternate_names": [
+      "Raionul Stefan Voda"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-89",
+    "name": "raionul Strășeni",
+    "native_name": "raionul Strășeni",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "617301",
+    "labels": {
+      "pl": "Rejon Strășeni",
+      "fr": "Strășeni",
+      "en": "Strășeni",
+      "pt": "Strășeni",
+      "ru": "Страшенский район",
+      "de": "Rajon Strășeni",
+      "es": "Distrito de Strășeni",
+      "it": "distretto di Strășeni",
+      "uk": "Страшенський район",
+      "lt": "Strešenio rajonas",
+      "lv": "Strešenu rajons"
+    },
+    "alternate_names": [
+      "Raionul Straseni",
+      "Raionul Străşeni",
+      "Straseni"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-90",
+    "name": "Районул Тараклия",
+    "native_name": "Районул Тараклия",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "617264",
+    "labels": {
+      "pl": "Rejon Taraclia",
+      "fr": "Taraclia",
+      "en": "Taraclia District",
+      "pt": "Taraclia",
+      "ru": "Тараклийский район",
+      "de": "Rajon Taraclia",
+      "es": "Distrito de Taraclia",
+      "it": "distretto di Taraclia",
+      "uk": "Тараклійський район",
+      "lt": "Taraklijos rajonas",
+      "lv": "Taraklijas rajons",
+      "et": "Taraclia rajoon"
+    }
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-91",
+    "name": "Районул Теленешть",
+    "native_name": "Районул Теленешть",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "617255",
+    "labels": {
+      "pl": "Rejon Telenești",
+      "fr": "Telenești",
+      "en": "Telenești District",
+      "pt": "Telenești",
+      "ru": "Теленештский район",
+      "de": "Rajon Telenești",
+      "es": "Distrito de Telenești",
+      "it": "distretto di Telenești",
+      "uk": "Теленештський район",
+      "lt": "Teleneščio rajonas",
+      "lv": "Teleneštu rajons"
+    },
+    "alternate_names": [
+      "Telenesti",
+      "Teleneşti"
+    ]
+  },
+  {
+    "country_code": "MD",
+    "code": "MD-92",
+    "name": "Районул Унгень",
+    "native_name": "Районул Унгень",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "617181",
+    "labels": {
+      "pl": "Rejon Ungheni",
+      "fr": "Raion dUngheni",
+      "en": "Ungheni",
+      "pt": "Condado de Ungheni",
+      "ru": "Унгенский район",
+      "de": "Rajon Ungheni",
+      "es": "Distrito de Ungheni",
+      "it": "Distretto di Ungheni",
+      "uk": "Унгенський район",
+      "et": "Ungheni rajoon"
+    },
+    "alternate_names": [
+      "Raionul Ungheni"
+    ]
+  }
+]

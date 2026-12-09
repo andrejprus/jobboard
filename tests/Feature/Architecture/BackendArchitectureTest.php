@@ -89,6 +89,11 @@ final class BackendArchitectureTest extends TestCase
                     return response()->json(['data' => $rows]);
                 }
                 public function boundedReference() { return response()->json(DB::table('references')->limit(20)->pluck('name')); }
+                public function boundedInPlace() {
+                    $query = User::query();
+                    $query->orderBy('id')->limit(10);
+                    return CandidateResource::collection($query->get());
+                }
                 public function projected(User $user) { return response()->json($user->only(['id', 'name'])); }
                 public function selectedAttribute(User $user) { return response()->json($user->getRawOriginal('name')); }
                 public function service(ApplicationService $service) { return response()->json($service->summarize()); }
@@ -109,6 +114,7 @@ final class BackendArchitectureTest extends TestCase
             {
                 public function store(Request $input) {
                     $input->validate(['name' => 'required']);
+                    request()->validate(['email' => 'required']);
                     return InputValidator::make([], [])->validate();
                 }
             }
@@ -133,8 +139,34 @@ final class BackendArchitectureTest extends TestCase
             }
             PHP;
 
-        self::assertSame(['inline-controller-validation', 'inline-controller-validation'], array_column($this->check(self::CONTROLLER, $controller), 'rule'));
+        self::assertSame(array_fill(0, 3, 'inline-controller-validation'), array_column($this->check(self::CONTROLLER, $controller), 'rule'));
         self::assertSame(array_fill(0, 7, 'resource-business-operation'), array_column($this->check(self::RESOURCE, $resource), 'rule'));
+    }
+
+    public function test_resource_projection_can_initialize_its_own_display_options(): void
+    {
+        $source = <<<'PHP'
+            <?php
+            use Illuminate\Http\Request;
+            use Illuminate\Http\Resources\Json\JsonResource;
+            class HiringResource extends JsonResource
+            {
+                private string $nameKey;
+
+                public function __construct($resource, string $locale)
+                {
+                    parent::__construct($resource);
+                    $this->nameKey = $locale === 'en' ? 'name' : 'translated_name';
+                }
+
+                public function toArray(Request $request): array
+                {
+                    return ['name' => $this->resource->getAttribute($this->nameKey), 'team' => $this->whenLoaded('team')];
+                }
+            }
+            PHP;
+
+        self::assertSame([], $this->check(self::RESOURCE, $source));
     }
 
     public function test_line_shifts_are_stable_but_changed_new_and_stale_debt_fail_comparison(): void

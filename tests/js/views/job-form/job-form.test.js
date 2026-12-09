@@ -1,3 +1,4 @@
+import { createPinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { h } from 'vue';
@@ -38,7 +39,7 @@ async function render(path = '/employer/jobs/new?company_id=2') {
     ] });
     await router.push(path);
     await router.isReady();
-    wrapper = mount({ render: () => h(RouterView) }, { global: { plugins: [router] }, attachTo: document.body });
+    wrapper = mount({ render: () => h(RouterView) }, { global: { plugins: [router, createPinia()] }, attachTo: document.body });
     await flushPromises();
 
     return router;

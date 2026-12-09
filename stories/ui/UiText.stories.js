@@ -15,7 +15,7 @@ export const ScalesAndTones = {
             <UiText size="lg" weight="semibold">Next interview</UiText>
             <UiText>System design with the backend team</UiText>
             <UiText size="sm" tone="secondary">Please join via the calendar invitation.</UiText>
-            <UiText as="small" size="xs" tone="muted">09:00 Europe/Vilnius</UiText>
+            <UiText as="small" size="xs" tone="muted">09:00</UiText>
         </UiStack>
     `),
 };

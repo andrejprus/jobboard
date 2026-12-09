@@ -12,12 +12,19 @@ final class GeographyApiTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_public_geography_does_not_write_the_spa_session_cookie(): void
+    {
+        $response = $this->getJson('/api/v1/countries', $this->spaHeaders());
+        $response->assertOk();
+        $this->assertSame([], $response->headers->getCookies());
+    }
+
     public function test_bounded_branches_search_localization_and_selected_city_context(): void
     {
         [$country, $region, $city] = $this->places();
         DB::table('cities')->insert([
             'country_id' => $country, 'region_id' => $region, 'name' => 'Anykščiai', 'native_name' => 'Anykščiai',
-            'slug' => 'anyksciai', 'search_name' => 'anyksciai', 'source' => 'test', 'external_id' => '2',
+            'type' => 'city', 'slug' => 'anyksciai', 'search_name' => 'anyksciai', 'source' => 'test', 'external_id' => '2',
         ]);
 
         $this->getJson('/api/v1/countries/LT/regions')->assertOk()->assertJsonCount(1, 'data')
@@ -60,6 +67,64 @@ final class GeographyApiTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors(['latitude', 'longitude', 'timezone', 'population']);
     }
 
+    public function test_direct_microstate_and_cached_countries_change_after_admin_update(): void
+    {
+        Sanctum::actingAs($this->admin());
+        $monaco = $this->postJson('/api/v1/admin/geography/countries', [
+            'code' => 'MC', 'code_alpha3' => 'MCO', 'name' => 'Monaco', 'allows_direct_cities' => true,
+        ])->assertCreated()->json('data.id');
+        $city = $this->postJson('/api/v1/admin/geography/cities', [
+            'name' => 'Monaco', 'country_id' => $monaco, 'type' => 'city',
+        ])->assertCreated()->json('data.id');
+
+        $this->getJson('/api/v1/countries?code=MC')->assertOk()->assertJsonPath('data.0.cities_count', 1)
+            ->assertJsonPath('data.0.regions_count', 0);
+        $this->getJson("/api/v1/cities/{$city}")->assertOk()->assertJsonPath('data.region', null)
+            ->assertJsonPath('data.country.code', 'MC');
+        $this->patchJson("/api/v1/admin/geography/countries/{$monaco}", ['is_active' => false])->assertOk();
+        $this->getJson('/api/v1/countries?code=MC')->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson("/api/v1/cities/{$city}")->assertNotFound();
+    }
+
+    public function test_company_location_resolves_ids_and_checking_ownership_precedes_writes(): void
+    {
+        [, $region, $city] = $this->places();
+        $owner = $this->employer();
+        $other = $this->employer();
+        Sanctum::actingAs($owner);
+        $this->patchJson('/api/v1/employer/company', ['country_code' => 'LV', 'region_id' => $region, 'city_id' => $city])
+            ->assertUnprocessable()->assertJsonValidationErrors(['region_id', 'city_id']);
+        $this->patchJson('/api/v1/employer/company', ['country_code' => 'lt', 'region_id' => $region, 'city_id' => $city])
+            ->assertOk()->assertJsonPath('data.profile.country_code', 'LT')->assertJsonPath('data.profile.city_id', $city);
+        $this->patchJson('/api/v1/employer/company?company_id='.$other->company->id, ['country_code' => 'LV'])
+            ->assertForbidden();
+        $this->patchJson('/api/v1/employer/company', ['country_code' => 'LV'])
+            ->assertOk()->assertJsonPath('data.profile.region_id', null)->assertJsonPath('data.profile.city_id', null);
+    }
+
+    public function test_public_job_geography_filters_keep_unambiguous_legacy_records(): void
+    {
+        [, $region, $city] = $this->places();
+        $owner = $this->employer();
+        $structured = \App\Models\JobListing::factory()->for($owner->company)->create([
+            'country' => 'Lithuania', 'city' => 'Šiauliai', 'status' => 'active',
+        ]);
+        \App\Models\JobFormDetails::create(['job_id' => $structured->id, 'data' => [
+            'location' => ['country' => 'LT', 'region_id' => $region, 'city_id' => $city],
+        ]]);
+        \App\Models\JobListing::factory()->for($owner->company)->create([
+            'country' => 'Lithuania', 'city' => 'Šiauliai', 'status' => 'active',
+        ]);
+        \App\Models\JobListing::factory()->for($owner->company)->create([
+            'country' => 'Latvia', 'city' => 'Rīga', 'status' => 'active',
+        ]);
+
+        $this->getJson("/api/v1/public/jobs?country_code=LT&region_id={$region}&city_id={$city}")
+            ->assertOk()->assertJsonPath('meta.total', 2);
+        $this->getJson("/api/v1/public/jobs?country_code=LV&region_id={$region}&city_id={$city}")
+            ->assertUnprocessable()->assertJsonValidationErrors(['region_id', 'city_id']);
+    }
+
     private function places(): array
     {
         $country = DB::table('countries')->where('code', 'LT')->value('id');
@@ -70,7 +135,7 @@ final class GeographyApiTest extends TestCase
         ]);
         $city = DB::table('cities')->insertGetId([
             'country_id' => $country, 'region_id' => $region, 'name' => 'Šiauliai', 'native_name' => 'Šiauliai',
-            'slug' => 'siauliai', 'search_name' => 'siauliai', 'search_aliases' => ' shavli ',
+            'type' => 'city', 'slug' => 'siauliai', 'search_name' => 'siauliai', 'search_aliases' => ' shavli ',
             'labels' => '{"ru":"Шяуляй"}', 'source' => 'test', 'external_id' => '1',
         ]);
 

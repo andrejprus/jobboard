@@ -1,15 +1,33 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { UiBadge, UiCard, UiHeading } from '@/components/ui';
+import { fetchGeography, geographyDetail } from '@/modules/geography/api';
+import { useGeographyLabels } from '@/modules/geography/labels';
 import { documentText, enumRows, taskLists } from './jobFormFields';
 
 const props = defineProps({ form: Object, options: Object, skills: Array });
+const { locale } = useGeographyLabels();
+const cityName = ref('');
+watch(() => [props.form.location.city_id, locale.value], async ([id, language], _, onCleanup) => {
+    cityName.value = '';
+    if (!id) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    onCleanup(() => controller.abort());
+    try {
+        const { data } = await fetchGeography('public', geographyDetail('cities', id), { signal, params: { locale: language } });
+        if (!signal.aborted) cityName.value = data.label ?? data.name;
+    } catch {
+        // The saved display name stays available while a settlement is unavailable.
+    }
+}, { immediate: true });
+
 const location = computed(() => {
     const place = props.form.location;
     const refs = props.options.references;
     return [
-        refs.cities.find((item) => item.id === place.city_id)?.name ?? place.city_name,
-        refs.countries.find((item) => item.code === place.country)?.name,
+        cityName.value || place.city_name,
+        refs.countries.find((item) => item.code?.toUpperCase() === place.country?.toUpperCase())?.name ?? place.country,
     ].filter(Boolean).join(', ');
 });
 const salary = computed(() => {

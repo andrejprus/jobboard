@@ -7,6 +7,7 @@ use App\Http\Resources\Employer\ApplicationEmployerResource;
 use App\Http\Resources\Employer\CompanyWorkspaceResource;
 use App\Models\Company;
 use App\Models\Recruitment\CompanyProfile;
+use App\Support\Geography\CompanyLocation;
 use App\Models\UserSetting;
 use App\Support\Companies\CompanyAccess;
 use App\Support\Companies\CompanyContext;
@@ -80,7 +81,8 @@ final class WorkspaceController
             $company->fill(Arr::only($data, ['name', 'website', 'description', 'logo']))->save();
             $fields = Arr::only($data, CompanyProfile::FIELDS);
             if ($fields !== []) {
-                CompanyProfile::query()->updateOrCreate(['company_id' => $company->id], $fields);
+                $profile = CompanyProfile::query()->firstOrNew(['company_id' => $company->id]);
+                $profile->fill(CompanyLocation::merge($profile, $fields))->save();
             }
             RecruitmentActivity::record($company->id, $request->user()->id, 'company.updated', 'company', $company->id, ['fields' => array_keys($data)]);
         });

@@ -21,13 +21,6 @@ const query = computed(() => props.companyId ? { company_id: props.companyId } :
 const dateTime = (value) => displayDate(value, { dateStyle: 'medium', timeStyle: 'short' });
 const statusName = (value) => value ? String(value).replaceAll('_', ' ').replace(/^./, (letter) => letter.toLocaleUpperCase()) : '';
 
-function timeFor(interview) {
-    try {
-        return displayDate(interview.starts_at, { dateStyle: 'medium', timeStyle: 'short', ...(interview.timezone ? { timeZone: interview.timezone } : {}) });
-    } catch {
-        return dateTime(interview.starts_at);
-    }
-}
 </script>
 
 <template>
@@ -63,8 +56,8 @@ function timeFor(interview) {
             <h3 class="text-sm font-semibold text-strong">Interviews</h3>
             <ul class="space-y-2 text-sm text-secondary">
                 <li v-for="meeting in application.interviews" :key="meeting.id">
-                    <time :datetime="meeting.starts_at">{{ timeFor(meeting) }}</time>
-                    <span class="block wrap-anywhere">{{ [meeting.timezone, statusName(meeting.format), statusName(meeting.status)].filter(Boolean).join(' · ') }}</span>
+                    <time :datetime="meeting.starts_at">{{ dateTime(meeting.starts_at) }}</time>
+                    <span class="block wrap-anywhere">{{ [statusName(meeting.format), statusName(meeting.status)].filter(Boolean).join(' · ') }}</span>
                 </li>
             </ul>
             <RouterLink v-if="role === 'candidate'" :to="{ name: 'candidate.interviews', query: { application_id: application.id } }" class="text-sm font-medium text-info underline">Interview calendar</RouterLink>

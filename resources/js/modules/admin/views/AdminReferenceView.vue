@@ -1,6 +1,8 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import DataTable from '@/components/tables/DataTable.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import { useGeographyLabels } from '@/modules/geography/labels';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { errorMessage } from '@/services/api';
 import { adminApi } from '../api';
@@ -8,6 +10,8 @@ import { copy } from '../copy';
 import { useAdminQuery } from '../useAdminQuery';
 import { readableValue } from '../workbench';
 
+const { text } = useGeographyLabels();
+const geographicKinds = ['countries', 'regions', 'cities'];
 const kind = ref('categories');
 const page = ref(1);
 const record = ref(null);
@@ -80,11 +84,11 @@ onMounted(() => { filters.load(); entries.load(); });
 <template>
   <section class="mx-auto max-w-screen-2xl space-y-4">
     <PageHeader :title="copy.pages.references.title" :description="copy.pages.references.description">
-      <template #actions><button type="button" class="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary" @click="edit()">Add entry</button></template>
+      <template #actions><UiButton to="/admin/geography" variant="secondary">{{ text('title') }}</UiButton><button type="button" class="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary" @click="edit()">Add entry</button></template>
     </PageHeader>
     <label class="inline-flex items-center gap-3 text-sm font-medium">Reference list
       <select v-model="kind" class="rounded-md border-control text-sm" @change="changeKind">
-        <option v-for="item in filters.data.value ?? ['categories']" :key="item" :value="item">{{ readableValue('status', item) }}</option>
+        <option v-for="item in (filters.data.value ?? ['categories']).filter((item) => !geographicKinds.includes(item))" :key="item" :value="item">{{ readableValue('status', item) }}</option>
       </select>
     </label>
     <DataTable :columns="columns" :rows="entries.data.value ?? []" caption="Reference entries"

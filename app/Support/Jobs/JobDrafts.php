@@ -7,6 +7,9 @@ use App\Models\JobFormDetails;
 use App\Models\JobListing;
 use App\Models\User;
 use App\Support\Companies\CompanyAccess;
+use App\Support\Geography\GeographicReferences;
+use App\Support\Geography\GeographyNames;
+use App\Support\Geography\SearchLocationsQuery;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
@@ -123,14 +126,23 @@ final readonly class JobDrafts
         }
         $details = DB::table('recruitment_job_details')->where('job_id', $job->id)->first();
         $criteria = $job->matching_requirements ?? [];
-        $country = $job->country !== null ? DB::table('reference_entries')->where(['kind' => 'countries', 'active' => true])
-            ->where(fn (Builder $query) => $query->whereRaw('LOWER(code) = ?', [mb_strtolower($job->country)])
-                ->orWhereRaw('LOWER(name) = ?', [mb_strtolower($job->country)]))->value('code') : null;
+        $country = $job->country !== null ? GeographicReferences::countryByName($job->country) : null;
+        $city = null;
+        if ($country !== null && $job->city !== null && ! isset($form['location'])) {
+            $matches = app(SearchLocationsQuery::class)->available('city')
+                ->where('country_id', $country->id)->where('search_name', GeographyNames::normalize($job->city))
+                ->limit(2)->get();
+            if ($matches->count() === 1) {
+                $city = $matches->first();
+            }
+        }
         $firstLanguage = isset($criteria['language'], $criteria['language_level'])
             ? [['language' => $criteria['language'], 'level' => $criteria['language_level'], 'required' => true]]
             : [];
         $location = [
-            'country' => $country ? strtoupper($country) : null,
+            'country' => $country?->code,
+            'region_id' => $city?->region_id,
+            'city_id' => $city?->id,
             'city_name' => $job->city,
         ];
         $form['conditions'] = [

@@ -1,0 +1,414 @@
+[
+  {
+    "country_code": "PT",
+    "code": "PT-01",
+    "name": "Distrito de Aveiro",
+    "native_name": "Distrito de Aveiro",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "2742610",
+    "labels": {
+      "en": "Aveiro District",
+      "es": "Aveiro",
+      "de": "Aveiro",
+      "fr": "Aveiro"
+    }
+  },
+  {
+    "country_code": "PT",
+    "code": "PT-02",
+    "name": "Distrito de Beja",
+    "native_name": "Distrito de Beja",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "2270984",
+    "labels": {
+      "es": "Beja",
+      "en": "Beja District",
+      "de": "Beja",
+      "lt": "Bežos apskritis",
+      "lv": "Bedžas distrikts",
+      "uk": "Бежа",
+      "it": "Beja",
+      "ru": "Бежа",
+      "fr": "Beja",
+      "pl": "Beja"
+    }
+  },
+  {
+    "country_code": "PT",
+    "code": "PT-03",
+    "name": "Distrito de Braga",
+    "native_name": "Distrito de Braga",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "2742031",
+    "labels": {
+      "es": "Braga",
+      "en": "Braga District",
+      "de": "Braga",
+      "lt": "Bragos apskritis",
+      "lv": "Bragas distrikts",
+      "uk": "Брага",
+      "it": "Braga",
+      "ru": "Брага",
+      "fr": "Braga",
+      "pl": "Braga"
+    }
+  },
+  {
+    "country_code": "PT",
+    "code": "PT-04",
+    "name": "Distrito de Bragança",
+    "native_name": "Distrito de Bragança",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "2742026",
+    "labels": {
+      "en": "Braganza District",
+      "fr": "Bragance",
+      "es": "Distrito de Braganza",
+      "de": "Bragança",
+      "it": "Bragança",
+      "uk": "Браганса",
+      "ru": "Браганса",
+      "pl": "Bragança"
+    },
+    "alternate_names": [
+      "Braganca",
+      "Distrito de Braganca"
+    ]
+  },
+  {
+    "country_code": "PT",
+    "code": "PT-05",
+    "name": "Distrito de Castelo Branco",
+    "native_name": "Distrito de Castelo Branco",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "2269513",
+    "labels": {
+      "es": "Castelo Branco",
+      "en": "Castelo Branco District",
+      "de": "Castelo Branco",
+      "lt": "Kastelo Branko apskritis",
+      "lv": "Kaštelu Branku distrikts",
+      "uk": "Каштелу-Бранку",
+      "it": "Castelo Branco",
+      "ru": "Каштелу-Бранку",
+      "fr": "Castelo Branco",
+      "pl": "Castelo Branco"
+    }
+  },
+  {
+    "country_code": "PT",
+    "code": "PT-06",
+    "name": "Distrito de Coimbra",
+    "native_name": "Distrito de Coimbra",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "2740636",
+    "labels": {
+      "es": "Coimbra",
+      "en": "Coimbra District",
+      "de": "Coimbra",
+      "lt": "Koimbros apskritis",
+      "lv": "Kombras distrikts",
+      "uk": "Коїмбра",
+      "it": "Coimbra",
+      "ru": "Коимбра",
+      "fr": "Coimbra",
+      "pl": "Coimbra"
+    }
+  },
+  {
+    "country_code": "PT",
+    "code": "PT-07",
+    "name": "Distrito de Évora",
+    "native_name": "Distrito de Évora",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "2268404",
+    "labels": {
+      "es": "Évora",
+      "en": "Évora District",
+      "de": "Évora",
+      "lt": "Evoros apskritis",
+      "lv": "Evoras distrikts",
+      "uk": "Евора",
+      "it": "Évora",
+      "ru": "Эвора",
+      "fr": "Évora",
+      "pl": "Évora"
+    },
+    "alternate_names": [
+      "Distrito de Evora",
+      "Evora"
+    ]
+  },
+  {
+    "country_code": "PT",
+    "code": "PT-08",
+    "name": "Distrito de Faro",
+    "native_name": "Distrito de Faro",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "2268337",
+    "labels": {
+      "es": "Faro",
+      "en": "Faro District",
+      "de": "Faro",
+      "lt": "Faro apskritis",
+      "lv": "Faru apgabals",
+      "uk": "Фару",
+      "it": "Faro",
+      "ru": "Фару",
+      "fr": "Faro",
+      "pl": "Faro"
+    }
+  },
+  {
+    "country_code": "PT",
+    "code": "PT-09",
+    "name": "Distrito da Guarda",
+    "native_name": "Distrito da Guarda",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "2738782",
+    "labels": {
+      "ru": "Округ Гуарда",
+      "es": "Guarda",
+      "en": "Guarda District",
+      "de": "Guarda",
+      "uk": "Гуарда",
+      "it": "Guarda",
+      "fr": "Guarda",
+      "pl": "Guarda"
+    }
+  },
+  {
+    "country_code": "PT",
+    "code": "PT-10",
+    "name": "Distrito de Leiria",
+    "native_name": "Distrito de Leiria",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "2267094",
+    "labels": {
+      "es": "Leiria",
+      "en": "Leiria District",
+      "de": "Leiria",
+      "lt": "Leirijos apskritis",
+      "lv": "Leirijas distrikts",
+      "uk": "Лейрія",
+      "it": "Leiria",
+      "ru": "Лейрия",
+      "fr": "Leiria",
+      "pl": "Leiria"
+    }
+  },
+  {
+    "country_code": "PT",
+    "code": "PT-11",
+    "name": "Lisboa",
+    "native_name": "Lisboa",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "2267056",
+    "labels": {
+      "fr": "District de Lisbonne",
+      "de": "Distrikt Lissabon",
+      "es": "Distrito de Lisboa",
+      "pt": "Distrito de Lisboa",
+      "it": "Distretto di Lisbona",
+      "en": "Lisbon District",
+      "uk": "Лісабонський округ",
+      "pl": "Dystrykt Lizbona",
+      "ru": "Лиссабон"
+    },
+    "alternate_names": [
+      "Lisbon"
+    ]
+  },
+  {
+    "country_code": "PT",
+    "code": "PT-12",
+    "name": "Distrito de Portalegre",
+    "native_name": "Distrito de Portalegre",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "2264507",
+    "labels": {
+      "es": "Portalegre",
+      "en": "Portalegre District",
+      "de": "Portalegre",
+      "ru": "Порталегри",
+      "fr": "Portalegre",
+      "uk": "Порталегре",
+      "it": "Portalegre",
+      "pl": "Portalegre"
+    }
+  },
+  {
+    "country_code": "PT",
+    "code": "PT-13",
+    "name": "Distrito do Porto",
+    "native_name": "Distrito do Porto",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "2735941",
+    "labels": {
+      "es": "Oporto",
+      "it": "Oporto",
+      "en": "Porto District",
+      "de": "Porto",
+      "uk": "Порту",
+      "ru": "Порту",
+      "fr": "Porto"
+    }
+  },
+  {
+    "country_code": "PT",
+    "code": "PT-14",
+    "name": "Distrito de Santarém",
+    "native_name": "Distrito de Santarém",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "2263478",
+    "labels": {
+      "es": "Santarém",
+      "en": "Santarém District",
+      "de": "Santarém",
+      "lt": "Santaremo apskritis",
+      "lv": "Santarēmas distrikts",
+      "uk": "Сантарен",
+      "it": "Santarém",
+      "ru": "Сантарен",
+      "fr": "Santarém",
+      "pl": "Santarém"
+    },
+    "alternate_names": [
+      "Distrito de Santarem",
+      "Santarem"
+    ]
+  },
+  {
+    "country_code": "PT",
+    "code": "PT-15",
+    "name": "Distrito de Setúbal",
+    "native_name": "Distrito de Setúbal",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "2262961",
+    "labels": {
+      "en": "Setúbal District",
+      "de": "Distrikt Setúbal",
+      "lt": "Setubalo apskritis",
+      "lv": "Setubalas distrikts",
+      "uk": "Сетубал",
+      "it": "Setúbal",
+      "ru": "Сетубал",
+      "fr": "Setúbal",
+      "pl": "Setúbal"
+    },
+    "alternate_names": [
+      "Distrito de Setubal",
+      "Setubal"
+    ]
+  },
+  {
+    "country_code": "PT",
+    "code": "PT-16",
+    "name": "Distrito de Viana do Castelo",
+    "native_name": "Distrito de Viana do Castelo",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "2732772",
+    "labels": {
+      "es": "Viana do Castelo",
+      "en": "Viana do Castelo District",
+      "de": "Viana do Castelo",
+      "lt": "Vijanos de Kastelo apskritis",
+      "lv": "Viana du Kaštelu distrikts",
+      "uk": "Віана-ду-Каштелу",
+      "it": "Viana do Castelo",
+      "ru": "Виана-ду-Каштелу",
+      "fr": "district de Viana do Castelo",
+      "pl": "Viana do Castelo"
+    }
+  },
+  {
+    "country_code": "PT",
+    "code": "PT-17",
+    "name": "Distrito de Vila Real",
+    "native_name": "Distrito de Vila Real",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "2732437",
+    "labels": {
+      "es": "Vila Real",
+      "en": "Vila Real District",
+      "de": "Vila Real",
+      "uk": "Віла-Реал",
+      "it": "Vila Real",
+      "ru": "Вила-Реал",
+      "fr": "Vila Real",
+      "pl": "Vila Real"
+    }
+  },
+  {
+    "country_code": "PT",
+    "code": "PT-18",
+    "name": "Distrito de Viseu",
+    "native_name": "Distrito de Viseu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "2732264",
+    "labels": {
+      "es": "Viseu",
+      "en": "Viseu District",
+      "de": "Viseu",
+      "lt": "Vizou apskritis",
+      "lv": "Viseu distrikts",
+      "uk": "Візеу",
+      "it": "Viseu",
+      "ru": "Визеу",
+      "fr": "Viseu",
+      "pl": "Viseu"
+    }
+  },
+  {
+    "country_code": "PT",
+    "code": "PT-20",
+    "name": "Açores",
+    "native_name": "Açores",
+    "type": "autonomous_region",
+    "source": "geonames",
+    "external_id": "3411865",
+    "labels": {
+      "es": "Azores",
+      "pt": "Região Autónoma dos Açores",
+      "en": "Azores",
+      "it": "Azzorre",
+      "de": "Azoren",
+      "pl": "Azory"
+    }
+  },
+  {
+    "country_code": "PT",
+    "code": "PT-30",
+    "name": "Madeira",
+    "native_name": "Madeira",
+    "type": "autonomous_region",
+    "source": "geonames",
+    "external_id": "2593105",
+    "labels": {
+      "fr": "Madère",
+      "pt": "Região Autónoma da Madeira",
+      "it": "Madera",
+      "ru": "Мадейра",
+      "uk": "Мадейра",
+      "pl": "Madera"
+    }
+  }
+]

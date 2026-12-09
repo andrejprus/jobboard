@@ -15,6 +15,8 @@ final class SearchLocationsQuery
 {
     public const MODELS = ['country' => Country::class, 'region' => Region::class, 'city' => City::class];
 
+    private ?bool $indexedCitySearch = null;
+
     public function available(string $kind, bool $admin = false): Builder
     {
         $query = self::MODELS[$kind]::query();
@@ -54,7 +56,7 @@ final class SearchLocationsQuery
 
         $load = fn () => $query->paginate((int) ($filters['per_page'] ?? 20), page: (int) ($filters['page'] ?? 1));
         if ($kind === 'country' && ! $admin && ! isset($filters['q'])) {
-            $revision = Cache::get('geography:revision', 'initial');
+            $revision = Cache::get(GeographyNames::CACHE_REVISION, 'initial');
             $key = 'geography:countries:'.$revision.':'.hash('sha256', json_encode($filters, JSON_THROW_ON_ERROR));
             $page = Cache::remember($key, now()->addMinutes(10), $load);
         } else {
@@ -124,7 +126,10 @@ final class SearchLocationsQuery
         }
 
         $term = GeographyNames::normalize(trim($filters['q'] ?? ''));
-        if ($term !== '') {
+        if ($term !== '' && $kind === 'city' && $this->hasCitySearchIndex()) {
+            $query->whereIn('id', DB::table('geography_city_search')->select('rowid')
+                ->whereRaw('geography_city_search MATCH ?', ['"'.$term.'"*']));
+        } elseif ($term !== '') {
             $query->where(function (Builder $names) use ($kind, $term, $filters): void {
                 $names->where(fn (Builder $prefix) => $prefix->where('search_name', '>=', $term)
                     ->where('search_name', '<', $term."\u{10FFFF}"))
@@ -136,6 +141,12 @@ final class SearchLocationsQuery
         }
 
         return $query;
+    }
+
+    private function hasCitySearchIndex(): bool
+    {
+        return $this->indexedCitySearch ??= DB::getDriverName() === 'sqlite'
+            && DB::table('sqlite_schema')->where('name', 'geography_city_search')->exists();
     }
 
     public function decorate(Builder $query, string $kind, bool $admin, bool $context = false): Builder

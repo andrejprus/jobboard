@@ -1,0 +1,199 @@
+[
+  {
+    "country_code": "SK",
+    "code": "SK-01",
+    "name": "Banskobystrický",
+    "native_name": "Banskobystrický",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3343954",
+    "labels": {
+      "fr": "Banská Bystrica",
+      "en": "Banská Bystrica Region",
+      "de": "Banskobystrický kraj",
+      "pt": "Banská Bystrica",
+      "lt": "Banska Bistricos kraštas",
+      "lv": "Banska Bistricas apgabals",
+      "uk": "Банськобистрицький край",
+      "it": "regione di Banská Bystrica",
+      "es": "Región de Banská Bystrica",
+      "et": "Banská Bystrica maakond",
+      "ru": "Банска-Бистрицкий край",
+      "pl": "Kraj bańskobystrzycki"
+    },
+    "alternate_names": [
+      "Banska Bystrica",
+      "Banska Bystrica Region"
+    ]
+  },
+  {
+    "country_code": "SK",
+    "code": "SK-02",
+    "name": "Bratislavský",
+    "native_name": "Bratislavský",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3343955",
+    "labels": {
+      "fr": "Bratislava",
+      "en": "Bratislava Region",
+      "de": "Bratislavský kraj",
+      "pt": "Bratislava",
+      "lt": "Bratislavos kraštas",
+      "lv": "Bratislavas apgabals",
+      "uk": "Братиславський край",
+      "it": "regione di Bratislava",
+      "es": "Región de Bratislava",
+      "et": "Bratislava maakond",
+      "ru": "Братиславский край",
+      "pl": "kraj bratysławski"
+    }
+  },
+  {
+    "country_code": "SK",
+    "code": "SK-03",
+    "name": "Košický",
+    "native_name": "Košický",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "865084",
+    "labels": {
+      "fr": "Košice",
+      "en": "Košice Region",
+      "de": "Košický kraj",
+      "pt": "Košice",
+      "lt": "Košicės kraštas",
+      "lv": "Košices apgabals",
+      "uk": "Кошицький край",
+      "it": "regione di Košice",
+      "es": "Región de Košice",
+      "et": "Košice maakond",
+      "ru": "Кошицкий край",
+      "pl": "Kraj koszycki"
+    },
+    "alternate_names": [
+      "Kosice",
+      "Kosice Region"
+    ]
+  },
+  {
+    "country_code": "SK",
+    "code": "SK-04",
+    "name": "Nitriansky",
+    "native_name": "Nitriansky",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3343956",
+    "labels": {
+      "fr": "Nitra",
+      "en": "Nitra Region",
+      "de": "Nitriansky kraj",
+      "pt": "Nitra",
+      "lt": "Nitros kraštas",
+      "lv": "Nitras apgabals",
+      "uk": "Нітранський край",
+      "it": "regione di Nitra",
+      "es": "Región de Nitra",
+      "et": "Nitra maakond",
+      "ru": "Нитранский край",
+      "pl": "Kraj nitrzański"
+    }
+  },
+  {
+    "country_code": "SK",
+    "code": "SK-05",
+    "name": "Prešovský",
+    "native_name": "Prešovský",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "865085",
+    "labels": {
+      "fr": "Prešov",
+      "en": "Prešov Region",
+      "de": "Prešovský kraj",
+      "pt": "Prešov",
+      "lt": "Prešovo kraštas",
+      "lv": "Prešovas apgabals",
+      "uk": "Пряшівський край",
+      "it": "regione di Prešov",
+      "es": "Región de Prešov",
+      "et": "Prešovi maakond",
+      "ru": "Прешовский край",
+      "pl": "Kraj preszowski"
+    },
+    "alternate_names": [
+      "Presov",
+      "Presov Region"
+    ]
+  },
+  {
+    "country_code": "SK",
+    "code": "SK-06",
+    "name": "Trenčiansky",
+    "native_name": "Trenčiansky",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3343957",
+    "labels": {
+      "fr": "Trenčín",
+      "en": "Trenčín Region",
+      "es": "Región de Trencsín",
+      "de": "Region Trenčín",
+      "pt": "Região de Trenčín"
+    },
+    "alternate_names": [
+      "Trencin",
+      "Trencin Region"
+    ]
+  },
+  {
+    "country_code": "SK",
+    "code": "SK-07",
+    "name": "Trnavský Kraj",
+    "native_name": "Trnavský Kraj",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3343958",
+    "labels": {
+      "fr": "Trnava",
+      "en": "Trnava Region",
+      "de": "Tyrnauer Landschaftsverband",
+      "pt": "Trnava",
+      "lt": "Trnavos kraštas",
+      "lv": "Trnavas apgabals",
+      "uk": "Трнавський край",
+      "it": "regione di Trnava",
+      "es": "Región de Trnava",
+      "et": "Trnava maakond",
+      "ru": "Трнавский край",
+      "pl": "Kraj trnawski"
+    }
+  },
+  {
+    "country_code": "SK",
+    "code": "SK-08",
+    "name": "Žilinský",
+    "native_name": "Žilinský",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "3056506",
+    "labels": {
+      "fr": "Žilina",
+      "en": "Žilina Region",
+      "de": "Žilinský kraj",
+      "pt": "Žilina",
+      "lt": "Žilinos kraštas",
+      "lv": "Žilinas apgabals",
+      "uk": "Жилінський край",
+      "it": "regione di Žilina",
+      "es": "Región de Žilina",
+      "et": "Žilina maakond",
+      "ru": "Жилинский край",
+      "pl": "Kraj żyliński"
+    },
+    "alternate_names": [
+      "Zilina",
+      "Zilina Region"
+    ]
+  }
+]

@@ -148,10 +148,17 @@ describe('LoginView', () => {
 });
 
 describe('registration forms', () => {
+    async function chooseCountry(wrapper, selector) {
+        const input = wrapper.get(selector);
+        await input.trigger('focus');
+        await wrapper.get(`[id="${input.attributes('aria-controls')}"] [role="option"]`).trigger('click');
+    }
+
     beforeEach(() => {
         vi.clearAllMocks();
         api.get.mockImplementation(async (path) => {
-            if (path === '/v1/public/references/countries') return { data: { data: [{ code: 'lt', name: 'Lithuania' }] } };
+            if (path === '/v1/countries') return { data: { data: [{ id: 18, code: 'LT', name: 'Lithuania' }] } };
+            if (path === '/v1/countries/LT/regions') return { data: { data: [] } };
             if (path === '/v1/public/languages') return { data: { data: [{ code: 'en', name: 'English', is_default: true }] } };
             if (path === '/v1/public/content/terms') return { data: { data: { title: 'Terms of service', body: 'Fixture terms' } } };
             return { data: {} };
@@ -175,7 +182,7 @@ describe('registration forms', () => {
         await wrapper.find('#first_name').setValue('Sam');
         await wrapper.find('#last_name').setValue('Seeker');
         await wrapper.find('#email').setValue('sam@example.com');
-        await wrapper.find('#country_code').setValue('lt');
+        await chooseCountry(wrapper, '#country_code');
         await wrapper.find('#password').setValue('password long fixture');
         await wrapper.find('#password_confirmation').setValue('password long fixture');
         await wrapper.find('#terms_accepted').setValue(true);
@@ -195,7 +202,7 @@ describe('registration forms', () => {
             email: 'sam@example.com',
             password: 'password long fixture',
             password_confirmation: 'password long fixture',
-            preferred_locale: 'en', country_code: 'lt',
+            preferred_locale: 'en', country_code: 'LT', region_id: null, city_id: null,
             terms_accepted: true, marketing_consent: false,
         });
         expect(router.currentRoute.value.path).toBe('/email/verify');
@@ -214,7 +221,7 @@ describe('registration forms', () => {
         expect(wrapper.find('#company_registration_number').attributes('required')).toBeUndefined();
         expect(wrapper.find('#work_email').attributes('required')).toBeUndefined();
         await wrapper.find('#company_name').setValue('Fixture Works');
-        await wrapper.find('#company_country').setValue('lt');
+        await chooseCountry(wrapper, '#company_country');
         await wrapper.find('#company_registration_number').setValue('ABC-1234');
         await wrapper.find('#phone').setValue('+37060000123');
         await wrapper.find('#work_email').setValue('work@example.com');
@@ -222,7 +229,7 @@ describe('registration forms', () => {
         await flushPromises();
 
         expect(api.post).toHaveBeenCalledWith('/v1/account/register/employer', expect.objectContaining({
-            company_name: 'Fixture Works', company_country: 'lt', company_registration_number: 'ABC-1234', phone: '+37060000123', work_email: 'work@example.com',
+            company_name: 'Fixture Works', company_country: 'LT', company_registration_number: 'ABC-1234', phone: '+37060000123', work_email: 'work@example.com',
         }));
     });
 

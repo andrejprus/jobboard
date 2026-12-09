@@ -8,7 +8,7 @@ import FormFileUpload from '@/components/forms/FormFileUpload.vue';
 import FormImageUpload from '@/components/forms/FormImageUpload.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormLanguageSelect from '@/components/forms/FormLanguageSelect.vue';
-import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
+import LocationSelector from '@/components/forms/LocationSelector.vue';
 import FormNumberInput from '@/components/forms/FormNumberInput.vue';
 import FormPhoneInput from '@/components/forms/FormPhoneInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
@@ -32,11 +32,8 @@ const lookups = ref({});
 const fetching = ref(new Set());
 const lookupErrors = ref({});
 const skillCache = ref({});
-const timezones = Intl.supportedValuesOf('timeZone').map((zone) => ({ value: zone, label: zone.replaceAll('_', ' ') }));
-timezones.unshift({ value: 'UTC', label: 'UTC' });
 
 const shown = computed(() => props.fields.filter((field) => !field.hiddenWhen || !model.value[field.hiddenWhen]));
-const countries = computed(() => lookups.value.countries);
 const interfaceLanguages = computed(() => (languageStore.languages ?? []).map(({ code, name }) => ({ value: code, label: name })));
 const location = computed(() => ({ country: model.value.country_code ?? null, region: model.value.region_id ?? null, city: model.value.city_id ?? null }));
 const entryKinds = computed(() => props.fields.map(({ entryType }) => entryType).filter(Boolean).join(','));
@@ -56,7 +53,6 @@ function setLocation(value) {
 }
 
 function referenced(field) {
-    if (field.type === 'timezone') return timezones;
     if (field.type === 'managed-language') return interfaceLanguages.value;
     if (field.type === 'reference') return lookups.value[field.catalog];
     return lookups.value[field.entryType] ?? field.options;
@@ -65,7 +61,7 @@ function referenced(field) {
 function choices(field) {
     const options = referenced(field) ?? [];
     const current = model.value[field.key];
-    if ((field.allowLegacy || field.type === 'timezone' || field.type === 'managed-language') && current && !options.some((item) => item.value === current)) {
+    if ((field.allowLegacy || field.type === 'managed-language') && current && !options.some((item) => item.value === current)) {
         return [...options, { value: current, label: current }];
     }
 
@@ -109,10 +105,10 @@ async function entries(type) {
 }
 
 function load() {
-    const sources = props.fields.filter((field) => field.catalog || field.entryType || field.type === 'location');
+    const sources = props.fields.filter((field) => field.catalog || field.entryType);
     return Promise.all(sources.map((field) => {
         if (field.entryType) return getOptions(field.entryType, () => entries(field.entryType));
-        const key = field.type === 'location' ? 'countries' : field.catalog;
+        const key = field.catalog;
         return getOptions(key, () => fetchReferenceOptions(key, { valueKey: field.valueKey ?? (key === 'countries' ? 'code' : 'id') }));
     }));
 }
@@ -144,13 +140,13 @@ function issue(field) {
                 @update:model-value="set(field.key, $event)" />
             <FormCheckbox v-else-if="field.type === 'checkbox'" :model-value="Boolean(model[field.key])" :label="field.label"
                 @update:model-value="set(field.key, $event)" />
-            <FormSelect v-else-if="['choices', 'reference', 'entry', 'timezone', 'managed-language'].includes(field.type)"
+            <FormSelect v-else-if="['choices', 'reference', 'entry', 'managed-language'].includes(field.type)"
                 :model-value="model[field.key] ?? ''" :options="choices(field)" :loading="fetching.has(field.catalog ?? field.entryType)"
                 :placeholder="`Select ${field.label.toLocaleLowerCase()}`" @update:model-value="set(field.key, $event)" />
             <FormLanguageSelect v-else-if="field.type === 'language'" :model-value="model[field.key] ?? ''"
                 @update:model-value="set(field.key, $event)" />
-            <FormLocationSelect v-else-if="field.type === 'location'" :model-value="location" :countries="countries ?? []"
-                :loading="fetching.has('countries')" @update:model-value="setLocation" />
+            <LocationSelector v-else-if="field.type === 'location'" :model-value="location" required-level="country"
+                @update:model-value="setLocation" />
             <FormSkillsSelect v-else-if="['skill', 'skills'].includes(field.type)" :model-value="selectedSkills(field)"
                 :max-skills="field.type === 'skill' ? 1 : 50" @update:model-value="setSkills(field, $event)" />
             <FormTagInput v-else-if="field.type === 'tags'" :model-value="model[field.key] ?? []"

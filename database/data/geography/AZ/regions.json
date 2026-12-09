@@ -1,0 +1,1267 @@
+[
+  {
+    "country_code": "AZ",
+    "code": "AZ-01",
+    "name": "Absheron Rayon",
+    "native_name": "Absheron Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "587245",
+    "labels": {
+      "ru": "Апшеронский район"
+    },
+    "alternate_names": [
+      "Abseron",
+      "Abşeron"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-02",
+    "name": "Aghjabadi Rayon",
+    "native_name": "Aghjabadi Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "148615",
+    "alternate_names": [
+      "Ağcabǝdi"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-03",
+    "name": "Ağdam Rayonu",
+    "native_name": "Ağdam Rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "148617",
+    "alternate_names": [
+      "Agdam",
+      "Aghdam Rayon",
+      "Ağdam"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-04",
+    "name": "Aghdash Rayon",
+    "native_name": "Aghdash Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "587376",
+    "alternate_names": [
+      "Agdas",
+      "Ağdaş"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-05",
+    "name": "Aghstafa Rayon",
+    "native_name": "Aghstafa Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "828297",
+    "alternate_names": [
+      "Agstafa",
+      "Ağstafa"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-06",
+    "name": "Ağsu rayonu",
+    "native_name": "Ağsu rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "587342",
+    "labels": {
+      "de": "Ağsu",
+      "pt": "Agsu",
+      "lt": "Agsu apskritis",
+      "lv": "Agsu rajons",
+      "uk": "Агсуський район",
+      "en": "Agsu District",
+      "it": "distretto di Ağsu",
+      "es": "Ağsu",
+      "ru": "Ахсуйский район",
+      "fr": "Ağsu",
+      "pl": "Rejon Ağsu"
+    },
+    "alternate_names": [
+      "Aghsu Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-07",
+    "name": "Şirvan",
+    "native_name": "Şirvan",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "409417",
+    "labels": {
+      "en": "Shirvan",
+      "es": "Shirván",
+      "fr": "Chirvan",
+      "de": "Schirwan",
+      "pt": "Xirvan"
+    }
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-08",
+    "name": "Astara rayonu",
+    "native_name": "Astara rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "148442",
+    "labels": {
+      "en": "Astara District",
+      "de": "Astara",
+      "pt": "Astara",
+      "lt": "Astaros apskritis",
+      "lv": "Astaras rajons",
+      "uk": "Астаринський район",
+      "it": "distretto di Astara",
+      "es": "Astara",
+      "ru": "Астаринский район",
+      "fr": "Astara",
+      "pl": "Rejon Astara"
+    }
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-09",
+    "name": "Baku City",
+    "native_name": "Baku City",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "587081",
+    "labels": {
+      "ru": "Баку"
+    },
+    "alternate_names": [
+      "Baki"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-10",
+    "name": "Balakən rayonu",
+    "native_name": "Balakən rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "587010",
+    "labels": {
+      "de": "Balakən",
+      "pt": "Balakan",
+      "lt": "Balakano apskritis",
+      "lv": "Balakenas rajons",
+      "uk": "Балакенський район",
+      "en": "Balakan District",
+      "it": "distretto di Balakən",
+      "es": "Balakən",
+      "ru": "Балакенский район",
+      "fr": "Balakən",
+      "pl": "Rejon Balakən"
+    },
+    "alternate_names": [
+      "Balakan Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-11",
+    "name": "Bərdə Rayonu",
+    "native_name": "Bərdə Rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "587056",
+    "labels": {
+      "en": "Barda District",
+      "de": "Bərdə",
+      "pt": "Barda",
+      "lt": "Bardos apskritis",
+      "lv": "Bardas rajons",
+      "uk": "Бардинський район",
+      "it": "distretto di Bərdə",
+      "es": "Bərdə",
+      "ru": "Бардинский район",
+      "fr": "Bərdə",
+      "pl": "Rejon Bərdə"
+    },
+    "alternate_names": [
+      "Barda Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-12",
+    "name": "Beylagan Rayon",
+    "native_name": "Beylagan Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "146879",
+    "alternate_names": [
+      "Beylaqan",
+      "Beyləqan"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-13",
+    "name": "Biləsuvar rayonu",
+    "native_name": "Biləsuvar rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "147310",
+    "labels": {
+      "de": "Biləsuvar",
+      "pt": "Bilasuvar",
+      "lt": "Bilasuvaro apskritis",
+      "lv": "Bilesuvaras rajons",
+      "uk": "Білясуварський район",
+      "en": "Bilasuvar District",
+      "it": "distretto di Biləsuvar",
+      "es": "Biləsuvar",
+      "ru": "Билясуварский район",
+      "fr": "Biləsuvar",
+      "pl": "Rejon Biləsuvar"
+    },
+    "alternate_names": [
+      "Bilasuvar Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-14",
+    "name": "Cəbrayıl",
+    "native_name": "Cəbrayıl",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "148140",
+    "labels": {
+      "en": "Jabrayil District",
+      "pt": "Jabrayil",
+      "lt": "Džebrailo apskritis",
+      "lv": "Džebrajilas rajons",
+      "uk": "Джебраїльський район",
+      "it": "distretto di Cəbrayıl",
+      "ru": "Джебраильский район",
+      "fr": "Jabrayil",
+      "pl": "Rejon Cəbrayıl"
+    }
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-15",
+    "name": "Cəlilabad rayonu",
+    "native_name": "Cəlilabad rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "148155",
+    "labels": {
+      "en": "Jalilabad District",
+      "de": "Cəlilabad",
+      "pt": "Jalilabad",
+      "lt": "Džalilabado apskritis",
+      "lv": "Dželilabadas rajons",
+      "uk": "Джалілабадський район",
+      "it": "distretto di Cəlilabad",
+      "es": "Cəlilabad",
+      "ru": "Джалилабадский район",
+      "fr": "Cəlilabad",
+      "pl": "Rejon Cəlilabad"
+    }
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-16",
+    "name": "Dashkasan Rayon",
+    "native_name": "Dashkasan Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "586771",
+    "alternate_names": [
+      "Daşkǝsǝn"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-17",
+    "name": "Şabran rayonu",
+    "native_name": "Şabran rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "586725",
+    "labels": {
+      "en": "Shabran District",
+      "de": "Şabran",
+      "pt": "Shabran",
+      "lt": "Šabrano apskritis",
+      "lv": "Šabranas rajons",
+      "uk": "Шабранський район",
+      "it": "distretto di Şabran",
+      "es": "Şabran",
+      "ru": "Шабранский район",
+      "fr": "Şabran",
+      "pl": "Rejon Dəvəçi"
+    },
+    "alternate_names": [
+      "Shabran Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-18",
+    "name": "Füzuli Rayonu",
+    "native_name": "Füzuli Rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "148107",
+    "labels": {
+      "de": "Füzuli",
+      "pt": "Fizuli",
+      "lt": "Fuzulio apskritis",
+      "lv": "Fuzuli rajons",
+      "uk": "Фюзулінський район",
+      "en": "Fuzuli District",
+      "it": "distretto di Füzuli",
+      "es": "Füzuli",
+      "ru": "Физулинский район",
+      "fr": "Fizuli",
+      "pl": "Rejon Füzuli"
+    },
+    "alternate_names": [
+      "Fizuli Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-19",
+    "name": "Gədəbəy rayonu",
+    "native_name": "Gədəbəy rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "627535",
+    "labels": {
+      "de": "Gədəbəy",
+      "pt": "Gadabay",
+      "lt": "Gadabajaus apskritis",
+      "lv": "Gedebejas rajons",
+      "uk": "Кедабекський район",
+      "en": "Gadabay District",
+      "it": "distretto di Gədəbəy",
+      "es": "Gədəbəy",
+      "ru": "Кедабекский район",
+      "fr": "Gədəbəy",
+      "pl": "Rejon Gədəbəy"
+    },
+    "alternate_names": [
+      "Gadabay Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-20",
+    "name": "Ganja City",
+    "native_name": "Ganja City",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "828298",
+    "labels": {
+      "ru": "Гянджа"
+    },
+    "alternate_names": [
+      "Gǝncǝ"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-21",
+    "name": "Goranboy Rayonu",
+    "native_name": "Goranboy Rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "586112",
+    "labels": {
+      "de": "Goranboy",
+      "pt": "Goranboy",
+      "lt": "Goranbojaus apskritis",
+      "lv": "Goranbojas rajons",
+      "uk": "Геранбойський район",
+      "en": "Goranboy District",
+      "it": "distretto di Goranboy",
+      "es": "Goranboy",
+      "ru": "Геранбойский район",
+      "fr": "Goranboy",
+      "pl": "Rejon Goranboy"
+    },
+    "alternate_names": [
+      "Goranboy Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-22",
+    "name": "Goychay Rayon",
+    "native_name": "Goychay Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "586482",
+    "alternate_names": [
+      "Goeycay",
+      "Göyçay"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-23",
+    "name": "Hajigabul Rayon",
+    "native_name": "Hajigabul Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "828315",
+    "alternate_names": [
+      "Haciqabul",
+      "Hacıqabul"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-24",
+    "name": "Imishli Rayon",
+    "native_name": "Imishli Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "147983",
+    "alternate_names": [
+      "Imisli",
+      "İmişli"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-25",
+    "name": "İsmayıllı rayonu",
+    "native_name": "İsmayıllı rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "586320",
+    "labels": {
+      "de": "İsmayıllı",
+      "pt": "Ismailli",
+      "lt": "Ismailio apskritis",
+      "lv": "Ismajilli rajons",
+      "uk": "Ісмаїллінський район",
+      "en": "Ismayilli District",
+      "it": "distretto di İsmayıllı",
+      "es": "İsmayıllı",
+      "ru": "Исмаиллинский район",
+      "fr": "Ismailli",
+      "pl": "Rejon İsmayıllı"
+    },
+    "alternate_names": [
+      "Ismayilli Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-26",
+    "name": "Kəlbəcər",
+    "native_name": "Kəlbəcər",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "586047",
+    "labels": {
+      "en": "Kalbajar District",
+      "pt": "Kalbajar",
+      "lt": "Kalbadžaro apskritis",
+      "lv": "Kelbedžeras rajons",
+      "uk": "Кельбаджарський район",
+      "it": "distretto di Kəlbəcər",
+      "ru": "Кельбаджарский район",
+      "fr": "Kelbadjar",
+      "pl": "Rejon Kəlbəcər"
+    }
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-27",
+    "name": "Kürdəmir rayonu",
+    "native_name": "Kürdəmir rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "585686",
+    "labels": {
+      "de": "Kürdəmir",
+      "pt": "Kurdamir",
+      "lt": "Kiurdamiro apskritis",
+      "lv": "Kurdemiras rajons",
+      "uk": "Кюрдамирський район",
+      "en": "Kurdamir District",
+      "it": "distretto di Kürdəmir",
+      "es": "Kürdəmir",
+      "ru": "Кюрдамирский район",
+      "fr": "Kürdəmir",
+      "pl": "Rejon Kürdəmir"
+    },
+    "alternate_names": [
+      "Kurdamir Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-28",
+    "name": "Laçın Rayonu",
+    "native_name": "Laçın Rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "147626",
+    "labels": {
+      "en": "Lachin Rayon"
+    }
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-29",
+    "name": "Lankaran Rayon",
+    "native_name": "Lankaran Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "147613",
+    "alternate_names": [
+      "Lankaran",
+      "Lənkəran"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-30",
+    "name": "Lənkəran",
+    "native_name": "Lənkəran",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "409418",
+    "alternate_names": [
+      "Lankaran Sahari"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-31",
+    "name": "Lerik rayonu",
+    "native_name": "Lerik rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "147610",
+    "labels": {
+      "de": "Lerik",
+      "pt": "Lerik",
+      "lt": "Leriko apskritis",
+      "lv": "Lerikas rajons",
+      "uk": "Лерікський район",
+      "en": "Lerik District",
+      "it": "distretto di Lerik",
+      "es": "Lerik",
+      "ru": "Лерикский район",
+      "fr": "Lerik",
+      "pl": "Rejon Lerik"
+    },
+    "alternate_names": [
+      "Lerik Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-32",
+    "name": "Masallı rayonu",
+    "native_name": "Masallı rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "147551",
+    "labels": {
+      "en": "Masally",
+      "de": "Masallı",
+      "pt": "Masally",
+      "lt": "Masalio apskritis",
+      "lv": "Masalli rajons",
+      "uk": "Масаллінський район",
+      "it": "distretto di Masallı",
+      "es": "Masallı",
+      "ru": "Масаллинский район",
+      "fr": "Masallı",
+      "pl": "Rejon Masallı"
+    },
+    "alternate_names": [
+      "Masally District"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-33",
+    "name": "Mingəçevir şəhəri",
+    "native_name": "Mingəçevir şəhəri",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "828299",
+    "labels": {
+      "en": "Mingacevir City",
+      "es": "Ciudad de Mingacevir",
+      "fr": "Ville de Mingacevir",
+      "de": "Stadt Mingacevir",
+      "pt": "Cidade de Mingacevir"
+    }
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-34",
+    "name": "Naftalan Şəhəri",
+    "native_name": "Naftalan Şəhəri",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "828300",
+    "alternate_names": [
+      "Naftalan",
+      "Naftalan City"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-35",
+    "name": "Naxçıvan Muxtar Respublikası",
+    "native_name": "Naxçıvan Muxtar Respublikası",
+    "type": "autonomous_republic",
+    "source": "geonames",
+    "external_id": "147435",
+    "labels": {
+      "es": "República autónoma de Najicheván",
+      "de": "Autonome Republik Nachitschewan",
+      "fr": "République autonome du Nakhitchevan",
+      "pl": "Nachiczewan",
+      "en": "Nakhchivan Autonomous Republic",
+      "et": "Nahhitševan",
+      "it": "Repubblica Autonoma di Nakhchivan",
+      "pt": "Nakichevan",
+      "ru": "Нахичеванская Автономная Республика",
+      "uk": "Нахічеванська Автономна Республіка"
+    },
+    "alternate_names": [
+      "Nakhchivan"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-36",
+    "name": "Neftchala Rayon",
+    "native_name": "Neftchala Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "147422",
+    "alternate_names": [
+      "Neftcala",
+      "Neftçala"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-37",
+    "name": "Oghuz Rayon",
+    "native_name": "Oghuz Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "584742",
+    "alternate_names": [
+      "Oguz",
+      "Oğuz"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-38",
+    "name": "Qəbələ rayonu",
+    "native_name": "Qəbələ rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "585738",
+    "labels": {
+      "de": "Qəbələ",
+      "pt": "Qabala",
+      "lt": "Kabalos apskritis",
+      "lv": "Gebeles rajons",
+      "uk": "Габалинський район",
+      "en": "Qabala District",
+      "it": "distretto di Qəbələ",
+      "es": "Qəbələ",
+      "ru": "Габалинский район",
+      "fr": "Qabala",
+      "pl": "Rejon Qəbələ"
+    },
+    "alternate_names": [
+      "Qabala Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-39",
+    "name": "Qakh Rayon",
+    "native_name": "Qakh Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "586290",
+    "alternate_names": [
+      "Qax"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-40",
+    "name": "Qazakh Rayon",
+    "native_name": "Qazakh Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "586087",
+    "alternate_names": [
+      "Qazax"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-41",
+    "name": "Gobustan Rayon",
+    "native_name": "Gobustan Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "828301",
+    "alternate_names": [
+      "Qobustan"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-42",
+    "name": "Quba Rayon",
+    "native_name": "Quba Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "585786",
+    "alternate_names": [
+      "Quba"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-43",
+    "name": "Qubadli Rayon",
+    "native_name": "Qubadli Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "147694",
+    "alternate_names": [
+      "Qubadli",
+      "Qubadlı"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-44",
+    "name": "Qusar rayonu",
+    "native_name": "Qusar rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "585749",
+    "labels": {
+      "de": "Qusar",
+      "pt": "Qusar",
+      "lt": "Kusaro provincija",
+      "lv": "Gusaras rajons",
+      "uk": "Гусарський район",
+      "en": "Qusar District",
+      "it": "distretto di Qusar",
+      "es": "Qusar",
+      "ru": "Гусарский район",
+      "fr": "Qusar",
+      "pl": "Rejon Qusar"
+    },
+    "alternate_names": [
+      "Qusar Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-45",
+    "name": "Saatly Rayon",
+    "native_name": "Saatly Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "147287",
+    "alternate_names": [
+      "Saatli",
+      "Saatlı"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-46",
+    "name": "Sabirabad rayonu",
+    "native_name": "Sabirabad rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "147284",
+    "labels": {
+      "de": "Sabirabad",
+      "pt": "Sabirabad",
+      "lt": "Sabirabado apskritis",
+      "lv": "Sabirabadas rajons",
+      "uk": "Сабірабадський район",
+      "en": "Sabirabad District",
+      "it": "distretto di Sabirabad",
+      "es": "Sabirabad",
+      "et": "Sabirabadi rajoon",
+      "ru": "Сабирабадский район",
+      "fr": "Sabirabad",
+      "pl": "Rejon Sabirabad"
+    },
+    "alternate_names": [
+      "Sabirabad Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-47",
+    "name": "Şəki",
+    "native_name": "Şəki",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "585031",
+    "labels": {
+      "en": "Shaki",
+      "es": "Shakí",
+      "fr": "Chaki",
+      "de": "Schaki",
+      "pt": "Chaki"
+    },
+    "alternate_names": [
+      "Shaki Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-48",
+    "name": "Şəki",
+    "native_name": "Şəki",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "828303",
+    "labels": {
+      "en": "Shaki City",
+      "es": "Ciudad de Shaki",
+      "fr": "Ville de Shaki",
+      "de": "Stadt Shaki",
+      "pt": "Cidade de Shaki"
+    },
+    "alternate_names": [
+      "Shaki city"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-49",
+    "name": "Salyan rayonu",
+    "native_name": "Salyan rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "147269",
+    "labels": {
+      "de": "Salyan",
+      "pt": "Salyan",
+      "lt": "Saljano apskritis",
+      "lv": "Saljanas rajons",
+      "uk": "Сальянський район",
+      "en": "Salyan District",
+      "it": "distretto di Salyan",
+      "es": "Salyan",
+      "ru": "Сальянский район",
+      "fr": "Salyan",
+      "pl": "Rejon Salyan"
+    },
+    "alternate_names": [
+      "Salyan Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-50",
+    "name": "Shamakhi Rayon",
+    "native_name": "Shamakhi Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "585030",
+    "alternate_names": [
+      "Samaxi",
+      "Şamaxı"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-51",
+    "name": "Shamkir Rayon",
+    "native_name": "Shamkir Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "585059",
+    "alternate_names": [
+      "Şǝmkir"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-52",
+    "name": "Samukh Rayon",
+    "native_name": "Samukh Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "828302",
+    "alternate_names": [
+      "Samux"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-53",
+    "name": "Siazan Rayon",
+    "native_name": "Siazan Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "828304",
+    "alternate_names": [
+      "Siyǝzǝn"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-54",
+    "name": "Sumqayit City",
+    "native_name": "Sumqayit City",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "828305",
+    "labels": {
+      "ru": "Сумгаит"
+    },
+    "alternate_names": [
+      "Sumqayit"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-55",
+    "name": "Şuşa",
+    "native_name": "Şuşa",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "147163",
+    "labels": {
+      "en": "Shusha Rayon",
+      "es": "Shushá",
+      "fr": "Choucha",
+      "de": "Schuscha",
+      "pt": "Xucha"
+    },
+    "alternate_names": [
+      "Shusha"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-56",
+    "name": "Şuşa Şəhəri",
+    "native_name": "Şuşa Şəhəri",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "409419",
+    "labels": {
+      "en": "Shusha City",
+      "es": "Ciudad de Shushá",
+      "fr": "Ville de Choucha",
+      "de": "Stadt Schuscha",
+      "pt": "Cidade de Xucha"
+    },
+    "alternate_names": [
+      "Shusha"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-57",
+    "name": "Tərtər rayonu",
+    "native_name": "Tərtər rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "409420",
+    "labels": {
+      "de": "Tərtər",
+      "pt": "Tartar",
+      "lt": "Tartaro apskritis",
+      "lv": "Terteras rajons",
+      "uk": "Тертерський район",
+      "en": "Tartar District",
+      "it": "distretto di Tərtər",
+      "es": "Tərtər",
+      "ru": "Тертерский район",
+      "fr": "Tartar",
+      "pl": "Rejon Tərtər"
+    },
+    "alternate_names": [
+      "Tartar Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-58",
+    "name": "Tovuz rayonu",
+    "native_name": "Tovuz rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "584861",
+    "labels": {
+      "de": "Tovuz",
+      "pt": "Tovuz",
+      "lt": "Tovuzo apskritis",
+      "lv": "Tovuzas rajons",
+      "uk": "Товузький район",
+      "en": "Tovuz District",
+      "it": "distretto di Tovuz",
+      "es": "Tovuz",
+      "ru": "Товузский район",
+      "fr": "Tovuz",
+      "pl": "Rejon Tovuz"
+    },
+    "alternate_names": [
+      "Tovuz Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-59",
+    "name": "Ujar Rayon",
+    "native_name": "Ujar Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "584783",
+    "alternate_names": [
+      "Ucar"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-60",
+    "name": "Khachmaz Rayon",
+    "native_name": "Khachmaz Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "586001",
+    "alternate_names": [
+      "Xacmaz",
+      "Xaçmaz"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-61",
+    "name": "Xankəndi Şəhəri",
+    "native_name": "Xankəndi Şəhəri",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "409421",
+    "alternate_names": [
+      "Xankandi Sahari",
+      "Xankǝndi"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-62",
+    "name": "Göygöl Rayon",
+    "native_name": "Göygöl Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "585967",
+    "alternate_names": [
+      "Goygol Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-63",
+    "name": "Khizi Rayon",
+    "native_name": "Khizi Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "828306",
+    "alternate_names": [
+      "Xizi",
+      "Xızı"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-64",
+    "name": "Xocalı Rayonu",
+    "native_name": "Xocalı Rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "148449",
+    "labels": {
+      "en": "Khojaly"
+    }
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-65",
+    "name": "Xocavənd Rayonu",
+    "native_name": "Xocavənd Rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "409423",
+    "labels": {
+      "en": "Khojavend District",
+      "de": "Xocavənd",
+      "pt": "Khojavend",
+      "uk": "Ходжавендський район",
+      "it": "distretto di Xocavənd",
+      "es": "Xocavənd",
+      "ru": "Ходжавендский район",
+      "fr": "Khojavend",
+      "pl": "Rejon Xocavənd"
+    }
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-66",
+    "name": "Yardımlı rayonu",
+    "native_name": "Yardımlı rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "146962",
+    "labels": {
+      "de": "Yardımlı",
+      "pt": "Yardymli",
+      "lt": "Jardimlio apskritis",
+      "lv": "Jardimli rajons",
+      "uk": "Ярдимлинський район",
+      "en": "Yardimli District",
+      "it": "distretto di Yardımlı",
+      "es": "Yardımlı",
+      "ru": "Ярдымлинский район",
+      "fr": "Yardımlı",
+      "pl": "Rejon Yardımlı"
+    },
+    "alternate_names": [
+      "Yardymli Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-67",
+    "name": "Yevlakh Rayon",
+    "native_name": "Yevlakh Rayon",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "584650",
+    "alternate_names": [
+      "Yevlax"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-68",
+    "name": "Yevlax Şəhəri",
+    "native_name": "Yevlax Şəhəri",
+    "type": "municipality",
+    "source": "geonames",
+    "external_id": "828307",
+    "labels": {
+      "en": "Yevlax City",
+      "es": "Ciudad de Yevlax",
+      "fr": "Ville de Yevlax",
+      "de": "Stadt Yevlax",
+      "pt": "Cidade de Yevlax",
+      "ru": "Евлах"
+    },
+    "alternate_names": [
+      "Yevlakh City"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-69",
+    "name": "Zəngilan rayonu",
+    "native_name": "Zəngilan rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "146900",
+    "labels": {
+      "de": "Zəngilan",
+      "pt": "Zangilan",
+      "lt": "Zangelano sritis",
+      "lv": "Zengilanas rajons",
+      "uk": "Зангеланський район",
+      "en": "Zangilan District",
+      "it": "distretto di Zəngilan",
+      "es": "Zəngilan",
+      "ru": "Зангеланский район",
+      "fr": "Zangilan",
+      "pl": "Rejon Zəngilan"
+    },
+    "alternate_names": [
+      "Zangilan Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-70",
+    "name": "Zaqatala rayonu",
+    "native_name": "Zaqatala rayonu",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "584604",
+    "labels": {
+      "de": "Zaqatala",
+      "pt": "Zaqatala",
+      "lt": "Zakatala apskritis",
+      "lv": "Zagatalas rajons",
+      "uk": "Загатальський район",
+      "en": "Zaqatala District",
+      "it": "distretto di Zaqatala",
+      "es": "Zaqatala",
+      "ru": "Закатальский район",
+      "fr": "Zaqatala",
+      "pl": "Rejon Zaqatala"
+    },
+    "alternate_names": [
+      "Zaqatala Rayon"
+    ]
+  },
+  {
+    "country_code": "AZ",
+    "code": "AZ-71",
+    "name": "Zərdab",
+    "native_name": "Zərdab",
+    "type": "district",
+    "source": "geonames",
+    "external_id": "584583",
+    "labels": {
+      "ru": "Зардобский Район",
+      "en": "Zardab",
+      "es": "Zardab",
+      "fr": "Zardab",
+      "de": "Zardab",
+      "pt": "Zardab"
+    },
+    "alternate_names": [
+      "Zardab Rayon"
+    ]
+  }
+]

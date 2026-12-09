@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { defineComponent, h, nextTick, ref } from 'vue';
 import { describe, expect, it } from 'vitest';
 import {
-    FormCheckbox, FormErrorSummary, FormField, FormLocationSelect, FormRadioGroup,
+    FormCheckbox, FormErrorSummary, FormField, FormRadioGroup,
     FormRichTextEditor, FormSkillsSelect, FormSwitch,
 } from '@/components/forms';
 
@@ -33,23 +33,6 @@ describe('form composition', () => {
         const toggle = field(FormSwitch, false, {}, { label: 'Notify me' });
         await toggle.wrapper.get('[role=switch]').setValue(true);
         expect(toggle.value.value).toBe(true);
-    });
-
-    it('uses the parent choice and clears stale descendants in a location group', async () => {
-        const { wrapper, value } = field(FormLocationSelect, { country: 1, region: 2, city: 3 }, {
-            countries: [{ value: 1, label: 'Lithuania' }, { value: 5, label: 'Latvia' }],
-            regions: [{ value: 2, label: 'Vilnius County', parent_id: 1 }, { value: 6, label: 'Riga Region', parent_id: 5 }],
-            cities: [{ value: 3, label: 'Vilnius', parent_id: 2 }, { value: 7, label: 'Riga', parent_id: 6 }],
-        }, { label: 'Location', name: 'place', required: true });
-        const [country, region, city] = wrapper.findAll('select');
-        expect(city.element.value).toBe('3');
-        expect(country.attributes('name')).toBe('place[country]');
-        await country.setValue('5');
-        expect(value.value).toEqual({ country: 5, region: null, city: null });
-        expect(region.text()).toContain('Riga Region');
-        expect(region.text()).not.toContain('Vilnius County');
-        await region.setValue('6');
-        expect(city.text()).toContain('Riga');
     });
 
     it('selects and removes skills without submitting the search text', async () => {

@@ -1,0 +1,87 @@
+[
+  {
+    "country_code": "GB",
+    "code": "GB-ENG",
+    "name": "England",
+    "native_name": "England",
+    "type": "constituent_country",
+    "source": "geonames",
+    "external_id": "6269131",
+    "labels": {
+      "es": "Inglaterra",
+      "it": "Inghilterra",
+      "fr": "Angleterre",
+      "pt": "Inglaterra",
+      "uk": "Англія",
+      "lt": "Anglija",
+      "et": "Inglismaa",
+      "lv": "Anglija",
+      "ru": "Англия",
+      "pl": "Anglia"
+    }
+  },
+  {
+    "country_code": "GB",
+    "code": "GB-NIR",
+    "name": "Northern Ireland",
+    "native_name": "Northern Ireland",
+    "type": "province",
+    "source": "geonames",
+    "external_id": "2641364",
+    "labels": {
+      "fr": "Irlande du Nord",
+      "es": "Irlanda del Norte",
+      "it": "Irlanda del Nord",
+      "lt": "Šiaurės Airija",
+      "ru": "Северная Ирландия",
+      "de": "Nordirland",
+      "pt": "Irlanda do Norte",
+      "uk": "Північна Ірландія",
+      "et": "Põhja-Iirimaa",
+      "lv": "Ziemeļīrija",
+      "pl": "Irlandia Północna"
+    }
+  },
+  {
+    "country_code": "GB",
+    "code": "GB-SCT",
+    "name": "Scotland",
+    "native_name": "Scotland",
+    "type": "constituent_country",
+    "source": "geonames",
+    "external_id": "2638360",
+    "labels": {
+      "fr": "Ecosse",
+      "es": "Escocia",
+      "pt": "Escócia",
+      "it": "Scozia",
+      "lt": "Škotija",
+      "ru": "Шотландия",
+      "de": "Schottland",
+      "uk": "Шотландія",
+      "et": "Šotimaa",
+      "lv": "Skotija",
+      "pl": "Szkocja"
+    }
+  },
+  {
+    "country_code": "GB",
+    "code": "GB-WLS",
+    "name": "Wales",
+    "native_name": "Wales",
+    "type": "constituent_country",
+    "source": "geonames",
+    "external_id": "2634895",
+    "labels": {
+      "es": "Gales",
+      "fr": "Pays de Galles",
+      "it": "Galles",
+      "lt": "Velsas",
+      "ru": "Уэльс",
+      "lv": "Velsa",
+      "pl": "Walia",
+      "pt": "Gales",
+      "uk": "Уельс"
+    }
+  }
+]

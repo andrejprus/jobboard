@@ -9,6 +9,7 @@ use App\Models\Company;
 use App\Models\JobListing;
 use App\Support\BooleanSearch;
 use App\Support\Candidates\JobDiscovery;
+use App\Support\Geography\LocationFilters;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -20,7 +21,9 @@ class DiscoveryController
 {
     public function jobs(Request $request): AnonymousResourceCollection
     {
-        $query = JobDiscovery::apply(JobDiscovery::query($request->user()), $request->validate(JobDiscovery::rules()));
+        $filters = $request->validate(JobDiscovery::rules());
+        LocationFilters::resolve($filters);
+        $query = JobDiscovery::apply(JobDiscovery::query($request->user()), $filters);
 
         return DiscoveryJobResource::collection($query->latest()->orderByDesc('id')->paginate(12)->withQueryString());
     }
@@ -64,6 +67,7 @@ class DiscoveryController
     public function saveSearch(Request $request): JsonResponse
     {
         $data = $request->validate(['title' => 'required|string|max:100', ...JobDiscovery::rules()]);
+        LocationFilters::resolve($data);
         $userId = $request->user()->id;
 
         $saved = DB::transaction(function () use ($data, $userId) {

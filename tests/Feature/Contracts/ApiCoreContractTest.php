@@ -42,6 +42,17 @@ final class ApiCoreContractTest extends TestCase
             $name = $route->getName();
             $middleware = $route->gatherMiddleware();
             $roles = array_values(array_filter($middleware, static fn (string $item): bool => str_starts_with($item, 'role:')));
+            if (in_array($audience, ['countries', 'regions', 'cities', 'locations'], true)) {
+                $this->assertIsString($name, $route->uri());
+                $this->assertStringStartsWith('geography.', $name);
+                $this->assertContains('api', $middleware, $name);
+                $this->assertNotContains('auth:sanctum', $middleware, $name);
+                $this->assertNotContains(EnsureAccountIsActive::class, $middleware, $name);
+                $this->assertSame([], $roles, $name);
+                $this->assertSame(['GET', 'HEAD'], $route->methods(), $name);
+
+                continue;
+            }
             $inventory[] = $audience;
 
             $this->assertContains($audience, ['account', 'public', 'candidate', 'employer', 'admin'], $route->uri());

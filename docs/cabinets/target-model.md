@@ -4,6 +4,8 @@ Source: the owner's specification of 2026-12-09, kept here so every agent and se
 
 Core principle: **the administrator manages the platform, the job seeker manages their career, the company manages the hiring process.** Three principally different working tools, NOT one dashboard with buttons hidden by role. All three share one Design System, common components, localization and one business architecture, but have different API Resources, Policies, navigation, statistics and access rights.
 
+The owner's later instruction applies to every interface, including booking, profiles, settings, chat, shared components and their examples. Users enter dates and times, and the browser converts them to scheduled instants and renders stored instants as local dates and times. User-facing time zone fields, selectors, labels, suffixes, identifiers and examples are prohibited. [Permanent project rules](../../AGENTS.md)
+
 ## 1. Administrator of the platform
 
 Admin sees the whole platform and controls data quality, security, moderation, users, companies and the technical state of the system.
@@ -46,7 +48,7 @@ Oriented to job search, a professional profile, resume management, applications,
 Profile completeness percent; recommended vacancies; latest applications; interview invitations; unread messages; favorite vacancies; new vacancies for saved filters; resume-improvement tips. Also: how many employers viewed the profile, how many times the resume was downloaded by authorized employers, how many companies invited the candidate to apply. These statistics must rest ONLY on really registered events.
 
 ### 2.2 Personal information
-Basic: first name, last name, avatar, professional headline, short about, country, city, email, phone, preferred language, time zone. Professional links: personal site, portfolio, GitHub, GitLab, LinkedIn, Behance, Dribbble, others. Every contact datum has its own visibility setting; the seeker decides what employers can see. Do NOT require age, gender, marital status, nationality, religion, health or other data not needed for professional matching.
+Basic: first name, last name, avatar, professional headline, short about, country, city, email, phone, preferred language. Professional links: personal site, portfolio, GitHub, GitLab, LinkedIn, Behance, Dribbble, others. Every contact datum has its own visibility setting; the seeker decides what employers can see. Do NOT require age, gender, marital status, nationality, religion, health or other data not needed for professional matching.
 
 ### 2.3 Professional profile
 Specialization, main profession, additional professions, qualification level, total experience, specialized skills, technologies, industries, achievements, recommendations. Per skill: proficiency level, years of experience, date last used, ability to confirm with a certificate or portfolio.
@@ -70,7 +72,7 @@ Upload several resumes; different resumes for different professions and language
 Statuses: 1 application sent (employer received documents); 2 viewed (employer opened it); 3 under review; 4 interview; 5 job offer; 6 hired. Alternative states: rejection, withdrawal, vacancy closed. Per application show: vacancy, company, date, current status, sent resume, cover letter, answers to questions, history of PUBLIC status changes, messages, scheduled interviews. Seeker can withdraw an application but must NOT see internal notes and confidential HR assessments.
 
 ### 2.10 Interviews
-Separate interview calendar: company, vacancy, date, time, time zone, format, address or video link, contact person, preparation instructions. Seeker can confirm, decline or propose another time.
+The interview calendar shows the company, vacancy, local date and time, format, address or video link, contact person and preparation instructions. A job seeker can confirm, decline or propose another date and time.
 
 ### 2.11 Privacy
 Seeker manages availability of data, resumes, phones, email, work history and the professional profile. Profile modes: public; verified employers only; only companies the seeker applied to; fully closed. Also: hide the profile from specific companies (including the current employer), switch off recommendations, request export or deletion of personal data.

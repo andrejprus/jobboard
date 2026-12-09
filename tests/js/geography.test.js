@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import LocationSelector from '@/modules/geography/LocationSelector.vue';
+import LocationSelector from '@/components/forms/LocationSelector.vue';
 import AdminGeographyView from '@/modules/admin/views/AdminGeographyView.vue';
 import api from '@/services/api';
 
@@ -16,7 +16,7 @@ const countries = {
 };
 const vilniusCounty = { id: 101, country_id: 18, code: 'LT-VL', name: 'Vilniaus apskritis', cities_count: 100, has_children: true, is_active: true };
 const kaunasCounty = { id: 102, country_id: 18, code: 'LT-KU', name: 'Kauno apskritis', cities_count: 100, has_children: true, is_active: true };
-const vilnius = { id: 201, country_id: 18, region_id: 101, name: 'Vilnius', is_active: true };
+const vilnius = { id: 201, country_id: 18, region_id: 101, name: 'Vilnius', type: 'city', is_active: true };
 const kaunas = { id: 202, country_id: 18, region_id: 102, name: 'Kaunas', is_active: true };
 const vatican = { id: 210, country_id: 30, region_id: null, name: 'Vatican City', is_active: true };
 const page = (data, current_page = 1, last_page = 1) => ({ data: { data, meta: { current_page, last_page } } });
@@ -54,7 +54,8 @@ function selected(modelValue = { country: null, region: null, city: null }, prop
 async function choose(wrapper, label, name) {
     const input = wrapper.get(`[aria-label="${label}"][role="combobox"]`);
     await input.trigger('focus');
-    const option = wrapper.findAll('[role="option"]').find((item) => item.text().includes(name));
+    const option = wrapper.get(`[id="${input.attributes('aria-controls')}"]`).findAll('[role="option"]')
+        .find((item) => item.text().includes(name));
     expect(option).toBeDefined();
     await option.trigger('click');
     await flushPromises();
@@ -99,6 +100,16 @@ describe('LocationSelector', () => {
         expect(wrapper.props('modelValue')).toEqual({ country: 'VA', region: null, city: 210 });
     });
 
+    it('recovers the parents of a city saved without location IDs', async () => {
+        const wrapper = selected({ country: null, region: null, city: 201 });
+        await flushPromises();
+
+        expect(wrapper.props('modelValue')).toEqual({ country: 'LT', region: 101, city: 201 });
+        expect(wrapper.get('#my-location').element.value).toBe('Lithuania');
+        expect(wrapper.get('#my-location-region').element.value).toBe('Vilniaus apskritis');
+        expect(wrapper.get('#my-location-city').element.value).toBe('Vilnius');
+    });
+
     it('cancels stale loads when the country changes and ignores late responses', async () => {
         let late;
         api.get.mockImplementation(async (...args) => args[0] === '/v1/countries/LT/regions'
@@ -135,6 +146,25 @@ describe('LocationSelector', () => {
 });
 
 describe('Admin geography', () => {
+    it('edits a search result with its country and region context', async () => {
+        api.patch.mockResolvedValue(detail(vilnius));
+        const wrapper = mount(AdminGeographyView, { global: { plugins: [createPinia()], stubs: { teleport: true } } });
+        await flushPromises();
+
+        await wrapper.get('input[type="search"]').setValue('Vilnius');
+        await flushPromises();
+        await wrapper.get('button[aria-label="Edit Vilnius"]').trigger('click');
+        const dialog = wrapper.get('dialog');
+        expect(dialog.get('nav').text()).toContain('Vilniaus apskritis');
+        expect(dialog.get('nav').text()).toContain('Lithuania');
+        const active = dialog.get('input[type="checkbox"]');
+        await active.setValue(false);
+        await dialog.get('form').trigger('submit');
+        await flushPromises();
+        expect(api.patch).toHaveBeenCalledWith('/v1/admin/geography/cities/201', { is_active: false });
+        expect(wrapper.find('dialog').exists()).toBe(false);
+    });
+
     it('only loads children on disclosure and paginates a single open region', async () => {
         const wrapper = mount(AdminGeographyView, { global: { plugins: [createPinia()] } });
         await flushPromises();

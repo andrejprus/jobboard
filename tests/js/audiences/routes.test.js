@@ -153,7 +153,7 @@ describe('the pages the brief names', () => {
 
     it('has the route paths of the target model', () => {
         const paths = (audience) => Object.keys(tree(audience)).map((p) => p.replace(`/${audience}`, '') || '').sort();
-        expect(paths('admin')).toEqual(['', '/analytics', '/applications', '/audit-log', '/backup', '/candidates', '/companies', '/content', '/jobs', '/moderation', '/monitoring', '/references', '/settings', '/translations', '/users', '/verification'].sort());
+        expect(paths('admin')).toEqual(['', '/analytics', '/applications', '/audit-log', '/backup', '/candidates', '/companies', '/content', '/geography', '/jobs', '/moderation', '/monitoring', '/references', '/settings', '/translations', '/users', '/verification'].sort());
         expect(paths('candidate')).toEqual(['', '/applications', '/favorites', '/interviews', '/jobs', '/messages', '/notifications', '/preferences', '/privacy', '/profile', '/recommendations', '/resumes', '/saved-searches', '/settings', '/statistics'].sort());
         expect(paths('employer')).toEqual(expect.arrayContaining(['', '/alerts', '/analytics', '/calendar', '/candidate-search', '/candidates', '/company', '/jobs', '/jobs/:id/matches', '/jobs/new', '/messages', '/notifications', '/pipeline', '/reports', '/settings', '/tasks', '/talent-pool', '/team']));
     });

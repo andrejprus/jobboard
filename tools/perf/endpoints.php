@@ -40,10 +40,10 @@ return static function (array $ctx): array {
     $ownedJob = $ctx['owned_job'];
     $skills = $ctx['skill_ids'];
 
-    $get = static fn (string $name, string $path, string $actor, ?array $query, string $note, array $extra = []): array => [
-        'name' => $name, 'method' => 'GET', 'path' => $path, 'path_v1' => null, 'actor' => $actor,
+    $get = static fn (string $name, string $path, string $actor, ?array $query, string $note, ?string $pathV1 = null): array => [
+        'name' => $name, 'method' => 'GET', 'path' => $path, 'path_v1' => $pathV1, 'actor' => $actor,
         'query' => $query, 'body' => null, 'expect' => 200, 'write' => false, 'note' => $note,
-    ] + $extra;
+    ];
 
     $write = static fn (string $name, string $method, string $path, string $actor, ?array $body, int $expect, string $note, array $extra = []): array => [
         'name' => $name, 'method' => $method, 'path' => $path, 'path_v1' => null, 'actor' => $actor,
@@ -52,32 +52,32 @@ return static function (array $ctx): array {
 
     return [
         // ---------------------------------------------------------------- public
-        $get('jobs.index', '/api/jobs', 'guest', null, 'job list, page 1 (10 per page, relations eager loaded)'),
-        $get('jobs.index.page-100', '/api/jobs', 'guest', ['page' => 100], 'deep pagination (OFFSET 990)'),
-        $get('jobs.index.search', '/api/jobs', 'guest', ['search' => $search['word']], 'single-word LIKE search over title, description and company name'),
-        $get('jobs.index.boolean', '/api/jobs', 'guest', ['search' => $search['boolean']], 'Boolean search (AND) over title, description and company name'),
-        $get('jobs.index.category', '/api/jobs', 'guest', ['category_id' => $ctx['category_id']], 'filter by category_id'),
-        $get('jobs.index.type', '/api/jobs', 'guest', ['type' => $ctx['job_type_id']], 'filter by job type id'),
-        $get('jobs.index.combined', '/api/jobs', 'guest', ['search' => $search['word'], 'category_id' => $ctx['category_id'], 'type' => $ctx['job_type_id']], 'search + category + type together'),
-        $get('jobs.show', '/api/jobs/'.$ctx['job']['slug'], 'guest', null, 'job detail by slug (hot job: most applications)'),
-        $get('companies.index', '/api/companies', 'guest', null, 'company list with active-job counts, page 1'),
-        $get('companies.show', '/api/companies/'.$employer['company']['slug'], 'guest', null, 'company detail with ALL its active jobs (heavy employer)'),
-        $get('categories.index', '/api/categories', 'guest', null, 'all categories'),
-        $get('job-types.index', '/api/job-types', 'guest', null, 'all job types'),
+        $get('jobs.index', '/api/jobs', 'guest', null, 'job list, page 1 (10 per page, relations eager loaded)', '/api/v1/public/jobs'),
+        $get('jobs.index.page-100', '/api/jobs', 'guest', ['page' => 100], 'deep pagination (OFFSET 990)', '/api/v1/public/jobs'),
+        $get('jobs.index.search', '/api/jobs', 'guest', ['search' => $search['word']], 'single-word LIKE search over title, description and company name', '/api/v1/public/jobs'),
+        $get('jobs.index.boolean', '/api/jobs', 'guest', ['search' => $search['boolean']], 'Boolean search (AND) over title, description and company name', '/api/v1/public/jobs'),
+        $get('jobs.index.category', '/api/jobs', 'guest', ['category_id' => $ctx['category_id']], 'filter by category_id', '/api/v1/public/jobs'),
+        $get('jobs.index.type', '/api/jobs', 'guest', ['type' => $ctx['job_type_id']], 'filter by job type id', '/api/v1/public/jobs'),
+        $get('jobs.index.combined', '/api/jobs', 'guest', ['search' => $search['word'], 'category_id' => $ctx['category_id'], 'type' => $ctx['job_type_id']], 'search + category + type together', '/api/v1/public/jobs'),
+        $get('jobs.show', '/api/jobs/'.$ctx['job']['slug'], 'guest', null, 'job detail by slug (hot job: most applications)', '/api/v1/public/jobs/'.$ctx['job']['slug']),
+        $get('companies.index', '/api/companies', 'guest', null, 'company list with active-job counts, page 1', '/api/v1/public/companies'),
+        $get('companies.show', '/api/companies/'.$employer['company']['slug'], 'guest', null, 'company detail with all its active jobs in the legacy response', '/api/v1/public/companies/'.$employer['company']['slug']),
+        $get('categories.index', '/api/categories', 'guest', null, 'all categories', '/api/v1/public/categories'),
+        $get('job-types.index', '/api/job-types', 'guest', null, 'all job types', '/api/v1/public/job-types'),
 
         // ---------------------------------------------------------------- authenticated reads
         $get('user.employer', '/api/user', 'employer', null, 'current user with company and skills'),
         $get('user.seeker', '/api/user', 'seeker', null, 'current user with company and skills'),
-        $get('conversations.index.employer', '/api/conversations', 'employer', null, 'employer conversations with latest message each'),
-        $get('conversations.index.seeker', '/api/conversations', 'seeker', null, 'seeker conversations with latest message each'),
-        $get('conversations.show', '/api/conversations/'.$ctx['conversation']['id'], 'employer', null, 'all messages of the hot conversation ('.$ctx['conversation']['messages'].' messages)'),
+        $get('conversations.index.employer', '/api/conversations', 'employer', null, 'employer conversations with latest message each', '/api/v1/employer/messages'),
+        $get('conversations.index.seeker', '/api/conversations', 'seeker', null, 'seeker conversations with latest message each', '/api/v1/candidate/messages'),
+        $get('conversations.show', '/api/conversations/'.$ctx['conversation']['id'], 'employer', null, 'hot conversation ('.$ctx['conversation']['messages'].' fixture messages)', '/api/v1/employer/messages/'.$ctx['conversation']['id'].'/history'),
         $get('skills.search', '/api/skills', 'seeker', ['query' => 'a'], 'skill autocomplete (LIKE, limit 20)'),
-        $get('employer.applications', '/api/employer/applications', 'employer', null, 'all jobs of the heavy employer with applications and applicants (unbounded)'),
-        $get('seeker.applications', '/api/seeker/applications', 'seeker', null, 'all applications of the heavy seeker with job and company (unbounded)'),
-        $get('candidates.search', '/api/candidates', 'employer', ['search' => $search['candidate']], 'candidate text search over name, email and skills'),
-        $get('candidates.boolean', '/api/candidates', 'employer', ['search' => $search['boolean']], 'candidate Boolean search over name, email and skills'),
-        $get('candidates.skills', '/api/candidates', 'employer', ['skills' => [$skills['php'], $skills['laravel']]], 'candidates having any of two skills, best match first'),
-        $get('candidates.search+skills', '/api/candidates', 'employer', ['search' => $search['candidate'], 'skills' => [$skills['php'], $skills['laravel']]], 'candidate text search combined with a skills filter'),
+        $get('employer.applications', '/api/employer/applications', 'employer', null, 'applications for the busiest employer', '/api/v1/employer/applications'),
+        $get('seeker.applications', '/api/seeker/applications', 'seeker', null, 'applications for the busiest seeker', '/api/v1/candidate/applications'),
+        $get('candidates.search', '/api/candidates', 'employer', ['search' => $search['candidate']], 'candidate text search over name, email and skills', '/api/v1/employer/candidate-search'),
+        $get('candidates.boolean', '/api/candidates', 'employer', ['search' => $search['boolean']], 'candidate Boolean search over name, email and skills', '/api/v1/employer/candidate-search'),
+        $get('candidates.skills', '/api/candidates', 'employer', ['skills' => [$skills['php'], $skills['laravel']]], 'candidates having any of two skills, best match first', '/api/v1/employer/candidate-search'),
+        $get('candidates.search+skills', '/api/candidates', 'employer', ['search' => $search['candidate'], 'skills' => [$skills['php'], $skills['laravel']]], 'candidate text search combined with a skills filter', '/api/v1/employer/candidate-search'),
         $get('jobs.matches', '/api/jobs/'.$ownedJob['matches'].'/matches', 'employer', null, 'seekers matching the skills of an owned job'),
         $get('alerts.index', '/api/alerts', 'employer', null, 'resume alerts of the employer'),
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Jobs\JobSearchRequest;
 use App\Http\Requests\StoreJobRequest;
 use App\Http\Requests\UpdateJobRequest;
 use App\Http\Resources\JobEmployerResource;
@@ -14,6 +15,7 @@ use App\Models\JobListing;
 use App\Models\PlatformSetting;
 use App\Support\Audit\AuditLogger;
 use App\Support\Companies\CompanyAccess;
+use App\Support\Geography\LocationFilters;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -25,14 +27,11 @@ class JobController extends Controller
 {
     private const RELATIONS = ['company', 'category', 'jobType', 'skills'];
 
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(JobSearchRequest $request): AnonymousResourceCollection
     {
-        $filters = $request->validate([
-            'search' => 'nullable|string|max:255', 'category_id' => 'nullable|integer',
-            'type' => 'nullable|integer', 'country' => 'nullable|string|max:100',
-            'city' => 'nullable|string|max:100', 'company_id' => 'nullable|integer',
-        ]);
-        $jobs = JobListing::with(self::RELATIONS)->available()->filter($filters)
+        $filters = $request->validated();
+        LocationFilters::resolve($filters);
+        $jobs = LocationFilters::jobs(JobListing::with(self::RELATIONS)->available()->filter($filters), $filters)
             ->when(isset($filters['country']), fn ($q) => $q->where('country', $filters['country']))
             ->when(isset($filters['city']), fn ($q) => $q->where('city', $filters['city']))
             ->when(isset($filters['company_id']), fn ($q) => $q->where('company_id', $filters['company_id']))

@@ -1,0 +1,512 @@
+[
+  {
+    "country_code": "SE",
+    "code": "SE-02",
+    "name": "Blekinge län",
+    "native_name": "Blekinge län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2721357",
+    "labels": {
+      "fr": "Comté de Blekinge",
+      "en": "Blekinge County",
+      "uk": "лен Блекінге",
+      "ru": "Блекинге",
+      "pt": "Blekinge",
+      "it": "contea di Blekinge",
+      "lt": "Blekingės lėnas",
+      "lv": "Blēkinges lēne",
+      "es": "Provincia de Blekinge",
+      "et": "Blekinge lään"
+    }
+  },
+  {
+    "country_code": "SE",
+    "code": "SE-03",
+    "name": "Gävleborgs län",
+    "native_name": "Gävleborgs län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2712411",
+    "labels": {
+      "fr": "Comté de Gävleborg",
+      "en": "Gävleborg County",
+      "es": "Provincia de Gävleborg",
+      "it": "Gävleborg",
+      "et": "Gävleborgi lään",
+      "lt": "Jevleborgas",
+      "lv": "Jēvleborjas lēne",
+      "uk": "Євлеборґ",
+      "ru": "Евлеборг",
+      "pt": "Gävleborg",
+      "pl": "Gävleborg"
+    },
+    "alternate_names": [
+      "Gaevleborg",
+      "Gaevleborg County"
+    ]
+  },
+  {
+    "country_code": "SE",
+    "code": "SE-05",
+    "name": "Gotlands län",
+    "native_name": "Gotlands län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2711508",
+    "labels": {
+      "fr": "Comté de Gotland",
+      "en": "Gotland County",
+      "pt": "Gotland",
+      "it": "Contea di Gotland",
+      "ru": "Готланд",
+      "lt": "Gotlando apygarda",
+      "lv": "Gotlandes lēne",
+      "uk": "Готланд",
+      "es": "Provincia de Gotland",
+      "et": "Ojamaa lään",
+      "pl": "Gotland"
+    }
+  },
+  {
+    "country_code": "SE",
+    "code": "SE-06",
+    "name": "Hallands län",
+    "native_name": "Hallands län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2708794",
+    "labels": {
+      "fr": "Comté de Halland",
+      "en": "Halland County",
+      "uk": "Галланд",
+      "ru": "Халланд",
+      "pt": "condado da Halland",
+      "it": "contea di Halland",
+      "lt": "Halando lėnas",
+      "lv": "Hallandes lēne",
+      "es": "Provincia de Halland",
+      "et": "Hallandi lään"
+    },
+    "alternate_names": [
+      "Halland"
+    ]
+  },
+  {
+    "country_code": "SE",
+    "code": "SE-07",
+    "name": "Jämtlands län",
+    "native_name": "Jämtlands län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2703330",
+    "labels": {
+      "fr": "Comté de Jämtland",
+      "en": "Jämtland County",
+      "pt": "condado da Jämtland",
+      "lt": "Jemtlando lėnas",
+      "lv": "Jemtlandes lēne",
+      "uk": "лен Ємтланд",
+      "it": "contea di Jämtland",
+      "es": "Provincia de Jämtland",
+      "et": "Jämtlandi lään",
+      "ru": "Емтланд"
+    },
+    "alternate_names": [
+      "Jaemtland",
+      "Jaemtland County",
+      "Jämtland"
+    ]
+  },
+  {
+    "country_code": "SE",
+    "code": "SE-08",
+    "name": "Jönköpings län",
+    "native_name": "Jönköpings län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2702976",
+    "labels": {
+      "fr": "Comté de Jönköping",
+      "en": "Jönköping County",
+      "pt": "condado da Jönköping",
+      "lt": "Jonšiopingo lėnas",
+      "lv": "Jenšēpingas lēne",
+      "uk": "Йончепінг",
+      "it": "contea di Jönköping",
+      "es": "Provincia de Jönköping",
+      "et": "Jönköpingi lään",
+      "ru": "Йёнчёпинг"
+    },
+    "alternate_names": [
+      "Joenkoeping",
+      "Joenkoeping County",
+      "Jönköping"
+    ]
+  },
+  {
+    "country_code": "SE",
+    "code": "SE-09",
+    "name": "Kalmar län",
+    "native_name": "Kalmar län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2702259",
+    "labels": {
+      "fr": "Comté de Kalmar",
+      "en": "Kalmar County",
+      "pt": "condado da Kalmar",
+      "lt": "Kalmaro lėnas",
+      "lv": "Kalmāras lēne",
+      "uk": "лен Кальмар",
+      "it": "Contea di Kalmar",
+      "es": "Provincia de Kalmar",
+      "et": "Kalmari lään",
+      "ru": "Кальмар"
+    },
+    "alternate_names": [
+      "Kalmar"
+    ]
+  },
+  {
+    "country_code": "SE",
+    "code": "SE-10",
+    "name": "Dalarnas län",
+    "native_name": "Dalarnas län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2699767",
+    "labels": {
+      "fr": "Comté de Dalarna",
+      "en": "Dalarna County",
+      "es": "Provincia de Dalarna",
+      "uk": "Даларна",
+      "ru": "Даларна",
+      "et": "Dalarna lään",
+      "pt": "Dalarna",
+      "it": "Contea di Dalarna",
+      "lt": "Dalarna",
+      "lv": "Dalarnas lēne",
+      "pl": "Dalarna"
+    }
+  },
+  {
+    "country_code": "SE",
+    "code": "SE-12",
+    "name": "Kronobergs län",
+    "native_name": "Kronobergs län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2699050",
+    "labels": {
+      "fr": "Comté de Kronoberg",
+      "en": "Kronoberg County",
+      "pt": "Kronoberg",
+      "lt": "Kronobergo lėnas",
+      "lv": "Krūnuberjas lēne",
+      "uk": "Крунуберг",
+      "it": "Contea di Kronoberg",
+      "es": "Provincia de Kronoberg",
+      "et": "Kronobergi lään",
+      "ru": "Крунуберг",
+      "pl": "Kronoberg"
+    }
+  },
+  {
+    "country_code": "SE",
+    "code": "SE-14",
+    "name": "Norrbottens län",
+    "native_name": "Norrbottens län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "604010",
+    "labels": {
+      "fr": "Comté de Norbotten",
+      "en": "Norrbotten County",
+      "uk": "Норрботтен",
+      "es": "Provincia de Norrbotten",
+      "ru": "Норрботтен",
+      "pt": "Norrbotten",
+      "lt": "Norbotenas",
+      "lv": "Norbotenas lēne",
+      "it": "Norrbotten",
+      "et": "Norrbotteni lään",
+      "pl": "Norrbotten"
+    }
+  },
+  {
+    "country_code": "SE",
+    "code": "SE-15",
+    "name": "Örebro län",
+    "native_name": "Örebro län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2686655",
+    "labels": {
+      "fr": "Comté d'Örebro",
+      "en": "Örebro County",
+      "es": "Provincia de Örebro",
+      "it": "Örebro",
+      "et": "Örebro lään",
+      "lt": "Erebru lėnas",
+      "lv": "Erebrū lēne",
+      "uk": "Еребру",
+      "ru": "Эребру",
+      "pt": "Örebro",
+      "pl": "Örebro"
+    },
+    "alternate_names": [
+      "OErebro",
+      "OErebro County"
+    ]
+  },
+  {
+    "country_code": "SE",
+    "code": "SE-16",
+    "name": "Östergötlands län",
+    "native_name": "Östergötlands län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2685867",
+    "labels": {
+      "fr": "Comté d'Östergötland",
+      "en": "Östergötland County",
+      "pt": "condado da Östergötland",
+      "lt": "Esterjotlando lėnas",
+      "lv": "Esterjētlandes lēne",
+      "uk": "лен Естерйотланд",
+      "it": "contea di Östergötland",
+      "es": "Provincia de Östergötland",
+      "et": "Östergötlandi lään",
+      "ru": "Эстергётланд",
+      "pl": "Östergötland"
+    },
+    "alternate_names": [
+      "OEstergoetland",
+      "OEstergoetland County"
+    ]
+  },
+  {
+    "country_code": "SE",
+    "code": "SE-18",
+    "name": "Södermanlands län",
+    "native_name": "Södermanlands län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2676207",
+    "labels": {
+      "fr": "Comté de Södermanland",
+      "en": "Södermanland County",
+      "pt": "condado da Södermanland",
+      "lt": "Siodermanlandas lėnas",
+      "lv": "Sēdermanlandes lēne",
+      "uk": "лен Седерманланд",
+      "it": "contea di Södermanland",
+      "es": "Provincia de Södermanland",
+      "et": "Södermanlandi lään",
+      "ru": "Сёдерманланд"
+    },
+    "alternate_names": [
+      "Soedermanland",
+      "Soedermanland County",
+      "Södermanland"
+    ]
+  },
+  {
+    "country_code": "SE",
+    "code": "SE-21",
+    "name": "Uppsala län",
+    "native_name": "Uppsala län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2666218",
+    "labels": {
+      "fr": "Comté d'Uppsala",
+      "en": "Uppsala County",
+      "pt": "condado da Uppsala",
+      "lt": "Upsalos lėnas",
+      "lv": "Upsālas lēne",
+      "uk": "лен Уппсала",
+      "it": "contea di Uppsala",
+      "es": "Provincia de Upsala",
+      "et": "Uppsala lään",
+      "ru": "Уппсала"
+    },
+    "alternate_names": [
+      "Uppsala"
+    ]
+  },
+  {
+    "country_code": "SE",
+    "code": "SE-22",
+    "name": "Värmlands län",
+    "native_name": "Värmlands län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2664870",
+    "labels": {
+      "fr": "Comté de Värmland",
+      "en": "Värmland County",
+      "pt": "condado da Värmland",
+      "lt": "Vermlando lėnas",
+      "lv": "Vermlandes lēne",
+      "uk": "лен Вермланд",
+      "it": "contea di Värmland",
+      "es": "Provincia de Värmland",
+      "et": "Värmlandi lään",
+      "ru": "Вермланд"
+    },
+    "alternate_names": [
+      "Vaermland",
+      "Vaermland County",
+      "Värmland"
+    ]
+  },
+  {
+    "country_code": "SE",
+    "code": "SE-23",
+    "name": "Västerbottens län",
+    "native_name": "Västerbottens län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2664415",
+    "labels": {
+      "fr": "Botnie occidentale",
+      "en": "Västerbotten County",
+      "pt": "Västerbotten",
+      "lt": "Vesterbotenas",
+      "lv": "Vesterbotenas lēne",
+      "uk": "Вестерботтен",
+      "it": "Västerbotten",
+      "es": "Provincia de Västerbotten",
+      "et": "Västerbotteni lään",
+      "ru": "Вестерботтен",
+      "pl": "Västerbotten"
+    },
+    "alternate_names": [
+      "Vaesterbotten",
+      "Vaesterbotten County"
+    ]
+  },
+  {
+    "country_code": "SE",
+    "code": "SE-24",
+    "name": "Västernorrlands län",
+    "native_name": "Västernorrlands län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2664292",
+    "labels": {
+      "fr": "Comté de Västernorrland",
+      "en": "Västernorrland County",
+      "pt": "Västernorrland",
+      "lt": "Vesternorlandas",
+      "lv": "Vesternorlandes lēne",
+      "uk": "Вестерноррланд",
+      "it": "Västernorrland",
+      "es": "Provincia de Västernorrland",
+      "et": "Västernorrlandi lään",
+      "ru": "Вестерноррланд",
+      "pl": "Västernorrland"
+    },
+    "alternate_names": [
+      "Vaesternorrland",
+      "Vaesternorrland County"
+    ]
+  },
+  {
+    "country_code": "SE",
+    "code": "SE-25",
+    "name": "Västmanlands län",
+    "native_name": "Västmanlands län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2664179",
+    "labels": {
+      "fr": "Comté de Västmanland",
+      "en": "Västmanland County",
+      "pt": "Västmanland",
+      "lt": "Vestmanlandas",
+      "lv": "Vestmanlandes lēne",
+      "uk": "Вестманланд",
+      "it": "Västmanland",
+      "es": "Provincia de Västmanland",
+      "et": "Västmanlandi lään",
+      "ru": "Вестманланд",
+      "pl": "Västmanland"
+    },
+    "alternate_names": [
+      "Vaestmanland",
+      "Vaestmanland County"
+    ]
+  },
+  {
+    "country_code": "SE",
+    "code": "SE-26",
+    "name": "Stockholms län",
+    "native_name": "Stockholms län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "2673722",
+    "labels": {
+      "fr": "Comté de Stockholm",
+      "de": "Stockholm",
+      "en": "Stockholm County",
+      "es": "Estocolmo",
+      "pt": "Estocolmo"
+    }
+  },
+  {
+    "country_code": "SE",
+    "code": "SE-27",
+    "name": "Skåne län",
+    "native_name": "Skåne län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337385",
+    "labels": {
+      "fr": "Comté de Skåne",
+      "en": "Skåne County",
+      "pt": "Escânia",
+      "it": "contea della Scania",
+      "ru": "Сконе",
+      "lt": "Skonės lėnas",
+      "lv": "Skones lēne",
+      "uk": "лен Сконе",
+      "es": "Provincia de Escania",
+      "et": "Skåne lään",
+      "pl": "Skania"
+    },
+    "alternate_names": [
+      "Skane",
+      "Skane County",
+      "Skåne"
+    ]
+  },
+  {
+    "country_code": "SE",
+    "code": "SE-28",
+    "name": "Västra Götalands län",
+    "native_name": "Västra Götalands län",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3337386",
+    "labels": {
+      "fr": "Comté de Västra Götaland",
+      "en": "Västra Götaland County",
+      "es": "Provincia de Västra Götaland",
+      "it": "contea di Västra Götaland",
+      "et": "Västra Götalandi lään",
+      "lt": "Vestra Jotalando lėnas",
+      "lv": "Vesterjētlandes lēne",
+      "uk": "лен Вестра-Йоталанд",
+      "ru": "Вестра-Гёталанд",
+      "pt": "condado da Västra Götaland"
+    },
+    "alternate_names": [
+      "Vaestra Goetaland",
+      "Vaestra Goetaland County",
+      "Västra Götaland"
+    ]
+  }
+]

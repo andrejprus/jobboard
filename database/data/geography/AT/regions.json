@@ -1,0 +1,194 @@
+[
+  {
+    "country_code": "AT",
+    "code": "AT-1",
+    "name": "Burgenland",
+    "native_name": "Burgenland",
+    "type": "state",
+    "source": "geonames",
+    "external_id": "2781194",
+    "labels": {
+      "lt": "Burgenlandas",
+      "ru": "Бургенланд",
+      "lv": "Burgenlande",
+      "uk": "Бургенланд"
+    }
+  },
+  {
+    "country_code": "AT",
+    "code": "AT-2",
+    "name": "Kärnten",
+    "native_name": "Kärnten",
+    "type": "state",
+    "source": "geonames",
+    "external_id": "2774686",
+    "labels": {
+      "pl": "Karyntia",
+      "es": "Carintia",
+      "fr": "Carinthie",
+      "en": "Carinthia",
+      "et": "Kärnteni liidumaa",
+      "it": "Carinzia",
+      "lt": "Karintija",
+      "pt": "Caríntia",
+      "ru": "Каринтия",
+      "lv": "Karintija",
+      "uk": "Каринтія"
+    },
+    "alternate_names": [
+      "Kaernten"
+    ]
+  },
+  {
+    "country_code": "AT",
+    "code": "AT-3",
+    "name": "Niederösterreich",
+    "native_name": "Niederösterreich",
+    "type": "state",
+    "source": "geonames",
+    "external_id": "2770542",
+    "labels": {
+      "es": "Baja Austria",
+      "fr": "Basse-Autriche",
+      "en": "Lower Austria",
+      "pl": "Dolna Austria",
+      "et": "Alam-Austria",
+      "it": "Bassa Austria",
+      "lt": "Žemutinė Austrija",
+      "pt": "Baixa Áustria",
+      "ru": "Нижняя Австрия",
+      "lv": "Lejasaustrija",
+      "uk": "Нижня Австрія"
+    },
+    "alternate_names": [
+      "Niederoesterreich"
+    ]
+  },
+  {
+    "country_code": "AT",
+    "code": "AT-4",
+    "name": "Oberösterreich",
+    "native_name": "Oberösterreich",
+    "type": "state",
+    "source": "geonames",
+    "external_id": "2769848",
+    "labels": {
+      "en": "Upper Austria",
+      "fr": "Haute-Autriche",
+      "it": "Alta Austria",
+      "ru": "Верхняя Австрия",
+      "es": "Alta Austria",
+      "pt": "Alta Áustria",
+      "lt": "Aukštutinė Austrija",
+      "lv": "Augšaustrija",
+      "uk": "Верхня Австрія",
+      "et": "Ülem-Austria",
+      "pl": "Górna Austria"
+    },
+    "alternate_names": [
+      "Oberoesterreich"
+    ]
+  },
+  {
+    "country_code": "AT",
+    "code": "AT-5",
+    "name": "Land Salzburg",
+    "native_name": "Land Salzburg",
+    "type": "state",
+    "source": "geonames",
+    "external_id": "2766823",
+    "labels": {
+      "fr": "État de Salzbourg",
+      "it": "Stato di Salisburgo",
+      "ru": "Зальцбург",
+      "pl": "Salzburg",
+      "pt": "Salzburgo",
+      "lt": "Zalcburgas",
+      "lv": "Zalcburga",
+      "uk": "Зальцбург",
+      "en": "State of Salzburg",
+      "es": "Estado de Salzburgo",
+      "et": "Salzburgi liidumaa"
+    }
+  },
+  {
+    "country_code": "AT",
+    "code": "AT-6",
+    "name": "Steiermark",
+    "native_name": "Steiermark",
+    "type": "state",
+    "source": "geonames",
+    "external_id": "2764581",
+    "labels": {
+      "en": "Styria",
+      "fr": "Styrie",
+      "it": "Stiria",
+      "es": "Estiria",
+      "lt": "Štirija",
+      "et": "Steiermargi liidumaa",
+      "lv": "Štīrija",
+      "uk": "Штирія",
+      "pl": "Styria",
+      "pt": "Estíria",
+      "ru": "Штирия"
+    }
+  },
+  {
+    "country_code": "AT",
+    "code": "AT-7",
+    "name": "Tirol",
+    "native_name": "Tirol",
+    "type": "state",
+    "source": "geonames",
+    "external_id": "2763586",
+    "labels": {
+      "it": "Tirolo",
+      "fr": "Tyrol",
+      "en": "Tyrol",
+      "ru": "Тироль",
+      "lt": "Tirolis",
+      "lv": "Tirole",
+      "uk": "Тіроль",
+      "et": "Tirool",
+      "pl": "Tyrol"
+    }
+  },
+  {
+    "country_code": "AT",
+    "code": "AT-8",
+    "name": "Vorarlberg",
+    "native_name": "Vorarlberg",
+    "type": "state",
+    "source": "geonames",
+    "external_id": "2762300",
+    "labels": {
+      "lt": "Forarlbergas",
+      "lv": "Forarlberga",
+      "ru": "Форарльберг",
+      "uk": "Форарльберг"
+    }
+  },
+  {
+    "country_code": "AT",
+    "code": "AT-9",
+    "name": "Wien",
+    "native_name": "Wien",
+    "type": "state",
+    "source": "geonames",
+    "external_id": "2761367",
+    "labels": {
+      "en": "State of Vienna",
+      "es": "Estado de Viena",
+      "de": "Bundesland Wien",
+      "fr": "État de Vienne",
+      "pl": "Wiedeń",
+      "it": "Stato di Vienna",
+      "pt": "Viana",
+      "ru": "Вена",
+      "uk": "Відень"
+    },
+    "alternate_names": [
+      "Vienna"
+    ]
+  }
+]

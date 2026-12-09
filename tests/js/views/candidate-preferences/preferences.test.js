@@ -14,19 +14,40 @@ const defaults = { desired_job_title: 'Backend developer', preferred_countries: 
 const dictionaries = {
     categories: [{ id: 8, name: 'Engineering' }],
     industries: [{ id: 18, name: 'Technology' }],
-    countries: [{ id: 10, code: 'lt', name: 'Lithuania' }, { id: 11, code: 'lv', name: 'Latvia' }],
-    regions: [{ id: 20, code: 'vilnius-region', name: 'Vilnius region', parent_id: 10 }],
-    cities: [{ id: 21, code: 'vilnius', name: 'Vilnius', parent_id: 20 }, { id: 22, code: 'riga', name: 'Riga', parent_id: 11 }],
     employment_types: [{ id: 30, name: 'Full time' }],
     work_formats: [{ id: 40, code: 'remote', name: 'Remote' }],
     contract_types: [{ id: 50, code: 'permanent', name: 'Permanent' }],
     currencies: [{ id: 60, code: 'eur', name: 'Euro' }],
 };
 
+const lithuania = { id: 10, code: 'LT', name: 'Lithuania' };
+const county = { id: 20, code: 'LT-VL', name: 'Vilnius County', country_id: 10 };
+const vilnius = { id: 21, name: 'Vilnius', country_id: 10, region_id: 20 };
+
+async function choose(wrapper, suffix, name) {
+    const input = wrapper.get(`#preferred_countries${suffix}`);
+    await input.trigger('focus');
+    const choices = wrapper.get(`[id="${input.attributes('aria-controls')}"]`);
+    const match = choices.findAll('[role="option"]').find((option) => option.text().includes(name));
+    await match.trigger('click');
+    await flushPromises();
+}
+
+async function addVilnius(wrapper) {
+    await choose(wrapper, '', 'Lithuania');
+    await choose(wrapper, '-region', 'Vilnius County');
+    await choose(wrapper, '-city', 'Vilnius');
+    await wrapper.findAll('button').find((button) => button.text() === 'Add location preference').trigger('click');
+}
+
 function get(path, preferences = defaults) {
     if (path === root + '/preferences') return { data: { data: preferences } };
     if (path === root + '/privacy') return { data: { data: { recommendations_enabled: true } } };
     if (path.startsWith(reference)) return { data: { data: dictionaries[path.slice(reference.length)] ?? [] } };
+    if (path === '/v1/countries') return { data: { data: [lithuania] } };
+    if (path === '/v1/countries/LT') return { data: { data: lithuania } };
+    if (path === '/v1/countries/LT/regions') return { data: { data: [county] } };
+    if (path === '/v1/regions/20/cities') return { data: { data: [vilnius] } };
     throw new Error(`Unexpected GET ${path}`);
 }
 
@@ -56,11 +77,9 @@ describe('work preferences', () => {
 
     it('filters incompatible location choices and submits only the preferences changed by the candidate', async () => {
         const { wrapper } = await view();
-        await wrapper.find('#preferred_countries').setValue(['LT']);
-        await wrapper.find('#preferred_regions').setValue(['20']);
-        expect(wrapper.find('#preferred_cities').text()).toContain('Vilnius');
-        expect(wrapper.find('#preferred_cities').text()).not.toContain('Riga');
-        await wrapper.find('#preferred_cities').setValue(['21']);
+        await addVilnius(wrapper);
+        expect(api.get).toHaveBeenCalledWith('/v1/regions/20/cities', expect.any(Object));
+        expect(wrapper.find('[aria-label="Remove Vilnius"]').exists()).toBe(true);
         await wrapper.find('#expected_salary_min').setValue('3400.25');
         await wrapper.find('#expected_salary_currency').setValue('EUR');
         await wrapper.find('#expected_salary_period').setValue('monthly');
@@ -83,14 +102,14 @@ describe('work preferences', () => {
     it('distinguishes removing a preference from selecting No and links server validation to the field', async () => {
         const { wrapper } = await view();
         await wrapper.find('#willing_to_relocate option').setValue();
-        await wrapper.find('#preferred_cities').setValue(['21']);
+        await addVilnius(wrapper);
         api.patch.mockRejectedValue(httpError(422, { errors: { 'preferred_cities.0': ['Choose a city in the selected region.'] } }));
         await wrapper.find('form').trigger('submit');
         await flushPromises();
 
-        expect(api.patch).toHaveBeenCalledWith(root + '/preferences', { willing_to_relocate: null, preferred_cities: [21] }, undefined);
-        expect(wrapper.find('#preferred_cities').attributes('aria-invalid')).toBe('true');
-        expect(wrapper.find('a[href="#preferred_cities"]').text()).toContain('Choose a city in the selected region.');
+        expect(api.patch).toHaveBeenCalledWith(root + '/preferences', { willing_to_relocate: null, preferred_countries: ['LT'], preferred_regions: [20], preferred_cities: [21] }, undefined);
+        expect(wrapper.find('#preferred_countries-city').attributes('aria-invalid')).toBe('true');
+        expect(wrapper.find('a[href="#preferred_countries-city"]').text()).toContain('Choose a city in the selected region.');
         expect(wrapper.find('#willing_to_relocate').find('option:checked').text()).toBe('No preference');
         wrapper.unmount();
     });

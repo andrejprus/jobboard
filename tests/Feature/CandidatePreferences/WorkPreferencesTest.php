@@ -72,9 +72,9 @@ class WorkPreferencesTest extends TestCase
     public function test_catalog_choices_and_availability_round_trip(): void
     {
         $candidate = $this->seeker();
-        $country = DB::table('reference_entries')->where(['kind' => 'countries', 'code' => 'lt'])->value('id');
-        $region = $this->reference('regions', 'vilnius-region', 'Vilnius region', $country);
-        $city = $this->reference('cities', 'vilnius', 'Vilnius', $region);
+        $county = $this->geographicRegion('LT', 'LT-VL', 'Vilniaus apskritis');
+        $region = $county->id;
+        $city = $this->geographicCity($county, 'Vilnius')->id;
         $industry = $this->reference('industries', 'technology', 'Technology');
         $this->reference('contract_types', 'permanent', 'Permanent');
         $employment = JobType::factory()->create();
@@ -104,10 +104,8 @@ class WorkPreferencesTest extends TestCase
     public function test_location_hierarchy_and_salary_range_are_validated_across_partial_updates(): void
     {
         $candidate = $this->seeker();
-        $lithuania = DB::table('reference_entries')->where(['kind' => 'countries', 'code' => 'lt'])->value('id');
-        $latvia = DB::table('reference_entries')->where(['kind' => 'countries', 'code' => 'lv'])->value('id');
-        $vilnius = $this->reference('regions', 'vilnius-region', 'Vilnius region', $lithuania);
-        $riga = $this->reference('cities', 'riga', 'Riga', $latvia);
+        $vilnius = $this->geographicRegion('LT', 'LT-VL', 'Vilniaus apskritis')->id;
+        $riga = $this->geographicCity($this->geographicRegion('LV', 'LV-RIX', 'Rīga'), 'Rīga')->id;
         Sanctum::actingAs($candidate);
 
         $this->patchJson(self::API.'/preferences', [

@@ -1,0 +1,233 @@
+[
+  {
+    "country_code": "AL",
+    "code": "AL-40",
+    "name": "Qarku i Beratit",
+    "native_name": "Qarku i Beratit",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "865730",
+    "labels": {
+      "en": "Berat County",
+      "ru": "область Берат",
+      "es": "Condado de Berat",
+      "fr": "Comté de Bérat",
+      "de": "Bezirk Berat",
+      "pt": "Condado de Berat"
+    }
+  },
+  {
+    "country_code": "AL",
+    "code": "AL-41",
+    "name": "Qarku i Dibrës",
+    "native_name": "Qarku i Dibrës",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "865731",
+    "labels": {
+      "en": "Dibër County",
+      "ru": "область Дибра",
+      "es": "Condado de Díber",
+      "fr": "Comté de Dibër",
+      "de": "Bezirk Dibër",
+      "pt": "Condado de Diber"
+    },
+    "alternate_names": [
+      "Diber County",
+      "Qarku i Dibres"
+    ]
+  },
+  {
+    "country_code": "AL",
+    "code": "AL-42",
+    "name": "Qarku i Durrësit",
+    "native_name": "Qarku i Durrësit",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3344947",
+    "labels": {
+      "en": "Durrës County",
+      "ru": "область Дуррес",
+      "es": "Condado de Durrës",
+      "fr": "Comté de Durrës",
+      "de": "Bezirk Durrës",
+      "pt": "Condado de Durrës"
+    },
+    "alternate_names": [
+      "Durres County",
+      "Qarku i Durresit"
+    ]
+  },
+  {
+    "country_code": "AL",
+    "code": "AL-43",
+    "name": "Qarku i Elbasanit",
+    "native_name": "Qarku i Elbasanit",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "865732",
+    "labels": {
+      "en": "Elbasan County",
+      "ru": "область Эльбасан",
+      "es": "Condado de Elbasan",
+      "fr": "Comté d'Elbasan",
+      "de": "Bezirk Elbasan",
+      "pt": "Condado de Elbasan"
+    }
+  },
+  {
+    "country_code": "AL",
+    "code": "AL-44",
+    "name": "Qarku i Fierit",
+    "native_name": "Qarku i Fierit",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3344948",
+    "labels": {
+      "en": "Fier County",
+      "ru": "область Фиери",
+      "es": "Condado de Fier",
+      "fr": "Comté de Fier",
+      "de": "Bezirk Fier",
+      "pt": "Condado de Fier"
+    }
+  },
+  {
+    "country_code": "AL",
+    "code": "AL-45",
+    "name": "Qarku i Gjirokastrës",
+    "native_name": "Qarku i Gjirokastrës",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "865733",
+    "labels": {
+      "en": "Gjirokastër County",
+      "ru": "область Гирокастра",
+      "es": "Condado de Gjirokastër",
+      "fr": "Comté de Gjirokastër",
+      "de": "Bezirk Gjirokastër",
+      "pt": "Condado de Gjirokastër"
+    },
+    "alternate_names": [
+      "Gjirokaster County",
+      "Qarku i Gjirokastres"
+    ]
+  },
+  {
+    "country_code": "AL",
+    "code": "AL-46",
+    "name": "Qarku i Korçës",
+    "native_name": "Qarku i Korçës",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "865734",
+    "labels": {
+      "en": "Korçë County",
+      "ru": "область Корча",
+      "es": "Condado de Korçë",
+      "fr": "Comté de Korçë",
+      "de": "Bezirk Korçë",
+      "pt": "Condado de Korçë"
+    },
+    "alternate_names": [
+      "Korce County",
+      "Qarku i Korces"
+    ]
+  },
+  {
+    "country_code": "AL",
+    "code": "AL-47",
+    "name": "Qarku i Kukësit",
+    "native_name": "Qarku i Kukësit",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "865735",
+    "labels": {
+      "en": "Kukës County",
+      "ru": "область Кукес",
+      "es": "Condado de Kukes",
+      "fr": "Comté de Kukës",
+      "de": "Bezirk Kukës",
+      "pt": "Condado de Kukës"
+    },
+    "alternate_names": [
+      "Kukes County",
+      "Qarku i Kukesit"
+    ]
+  },
+  {
+    "country_code": "AL",
+    "code": "AL-48",
+    "name": "Qarku i Lezhës",
+    "native_name": "Qarku i Lezhës",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3344949",
+    "labels": {
+      "en": "Lezhë County",
+      "ru": "область Лежа",
+      "es": "Condado de Lezhë",
+      "fr": "Comté de Lezhë",
+      "de": "Bezirk Lezhë",
+      "pt": "Condado de Lezhë"
+    },
+    "alternate_names": [
+      "Lezhe County",
+      "Qarku i Lezhes"
+    ]
+  },
+  {
+    "country_code": "AL",
+    "code": "AL-49",
+    "name": "Qarku i Shkodrës",
+    "native_name": "Qarku i Shkodrës",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3344950",
+    "labels": {
+      "en": "Shkodër County",
+      "ru": "область Шкодер",
+      "es": "Condado de Shkodër",
+      "fr": "Comté de Shkodër",
+      "de": "Bezirk Shkodër",
+      "pt": "Condado de Shkodër"
+    },
+    "alternate_names": [
+      "Qarku i Shkodres",
+      "Shkoder County"
+    ]
+  },
+  {
+    "country_code": "AL",
+    "code": "AL-50",
+    "name": "Tirana",
+    "native_name": "Tirana",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3344951",
+    "labels": {
+      "ru": "область Тирана"
+    }
+  },
+  {
+    "country_code": "AL",
+    "code": "AL-51",
+    "name": "Qarku i Vlorës",
+    "native_name": "Qarku i Vlorës",
+    "type": "county",
+    "source": "geonames",
+    "external_id": "3344952",
+    "labels": {
+      "en": "Vlorë County",
+      "ru": "область Влёра",
+      "es": "Condado de Vlorë",
+      "fr": "Comté de Vlorë",
+      "de": "Bezirk Vlorë",
+      "pt": "Condado de Vlorë"
+    },
+    "alternate_names": [
+      "Qarku i Vlores",
+      "Vlore County"
+    ]
+  }
+]

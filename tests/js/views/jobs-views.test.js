@@ -143,7 +143,9 @@ describe('JobIndex', () => {
             '/jobs': (config) => page([makeJob()], { current_page: config.params.page, last_page: 3, total: 30 }),
         });
         const { wrapper } = await mountPage(JobIndex, { path: '/jobs' });
-        const [prev, next] = wrapper.findAll('button');
+        const pageButton = (label) => wrapper.findAll('button').find((button) => button.text() === label);
+        const prev = pageButton('Previous');
+        const next = pageButton('Next');
         expect(wrapper.text()).toContain('Page 1 of 3');
         expect(prev.attributes('disabled')).toBeDefined();
 
@@ -152,7 +154,7 @@ describe('JobIndex', () => {
         expect(api.get).toHaveBeenLastCalledWith('/jobs', { params: { page: 2, search: '', category_id: '', type: '' } });
         expect(wrapper.text()).toContain('Page 2 of 3');
 
-        await wrapper.findAll('button')[0].trigger('click');
+        await pageButton('Previous').trigger('click');
         await flushPromises();
         expect(api.get).toHaveBeenLastCalledWith('/jobs', { params: { page: 1, search: '', category_id: '', type: '' } });
     });

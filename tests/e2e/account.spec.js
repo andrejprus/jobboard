@@ -1,26 +1,47 @@
 import { expect, test } from '@playwright/test';
-import { currentAccount, sessionHeaders, signIn } from './helpers';
+import { chooseCountry, currentAccount, sessionHeaders, signIn } from './helpers';
 
 for (const audience of ['candidate', 'employer']) {
     test(`${audience} registration uses its actual account and company workflow`, async ({ page }) => {
+        const geographyCookies = [];
+        page.on('response', (response) => {
+            if (/\/api\/v1\/(countries|regions|cities)(?:[/?]|$)/.test(response.url())) {
+                geographyCookies.push(response.headerValues('set-cookie'));
+            }
+        });
         await page.goto(`/register/${audience}`);
         await page.getByLabel('First name').fill('Marija');
         await page.getByLabel('Last name').fill('Petrauskaitė');
         await page.getByRole('textbox', { name: 'Email address', exact: true }).fill(`e2e-${audience}@example.test`);
-        await page.getByLabel('Your country').selectOption({ label: 'Lithuania' });
+        await chooseCountry(page, 'Your country', 'Lithuania');
+        if (audience === 'candidate') {
+            await page.getByRole('combobox', { name: 'Region', exact: true }).fill('Vilnius County');
+            await page.getByRole('listbox', { name: 'Region', exact: true }).getByRole('option', { name: 'Vilnius County LT-VL' }).click();
+            await page.getByRole('combobox', { name: 'City', exact: true }).fill('Vilnius');
+            await page.getByRole('listbox', { name: 'City', exact: true }).getByRole('option', { name: 'Vilnius City', exact: true }).click();
+        }
         await page.getByLabel('Preferred language').selectOption('en');
         await page.locator('#password').fill('A private test password');
         await page.locator('#password_confirmation').fill('A private test password');
         if (audience === 'employer') {
             await page.getByLabel('Company name').fill('Workflow Test Company');
-            await page.getByLabel('Registration country').selectOption({ label: 'Lithuania' });
+            await chooseCountry(page, 'Registration country', 'Lithuania');
             await page.locator('#phone').fill('+37060012345');
         }
         await page.getByRole('checkbox', { name: /accept the JobBoard terms/i }).check();
         await expect(page.getByRole('checkbox', { name: /updates and offers/i })).not.toBeChecked();
+        const request = page.waitForRequest((request) => request.url().endsWith(`/account/register/${audience}`));
         await page.getByRole('button', { name: /create account/i }).click();
+        const submitted = (await request).postDataJSON();
+        expect(submitted.country_code).toBe('LT');
+        if (audience === 'candidate') {
+            expect(submitted.region_id).toEqual(expect.any(Number));
+            expect(submitted.city_id).toEqual(expect.any(Number));
+        }
         await expect(page).toHaveURL(/\/email\/verify/);
         const account = await currentAccount(page);
+        expect(geographyCookies.length).toBeGreaterThan(0);
+        expect((await Promise.all(geographyCookies)).flat()).toEqual([]);
         expect(account.cabinet).toBe(audience);
         if (audience === 'employer') expect(account.company.name).toBe('Workflow Test Company');
     });

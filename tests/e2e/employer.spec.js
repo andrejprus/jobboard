@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { currentAccount, signIn } from './helpers';
+import { chooseCountry, currentAccount, signIn } from './helpers';
 import { anonymousJob, audienceGet, jobFormPath, jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
 
 test('employer saves and reloads a private vacancy draft, resolves publication errors, then edits, pauses and closes the listing', async ({ page, request }) => {
@@ -171,13 +171,15 @@ test('employer moves an applicant through the ATS, scores an interview and recei
             return [start, end].map((date) =>
                 new Date(date.getTime() - date.getTimezoneOffset() * 60 * 1000).toISOString().slice(0, 16));
         });
-        await page.getByLabel(/^Start \(/).fill(start);
-        await page.getByLabel(/^End \(/).fill(end);
+        await page.getByLabel('Start', { exact: true }).fill(start);
+        await page.getByLabel('End', { exact: true }).fill(end);
         await page.getByLabel('Address or meeting URL').fill('https://meet.example.test/workspace-interview');
         await page.getByLabel('Preparation instructions').fill('Prepare a short walkthrough of a recent project.');
         const invitation = responseFor(page, 'POST', '/api/v1/employer/interviews');
         await page.getByRole('button', { name: 'Send invitation' }).click();
-        const { data: interview } = await jsonFrom(await invitation, 201);
+        const invitationResponse = await invitation;
+        expect(invitationResponse.request().postDataJSON()).not.toHaveProperty('timezone');
+        const { data: interview } = await jsonFrom(invitationResponse, 201);
         await expect(page.getByText('Interview invitation created.')).toBeVisible();
 
         await applicant.goto(`/candidate/interviews?application_id=${application.id}`);
@@ -204,12 +206,12 @@ test('team access scopes company switching and revoked memberships stop revealin
         await member.getByLabel('First name').fill('Asta');
         await member.getByLabel('Last name').fill('Recruiter');
         await member.getByRole('textbox', { name: 'Email address', exact: true }).fill(memberEmail);
-        await member.getByLabel('Your country').selectOption({ label: 'Lithuania' });
+        await chooseCountry(member, 'Your country', 'Lithuania');
         await member.getByLabel('Preferred language').selectOption('en');
         await member.locator('#password').fill('Private fixture passphrase');
         await member.locator('#password_confirmation').fill('Private fixture passphrase');
         await member.getByLabel('Company name').fill(secondCompany);
-        await member.getByLabel('Registration country').selectOption({ label: 'Lithuania' });
+        await chooseCountry(member, 'Registration country', 'Lithuania');
         await member.getByLabel('Company phone').fill('+37060012345');
         await member.getByRole('checkbox', { name: /accept the JobBoard terms/i }).check();
         await member.getByRole('button', { name: /create account/i }).click();

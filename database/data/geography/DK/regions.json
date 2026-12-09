@@ -1,0 +1,119 @@
+[
+  {
+    "country_code": "DK",
+    "code": "DK-17",
+    "name": "Region Hovedstaden",
+    "native_name": "Region Hovedstaden",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "6418538",
+    "labels": {
+      "fr": "Hovedstaden",
+      "en": "Capital Region",
+      "de": "Hauptstadtregion",
+      "es": "Región Capital",
+      "pt": "Região da Capital"
+    }
+  },
+  {
+    "country_code": "DK",
+    "code": "DK-18",
+    "name": "Region Midtjylland",
+    "native_name": "Region Midtjylland",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "6418539",
+    "labels": {
+      "fr": "Jutland-Central",
+      "en": "Central Jutland",
+      "es": "Jutlandia Central",
+      "it": "Jutland centrale",
+      "et": "Kesk-Jüütimaa",
+      "lt": "Vidurio Jutlandijos regionas",
+      "lv": "Vidusjitlandes reģions",
+      "uk": "Центральна Ютландія",
+      "pl": "Jutlandia Środkowa",
+      "pt": "Jutlândia Central",
+      "ru": "Центральная Ютландия",
+      "de": "Region Mitteljütland"
+    }
+  },
+  {
+    "country_code": "DK",
+    "code": "DK-19",
+    "name": "Region Nordjylland",
+    "native_name": "Region Nordjylland",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "6418540",
+    "labels": {
+      "fr": "Jutland-du-Nord",
+      "en": "North Denmark",
+      "de": "Region Nordjütland",
+      "pt": "Jutlândia do Norte",
+      "lt": "Šiaurės Jutlandijos regionas",
+      "lv": "Ziemeļjitlandes reģions",
+      "uk": "Північна Ютландія",
+      "it": "Jutland settentrionale",
+      "es": "Jutlandia Septentrional",
+      "et": "Põhja-Jüütimaa piirkond",
+      "ru": "Северная Ютландия",
+      "pl": "Jutlandia Północna"
+    },
+    "alternate_names": [
+      "North Denmark Region"
+    ]
+  },
+  {
+    "country_code": "DK",
+    "code": "DK-20",
+    "name": "Region Sjælland",
+    "native_name": "Region Sjælland",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "6418541",
+    "labels": {
+      "fr": "Sjælland",
+      "en": "Region Zealand",
+      "es": "Región de Selandia",
+      "it": "Selandia",
+      "et": "Sjællandi piirkond",
+      "lt": "Zelandijos regionas",
+      "uk": "Зеландія",
+      "pl": "Zelandia",
+      "pt": "Zelândia",
+      "ru": "Зеландия",
+      "de": "Region Seeland"
+    },
+    "alternate_names": [
+      "Region Sjaelland",
+      "Zealand"
+    ]
+  },
+  {
+    "country_code": "DK",
+    "code": "DK-21",
+    "name": "Region Syddanmark",
+    "native_name": "Region Syddanmark",
+    "type": "region",
+    "source": "geonames",
+    "external_id": "6418542",
+    "labels": {
+      "fr": "Danemark-du-Sud",
+      "en": "Region South Denmark",
+      "es": "Dinamarca Meridional",
+      "it": "Danimarca meridionale",
+      "et": "Lõuna-Taani piirkond",
+      "lt": "Pietų Danijos regionas",
+      "lv": "Dienviddānijas reģions",
+      "uk": "Південна Данія",
+      "pl": "Dania Południowa",
+      "pt": "Dinamarca do Sul",
+      "ru": "Южная Дания",
+      "de": "Region Süddänemark"
+    },
+    "alternate_names": [
+      "South Denmark"
+    ]
+  }
+]
