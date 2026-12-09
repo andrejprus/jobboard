@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Http\Requests\Skills;
+
+use App\Rules\Fields;
+use Illuminate\Foundation\Http\FormRequest;
+use SanderMuller\FluentValidation\HasFluentRules;
+
+final class SearchSkillsRequest extends FormRequest
+{
+    use HasFluentRules;
+
+    public function rules(): array
+    {
+        return [
+            'query' => Fields::text(100)->nullable(),
+        ];
+    }
+}

@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Services\Integrations;
+
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+final class CareerFileStorage
+{
+    private const PREFIXES = ['career-avatars/', 'career-certificates/', 'career-portfolio/'];
+
+    private const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+    public static function store(UploadedFile $file, string $directory, string $kind): array
+    {
+        $path = $file->store($directory, 'local');
+        abort_unless(is_string($path), 503, 'The document could not be stored.');
+
+        return [
+            'id' => (string) Str::uuid(),
+            'kind' => $kind,
+            'path' => $path,
+            'name' => self::filename($file->getClientOriginalName()),
+            'mime' => $file->getMimeType() ?? 'application/octet-stream',
+        ];
+    }
+
+    public static function read(array $asset, bool $inline = false): StreamedResponse
+    {
+        $path = $asset['path'] ?? '';
+        $disk = Storage::disk('local');
+        abort_unless(self::safe($path) && $disk->exists($path), 404);
+
+        $headers = ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff'];
+        if ($inline && in_array($asset['mime'] ?? null, self::IMAGE_TYPES, true)) {
+            return $disk->response($path, self::filename($asset['name'] ?? 'image'), $headers + ['Content-Type' => $asset['mime']]);
+        }
+
+        return $disk->download($path, self::filename($asset['name'] ?? 'document'), $headers + ['Content-Type' => 'application/octet-stream']);
+    }
+
+    public static function remove(?string $path): void
+    {
+        if ($path && self::safe($path)) {
+            Storage::disk('local')->delete($path);
+        }
+    }
+
+    private static function safe(string $path): bool
+    {
+        return Str::startsWith($path, self::PREFIXES) && ! str_contains($path, '\\')
+            && array_intersect(['', '.', '..'], explode('/', $path)) === [];
+    }
+
+    private static function filename(string $name): string
+    {
+        $name = basename(str_replace('\\', '/', $name));
+
+        return $name === '' || preg_match('/[\x00-\x1F\x7F]/', $name) ? 'document' : mb_substr($name, 0, 200);
+    }
+}

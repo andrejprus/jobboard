@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Http\Resources\Applications;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class ApplicationSummaryResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'job_id' => $this->job_id,
+            'user_id' => $this->user_id,
+            'cover_letter' => $this->cover_letter,
+            'answers' => $this->screening_answers ?? [],
+            'status' => $this->withdrawn_at ? 'withdrawn' : $this->status,
+            'created_at' => $this->created_at?->toIso8601String(),
+            'resume_version_id' => $this->resume_version_id,
+            'job' => $this->whenLoaded('job', fn () => [
+                ...$this->job->only(['id', 'title', 'slug', 'location', 'status']),
+                'company' => $this->job->company->only(['id', 'name', 'slug']),
+            ]),
+            'user' => $this->whenLoaded('user', fn () => $this->user->only(['id', 'name'])),
+        ];
+    }
+}

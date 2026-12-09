@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Services\JobOffers;
+
+use App\Actions\AtsPipeline\TransitionApplicationStage;
+use App\Actions\Notifications\SendCabinetNotification;
+use App\Data\JobOffers\OfferTerms;
+use App\Models\Applications\Application;
+use App\Models\JobOffers\RecruitmentOffer;
+use App\Models\Users\User;
+use App\Queries\Applications\ApplicationQuery;
+use App\Queries\JobOffers\RecruitmentOffers;
+use App\Rules\JobOffers\ValidApplicationStatusTransition;
+use App\Services\AtsPipeline\RecruitmentStage;
+use App\Services\CompanyTeams\CompanyAccess;
+use App\Services\ContentManagement\RichTextDocument;
+use App\Services\Notifications\RecruitmentActivity;
+use App\Services\Recruitment\RecruitmentScope;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+final readonly class OfferLifecycle
+{
+    public function __construct(private SendCabinetNotification $notifications) {}
+
+    public static function assertOpen(Application $application): void
+    {
+        abort_unless(self::isOpen($application), 409, __('recruitment_offers.application_closed'));
+    }
+
+    public static function isOpen(Application $application): bool
+    {
+        return $application->withdrawn_at === null
+            && ! in_array($application->public_status ?? $application->status, ['hired', 'rejected', 'closed', 'offer_accepted'], true);
+    }
+
+    public static function assertManualStageAllowed(Application $application, int $company, string $status): void
+    {
+        $latest = RecruitmentOffers::forApplication($application, $company)->orderByDesc('version')->first(['status', 'expires_on']);
+        abort_unless(
+            ValidApplicationStatusTransition::allows($status, $latest?->displayStatus()),
+            409,
+            __('recruitment_offers.stage_conflict'),
+        );
+    }
+
+    public function withdrawWithApplication(Application $application): void
+    {
+        $offer = RecruitmentOffer::query()->where('application_id', $application->id)
+            ->where('status', 'sent')->first();
+        if ($offer && ! $offer->expired()) {
+            $this->changeState($offer, 'withdrawn', $application->user_id);
+        }
+    }
+
+    public function employerApplication(RecruitmentScope $scope, int $id, string $ability = CompanyAccess::OFFERS_MANAGE): Application
+    {
+        return ApplicationQuery::withCases($scope, $ability)->lockForUpdate()->findOrFail($id);
+    }
+
+    public function normalizeTerms(OfferTerms $terms): array
+    {
+        $fields = ['title' => $terms->title, 'terms' => $terms->terms, 'expires_on' => $terms->expiresOn];
+        if ($terms->document === null) {
+            return $fields;
+        }
+
+        $document = RichTextDocument::document($terms->document, 'terms_document', RecruitmentOffer::TERMS_LIMIT);
+        $terms = Str::trim(RichTextDocument::plain($document));
+        if ($terms === '') {
+            throw ValidationException::withMessages([
+                'terms_document' => __('validation.required', ['attribute' => __('validation.attributes')['terms'] ?? 'terms']),
+            ]);
+        }
+
+        return [...$fields, 'terms' => $terms, 'terms_document' => $document];
+    }
+
+    public function assertRevision(RecruitmentOffer $offer, int $revision): void
+    {
+        abort_unless($offer->revision === $revision, 409, __('recruitment_offers.stale'));
+    }
+
+    public function changeState(RecruitmentOffer $offer, string $status, int $actor): void
+    {
+        $offer->forceFill(['status' => $status, 'revision' => $offer->revision + 1])->save();
+        $this->audit($offer, $actor, $status);
+    }
+
+    public function audit(RecruitmentOffer $offer, int $actor, string $event): void
+    {
+        RecruitmentActivity::record($offer->company_id, $actor, 'offer.'.$event, 'offer', $offer->id, [
+            'application_id' => $offer->application_id, 'version' => $offer->version, 'revision' => $offer->revision,
+        ]);
+    }
+
+    public function closePublicOffer(RecruitmentOffer $offer, Application $application, int $actor): void
+    {
+        if (self::isOpen($application) && ($application->public_status ?? $application->status) === 'offer') {
+            $this->publicStatus($offer, $application, $actor, 'reviewed');
+        }
+    }
+
+    public function publicStatus(RecruitmentOffer $offer, Application $application, int $actor, string $status): void
+    {
+        $stages = RecruitmentStage::forCompany($offer->company_id);
+        $previous = RecruitmentStage::currentKey($application, $stages);
+        $stage = $stages->firstWhere('public_status', $status)['key'] ?? $previous;
+        TransitionApplicationStage::record($application, $offer->company_id, $actor, $previous, $stage, $status);
+    }
+
+    public function notify(Application $application, string $event): void
+    {
+        $candidate = User::query()->findOrFail($application->user_id);
+        $locale = $candidate->preferred_locale;
+        $this->notifications->handle(
+            $candidate,
+            __("recruitment_offers.notifications.$event.title", locale: $locale),
+            __("recruitment_offers.notifications.$event.message", locale: $locale),
+        );
+    }
+}

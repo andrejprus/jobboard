@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Queries\CandidateProfiles;
+
+use App\Models\CandidateProfiles\Profile;
+use App\Models\CandidateProfiles\ProfileEntry;
+use App\Models\Resumes\Resume;
+use App\Models\Users\User;
+
+final class CareerProfile
+{
+    public function describe(User $user): array
+    {
+        $profile = Profile::query()->where('user_id', $user->id)->value('data') ?? [];
+        $skills = $user->skills()->orderBy('skills.name')->get(['skills.id', 'skills.name'])
+            ->map(fn ($skill) => $skill->only(['id', 'name']));
+
+        $entryTypes = ProfileEntry::query()->where('user_id', $user->id)->distinct()->pluck('type')->all();
+
+        return [
+            'user' => $user,
+            'profile' => $profile,
+            'skills' => $skills,
+            'completion' => self::completion(
+                $profile,
+                $skills->isNotEmpty(),
+                $entryTypes,
+                Resume::query()->where('user_id', $user->id)->exists(),
+            ),
+        ];
+    }
+
+    public static function completion(array $profile, bool $hasSkills, array $entryTypes, bool $hasResume): array
+    {
+        $items = [
+            'headline' => filled($profile['headline'] ?? null),
+            'summary' => filled($profile['about'] ?? null),
+            'location' => filled($profile['country'] ?? null) && filled($profile['city'] ?? null),
+            'profession' => filled($profile['profession'] ?? null),
+            'skills' => $hasSkills,
+            'experience' => in_array('work', $entryTypes, true),
+            'education' => in_array('education', $entryTypes, true) || in_array('certificate', $entryTypes, true),
+            'languages' => in_array('language', $entryTypes, true),
+            'preferences' => filled($profile['job_preferences']['desired_job_title'] ?? null)
+                || filled($profile['job_preferences']['desired_categories'] ?? null)
+                || filled($profile['preferences']['desired_positions'] ?? null),
+            'resume' => $hasResume,
+        ];
+
+        return [
+            'percent' => (int) round(count(array_filter($items)) / count($items) * 100),
+            'missing' => array_keys(array_filter($items, fn (bool $present) => ! $present)),
+        ];
+    }
+}
