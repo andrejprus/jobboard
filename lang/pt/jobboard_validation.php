@@ -54,4 +54,5 @@ return [
     'job_extend_before_publication' => 'Prolongue o prazo desta vaga antes de a publicar.',
     'job_extend_archived' => 'Não é possível prolongar o prazo de vagas arquivadas.',
     'active_jobs_limit' => 'Esta empresa atingiu o limite de vagas ativas.',
+    'job_publish_new' => 'Publique este rascunho como uma nova vaga.',
 ];

@@ -159,6 +159,7 @@ return [
     'uuid' => 'Lauko :attribute reikšmė turi būti galiojantis UUID.',
     'custom' => [],
     'attributes' => [
+        'data_json' => 'JSON duomenys',
         'first_name' => 'vardas',
         'last_name' => 'pavardė',
         'title' => 'pavadinimas',

@@ -159,6 +159,7 @@ return [
     'uuid' => 'El campo :attribute debe ser un UUID válido.',
     'custom' => [],
     'attributes' => [
+        'data_json' => 'datos JSON',
         'first_name' => 'nombre de pila',
         'last_name' => 'apellidos',
         'title' => 'título',

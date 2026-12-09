@@ -90,7 +90,7 @@ final class ChatMessages
         $manifest = [];
         foreach ($uploads as $upload) {
             $digest = hash_file('sha256', $upload->path());
-            abort_unless(is_string($digest), 422, 'The attachment could not be read.');
+            abort_unless(is_string($digest), 422, __('jobboard_validation.readable_attachment'));
             $extension = ChatAttachmentUpload::extension($upload);
             $manifest[] = [
                 'name' => $this->safeName($upload->getClientOriginalName(), $upload->getClientOriginalExtension()),

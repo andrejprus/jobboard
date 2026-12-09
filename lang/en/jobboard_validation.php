@@ -54,4 +54,5 @@ return [
     'job_extend_before_publication' => 'Extend this job before publication.',
     'job_extend_archived' => 'Archived jobs cannot be extended.',
     'active_jobs_limit' => 'This company has reached its active job limit.',
+    'job_publish_new' => 'Publish a new vacancy to make this draft a job listing.',
 ];

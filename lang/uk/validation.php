@@ -159,6 +159,7 @@ return [
     'uuid' => 'Поле :attribute має бути коректним UUID ідентифікатором.',
     'custom' => [],
     'attributes' => [
+        'data_json' => 'дані JSON',
         'first_name' => 'ім’я',
         'last_name' => 'прізвище',
         'title' => 'заголовок',

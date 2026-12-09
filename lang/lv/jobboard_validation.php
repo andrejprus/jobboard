@@ -54,4 +54,5 @@ return [
     'job_extend_before_publication' => 'Pirms publicēšanas pagariniet vakances termiņu.',
     'job_extend_archived' => 'Arhivētas vakances termiņu nevar pagarināt.',
     'active_jobs_limit' => 'Uzņēmums sasniedzis aktīvo vakanču limitu.',
+    'job_publish_new' => 'Publicējiet šo melnrakstu kā jaunu darba sludinājumu.',
 ];

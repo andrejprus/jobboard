@@ -54,4 +54,5 @@ return [
     'job_extend_before_publication' => 'Amplía la vigencia de esta vacante antes de publicarla.',
     'job_extend_archived' => 'Las vacantes archivadas no se pueden prorrogar.',
     'active_jobs_limit' => 'La empresa alcanzó el límite de vacantes activas.',
+    'job_publish_new' => 'Publica este borrador como una nueva vacante.',
 ];

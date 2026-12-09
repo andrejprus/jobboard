@@ -32,10 +32,10 @@ final readonly class PublishJobForm
             $job = $draft->job_id === null ? null : $drafts->editableJob($draft->job_id);
             if ($job === null) {
                 abort_unless(CompanyAccess::allows($actor, $company, CompanyAccess::JOBS_MANAGE), 403);
-                abort_unless($publish, 422, 'Publish a new vacancy to make this draft a job listing.');
+                abort_unless($publish, 422, __('jobboard_validation.job_publish_new'));
             } else {
                 abort_unless(hash_equals($draft->source_fingerprint, JobDrafts::fingerprint($job)), 409, 'The vacancy changed after this draft was opened. Open a fresh draft before updating the vacancy.');
-                abort_if($publish && $job->archived_at !== null, 422, 'Copy an archived vacancy to publish it again.');
+                abort_if($publish && $job->archived_at !== null, 422, __('jobboard_validation.job_archive_copy'));
             }
 
             if ($publish || $job?->isAvailable()) {
@@ -109,7 +109,7 @@ final readonly class PublishJobForm
         abort_if(DB::table('company_admin_reviews')->where(['company_id' => $company->id, 'publishing_restricted' => true])->exists(), 403, 'Job publication is restricted for this company.');
         $limit = (int) PlatformSetting::get('max_active_jobs_per_employer', 0);
         abort_if($limit > 0 && $company->jobs()->available()->when($job !== null, fn ($jobs) => $jobs->whereKeyNot($job->id))
-            ->count() >= $limit, 422, 'This company has reached its active job limit.');
+            ->count() >= $limit, 422, __('jobboard_validation.active_jobs_limit'));
     }
 
     private function projection(array $data): array

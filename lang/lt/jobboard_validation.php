@@ -54,4 +54,5 @@ return [
     'job_extend_before_publication' => 'Prieš skelbdami pratęskite skelbimo galiojimą.',
     'job_extend_archived' => 'Archyvuoto skelbimo galiojimo pratęsti negalima.',
     'active_jobs_limit' => 'Įmonė pasiekė aktyvių skelbimų limitą.',
+    'job_publish_new' => 'Paskelbkite šį juodraštį kaip naują darbo skelbimą.',
 ];

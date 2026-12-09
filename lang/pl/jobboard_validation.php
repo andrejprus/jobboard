@@ -54,4 +54,5 @@ return [
     'job_extend_before_publication' => 'Przed publikacją przedłuż ważność tej oferty.',
     'job_extend_archived' => 'Nie można przedłużyć zarchiwizowanej oferty.',
     'active_jobs_limit' => 'Firma osiągnęła limit aktywnych ofert.',
+    'job_publish_new' => 'Opublikuj ten szkic jako nową ofertę pracy.',
 ];

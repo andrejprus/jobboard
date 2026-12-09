@@ -54,4 +54,5 @@ return [
     'job_extend_before_publication' => 'Proroga questa offerta prima di pubblicarla.',
     'job_extend_archived' => 'Le offerte archiviate non si possono prorogare.',
     'active_jobs_limit' => 'Questa azienda ha raggiunto il limite di offerte attive.',
+    'job_publish_new' => 'Pubblica questa bozza come una nuova offerta di lavoro.',
 ];

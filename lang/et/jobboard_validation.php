@@ -54,4 +54,5 @@ return [
     'job_extend_before_publication' => 'Pikendage enne avaldamist kuulutuse kehtivust.',
     'job_extend_archived' => 'Arhiveeritud kuulutuse kehtivust ei saa pikendada.',
     'active_jobs_limit' => 'Ettevõte on jõudnud aktiivsete kuulutuste piirini.',
+    'job_publish_new' => 'Avaldage see mustand uue töökuulutusena.',
 ];

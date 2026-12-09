@@ -54,4 +54,5 @@ return [
     'job_extend_before_publication' => 'Prolongez cette offre avant de la publier.',
     'job_extend_archived' => 'Les offres archivées ne peuvent pas être prolongées.',
     'active_jobs_limit' => 'Cette entreprise a atteint le nombre maximal d’offres actives.',
+    'job_publish_new' => 'Publiez ce brouillon comme nouvelle offre d’emploi.',
 ];

@@ -159,6 +159,7 @@ return [
     'uuid' => ':Attribute jābūt derīgam UUID.',
     'custom' => [],
     'attributes' => [
+        'data_json' => 'JSON dati',
         'first_name' => 'vārds',
         'last_name' => 'uzvārds',
         'title' => 'virsraksts',

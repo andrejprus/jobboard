@@ -159,6 +159,7 @@ return [
     'uuid' => 'Значение поля :attribute должно быть корректным UUID.',
     'custom' => [],
     'attributes' => [
+        'data_json' => 'данные JSON',
         'first_name' => 'имя',
         'last_name' => 'фамилия',
         'title' => 'заголовок',

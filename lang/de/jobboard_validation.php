@@ -54,4 +54,5 @@ return [
     'job_extend_before_publication' => 'Verlängern Sie diese Stellenanzeige vor der Veröffentlichung.',
     'job_extend_archived' => 'Archivierte Stellenanzeigen können nicht verlängert werden.',
     'active_jobs_limit' => 'Das Unternehmen hat die Höchstzahl aktiver Stellenanzeigen erreicht.',
+    'job_publish_new' => 'Veröffentlichen Sie diesen Entwurf als neue Stellenanzeige.',
 ];

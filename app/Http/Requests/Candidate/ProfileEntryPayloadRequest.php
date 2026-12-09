@@ -30,7 +30,9 @@ abstract class ProfileEntryPayloadRequest extends FormRequest
         try {
             $fields = json_decode($validated['data_json'], true, depth: 32, flags: JSON_THROW_ON_ERROR);
         } catch (JsonException) {
-            throw ValidationException::withMessages(['data_json' => __('validation.json', ['attribute' => 'data json'])]);
+            throw ValidationException::withMessages([
+                'data_json' => __('validation.json', ['attribute' => __('validation.attributes.data_json')]),
+            ]);
         }
         abort_unless(is_array($fields) && ($fields === [] || ! array_is_list($fields)), 422, __('career_validation.invalid_entry_fields'));
         $this->merge(['data' => $fields]);

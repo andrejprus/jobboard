@@ -159,6 +159,7 @@ return [
     'uuid' => ':Attribute peab olema õige UUID',
     'custom' => [],
     'attributes' => [
+        'data_json' => 'JSON-andmed',
         'first_name' => 'eesnimi',
         'last_name' => 'perekonnanimi',
         'title' => 'pealkiri',

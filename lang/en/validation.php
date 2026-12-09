@@ -159,6 +159,7 @@ return [
     'custom' => [
     ],
     'attributes' => [
+        'data_json' => 'data JSON',
         'first_name' => 'first name',
         'last_name' => 'last name',
         'title' => 'title',

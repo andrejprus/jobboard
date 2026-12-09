@@ -159,6 +159,7 @@ return [
     'uuid' => 'Pole :attribute musi być poprawnym identyfikatorem UUID.',
     'custom' => [],
     'attributes' => [
+        'data_json' => 'dane JSON',
         'first_name' => 'imię',
         'last_name' => 'nazwisko',
         'title' => 'tytuł',
