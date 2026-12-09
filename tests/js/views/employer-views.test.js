@@ -12,6 +12,17 @@ vi.mock('@/services/api', async (importOriginal) => ({
 }));
 
 const sam = { id: 7, name: 'Sam Seeker', email: 'sam@example.com' };
+
+// The open chat dialog's backdrop and panel, found by role rather than by test hooks:
+// the backdrop is the fixed, aria-hidden layer; the panel is the box around the message box and the buttons.
+function chatDialogParts(wrapper) {
+    const modal = wrapper.find('[data-test="chat-modal"]');
+    const overlay = modal.findAll('[aria-hidden="true"]').find((el) => el.classes().includes('fixed'));
+    const buttons = modal.findAll('button').map((b) => b.element);
+    let panel = modal.find('textarea').element;
+    while (!buttons.every((b) => panel.contains(b))) panel = panel.parentElement;
+    return { modal, overlay, panel };
+}
 const dashboardJobs = [
     {
         id: 42,
@@ -114,6 +125,68 @@ describe('EmployerDashboard', () => {
         expect(wrapper.find('[data-test="chat-modal"]').exists()).toBe(true);
         expect(wrapper.find('[data-test="chat-modal"] textarea').element.value).toBe('Hello');
         expect(router.currentRoute.value.fullPath).toBe('/employer/dashboard');
+    });
+
+    // jsdom has no layout or painting, so this checks the DOM that decides what paints on top.
+    it('regression: the chat dialog panel is a positioned box after the overlay, so it is stacked above it', async () => {
+        respondByUrl(api.get, { '/employer/applications': dashboardJobs });
+        const { wrapper } = await mountPage(EmployerDashboard, { path: '/employer/dashboard', user: employer });
+        await wrapper.find('[data-test="application"] button').trigger('click');
+        const { modal, overlay, panel } = chatDialogParts(wrapper);
+
+        // Positioned boxes with z-index auto in one stacking context paint in document order: the panel
+        // must be positioned and come after the full-screen overlay. Tailwind v4's bare `transform` is a no-op.
+        const panelClasses = [...panel.classList];
+        expect(panelClasses.some((c) => ['relative', 'absolute', 'fixed', 'sticky'].includes(c))).toBe(true);
+        expect(panelClasses).not.toContain('transform');
+        expect(overlay.element.contains(panel)).toBe(false);
+        expect(overlay.element.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        // nothing between the panel and the dialog root opens a lower stacking context
+        const between = [];
+        for (let el = panel.parentElement; el !== modal.element; el = el.parentElement) between.push(...el.classList);
+        expect(between.filter((c) => /^(z-|transform|opacity-|relative|absolute|fixed|sticky)/.test(c))).toEqual([]);
+
+        // canonical v4 translucent backdrop
+        expect(overlay.classes()).toContain('bg-gray-500/75');
+        expect(modal.find('.opacity-75').exists()).toBe(false);
+
+        // an accessible modal dialog labelled by its heading
+        expect(modal.attributes('role')).toBe('dialog');
+        expect(modal.attributes('aria-modal')).toBe('true');
+        expect(modal.find(`#${modal.attributes('aria-labelledby')}`).text()).toBe('Start Conversation with Sam Seeker');
+    });
+
+    it('regression: the chat dialog closes from its overlay or Escape, focuses the message box, and Send posts through the api client', async () => {
+        respondByUrl(api.get, { '/employer/applications': dashboardJobs });
+        api.post.mockResolvedValue({ data: { conversation: { id: 78 }, message: { id: 1 } } });
+        const { wrapper, router } = await mountPage(EmployerDashboard, { path: '/employer/dashboard', user: employer, attachTo: document.body });
+        const modal = () => wrapper.find('[data-test="chat-modal"]');
+        const openChat = async () => {
+            await wrapper.find('[data-test="application"] button').trigger('click');
+            await flushPromises();
+        };
+
+        await openChat();
+        await chatDialogParts(wrapper).overlay.trigger('click');
+        expect(modal().exists()).toBe(false);
+        expect(api.post).not.toHaveBeenCalled();
+
+        await openChat();
+        expect(document.activeElement).toBe(modal().find('textarea').element);
+        await modal().find('textarea').trigger('keydown', { key: 'Escape' });
+        expect(modal().exists()).toBe(false);
+
+        await openChat();
+        // a click inside the panel leaves the dialog open
+        await modal().find('h3').trigger('click');
+        expect(modal().exists()).toBe(true);
+        await modal().find('textarea').setValue('Hello Sam');
+        await modal().findAll('button').find((b) => b.text() === 'Send Message').trigger('click');
+        await flushPromises();
+
+        expect(api.post).toHaveBeenCalledWith('/conversations', { seeker_id: 7, job_listing_id: 42, message: 'Hello Sam' });
+        expect(modal().exists()).toBe(false);
+        expect(router.currentRoute.value.fullPath).toBe('/chat?id=78');
     });
 
     it('asks for a message before sending and closes with Cancel', async () => {

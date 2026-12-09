@@ -12,6 +12,9 @@ const menu = (wrapper) => wrapper.find('[role="dialog"]');
 const menuOpen = (wrapper) => menu(wrapper).element.style.display !== 'none';
 const openMenu = (wrapper) => wrapper.find('button[type="button"]').trigger('click');
 const desktopLinks = (wrapper) => wrapper.findAll('nav a').map((a) => a.text());
+// the desktop group on the right of the header that holds the account actions
+const desktopActions = (wrapper) => wrapper.findAll('nav > div').find((d) => d.text().includes('Log out')).findAll('a, button').map((el) => el.text());
+const mobileActions = (wrapper) => menu(wrapper).findAll('a, button').map((el) => el.text()).slice(-5);
 
 describe('App shell', () => {
     it('shows guests the main navigation with log in and register', async () => {
@@ -38,6 +41,50 @@ describe('App shell', () => {
         expect(links).toEqual(expect.arrayContaining(['Profile', 'Messages']));
         expect(links).not.toContain('Dashboard');
         expect(links).not.toContain('Post a Job');
+    });
+
+    // jsdom has no layout, so these check the DOM the layout depends on.
+    it('regression: every desktop header item stays on one line for guests, seekers and employers', async () => {
+        for (const user of [null, seeker, employer]) {
+            const { wrapper } = await mountPage(App, { path: '/', user });
+            const who = user?.role ?? 'guest';
+            // every piece of header text shown at lg and up (the hamburger button is lg:hidden)
+            const items = wrapper
+                .find('nav')
+                .findAll('a, button, span')
+                .filter((el) => el.text().trim() && !el.element.closest('.lg\\:hidden'));
+            expect(items.length, who).toBeGreaterThanOrEqual(user ? 7 : 6);
+            // white-space is inherited: each item, or an ancestor, must forbid wrapping
+            const wrappable = items.filter((el) => !el.element.closest('.whitespace-nowrap, .truncate')).map((el) => el.text().trim());
+            expect(wrappable, who).toEqual([]);
+        }
+
+        // the long-ish user name only shows from xl up, cut short if needed, with the full name as a tooltip
+        const { wrapper } = await mountPage(App, { path: '/', user: employer });
+        const name = wrapper.find('nav').findAll('span').find((s) => s.text() === 'Erin Employer');
+        expect(name.classes()).toEqual(expect.arrayContaining(['hidden', 'xl:block', 'truncate']));
+        expect(name.element.parentElement.getAttribute('title')).toBe('Erin Employer');
+    });
+
+    it('regression: employer header actions put Dashboard and Post a Job before Log out, with Log out last', async () => {
+        const { wrapper } = await mountPage(App, { path: '/', user: employer });
+        expect(desktopActions(wrapper)).toEqual(['Profile', 'Messages', 'Dashboard', 'Post a Job', 'Log out']);
+        // the mobile menu uses the same order
+        expect(mobileActions(wrapper)).toEqual(['Profile', 'Messages', 'Dashboard', 'Post a Job', 'Log out']);
+
+        const asSeeker = await mountPage(App, { path: '/', user: seeker });
+        expect(desktopActions(asSeeker.wrapper)).toEqual(['Profile', 'Messages', 'Log out']);
+    });
+
+    it('regression: the page shell is a full-height flex column whose main area grows, so the footer sits at the bottom', async () => {
+        const { wrapper } = await mountPage(App, { path: '/about', user: null });
+        const root = wrapper.element;
+        expect([...root.classList]).toEqual(expect.arrayContaining(['flex', 'flex-col', 'min-h-screen']));
+        // header, main and footer are the column's items, and only main grows
+        expect([...root.children].map((el) => el.tagName)).toEqual(['HEADER', 'MAIN', 'FOOTER']);
+        expect(wrapper.find('main').classes()).toContain('grow');
+        expect(wrapper.find('header').classes()).not.toContain('grow');
+        expect(wrapper.find('footer').classes()).not.toContain('grow');
     });
 
     it('logs out from the header and returns home', async () => {

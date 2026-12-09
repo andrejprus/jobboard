@@ -1,5 +1,5 @@
 // G6: the Vitest suite passes, every frontend source file is in the coverage report with 100%
-// function coverage (measured in this run), every JS regression test named in .unlazy/bugs.json
+// function coverage (measured in this run), every JS regression test named in .unlazy/bugs-js.json
 // passed, and EnvKit's running Vite (public/hot) is left alone.
 import fs from 'node:fs';
 import path from 'node:path';

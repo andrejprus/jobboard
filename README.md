@@ -54,6 +54,26 @@ npm run build        # or let EnvKit run `npm run dev` (Laravel dev: Vite + queu
 
 Seeded employer account: `employer@example.com` / `password`. Mail goes to EnvKit's Mailpit.
 
+## 🧪 Testing
+
+**Backend** (PHPUnit 13): tests live in `tests/Feature` and `tests/Unit` and use an in-memory SQLite database (set in `phpunit.xml`), so they never touch `database/database.sqlite`. They need PHP 8.6. EnvKit selects it for this project only when the shell's working directory is the lowercase path `~/Library/Application Support/envkit/projects/jobboard`; under the capitalised `EnvKit` path the shim picks the global default (8.5). Run `php -v` to confirm.
+
+```bash
+cd ~/"Library/Application Support/envkit/projects/jobboard"
+php -v                # should report PHP 8.6
+composer test         # php artisan config:clear, then php artisan test
+# coverage (pcov ships with EnvKit's PHP 8.6)
+php -d extension=pcov -d pcov.enabled=1 vendor/bin/phpunit --coverage-text
+```
+
+**Frontend** (Vitest 5 with jsdom and `@vue/test-utils`): tests live in `tests/js`. The config is `vitest.config.js`, separate from `vite.config.js` and without the Laravel and Tailwind plugins. Coverage uses the v8 provider and writes `coverage/`, which is git-ignored. Do not run `npm run dev` yourself while EnvKit serves the site: EnvKit runs its own Vite dev server (it writes `public/hot`).
+
+```bash
+npm test                  # vitest run
+npm run test:coverage     # v8 coverage, writes coverage/
+npm run build             # production build check
+```
+
 ## 📄 License
 This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
 

@@ -85,7 +85,7 @@ function decode(s) {
 
 const REQUIRED_IDS = {
     php: [...Array(16)].map((_, i) => `B${i + 1}`),
-    js: [...Array(11)].map((_, i) => `F${i + 1}`),
+    js: [...Array(24)].map((_, i) => `F${i + 1}`),
 };
 
 // Each suite owns its own inventory file (.unlazy/bugs-php.json, .unlazy/bugs-js.json) so the

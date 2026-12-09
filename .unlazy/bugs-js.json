@@ -181,5 +181,31 @@
     "tests": [
       "regression: resume alerts shows a load failure"
     ]
+  },
+  {
+    "id": "F22",
+    "suite": "js",
+    "summary": "Found in a real-browser review: the employer dashboard \"Start Conversation\" dialog used the Tailwind v3 modal pattern, where the panel relied on the bare `transform` class to stack above the backdrop. In v4 that class does nothing, so the static panel painted under the fixed overlay and the textarea and Send button could not be clicked. The panel is now `relative` (positioned, after the overlay), the no-op `transform` is gone, the backdrop is a single `bg-gray-500/75` layer that closes the dialog on click, Escape closes it, focus moves to the message box, and the dialog is labelled by its heading.",
+    "tests": [
+      "regression: the chat dialog panel is a positioned box after the overlay, so it is stacked above it",
+      "regression: the chat dialog closes from its overlay or Escape, focuses the message box, and Send posts through the api client"
+    ]
+  },
+  {
+    "id": "F23",
+    "suite": "js",
+    "summary": "Found in a real-browser review: for employers the desktop header ran out of room, so the user name, Log out and Post a Job wrapped onto 2-3 lines (nav 136px tall). The nav is now whitespace-nowrap with a gap between groups, the centre links use lg:gap-x-6 xl:gap-x-10, the user name shows from xl up (truncated, with a tooltip), and the employer actions run Profile, Messages, Dashboard, Post a Job, Log out (same order as the mobile menu).",
+    "tests": [
+      "regression: every desktop header item stays on one line for guests, seekers and employers",
+      "regression: employer header actions put Dashboard and Post a Job before Log out, with Log out last"
+    ]
+  },
+  {
+    "id": "F24",
+    "suite": "js",
+    "summary": "Found in a real-browser review: the app shell root was min-h-screen but not a flex column, so main grow did nothing and short pages (/about, /contact, /employer/alerts, 404) left a large empty area below the footer. The root is now flex min-h-screen flex-col and main grows, so the footer sits at the bottom of short pages.",
+    "tests": [
+      "regression: the page shell is a full-height flex column whose main area grows, so the footer sits at the bottom"
+    ]
   }
 ]

@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { nextTick, onMounted, ref, useTemplateRef } from 'vue';
 import { useRouter } from 'vue-router';
 import api, { errorMessage } from '@/services/api';
 import StatusBadge from '@/components/StatusBadge.vue';
@@ -15,13 +15,17 @@ const selectedJob = ref(null);
 const chatMessage = ref('');
 const chatError = ref('');
 const sending = ref(false);
+const messageInput = useTemplateRef('messageInput');
 
-const openChatModal = (application, job) => {
+const openChatModal = async (application, job) => {
     selectedApplication.value = application;
     selectedJob.value = job;
     chatMessage.value = '';
     chatError.value = '';
     showChatModal.value = true;
+    // move keyboard focus into the dialog, onto the message box
+    await nextTick();
+    messageInput.value?.focus();
 };
 
 const closeChatModal = () => {
@@ -143,18 +147,17 @@ onMounted(loadApplications);
     </div>
 
     <!-- Chat Initiation Modal -->
-    <div v-if="showChatModal" class="fixed z-50 inset-0 overflow-y-auto" role="dialog" aria-modal="true" data-test="chat-modal">
-        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <div class="fixed inset-0 transition-opacity" aria-hidden="true">
-                <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
-            </div>
-            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-            <div class="inline-block align-middle bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6">
+    <div v-if="showChatModal" class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="chat-modal-title" data-test="chat-modal" @keydown.esc="closeChatModal">
+        <!-- Backdrop: clicking it cancels, like the Cancel button. -->
+        <div class="fixed inset-0 bg-gray-500/75" aria-hidden="true" data-test="chat-modal-overlay" @click="closeChatModal"></div>
+        <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+            <!-- `relative` makes the panel a positioned box after the fixed backdrop, so it paints (and takes clicks) above it. -->
+            <div class="relative w-full overflow-hidden rounded-lg bg-white px-4 pt-5 pb-4 text-left shadow-xl sm:my-8 sm:max-w-lg sm:p-6" data-test="chat-modal-panel">
                 <div>
-                    <h3 class="text-lg leading-6 font-medium text-gray-900">Start Conversation with {{ selectedApplication?.user?.name }}</h3>
+                    <h3 id="chat-modal-title" class="text-lg leading-6 font-medium text-gray-900">Start Conversation with {{ selectedApplication?.user?.name }}</h3>
                     <div class="mt-2">
                         <p class="text-sm text-gray-500">Respond to their application for "{{ selectedJob?.title }}".</p>
-                        <textarea v-model="chatMessage" rows="4" aria-label="Message" class="mt-4 block w-full shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm border border-gray-300 rounded-md" placeholder="Enter your message..."></textarea>
+                        <textarea ref="messageInput" v-model="chatMessage" rows="4" aria-label="Message" class="mt-4 block w-full shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm border border-gray-300 rounded-md" placeholder="Enter your message..."></textarea>
                         <p v-if="chatError" class="mt-2 text-sm text-red-600" role="alert" data-test="chat-error">{{ chatError }}</p>
                     </div>
                 </div>

@@ -25,9 +25,11 @@ const navigation = [
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-50">
+  <div class="flex min-h-screen flex-col bg-slate-50">
+    <!-- A full-height flex column: <main> grows, so the footer sits at the bottom of short pages. -->
     <header class="bg-white shadow">
-      <nav class="mx-auto flex max-w-7xl items-center justify-between p-6 lg:px-8" aria-label="Global">
+      <!-- whitespace-nowrap (inherited by every item): header entries never wrap onto a second line. -->
+      <nav class="mx-auto flex max-w-7xl items-center justify-between gap-x-6 p-6 whitespace-nowrap lg:px-8" aria-label="Global">
         <div class="flex lg:flex-1">
           <router-link to="/" class="-m-1.5 p-1.5">
             <span class="text-2xl font-bold text-gray-900">Job Board</span>
@@ -39,7 +41,7 @@ const navigation = [
             <Bars3Icon class="h-6 w-6" aria-hidden="true" />
           </button>
         </div>
-        <div class="hidden lg:flex lg:gap-x-12">
+        <div class="hidden lg:flex lg:gap-x-6 xl:gap-x-10">
             <router-link 
             v-for="item in navigation" 
             :key="item.name" 
@@ -55,15 +57,16 @@ const navigation = [
              <router-link to="/register" class="text-sm font-semibold leading-6 text-white bg-primary-600 px-3 py-2 rounded-md hover:bg-primary-500">Register</router-link>
         </div>
         <div class="hidden lg:flex lg:flex-1 lg:justify-end lg:gap-x-4 items-center" v-else>
-             <div class="flex items-center gap-x-2">
-                <UserCircleIcon class="h-8 w-8 text-gray-500" />
-                <span class="text-sm font-semibold leading-6 text-gray-900">{{ authStore.user?.name }}</span>
+             <!-- the name shows from xl up (cut short if very long); below xl only the icon, with the name as its tooltip -->
+             <div class="flex items-center gap-x-2" :title="authStore.user?.name">
+                <UserCircleIcon class="h-8 w-8 shrink-0 text-gray-500" aria-hidden="true" />
+                <span class="hidden max-w-40 truncate text-sm font-semibold leading-6 text-gray-900 xl:block">{{ authStore.user?.name }}</span>
              </div>
              <router-link to="/profile" class="text-sm font-semibold leading-6 text-gray-900 hover:text-primary-600">Profile</router-link>
              <router-link to="/chat" class="text-sm font-semibold leading-6 text-gray-900 hover:text-primary-600">Messages</router-link>
-             <button @click="handleLogout" class="text-sm font-semibold leading-6 text-gray-900 hover:text-red-600">Log out</button>
              <router-link v-if="authStore.user?.role === 'employer'" to="/employer/dashboard" class="text-sm font-semibold leading-6 text-gray-900 hover:text-primary-600">Dashboard</router-link>
              <router-link v-if="authStore.user?.role === 'employer'" to="/jobs/create" class="text-sm font-semibold leading-6 text-white bg-primary-600 px-3 py-2 rounded-md hover:bg-primary-500">Post a Job</router-link>
+             <button @click="handleLogout" class="text-sm font-semibold leading-6 text-gray-900 hover:text-red-600">Log out</button>
         </div>
       </nav>
       <!-- Mobile menu, show/hide based on menu state. -->
