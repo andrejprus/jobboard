@@ -104,3 +104,7 @@ Found by the browser review (G9)
 - F22 The dashboard's chat dialog panel paints under its overlay: in Tailwind v4 the bare `transform` utility no longer creates a stacking context, so the overlay covers the panel and swallows every click.
 - F23 The desktop header wraps for employers: Log out and Post a Job break over several lines at common widths.
 - F24 The footer does not sit at the bottom of short pages; the page background shows below it.
+
+## macOS disk cleanup on 2026-12-09
+
+The requested safe cleanup removed npm downloads, unreferenced pnpm packages, and Cargo's intermediate debug artifacts. Free space on the Data volume rose from 119 MiB to 69.8 GiB. The local site returned HTTP 200 and SQLite's read-only `quick_check` returned `ok`. Cargo will rebuild the debug cache as needed. [Acceptance criteria and verification](.unlazy/disk-cleanup-2026-12-09/GATES.md)
