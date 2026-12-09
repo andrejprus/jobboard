@@ -13,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 final class TeamController
@@ -38,7 +39,7 @@ final class TeamController
         $company = $context->require(CompanyAccess::JOBS_VIEW);
         $data = $request->validate([
             'job_id' => ['required', 'integer', 'min:1'],
-            'ability' => ['nullable', \Illuminate\Validation\Rule::in([CompanyAccess::APPLICATIONS_MANAGE, CompanyAccess::APPLICATIONS_VIEW, CompanyAccess::TASKS_MANAGE])],
+            'ability' => ['nullable', Rule::in([CompanyAccess::APPLICATIONS_MANAGE, CompanyAccess::APPLICATIONS_VIEW, CompanyAccess::TASKS_MANAGE])],
         ]);
         $jobId = (int) $data['job_id'];
         abort_unless(CompanyAccess::allows($request->user(), $company, CompanyAccess::JOBS_VIEW, $jobId), 404);

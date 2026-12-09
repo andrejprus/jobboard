@@ -12,18 +12,31 @@ use Illuminate\Support\Facades\DB;
 final class CompanyAccess
 {
     public const JOBS_VIEW = 'jobs.view';
+
     public const JOBS_MANAGE = 'jobs.manage';
+
     public const APPLICATIONS_VIEW = 'applications.view';
+
     public const APPLICATIONS_MANAGE = 'applications.manage';
+
     public const CANDIDATES_SEARCH = 'candidates.search';
+
     public const COMPANY_MANAGE = 'company.manage';
+
     public const TEAM_MANAGE = 'team.manage';
+
     public const ANALYTICS_VIEW = 'analytics.view';
+
     public const INTERVIEWS_MANAGE = 'interviews.manage';
+
     public const NOTES_VIEW = 'notes.view';
+
     public const SCORECARDS_WRITE = 'scorecards.write';
+
     public const TASKS_MANAGE = 'tasks.manage';
+
     public const TALENT_MANAGE = 'talent.manage';
+
     public const STAGES_MANAGE = 'stages.manage';
 
     public const ROLES = [

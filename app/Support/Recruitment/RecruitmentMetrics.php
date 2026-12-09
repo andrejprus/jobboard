@@ -80,8 +80,8 @@ final readonly class RecruitmentMetrics
 
         return $apps->select([])->join('job_listings', 'job_listings.id', '=', 'applications.job_id')
             ->selectRaw($expression.' AS label, COUNT(*) AS applications')
-            ->selectRaw("SUM(CASE WHEN ".self::STATUS." = 'hired' THEN 1 ELSE 0 END) AS hires")
-            ->selectRaw("SUM(CASE WHEN ".self::STATUS." = 'rejected' THEN 1 ELSE 0 END) AS rejections")
+            ->selectRaw('SUM(CASE WHEN '.self::STATUS." = 'hired' THEN 1 ELSE 0 END) AS hires")
+            ->selectRaw('SUM(CASE WHEN '.self::STATUS." = 'rejected' THEN 1 ELSE 0 END) AS rejections")
             ->groupBy('label')->when($group === 'job', fn (Builder $query) => $query->groupBy('job_listings.id'))
             ->orderByDesc($group === 'month' ? 'label' : 'applications')
             ->limit(100)->get()->map(fn (object $row) => (array) $row)->all();

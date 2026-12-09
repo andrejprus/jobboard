@@ -3,15 +3,15 @@
 use App\Http\Controllers\Api\CandidateController;
 use App\Http\Controllers\Api\JobController;
 use App\Http\Controllers\Api\V1\Admin\VerificationDocumentController;
-use App\Http\Controllers\Api\V1\Employer\InterviewController;
-use App\Http\Controllers\Api\V1\Employer\PipelineController;
-use App\Http\Controllers\Api\V1\Employer\TeamController;
-use App\Http\Controllers\Api\V1\Employer\WorkspaceController;
 use App\Http\Controllers\Api\V1\Employer\ActivityController;
 use App\Http\Controllers\Api\V1\Employer\AnalyticsController;
+use App\Http\Controllers\Api\V1\Employer\InterviewController;
+use App\Http\Controllers\Api\V1\Employer\PipelineController;
 use App\Http\Controllers\Api\V1\Employer\ScorecardController;
 use App\Http\Controllers\Api\V1\Employer\TalentPoolController;
 use App\Http\Controllers\Api\V1\Employer\TaskController;
+use App\Http\Controllers\Api\V1\Employer\TeamController;
+use App\Http\Controllers\Api\V1\Employer\WorkspaceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/companies', [WorkspaceController::class, 'companies'])->name('companies');

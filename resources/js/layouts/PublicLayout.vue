@@ -64,10 +64,10 @@ const navigation = [
           </button>
         </div>
         <div class="hidden lg:flex lg:gap-x-6 xl:gap-x-10">
-            <router-link 
-            v-for="item in navigation" 
-            :key="item.name" 
-            :to="item.to" 
+            <router-link
+            v-for="item in navigation"
+            :key="item.name"
+            :to="item.to"
             class="text-sm font-semibold leading-6 text-gray-900 hover:text-primary-600"
             active-class="text-primary-600 font-bold"
           >
@@ -105,10 +105,10 @@ const navigation = [
                 <div class="mt-6 flow-root">
                     <div class="-my-6 divide-y divide-gray-500/10">
                         <div class="space-y-2 py-6">
-                            <router-link 
-                                v-for="item in navigation" 
-                                :key="item.name" 
-                                :to="item.to" 
+                            <router-link
+                                v-for="item in navigation"
+                                :key="item.name"
+                                :to="item.to"
                                 class="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50"
                                 active-class="text-primary-600 bg-gray-50"
                                 @click="mobileMenuOpen = false"
