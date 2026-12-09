@@ -48,6 +48,13 @@ export const routes = [
         children: [
             { path: 'login', name: 'login', component: () => import('../views/Auth/LoginView.vue'), meta: { guestOnly: true } },
             { path: 'register', name: 'register', component: () => import('../views/Auth/RegisterView.vue'), meta: { guestOnly: true } },
+            { path: 'register/candidate', name: 'register-candidate', component: () => import('../views/Auth/RegisterView.vue'), props: { audience: 'candidate' }, meta: { guestOnly: true } },
+            { path: 'register/employer', name: 'register-employer', component: () => import('../views/Auth/RegisterView.vue'), props: { audience: 'employer' }, meta: { guestOnly: true } },
+            { path: 'forgot-password', name: 'forgot-password', component: () => import('../views/Auth/ForgotPasswordView.vue'), meta: { guestOnly: true } },
+            { path: 'reset-password/:token', name: 'reset-password', component: () => import('../views/Auth/ResetPasswordView.vue') },
+            { path: 'email/verify', name: 'verify-email', component: () => import('../views/Auth/VerifyEmailView.vue'), meta: { requiresAuth: true } },
+            { path: 'email/verified', name: 'email-verified', component: () => import('../views/Auth/VerifyEmailView.vue'), props: { verified: true } },
+            { path: 'account/sessions', name: 'account-sessions', component: () => import('../views/Auth/SessionsView.vue'), meta: { requiresAuth: true } },
         ],
     },
     {

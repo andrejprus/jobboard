@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api\V1\Candidate;
 use App\Models\Candidate\Resume;
 use App\Models\Candidate\ResumeGrant;
 use App\Models\Company;
-use App\Support\Cabinets\ApplicationDocuments;
 use App\Support\Candidates\CandidateActivity;
 use App\Support\Candidates\CandidatePrivacy;
 use App\Support\Companies\CompanyAccess;
@@ -14,7 +13,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -34,7 +32,7 @@ class ResumeGrantController
 
         $grant = DB::transaction(function () use ($user, $data, $id) {
             $resume = Resume::query()->where('user_id', $user->id)->findOrFail($id);
-            abort_unless($resume->visibility === 'shared', 409, 'Set this resume to company sharing first.');
+            abort_unless(in_array($resume->visibility, Resume::DISCOVERABLE, true), 409, 'Set this resume to company sharing first.');
             $version = $resume->versions()->findOrFail($data['version_id']);
 
             return ResumeGrant::query()->firstOrCreate([
@@ -68,23 +66,23 @@ class ResumeGrantController
                 'download_url' => route('audience.employer.resume-grants.download', [
                     'grant' => $grant->id, 'company_id' => $company->id,
                 ], false),
+                'preview_url' => in_array($grant->version->format, ['html', 'pdf', 'docx'], true)
+                    ? route('audience.employer.resume-grants.download', [
+                        'grant' => $grant->id, 'company_id' => $company->id, 'preview' => 1,
+                    ], false) : null,
             ]);
 
         return response()->json(['data' => $grants]);
     }
 
-    public function employerDownload(Request $request, int $grant): StreamedResponse
+    public function employerDownload(Request $request, int $grant): Response|StreamedResponse
     {
         $company = $this->authorizedCompany($request);
         $record = ResumeGrant::query()->availableTo($company)->with('version.resume.owner')->findOrFail($grant);
         $version = $record->version;
-        $disk = Storage::disk('local');
-        abort_unless(ApplicationDocuments::isResumePath($version->path) && $disk->exists($version->path), 404);
-
-        $response = $disk->download($version->path, $version->safeFilename(), [
-            'Cache-Control' => 'private, no-store', 'Content-Type' => 'application/octet-stream', 'X-Content-Type-Options' => 'nosniff',
-        ]);
-        CandidateActivity::record($version->resume->owner, 'resume_download', $request->user(), $company, $version->id);
+        $preview = $request->boolean('preview') && in_array($version->format, ['html', 'pdf', 'docx'], true);
+        $response = ResumeController::documentResponse($version, $preview);
+        CandidateActivity::record($version->resume->owner, $preview ? 'resume_view' : 'resume_download', $request->user(), $company, $version->id);
 
         return $response;
     }

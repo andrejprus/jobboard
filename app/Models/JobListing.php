@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class JobListing extends Model
 {
@@ -61,6 +62,11 @@ class JobListing extends Model
     public function applications(): HasMany
     {
         return $this->hasMany(Application::class, 'job_id');
+    }
+
+    public function jobFormDetails(): HasOne
+    {
+        return $this->hasOne(JobFormDetails::class, 'job_id');
     }
 
     public function scopeActive(Builder $query): void

@@ -96,7 +96,7 @@ class CandidateController extends Controller
         }
 
         return response()->json($query->orderBy('users.name')->orderBy('users.id')->paginate(15)->withQueryString()
-            ->through(fn (User $candidate) => new CandidateDirectoryResource($candidate)));
+            ->through(fn (User $candidate) => new CandidateDirectoryResource($candidate, companyId: $company->id)));
     }
 
     public function match(Request $request, string $id): JsonResponse
@@ -118,7 +118,7 @@ class CandidateController extends Controller
             ->orderBy('users.id')
             ->paginate(15)
             ->through(fn (User $candidate) => new CandidateDirectoryResource($candidate
-                ->setRelation('matchEvidence', CandidateMatchEvidence::calculate($job, $candidate))));
+                ->setRelation('matchEvidence', CandidateMatchEvidence::calculate($job, $candidate)), companyId: $company->id));
 
         return response()->json([
             'job' => $job->only(['id', 'title', 'slug']),
@@ -144,7 +144,7 @@ class CandidateController extends Controller
         }
         CandidateActivity::record($profile, 'profile_view', $request->user(), $company, $profile->id);
 
-        return new CandidateDirectoryResource($profile, detailed: true);
+        return new CandidateDirectoryResource($profile, detailed: true, companyId: $company->id);
     }
 
     public function publicShow(int $candidate): CandidateDirectoryResource

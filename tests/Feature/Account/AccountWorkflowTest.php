@@ -3,8 +3,8 @@
 namespace Tests\Feature\Account;
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
-use Illuminate\Auth\Notifications\VerifyEmail;
+use App\Support\Account\ResetPasswordMail;
+use App\Support\Account\VerifyEmailMail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -39,7 +39,7 @@ class AccountWorkflowTest extends TestCase
         $this->assertNotNull($user->terms_accepted_at);
         $this->assertFalse($user->marketing_opt_in);
         $this->assertDatabaseCount('personal_access_tokens', 0);
-        Notification::assertSentTo($user, VerifyEmail::class);
+        Notification::assertSentTo($user, VerifyEmailMail::class);
     }
 
     public function test_employer_registration_creates_an_owned_company_and_requires_business_details(): void
@@ -48,19 +48,60 @@ class AccountWorkflowTest extends TestCase
         $headers = $this->spaHeaders();
         $payload = $this->registration();
         $this->withHeaders($headers)->postJson(self::PREFIX.'/register/employer', $payload)->assertUnprocessable()
-            ->assertJsonValidationErrors(['company_name', 'company_country_code', 'registration_number', 'phone']);
+            ->assertJsonValidationErrors(['company_name', 'company_country', 'phone']);
 
         $response = $this->withHeaders($headers)->postJson(self::PREFIX.'/register/employer', [
             ...$payload,
-            'company_name' => 'Fixture Works', 'company_country_code' => 'LT',
-            'registration_number' => 'REG-01234', 'phone' => '+37060000000', 'marketing_opt_in' => true,
-        ])->assertCreated()->assertJsonPath('user.cabinet', 'employer')->assertJsonPath('user.company.name', 'Fixture Works');
+            'company_name' => 'Fixture Works', 'company_country' => 'LT',
+            'company_registration_number' => 'REG-01234', 'phone' => '+37060000000', 'marketing_consent' => true,
+            'work_email' => 'jobs@fixture-works.example',
+        ])->assertCreated()->assertJsonPath('user.cabinet', 'employer')->assertJsonPath('user.company.name', 'Fixture Works')
+            ->assertJsonPath('user.email', 'asta@example.com');
 
         $this->assertDatabaseHas('company_profiles', [
             'company_id' => $response->json('user.company.id'), 'registration_number' => 'REG-01234',
-            'email' => 'asta@example.com', 'phone' => '+37060000000',
+            'email' => 'jobs@fixture-works.example', 'phone' => '+37060000000',
         ]);
         $this->assertDatabaseHas('users', ['id' => $response->json('user.id'), 'marketing_opt_in' => true]);
+    }
+
+    public function test_employer_registration_can_omit_registration_number_and_work_email(): void
+    {
+        Notification::fake();
+        $response = $this->withHeaders($this->spaHeaders())->postJson(self::PREFIX.'/register/employer', [
+            ...$this->registration(), 'company_name' => 'New company', 'company_country' => 'LT', 'phone' => '+37060000000',
+        ])->assertCreated();
+
+        $this->assertDatabaseHas('company_profiles', [
+            'company_id' => $response->json('user.company.id'), 'registration_number' => null, 'email' => null,
+        ]);
+    }
+
+    public function test_registration_rejects_case_insensitive_duplicate_emails_and_oversize_password_bytes(): void
+    {
+        Notification::fake();
+        $this->seeker(['email' => 'asta@example.com']);
+        $oversize = str_repeat('ž', 37);
+        $this->withHeaders($this->spaHeaders())->postJson(self::PREFIX.'/register/candidate', [
+            ...$this->registration(),
+            'password' => $oversize,
+            'password_confirmation' => $oversize,
+        ])->assertUnprocessable()->assertJsonValidationErrors(['email', 'password']);
+
+        $this->assertDatabaseCount('users', 1);
+        Notification::assertNothingSent();
+    }
+
+    public function test_browser_login_preserves_existing_credentials_and_does_not_issue_a_bearer_token(): void
+    {
+        $user = $this->seeker(['email' => 'Existing@Example.com', 'password' => 'password']);
+        $credentials = ['email' => 'existing@example.com', 'password' => 'password'];
+        $this->postJson(self::PREFIX.'/login', $credentials)->assertStatus(419);
+        $this->withHeaders($this->spaHeaders())->postJson(self::PREFIX.'/login', $credentials)
+            ->assertOk()->assertJsonPath('user.id', $user->id)->assertJsonMissingPath('token');
+
+        $this->assertAuthenticatedAs($user, 'web');
+        $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 
     public function test_verification_link_requires_its_signature_and_confirms_only_the_named_account(): void
@@ -69,7 +110,7 @@ class AccountWorkflowTest extends TestCase
         $other = User::factory()->unverified()->create();
         $url = URL::temporarySignedRoute('verification.verify', now()->addMinutes(30), [
             'id' => $user->id, 'hash' => sha1($user->email),
-        ]);
+        ], absolute: false);
         $this->get($url.'&changed=1')->assertForbidden();
         $this->assertNull($user->fresh()->email_verified_at);
 
@@ -91,7 +132,13 @@ class AccountWorkflowTest extends TestCase
 
         $known = $this->postJson(self::PREFIX.'/forgot-password', ['email' => $user->email])->assertOk()->json();
         $this->postJson(self::PREFIX.'/forgot-password', ['email' => 'absent@example.com'])->assertOk()->assertExactJson($known);
-        $token = Notification::sent($user, ResetPassword::class)->first()->token;
+        $notification = Notification::sent($user, ResetPasswordMail::class)->first();
+        $token = $notification->token;
+        $mail = $notification->toMail($user);
+        $this->assertSame(
+            rtrim(config('app.frontend_url'), '/').route('password.reset', ['token' => $token, 'email' => $user->email], absolute: false),
+            $mail->actionUrl,
+        );
         $update = [
             'email' => $user->email, 'token' => $token, 'password' => 'a new long password',
             'password_confirmation' => 'a new long password',
@@ -112,6 +159,18 @@ class AccountWorkflowTest extends TestCase
         }
         $this->postJson('/api/login', $credentials)->assertTooManyRequests()->assertHeader('Retry-After');
         $this->assertDatabaseHas('security_events', ['type' => 'lockout']);
+    }
+
+    public function test_one_source_cannot_bypass_the_login_limit_by_rotating_email_addresses(): void
+    {
+        foreach (range(1, 30) as $attempt) {
+            $this->postJson('/api/login', ['email' => "absent-{$attempt}@example.com", 'password' => 'incorrect'])
+                ->assertUnprocessable();
+        }
+
+        $this->postJson('/api/login', ['email' => 'next@example.com', 'password' => 'incorrect'])->assertTooManyRequests();
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.9'])
+            ->postJson('/api/login', ['email' => 'next@example.com', 'password' => 'incorrect'])->assertUnprocessable();
     }
 
     public function test_a_session_can_be_revoked_only_by_its_account_without_exposing_session_ids(): void

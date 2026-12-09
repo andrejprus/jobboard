@@ -7,6 +7,7 @@ use App\Support\Account\AccountEmail;
 use App\Support\Account\Passwords;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -19,7 +20,7 @@ final class RegistrationRequest extends FormRequest
 
     protected function failedAuthorization(): never
     {
-        abort(403, 'Registration is currently closed.');
+        throw new HttpResponseException(response()->json(['message' => 'Registration is currently closed.'], 403));
     }
 
     protected function prepareForValidation(): void
@@ -29,7 +30,17 @@ final class RegistrationRequest extends FormRequest
             $this->mergeIfMissing(['first_name' => $parts[0] ?? null, 'last_name' => $parts[1] ?? null]);
         }
 
-        foreach (['email', 'country_code', 'company_country_code'] as $field) {
+        foreach ([
+            'company_country' => 'company_country_code',
+            'company_registration_number' => 'registration_number',
+            'marketing_consent' => 'marketing_opt_in',
+        ] as $field => $legacy) {
+            if ($this->has($legacy)) {
+                $this->mergeIfMissing([$field => $this->input($legacy)]);
+            }
+        }
+
+        foreach (['email', 'country_code', 'company_country', 'work_email'] as $field) {
             if (is_string($this->input($field))) {
                 $this->merge([$field => Str::lower(trim($this->input($field)))]);
             }
@@ -54,7 +65,7 @@ final class RegistrationRequest extends FormRequest
             'preferred_locale' => ['required', 'string', 'max:12', Rule::exists('managed_languages', 'code')->where('active', true)],
             'country_code' => ['required', 'string', 'size:2', 'alpha:ascii', $country],
             'terms_accepted' => ['required', 'accepted'],
-            'marketing_opt_in' => ['sometimes', 'boolean'],
+            'marketing_consent' => ['sometimes', 'boolean'],
         ];
         if ($this->route('signup_audience') === null) {
             $rules['role'] = ['required', Rule::in(['seeker', 'employer'])];
@@ -62,8 +73,9 @@ final class RegistrationRequest extends FormRequest
         if ($this->isEmployerRegistration()) {
             $rules += [
                 'company_name' => ['required', 'string', 'max:150'],
-                'company_country_code' => ['required', 'string', 'size:2', 'alpha:ascii', $country],
-                'registration_number' => ['required', 'string', 'max:64', 'regex:/^[\pL\pN][\pL\pN .\/-]{0,63}$/u'],
+                'company_country' => ['required', 'string', 'size:2', 'alpha:ascii', $country],
+                'company_registration_number' => ['nullable', 'string', 'max:64', 'regex:/^[\pL\pN][\pL\pN .\/-]{0,63}$/u'],
+                'work_email' => ['nullable', 'string', 'email', 'max:255'],
                 'phone' => ['required', 'string', 'max:32', 'regex:/^\+?[0-9][0-9 ()-]{5,30}[0-9]$/'],
             ];
         }

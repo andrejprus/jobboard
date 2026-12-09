@@ -1,4 +1,5 @@
 <script setup>
+import { formatScreeningAnswer } from '@/modules/applications/screening';
 import { ref } from 'vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
@@ -43,14 +44,14 @@ async function withdraw(application) {
             <details class="mt-4 rounded-md bg-canvas p-3 text-sm">
                 <summary class="cursor-pointer font-medium text-strong">Application details</summary>
                 <div class="mt-3 space-y-3">
-                    <a :href="application.resume.download_url" :class="link">Download {{ application.resume.name || 'submitted resume' }}<template v-if="application.resume.version"> (version {{ application.resume.version }})</template></a>
+                    <a v-if="application.resume" :href="application.resume.download_url" :class="link">Download {{ application.resume.name || 'submitted resume' }}<template v-if="application.resume.version"> (version {{ application.resume.version }})</template></a>
                     <div v-if="application.cover_letter"><h3 class="font-semibold">Cover letter</h3><p class="whitespace-pre-wrap">{{ application.cover_letter }}</p></div>
                     <div v-if="application.answers?.length">
                         <h3 class="font-semibold">Screening questions</h3>
                         <dl class="mt-1 grid gap-2">
                             <div v-for="answer in application.answers" :key="answer.id">
                                 <dt class="font-medium">{{ answer.question }}</dt>
-                                <dd class="whitespace-pre-wrap text-secondary">{{ answer.answer || 'No answer provided' }}</dd>
+                                <dd class="whitespace-pre-wrap text-secondary">{{ formatScreeningAnswer(answer.answer) }}</dd>
                             </div>
                         </dl>
                     </div>

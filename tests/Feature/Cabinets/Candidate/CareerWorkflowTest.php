@@ -6,6 +6,7 @@ use App\Models\Application;
 use App\Models\JobListing;
 use App\Models\Skill;
 use App\Support\Candidates\CandidateActivity;
+use App\Support\Recruitment\ReportFile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -56,7 +57,7 @@ class CareerWorkflowTest extends TestCase
         $candidate = $this->seeker();
         Sanctum::actingAs($candidate);
         $created = $this->postJson(self::API.'/resumes', [
-            'title' => 'First resume', 'language' => 'en', 'file' => UploadedFile::fake()->create('ana.pdf', 24, 'application/pdf'),
+            'title' => 'First resume', 'language' => 'en', 'file' => $this->pdfUpload('ana.pdf'),
         ])->assertCreated()->assertJsonMissingPath('data.versions.0.path')->json('data');
         $resumeId = $created['id'];
         $versionId = $created['versions'][0]['id'];
@@ -65,7 +66,7 @@ class CareerWorkflowTest extends TestCase
         $this->assertSame([], Storage::disk('public')->allFiles());
 
         $this->postJson(self::API.'/resumes/'.$resumeId.'/versions', [
-            'file' => UploadedFile::fake()->create('revised.pdf', 25, 'application/pdf'),
+            'file' => $this->pdfUpload('revised.pdf'),
         ])->assertCreated()->assertJsonPath('data.versions.0.version', 2);
         $this->get(self::API.'/resumes/'.$resumeId.'/versions/'.$versionId)->assertDownload('ana.pdf');
 
@@ -210,6 +211,7 @@ class CareerWorkflowTest extends TestCase
         $this->getJson(self::API.'/saved-searches')->assertOk()->assertJsonPath('meta.total', 0);
         $this->deleteJson(self::API.'/saved-searches/'.$search)->assertNotFound();
     }
+
     public function test_a_resume_grant_is_version_pinned_company_scoped_and_revocable(): void
     {
         Storage::fake('local');
@@ -219,7 +221,7 @@ class CareerWorkflowTest extends TestCase
         Sanctum::actingAs($owner);
         $resume = $this->postJson(self::API.'/resumes', [
             'title' => 'Private CV', 'language' => 'en', 'visibility' => 'shared',
-            'file' => UploadedFile::fake()->create('granted.pdf', 24, 'application/pdf'),
+            'file' => $this->pdfUpload('granted.pdf'),
         ])->assertCreated()->json('data');
         $version = $resume['versions'][0]['id'];
         $grantUrl = self::API.'/resumes/'.$resume['id'].'/grants';
@@ -228,7 +230,7 @@ class CareerWorkflowTest extends TestCase
         $this->postJson($grantUrl, ['version_id' => $version, 'company_id' => $employer->company->id])
             ->assertOk()->assertJsonPath('data.id', $grant);
         $this->postJson(self::API.'/resumes/'.$resume['id'].'/versions', [
-            'file' => UploadedFile::fake()->create('new.pdf', 24, 'application/pdf'),
+            'file' => $this->pdfUpload('new.pdf'),
         ])->assertCreated();
         $list = '/api/v1/employer/candidates/'.$owner->id.'/resumes';
         $download = '/api/v1/employer/resume-grants/'.$grant.'/download';
@@ -255,4 +257,8 @@ class CareerWorkflowTest extends TestCase
         $this->get($download)->assertNotFound();
     }
 
+    private function pdfUpload(string $name): UploadedFile
+    {
+        return UploadedFile::fake()->createWithContent($name, ReportFile::pdf([['Generated resume version', $name]]));
+    }
 }

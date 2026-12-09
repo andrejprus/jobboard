@@ -178,8 +178,8 @@ describe('HomeView', () => {
         expect(api.get).toHaveBeenCalledWith('/jobs', { params: { page: 1 } });
         expect(wrapper.findAll('h3')).toHaveLength(8);
         expect(wrapper.find('h1').text()).toBe('Find Your Dream Job Today');
-        expect(wrapper.findAll('img[alt="TechCorp"], img[alt="HealthPlus"]')).toHaveLength(2);
-        expect(wrapper.find('img[alt="Office background"]').attributes('src')).toContain('hero_background');
+        expect(wrapper.get('img[src*="hero_background"]').attributes('alt')).toBe('');
+        expect(new Set(wrapper.findAll('a[href^="/jobs/job-"]').map((link) => link.attributes('href'))).size).toBe(8);
         expect(wrapper.findAll('a').map((a) => a.attributes('href'))).toEqual(expect.arrayContaining(['/jobs', '/register']));
     });
 });

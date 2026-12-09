@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\V1\Candidate;
 use App\Http\Requests\Candidate\ResumeDocumentRequest;
 use App\Http\Resources\Candidate\ResumeResource;
 use App\Models\Candidate\Resume;
+use App\Models\Candidate\ResumeVersion;
+use App\Support\Cabinets\ApplicationDocuments;
 use App\Support\Candidates\CandidateActivity;
 use App\Support\Candidates\ResumeDocument;
 use Illuminate\Http\JsonResponse;
@@ -12,7 +14,9 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
@@ -34,13 +38,16 @@ class ResumeController
 
         $resume = $this->persistVersion($document, function () use ($request, $data) {
             $userId = $request->user()->id;
+            if ($data['is_default'] ?? false) {
+                Resume::query()->where('user_id', $userId)->where('is_primary', true)->update(['is_primary' => false]);
+            }
 
             return Resume::query()->create([
                 'user_id' => $userId,
                 'title' => $data['title'],
                 'language' => $data['language'],
-                'visibility' => $data['visibility'] ?? 'private',
-                'is_primary' => ! Resume::query()->where('user_id', $userId)->exists(),
+                'visibility' => Resume::canonicalVisibility($data['visibility'] ?? 'private'),
+                'is_primary' => ($data['is_default'] ?? false) || ! Resume::query()->where('user_id', $userId)->exists(),
             ]);
         });
 
@@ -60,18 +67,26 @@ class ResumeController
     {
         $resume = $this->owned($request, $id);
         $data = $request->validate([
-            'title' => 'sometimes|required|string|max:120',
+            'title' => 'sometimes|required|string|max:150',
             'language' => ['sometimes', 'required', 'string', 'max:16', 'regex:/^[a-zA-Z]{2,3}([_-][a-zA-Z]{2,4})?$/'],
-            'visibility' => 'sometimes|required|in:private,applications,shared',
+            'visibility' => ['sometimes', 'required', Rule::in(Resume::ACCEPTED_VISIBILITIES)],
             'is_primary' => 'sometimes|boolean',
+            'is_default' => 'sometimes|boolean',
         ]);
+        if (array_key_exists('is_default', $data)) {
+            $data['is_primary'] = $data['is_default'];
+            unset($data['is_default']);
+        }
+        if (isset($data['visibility'])) {
+            $data['visibility'] = Resume::canonicalVisibility($data['visibility']);
+        }
 
         DB::transaction(function () use ($resume, $data) {
             if (! empty($data['is_primary'])) {
                 Resume::query()->where('user_id', $resume->user_id)->whereKeyNot($resume->id)->where('is_primary', true)->update(['is_primary' => false]);
             }
 
-            if (isset($data['visibility']) && $data['visibility'] !== 'shared') {
+            if (isset($data['visibility']) && ! in_array($data['visibility'], Resume::DISCOVERABLE, true)) {
                 $resume->grants()->delete();
             }
             $resume->update($data);
@@ -86,7 +101,7 @@ class ResumeController
         $copy = DB::transaction(function () use ($original) {
             $copy = Resume::query()->create([
                 'user_id' => $original->user_id,
-                'title' => mb_substr($original->title, 0, 110).' (copy)',
+                'title' => mb_substr($original->title, 0, 143).' (copy)',
                 'language' => $original->language,
                 'visibility' => 'private',
             ]);
@@ -107,27 +122,57 @@ class ResumeController
         DB::transaction(function () use ($resume) {
             $resume->grants()->delete();
             $resume->delete();
+            if ($resume->is_primary) {
+                Resume::query()->where('user_id', $resume->user_id)->latest('updated_at')->orderByDesc('id')
+                    ->first()?->update(['is_primary' => true]);
+            }
         }, attempts: 3);
 
         return response()->noContent();
     }
 
-    public function download(Request $request, int $id, int $version): StreamedResponse
+    public function download(Request $request, int $id, int $version): Response|StreamedResponse
     {
         $document = $this->owned($request, $id)->versions()->findOrFail($version);
-        $disk = Storage::disk('local');
-        abort_unless($disk->exists($document->path), 404);
+        return self::documentResponse($document, $request->boolean('preview'));
+    }
 
+    public static function documentResponse(ResumeVersion $document, bool $preview): Response|StreamedResponse
+    {
+        $disk = Storage::disk('local');
+        abort_unless(ApplicationDocuments::isResumePath($document->path) && $disk->exists($document->path), 404);
         $headers = ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff'];
-        if ($request->boolean('preview') && in_array($document->format, ['html', 'pdf'], true)) {
-            return $disk->response($document->path, $document->safeFilename(), $headers + [
-                'Content-Type' => $document->format === 'html' ? 'text/html; charset=UTF-8' : 'application/pdf',
+        if ($preview) {
+            $previewHeaders = $headers + [
+                'Content-Type' => $document->format === 'pdf' ? 'application/pdf' : 'text/html; charset=UTF-8',
                 'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; sandbox",
                 'Referrer-Policy' => 'no-referrer',
-            ]);
+            ];
+            if ($document->format === 'docx') {
+                $html = ResumeDocument::docxPreview($disk->path($document->path));
+                abort_if($html === null, 422, 'The document preview is unavailable.');
+
+                return response($html, 200, $previewHeaders);
+            }
+            if (in_array($document->format, ['html', 'pdf'], true)) {
+                return $disk->response($document->path, $document->safeFilename(), $previewHeaders);
+            }
         }
 
         return $disk->download($document->path, $document->safeFilename(), $headers + ['Content-Type' => 'application/octet-stream']);
+    }
+
+    public function exportPdf(Request $request, int $id, int $version): Response
+    {
+        $document = $this->owned($request, $id)->versions()->findOrFail($version);
+        abort_unless(is_array($document->content) && $document->template !== null, 404);
+
+        return response(ResumeDocument::toPdf($document->content, $document->template), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="resume.pdf"',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     private function persistVersion(array $document, callable $prepareResume): Resume
@@ -148,7 +193,10 @@ class ResumeController
 
     private function owned(Request $request, int $id): Resume
     {
-        return Resume::query()->where('user_id', $request->user()->id)->findOrFail($id);
+        $resume = Resume::query()->where('user_id', $request->user()->id)->findOrFail($id);
+        Gate::authorize('manage', $resume);
+
+        return $resume;
     }
 
     private function response(Resume $resume, int $status = 200): JsonResponse

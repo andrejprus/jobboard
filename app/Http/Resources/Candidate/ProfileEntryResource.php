@@ -2,9 +2,10 @@
 
 namespace App\Http\Resources\Candidate;
 
+use App\Support\Candidates\ProfileAssets;
+use App\Support\Candidates\ProfileInput;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Arr;
 
 class ProfileEntryResource extends JsonResource
 {
@@ -13,7 +14,10 @@ class ProfileEntryResource extends JsonResource
         return [
             'id' => $this->id,
             'type' => $this->type,
-            'details' => Arr::except($this->data, ['document_path', 'document_name']),
+            'details' => ProfileInput::entryProjection($this->type, $this->data),
+            'sort_order' => $this->sort_order,
+            'skills' => $this->whenLoaded('skillOptions'),
+            'assets' => $this->type === 'portfolio' ? ProfileAssets::portfolioProjection($this->resource, 'candidate')['assets'] : [],
             'document_url' => isset($this->data['document_path'])
                 ? route('audience.candidate.profile.entries.document', ['id' => $this->id], false)
                 : null,

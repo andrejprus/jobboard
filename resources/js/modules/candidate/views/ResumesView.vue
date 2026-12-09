@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, defineAsyncComponent, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -13,6 +13,7 @@ const router = useRouter();
 const auth = useAuthStore();
 const { data, busy, error, refresh } = useCandidateResource(() => candidateApi.get('/resumes'));
 const { saving, issue, notice, mutate } = useMutation();
+const ResumeBuilder = defineAsyncComponent(() => import('../components/ResumeBuilder.vue'));
 const editor = ref(null);
 const mode = ref('upload');
 const details = ref({});
@@ -26,33 +27,22 @@ const selectedVersion = ref('');
 const shareLink = ref(null);
 const visibilityLabels = {
     private: 'Private in my resume library',
+    applications_only: 'For job applications',
+    discoverable: 'Share with selected companies',
     applications: 'For job applications',
     shared: 'Share with selected companies',
 };
 const metadataFields = [
-    { key: 'title', label: 'Resume title', type: 'text', required: true, maxlength: 120 },
+    { key: 'title', label: 'Resume title', type: 'text', required: true, maxlength: 150 },
     { key: 'language', label: 'Language code', type: 'text', required: true, maxlength: 16 },
     { key: 'visibility', label: 'Visibility', type: 'select', required: true, options: [
-        ...['private', 'shared'].map((value) => ({ value, label: visibilityLabels[value] })),
+        ...['private', 'applications_only', 'discoverable'].map((value) => ({ value, label: visibilityLabels[value] })),
     ] },
 ];
 const uploadFields = [
-    { key: 'file', label: 'Resume file (PDF, DOC, or DOCX, up to 5 MB)', type: 'file', required: true, accept: '.pdf,.doc,.docx' },
+    { key: 'file', label: 'Resume file (PDF or DOCX, up to 10 MB)', type: 'file', required: true, accept: '.pdf,.docx' },
 ];
-const builderFields = [
-    { key: 'name', label: 'Full name', required: true, maxlength: 150 },
-    { key: 'headline', label: 'Professional title', maxlength: 150 },
-    { key: 'contacts', label: 'Contact information to include', type: 'textarea', maxlength: 2000 },
-    { key: 'summary', label: 'Professional summary', type: 'textarea', maxlength: 4000 },
-    { key: 'experience', label: 'Experience and achievements', type: 'textarea', maxlength: 10000 },
-    { key: 'education', label: 'Education and certificates', type: 'textarea', maxlength: 6000 },
-    { key: 'skills', label: 'Skills', type: 'textarea', maxlength: 4000 },
-];
-const templateField = [
-    { key: 'template', label: 'Layout template', type: 'select', required: true, options: [
-        { value: 'classic', label: 'Classic' }, { value: 'modern', label: 'Modern' },
-    ] },
-];
+const allowsSharing = (resume) => ['discoverable', 'shared'].includes(resume.visibility);
 const editingTitle = computed(() => ({
     create: 'Add a resume',
     metadata: 'Edit resume details',
@@ -68,7 +58,7 @@ function edit(type, resume = null) {
     details.value = {
         title: resume?.title ?? '',
         language: resume?.language ?? 'en',
-        visibility: resume?.visibility === 'shared' ? 'shared' : 'private',
+        visibility: { shared: 'discoverable', applications: 'applications_only' }[resume?.visibility] ?? resume?.visibility ?? 'private',
         template: resume?.versions?.[0]?.template ?? 'classic',
     };
 }
@@ -82,9 +72,8 @@ async function save() {
         } else {
             const url = type === 'create' ? '/resumes' : `/resumes/${resume.id}/versions`;
             if (mode.value === 'build') {
-                const content = fieldPayload(builder.value, builderFields);
                 await candidateApi.post(url, {
-                    ...(type === 'create' ? metadata : {}), content, template: details.value.template,
+                    ...(type === 'create' ? metadata : {}), content: builder.value, template: details.value.template,
                 });
             } else {
                 const payload = new FormData();
@@ -165,10 +154,7 @@ const size = (bytes) => new Intl.NumberFormat(undefined, { style: 'unit', unit: 
                 <button type="button" :class="mode === 'build' ? primary : button" :aria-pressed="mode === 'build'" @click="mode = 'build'">Build a resume</button>
             </div>
             <CandidateFields v-if="mode === 'upload'" v-model="details" :fields="uploadFields" />
-            <template v-else>
-                <CandidateFields v-model="details" :fields="templateField" />
-                <CandidateFields v-model="builder" :fields="builderFields" />
-            </template>
+            <ResumeBuilder v-else v-model="builder" v-model:template="details.template" />
         </template>
         <p v-if="issue" role="alert" class="text-sm text-danger">{{ issue }}</p>
         <div class="flex flex-wrap gap-2">
@@ -194,7 +180,7 @@ const size = (bytes) => new Intl.NumberFormat(undefined, { style: 'unit', unit: 
                 <button v-if="!resume.is_primary" type="button" :class="button" :disabled="saving"
                     @click="run(() => candidateApi.patch(`/resumes/${resume.id}`, { is_primary: true }), 'Primary resume updated.')">Make primary</button>
                 <button type="button" :class="button" :disabled="saving" @click="run(() => candidateApi.post(`/resumes/${resume.id}/copy`, {}), 'Resume copied.')">Copy</button>
-                <button v-if="resume.visibility === 'shared'" type="button" :class="button" :disabled="saving" @click="beginSharing(resume)">Manage sharing</button>
+                <button v-if="allowsSharing(resume)" type="button" :class="button" :disabled="saving" @click="beginSharing(resume)">Manage sharing</button>
                 <button type="button" :class="button" :disabled="saving" @click="toDelete = resume.id">Remove</button>
             </div>
             <div v-if="toDelete === resume.id" class="mt-3 space-y-2 rounded-md bg-warning-surface p-3 text-sm">
@@ -202,7 +188,7 @@ const size = (bytes) => new Intl.NumberFormat(undefined, { style: 'unit', unit: 
                 <button type="button" :class="primary" :disabled="saving" @click="remove(resume)">Confirm removal</button>
                 <button type="button" :class="button" class="ml-2" @click="toDelete = null">Cancel</button>
             </div>
-            <section v-if="sharing === resume.id && resume.visibility === 'shared'" class="mt-4 space-y-3 rounded-md border border-subtle p-3 text-sm" aria-label="Company resume sharing">
+            <section v-if="sharing === resume.id && allowsSharing(resume)" class="mt-4 space-y-3 rounded-md border border-subtle p-3 text-sm" aria-label="Company resume sharing">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h3 class="font-semibold">Company access</h3>
                     <button type="button" :class="button" @click="sharing = null">Close</button>
@@ -246,15 +232,16 @@ const size = (bytes) => new Intl.NumberFormat(undefined, { style: 'unit', unit: 
                         <div>
                             <span class="font-medium">Version {{ version.version }}</span>
                             <p class="text-secondary">{{ version.format.toUpperCase() }} · {{ size(version.size_bytes) }} · {{ day(version.created_at) }}</p>
-                            <details v-if="version.downloads" class="text-secondary">
-                                <summary class="cursor-pointer">{{ version.downloads }} authorized employer downloads</summary>
+                            <details v-if="version.access_history?.length" class="text-secondary">
+                                <summary class="cursor-pointer">{{ version.views }} previews · {{ version.downloads }} downloads</summary>
                                 <ul class="my-1 space-y-1">
-                                    <li v-for="(event, index) in version.access_history" :key="index">{{ event.company || 'Employer' }} · {{ day(event.created_at) }}</li>
+                                    <li v-for="(event, index) in version.access_history" :key="index">{{ event.company || 'Employer' }} · {{ event.kind === 'resume_view' ? 'Preview' : 'Download' }} · {{ day(event.created_at) }}</li>
                                 </ul>
                             </details>
                         </div>
                         <div class="flex flex-wrap gap-2">
-                            <a v-if="version.preview_url" :href="version.preview_url" :class="link" target="_blank" rel="noopener noreferrer">{{ version.format === 'html' ? 'Preview / print to PDF' : 'Preview' }}</a>
+                            <a v-if="version.preview_url" :href="version.preview_url" :class="link" target="_blank" rel="noopener noreferrer">{{ version.format === 'docx' ? 'Text preview' : 'Preview' }}</a>
+                            <a v-if="version.pdf_url" :href="version.pdf_url" :class="link">Export PDF</a>
                             <a :href="version.download_url" :class="link">Download</a>
                         </div>
                     </li>

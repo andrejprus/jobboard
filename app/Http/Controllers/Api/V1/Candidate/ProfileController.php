@@ -6,6 +6,7 @@ use App\Http\Requests\Candidate\UpdateProfileRequest;
 use App\Http\Resources\Candidate\CandidatePrivateResource;
 use App\Models\Candidate\Profile;
 use App\Support\Candidates\CareerProfile;
+use App\Support\Candidates\ProfileTaxonomy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -29,7 +30,7 @@ class ProfileController
                 $changes['preferences'] = array_replace($data['preferences'] ?? [], $changes['preferences']);
             }
 
-            $profile->data = array_replace($data, $changes);
+            $profile->data = ProfileTaxonomy::withLocation(array_replace($data, $changes), $changes, $data);
             $profile->save();
         }, attempts: 3);
 

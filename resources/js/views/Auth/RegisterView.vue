@@ -28,8 +28,8 @@ const languages = ref([]);
 const terms = ref(null);
 const form = reactive({
     first_name: '', last_name: '', email: '', password: '', password_confirmation: '',
-    preferred_locale: '', country_code: '', terms_accepted: false, marketing_opt_in: false,
-    company_name: '', company_country_code: '', registration_number: '', phone: '',
+    preferred_locale: '', country_code: '', terms_accepted: false, marketing_consent: false,
+    company_name: '', company_country: '', company_registration_number: '', phone: '', work_email: '',
 });
 
 async function lookup() {
@@ -79,8 +79,8 @@ async function register() {
     if (submitting.value || !loaded.value || !props.audience) return;
     submitting.value = true;
     try {
-        const { company_name, company_country_code, registration_number, phone, ...account } = form;
-        const business = employer.value ? { company_name, company_country_code, registration_number, phone } : {};
+        const { company_name, company_country, company_registration_number, phone, work_email, ...account } = form;
+        const business = employer.value ? { company_name, company_country, company_registration_number, phone, work_email } : {};
         await auth.register(props.audience, { ...account, ...business });
         const next = safeRedirect(route.query.redirect, auth.homePath);
         await router.push({ path: '/email/verify', query: { next } });
@@ -97,11 +97,11 @@ async function register() {
     <template v-if="!audience">
       <h1 class="text-2xl font-semibold text-strong">Create your JobBoard account</h1>
       <div class="grid gap-3 sm:grid-cols-2">
-        <RouterLink :to="{ path: '/register/candidate', query: route.query }" class="rounded-xl border border-edge bg-panel p-4 hover:border-primary focus-visible:outline-2 focus-visible:outline-focus">
+        <RouterLink :to="{ path: '/register/candidate', query: route.query }" class="rounded-xl border border-subtle bg-surface p-4 hover:border-primary focus-visible:outline-2 focus-visible:outline-focus">
           <span class="block font-semibold text-strong">Find a job</span>
           <span class="mt-1 block text-sm text-muted">Create a profile and apply for roles.</span>
         </RouterLink>
-        <RouterLink :to="{ path: '/register/employer', query: route.query }" class="rounded-xl border border-edge bg-panel p-4 hover:border-primary focus-visible:outline-2 focus-visible:outline-focus">
+        <RouterLink :to="{ path: '/register/employer', query: route.query }" class="rounded-xl border border-subtle bg-surface p-4 hover:border-primary focus-visible:outline-2 focus-visible:outline-focus">
           <span class="block font-semibold text-strong">Hire your team</span>
           <span class="mt-1 block text-sm text-muted">Register a company and manage hiring.</span>
         </RouterLink>
@@ -130,7 +130,7 @@ async function register() {
             <FormInput v-model.trim="form.last_name" autocomplete="family-name" maxlength="100" />
           </FormField>
         </div>
-        <FormField id="email" name="email" :label="employer ? 'Work email' : 'Email address'" :error="auth.errors.email" required>
+        <FormField id="email" name="email" label="Email address" :error="auth.errors.email" required>
           <FormEmailInput v-model.trim="form.email" autocomplete="username" autocapitalize="none" autocorrect="off" :spellcheck="false" maxlength="255" />
         </FormField>
         <div class="grid gap-4 sm:grid-cols-2">
@@ -141,22 +141,27 @@ async function register() {
             <FormSelect v-model="form.preferred_locale" autocomplete="language" placeholder="Choose a language" :options="languages" />
           </FormField>
         </div>
-        <fieldset v-if="employer" class="space-y-4 rounded-lg border border-edge p-4">
+        <fieldset v-if="employer" class="space-y-4 rounded-lg border border-subtle p-4">
           <legend class="px-1 text-sm font-semibold text-strong">Company details</legend>
           <FormField id="company_name" name="company_name" label="Company name" :error="auth.errors.company_name" required>
             <FormInput v-model.trim="form.company_name" autocomplete="organization" maxlength="150" />
           </FormField>
           <div class="grid gap-4 sm:grid-cols-2">
-            <FormField id="company_country_code" name="company_country_code" label="Registration country" :error="auth.errors.company_country_code" required>
-              <FormSelect v-model="form.company_country_code" autocomplete="section-company country" placeholder="Choose a country" :options="countries" />
+            <FormField id="company_country" name="company_country" label="Registration country" :error="auth.errors.company_country" required>
+              <FormSelect v-model="form.company_country" autocomplete="section-company country" placeholder="Choose a country" :options="countries" />
             </FormField>
-            <FormField id="registration_number" name="registration_number" label="Registration number" :error="auth.errors.registration_number" required>
-              <FormInput v-model.trim="form.registration_number" maxlength="64" />
+            <FormField id="company_registration_number" name="company_registration_number" label="Registration number (optional)" :error="auth.errors.company_registration_number">
+              <FormInput v-model.trim="form.company_registration_number" maxlength="64" />
             </FormField>
           </div>
+          <div class="grid gap-4 sm:grid-cols-2">
           <FormField id="phone" name="phone" label="Company phone" :error="auth.errors.phone" required>
             <FormPhoneInput v-model.trim="form.phone" autocomplete="work tel" maxlength="32" />
           </FormField>
+            <FormField id="work_email" name="work_email" label="Work email (optional)" :error="auth.errors.work_email">
+              <FormEmailInput v-model.trim="form.work_email" autocomplete="work email" autocapitalize="none" autocorrect="off" :spellcheck="false" maxlength="255" />
+            </FormField>
+          </div>
         </fieldset>
         <FormField id="password" name="password" label="Password" description="Use at least 12 characters. Password managers can generate one for you." :error="auth.errors.password" required>
           <AuthPasswordInput v-model="form.password" autocomplete="new-password" minlength="12" maxlength="72" />
@@ -165,15 +170,15 @@ async function register() {
           <AuthPasswordInput v-model="form.password_confirmation" autocomplete="new-password" minlength="12" maxlength="72" />
         </FormField>
         <div class="space-y-3">
-          <details v-if="terms" class="rounded-md border border-edge p-3 text-sm text-muted">
+          <details v-if="terms" class="rounded-md border border-subtle p-3 text-sm text-muted">
             <summary class="cursor-pointer font-semibold text-strong">{{ terms.title }}</summary>
             <p class="mt-2 whitespace-pre-wrap">{{ terms.body }}</p>
           </details>
           <FormField id="terms_accepted" name="terms_accepted" :error="auth.errors.terms_accepted" required>
             <FormCheckbox v-model="form.terms_accepted" label="I accept the JobBoard terms" />
           </FormField>
-          <FormField id="marketing_opt_in" name="marketing_opt_in" :error="auth.errors.marketing_opt_in">
-            <FormCheckbox v-model="form.marketing_opt_in" label="Email me JobBoard updates and offers (optional)" />
+          <FormField id="marketing_consent" name="marketing_consent" :error="auth.errors.marketing_consent">
+            <FormCheckbox v-model="form.marketing_consent" label="Email me JobBoard updates and offers (optional)" />
           </FormField>
         </div>
         <UiButton class="w-full" type="submit" :disabled="submitting || !loaded">{{ submitting ? 'Creating account…' : 'Create account' }}</UiButton>

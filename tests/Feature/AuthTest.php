@@ -6,6 +6,7 @@ use App\Models\Skill;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -21,11 +22,14 @@ class AuthTest extends TestCase
             'password' => 'secret-password',
             'password_confirmation' => 'secret-password',
             'role' => 'seeker',
+            'country_code' => 'LT',
+            'preferred_locale' => 'en',
+            'terms_accepted' => true,
             ...$overrides,
         ];
     }
 
-    private function sessionCookie(\Illuminate\Testing\TestResponse $response): string
+    private function sessionCookie(TestResponse $response): string
     {
         $cookie = $response->getCookie(config('session.cookie'));
         $this->assertNotNull($cookie, 'the response did not set a session cookie');
@@ -56,18 +60,20 @@ class AuthTest extends TestCase
             ->assertJsonPath('id', $user->id);
     }
 
-    public function test_register_employer_gets_a_default_company(): void
+    public function test_register_employer_creates_the_requested_company(): void
     {
-        $response = $this->postJson('/api/register', $this->registration(['name' => 'Acme Boss', 'role' => 'employer']));
+        $response = $this->postJson('/api/register', $this->registration([
+            'name' => 'Acme Boss', 'role' => 'employer', 'company_name' => 'Acme Company',
+            'company_country_code' => 'LT', 'registration_number' => '12345', 'phone' => '+37060000123',
+        ]));
 
         $response->assertCreated()
             ->assertJsonPath('user.role', 'employer')
-            ->assertJsonPath('user.company.name', "Acme Boss's Company")
-            ->assertJsonPath('user.company.description', 'Default company profile.');
+            ->assertJsonPath('user.company.name', 'Acme Company');
 
         $user = User::where('email', 'jane@example.com')->firstOrFail();
         $this->assertNotNull($user->company);
-        $this->assertStringStartsWith('acme-bosss-company-', $user->company->slug);
+        $this->assertStringStartsWith('acme-company-', $user->company->slug);
     }
 
     public function test_register_validates_input(): void
@@ -76,7 +82,7 @@ class AuthTest extends TestCase
 
         $this->postJson('/api/register', [])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['name', 'email', 'password', 'role']);
+            ->assertJsonValidationErrors(['first_name', 'last_name', 'email', 'password', 'role', 'terms_accepted']);
 
         $this->postJson('/api/register', $this->registration([
             'email' => 'taken@example.com',

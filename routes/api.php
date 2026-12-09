@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ResumeAlertController;
 use App\Http\Controllers\Api\SkillController;
 use App\Http\Controllers\Api\V1\Admin\ModerationController;
+use App\Http\Controllers\Api\V1\Candidate\ProfileAssetController;
 use App\Http\Controllers\Api\V1\Candidate\ResumeGrantController;
 use App\Http\Middleware\EnsureAccountIsActive;
 use Illuminate\Support\Facades\Route;
@@ -91,6 +92,10 @@ Route::middleware(['auth:sanctum', EnsureAccountIsActive::class])->group(functio
         Route::get('applications/{application}/resume', [ApplicationResumeController::class, 'employerDownload'])->name('audience.employer.application-resume');
         Route::get('candidates/{candidate}/resumes', [ResumeGrantController::class, 'employerIndex'])
             ->whereNumber('candidate')->name('audience.employer.candidate-resumes');
+        Route::get('candidates/{candidate}/avatar', [ProfileAssetController::class, 'employerAvatar'])
+            ->whereNumber('candidate')->name('audience.employer.candidate-avatar');
+        Route::get('candidates/{candidate}/portfolio/{id}/assets/{asset}', [ProfileAssetController::class, 'employerPortfolio'])
+            ->whereNumber(['candidate', 'id'])->whereUuid('asset')->name('audience.employer.candidate-portfolio.asset');
         Route::get('resume-grants/{grant}/download', [ResumeGrantController::class, 'employerDownload'])
             ->whereNumber('grant')->name('audience.employer.resume-grants.download');
     });
@@ -99,6 +104,11 @@ Route::middleware(['auth:sanctum', EnsureAccountIsActive::class])->group(functio
     Route::prefix('v1/candidate')->middleware('role:candidate')->name('audience.candidate.')->group(base_path('routes/api/v1/audience/candidate.php'));
     Route::prefix('v1/candidate')->middleware('role:candidate')->name('audience.candidate.')
         ->group(base_path('routes/api/v1/audience/candidate-interviews.php'));
+    Route::prefix('v1/candidate')->middleware('role:candidate')->name('audience.candidate.')
+        ->group(base_path('routes/api/v1/audience/candidate-resume-extensions.php'));
+    Route::prefix('v1/candidate')->middleware('role:candidate')->name('audience.candidate.')
+        ->group(base_path('routes/api/v1/audience/candidate-preferences.php'));
     Route::prefix('v1/employer')->middleware('role:employer')->name('audience.employer.')->group(base_path('routes/api/v1/audience/employer.php'));
+    Route::prefix('v1/employer')->middleware('role:employer')->name('audience.employer.')->group(base_path('routes/api/v1/audience/job-form.php'));
     Route::prefix('v1/admin')->middleware('role:admin')->name('audience.admin.')->group(base_path('routes/api/v1/audience/admin.php'));
 });

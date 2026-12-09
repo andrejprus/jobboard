@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Skill;
+use App\Support\Jobs\ScreeningQuestions;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -18,6 +19,9 @@ class JobResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $form = $this->resource->relationLoaded('jobFormDetails') ? $this->jobFormDetails?->publicProjection() : null;
+        $questions = $this->screening_questions ?? [];
+
         return [
             'id' => $this->id,
             'title' => $this->title,
@@ -28,8 +32,9 @@ class JobResource extends JsonResource
             'currency' => $this->currency,
             'location' => $this->location,
             'salary_range' => $this->salary_range,
-            'screening_questions' => $this->screening_questions ?? [],
-            'screening_key' => $this->screening_questions ? $this->resource->screeningKey() : null,
+            'screening_questions' => $form !== null ? ScreeningQuestions::publicDefinition($questions) : $questions,
+            'screening_key' => $questions ? $this->resource->screeningKey() : null,
+            'form' => $this->when($form !== null, $form),
             'status' => $this->status,
             'created_at' => $this->created_at?->diffForHumans(),
             'posted_at' => $this->created_at?->toIso8601String(),

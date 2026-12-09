@@ -1,14 +1,21 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { computed, inject, ref, watch } from 'vue';
 import DataTable from '@/components/tables/DataTable.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
-import { field, formatDate, humanize, useWorkspaceData } from '../workspace';
+import { useAuthStore } from '@/stores/auth';
+import { field, formatDate, humanize, primaryButton, secondaryButton, useWorkspaceData } from '../workspace';
 
 const page = ref(1);
 const status = ref('');
 watch(status, () => { page.value = 1; });
 
 const { data, meta, loading, error, load, scoped } = useWorkspaceData('/jobs', { filters: () => ({ page: page.value, status: status.value || undefined }) });
+const auth = useAuthStore();
+const selectedCompany = inject('selectedEmployerCompany', ref(null));
+const canManage = computed(() => {
+    const company = selectedCompany.value;
+    return auth.can('jobs.manage') && (!Array.isArray(company?.abilities) || company.abilities.includes('jobs.manage'));
+});
 const columns = [
     { key: 'title', label: 'Vacancy' }, { key: 'lifecycle', label: 'Status' },
     { key: 'published_at', label: 'Published' }, { key: 'views_count', label: 'Views', align: 'right' },
@@ -17,7 +24,12 @@ const columns = [
 </script>
 
 <template>
-  <PageHeader title="Vacancies" description="Review vacancies and their recruitment activity." />
+  <PageHeader title="Vacancies" description="Review vacancies and their recruitment activity.">
+    <template v-if="canManage" #actions>
+      <RouterLink :to="scoped('/employer/jobs/drafts')" :class="secondaryButton">My drafts</RouterLink>
+      <RouterLink :to="scoped('/employer/jobs/new')" :class="primaryButton">Create vacancy</RouterLink>
+    </template>
+  </PageHeader>
   <label class="mb-4 block max-w-xs space-y-1 text-sm font-medium">
     <span>Status</span>
     <select v-model="status" :class="field">

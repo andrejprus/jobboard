@@ -32,12 +32,20 @@ const actions = computed(() => {
 function lifecycle() {
     submit(async () => {
         const action = selectedAction.value;
+        if (action === 'copy') {
+            const result = await employerApi.post(`/job-form/jobs/${id.value}/duplicate`, {}, { params: params.value });
+            await router.push(scoped('/employer/jobs/new', { draft_id: result.data.id }));
+            return;
+        }
+        if (action === 'publish') {
+            await router.push(scoped(`/employer/jobs/${id.value}/edit`));
+            return;
+        }
         const values = { action };
         if (action === 'extend') values.expires_at = new Date(expiresAt.value).toISOString();
-        const result = await employerApi.post(`/jobs/${id.value}/actions`, values, { params: params.value });
+        await employerApi.post(`/jobs/${id.value}/actions`, values, { params: params.value });
         selectedAction.value = '';
-        if (action === 'copy') await router.push(scoped(`/employer/jobs/${result.data.id}`));
-        else await load();
+        await load();
     }, 'Vacancy updated.');
 }
 
@@ -122,6 +130,7 @@ function saveDetails() {
                 </div>
               </dl>
             </details>
+            <p v-else-if="change.meta?.fields?.length" class="mt-1 text-secondary">{{ change.meta.fields.map(humanize).join(', ') }}</p>
           </li>
         </ol>
       </section>

@@ -107,6 +107,39 @@ class ProfessionalEditorsTest extends TestCase
         $this->assertNotNull(ProfileEntry::find($entry['id']));
     }
 
+    public function test_external_portfolio_delivery_enforces_both_profile_and_project_visibility(): void
+    {
+        Storage::fake('local');
+        $owner = $this->seeker();
+        $employer = $this->employer();
+        Sanctum::actingAs($owner);
+        $asset = UploadedFile::fake()->create('details.pdf', 12, 'application/pdf');
+        $created = $this->post(self::API.'/profile/entries', [
+            'type' => 'portfolio',
+            'data_json' => json_encode(['title' => 'Design system', 'visibility' => 'private'], JSON_THROW_ON_ERROR),
+            'data' => ['attachments' => [$asset]],
+        ], ['Accept' => 'application/json'])->assertCreated()->json('data');
+        $suffix = '/candidates/'.$owner->id.'/portfolio/'.$created['id'].'/assets/'.$created['assets'][0]['id'];
+        $this->patchJson(self::API.'/privacy', ['profile_audience' => 'public'])->assertOk();
+
+        $this->app['auth']->forgetGuards();
+        $this->get('/api/v1/public'.$suffix)->assertNotFound();
+        Sanctum::actingAs($employer);
+        $this->get('/api/v1/employer'.$suffix)->assertNotFound();
+
+        Sanctum::actingAs($owner);
+        $this->patchJson(self::API.'/profile/entries/'.$created['id'], ['data' => ['visibility' => 'public']])->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->get('/api/v1/public'.$suffix)->assertDownload('details.pdf');
+        Sanctum::actingAs($employer);
+        $this->get('/api/v1/employer'.$suffix)->assertDownload('details.pdf');
+
+        Sanctum::actingAs($owner);
+        $this->patchJson(self::API.'/privacy', ['hidden_company_ids' => [$employer->company->id]])->assertOk();
+        Sanctum::actingAs($employer);
+        $this->get('/api/v1/employer'.$suffix)->assertNotFound();
+    }
+
     private function entry(string $type, array $data)
     {
         return $this->postJson(self::API.'/profile/entries', compact('type', 'data'));
@@ -114,6 +147,15 @@ class ProfessionalEditorsTest extends TestCase
 
     private function reference(string $kind, string $code, ?int $parent = null): int
     {
+        $existing = DB::table('reference_entries')->where(compact('kind', 'code'))->value('id');
+        if ($existing) {
+            if ($parent !== null) {
+                DB::table('reference_entries')->where('id', $existing)->update(['parent_id' => $parent]);
+            }
+
+            return $existing;
+        }
+
         return DB::table('reference_entries')->insertGetId([
             'kind' => $kind, 'code' => $code, 'name' => ucfirst($code), 'parent_id' => $parent,
             'active' => true, 'created_at' => now(), 'updated_at' => now(),

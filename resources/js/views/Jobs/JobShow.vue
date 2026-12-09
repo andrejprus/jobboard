@@ -6,6 +6,7 @@ import { useAuthStore } from '@/stores/auth';
 import api, { errorMessage } from '@/services/api';
 import StatusBadge from '@/components/StatusBadge.vue';
 import ReportContent from '@/components/ui/ReportContent.vue';
+import JobDescriptionNode from '@/components/ui/JobDescriptionNode.vue';
 
 const route = useRoute();
 const jobStore = useJobStore();
@@ -14,6 +15,16 @@ const authStore = useAuthStore();
 const job = computed(() => jobStore.job);
 const notFound = computed(() => jobStore.errorStatus === 404);
 const isClosed = computed(() => job.value?.status === 'closed');
+const deadline = computed(() => job.value?.form?.conditions?.application_deadline);
+const deadlinePassed = computed(() => deadline.value && new Date(`${deadline.value}T23:59:59`) < new Date());
+const applicationOptions = computed(() => job.value?.form?.application ?? {});
+const externalApplication = computed(() => applicationOptions.value.method === 'external'
+    && /^https?:\/\//i.test(applicationOptions.value.external_url ?? '') ? applicationOptions.value.external_url : null);
+const resumeRequired = computed(() => applicationOptions.value.resume_required ?? true);
+const coverRequired = computed(() => applicationOptions.value.cover_letter_required ?? false);
+const questions = computed(() => (job.value?.screening_questions ?? []).map((question, index) => typeof question === 'string'
+    ? { id: index, label: question, type: 'textarea', max_length: 2000, required: false }
+    : question));
 const ownsJob = computed(() => authStore.isEmployer && authStore.user.company?.id === job.value?.company?.id);
 const redirectQuery = computed(() => ({ redirect: route.fullPath }));
 // Only http(s) links: a bare "acme.com" gets https://, a "javascript:" value can never run.
@@ -87,23 +98,27 @@ const onResumeChange = (event) => {
 const submitApplication = async () => {
     fieldErrors.value = {};
     applyError.value = '';
-    if (!resume.value && !selectedVersion.value) {
-        fieldErrors.value = { resume: ['Please choose your resume (PDF, DOC or DOCX).'] };
+    if (resumeRequired.value && !resume.value && !selectedVersion.value) {
+        fieldErrors.value = { resume: ['Please choose your resume (PDF or DOCX).'] };
         return;
     }
 
     const data = new FormData();
     if (selectedVersion.value) data.append('resume_version_id', selectedVersion.value);
-    else data.append('resume', resume.value);
+    else if (resume.value) data.append('resume', resume.value);
     if (coverLetter.value.trim()) data.append('cover_letter', coverLetter.value.trim());
     if (job.value.screening_key) data.append('screening_key', job.value.screening_key);
     for (const [index, answer] of Object.entries(screeningAnswers.value)) {
-        if (answer.trim()) data.append(`screening_answers[${index}]`, answer.trim());
+        if (Array.isArray(answer)) {
+            for (const choice of answer) data.append(`screening_answers[${index}][]`, choice);
+        } else if (answer !== undefined && String(answer).trim()) {
+            data.append(`screening_answers[${index}]`, String(answer).trim());
+        }
     }
 
     submitting.value = true;
     try {
-        const response = await api.post(`/jobs/${job.value.id}/apply`, data);
+        const response = await api.post(`/v1/candidate/jobs/${job.value.id}/apply`, data);
         application.value = response.data.application;
         successMessage.value = response.data.message || 'Application submitted successfully!';
     } catch (e) {
@@ -178,7 +193,10 @@ const submitApplication = async () => {
           <div class="bg-surface rounded-lg shadow-sm border border-subtle p-6">
             <h2 class="text-lg font-semibold text-strong">Job description</h2>
             <!-- plain text: interpolation escapes it, pre-line keeps the author's line breaks -->
-            <div class="mt-4 text-secondary whitespace-pre-line" data-test="description">{{ job.description }}</div>
+            <div v-if="job.form?.description" class="job-description mt-4 text-secondary" data-test="description">
+              <JobDescriptionNode :node="job.form.description" />
+            </div>
+            <div v-else class="mt-4 text-secondary whitespace-pre-line" data-test="description">{{ job.description }}</div>
 
             <h2 class="mt-8 text-lg font-semibold text-strong">Skills</h2>
             <div v-if="job.skills?.length" class="mt-3 flex flex-wrap gap-2">
@@ -201,7 +219,11 @@ const submitApplication = async () => {
               <router-link :to="{ name: 'employer-dashboard' }" class="block font-semibold text-primary hover:text-primary">View applications &rarr;</router-link>
             </div>
 
-            <p v-else-if="isClosed" class="mt-4 text-sm text-secondary" data-test="closed">This job is closed and no longer accepts applications.</p>
+            <p v-else-if="isClosed || deadlinePassed" class="mt-4 text-sm text-secondary" data-test="closed">This job no longer accepts applications.</p>
+
+            <a v-else-if="externalApplication" :href="externalApplication" class="mt-4 inline-flex min-h-11 items-center rounded-md bg-primary px-4 font-semibold text-on-primary hover:bg-action-hover" rel="noopener noreferrer" target="_blank">
+              Apply on the company website
+            </a>
 
             <div v-else-if="!authStore.isAuthenticated" class="mt-4 text-sm text-secondary" data-test="guest">
               <p>
@@ -229,27 +251,39 @@ const submitApplication = async () => {
                 <p v-if="applyError" class="rounded-md bg-danger-surface p-3 text-sm text-danger" role="alert" data-test="apply-error">{{ applyError }}</p>
 
                 <div>
-                  <label for="resume" class="block text-sm font-medium text-secondary">Resume (PDF, DOC or DOCX, max 2 MB)</label>
+                  <label for="resume" class="block text-sm font-medium text-secondary">Resume (PDF or DOCX, up to 10 MB) <span v-if="!resumeRequired">· Optional</span></label>
                   <select v-if="savedResumes.length" v-model="selectedVersion" aria-label="Submitted resume version" class="mb-2 w-full rounded-md border-control text-sm">
                     <option value="">Upload a file</option>
                     <optgroup v-for="document in savedResumes" :key="document.id" :label="document.title">
                       <option v-for="version in document.versions" :key="version.id" :value="version.id">{{ document.title }} · Version {{ version.version }}</option>
                     </optgroup>
                   </select>
-                  <input v-if="!selectedVersion" id="resume" type="file" accept=".pdf,.doc,.docx" @change="onResumeChange"
+                  <input v-if="!selectedVersion" id="resume" type="file" accept=".pdf,.docx" @change="onResumeChange"
                     class="mt-1 block w-full text-sm text-secondary file:mr-3 file:rounded-md file:border-0 file:bg-info-surface file:px-3 file:py-2 file:text-sm file:font-semibold file:text-info hover:file:bg-info-surface" />
                   <p v-if="fieldErrors.resume" class="mt-1 text-sm text-danger">{{ fieldErrors.resume[0] }}</p>
                 </div>
 
                 <div>
-                  <label for="cover_letter" class="block text-sm font-medium text-secondary">Cover letter (optional)</label>
-                  <textarea id="cover_letter" v-model="coverLetter" rows="5"
+                  <label for="cover_letter" class="block text-sm font-medium text-secondary">Cover letter <span v-if="!coverRequired">(optional)</span></label>
+                  <textarea id="cover_letter" v-model="coverLetter" rows="5" maxlength="10000" :required="coverRequired"
                     class="mt-1 block w-full rounded-md border-control shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"></textarea>
                   <p v-if="fieldErrors.cover_letter" class="mt-1 text-sm text-danger">{{ fieldErrors.cover_letter[0] }}</p>
                 </div>
-                <label v-for="(question, index) in job.screening_questions ?? []" :key="index" class="mt-3 grid gap-1 text-sm font-medium text-strong">
-                  {{ question }}
-                  <textarea v-model="screeningAnswers[index]" maxlength="2000" rows="2" class="rounded-md border-control text-sm" />
+                <label v-for="question in questions" :key="question.id" class="mt-3 grid gap-1 text-sm font-medium text-strong">
+                  {{ question.label }}<span v-if="question.required" class="text-secondary">Required</span>
+                  <textarea v-if="question.type === 'textarea'" v-model="screeningAnswers[question.id]" :required="question.required" :maxlength="question.max_length" rows="2" class="rounded-md border-control text-sm" />
+                  <input v-else-if="question.type === 'number'" v-model="screeningAnswers[question.id]" type="number" step="any" :min="question.min" :max="question.max" :required="question.required" class="min-h-11 rounded-md border-control text-sm" />
+                  <select v-else-if="question.type === 'boolean'" v-model="screeningAnswers[question.id]" :required="question.required" class="min-h-11 rounded-md border-control text-sm">
+                    <option value="">Choose an answer</option>
+                    <option value="1">Yes</option>
+                    <option value="0">No</option>
+                  </select>
+                  <select v-else-if="question.type === 'single' || question.type === 'multiple'" v-model="screeningAnswers[question.id]" :multiple="question.type === 'multiple'" :required="question.required" class="min-h-11 rounded-md border-control text-sm">
+                    <option v-if="question.type === 'single'" value="">Choose an answer</option>
+                    <option v-for="choice in question.choices" :key="choice" :value="choice">{{ choice }}</option>
+                  </select>
+                  <input v-else v-model="screeningAnswers[question.id]" type="text" :maxlength="question.max_length" :required="question.required" class="min-h-11 rounded-md border-control text-sm" />
+                  <span v-if="fieldErrors[`screening_answers.${question.id}`]" class="text-danger" role="alert">{{ fieldErrors[`screening_answers.${question.id}`][0] }}</span>
                 </label>
                 <p v-if="fieldErrors.screening_answers" class="text-sm text-danger">{{ fieldErrors.screening_answers[0] }}</p>
 
@@ -276,3 +310,13 @@ const submitApplication = async () => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.job-description :deep(p + *), .job-description :deep(ul + *), .job-description :deep(ol + *),
+.job-description :deep(h2 + *), .job-description :deep(h3 + *), .job-description :deep(blockquote + *) { margin-top: 0.75rem; }
+.job-description :deep(ul) { list-style: disc; padding-inline-start: 1.5rem; }
+.job-description :deep(ol) { list-style: decimal; padding-inline-start: 1.5rem; }
+.job-description :deep(h2), .job-description :deep(h3) { font-weight: 650; color: var(--ui-color-text); }
+.job-description :deep(a) { color: var(--ui-color-info); text-decoration: underline; overflow-wrap: anywhere; }
+.job-description :deep(blockquote) { border-inline-start: 2px solid var(--ui-color-border); padding-inline-start: 1rem; }
+</style>

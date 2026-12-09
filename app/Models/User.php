@@ -4,21 +4,24 @@ namespace App\Models;
 
 use App\Models\Candidate\Profile;
 use App\Models\Candidate\ProfileEntry;
+use App\Support\Account\ResetPasswordMail;
+use App\Support\Account\VerifyEmailMail;
+use App\Support\Cabinets\AdminLevel;
+use App\Support\Cabinets\Cabinet;
+use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use App\Support\Cabinets\AdminLevel;
-use App\Support\Cabinets\Cabinet;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
     /**
@@ -80,6 +83,16 @@ class User extends Authenticatable implements MustVerifyEmail
     public function cabinet(): string
     {
         return $this->isAdmin() ? Cabinet::Admin->value : (Cabinet::forRole($this->role)?->value ?? '');
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify((new VerifyEmailMail)->locale($this->preferred_locale ?? app()->getLocale()));
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify((new ResetPasswordMail($token))->locale($this->preferred_locale ?? app()->getLocale()));
     }
 
     public function isAdmin(): bool

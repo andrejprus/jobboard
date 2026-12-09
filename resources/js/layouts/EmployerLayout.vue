@@ -3,7 +3,7 @@ import { useWorkspaceIndicators } from '@/components/navigation/useWorkspaceIndi
 import LanguageSelect from '@/components/navigation/LanguageSelect.vue';
 import { useLanguageStore } from '@/stores/language';
 const language = useLanguageStore();
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
 import UiAvatar from '@/components/ui/UiAvatar.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -40,6 +40,7 @@ const isActive = (item) => pathIsActive(route.path, item.to, item);
 const companies = ref([]);
 const defaultCompanyId = ref(null);
 const selectedCompany = computed(() => companies.value.find((company) => String(company.id) === String(route.query.company_id ?? defaultCompanyId.value)));
+provide('selectedEmployerCompany', selectedCompany);
 const companyName = computed(() => selectedCompany.value?.name ?? auth.user?.company?.name ?? copy.layout.noCompany);
 const companyRoute = (path) => ({ path, query: route.query.company_id ? { company_id: route.query.company_id } : {} });
 

@@ -46,7 +46,7 @@ async function signIn() {
         <AuthPasswordInput v-model="form.password" autocomplete="current-password" maxlength="1024" />
       </FormField>
       <p class="text-sm"><RouterLink to="/forgot-password" class="font-semibold text-primary hover:underline">Forgot password?</RouterLink></p>
-      <UiButton class="w-full" type="submit" :disabled="submitting">{{ submitting ? 'Signing in…' : 'Sign in' }}</UiButton>
+      <UiButton class="w-full" type="submit" data-test="login-submit" :disabled="submitting">{{ submitting ? 'Signing in…' : 'Sign in' }}</UiButton>
     </form>
 
     <p class="text-sm text-muted">

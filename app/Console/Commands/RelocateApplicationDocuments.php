@@ -28,7 +28,7 @@ class RelocateApplicationDocuments extends Command
 
             Application::select(['id', 'resume_path'])->chunkById(250, function ($applications) use (&$missing): void {
                 foreach ($applications as $application) {
-                    if (! ApplicationDocuments::relocate($application->resume_path)) {
+                    if ($application->resume_path !== '' && ! ApplicationDocuments::relocate($application->resume_path)) {
                         $missing++;
                     }
                 }

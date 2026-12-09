@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
 
 final class AccountRegistration
 {
-    public function create(array $data, bool $employer): User
+    public function create(#[\SensitiveParameter] array $data, bool $employer): User
     {
         $email = AccountEmail::normalize($data['email']);
 
@@ -28,7 +28,7 @@ final class AccountRegistration
                     'preferred_locale' => $data['preferred_locale'],
                     'country_code' => Str::upper($data['country_code']),
                     'terms_accepted_at' => now(),
-                    'marketing_opt_in' => (bool) ($data['marketing_opt_in'] ?? false),
+                    'marketing_opt_in' => (bool) ($data['marketing_consent'] ?? false),
                 ])->save();
 
                 if ($employer) {
@@ -38,10 +38,10 @@ final class AccountRegistration
                     ]);
                     $company->publicProfile()->create([
                         'legal_name' => $data['company_name'],
-                        'registration_number' => $data['registration_number'],
-                        'country' => Str::upper($data['company_country_code']),
+                        'registration_number' => $data['company_registration_number'] ?? null,
+                        'country' => Str::upper($data['company_country']),
                         'phone' => $data['phone'],
-                        'email' => $email,
+                        'email' => $data['work_email'] ?? null,
                     ]);
                 } else {
                     $user->careerProfile()->create(['data' => [

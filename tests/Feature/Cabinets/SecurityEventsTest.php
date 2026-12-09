@@ -93,16 +93,17 @@ class SecurityEventsTest extends TestCase
         $this->assertDatabaseCount('security_events', 0);
     }
 
-    public function test_there_is_no_login_throttling_yet_so_no_lockout_is_ever_recorded(): void
+    public function test_repeated_failed_logins_are_throttled_and_recorded(): void
     {
         $this->seeker(['email' => 'candidate@example.com', 'password' => 'password']);
 
-        foreach (range(1, 12) as $attempt) {
+        foreach (range(1, 5) as $attempt) {
             $this->postJson('/api/login', ['email' => 'candidate@example.com', 'password' => "wrong-{$attempt}"])->assertUnprocessable();
         }
 
-        $this->assertSame(12, SecurityEvent::where('type', SecurityEventType::LoginFailed->value)->count());
-        $this->assertSame(0, SecurityEvent::where('type', SecurityEventType::Lockout->value)->count());
+        $this->postJson('/api/login', ['email' => 'candidate@example.com', 'password' => 'another-invalid-password'])->assertTooManyRequests();
+        $this->assertSame(5, SecurityEvent::where('type', SecurityEventType::LoginFailed->value)->count());
+        $this->assertSame(1, SecurityEvent::where('type', SecurityEventType::Lockout->value)->count());
     }
 
     public function test_the_recorder_strips_secrets_from_meta_and_truncates_long_values(): void

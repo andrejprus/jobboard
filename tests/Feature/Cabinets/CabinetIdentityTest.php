@@ -51,8 +51,9 @@ class CabinetIdentityTest extends TestCase
     public function test_registration_accepts_only_seeker_and_employer_and_ignores_admin_fields(): void
     {
         $registration = [
-            'name' => 'Mallory', 'email' => 'mallory@example.com',
+            'name' => 'Mallory Example', 'email' => 'mallory@example.com',
             'password' => 'secret-password', 'password_confirmation' => 'secret-password',
+            'preferred_locale' => 'en', 'country_code' => 'lt', 'terms_accepted' => true,
         ];
 
         $this->postJson('/api/register', [...$registration, 'role' => 'admin'])

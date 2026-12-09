@@ -1,4 +1,5 @@
 <script setup>
+import { formatScreeningAnswer } from '@/modules/applications/screening';
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -57,7 +58,7 @@ function addNote() {
   <PageHeader :title="data?.candidate.name ?? 'Application details'" :description="data ? `${data.job.title} · ${humanize(data.status)}` : ''">
     <template v-if="data" #actions>
       <RouterLink :to="scoped('/employer/candidates')" :class="secondaryButton">All applicants</RouterLink>
-      <a :href="endpoint(`/applications/${id}/resume`, params)" :class="secondaryButton">Download submitted CV</a>
+      <a v-if="data.has_resume" :href="endpoint(`/applications/${id}/resume`, params)" :class="secondaryButton">Download submitted CV</a>
       <RouterLink :to="scoped('/employer/calendar', { application_id: id })" :class="primaryButton">Interviews</RouterLink>
     </template>
   </PageHeader>

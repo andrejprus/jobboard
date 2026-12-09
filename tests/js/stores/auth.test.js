@@ -90,7 +90,7 @@ describe('auth store', () => {
             await auth.login({ email: 'sam@example.com', password: 'secret' });
 
             expect(api.get).toHaveBeenCalledWith('/sanctum/csrf-cookie', { baseURL: '' });
-            expect(api.post).toHaveBeenCalledWith('/login', { email: 'sam@example.com', password: 'secret' });
+            expect(api.post).toHaveBeenCalledWith('/v1/account/login', { email: 'sam@example.com', password: 'secret' });
             expect(api.get.mock.invocationCallOrder[0]).toBeLessThan(api.post.mock.invocationCallOrder[0]);
             expect(auth.user).toEqual(seeker);
             expect(auth.isAuthenticated).toBe(true);
@@ -172,12 +172,12 @@ describe('auth store', () => {
         it('gets the CSRF cookie, posts the form and stores the new user', async () => {
             api.get.mockResolvedValue({ data: {} });
             api.post.mockResolvedValue({ data: { user: { ...employer }, token: 'x' } });
-            const form = { name: 'Erin', email: 'erin@example.com', password: 'password', password_confirmation: 'password', role: 'employer' };
+            const form = { first_name: 'Erin', last_name: 'Employer', email: 'erin@example.com', password: 'long password', password_confirmation: 'long password', terms_accepted: true };
 
-            await auth.register(form);
+            await auth.register('employer', form);
 
             expect(api.get).toHaveBeenCalledWith('/sanctum/csrf-cookie', { baseURL: '' });
-            expect(api.post).toHaveBeenCalledWith('/register', form);
+            expect(api.post).toHaveBeenCalledWith('/v1/account/register/employer', form);
             expect(auth.user).toEqual(employer);
             expect(auth.isAuthenticated).toBe(true);
         });
@@ -188,12 +188,12 @@ describe('auth store', () => {
             api.get.mockResolvedValue({ data: {} });
             api.post.mockRejectedValueOnce(httpError(422, { errors: { email: ['The email has already been taken.'] } }));
 
-            await expect(auth.register({})).rejects.toThrow();
+            await expect(auth.register('candidate', {})).rejects.toThrow();
             expect(auth.errors).toEqual({ email: ['The email has already been taken.'] });
             expect(auth.generalError).toBe('');
 
             api.post.mockRejectedValueOnce(httpError(500, { message: 'Server Error' }));
-            await expect(auth.register({})).rejects.toThrow();
+            await expect(auth.register('candidate', {})).rejects.toThrow();
             expect(auth.errors).toEqual({});
             expect(auth.generalError).toBe('Server Error');
         });

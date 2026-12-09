@@ -11,6 +11,7 @@ use App\Models\Candidate\ProfileEntry;
 use App\Models\Candidate\Resume;
 use App\Models\Candidate\SavedSearch;
 use App\Support\Candidates\CandidatePrivacy;
+use App\Support\Candidates\ProfileInput;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -61,7 +62,7 @@ class AccountDataController
         ApplicationController::prepare($applications);
         $data = [
             'account' => $user->only(['id', 'name', 'email', 'created_at', 'email_verified_at']),
-            'profile' => Profile::query()->where('user_id', $user->id)->value('data') ?? [],
+            'profile' => ProfileInput::profileProjection(Profile::query()->where('user_id', $user->id)->value('data') ?? []),
             'skills' => $user->skills()->pluck('skills.name'),
             'profile_entries' => ProfileEntryResource::collection(ProfileEntry::query()->where('user_id', $user->id)->get())->resolve($request),
             'resumes' => ResumeResource::collection(Resume::query()->where('user_id', $user->id)->with(['versions', 'grants.company:id,name'])->get())->resolve($request),

@@ -31,10 +31,11 @@ final class CandidateActivity
 
         $events = DB::table('candidate_activity_events as event')
             ->leftJoin('companies as company', 'company.id', '=', 'event.company_id')
-            ->where('event.user_id', $candidate->id)->where('event.kind', 'resume_download')
+            ->where('event.user_id', $candidate->id)->whereIn('event.kind', ['resume_download', 'resume_view'])
             ->whereIn('event.subject_id', $versions->pluck('id'))
-            ->select(['event.subject_id', 'event.created_at', 'company.name'])
-            ->selectRaw('COUNT(*) OVER (PARTITION BY subject_id) AS downloads')
+            ->select(['event.subject_id', 'event.created_at', 'event.kind', 'company.name'])
+            ->selectRaw("SUM(CASE WHEN event.kind = 'resume_download' THEN 1 ELSE 0 END) OVER (PARTITION BY subject_id) AS downloads")
+            ->selectRaw("SUM(CASE WHEN event.kind = 'resume_view' THEN 1 ELSE 0 END) OVER (PARTITION BY subject_id) AS views")
             ->selectRaw('ROW_NUMBER() OVER (PARTITION BY subject_id ORDER BY event.id DESC) AS position');
 
         $history = DB::query()->fromSub($events, 'events')->where('position', '<=', 20)
@@ -43,8 +44,10 @@ final class CandidateActivity
         foreach ($versions as $version) {
             $entries = $history->get($version->id, collect());
             $version->downloads = $entries->first()?->downloads ?? 0;
+            $version->views = $entries->first()?->views ?? 0;
             $version->access_history = $entries->map(fn ($entry) => [
                 'company' => $entry->name,
+                'kind' => $entry->kind,
                 'created_at' => Carbon::parse($entry->created_at, 'UTC')->toIso8601String(),
             ]);
         }

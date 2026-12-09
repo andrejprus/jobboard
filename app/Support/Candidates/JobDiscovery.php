@@ -7,6 +7,7 @@ use App\Models\Candidate\SavedSearch;
 use App\Models\JobListing;
 use App\Models\User;
 use App\Support\BooleanSearch;
+use App\Support\Candidates\Preferences\PreferenceRanking;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -47,29 +48,10 @@ final class JobDiscovery
         }
 
         $profile = Profile::query()->where('user_id', $user->id)->value('data') ?? [];
-        $preferences = $profile['preferences'] ?? [];
-        $categories = $preferences['category_ids'] ?? [];
-        $positions = $preferences['desired_positions'] ?? [];
-        $locations = [...($preferences['cities'] ?? []), ...($preferences['countries'] ?? [])];
-        $types = $preferences['job_type_ids'] ?? [];
         $skills = $user->skills()->pluck('skills.id')->all();
+        $query = (new PreferenceRanking)->apply($query, $profile, $skills);
 
-        if ($categories === [] && $positions === [] && $locations === [] && $types === [] && $skills === []) {
-            return $query->whereRaw('0 = 1');
-        }
-
-        return $query->where(function (Builder $matches) use ($skills, $categories, $positions, $locations, $types) {
-            $matches->whereIn('category_id', $categories)->orWhereIn('job_type_id', $types)
-                ->orWhereHas('skills', fn (Builder $q) => $q->whereIn('skills.id', $skills));
-
-            foreach ($positions as $position) {
-                BooleanSearch::whereContains($matches, 'job_listings.title', $position, 'or');
-            }
-
-            foreach ($locations as $location) {
-                BooleanSearch::whereContains($matches, 'job_listings.location', $location, 'or');
-            }
-        })->whereDoesntHave('applications', fn (Builder $q) => $q->where('user_id', $user->id))
+        return $query->whereDoesntHave('applications', fn (Builder $q) => $q->where('user_id', $user->id))
             ->withCount(['skills as matching_skills' => fn (Builder $q) => $q->whereIn('skills.id', $skills)])
             ->orderByDesc('matching_skills');
     }

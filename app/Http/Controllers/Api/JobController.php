@@ -81,7 +81,7 @@ class JobController extends Controller
 
     public function publicShow(string $slug): JobResource
     {
-        $job = JobListing::with(self::RELATIONS)->publiclyVisible()->where('slug', $slug)->firstOrFail();
+        $job = JobListing::with([...self::RELATIONS, 'jobFormDetails'])->publiclyVisible()->where('slug', $slug)->firstOrFail();
         $this->recordView($job);
 
         return new JobResource($job);
@@ -89,7 +89,7 @@ class JobController extends Controller
 
     public function show(Request $request, string $slug): JobResource
     {
-        $job = JobListing::with(self::RELATIONS)->visibleTo($request->user('sanctum'))->where('slug', $slug)->firstOrFail();
+        $job = JobListing::with([...self::RELATIONS, 'jobFormDetails'])->visibleTo($request->user('sanctum'))->where('slug', $slug)->firstOrFail();
         $this->recordView($job);
 
         return new JobResource($job);

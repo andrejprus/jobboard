@@ -27,7 +27,7 @@ class ResumeGrant extends Model
     public function scopeAvailableTo(Builder $query, Company $company): void
     {
         $query->where('company_id', $company->id)->whereHas('version.resume', fn (Builder $resume) => $resume
-            ->where('visibility', 'shared')->whereHas('owner', fn (Builder $owner) => $owner
+            ->whereIn('visibility', Resume::DISCOVERABLE)->whereHas('owner', fn (Builder $owner) => $owner
                 ->candidates()->whereNull('blocked_at')->whereDoesntHave('settings', fn (Builder $settings) => $settings
                     ->whereJsonContains('data->hidden_company_ids', (int) $company->id))
                 ->whereNotExists(fn (QueryBuilder $reviews) => $reviews->selectRaw('1')->from('candidate_profile_reviews')

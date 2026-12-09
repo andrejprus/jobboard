@@ -9,12 +9,15 @@ use App\Mail\JobAppliedMail;
 use App\Models\Candidate\ResumeVersion;
 use App\Models\JobListing;
 use App\Support\Companies\CompanyAccess;
+use App\Support\Jobs\ScreeningQuestions;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -57,32 +60,50 @@ class ApplicationController extends Controller
 
     public function store(SubmitApplicationRequest $request, string $id): JsonResponse
     {
-        $job = JobListing::with('company.user')->approved()->findOrFail($id);
+        $job = JobListing::with(['company.user', 'jobFormDetails'])->approved()->findOrFail($id);
         $user = $request->user();
+        $form = $job->jobFormDetails?->publicProjection() ?? [];
+        $options = $form['application'] ?? [];
+        $deadline = $form['conditions']['application_deadline'] ?? null;
 
-        if (! $job->isAvailable()) {
+        if (! $job->isAvailable() || ($deadline && Carbon::parse($deadline)->endOfDay()->isPast())) {
             return response()->json(['message' => 'This job is no longer accepting applications.'], 422);
+        }
+        if (($options['method'] ?? 'internal') === 'external') {
+            return response()->json(['message' => 'This vacancy accepts applications on the employer’s website.'], 422);
         }
 
         if ($user->applications()->where('job_id', $job->id)->exists()) {
             return $this->duplicate();
         }
 
+        $errors = [];
+        if (($options['resume_required'] ?? true) && ! $request->hasFile('resume') && ! $request->filled('resume_version_id')) {
+            $errors['resume'] = 'Choose a resume file or a saved version.';
+        }
+        if (($options['cover_letter_required'] ?? false) && ! $request->filled('cover_letter')) {
+            $errors['cover_letter'] = 'Enter a cover letter.';
+        }
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+
         $questions = $job->screening_questions ?? [];
-        $answers = $request->validated('screening_answers') ?? [];
-        if (($questions !== [] && ! hash_equals($job->screeningKey(), $request->validated('screening_key') ?? ''))
-            || array_diff_key($answers, $questions) !== []) {
+        if ($questions !== [] && ! hash_equals($job->screeningKey(), $request->validated('screening_key') ?? '')) {
             throw ValidationException::withMessages(['screening_answers' => 'Some vacancy questions changed. Reload the vacancy before applying.']);
         }
-        $screening = [];
-        foreach ($questions as $index => $question) {
-            $screening[] = ['id' => $index, 'question' => $question, 'answer' => $answers[$index] ?? null];
-        }
+        $screening = ScreeningQuestions::validateAnswers($questions, $request->validated('screening_answers') ?? []);
 
         $version = $request->filled('resume_version_id') ? ResumeVersion::query()
             ->whereHas('resume', fn ($resume) => $resume->where('user_id', $user->id))
             ->findOrFail($request->validated('resume_version_id')) : null;
-        $path = $version?->path ?? $request->file('resume')->store('resumes', 'local');
+        $uploadedResume = $request->file('resume');
+        $path = $version?->path ?? '';
+        if ($uploadedResume) {
+            $path = $request->routeIs('audience.candidate.apply')
+                ? $uploadedResume->storeAs('resumes', Str::uuid().'.'.strtolower($uploadedResume->getClientOriginalExtension()), 'local')
+                : $uploadedResume->store('resumes', 'local');
+        }
         abort_unless(is_string($path), 503, 'Unable to store the resume.');
 
         try {
@@ -95,7 +116,7 @@ class ApplicationController extends Controller
                 'status' => 'pending',
             ]);
         } catch (Throwable $exception) {
-            if ($version === null) {
+            if ($uploadedResume) {
                 Storage::disk('local')->delete($path);
             }
             if ($exception instanceof UniqueConstraintViolationException) {

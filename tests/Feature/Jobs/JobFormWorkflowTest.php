@@ -2,12 +2,15 @@
 
 namespace Tests\Feature\Jobs;
 
+use App\Models\Category;
 use App\Models\JobFormDetails;
 use App\Models\JobListing;
+use App\Models\JobType;
 use App\Models\PlatformSetting;
 use App\Support\Jobs\ScreeningQuestions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -120,16 +123,55 @@ class JobFormWorkflowTest extends TestCase
         $this->assertSame(false, $result[1]['answer']);
         $this->assertSame(['French'], $result[2]['answer']);
         $this->assertSame(37.5, $result[3]['answer']);
-        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $this->expectException(ValidationException::class);
         ScreeningQuestions::validateAnswers($definitions, ['remote' => 'maybe', 'languages' => ['Unlisted'], 'hours' => -5]);
+    }
+
+    public function test_editor_preserves_legacy_display_fields_and_ignores_public_view_counters(): void
+    {
+        $owner = $this->employer();
+        $job = JobListing::factory()->for($owner->company)->create([
+            'country' => null, 'city' => null, 'location' => 'Warehouse campus', 'salary_range' => 'Negotiated salary',
+        ]);
+        Sanctum::actingAs($owner);
+        $draft = $this->postJson(self::API.'/drafts', ['job_id' => $job->id, 'form' => $this->complete()])
+            ->assertCreated()->json('data.id');
+        $job->increment('views_count');
+        $this->postJson(self::API.'/drafts/'.$draft.'/publish', ['revision' => 1, 'intent' => 'save'])->assertOk();
+        $this->assertSame('Warehouse campus', $job->fresh()->location);
+        $this->assertSame('Negotiated salary', $job->fresh()->salary_range);
+
+        $draft = $this->postJson(self::API.'/drafts', ['job_id' => $job->id, 'form' => ['title' => 'Local edit']])
+            ->assertCreated()->json('data.id');
+        $job->fresh()->update(['title' => 'Changed in another editor']);
+        $this->postJson(self::API.'/drafts/'.$draft.'/publish', ['revision' => 1, 'intent' => 'save'])->assertConflict();
+        $this->assertSame('Changed in another editor', $job->fresh()->title);
+    }
+
+    public function test_unsupported_editor_nodes_and_executable_urls_cannot_be_saved(): void
+    {
+        Sanctum::actingAs($this->employer());
+        $form = $this->complete();
+        $form['description']['content'][0]['content'][0]['marks'] = [
+            ['type' => 'link', 'attrs' => ['href' => 'javascript:open()']],
+        ];
+        $this->postJson(self::API.'/drafts', ['form' => $form])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.description');
+        $form = $this->complete();
+        $form['description']['content'][] = ['type' => 'image', 'attrs' => ['src' => 'https://example.test/asset']];
+        $this->postJson(self::API.'/drafts', ['form' => $form])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.description');
+        $this->postJson(self::API.'/drafts', ['form' => ['application' => ['method' => 'external', 'external_url' => 'javascript:open()']]])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.application.external_url');
+        $this->assertDatabaseCount('job_form_drafts', 0);
     }
 
     private function complete(): array
     {
         return [
             'title' => 'Platform engineer',
-            'category_id' => \App\Models\Category::factory()->create()->id,
-            'job_type_id' => \App\Models\JobType::factory()->create()->id,
+            'category_id' => Category::factory()->create()->id,
+            'job_type_id' => JobType::factory()->create()->id,
             'language' => 'en', 'work_format' => 'remote', 'career_level' => 'senior',
             'description' => ['type' => 'doc', 'content' => [[
                 'type' => 'paragraph',

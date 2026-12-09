@@ -52,7 +52,7 @@ describe('JobShow (job details page)', () => {
 
         expect(api.post).toHaveBeenCalledTimes(1);
         const [url, body] = api.post.mock.calls[0];
-        expect(url).toBe('/jobs/42/apply');
+        expect(url).toBe('/v1/candidate/jobs/42/apply');
         expect(body).toBeInstanceOf(FormData);
         expect(body.get('resume')).toBe(file);
         expect(body.get('cover_letter')).toBe('I love anvils.');
@@ -158,7 +158,7 @@ describe('JobShow (job details page)', () => {
         await chooseResume(wrapper, null);
         await wrapper.find('[data-test="apply-form"]').trigger('submit');
         expect(api.post).not.toHaveBeenCalled();
-        expect(wrapper.text()).toContain('Please choose your resume (PDF, DOC or DOCX).');
+        expect(wrapper.text()).toContain('Please choose your resume (PDF or DOCX).');
     });
 
     it('sends no cover letter when it is left empty', async () => {

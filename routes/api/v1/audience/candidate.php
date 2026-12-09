@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\Candidate\ApplicationController;
 use App\Http\Controllers\Api\V1\Candidate\DashboardController;
 use App\Http\Controllers\Api\V1\Candidate\DiscoveryController;
 use App\Http\Controllers\Api\V1\Candidate\NotificationController;
+use App\Http\Controllers\Api\V1\Candidate\ProfileAssetController;
 use App\Http\Controllers\Api\V1\Candidate\ProfileController;
 use App\Http\Controllers\Api\V1\Candidate\ProfileEntryController;
 use App\Http\Controllers\Api\V1\Candidate\ResumeController;
@@ -17,6 +18,12 @@ Route::get('/dashboard', DashboardController::class)->name('dashboard');
 Route::middleware('can:profile.own')->group(function () {
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/avatar', [ProfileAssetController::class, 'storeAvatar'])->name('profile.avatar.store');
+    Route::get('/profile/avatar', [ProfileAssetController::class, 'avatar'])->name('profile.avatar.show');
+    Route::delete('/profile/avatar', [ProfileAssetController::class, 'removeAvatar'])->name('profile.avatar.delete');
+    Route::put('/profile/experience/order', [ProfileEntryController::class, 'orderWork'])->name('profile.experience.order');
+    Route::get('/profile/entries/{id}/assets/{asset}', [ProfileAssetController::class, 'portfolio'])
+        ->whereNumber('id')->whereUuid('asset')->name('profile.entries.assets');
     Route::get('/profile/entries', [ProfileEntryController::class, 'index'])->name('profile.entries.index');
     Route::post('/profile/entries', [ProfileEntryController::class, 'store'])->name('profile.entries.store');
     Route::patch('/profile/entries/{id}', [ProfileEntryController::class, 'update'])->whereNumber('id')->name('profile.entries.update');

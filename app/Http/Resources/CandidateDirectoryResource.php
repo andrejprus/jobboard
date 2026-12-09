@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\Candidates\ProfileAssets;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
@@ -18,8 +19,12 @@ class CandidateDirectoryResource extends JsonResource
         'phone', 'website', 'portfolio', 'github', 'gitlab', 'linkedin', 'behance', 'dribbble', 'other_links',
     ];
 
-    public function __construct($resource, private readonly bool $employer = true, private readonly bool $detailed = false)
-    {
+    public function __construct(
+        $resource,
+        private readonly bool $employer = true,
+        private readonly bool $detailed = false,
+        private readonly ?int $companyId = null,
+    ) {
         parent::__construct($resource);
     }
 
@@ -27,6 +32,8 @@ class CandidateDirectoryResource extends JsonResource
     {
         $settings = $this->resource->settings?->data ?? [];
         $profile = $this->resource->careerProfile?->data ?? [];
+        $audience = $this->employer ? 'employer' : 'public';
+        $profile['avatar'] = ProfileAssets::avatarUrl($profile, $this->id, $audience, $this->companyId);
         $data = [
             'id' => $this->id,
             'name' => $this->name,
@@ -36,7 +43,7 @@ class CandidateDirectoryResource extends JsonResource
         ];
 
         if ($this->employer && ($settings['show_contact_to_employers'] ?? false)) {
-            $data['email'] = $this->email;
+            $data['email'] = $profile['contact_email'] ?? $this->email;
         }
         if ($this->employer && $this->detailed) {
             $data['contacts'] = Arr::only($profile, array_intersect(self::CONTACT_FIELDS, (array) ($settings['visible_contacts'] ?? [])));
@@ -49,15 +56,21 @@ class CandidateDirectoryResource extends JsonResource
         }
         if ($this->detailed) {
             $fields = [
-                'work' => ['company', 'position', 'job_type_id', 'country', 'city', 'starts_at', 'ends_at', 'current', 'duties', 'achievements', 'technologies', 'skill_ids'],
-                'education' => ['institution', 'specialty', 'education_level', 'country', 'city', 'starts_at', 'ends_at', 'qualification', 'description'],
-                'certificate' => ['name', 'issuer', 'issued_at', 'expires_at', 'verification_url'],
-                'language' => ['language', 'proficiency', 'speaking', 'writing', 'reading', 'listening', 'certified'],
+                'work' => ['company', 'position', 'job_type_id', 'country', 'city', 'starts_at', 'ends_at', 'current', 'description', 'duties', 'achievements', 'technologies', 'skill_ids'],
+                'education' => ['institution', 'specialty', 'education_level', 'country', 'city', 'starts_at', 'ends_at', 'ongoing', 'qualification', 'description'],
+                'certificate' => ['name', 'issuer', 'issued_at', 'expires_at', 'does_not_expire', 'verification_url'],
+                'language' => ['language', 'language_code', 'proficiency', 'speaking', 'writing', 'reading', 'listening', 'certified'],
                 'skill' => ['skill_id', 'proficiency', 'years', 'last_used_at', 'proof_url'],
             ];
             $data['history'] = $this->resource->careerEntries
                 ->filter(fn ($entry) => isset($fields[$entry->type]) && ($entry->type !== 'work' || ($settings['show_work_history'] ?? true)))
+                ->sortBy(fn ($entry) => [$entry->sort_order ?? PHP_INT_MAX, $entry->id])
                 ->map(fn ($entry) => ['id' => $entry->id, 'type' => $entry->type, ...Arr::only($entry->data, $fields[$entry->type])])
+                ->values()->all();
+            $visibility = $this->employer ? ['public', 'employers'] : ['public'];
+            $data['portfolio'] = $this->resource->careerEntries
+                ->filter(fn ($entry) => $entry->type === 'portfolio' && in_array($entry->data['visibility'] ?? 'private', $visibility, true))
+                ->map(fn ($entry) => ProfileAssets::portfolioProjection($entry, $audience, $this->companyId))
                 ->values()->all();
         }
         if ($this->resource->relationLoaded('matchEvidence')) {

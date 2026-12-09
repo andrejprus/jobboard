@@ -45,7 +45,7 @@ class JobFormDetails extends Model
 
         return [
             ...Arr::only($data, [
-                'language', 'work_format', 'career_level', 'summary', 'responsibilities', 'requirements',
+                'language', 'work_format', 'career_level', 'summary', 'description', 'responsibilities', 'requirements',
                 'preferred_qualifications', 'benefits', 'hiring_process', 'education_level',
                 'required_skill_ids', 'preferred_skill_ids', 'languages', 'experience_min', 'experience_max',
                 'certificates',

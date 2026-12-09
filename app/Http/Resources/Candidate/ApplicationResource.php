@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Candidate;
 
+use App\Support\Cabinets\ApplicationDocuments;
 use App\Support\Candidates\Applications;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -26,11 +27,11 @@ class ApplicationResource extends JsonResource
             ] : null,
             'cover_letter' => $this->cover_letter,
             'answers' => $this->screening_answers ?? [],
-            'resume' => [
+            'resume' => ApplicationDocuments::isResumePath($this->resume_path) ? [
                 'version' => $version?->version,
                 'name' => $version?->original_name,
                 'download_url' => '/api/v1/candidate/applications/'.$this->id.'/resume',
-            ],
+            ] : null,
             'created_at' => $this->created_at?->toIso8601String(),
             'history' => $this->public_history,
             'conversations' => $this->getRelation('participant_conversations')->map(fn ($thread) => [

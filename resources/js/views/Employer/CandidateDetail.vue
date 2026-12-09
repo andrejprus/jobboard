@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router';
 import api, { errorMessage } from '@/services/api';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import ReportContent from '@/components/ui/ReportContent.vue';
+import UiAvatar from '@/components/ui/UiAvatar.vue';
 
 const route = useRoute();
 const candidate = ref(null);
@@ -88,8 +89,13 @@ function safeUrl(value) {
     <StateBlock v-else-if="error && resumes.length === 0" state="error" title="Profile unavailable" :message="error" />
     <template v-else-if="candidate">
       <header class="rounded-xl border border-subtle bg-surface p-6">
-        <p v-if="profile.headline" class="text-sm font-semibold text-info">{{ profile.headline }}</p>
-        <h1 class="mt-1 text-3xl font-bold text-strong">{{ candidate.name }}</h1>
+        <div class="flex items-start gap-4">
+          <UiAvatar :src="profile.avatar ?? ''" :name="candidate.name" size="xl" />
+          <div class="min-w-0">
+            <p v-if="profile.headline" class="text-sm font-semibold text-info">{{ profile.headline }}</p>
+            <h1 class="mt-1 text-3xl font-bold text-strong">{{ candidate.name }}</h1>
+          </div>
+        </div>
         <p class="mt-2 text-sm text-secondary">{{ [profile.city, profile.country, profile.qualification].filter(Boolean).join(' · ') }}</p>
         <p v-if="profile.about" class="mt-4 whitespace-pre-line text-secondary">{{ profile.about }}</p>
         <p v-if="profile.experience_years" class="mt-4 text-sm text-secondary">{{ profile.experience_years }} years of professional experience</p>
@@ -117,12 +123,28 @@ function safeUrl(value) {
           <li v-for="entry in section.rows" :key="entry.id" class="text-sm text-secondary">
             <h3 class="font-semibold text-strong">{{ title(entry) }}</h3>
             <p>{{ [entry.company, entry.issuer, entry.specialty, entry.proficiency, entry.city, entry.country].filter(Boolean).join(' · ') }}</p>
-            <p v-if="entry.starts_at || entry.ends_at || entry.current" class="mt-1 text-muted">{{ [entry.starts_at, entry.current ? 'Present' : entry.ends_at].filter(Boolean).join(' – ') }}</p>
+            <p v-if="entry.starts_at || entry.ends_at || entry.current || entry.ongoing" class="mt-1 text-muted">{{ [entry.starts_at, entry.current || entry.ongoing ? 'Present' : entry.ends_at].filter(Boolean).join(' – ') }}</p>
             <p v-if="entry.duties || entry.description" class="mt-1 whitespace-pre-line">{{ entry.duties || entry.description }}</p>
             <p v-if="entry.achievements" class="mt-1 whitespace-pre-line">{{ entry.achievements }}</p>
             <a v-if="safeUrl(entry.verification_url || entry.proof_url)" :href="entry.verification_url || entry.proof_url" class="text-info underline" rel="noopener noreferrer" target="_blank">View supporting link</a>
           </li>
         </ol>
+      </section>
+
+      <section v-if="candidate.portfolio?.length" class="rounded-xl border border-subtle bg-surface p-5">
+        <h2 class="font-semibold text-strong">Portfolio</h2>
+        <ul class="mt-4 grid gap-4 sm:grid-cols-2">
+          <li v-for="item in candidate.portfolio" :key="item.id" class="min-w-0 space-y-2 rounded-lg border border-subtle p-4 text-sm">
+            <h3 class="font-semibold text-strong">{{ item.details.title }}</h3>
+            <p v-if="item.details.completed_at" class="text-muted">{{ item.details.completed_at }}</p>
+            <p v-if="item.details.description" class="whitespace-pre-line text-secondary">{{ item.details.description }}</p>
+            <ul class="space-y-2">
+              <li v-if="safeUrl(item.details.project_url)"><a :href="item.details.project_url" target="_blank" rel="noopener noreferrer" class="text-info underline">Project website</a></li>
+              <li v-if="safeUrl(item.details.repository_url)"><a :href="item.details.repository_url" target="_blank" rel="noopener noreferrer" class="text-info underline">Repository</a></li>
+              <li v-for="asset in item.assets" :key="asset.id"><a :href="asset.url" target="_blank" rel="noopener noreferrer" class="break-words text-info underline">{{ asset.name }}</a></li>
+            </ul>
+          </li>
+        </ul>
       </section>
 
       <section v-if="candidate.email || Object.keys(candidate.contacts ?? {}).length" class="rounded-xl border border-subtle bg-surface p-5">

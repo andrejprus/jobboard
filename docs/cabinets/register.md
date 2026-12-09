@@ -37,3 +37,7 @@ The owner added the full README rewrite, a light semantic theme with WCAG 2.2 AA
 ## Workflow follow-up
 
 The owner specified detailed vacancy creation and publication, registration and account recovery, and expanded candidate identity, experience, education, certificates, skills, languages and portfolio. The local unlazy scope `jobboard-workflows` records this separate delivery contract.
+
+The owner added a dedicated work preferences editor covering titles, categories, industries, country, region, city, search radius, employment, workplace, contract, schedule, salary, availability, notice, relocation, travel, remote preference and search status. Optional preferences are neutral when absent. Real recommendations use the supplied information.
+
+The owner expanded Resume Manager to include several resumes, languages and professions, a default, titles, copies, version history, preview, download, visibility, deletion, a builder with templates, PDF export and authorized access history. Uploads require genuine PDF or DOCX up to 10 MB, remain private, and retain the exact sent version in each application. The PDF viewer and builder load on demand.

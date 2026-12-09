@@ -13,6 +13,10 @@ class Resume extends Model
 {
     use SoftDeletes;
 
+    public const ACCEPTED_VISIBILITIES = ['private', 'applications_only', 'discoverable', 'applications', 'shared'];
+
+    public const DISCOVERABLE = ['discoverable', 'shared'];
+
     protected $table = 'candidate_resumes';
 
     protected $fillable = ['user_id', 'title', 'language', 'visibility', 'is_primary'];
@@ -36,4 +40,12 @@ class Resume extends Model
         return $this->hasManyThrough(ResumeGrant::class, ResumeVersion::class, 'resume_id', 'resume_version_id');
     }
 
+    public static function canonicalVisibility(string $value): string
+    {
+        return match ($value) {
+            'applications' => 'applications_only',
+            'shared' => 'discoverable',
+            default => $value,
+        };
+    }
 }

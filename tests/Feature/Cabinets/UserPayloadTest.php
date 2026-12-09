@@ -83,8 +83,11 @@ class UserPayloadTest extends TestCase
             ->assertJsonPath('user.company', null);
 
         $this->postJson('/api/register', [
-            'name' => 'Jane', 'email' => 'jane@example.com', 'password' => 'secret-password',
+            'name' => 'Jane Example', 'email' => 'jane@example.com', 'password' => 'secret-password',
             'password_confirmation' => 'secret-password', 'role' => 'employer',
+            'preferred_locale' => 'en', 'country_code' => 'lt', 'terms_accepted' => true,
+            'company_name' => 'Jane Company', 'company_country_code' => 'lt',
+            'registration_number' => 'LT-1001', 'phone' => '+37060000000',
         ])
             ->assertCreated()
             ->assertJsonPath('user.cabinet', 'employer')
@@ -95,8 +98,9 @@ class UserPayloadTest extends TestCase
     {
         PlatformSetting::set('registration_enabled', false);
         $registration = [
-            'name' => 'Jane', 'email' => 'jane@example.com', 'password' => 'secret-password',
+            'name' => 'Jane Example', 'email' => 'jane@example.com', 'password' => 'secret-password',
             'password_confirmation' => 'secret-password', 'role' => 'seeker',
+            'preferred_locale' => 'en', 'country_code' => 'lt', 'terms_accepted' => true,
         ];
 
         $this->postJson('/api/register', $registration)

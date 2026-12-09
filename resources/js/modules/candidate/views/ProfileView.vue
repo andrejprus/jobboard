@@ -1,10 +1,9 @@
 <script setup>
-import Profile from '@/views/Seeker/Profile.vue';
+import PageHeader from '@/components/ui/PageHeader.vue';
 import CareerProfileEditor from '../components/CareerProfileEditor.vue';
 </script>
 
 <template>
-    <Profile>
-        <template #career="{ skills }"><CareerProfileEditor :skills="skills" /></template>
-    </Profile>
+    <PageHeader title="My professional profile" description="Keep the experience, credentials and contact information you want employers to see up to date." />
+    <CareerProfileEditor />
 </template>
