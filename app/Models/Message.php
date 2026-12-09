@@ -12,6 +12,13 @@ class Message extends Model
 
     protected $guarded = ['id'];
 
+    /**
+     * A new message bumps its conversation to the top of the list.
+     *
+     * @var list<string>
+     */
+    protected $touches = ['conversation'];
+
     public function conversation(): BelongsTo
     {
         return $this->belongsTo(Conversation::class);

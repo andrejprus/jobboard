@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Support\BooleanSearch;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class JobListing extends Model
 {
@@ -29,7 +32,7 @@ class JobListing extends Model
         return $this->belongsTo(JobType::class);
     }
 
-    public function applications()
+    public function applications(): HasMany
     {
         return $this->hasMany(Application::class, 'job_id');
     }
@@ -46,25 +49,20 @@ class JobListing extends Model
         }
 
         if ($filters['type'] ?? false) {
-            // Assuming 'type' maps to job_type_id
             $query->where('job_type_id', $filters['type']);
         }
 
         if ($filters['search'] ?? false) {
+            $search = (string) $filters['search'];
             $query->where(
-                fn($q) =>
-                $q->where('title', 'like', '%' . $filters['search'] . '%')
-                    ->orWhere('description', 'like', '%' . $filters['search'] . '%')
-                    ->orWhereHas(
-                        'company',
-                        fn($c) =>
-                        $c->where('name', 'like', '%' . $filters['search'] . '%')
-                    )
+                fn (Builder $q) => BooleanSearch::whereContains($q, 'job_listings.title', $search)
+                    ->tap(fn (Builder $q) => BooleanSearch::whereContains($q, 'job_listings.description', $search, 'or'))
+                    ->orWhereHas('company', fn (Builder $c) => BooleanSearch::whereContains($c, 'companies.name', $search))
             );
         }
     }
 
-    public function skills()
+    public function skills(): BelongsToMany
     {
         return $this->belongsToMany(Skill::class, 'job_skill', 'job_listing_id');
     }

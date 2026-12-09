@@ -2,12 +2,13 @@
 
 namespace Database\Factories;
 
-use Illuminate\Database\Eloquent\Factories\Factory;
+use App\Models\Company;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Company>
+ * @extends Factory<Company>
  */
 class CompanyFactory extends Factory
 {
@@ -19,12 +20,13 @@ class CompanyFactory extends Factory
     public function definition(): array
     {
         $name = $this->faker->company();
+
         return [
-            'user_id' => User::factory(),
+            'user_id' => User::factory()->employer(),
             'name' => $name,
-            'slug' => Str::slug($name) . '-' . Str::random(4),
+            'slug' => Str::slug($name).'-'.Str::random(4),
             'description' => $this->faker->paragraph(),
-            'logo' => null, // 'https://via.placeholder.com/100',
+            'logo' => null,
             'website' => $this->faker->url(),
         ];
     }

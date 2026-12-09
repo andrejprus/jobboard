@@ -3,17 +3,19 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
-    public function register(Request $request)
+    public function register(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -22,58 +24,64 @@ class AuthController extends Controller
             'role' => 'required|in:seeker,employer',
         ]);
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'role' => $validated['role'],
-        ]);
-
-        if ($validated['role'] === 'employer') {
-            $user->company()->create([
-                'name' => $user->name . "'s Company",
-                'slug' => Str::slug($user->name . "'s Company") . '-' . Str::random(5),
-                'description' => 'Default company profile.',
+        $user = DB::transaction(function () use ($validated) {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'role' => $validated['role'],
             ]);
-        }
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+            if ($user->isEmployer()) {
+                $user->company()->create([
+                    'name' => $user->name."'s Company",
+                    'slug' => Str::slug($user->name."'s Company").'-'.Str::random(5),
+                    'description' => 'Default company profile.',
+                ]);
+            }
+
+            return $user;
+        });
+
+        $this->startSession($request, $user);
 
         return response()->json([
-            'user' => $user,
-            'token' => $token,
+            'user' => $user->load(['company', 'skills']),
+            'token' => $user->createToken('auth_token')->plainTextToken,
         ], 201);
     }
 
-    public function login(Request $request)
+    public function login(Request $request): JsonResponse
     {
         $credentials = $request->validate([
             'email' => 'required|email',
-            'password' => 'required',
+            'password' => 'required|string',
         ]);
 
-        if (!Auth::attempt($credentials)) {
+        $user = User::where('email', $credentials['email'])->first();
+
+        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials do not match our records.'],
             ]);
         }
 
-        $user = User::where('email', $request->email)->first();
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $this->startSession($request, $user);
 
         return response()->json([
-            'user' => $user,
-            'token' => $token,
+            'user' => $user->load(['company', 'skills']),
+            'token' => $user->createToken('auth_token')->plainTextToken,
         ]);
     }
 
-    public function logout(Request $request)
+    public function logout(Request $request): JsonResponse
     {
-        $user = $request->user();
+        $token = $request->user()->currentAccessToken();
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
+        }
 
-        if ($user->currentAccessToken() && method_exists($user->currentAccessToken(), 'delete')) {
-            $user->currentAccessToken()->delete();
-        } else {
+        if ($request->hasSession()) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -82,8 +90,22 @@ class AuthController extends Controller
         return response()->json(['message' => 'Logged out successfully']);
     }
 
-    public function user(Request $request)
+    public function user(Request $request): User
     {
-        return $request->user()->load('company');
+        return $request->user()->load(['company', 'skills']);
+    }
+
+    /**
+     * SPA requests (Sanctum stateful) carry a session: log the user into it and rotate
+     * its id so a session id planted before login cannot be reused.
+     */
+    private function startSession(Request $request, User $user): void
+    {
+        if (! $request->hasSession()) {
+            return;
+        }
+
+        Auth::guard('web')->login($user);
+        $request->session()->regenerate();
     }
 }

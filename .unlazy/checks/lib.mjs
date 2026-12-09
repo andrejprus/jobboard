@@ -83,20 +83,29 @@ function decode(s) {
     return s.replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
 }
 
-export function loadBugInventory() {
-    const file = path.join(ROOT, '.unlazy', 'bugs.json');
-    assert(fs.existsSync(file), 'bug inventory .unlazy/bugs.json is missing');
+const REQUIRED_IDS = {
+    php: [...Array(16)].map((_, i) => `B${i + 1}`),
+    js: [...Array(11)].map((_, i) => `F${i + 1}`),
+};
+
+// Each suite owns its own inventory file (.unlazy/bugs-php.json, .unlazy/bugs-js.json) so the
+// backend and frontend work can proceed in parallel; every GATES.md id must have an entry.
+export function loadBugInventory(suite) {
+    const file = path.join(ROOT, '.unlazy', `bugs-${suite}.json`);
+    assert(fs.existsSync(file), `bug inventory ${path.relative(ROOT, file)} is missing`);
     const bugs = JSON.parse(fs.readFileSync(file, 'utf8'));
-    assert(Array.isArray(bugs) && bugs.length > 0, 'bug inventory is empty');
+    assert(Array.isArray(bugs) && bugs.length > 0, `${path.relative(ROOT, file)} is empty`);
     for (const b of bugs) {
-        assert(b.id && b.summary && ['php', 'js'].includes(b.suite) && Array.isArray(b.tests) && b.tests.length, `malformed bug entry ${JSON.stringify(b)}`);
+        assert(b.id && b.summary && b.suite === suite && Array.isArray(b.tests) && b.tests.length, `malformed bug entry ${JSON.stringify(b)}`);
     }
+    const ids = bugs.map((b) => b.id);
+    for (const required of REQUIRED_IDS[suite]) assert(ids.includes(required), `bug ${required} from GATES.md has no entry in ${path.relative(ROOT, file)}`);
     return bugs;
 }
 
 // Every regression test named in the inventory for this suite must have run and passed.
 export function assertRegressionTests(cases, suite) {
-    const bugs = loadBugInventory().filter((b) => b.suite === suite);
+    const bugs = loadBugInventory(suite);
     for (const bug of bugs) {
         for (const title of bug.tests) {
             const hits = cases.filter((c) => c.name === title || c.name.endsWith(` > ${title}`) || c.name.endsWith(title));

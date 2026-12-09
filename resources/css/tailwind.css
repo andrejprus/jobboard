@@ -1,8 +1,12 @@
 /*
  * Tailwind CSS v4 entry. Tailwind v4 does not run through Sass, so this file stays plain CSS:
- * only @import 'tailwindcss', @source and @theme belong here. Project styles live in resources/scss.
+ * only @import 'tailwindcss', @plugin, @source, @theme and @layer belong here. Project styles live in resources/scss.
  */
 @import 'tailwindcss';
+
+/* Official plugins: form controls are styled by @tailwindcss/forms, `prose` comes from @tailwindcss/typography. */
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -24,4 +28,29 @@
   --color-primary-900: #1e3a8a;
   --color-primary-950: #172554;
   --font-sans: 'Inter', sans-serif;
+}
+
+/*
+ * Compatibility base styles from the Tailwind v4 upgrade guide, so the templates (written for v3)
+ * keep their v3 defaults: gray-200 borders instead of currentColor, pointer cursor on buttons,
+ * gray-400 placeholders.
+ */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
 }

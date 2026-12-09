@@ -15,6 +15,9 @@
     <source>
         <include>
             <directory>app</directory>
+            <directory>database/factories</directory>
+            <directory>database/migrations</directory>
+            <directory>database/seeders</directory>
         </include>
     </source>
     <php>

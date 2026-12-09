@@ -1,0 +1,26 @@
+import { fileURLToPath, URL } from 'node:url';
+import { defineConfig } from 'vitest/config';
+import vue from '@vitejs/plugin-vue';
+
+// Test-only config: deliberately does NOT load laravel-vite-plugin or @tailwindcss/vite, so a test
+// run never touches public/hot (EnvKit's running Vite dev server) and never compiles Tailwind.
+export default defineConfig({
+    plugins: [vue()],
+    resolve: {
+        alias: {
+            '@': fileURLToPath(new URL('./resources/js', import.meta.url)),
+        },
+    },
+    test: {
+        environment: 'jsdom',
+        include: ['tests/js/**/*.{test,spec}.js'],
+        setupFiles: ['tests/js/setup.js'],
+        css: false,
+        restoreMocks: true,
+        coverage: {
+            provider: 'v8',
+            include: ['resources/js/**/*.{js,vue}'],
+            reporter: ['text', 'json-summary', 'html'],
+        },
+    },
+});

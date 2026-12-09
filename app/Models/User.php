@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -47,32 +49,47 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
-    public function company()
+    public function isEmployer(): bool
+    {
+        return $this->role === 'employer';
+    }
+
+    public function isSeeker(): bool
+    {
+        return $this->role === 'seeker';
+    }
+
+    public function applications(): HasMany
+    {
+        return $this->hasMany(Application::class);
+    }
+
+    public function company(): HasOne
     {
         return $this->hasOne(Company::class);
     }
 
-    public function skills()
+    public function skills(): BelongsToMany
     {
         return $this->belongsToMany(Skill::class, 'skill_user');
     }
 
-    public function resumeAlerts()
+    public function resumeAlerts(): HasMany
     {
         return $this->hasMany(ResumeAlert::class);
     }
 
-    public function employerConversations()
+    public function employerConversations(): HasMany
     {
         return $this->hasMany(Conversation::class, 'employer_id');
     }
 
-    public function seekerConversations()
+    public function seekerConversations(): HasMany
     {
         return $this->hasMany(Conversation::class, 'seeker_id');
     }
 
-    public function messages()
+    public function messages(): HasMany
     {
         return $this->hasMany(Message::class, 'sender_id');
     }

@@ -32,4 +32,12 @@ class Conversation extends Model
     {
         return $this->hasMany(Message::class);
     }
+
+    /**
+     * Whether the user is the employer or the seeker in this conversation.
+     */
+    public function hasParticipant(User $user): bool
+    {
+        return in_array((int) $user->getKey(), [(int) $this->employer_id, (int) $this->seeker_id], true);
+    }
 }

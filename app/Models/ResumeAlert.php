@@ -2,17 +2,24 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ResumeAlert extends Model
 {
+    use HasFactory;
+
     protected $guarded = ['id'];
 
-    protected $casts = [
-        'search_criteria' => 'array',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'search_criteria' => 'array',
+        ];
+    }
 
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
