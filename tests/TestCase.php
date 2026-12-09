@@ -4,6 +4,7 @@ namespace Tests;
 
 use App\Models\Company;
 use App\Models\User;
+use App\Support\Cabinets\AdminLevel;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
@@ -30,6 +31,14 @@ abstract class TestCase extends BaseTestCase
     protected function seeker(array $attributes = []): User
     {
         return User::factory()->seeker()->create($attributes);
+    }
+
+    /**
+     * An administrator; owner level unless another admin level is given. Admins have no company and no applications.
+     */
+    protected function admin(AdminLevel|string $level = AdminLevel::Owner, array $attributes = []): User
+    {
+        return User::factory()->admin($level)->create($attributes);
     }
 
     /**

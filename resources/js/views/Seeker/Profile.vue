@@ -73,11 +73,12 @@ onMounted(loadProfile);
                 <router-link :to="{ name: 'employer-dashboard' }" class="font-medium text-indigo-600 hover:text-indigo-900">Dashboard</router-link>
                 <router-link :to="{ name: 'job-create' }" class="font-medium text-indigo-600 hover:text-indigo-900">Post a Job</router-link>
                 <router-link :to="{ name: 'candidate-search' }" class="font-medium text-indigo-600 hover:text-indigo-900">Candidate Search</router-link>
-                <router-link :to="{ name: 'resume-alerts' }" class="font-medium text-indigo-600 hover:text-indigo-900">Resume Alerts</router-link>
+                <router-link :to="{ name: 'employer.alerts' }" class="font-medium text-indigo-600 hover:text-indigo-900">Resume Alerts</router-link>
             </div>
         </div>
 
         <template v-if="authStore.isSeeker">
+            <slot name="career" :skills="selectedSkills" />
             <div class="bg-white shadow sm:rounded-lg p-6 mb-6" data-test="skills">
                 <h2 class="text-lg font-medium text-gray-900 mb-4">Manage Skills</h2>
 

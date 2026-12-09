@@ -12,6 +12,13 @@ class Application extends Model
 
     protected $guarded = ['id'];
 
+    protected $hidden = ['resume_path'];
+
+    protected function casts(): array
+    {
+        return ['withdrawn_at' => 'datetime', 'screening_answers' => 'array'];
+    }
+
     public function job(): BelongsTo
     {
         return $this->belongsTo(JobListing::class, 'job_id');

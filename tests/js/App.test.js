@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import App from '@/App.vue';
+import PublicLayout from '@/layouts/PublicLayout.vue';
 import api from '@/services/api';
 import { mountPage, httpError, seeker, employer, flushPromises } from './helpers';
 
@@ -8,45 +9,66 @@ vi.mock('@/services/api', async (importOriginal) => ({
     default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }));
 
+const admin = Object.freeze({ ...seeker, id: 1, name: 'Ada Admin', cabinet: 'admin', abilities: ['admin.users'] });
+
 const menu = (wrapper) => wrapper.find('[role="dialog"]');
 const menuOpen = (wrapper) => menu(wrapper).element.style.display !== 'none';
 const openMenu = (wrapper) => wrapper.find('button[type="button"]').trigger('click');
 const desktopLinks = (wrapper) => wrapper.findAll('nav a').map((a) => a.text());
 // the desktop group on the right of the header that holds the account actions
 const desktopActions = (wrapper) => wrapper.findAll('nav > div').find((d) => d.text().includes('Log out')).findAll('a, button').map((el) => el.text());
-const mobileActions = (wrapper) => menu(wrapper).findAll('a, button').map((el) => el.text()).slice(-5);
+const mobileActions = (wrapper) => menu(wrapper).findAll('a, button').map((el) => el.text()).slice(-2);
 
-describe('App shell', () => {
+// The public shell moved out of App.vue into layouts/PublicLayout.vue: App is only the host of
+// whichever layout the current route uses. These tests keep the shell's behaviour pinned.
+describe('App host', () => {
+    it('renders nothing of its own: only the current route\'s layout', async () => {
+        const { wrapper } = await mountPage(App, { path: '/about', user: null });
+        // (the test router's layout record renders its child, a stub page)
+        expect(wrapper.html()).toContain('data-test="route-stub"');
+        expect(wrapper.find('header').exists()).toBe(false);
+        expect(wrapper.find('footer').exists()).toBe(false);
+        // the router guard, not the shell, asks who is logged in
+        expect(api.get).not.toHaveBeenCalled();
+    });
+});
+
+describe('PublicLayout shell', () => {
     it('shows guests the main navigation with log in and register', async () => {
-        const { wrapper } = await mountPage(App, { path: '/', user: null });
+        const { wrapper } = await mountPage(PublicLayout, { path: '/', user: null });
         expect(desktopLinks(wrapper)).toEqual(expect.arrayContaining(['Job Board', 'Home', 'Find Jobs', 'About Us', 'Contact Us', 'Log in', 'Register']));
         expect(desktopLinks(wrapper)).not.toContain('Profile');
         expect(wrapper.find('[data-test="route-stub"]').exists()).toBe(true);
         expect(wrapper.find('footer').exists()).toBe(true);
         // the router guard, not the shell, asks who is logged in
-        expect(api.get).not.toHaveBeenCalled();
+        expect(api.get).not.toHaveBeenCalledWith('/user');
+        expect(api.get).toHaveBeenCalledWith('/v1/public/settings');
     });
 
-    it('shows employers their name, profile, messages, dashboard and post-a-job links', async () => {
-        const { wrapper } = await mountPage(App, { path: '/', user: employer });
+    it('shows an employer their name and ONE link into their cabinet', async () => {
+        const { wrapper } = await mountPage(PublicLayout, { path: '/', user: employer });
         const links = desktopLinks(wrapper);
-        expect(links).toEqual(expect.arrayContaining(['Profile', 'Messages', 'Dashboard', 'Post a Job']));
+        expect(links).toEqual(expect.arrayContaining(['Employer cabinet']));
+        // intentional change: the role-conditional Profile / Messages / Dashboard / Post a Job links are gone
+        for (const gone of ['Profile', 'Messages', 'Dashboard', 'Post a Job']) expect(links).not.toContain(gone);
         expect(links).not.toContain('Log in');
         expect(wrapper.find('nav').text()).toContain('Erin Employer');
     });
 
-    it('hides employer links from seekers', async () => {
-        const { wrapper } = await mountPage(App, { path: '/', user: seeker });
-        const links = desktopLinks(wrapper);
-        expect(links).toEqual(expect.arrayContaining(['Profile', 'Messages']));
-        expect(links).not.toContain('Dashboard');
-        expect(links).not.toContain('Post a Job');
+    it('labels the one link by cabinet and points it at the cabinet home', async () => {
+        const expected = [[seeker, 'My cabinet', '/candidate'], [employer, 'Employer cabinet', '/employer'], [admin, 'Admin panel', '/admin']];
+        for (const [user, label, home] of expected) {
+            const { wrapper } = await mountPage(PublicLayout, { path: '/', user });
+            const link = wrapper.find('[data-test="cabinet-link"]');
+            expect(link.text(), label).toBe(label);
+            expect(link.attributes('href'), label).toBe(home);
+        }
     });
 
     // jsdom has no layout, so these check the DOM the layout depends on.
     it('regression: every desktop header item stays on one line for guests, seekers and employers', async () => {
         for (const user of [null, seeker, employer]) {
-            const { wrapper } = await mountPage(App, { path: '/', user });
+            const { wrapper } = await mountPage(PublicLayout, { path: '/', user });
             const who = user?.role ?? 'guest';
             // every piece of header text shown at lg and up (the hamburger button is lg:hidden)
             const items = wrapper
@@ -60,24 +82,24 @@ describe('App shell', () => {
         }
 
         // the long-ish user name only shows from xl up, cut short if needed, with the full name as a tooltip
-        const { wrapper } = await mountPage(App, { path: '/', user: employer });
+        const { wrapper } = await mountPage(PublicLayout, { path: '/', user: employer });
         const name = wrapper.find('nav').findAll('span').find((s) => s.text() === 'Erin Employer');
         expect(name.classes()).toEqual(expect.arrayContaining(['hidden', 'xl:block', 'truncate']));
         expect(name.element.parentElement.getAttribute('title')).toBe('Erin Employer');
     });
 
-    it('regression: employer header actions put Dashboard and Post a Job before Log out, with Log out last', async () => {
-        const { wrapper } = await mountPage(App, { path: '/', user: employer });
-        expect(desktopActions(wrapper)).toEqual(['Profile', 'Messages', 'Dashboard', 'Post a Job', 'Log out']);
+    it('regression: the header actions are the cabinet link, then Log out last (desktop and mobile)', async () => {
+        const { wrapper } = await mountPage(PublicLayout, { path: '/', user: employer });
+        expect(desktopActions(wrapper)).toEqual(['Employer cabinet', 'Log out']);
         // the mobile menu uses the same order
-        expect(mobileActions(wrapper)).toEqual(['Profile', 'Messages', 'Dashboard', 'Post a Job', 'Log out']);
+        expect(mobileActions(wrapper)).toEqual(['Employer cabinet', 'Log out']);
 
-        const asSeeker = await mountPage(App, { path: '/', user: seeker });
-        expect(desktopActions(asSeeker.wrapper)).toEqual(['Profile', 'Messages', 'Log out']);
+        const asSeeker = await mountPage(PublicLayout, { path: '/', user: seeker });
+        expect(desktopActions(asSeeker.wrapper)).toEqual(['My cabinet', 'Log out']);
     });
 
     it('regression: the page shell is a full-height flex column whose main area grows, so the footer sits at the bottom', async () => {
-        const { wrapper } = await mountPage(App, { path: '/about', user: null });
+        const { wrapper } = await mountPage(PublicLayout, { path: '/about', user: null });
         const root = wrapper.element;
         expect([...root.classList]).toEqual(expect.arrayContaining(['flex', 'flex-col', 'min-h-screen']));
         // header, main and footer are the column's items, and only main grows
@@ -87,9 +109,16 @@ describe('App shell', () => {
         expect(wrapper.find('footer').classes()).not.toContain('grow');
     });
 
+    it('has a skip link to the one main area', async () => {
+        const { wrapper } = await mountPage(PublicLayout, { path: '/about', user: null });
+        expect(wrapper.findAll('main')).toHaveLength(1);
+        expect(wrapper.find('main').attributes('id')).toBe('main');
+        expect(wrapper.find('a[href="#main"]').exists()).toBe(true);
+    });
+
     it('logs out from the header and returns home', async () => {
         api.post.mockResolvedValue({ data: {} });
-        const { wrapper, router, auth } = await mountPage(App, { path: '/profile', user: seeker });
+        const { wrapper, router, auth } = await mountPage(PublicLayout, { path: '/profile', user: seeker });
         await wrapper.findAll('nav button').find((b) => b.text() === 'Log out').trigger('click');
         await flushPromises();
         expect(api.post).toHaveBeenCalledWith('/logout');
@@ -98,7 +127,7 @@ describe('App shell', () => {
     });
 
     it('opens and closes the mobile menu, and every mobile link closes it (guest)', async () => {
-        const { wrapper, router } = await mountPage(App, { path: '/', user: null });
+        const { wrapper, router } = await mountPage(PublicLayout, { path: '/', user: null });
         expect(menuOpen(wrapper)).toBe(false);
 
         await openMenu(wrapper);
@@ -120,18 +149,17 @@ describe('App shell', () => {
     it('every mobile link closes the menu and Log out signs out (employer)', async () => {
         api.post.mockRejectedValue(httpError(500));
         vi.spyOn(console, 'error').mockImplementation(() => {});
-        const { wrapper, router, auth } = await mountPage(App, { path: '/jobs', user: employer });
+        const { wrapper, router, auth } = await mountPage(PublicLayout, { path: '/jobs', user: employer });
 
         await openMenu(wrapper);
         expect(menu(wrapper).text()).toContain('Erin Employer');
-        const labels = ['Profile', 'Messages', 'Dashboard', 'Post a Job'];
-        for (const label of labels) {
+        for (const label of ['Employer cabinet']) {
             await openMenu(wrapper);
             await menu(wrapper).findAll('a').find((a) => a.text() === label).trigger('click');
             await flushPromises();
             expect(menuOpen(wrapper), label).toBe(false);
         }
-        expect(router.currentRoute.value.fullPath).toBe('/jobs/create');
+        expect(router.currentRoute.value.fullPath).toBe('/employer');
 
         await openMenu(wrapper);
         await menu(wrapper).findAll('button').find((b) => b.text() === 'Log out').trigger('click');

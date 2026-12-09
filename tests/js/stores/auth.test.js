@@ -25,6 +25,11 @@ describe('auth store', () => {
         expect(auth.generalError).toBe('');
         expect(auth.isEmployer).toBe(false);
         expect(auth.isSeeker).toBe(false);
+        expect(auth.isAdmin).toBe(false);
+        expect(auth.cabinet).toBeNull();
+        expect(auth.homePath).toBe('/jobs');
+        expect(auth.abilities).toEqual([]);
+        expect(auth.can('admin.users')).toBe(false);
     });
 
     it('role getters follow the user', () => {
@@ -34,6 +39,47 @@ describe('auth store', () => {
         auth.setUser({ ...seeker });
         expect(auth.isSeeker).toBe(true);
         expect(auth.isEmployer).toBe(false);
+    });
+
+    describe('cabinet getters', () => {
+        it('derive the cabinet from the stored role until the server sends one (seeker -> candidate)', () => {
+            auth.setUser({ ...seeker });
+            expect([auth.cabinet, auth.homePath]).toEqual(['candidate', '/candidate']);
+            auth.setUser({ ...employer });
+            expect([auth.cabinet, auth.homePath]).toEqual(['employer', '/employer']);
+        });
+
+        it('prefer the cabinet the server sends; admin accounts keep a seeker/employer role', () => {
+            auth.setUser({ ...employer, cabinet: 'admin', abilities: ['admin.users', 'admin.audit'] });
+            expect(auth.cabinet).toBe('admin');
+            expect(auth.isAdmin).toBe(true);
+            expect(auth.isEmployer).toBe(false);
+            expect(auth.isSeeker).toBe(false);
+            expect(auth.homePath).toBe('/admin');
+        });
+
+        it('treats a stale "seeker" cabinet as candidate and an unknown value as no cabinet', () => {
+            auth.setUser({ ...seeker, cabinet: 'seeker' });
+            expect(auth.cabinet).toBe('candidate');
+            auth.setUser({ ...seeker, cabinet: 'wizard' });
+            expect(auth.cabinet).toBeNull();
+            expect(auth.homePath).toBe('/jobs');
+            auth.setUser({ id: 1, name: 'No Role' });
+            expect(auth.cabinet).toBeNull();
+        });
+
+        it('abilities and can() mirror the list the server sent, and nothing else', () => {
+            auth.setUser({ ...seeker, cabinet: 'admin', abilities: ['admin.users', 'admin.audit'] });
+            expect(auth.abilities).toEqual(['admin.users', 'admin.audit']);
+            expect(auth.can('admin.users')).toBe(true);
+            expect(auth.can('admin.security')).toBe(false);
+            // a server that sends no list (or junk) grants nothing
+            auth.setUser({ ...seeker, cabinet: 'admin' });
+            expect(auth.abilities).toEqual([]);
+            expect(auth.can('admin.users')).toBe(false);
+            auth.setUser({ ...seeker, abilities: 'admin.users' });
+            expect(auth.can('admin.users')).toBe(false);
+        });
     });
 
     describe('login', () => {
@@ -91,6 +137,19 @@ describe('auth store', () => {
             expect(errorsAtRequestTime).toEqual({ errors: {}, generalError: '' });
             expect(auth.errors).toEqual({});
             expect(auth.generalError).toBe('Your session expired. Please refresh the page and try again.');
+        });
+
+        it('a blocked account (403) shows the server\'s message, or a fallback, and stays logged out', async () => {
+            api.get.mockResolvedValue({ data: {} });
+            api.post.mockRejectedValue(httpError(403, { message: 'This account is suspended.' }));
+            await expect(auth.login({})).rejects.toThrow();
+            expect(auth.generalError).toBe('This account is suspended.');
+            expect(auth.errors).toEqual({});
+            expect(auth.isAuthenticated).toBe(false);
+
+            api.post.mockRejectedValue(httpError(403, {}));
+            await expect(auth.login({})).rejects.toThrow();
+            expect(auth.generalError).toBe('This account is suspended.');
         });
 
         it('reports server errors and network failures as a general error', async () => {
@@ -181,6 +240,17 @@ describe('auth store', () => {
             const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
             auth.setUser({ ...seeker });
             api.get.mockRejectedValue(httpError(401, { message: 'Unauthenticated.' }));
+
+            expect(await auth.fetchUser()).toBeNull();
+            expect(auth.isAuthenticated).toBe(false);
+            expect(auth.loaded).toBe(true);
+            expect(consoleError).not.toHaveBeenCalled();
+        });
+
+        it('treats 403 (an account blocked since it signed in) as logged out without logging an error', async () => {
+            const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+            auth.setUser({ ...seeker });
+            api.get.mockRejectedValue(httpError(403, { message: 'This account is suspended.' }));
 
             expect(await auth.fetchUser()).toBeNull();
             expect(auth.isAuthenticated).toBe(false);

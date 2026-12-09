@@ -1,0 +1,27 @@
+<script setup>
+import { defaults } from '../copy';
+
+// "Skip to main content": the first focusable thing on a page. It moves the focus to the element
+// with the target id (the layout's <main id="main" tabindex="-1">) without touching the URL, so
+// the router never sees a hash change.
+const props = defineProps({
+    target: { type: String, default: 'main' },
+    label: { type: String, default: defaults.skipToContent },
+});
+
+function jump(event) {
+    const element = document.getElementById(props.target);
+    if (!element) return;
+    event.preventDefault();
+    element.focus();
+}
+</script>
+
+<template>
+  <a
+    :href="`#${target}`"
+    class="sr-only z-50 rounded-md bg-white px-4 py-2 text-sm font-semibold text-gray-900 shadow-lg ring-2 ring-primary-600 focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+    data-test="skip-link"
+    @click="jump"
+  >{{ label }}</a>
+</template>

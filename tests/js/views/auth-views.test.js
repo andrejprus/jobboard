@@ -10,7 +10,7 @@ vi.mock('@/services/api', async (importOriginal) => ({
 }));
 
 describe('LoginView', () => {
-    it('logs in and goes to the job list', async () => {
+    it('logs in and goes to the user\'s own cabinet', async () => {
         api.get.mockResolvedValue({ data: {} });
         api.post.mockResolvedValue({ data: { user: { ...seeker } } });
         const { wrapper, router, auth } = await mountPage(LoginView, { path: '/login', user: null });
@@ -22,7 +22,44 @@ describe('LoginView', () => {
 
         expect(api.post).toHaveBeenCalledWith('/login', { email: 'sam@example.com', password: 'password' });
         expect(auth.user.name).toBe('Sam Seeker');
-        expect(router.currentRoute.value.fullPath).toBe('/jobs');
+        // intentional change: the fallback target is the cabinet home, not the job list
+        expect(router.currentRoute.value.fullPath).toBe('/candidate');
+    });
+
+    it('an employer lands on the employer cabinet and an admin on the admin panel', async () => {
+        api.get.mockResolvedValue({ data: {} });
+        api.post.mockResolvedValue({ data: { user: { ...employer } } });
+        const asEmployer = await mountPage(LoginView, { path: '/login', user: null });
+        await asEmployer.wrapper.find('form').trigger('submit');
+        await flushPromises();
+        expect(asEmployer.router.currentRoute.value.fullPath).toBe('/employer');
+
+        api.post.mockResolvedValue({ data: { user: { ...seeker, cabinet: 'admin', abilities: ['admin.users'] } } });
+        const asAdmin = await mountPage(LoginView, { path: '/login', user: null });
+        await asAdmin.wrapper.find('form').trigger('submit');
+        await flushPromises();
+        expect(asAdmin.router.currentRoute.value.fullPath).toBe('/admin');
+    });
+
+    it('shows the server\'s message for a suspended account', async () => {
+        api.get.mockResolvedValue({ data: {} });
+        api.post.mockRejectedValue(httpError(403, { message: 'This account is suspended.' }));
+        const { wrapper, router, auth } = await mountPage(LoginView, { path: '/login', user: null });
+        await wrapper.find('form').trigger('submit');
+        await flushPromises();
+        expect(wrapper.find('[data-test="general-error"]').text()).toBe('This account is suspended.');
+        expect(wrapper.find('[data-test="field-errors"]').exists()).toBe(false);
+        expect(auth.isAuthenticated).toBe(false);
+        expect(router.currentRoute.value.fullPath).toBe('/login');
+    });
+
+    it('a 403 without a message still says the account is suspended', async () => {
+        api.get.mockResolvedValue({ data: {} });
+        api.post.mockRejectedValue(httpError(403, {}));
+        const { wrapper } = await mountPage(LoginView, { path: '/login', user: null });
+        await wrapper.find('form').trigger('submit');
+        await flushPromises();
+        expect(wrapper.find('[data-test="general-error"]').text()).toBe('This account is suspended.');
     });
 
     it('regression: a guest returns to the page that required the login', async () => {
@@ -44,7 +81,18 @@ describe('LoginView', () => {
         const { wrapper, router } = await mountPage(LoginView, { path: '/login?redirect=//evil.example', user: null });
         await wrapper.find('form').trigger('submit');
         await flushPromises();
-        expect(router.currentRoute.value.fullPath).toBe('/jobs');
+        // not followed: the fallback is the user's cabinet home (was the job list)
+        expect(router.currentRoute.value.fullPath).toBe('/candidate');
+    });
+
+    it('a redirect into another cabinet is only followed up to the guard (see audiences/guard.test.js), the target itself is kept', async () => {
+        api.get.mockResolvedValue({ data: {} });
+        api.post.mockResolvedValue({ data: { user: { ...seeker } } });
+        const { wrapper, router } = await mountPage(LoginView, { path: '/login?redirect=/admin/users', user: null });
+        await wrapper.find('form').trigger('submit');
+        await flushPromises();
+        // this stub router has no guard: the view pushes the (same-site) target as given
+        expect(router.currentRoute.value.fullPath).toBe('/admin/users');
     });
 
     it('regression: login view shows field errors, then a general error for a 419, never both', async () => {
@@ -96,7 +144,7 @@ describe('LoginView', () => {
 });
 
 describe('RegisterView', () => {
-    it('registers with the chosen role and goes to the job list', async () => {
+    it('registers with the chosen role and goes to the new user\'s own cabinet', async () => {
         api.get.mockResolvedValue({ data: {} });
         api.post.mockResolvedValue({ data: { user: { ...seeker } } });
         const { wrapper, router } = await mountPage(RegisterView, { path: '/register', user: null });
@@ -116,7 +164,8 @@ describe('RegisterView', () => {
             password_confirmation: 'password123',
             role: 'seeker',
         });
-        expect(router.currentRoute.value.fullPath).toBe('/jobs');
+        // intentional change: the fallback target is the cabinet home, not the job list
+        expect(router.currentRoute.value.fullPath).toBe('/candidate');
     });
 
     it('returns to the redirect target and keeps it on the sign-in link', async () => {

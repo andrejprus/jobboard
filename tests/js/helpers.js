@@ -1,5 +1,5 @@
 import { h } from 'vue';
-import { createRouter, createMemoryHistory } from 'vue-router';
+import { createRouter, createMemoryHistory, RouterView } from 'vue-router';
 import { createPinia, setActivePinia } from 'pinia';
 import { mount, flushPromises } from '@vue/test-utils';
 import { routes } from '@/router';
@@ -8,13 +8,24 @@ import { useAuthStore } from '@/stores/auth';
 export { flushPromises };
 
 const Stub = { name: 'RouteStub', render: () => h('div', { 'data-test': 'route-stub' }) };
+// a layout record (it has children): renders whatever child route matched
+const NestedStub = { name: 'NestedRouteStub', render: () => h(RouterView) };
+
+// Every real route (nested layouts and cabinets included) with the same path, name, meta, props,
+// redirect and children, but stub pages.
+function stubRoute(r) {
+    const stub = { path: r.path, name: r.name, meta: r.meta, props: r.props };
+    if (r.redirect) return { ...stub, redirect: r.redirect };
+    if (r.children) return { ...stub, component: NestedStub, children: r.children.map(stubRoute) };
+    return { ...stub, component: Stub };
+}
 
 // A router with every real route name and path (so every <router-link :to="{ name }"> resolves)
 // but stub pages, an in-memory history and no guard: view tests control the user themselves.
 export function makeRouter() {
     return createRouter({
         history: createMemoryHistory(),
-        routes: routes.map((r) => ({ path: r.path, name: r.name, meta: r.meta, component: Stub })),
+        routes: routes.map(stubRoute),
     });
 }
 

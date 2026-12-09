@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Support\Candidates;
+
+use App\Models\Candidate\Profile;
+use App\Models\Candidate\ProfileEntry;
+use App\Models\Candidate\Resume;
+use App\Models\User;
+
+final class CareerProfile
+{
+    public static function describe(User $user): array
+    {
+        $profile = Profile::query()->where('user_id', $user->id)->value('data') ?? [];
+        $skills = $user->skills()->orderBy('skills.name')->get(['skills.id', 'skills.name'])
+            ->map(fn ($skill) => $skill->only(['id', 'name']));
+
+        $entryTypes = ProfileEntry::query()->where('user_id', $user->id)->distinct()->pluck('type')->all();
+
+        return [
+            'user' => $user,
+            'profile' => $profile,
+            'skills' => $skills,
+            'completion' => self::completion(
+                $profile,
+                $skills->isNotEmpty(),
+                $entryTypes,
+                Resume::query()->where('user_id', $user->id)->exists(),
+            ),
+        ];
+    }
+
+    public static function completion(array $profile, bool $hasSkills, array $entryTypes, bool $hasResume): array
+    {
+        $items = [
+            'headline' => filled($profile['headline'] ?? null),
+            'summary' => filled($profile['about'] ?? null),
+            'location' => filled($profile['country'] ?? null) && filled($profile['city'] ?? null),
+            'profession' => filled($profile['profession'] ?? null),
+            'skills' => $hasSkills,
+            'experience' => in_array('work', $entryTypes, true),
+            'education' => in_array('education', $entryTypes, true) || in_array('certificate', $entryTypes, true),
+            'languages' => in_array('language', $entryTypes, true),
+            'preferences' => filled($profile['preferences']['desired_positions'] ?? null),
+            'resume' => $hasResume,
+        ];
+
+        return [
+            'percent' => (int) round(count(array_filter($items)) / count($items) * 100),
+            'missing' => array_keys(array_filter($items, fn (bool $present) => ! $present)),
+        ];
+    }
+}

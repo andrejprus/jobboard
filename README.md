@@ -2,23 +2,14 @@
 
 A modern, full-stack Job Board application built with **Laravel 13** and **Vue.js 3** (Composition API). This platform connects job seekers with employers, offering features like job posting, searching, application management, and company profiles.
 
-![Job Board Overview](https://via.placeholder.com/800x400?text=Job+Board+Application)
+## Workspaces
 
-## 🚀 Features
+- **Administration** at `/admin` manages platform metrics, accounts, catalog data, verification, moderation and system health.
+- **Career** at `/candidate` manages the candidate's profile, résumés, search, applications, interviews and privacy.
+- **Recruitment** at `/employer` manages the active company's vacancies, team, hiring pipeline, assessments, tasks and reports.
+- **Public site** at `/jobs` shows published vacancies and links to company profiles.
 
-*   **User Authentication**: Secure login and registration for Job Seekers and Employers using Laravel Sanctum.
-*   **Job Listings**: Advanced search, filtering, and detailed job views.
-*   **Employer Dashboard**: Manage company profiles, post new jobs, and track applications.
-*   **Job Seekers**: Apply for jobs with resume uploads and track application status.
-*   **Modern UI/UX**: Built with Vue 3, Tailwind CSS, and headless UI components for a responsive and accessible design.
-*   **RESTful API**: Robust backend API serving data to the frontend.
-*   **Advanced Employer Tools**:
-    *   **Boolean Search**: Find candidates using complex keyword combinations (e.g., "PHP AND Laravel").
-    *   **Smart Talent Search**: Filter and rank candidates based on skill matches.
-    *   **Candidate Matching**: Automatically see best-fit candidates for each job posting.
-    *   **Resume Alerts**: Get notified when new candidates match your specific criteria.
-    *   **Email Notifications**: Employers receive instant email alerts when a new candidate applies for a job.
-    *   **Live Chat**: Direct messaging between employers and job seekers (initiated by employers).
+Each cabinet has an audience-specific API under `/api/v1`. See [workspace behavior and access rules](docs/cabinets/overview.md) and the [implementation register](docs/cabinets/register.md).
 
 ## 🛠️ Technology Stack
 
@@ -52,7 +43,9 @@ npm install
 npm run build        # or let EnvKit run `npm run dev` (Laravel dev: Vite + queue worker)
 ```
 
-Seeded employer account: `employer@example.com` / `password`. Mail goes to EnvKit's Mailpit.
+The development fixture includes `employer@example.com`, `seeker@example.com` and `admin@example.com`. Each uses the fixture password `password`. Mail goes to EnvKit's Mailpit.
+
+For an existing installation, run `php artisan migrate` followed by `php artisan resumes:privatize` to move prior uploads out of the web-accessible storage tree. Use `php artisan admin:create EMAIL` to provision an administrator without seeding demonstration data.
 
 ## 🧪 Testing
 

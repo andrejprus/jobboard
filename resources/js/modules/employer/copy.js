@@ -1,0 +1,40 @@
+// Every user-facing sentence of the employer audience that is not a nav label (those are in nav.js).
+// Plain English for now; a later program extracts these mechanically.
+export const copy = {
+    layout: {
+        brand: 'Job Board',
+        workspace: 'Hiring workspace',
+        skipLink: 'Skip to main content',
+        navLabel: 'Employer navigation',
+        openNav: 'Open navigation',
+        closeNav: 'Close navigation',
+        userMenu: 'Account menu',
+        backToSite: 'Back to public site',
+        logout: 'Log out',
+        postJob: 'Post a job',
+        noCompany: 'Your company',
+        messages: 'Messages',
+        soon: 'Soon',
+        notices: 'Notifications',
+        dismissNotice: 'Dismiss notification',
+    },
+    placeholder: {
+        title: 'This page is being built',
+        message: 'This part of the hiring workspace is on the way. Jobs, candidate search and messages keep working in the meantime.',
+        unknownTitle: 'Hiring workspace',
+    },
+    pages: {
+        dashboard: { title: 'Hiring dashboard', description: 'Open vacancies, new applications, interviews and what needs your answer today.' },
+        company: { title: 'Company profile', description: 'Company details, public profile and verification status.' },
+        candidates: { title: 'Candidates', description: 'Everyone who applied or was added, with their history with your company.' },
+        pipeline: { title: 'Pipeline', description: 'Move candidates through your hiring stages.' },
+        'talent-pool': { title: 'Talent pool', description: 'Lists of candidates you want to keep in touch with.' },
+        calendar: { title: 'Calendar', description: 'Interviews and reminders for the whole team.' },
+        tasks: { title: 'Tasks', description: 'What each recruiter has to do next.' },
+        notifications: { title: 'Notifications', description: 'Everything the platform wants your team to know.' },
+        team: { title: 'Team', description: 'HR team members, their roles and permissions.' },
+        analytics: { title: 'Analytics', description: 'How your vacancies and sources perform.' },
+        reports: { title: 'Reports', description: 'Build and export hiring reports.' },
+        settings: { title: 'Settings', description: 'Account and company settings.' },
+    },
+};

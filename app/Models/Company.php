@@ -2,16 +2,39 @@
 
 namespace App\Models;
 
+use App\Models\Recruitment\CompanyProfile;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Company extends Model
 {
     use HasFactory;
 
-    protected $guarded = ['id'];
+    /**
+     * Verification is set by administrators only (forceFill), never through mass assignment.
+     */
+    protected $guarded = ['id', 'verified_at', 'verified_by'];
+
+    /**
+     * Who verified the company is not part of any public or employer response.
+     */
+    protected $hidden = ['verified_by'];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['verified_at' => 'datetime'];
+    }
+
+    public function publicProfile(): HasOne
+    {
+        return $this->hasOne(CompanyProfile::class);
+    }
 
     public function jobs(): HasMany
     {
@@ -21,5 +44,10 @@ class Company extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
     }
 }

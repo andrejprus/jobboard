@@ -1,0 +1,258 @@
+<?php
+
+namespace Tests\Feature\Cabinets\Candidate;
+
+use App\Models\Application;
+use App\Models\JobListing;
+use App\Models\Skill;
+use App\Support\Candidates\CandidateActivity;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class CareerWorkflowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const API = '/api/v1/candidate';
+
+    public function test_profile_and_timeline_are_only_visible_to_their_owner(): void
+    {
+        $candidate = $this->seeker();
+        $other = $this->seeker();
+        $this->getJson(self::API.'/profile')->assertUnauthorized();
+        Sanctum::actingAs($this->employer());
+        $this->getJson(self::API.'/profile')->assertForbidden();
+
+        Sanctum::actingAs($candidate);
+        $this->patchJson(self::API.'/profile', [
+            'first_name' => 'Ana', 'headline' => 'Backend engineer', 'phone' => '+37060000000',
+            'preferences' => ['cities' => ['Vilnius'], 'minimum_salary' => 3200],
+            'forbidden_field' => 'do not persist',
+        ])->assertOk()->assertJsonPath('data.profile.headline', 'Backend engineer')
+            ->assertJsonMissingPath('data.profile.forbidden_field');
+
+        $id = $this->postJson(self::API.'/profile/entries', [
+            'type' => 'work', 'data' => ['position' => 'Developer', 'company' => 'Orbit', 'starts_at' => '2023-02-01', 'current' => true],
+        ])->assertCreated()->json('data.id');
+        $this->getJson(self::API.'/profile/entries?type=work')
+            ->assertOk()->assertJsonPath('data.0.details.company', 'Orbit');
+        $this->patchJson(self::API.'/profile/entries/'.$id, ['data' => ['position' => 'Lead developer']])
+            ->assertOk()->assertJsonPath('data.details.position', 'Lead developer');
+
+        Sanctum::actingAs($other);
+        $this->getJson(self::API.'/profile')->assertOk()->assertJsonMissing(['phone' => '+37060000000']);
+        $this->deleteJson(self::API.'/profile/entries/'.$id)->assertNotFound();
+    }
+
+    public function test_resume_versions_are_private_and_previous_versions_remain_available(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+        $candidate = $this->seeker();
+        Sanctum::actingAs($candidate);
+        $created = $this->postJson(self::API.'/resumes', [
+            'title' => 'First resume', 'language' => 'en', 'file' => UploadedFile::fake()->create('ana.pdf', 24, 'application/pdf'),
+        ])->assertCreated()->assertJsonMissingPath('data.versions.0.path')->json('data');
+        $resumeId = $created['id'];
+        $versionId = $created['versions'][0]['id'];
+        $this->get(self::API.'/resumes/'.$resumeId.'/versions/'.$versionId)->assertDownload('ana.pdf');
+        $this->assertCount(1, Storage::disk('local')->allFiles('resumes'));
+        $this->assertSame([], Storage::disk('public')->allFiles());
+
+        $this->postJson(self::API.'/resumes/'.$resumeId.'/versions', [
+            'file' => UploadedFile::fake()->create('revised.pdf', 25, 'application/pdf'),
+        ])->assertCreated()->assertJsonPath('data.versions.0.version', 2);
+        $this->get(self::API.'/resumes/'.$resumeId.'/versions/'.$versionId)->assertDownload('ana.pdf');
+
+        Sanctum::actingAs($this->seeker());
+        $this->get(self::API.'/resumes/'.$resumeId.'/versions/'.$versionId)->assertNotFound();
+        $this->getJson(self::API.'/resumes')->assertExactJson(['data' => []]);
+    }
+
+    public function test_dashboard_and_withdrawal_use_only_the_signed_in_candidates_records(): void
+    {
+        $job = JobListing::factory()->create();
+        $candidate = $this->seeker();
+        $own = Application::factory()->for($candidate)->for($job, 'job')->create(['status' => 'reviewed']);
+        $foreign = Application::factory()->for($this->seeker())->for($job, 'job')->create();
+        Sanctum::actingAs($candidate);
+        $this->putJson(self::API.'/favorites/'.$job->id)->assertOk();
+
+        $this->getJson(self::API.'/dashboard')->assertOk()
+            ->assertJsonPath('data.stats.applications', 1)->assertJsonPath('data.stats.favorites', 1)
+            ->assertJsonPath('data.stats.profile_views', 0)
+            ->assertJsonPath('data.latest_applications.0.id', $own->id);
+        $this->getJson(self::API.'/applications')->assertOk()->assertJsonPath('meta.total', 1)
+            ->assertJsonMissingPath('data.0.resume_path')->assertJsonMissingPath('data.0.internal_notes');
+        $this->patchJson(self::API.'/applications/'.$foreign->id.'/withdraw')->assertNotFound();
+        $this->patchJson(self::API.'/applications/'.$own->id.'/withdraw')->assertOk()
+            ->assertJsonPath('data.status', 'withdrawn');
+        $this->assertNotNull($own->fresh()->withdrawn_at);
+        $this->assertNull($foreign->fresh()->withdrawn_at);
+    }
+
+    public function test_privacy_keeps_company_blocks_and_contact_controls_separate(): void
+    {
+        $company = $this->employer()->company;
+        $candidate = $this->seeker();
+        Sanctum::actingAs($candidate);
+        $this->patchJson(self::API.'/privacy', [
+            'profile_audience' => 'verified',
+            'hidden_company_ids' => [$company->id],
+            'visible_contacts' => ['portfolio'],
+            'show_work_history' => false,
+        ])->assertOk()
+            ->assertJsonPath('data.profile_audience', 'verified')
+            ->assertJsonPath('data.hidden_company_ids.0', $company->id)
+            ->assertJsonPath('data.show_contact_to_employers', false);
+        $this->patchJson(self::API.'/settings', ['notify_messages' => false])->assertOk();
+        $this->getJson(self::API.'/privacy')->assertOk()
+            ->assertJsonPath('data.hidden_company_ids.0', $company->id)
+            ->assertJsonPath('data.visible_contacts', ['portfolio'])
+            ->assertJsonPath('data.show_work_history', false);
+        $this->patchJson(self::API.'/privacy', ['visible_contacts' => ['password']])->assertUnprocessable();
+    }
+
+    public function test_built_resume_preview_is_escaped_and_a_submitted_version_survives_a_revision(): void
+    {
+        Storage::fake('local');
+        Mail::fake();
+        $candidate = $this->seeker();
+        $employer = $this->employer();
+        $job = JobListing::factory()->for($employer->company)->create([
+            'screening_questions' => ['Relevant experience?'],
+        ]);
+        Sanctum::actingAs($candidate);
+        $resume = $this->postJson(self::API.'/resumes', [
+            'title' => 'Built CV',
+            'language' => 'en',
+            'content' => ['name' => '<script>alert(1)</script>', 'headline' => 'Backend engineer'],
+            'template' => 'modern',
+        ])->assertCreated()->json('data');
+        $version = $resume['versions'][0];
+        $preview = $this->get($version['preview_url'])->assertOk()
+            ->assertHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; sandbox");
+        $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $preview->streamedContent());
+        $application = $this->postJson(self::API.'/jobs/'.$job->id.'/apply', [
+            'resume_version_id' => $version['id'],
+            'screening_answers' => ['Five years'],
+            'screening_key' => $job->screeningKey(),
+        ])->assertCreated()->json('application.id');
+
+        Sanctum::actingAs($employer);
+        $this->get('/api/v1/employer/applications/'.$application.'/resume')->assertDownload('resume.html');
+        Sanctum::actingAs($candidate);
+        $this->getJson(self::API.'/resumes')->assertOk()->assertJsonPath('data.0.versions.0.downloads', 1)
+            ->assertJsonPath('data.0.versions.0.access_history.0.company', $employer->company->name)
+            ->assertJsonMissingPath('data.0.versions.0.access_history.0.actor_id');
+
+        $this->postJson(self::API.'/resumes/'.$resume['id'].'/versions', [
+            'content' => ['name' => 'Ana', 'headline' => 'New headline'], 'template' => 'classic',
+        ])->assertCreated()->assertJsonPath('data.versions.0.version', 2);
+        $this->deleteJson(self::API.'/resumes/'.$resume['id'])->assertNoContent();
+
+        $this->assertSame($version['id'], Application::findOrFail($application)->resume_version_id);
+        $this->getJson(self::API.'/applications')->assertJsonPath('data.0.resume.version', 1)
+            ->assertJsonPath('data.0.answers.0.question', 'Relevant experience?')
+            ->assertJsonPath('data.0.answers.0.answer', 'Five years');
+        $this->get(self::API.'/applications/'.$application.'/resume')->assertDownload('resume.html');
+        $this->get($version['preview_url'])->assertNotFound();
+    }
+
+    public function test_recommendations_and_activity_only_use_visible_vacancies_and_recorded_events(): void
+    {
+        $candidate = $this->seeker();
+        $other = $this->seeker();
+        $employer = $this->employer();
+        $skill = Skill::factory()->create();
+        $candidate->skills()->attach($skill);
+        $job = JobListing::factory()->for($employer->company)->create(['title' => 'Backend engineer']);
+        $job->skills()->attach($skill);
+        $closed = JobListing::factory()->create(['title' => 'Backend opportunity', 'status' => 'closed']);
+        $closed->skills()->attach($skill);
+        foreach ([$candidate, $candidate, $other] as $user) {
+            CandidateActivity::record($user, 'profile_view', $employer, $employer->company);
+        }
+        CandidateActivity::record($candidate, 'application_invite', $employer, $employer->company, $job->id);
+        Sanctum::actingAs($candidate);
+        $this->getJson(self::API.'/recommendations')->assertOk()->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', $job->id);
+        $this->getJson(self::API.'/dashboard')->assertOk()->assertJsonPath('data.stats.profile_views', 1)
+            ->assertJsonPath('data.stats.companies_invited', 1)
+            ->assertJsonPath('data.application_invitations.0.id', $job->id);
+        $this->patchJson(self::API.'/privacy', ['recommendations_enabled' => false])->assertOk();
+        $this->getJson(self::API.'/recommendations')->assertOk()->assertJsonPath('meta.total', 0);
+    }
+
+    public function test_saved_searches_and_reviewed_privacy_requests_remain_account_scoped(): void
+    {
+        $candidate = $this->seeker();
+        $other = $this->seeker();
+        Sanctum::actingAs($candidate);
+        $search = $this->postJson(self::API.'/saved-searches', ['title' => 'Remote', 'search' => 'Laravel'])
+            ->assertCreated()->assertJsonPath('data.filters.search', 'Laravel')->json('data.id');
+        JobListing::factory()->create(['title' => 'Laravel engineer', 'created_at' => now()->addSecond()]);
+        $this->getJson(self::API.'/dashboard')->assertOk()->assertJsonPath('data.stats.saved_matches', 1);
+
+        $request = $this->postJson(self::API.'/privacy/requests', ['kind' => 'export'])->assertCreated()->json('data.id');
+        $this->postJson(self::API.'/privacy/requests', ['kind' => 'export'])->assertOk()->assertJsonPath('data.id', $request);
+        $this->get(self::API.'/privacy/requests/'.$request.'/export')->assertNotFound();
+        DB::table('candidate_privacy_requests')->where('id', $request)->update(['status' => 'approved']);
+        $this->get(self::API.'/privacy/requests/'.$request.'/export')->assertDownload('jobboard-account.json');
+
+        Sanctum::actingAs($other);
+        $this->get(self::API.'/privacy/requests/'.$request.'/export')->assertNotFound();
+        $this->getJson(self::API.'/saved-searches')->assertOk()->assertJsonPath('meta.total', 0);
+        $this->deleteJson(self::API.'/saved-searches/'.$search)->assertNotFound();
+    }
+    public function test_a_resume_grant_is_version_pinned_company_scoped_and_revocable(): void
+    {
+        Storage::fake('local');
+        $owner = $this->seeker();
+        $employer = $this->employer();
+        $foreign = $this->employer();
+        Sanctum::actingAs($owner);
+        $resume = $this->postJson(self::API.'/resumes', [
+            'title' => 'Private CV', 'language' => 'en', 'visibility' => 'shared',
+            'file' => UploadedFile::fake()->create('granted.pdf', 24, 'application/pdf'),
+        ])->assertCreated()->json('data');
+        $version = $resume['versions'][0]['id'];
+        $grantUrl = self::API.'/resumes/'.$resume['id'].'/grants';
+        $grant = $this->postJson($grantUrl, ['version_id' => $version, 'company_id' => $employer->company->id])
+            ->assertCreated()->json('data.id');
+        $this->postJson($grantUrl, ['version_id' => $version, 'company_id' => $employer->company->id])
+            ->assertOk()->assertJsonPath('data.id', $grant);
+        $this->postJson(self::API.'/resumes/'.$resume['id'].'/versions', [
+            'file' => UploadedFile::fake()->create('new.pdf', 24, 'application/pdf'),
+        ])->assertCreated();
+        $list = '/api/v1/employer/candidates/'.$owner->id.'/resumes';
+        $download = '/api/v1/employer/resume-grants/'.$grant.'/download';
+
+        Sanctum::actingAs($foreign);
+        $this->getJson($list)->assertExactJson(['data' => []]);
+        $this->getJson($list.'?company_id='.$employer->company->id)->assertForbidden();
+        $this->get($download)->assertNotFound();
+
+        Sanctum::actingAs($employer);
+        $this->getJson($list)->assertOk()->assertJsonPath('data.0.version', 1)->assertJsonMissingPath('data.0.path');
+        $this->get($download)->assertDownload('granted.pdf');
+
+        Sanctum::actingAs($owner);
+        $this->patchJson(self::API.'/privacy', ['hidden_company_ids' => [$employer->company->id]])->assertOk();
+        Sanctum::actingAs($employer);
+        $this->getJson($list)->assertExactJson(['data' => []]);
+        $this->get($download)->assertNotFound();
+
+        Sanctum::actingAs($owner);
+        $this->patchJson(self::API.'/privacy', ['hidden_company_ids' => []])->assertOk();
+        $this->deleteJson($grantUrl.'/'.$grant)->assertNoContent();
+        Sanctum::actingAs($employer);
+        $this->get($download)->assertNotFound();
+    }
+
+}

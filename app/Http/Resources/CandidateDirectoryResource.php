@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Arr;
+
+class CandidateDirectoryResource extends JsonResource
+{
+    private const PROFESSIONAL_FIELDS = [
+        'headline', 'about', 'country', 'city', 'specialization', 'profession',
+        'additional_professions', 'qualification', 'experience_years', 'industries',
+        'technologies', 'achievements', 'recommendations', 'avatar',
+    ];
+
+    private const CONTACT_FIELDS = [
+        'phone', 'website', 'portfolio', 'github', 'gitlab', 'linkedin', 'behance', 'dribbble', 'other_links',
+    ];
+
+    public function __construct($resource, private readonly bool $employer = true, private readonly bool $detailed = false)
+    {
+        parent::__construct($resource);
+    }
+
+    public function toArray(Request $request): array
+    {
+        $settings = $this->resource->settings?->data ?? [];
+        $profile = $this->resource->careerProfile?->data ?? [];
+        $data = [
+            'id' => $this->id,
+            'name' => $this->name,
+            'role' => 'seeker',
+            'profile' => Arr::only($profile, self::PROFESSIONAL_FIELDS),
+            'skills' => $this->skills->map->only(['id', 'name'])->values()->all(),
+        ];
+
+        if ($this->employer && ($settings['show_contact_to_employers'] ?? false)) {
+            $data['email'] = $this->email;
+        }
+        if ($this->employer && $this->detailed) {
+            $data['contacts'] = Arr::only($profile, array_intersect(self::CONTACT_FIELDS, (array) ($settings['visible_contacts'] ?? [])));
+            $data['interactions'] = $this->whenLoaded('companyApplications', fn () => $this->resource->companyApplications);
+            $data['preferences'] = Arr::only(is_array($profile['preferences'] ?? null) ? $profile['preferences'] : $profile, [
+                'desired_positions', 'category_ids', 'industries', 'countries', 'cities', 'radius_km',
+                'job_type_ids', 'work_formats', 'schedule', 'minimum_salary', 'desired_salary',
+                'currency', 'salary_period', 'travel', 'relocate', 'available_from',
+            ]);
+        }
+        if ($this->detailed) {
+            $fields = [
+                'work' => ['company', 'position', 'job_type_id', 'country', 'city', 'starts_at', 'ends_at', 'current', 'duties', 'achievements', 'technologies', 'skill_ids'],
+                'education' => ['institution', 'specialty', 'education_level', 'country', 'city', 'starts_at', 'ends_at', 'qualification', 'description'],
+                'certificate' => ['name', 'issuer', 'issued_at', 'expires_at', 'verification_url'],
+                'language' => ['language', 'proficiency', 'speaking', 'writing', 'reading', 'listening', 'certified'],
+                'skill' => ['skill_id', 'proficiency', 'years', 'last_used_at', 'proof_url'],
+            ];
+            $data['history'] = $this->resource->careerEntries
+                ->filter(fn ($entry) => isset($fields[$entry->type]) && ($entry->type !== 'work' || ($settings['show_work_history'] ?? true)))
+                ->map(fn ($entry) => ['id' => $entry->id, 'type' => $entry->type, ...Arr::only($entry->data, $fields[$entry->type])])
+                ->values()->all();
+        }
+        if ($this->resource->relationLoaded('matchEvidence')) {
+            $data['matching'] = $this->resource->getRelation('matchEvidence');
+        }
+        if (isset($this->resource->skills_count)) {
+            $data['skills_count'] = (int) $this->resource->skills_count;
+        }
+
+        return $data;
+    }
+}

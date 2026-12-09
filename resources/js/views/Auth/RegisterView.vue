@@ -24,8 +24,8 @@ const handleRegister = async () => {
   submitting.value = true;
   try {
     await authStore.register(form.value);
-    // back to the page that required a login (?redirect=/profile), else the job list
-    router.push(safeRedirect(route.query.redirect));
+    // back to the page that required a login (?redirect=/profile), else the user's own cabinet
+    router.push(safeRedirect(route.query.redirect, authStore.homePath));
   } catch (error) {
     // the store holds the messages shown above the form (field errors or a general error)
   } finally {

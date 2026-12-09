@@ -82,5 +82,7 @@ class DatabaseSeeder extends Seeder
         foreach (JobListing::all() as $job) {
             $job->skills()->attach($skills->random(rand(1, 4))->pluck('id'));
         }
+
+        $this->call(AdminSeeder::class);
     }
 }

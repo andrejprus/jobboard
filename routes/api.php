@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ApplicationController;
+use App\Http\Controllers\Api\ApplicationResumeController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CandidateController;
 use App\Http\Controllers\Api\CategoryController;
@@ -11,6 +12,9 @@ use App\Http\Controllers\Api\JobTypeController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ResumeAlertController;
 use App\Http\Controllers\Api\SkillController;
+use App\Http\Controllers\Api\V1\Admin\ModerationController;
+use App\Http\Controllers\Api\V1\Candidate\ResumeGrantController;
+use App\Http\Middleware\EnsureAccountIsActive;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register']);
@@ -23,7 +27,10 @@ Route::get('/companies/{slug}', [CompanyController::class, 'show']);
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/job-types', [JobTypeController::class, 'index']);
 
-Route::middleware(['auth:sanctum'])->group(function () {
+// Audience API (docs/cabinets/overview.md): public, then candidate/employer/admin inside the auth group below.
+Route::prefix('v1/public')->name('audience.public.')->group(base_path('routes/api/v1/audience/public.php'));
+
+Route::middleware(['auth:sanctum', EnsureAccountIsActive::class])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
 
@@ -35,7 +42,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
     // Skills and the signed-in user's profile
     Route::get('/skills', [SkillController::class, 'index']);
-    Route::post('/skills', [SkillController::class, 'store']);
+    Route::post('/skills', [SkillController::class, 'store'])->middleware('can:admin.references');
     Route::post('/profile/skills', [ProfileController::class, 'updateSkills']);
 
     // Employer routes
@@ -60,4 +67,36 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/jobs/{id}/apply', [ApplicationController::class, 'store']);
         Route::get('/seeker/applications', [ApplicationController::class, 'seekerIndex']);
     });
+
+    foreach (['candidate', 'employer'] as $audience) {
+        Route::prefix("v1/{$audience}")->name("audience.{$audience}.")->middleware(["role:{$audience}", 'can:messages.own'])
+            ->group(function () use ($audience) {
+                Route::get('messages', [ChatController::class, 'index'])->name('messages.index');
+                Route::get('messages/{conversation}', [ChatController::class, 'show'])->whereNumber('conversation')->name('messages.show');
+                Route::post('messages/{conversation}', [ChatController::class, 'sendMessage'])->whereNumber('conversation')->name('messages.send');
+                if ($audience === 'employer') {
+                    Route::post('messages', [ChatController::class, 'store'])->name('messages.start');
+                }
+            });
+    }
+    Route::prefix('v1/candidate')->middleware('role:candidate')->group(function () {
+        Route::post('reports', [ModerationController::class, 'file'])->middleware('throttle:10,1')->name('audience.candidate.reports');
+        Route::post('jobs/{id}/apply', [ApplicationController::class, 'store'])->name('audience.candidate.apply');
+        Route::post('reports', [ModerationController::class, 'file'])->middleware('throttle:10,1')->name('audience.employer.reports');
+        Route::get('applications/{application}/resume', [ApplicationResumeController::class, 'candidateDownload'])->name('audience.candidate.application-resume');
+    });
+    Route::prefix('v1/employer')->middleware('role:employer')->group(function () {
+        Route::get('applications/{application}/resume', [ApplicationResumeController::class, 'employerDownload'])->name('audience.employer.application-resume');
+        Route::get('candidates/{candidate}/resumes', [ResumeGrantController::class, 'employerIndex'])
+            ->whereNumber('candidate')->name('audience.employer.candidate-resumes');
+        Route::get('resume-grants/{grant}/download', [ResumeGrantController::class, 'employerDownload'])
+            ->whereNumber('grant')->name('audience.employer.resume-grants.download');
+    });
+
+    // Audience API: one cabinet each; the route files add their own `can:` abilities.
+    Route::prefix('v1/candidate')->middleware('role:candidate')->name('audience.candidate.')->group(base_path('routes/api/v1/audience/candidate.php'));
+    Route::prefix('v1/candidate')->middleware('role:candidate')->name('audience.candidate.')
+        ->group(base_path('routes/api/v1/audience/candidate-interviews.php'));
+    Route::prefix('v1/employer')->middleware('role:employer')->name('audience.employer.')->group(base_path('routes/api/v1/audience/employer.php'));
+    Route::prefix('v1/admin')->middleware('role:admin')->name('audience.admin.')->group(base_path('routes/api/v1/audience/admin.php'));
 });

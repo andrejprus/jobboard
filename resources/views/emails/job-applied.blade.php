@@ -8,7 +8,9 @@ You have received a new application for the position of **{{ $application->job->
 **Applicant Details:**
 
 - **Name:** {{ $application->user->name }}
-- **Email:** {{ $application->user->email }}
+@if ($candidateEmail)
+- **Email:** {{ $candidateEmail }}
+@endif
 
 **Cover Letter:**
 
@@ -17,7 +19,7 @@ You have received a new application for the position of **{{ $application->job->
 You can view the full application and resume in your dashboard.
 
 <x-mail::button :url="$dashboardUrl">
-View Applications
+View Application
 </x-mail::button>
 
 Thanks,<br>

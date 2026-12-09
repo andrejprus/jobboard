@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\Cabinets\NativeReferences;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateJobRequest extends FormRequest
@@ -23,15 +24,20 @@ class UpdateJobRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...JobMatchingRules::rules(),
+            'country' => 'nullable|string|max:100',
+            'city' => 'nullable|string|max:100',
+            'currency' => 'nullable|string|size:3',
+            'expires_at' => 'nullable|date|after:now',
             'title' => 'sometimes|required|string|max:255',
             'description' => 'sometimes|required|string',
             'location' => 'sometimes|required|string|max:255',
             'salary_range' => 'sometimes|nullable|string|max:255',
-            'category_id' => 'sometimes|required|integer|exists:categories,id',
-            'job_type_id' => 'sometimes|required|integer|exists:job_types,id',
+            'category_id' => ['sometimes', 'required', 'integer', NativeReferences::exists('categories', 'categories')],
+            'job_type_id' => ['sometimes', 'required', 'integer', NativeReferences::exists('job_types', 'employment_types')],
             'status' => 'sometimes|required|in:active,closed',
             'skills' => 'sometimes|nullable|array',
-            'skills.*' => 'integer|distinct|exists:skills,id',
+            'skills.*' => ['integer', 'distinct', NativeReferences::exists('skills', 'skills')],
         ];
     }
 }

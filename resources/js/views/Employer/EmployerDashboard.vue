@@ -80,7 +80,7 @@ onMounted(loadApplications);
             <h1 class="text-3xl font-bold text-gray-900">Employer Dashboard</h1>
             <div class="flex space-x-4">
                 <router-link :to="{ name: 'candidate-search' }" class="text-indigo-600 hover:text-indigo-900">Candidate Search</router-link>
-                <router-link :to="{ name: 'resume-alerts' }" class="text-indigo-600 hover:text-indigo-900">Resume Alerts</router-link>
+                <router-link :to="{ name: 'employer.alerts' }" class="text-indigo-600 hover:text-indigo-900">Resume Alerts</router-link>
             </div>
         </div>
 
@@ -127,7 +127,7 @@ onMounted(loadApplications);
                                     <button type="button" @click="openChatModal(application, job)" class="text-indigo-600 hover:text-indigo-900 mr-4">
                                         Chat
                                     </button>
-                                    <a :href="'/storage/' + application.resume_path" target="_blank" rel="noopener" class="text-indigo-600 hover:text-indigo-900">
+                                    <a :href="`/api/v1/employer/applications/${application.id}/resume`" target="_blank" rel="noopener" class="text-indigo-600 hover:text-indigo-900">
                                         View Resume
                                     </a>
                                 </div>

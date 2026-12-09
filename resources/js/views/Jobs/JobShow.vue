@@ -5,6 +5,7 @@ import { useJobStore } from '@/stores/job';
 import { useAuthStore } from '@/stores/auth';
 import api, { errorMessage } from '@/services/api';
 import StatusBadge from '@/components/StatusBadge.vue';
+import ReportContent from '@/components/ui/ReportContent.vue';
 
 const route = useRoute();
 const jobStore = useJobStore();
@@ -24,7 +25,10 @@ const companyWebsite = computed(() => {
 
 // Apply form (seekers only)
 const resume = ref(null);
+const selectedVersion = ref('');
+const savedResumes = ref([]);
 const coverLetter = ref('');
+const screeningAnswers = ref({});
 const submitting = ref(false);
 const fieldErrors = ref({});
 const applyError = ref('');
@@ -34,7 +38,10 @@ const successMessage = ref('');
 
 const resetApplyState = () => {
     resume.value = null;
+    selectedVersion.value = '';
+    savedResumes.value = [];
     coverLetter.value = '';
+    screeningAnswers.value = {};
     fieldErrors.value = {};
     applyError.value = '';
     alreadyApplied.value = false;
@@ -56,7 +63,17 @@ const loadMyApplication = async (jobId) => {
 const loadJob = async (slug) => {
     resetApplyState();
     const loaded = await jobStore.fetchJob(slug);
-    if (loaded && authStore.isSeeker) await loadMyApplication(loaded.id);
+    if (loaded && authStore.isSeeker) {
+        await loadMyApplication(loaded.id);
+        if (!application.value && loaded.status !== 'closed' && loaded.moderation_status !== 'hidden') {
+            try {
+                const response = await api.get('/v1/candidate/resumes');
+                savedResumes.value = Array.isArray(response.data.data) ? response.data.data : [];
+            } catch {
+                savedResumes.value = [];
+            }
+        }
+    }
 };
 
 watch(() => route.params.slug, (slug) => {
@@ -70,14 +87,19 @@ const onResumeChange = (event) => {
 const submitApplication = async () => {
     fieldErrors.value = {};
     applyError.value = '';
-    if (!resume.value) {
+    if (!resume.value && !selectedVersion.value) {
         fieldErrors.value = { resume: ['Please choose your resume (PDF, DOC or DOCX).'] };
         return;
     }
 
     const data = new FormData();
-    data.append('resume', resume.value);
+    if (selectedVersion.value) data.append('resume_version_id', selectedVersion.value);
+    else data.append('resume', resume.value);
     if (coverLetter.value.trim()) data.append('cover_letter', coverLetter.value.trim());
+    if (job.value.screening_key) data.append('screening_key', job.value.screening_key);
+    for (const [index, answer] of Object.entries(screeningAnswers.value)) {
+        if (answer.trim()) data.append(`screening_answers[${index}]`, answer.trim());
+    }
 
     submitting.value = true;
     try {
@@ -132,7 +154,7 @@ const submitApplication = async () => {
             <div class="flex items-start justify-between gap-4">
               <div class="min-w-0">
                 <h1 class="text-3xl font-bold text-gray-900">{{ job.title }}</h1>
-                <p class="mt-1 text-lg text-gray-600">{{ job.company?.name }}</p>
+                <RouterLink v-if="job.company?.slug" :to="{ name: 'company-details', params: { slug: job.company.slug } }" class="mt-1 inline-block text-lg text-gray-600 hover:text-primary-700 hover:underline">{{ job.company.name }}</RouterLink>
               </div>
               <img v-if="job.company?.logo" :src="job.company.logo" :alt="job.company.name" class="h-16 w-16 shrink-0 rounded-full object-cover bg-gray-50" />
               <div v-else class="h-16 w-16 shrink-0 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 font-bold text-2xl">
@@ -208,7 +230,13 @@ const submitApplication = async () => {
 
                 <div>
                   <label for="resume" class="block text-sm font-medium text-gray-700">Resume (PDF, DOC or DOCX, max 2 MB)</label>
-                  <input id="resume" type="file" accept=".pdf,.doc,.docx" @change="onResumeChange"
+                  <select v-if="savedResumes.length" v-model="selectedVersion" aria-label="Submitted resume version" class="mb-2 w-full rounded-md border-gray-300 text-sm">
+                    <option value="">Upload a file</option>
+                    <optgroup v-for="document in savedResumes" :key="document.id" :label="document.title">
+                      <option v-for="version in document.versions" :key="version.id" :value="version.id">{{ document.title }} · Version {{ version.version }}</option>
+                    </optgroup>
+                  </select>
+                  <input v-if="!selectedVersion" id="resume" type="file" accept=".pdf,.doc,.docx" @change="onResumeChange"
                     class="mt-1 block w-full text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-primary-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-primary-700 hover:file:bg-primary-100" />
                   <p v-if="fieldErrors.resume" class="mt-1 text-sm text-red-600">{{ fieldErrors.resume[0] }}</p>
                 </div>
@@ -219,6 +247,12 @@ const submitApplication = async () => {
                     class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"></textarea>
                   <p v-if="fieldErrors.cover_letter" class="mt-1 text-sm text-red-600">{{ fieldErrors.cover_letter[0] }}</p>
                 </div>
+                <label v-for="(question, index) in job.screening_questions ?? []" :key="index" class="mt-3 grid gap-1 text-sm font-medium text-gray-800">
+                  {{ question }}
+                  <textarea v-model="screeningAnswers[index]" maxlength="2000" rows="2" class="rounded-md border-gray-300 text-sm" />
+                </label>
+                <p v-if="fieldErrors.screening_answers" class="text-sm text-red-700">{{ fieldErrors.screening_answers[0] }}</p>
+
 
                 <button type="submit" :disabled="submitting"
                   class="flex w-full justify-center rounded-md bg-primary-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary-500 disabled:opacity-50">
@@ -237,6 +271,7 @@ const submitApplication = async () => {
             <p v-else class="mt-3 text-sm text-gray-500">No company description yet.</p>
           </div>
         </div>
+        <ReportContent target-type="job" :target-id="job.id" class="lg:col-span-3" />
       </div>
     </div>
   </div>

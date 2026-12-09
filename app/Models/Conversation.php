@@ -23,6 +23,11 @@ class Conversation extends Model
         return $this->belongsTo(User::class, 'seeker_id');
     }
 
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
     public function jobListing(): BelongsTo
     {
         return $this->belongsTo(JobListing::class, 'job_listing_id');

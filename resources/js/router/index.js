@@ -1,118 +1,103 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
+import PublicLayout from '@/layouts/PublicLayout.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useFlashStore } from '@/stores/flash'
 import { safeRedirect } from './redirect'
+import { adminRoutes } from '@/modules/admin/routes'
+import { candidateRoutes } from '@/modules/candidate/routes'
+import { employerRoutes } from '@/modules/employer/routes'
+import { LEGACY_REDIRECTS, NOT_AVAILABLE_NOTICE, homePath, legacyTarget } from '@/modules/audiences'
 
-// meta.requiresAuth: any logged-in user; meta.role: only users with that role (implies auth);
-// meta.guestOnly: pages that make no sense once logged in (login, register).
+// meta.requiresAuth: any logged-in user; meta.cabinet: only users of that cabinet ('admin' |
+// 'employer' | 'candidate', implies auth, set once on the cabinet's root route and inherited by
+// its children); meta.ability: an ability the server must have granted; meta.role: only users
+// with that stored role (implies auth); meta.guestOnly: pages that make no sense once logged in
+// (login, register); meta.legacy: an old URL that is only a redirect to the user's own cabinet.
+
+// An old URL never renders: the guard sends the user to the equivalent page of their own cabinet.
+const LegacyRedirect = { name: 'LegacyRedirect', render: () => null };
+
+const legacyRoutes = LEGACY_REDIRECTS.map((entry) => ({
+    path: entry.path,
+    name: entry.name,
+    component: LegacyRedirect,
+    meta: { requiresAuth: true, legacy: entry.name },
+}));
+
+// Everything public lives under PublicLayout (header, footer); each cabinet brings its own layout.
 export const routes = [
     {
         path: '/',
-        name: 'home',
-        component: HomeView
+        component: PublicLayout,
+        children: [
+            { path: '', name: 'home', component: HomeView },
+            { path: 'login', name: 'login', component: () => import('../views/Auth/LoginView.vue'), meta: { guestOnly: true } },
+            { path: 'register', name: 'register', component: () => import('../views/Auth/RegisterView.vue'), meta: { guestOnly: true } },
+            { path: 'jobs', name: 'jobs', component: () => import('../views/Jobs/JobIndex.vue') },
+            { path: 'jobs/:slug', name: 'job-details', component: () => import('../views/Jobs/JobShow.vue') },
+            { path: 'companies/:slug', name: 'company-details', component: () => import('../views/CompanyPublicView.vue') },
+            { path: 'candidates/:id', name: 'candidate-public', component: () => import('../views/Employer/CandidateDetail.vue') },
+            { path: 'about', name: 'about', component: () => import('../views/AboutView.vue') },
+            { path: 'contact', name: 'contact', component: () => import('../views/ContactView.vue') },
+            ...legacyRoutes,
+            { path: ':pathMatch(.*)*', name: 'not-found', component: () => import('../views/NotFoundView.vue') },
+        ],
     },
-    {
-        path: '/login',
-        name: 'login',
-        component: () => import('../views/Auth/LoginView.vue'),
-        meta: { guestOnly: true }
-    },
-    {
-        path: '/register',
-        name: 'register',
-        component: () => import('../views/Auth/RegisterView.vue'),
-        meta: { guestOnly: true }
-    },
-    {
-        path: '/jobs',
-        name: 'jobs',
-        component: () => import('../views/Jobs/JobIndex.vue')
-    },
-    {
-        path: '/jobs/create',
-        name: 'job-create',
-        component: () => import('../views/Jobs/JobCreate.vue'),
-        meta: { requiresAuth: true, role: 'employer' }
-    },
-    {
-        path: '/jobs/:slug',
-        name: 'job-details',
-        component: () => import('../views/Jobs/JobShow.vue')
-    },
-    {
-        path: '/about',
-        name: 'about',
-        component: () => import('../views/AboutView.vue')
-    },
-    {
-        path: '/employer/dashboard',
-        name: 'employer-dashboard',
-        component: () => import('../views/Employer/EmployerDashboard.vue'),
-        meta: { requiresAuth: true, role: 'employer' }
-    },
-    {
-        path: '/employer/search',
-        name: 'candidate-search',
-        component: () => import('../views/Employer/CandidateSearch.vue'),
-        meta: { requiresAuth: true, role: 'employer' }
-    },
-    {
-        path: '/employer/alerts',
-        name: 'resume-alerts',
-        component: () => import('../views/Employer/ResumeAlerts.vue'),
-        meta: { requiresAuth: true, role: 'employer' }
-    },
-    {
-        path: '/jobs/:id/match',
-        name: 'candidate-match',
-        component: () => import('../views/Employer/CandidateMatch.vue'),
-        meta: { requiresAuth: true, role: 'employer' }
-    },
-    {
-        path: '/profile',
-        name: 'profile',
-        component: () => import('../views/Seeker/Profile.vue'),
-        meta: { requiresAuth: true }
-    },
-    {
-        path: '/contact',
-        name: 'contact',
-        component: () => import('../views/ContactView.vue')
-    },
-    {
-        path: '/chat',
-        name: 'chat',
-        component: () => import('../views/ChatView.vue'),
-        meta: { requiresAuth: true }
-    },
-    {
-        path: '/:pathMatch(.*)*',
-        name: 'not-found',
-        component: () => import('../views/NotFoundView.vue')
-    }
-]
+    ...adminRoutes,
+    ...candidateRoutes,
+    ...employerRoutes,
+];
+
+const legacyByName = Object.fromEntries(LEGACY_REDIRECTS.map((entry) => [entry.name, entry]));
+
+function notAvailable(auth) {
+    useFlashStore().push(NOT_AVAILABLE_NOTICE, 'warning');
+    return auth.homePath;
+}
 
 // Vue Router 5 style guard: return a location to redirect, `true` to continue (no `next()`).
 export async function authGuard(to) {
-    const authStore = useAuthStore();
+    const auth = useAuthStore();
     // Ask the server who is logged in once per page load, so protected pages and the
     // navigation bar both know the user before anything renders.
-    await authStore.ensureUser();
+    await auth.ensureUser();
 
-    if ((to.meta.requiresAuth || to.meta.role) && !authStore.isAuthenticated) {
+    if ((to.meta.requiresAuth || to.meta.role || to.meta.cabinet) && !auth.isAuthenticated) {
         return { name: 'login', query: { redirect: to.fullPath } };
     }
-    if (to.meta.role && authStore.user.role !== to.meta.role) {
-        return { name: 'jobs' };
+    if (!auth.isAuthenticated) return true;
+
+    // login / register while signed in: back to where the user was going, else their own cabinet
+    if (to.meta.guestOnly) {
+        return safeRedirect(to.query.redirect, auth.homePath);
     }
-    if (to.meta.guestOnly && authStore.isAuthenticated) {
-        return safeRedirect(to.query.redirect);
+
+    // an old URL: the equivalent page of the user's own cabinet (query string and hash kept)
+    if (to.meta.legacy) {
+        const entry = legacyByName[to.meta.legacy];
+        const target = entry && legacyTarget(entry, auth.cabinet, to.params);
+        return { path: target ?? homePath(auth.cabinet), query: to.query, hash: to.hash };
     }
+
+    // another cabinet's area: back to the user's own home, with a one-time notice
+    if (to.meta.cabinet && to.meta.cabinet !== auth.cabinet) return notAvailable(auth);
+    if (to.meta.role && auth.user.role !== to.meta.role) return notAvailable(auth);
+
+    // an ability the server did not grant; the cabinet home itself is never ability-gated, so this cannot loop
+    if (to.meta.ability && !auth.can(to.meta.ability)) return notAvailable(auth);
+
     return true;
 }
 
 export function scrollBehavior(to, from, savedPosition) {
     return savedPosition || { top: 0 };
+}
+
+// What has been on screen through one navigation goes; what was just pushed stays for the next page.
+// A failed or duplicate navigation (third argument) shows nothing new, so it must not eat a notice.
+export function sweepFlash(to, from, failure) {
+    if (!failure) useFlashStore().sweep();
 }
 
 const router = createRouter({
@@ -122,5 +107,6 @@ const router = createRouter({
 })
 
 router.beforeEach(authGuard);
+router.afterEach(sweepFlash);
 
 export default router

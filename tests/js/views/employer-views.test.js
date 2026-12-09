@@ -51,7 +51,7 @@ describe('EmployerDashboard', () => {
         expect(apps[0].text()).toContain('Sam Seeker');
         expect(apps[0].text()).toContain('sam@example.com');
         expect(apps[0].text()).toContain('Line one\nLine two');
-        expect(apps[0].find('a[href="/storage/resumes/sam.pdf"]').exists()).toBe(true);
+        expect(apps[0].find('a[href="/api/v1/employer/applications/1/resume"]').exists()).toBe(true);
         expect(apps[1].find('[data-test="status-badge"]').classes()).toContain('bg-green-100');
 
         expect(wrapper.findAll('a').map((a) => a.attributes('href'))).toEqual(expect.arrayContaining(['/employer/search', '/employer/alerts', '/jobs/senior-laravel-developer']));

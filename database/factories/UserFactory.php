@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\User;
+use App\Support\Cabinets\AdminLevel;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -48,6 +49,19 @@ class UserFactory extends Factory
     public function employer(): static
     {
         return $this->state(fn (array $attributes) => ['role' => 'employer']);
+    }
+
+    /**
+     * An administrator (default level: owner). The stored role is only a placeholder, `employer`, so the role
+     * based candidate queries and chat checks never see administrators; User::cabinet() reports `admin`.
+     */
+    public function admin(AdminLevel|string $level = AdminLevel::Owner): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => 'employer',
+            'is_admin' => true,
+            'admin_level' => $level instanceof AdminLevel ? $level->value : $level,
+        ]);
     }
 
     /**

@@ -35,6 +35,8 @@ class SkillAndProfileTest extends TestCase
     public function test_skill_store_creates_a_unique_skill(): void
     {
         Sanctum::actingAs($this->employer());
+        $this->postJson('/api/skills', ['name' => 'Rust'])->assertForbidden();
+        Sanctum::actingAs($this->admin());
 
         $this->postJson('/api/skills', ['name' => 'Rust'])
             ->assertCreated()

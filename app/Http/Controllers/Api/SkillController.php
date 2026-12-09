@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Skill;
+use App\Support\Audit\AuditLogger;
 use App\Support\BooleanSearch;
+use App\Support\Cabinets\NativeReferences;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -18,7 +20,7 @@ class SkillController extends Controller
         $request->validate(['query' => 'nullable|string|max:100']);
         $term = trim((string) $request->input('query'));
 
-        $skills = Skill::query()
+        $skills = Skill::query()->whereIn('id', NativeReferences::active(\Illuminate\Support\Facades\DB::table('skills'), 'skills', 'skills')->select('id'))
             ->when($term !== '', fn ($q) => BooleanSearch::whereContains($q, 'name', $term))
             ->orderBy('name')
             ->limit(20)
@@ -27,10 +29,11 @@ class SkillController extends Controller
         return response()->json($skills);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, AuditLogger $audit): JsonResponse
     {
         $validated = $request->validate(['name' => 'required|string|max:100|unique:skills,name']);
         $skill = Skill::create(['name' => trim($validated['name'])]);
+        $audit->record('references.created', $skill, ['kind' => 'skills']);
 
         return response()->json($skill, 201);
     }

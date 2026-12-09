@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\BooleanSearch;
+use App\Support\Cabinets\ModerationStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,7 +16,32 @@ class JobListing extends Model
     /** @use HasFactory<\Database\Factories\JobListingFactory> */
     use HasFactory;
 
-    protected $guarded = ['id'];
+    /**
+     * Moderation fields are set by administrators only (forceFill), never through mass assignment.
+     */
+    protected $guarded = ['id', 'moderation_status', 'moderation_note', 'moderated_by', 'moderated_at'];
+
+    /**
+     * The moderator and the internal note are not part of any public or employer response.
+     */
+    protected $hidden = ['moderation_note', 'moderated_by', 'moderated_at'];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'moderated_at' => 'datetime', 'published_at' => 'datetime', 'expires_at' => 'datetime',
+            'closed_at' => 'datetime', 'archived_at' => 'datetime', 'paused_at' => 'datetime',
+            'matching_requirements' => 'array', 'screening_questions' => 'array', 'is_draft' => 'boolean',
+        ];
+    }
+
+    public function moderator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'moderated_by');
+    }
 
     public function company(): BelongsTo
     {
@@ -40,6 +66,46 @@ class JobListing extends Model
     public function scopeActive(Builder $query): void
     {
         $query->where('status', 'active');
+    }
+
+    /**
+     * Jobs the public may see: not hidden by moderation.
+     */
+    public function scopeApproved(Builder $query): void
+    {
+        $query->where('job_listings.moderation_status', ModerationStatus::Approved->value);
+    }
+
+    public function scopePubliclyVisible(Builder $query): void
+    {
+        $query->approved()->where('job_listings.is_draft', false)->whereNull('job_listings.archived_at')->whereNull('job_listings.paused_at')
+            ->where(fn (Builder $expiry) => $expiry->whereNull('job_listings.expires_at')->orWhere('job_listings.expires_at', '>', now()));
+    }
+
+    public function scopeAvailable(Builder $query): void
+    {
+        $query->publiclyVisible()->active();
+    }
+
+    public function screeningKey(): string
+    {
+        return hash('sha256', json_encode($this->screening_questions ?? [], JSON_THROW_ON_ERROR));
+    }
+
+    public function isAvailable(): bool
+    {
+        return $this->status === 'active' && $this->moderation_status === ModerationStatus::Approved->value
+            && ! $this->is_draft && $this->archived_at === null && $this->paused_at === null && ($this->expires_at === null || $this->expires_at->isFuture());
+    }
+
+    /** Approved public jobs plus jobs the legacy owner may preview. */
+    public function scopeVisibleTo(Builder $query, ?User $viewer): void
+    {
+        $companyId = $viewer?->isEmployer() && ! $viewer->isBlocked() ? $viewer->company?->getKey() : null;
+
+        $query->where(fn (Builder $q) => $q
+            ->publiclyVisible()
+            ->when($companyId !== null, fn (Builder $own) => $own->orWhere('job_listings.company_id', $companyId)));
     }
 
     public function scopeFilter(Builder $query, array $filters): void

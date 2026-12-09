@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Support\Admin\RecordApiMetrics;
+use App\Support\Cabinets\Cabinets;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Cabinets::registerGates();
+        DB::listen(RecordApiMetrics::recordQuery(...));
     }
 }

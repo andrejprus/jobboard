@@ -2,20 +2,27 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Cabinets\Cabinet;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Restricts a route to users with the given role, e.g. `role:employer`.
+ * Restricts a route to one cabinet, e.g. `role:employer`, `role:candidate` (legacy alias `role:seeker`) or
+ * `role:admin`. It compares against User::cabinet(), so administrators have no employer or candidate powers
+ * and the other cabinets have no administrator powers.
  */
 class EnsureUserHasRole
 {
     public function handle(Request $request, Closure $next, string $role): Response
     {
-        if ($request->user()?->role !== $role) {
+        $cabinet = Cabinet::forRole($role)?->value ?? $role;
+
+        if ($request->user()?->cabinet() !== $cabinet) {
+            $audience = $role === Cabinet::Admin->value ? 'administrators' : "{$role}s";
+
             return response()->json([
-                'message' => "This action is only available to {$role}s.",
+                'message' => "This action is only available to {$audience}.",
             ], 403);
         }
 

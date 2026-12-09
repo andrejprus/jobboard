@@ -1,0 +1,195 @@
+<?php
+
+namespace Tests\Feature\Cabinets;
+
+use App\Models\PlatformSetting;
+use App\Models\User;
+use App\Models\UserSetting;
+use App\Support\Cabinets\Cabinet;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class SettingsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_platform_defaults_are_defined_in_code(): void
+    {
+        $this->assertSame([
+            'registration_enabled' => true,
+            'maintenance_banner' => null,
+            'max_active_jobs_per_employer' => 0,
+        ], PlatformSetting::defaults());
+        $this->assertSame(PlatformSetting::defaults(), PlatformSetting::resolved());
+        $this->assertTrue(PlatformSetting::get('registration_enabled'));
+        $this->assertNull(PlatformSetting::get('maintenance_banner', 'fallback'));
+        $this->assertSame('fallback', PlatformSetting::get('no_such_setting', 'fallback'));
+        $this->assertNull(PlatformSetting::get('no_such_setting'));
+    }
+
+    public function test_platform_settings_are_validated_normalized_stored_and_cached(): void
+    {
+        $admin = $this->admin();
+
+        PlatformSetting::set('registration_enabled', '0', $admin);
+        PlatformSetting::set('maintenance_banner', '  Back at noon  ', $admin);
+        PlatformSetting::set('max_active_jobs_per_employer', '25', $admin);
+
+        $this->assertFalse(PlatformSetting::get('registration_enabled'));
+        $this->assertSame('Back at noon', PlatformSetting::get('maintenance_banner'));
+        $this->assertSame(25, PlatformSetting::get('max_active_jobs_per_employer'));
+        $this->assertSame(3, PlatformSetting::count());
+        $row = PlatformSetting::where('key', 'maintenance_banner')->firstOrFail();
+        $this->assertSame('Back at noon', $row->value);
+        $this->assertTrue($row->updater->is($admin));
+
+        // The values are served from the cache until a write clears it.
+        $this->assertTrue(Cache::has(PlatformSetting::CACHE_KEY));
+        DB::table('platform_settings')->where('key', 'max_active_jobs_per_employer')->update(['value' => '99']);
+        $this->assertSame(25, PlatformSetting::get('max_active_jobs_per_employer'));
+        PlatformSetting::set('maintenance_banner', '', null);
+        $this->assertNull(PlatformSetting::get('maintenance_banner'));
+        $this->assertSame(99, PlatformSetting::get('max_active_jobs_per_employer'));
+        $this->assertNull(PlatformSetting::where('key', 'maintenance_banner')->firstOrFail()->updated_by);
+        $this->assertSame(3, PlatformSetting::count(), 'a key is stored once');
+    }
+
+    public function test_invalid_platform_settings_are_refused(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        PlatformSetting::set('theme', 'dark');
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: mixed}>
+     */
+    public static function invalidPlatformValues(): array
+    {
+        return [
+            'not a boolean' => ['registration_enabled', 'maybe'],
+            'banner too long' => ['maintenance_banner', str_repeat('x', 501)],
+            'negative limit' => ['max_active_jobs_per_employer', -1],
+            'limit too high' => ['max_active_jobs_per_employer', 10001],
+            'limit not a number' => ['max_active_jobs_per_employer', 'many'],
+        ];
+    }
+
+    #[DataProvider('invalidPlatformValues')]
+    public function test_platform_values_are_validated(string $key, mixed $value): void
+    {
+        try {
+            PlatformSetting::set($key, $value);
+            $this->fail("[{$key}] accepted an invalid value");
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey($key, $e->errors());
+        }
+
+        $this->assertDatabaseCount('platform_settings', 0);
+    }
+
+    public function test_user_setting_defaults_per_cabinet(): void
+    {
+        $this->assertSame([
+            'notify_application_updates' => true,
+            'notify_messages' => true,
+            'profile_visibility' => true,
+            'show_contact_to_employers' => false,
+        ], UserSetting::schema(Cabinet::Candidate)->defaults());
+        $this->assertSame([
+            'notify_new_applications' => true,
+            'notify_messages' => true,
+            'digest' => 'off',
+            'default_job_visibility' => 'active',
+        ], UserSetting::schema(Cabinet::Employer)->defaults());
+        $this->assertSame([], UserSetting::schema(Cabinet::Admin)->defaults());
+
+        $this->assertSame(UserSetting::schema(Cabinet::Candidate)->defaults(), UserSetting::resolve($this->seeker()));
+        $this->assertSame(UserSetting::schema(Cabinet::Employer)->defaults(), UserSetting::resolve($this->employer()));
+        $this->assertSame([], UserSetting::resolve($this->admin()));
+        $this->assertSame([], UserSetting::resolve(new User));
+    }
+
+    public function test_user_settings_are_validated_merged_and_scoped_to_the_cabinet(): void
+    {
+        $candidate = $this->seeker();
+
+        $resolved = UserSetting::store($candidate, ['profile_visibility' => '0', 'show_contact_to_employers' => true, 'digest' => 'daily', 'junk' => 1]);
+        $this->assertFalse($resolved['profile_visibility']);
+        $this->assertTrue($resolved['show_contact_to_employers']);
+        $this->assertTrue($resolved['notify_messages']);
+        $this->assertArrayNotHasKey('digest', $resolved, 'a key of another cabinet is dropped');
+        $this->assertArrayNotHasKey('junk', $resolved);
+
+        UserSetting::store($candidate, ['notify_messages' => false]);
+        $row = UserSetting::where('user_id', $candidate->id)->sole();
+        $this->assertSame(['profile_visibility' => false, 'show_contact_to_employers' => true, 'notify_messages' => false], $row->data);
+        $this->assertTrue($row->user->is($candidate));
+        $this->assertFalse(UserSetting::resolve($candidate->fresh())['notify_messages']);
+
+        $employer = $this->employer();
+        $resolved = UserSetting::store($employer, ['digest' => 'weekly', 'default_job_visibility' => 'closed', 'notify_new_applications' => false, 'profile_visibility' => false]);
+        $this->assertSame('weekly', $resolved['digest']);
+        $this->assertSame('closed', $resolved['default_job_visibility']);
+        $this->assertFalse($resolved['notify_new_applications']);
+        $this->assertArrayNotHasKey('profile_visibility', $resolved);
+
+        $this->assertSame([], UserSetting::store($this->admin(), ['profile_visibility' => false]));
+        $this->assertSame(3, UserSetting::count());
+    }
+
+    public function test_invalid_user_settings_are_refused_and_nothing_is_stored(): void
+    {
+        $employer = $this->employer();
+
+        foreach ([['digest' => 'hourly'], ['default_job_visibility' => 'hidden'], ['notify_messages' => 'sometimes']] as $values) {
+            try {
+                UserSetting::store($employer, $values);
+                $this->fail('invalid settings accepted: '.json_encode($values));
+            } catch (ValidationException $e) {
+                $this->assertSame(array_keys($values), array_keys($e->errors()));
+            }
+        }
+
+        $this->assertDatabaseCount('user_settings', 0);
+    }
+
+    public function test_the_rules_are_ready_for_a_form_request_and_make_every_key_optional(): void
+    {
+        $rules = UserSetting::schema(Cabinet::Employer)->rules();
+
+        $this->assertSame(['notify_new_applications', 'notify_messages', 'digest', 'default_job_visibility'], array_keys($rules));
+        $this->assertTrue(Validator::make([], $rules)->passes());
+        $this->assertTrue(Validator::make(['digest' => 'daily'], $rules)->passes());
+        $this->assertTrue(Validator::make(['digest' => 'hourly'], $rules)->fails());
+        $this->assertTrue(UserSetting::schema(Cabinet::Employer)->has('digest'));
+        $this->assertFalse(UserSetting::schema(Cabinet::Employer)->has('profile_visibility'));
+    }
+
+    public function test_one_settings_row_per_user_with_an_empty_default_and_it_goes_with_the_user(): void
+    {
+        $user = $this->seeker();
+        $other = $this->seeker();
+        DB::table('user_settings')->insert(['user_id' => $other->id, 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertSame('{}', DB::table('user_settings')->where('user_id', $other->id)->value('data'));
+        $this->assertSame(UserSetting::schema(Cabinet::Candidate)->defaults(), UserSetting::resolve($other));
+
+        UserSetting::store($user, ['notify_messages' => false]);
+        try {
+            DB::table('user_settings')->insert(['user_id' => $user->id, 'created_at' => now(), 'updated_at' => now()]);
+            $this->fail('a second settings row for one user must violate the unique index');
+        } catch (QueryException) {
+            $this->assertSame(1, UserSetting::where('user_id', $user->id)->count());
+        }
+
+        $user->delete();
+        $this->assertSame(0, UserSetting::where('user_id', $user->id)->count());
+        $this->assertSame(1, UserSetting::count());
+    }
+}

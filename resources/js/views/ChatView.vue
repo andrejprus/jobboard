@@ -1,11 +1,14 @@
 <script setup>
-import { onMounted, ref, nextTick } from 'vue';
+import { computed, watch, ref, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
 import api, { errorMessage } from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
+import ReportContent from '@/components/ui/ReportContent.vue';
 
 const route = useRoute();
 const authStore = useAuthStore();
+const endpoint = computed(() => ['candidate', 'employer'].includes(route.meta.cabinet) ? `/v1/${route.meta.cabinet}/messages` : '/conversations');
+const reportMessage = ref(null);
 const conversations = ref([]);
 const activeConversation = ref(null);
 const messages = ref([]);
@@ -34,12 +37,14 @@ const scrollToBottom = async () => {
 
 const selectConversation = async (conversation) => {
     activeConversation.value = conversation;
+    reportMessage.value = null;
     loadingMessages.value = true;
     messagesError.value = '';
     sendError.value = '';
     try {
-        const response = await api.get(`/conversations/${conversation.id}`);
+        const response = await api.get(`${endpoint.value}/${conversation.id}`);
         messages.value = response.data;
+        conversation.unread_count = 0;
     } catch (e) {
         messages.value = [];
         messagesError.value = errorMessage(e, 'Failed to load messages.');
@@ -51,7 +56,11 @@ const selectConversation = async (conversation) => {
 
 const fetchConversations = async () => {
     try {
-        const response = await api.get('/conversations');
+        loading.value = true;
+        activeConversation.value = null;
+        const response = route.query.company_id
+            ? await api.get(endpoint.value, { params: { company_id: route.query.company_id } })
+            : await api.get(endpoint.value);
         conversations.value = response.data;
 
         // ?id=… (from the employer dashboard) opens that conversation, otherwise the first one
@@ -72,7 +81,8 @@ const sendMessage = async () => {
     newMessage.value = '';
     sendError.value = '';
     try {
-        const response = await api.post(`/conversations/${activeConversation.value.id}/messages`, { content });
+        const suffix = endpoint.value === '/conversations' ? '/messages' : '';
+        const response = await api.post(`${endpoint.value}/${activeConversation.value.id}${suffix}`, { content });
         const message = { ...response.data, sender: response.data.sender ?? authStore.user };
         messages.value.push(message);
         // keep the conversation list preview in step
@@ -84,7 +94,7 @@ const sendMessage = async () => {
     }
 };
 
-onMounted(fetchConversations);
+watch(() => [route.query.company_id, route.query.id], fetchConversations, { immediate: true });
 </script>
 
 <template>
@@ -146,6 +156,18 @@ onMounted(fetchConversations);
                             </div>
                         </div>
                     </div>
+
+                    <details v-if="messages.length" class="border-b bg-white px-4 py-2 text-sm">
+                        <summary class="cursor-pointer font-medium text-gray-700">Report a message</summary>
+                        <label class="my-2 grid gap-1">
+                            Message
+                            <select v-model="reportMessage" class="rounded-md border-gray-300 text-sm">
+                                <option :value="null">Select a message</option>
+                                <option v-for="message in messages" :key="message.id" :value="message.id">{{ message.content.slice(0, 100) }}</option>
+                            </select>
+                        </label>
+                        <ReportContent v-if="reportMessage" :key="reportMessage" target-type="message" :target-id="reportMessage" />
+                    </details>
 
                     <!-- Messages Area -->
                     <div ref="messageContainer" class="flex-1 overflow-y-auto p-4 space-y-4">

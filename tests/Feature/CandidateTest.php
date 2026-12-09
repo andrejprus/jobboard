@@ -83,11 +83,13 @@ class CandidateTest extends TestCase
         $this->assertSame(['alice', 'bob'], $this->search('php'));
     }
 
-    public function test_search_matches_name_email_and_skill_names(): void
+    public function test_search_matches_name_opted_in_email_and_skill_names(): void
     {
         Sanctum::actingAs($this->employer());
 
         $this->assertSame(['bob'], $this->search('Brown'));
+        $this->assertSame([], $this->search('carol@example'));
+        $this->people['carol']->settings()->create(['data' => ['show_contact_to_employers' => true]]);
         $this->assertSame(['carol'], $this->search('carol@example'));
         $this->assertSame(['dan'], $this->search('react'));
         $this->assertSame(['alice', 'dan'], $this->search('Alice OR React'));
@@ -191,6 +193,7 @@ class CandidateTest extends TestCase
             ->assertOk()
             ->assertExactJsonStructure([
                 'job' => ['id', 'title', 'slug'],
+                'criteria' => ['listed_skills', 'basis'],
                 'candidates' => ['current_page', 'data', 'first_page_url', 'from', 'last_page', 'last_page_url', 'links', 'next_page_url', 'path', 'per_page', 'prev_page_url', 'to', 'total'],
             ])
             ->assertJsonPath('job', ['id' => $job->id, 'title' => 'No skills yet', 'slug' => $job->slug])

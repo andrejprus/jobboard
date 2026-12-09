@@ -27,6 +27,7 @@ class ApplicationTest extends TestCase
     {
         parent::setUp();
 
+        Storage::fake('local');
         Storage::fake('public');
         Mail::fake();
 
@@ -56,9 +57,11 @@ class ApplicationTest extends TestCase
             ->assertJsonPath('application.status', 'pending')
             ->assertJsonPath('application.cover_letter', 'I love PHP.');
 
-        $path = $response->json('application.resume_path');
+        $response->assertJsonMissingPath('application.resume_path');
+        $path = Application::findOrFail($response->json('application.id'))->resume_path;
         $this->assertStringStartsWith('resumes/', $path);
-        Storage::disk('public')->assertExists($path);
+        Storage::disk('local')->assertExists($path);
+        Storage::disk('public')->assertMissing($path);
         $this->assertDatabaseHas('applications', ['job_id' => $this->job->id, 'user_id' => $seeker->id, 'resume_path' => $path]);
 
         Mail::assertSent(JobAppliedMail::class, function (JobAppliedMail $mail) use ($seeker) {
@@ -170,7 +173,7 @@ class ApplicationTest extends TestCase
             ->assertJsonPath('1.id', $older->id)
             ->assertJsonPath('1.job.title', 'PHP Developer')
             ->assertJsonPath('1.job.company.name', $this->employer->company->name)
-            ->assertJsonStructure([['id', 'job_id', 'status', 'cover_letter', 'resume_path', 'created_at', 'job' => ['id', 'title', 'slug', 'location', 'company' => ['id', 'name', 'slug']]]]);
+            ->assertJsonStructure([['id', 'job_id', 'status', 'cover_letter', 'resume_version_id', 'created_at', 'job' => ['id', 'title', 'slug', 'location', 'company' => ['id', 'name', 'slug']]]]);
     }
 
     public function test_seeker_applications_is_for_seekers_only(): void

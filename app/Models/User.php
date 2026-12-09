@@ -2,10 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Candidate\Profile;
+use App\Models\Candidate\ProfileEntry;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use App\Support\Cabinets\AdminLevel;
+use App\Support\Cabinets\Cabinet;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -35,6 +40,13 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
+        'is_admin',
+        'admin_level',
+        'blocked_at',
+        'blocked_reason',
+        'last_login_at',
     ];
 
     /**
@@ -47,16 +59,81 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
+            'admin_level' => AdminLevel::class,
+            'blocked_at' => 'datetime',
+            'last_login_at' => 'datetime',
         ];
     }
+
+    /**
+     * The cabinet this account works in: `admin` for administrators (`is_admin`, which is never mass
+     * assignable), otherwise `employer` or `candidate` (stored role `seeker`). Empty for an account
+     * without a known role. Every authorization decision uses this, never `role` alone: the stored role
+     * of an administrator is only a placeholder.
+     */
+    public function cabinet(): string
+    {
+        return $this->isAdmin() ? Cabinet::Admin->value : (Cabinet::forRole($this->role)?->value ?? '');
+    }
+
+    public function isAdmin(): bool
+    {
+        return (bool) $this->is_admin;
+    }
+
     public function isEmployer(): bool
     {
-        return $this->role === 'employer';
+        return $this->cabinet() === Cabinet::Employer->value;
     }
 
     public function isSeeker(): bool
     {
-        return $this->role === 'seeker';
+        return $this->cabinet() === Cabinet::Candidate->value;
+    }
+
+    public function isBlocked(): bool
+    {
+        return $this->blocked_at !== null;
+    }
+
+    /**
+     * Candidate accounts (stored role `seeker`), never administrators.
+     */
+    public function scopeCandidates(Builder $query): void
+    {
+        $query->where('role', 'seeker')->where('is_admin', false);
+    }
+
+    /**
+     * Employer accounts, never administrators.
+     */
+    public function scopeEmployers(Builder $query): void
+    {
+        $query->where('role', 'employer')->where('is_admin', false);
+    }
+
+    /**
+     * Candidates who allow employers to find them (setting `profile_visibility`, on unless switched off).
+     */
+    public function scopeDiscoverableByEmployers(Builder $query): void
+    {
+        $query->candidates()->whereDoesntHave('settings', fn (Builder $settings) => $settings->where('data->profile_visibility', false));
+    }
+
+    public function settings(): HasOne
+    {
+        return $this->hasOne(UserSetting::class);
+    }
+
+    public function careerProfile(): HasOne
+    {
+        return $this->hasOne(Profile::class);
+    }
+
+    public function careerEntries(): HasMany
+    {
+        return $this->hasMany(ProfileEntry::class);
     }
 
     public function applications(): HasMany

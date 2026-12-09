@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\Cabinets\NativeReferences;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreJobRequest extends FormRequest
@@ -25,15 +26,21 @@ class StoreJobRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...JobMatchingRules::rules(),
+            'country' => 'nullable|string|max:100',
+            'city' => 'nullable|string|max:100',
+            'currency' => 'nullable|string|size:3',
+            'expires_at' => 'nullable|date|after:now',
             'title' => 'required|string|max:255',
+            'company_id' => 'sometimes|integer|min:1',
             'company_name' => 'required|string|max:255',
             'description' => 'required|string',
             'location' => 'required|string|max:255',
             'salary_range' => 'nullable|string|max:255',
-            'category_id' => 'required|integer|exists:categories,id',
-            'job_type_id' => 'required|integer|exists:job_types,id',
+            'category_id' => ['required', 'integer', NativeReferences::exists('categories', 'categories')],
+            'job_type_id' => ['required', 'integer', NativeReferences::exists('job_types', 'employment_types')],
             'skills' => 'nullable|array',
-            'skills.*' => 'integer|distinct|exists:skills,id',
+            'skills.*' => ['integer', 'distinct', NativeReferences::exists('skills', 'skills')],
         ];
     }
 }

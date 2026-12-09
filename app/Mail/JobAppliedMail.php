@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Application;
+use App\Support\Cabinets\CandidateVisibility;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -31,15 +32,21 @@ class JobAppliedMail extends Mailable
     }
 
     /**
-     * Get the message content definition. The button opens the employer dashboard of the SPA,
-     * which lists the applications.
+     * Link directly to the employer's authorized application detail.
      */
     public function content(): Content
     {
+        $application = $this->application;
+        $candidate = $application->user;
+        $company = $application->job->company;
+        $emailAllowed = ($candidate->settings?->data['show_contact_to_employers'] ?? false)
+            && CandidateVisibility::allows($candidate, $company);
+
         return new Content(
             markdown: 'emails.job-applied',
             with: [
-                'dashboardUrl' => rtrim((string) config('app.frontend_url'), '/').'/employer/dashboard',
+                'dashboardUrl' => rtrim((string) config('app.frontend_url'), '/').'/employer/applications/'.$application->id.'?company_id='.$company->id,
+                'candidateEmail' => $emailAllowed ? $candidate->email : null,
             ],
         );
     }

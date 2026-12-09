@@ -1,0 +1,25 @@
+export const adminRoutes = [
+    {
+        path: '/admin',
+        component: () => import('@/layouts/AdminLayout.vue'),
+        meta: { cabinet: 'admin', requiresAuth: true },
+        children: [
+            { path: '', name: 'admin.dashboard', component: () => import('./views/AdminDashboardView.vue'), props: { page: 'dashboard' } },
+            { path: 'users', name: 'admin.users', component: () => import('./views/AdminCatalogView.vue'), props: { page: 'users' }, meta: { ability: 'admin.users' } },
+            { path: 'candidates', name: 'admin.candidates', component: () => import('./views/AdminCatalogView.vue'), props: { page: 'candidates' }, meta: { ability: 'admin.candidates' } },
+            { path: 'companies', name: 'admin.companies', component: () => import('./views/AdminCatalogView.vue'), props: { page: 'companies' }, meta: { ability: 'admin.companies' } },
+            { path: 'jobs', name: 'admin.jobs', component: () => import('./views/AdminCatalogView.vue'), props: { page: 'jobs' }, meta: { ability: 'admin.jobs' } },
+            { path: 'applications', name: 'admin.applications', component: () => import('./views/AdminCatalogView.vue'), props: { page: 'applications' }, meta: { ability: 'admin.jobs' } },
+            { path: 'moderation', name: 'admin.moderation', component: () => import('./views/AdminCatalogView.vue'), props: { page: 'moderation' }, meta: { ability: 'admin.moderation' } },
+            { path: 'verification', name: 'admin.verification', component: () => import('./views/AdminCatalogView.vue'), props: { page: 'verification' }, meta: { ability: 'admin.companies' } },
+            { path: 'references', name: 'admin.references', component: () => import('./views/AdminReferenceView.vue'), props: { page: 'references' }, meta: { ability: 'admin.references' } },
+            { path: 'translations', name: 'admin.translations', component: () => import('./views/AdminLanguageView.vue'), props: { page: 'translations' }, meta: { ability: 'admin.languages' } },
+            { path: 'content', name: 'admin.content', component: () => import('./views/AdminContentView.vue'), props: { page: 'content' }, meta: { ability: 'admin.moderation' } },
+            { path: 'analytics', name: 'admin.analytics', component: () => import('./views/AdminDashboardView.vue'), props: { page: 'analytics' }, meta: { ability: 'admin.overview' } },
+            { path: 'monitoring', name: 'admin.monitoring', component: () => import('./views/AdminMonitoringView.vue'), props: { page: 'monitoring' }, meta: { ability: 'admin.technical' } },
+            { path: 'audit-log', name: 'admin.audit-log', component: () => import('./views/AdminCatalogView.vue'), props: { page: 'audit-log' }, meta: { ability: 'admin.audit' } },
+            { path: 'backup', name: 'admin.backup', component: () => import('./views/AdminBackupView.vue'), props: { page: 'backup' }, meta: { ability: 'admin.technical' } },
+            { path: 'settings', name: 'admin.settings', component: () => import('./views/AdminSettingsView.vue'), props: { page: 'settings' }, meta: { ability: 'admin.settings' } },
+        ],
+    },
+];
