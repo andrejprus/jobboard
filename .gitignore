@@ -112,3 +112,4 @@ blob-report/
 *.sqlite-journal
 *.sqlite-wal
 *.sqlite-shm
+GATES.md
