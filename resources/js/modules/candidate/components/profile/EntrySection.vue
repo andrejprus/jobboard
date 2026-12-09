@@ -1,4 +1,5 @@
 <script setup>
+import { validationErrors } from '@/components/forms/validationErrors';
 import { computed, ref } from 'vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
@@ -91,7 +92,7 @@ async function run(action, message) {
         await action();
         notice.value = message;
     } catch (reason) {
-        errors.value = reason?.response?.data?.errors ?? {};
+        errors.value = validationErrors(reason);
         problem.value = failure(reason, 'The entry could not be saved.');
     } finally {
         pending.value = false;

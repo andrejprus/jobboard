@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Candidate\CandidateDirectoryRequest;
 use App\Http\Requests\Companies\CompanyFilterRequest;
+use App\Http\Requests\Employer\InviteCandidateRequest;
 use App\Http\Resources\CandidateDirectoryResource;
 use App\Models\Company;
 use App\Models\JobListing;
@@ -16,8 +17,8 @@ use App\Support\Candidates\CandidateActivity;
 use App\Support\Companies\CompanyAccess;
 use App\Support\Geography\LocationFilters;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class CandidateController extends Controller
@@ -76,7 +77,7 @@ class CandidateController extends Controller
                 ->where('data->preferences->minimum_salary', '<=', (float) $data['salary_max']));
         }
 
-        $skillIds = $this->skillIds($request->input('skills'));
+        $skillIds = array_values(array_unique(array_map(intval(...), $data['skills'] ?? [])));
         if ($skillIds !== []) {
             $query->whereHas('skills', fn (Builder $q) => $q->whereIn('skills.id', $skillIds))
                 ->withCount(['skills' => fn (Builder $q) => $q->whereIn('skills.id', $skillIds)])
@@ -142,9 +143,9 @@ class CandidateController extends Controller
         return new CandidateDirectoryResource($profile, employer: false, detailed: true);
     }
 
-    public function invite(CompanyFilterRequest $request, int $candidate): JsonResponse
+    public function invite(InviteCandidateRequest $request, int $candidate): JsonResponse
     {
-        $data = $request->validated();
+        $job = JobListing::with('company')->findOrFail($request->validated('job_id'));
         $company = $this->company($request, $job);
         abort_unless($company && CompanyAccess::allows($request->user(), $company, CompanyAccess::JOBS_VIEW, $job->id), 403);
         $profile = CandidateVisibility::query($company)->findOrFail($candidate);
@@ -167,7 +168,7 @@ class CandidateController extends Controller
         return response()->json(['data' => ['candidate_id' => $profile->id, 'job_id' => $job->id]], $created ? 201 : 200);
     }
 
-    private function company(\Illuminate\Foundation\Http\FormRequest $request, ?JobListing $job = null): ?Company
+    private function company(FormRequest $request, ?JobListing $job = null): ?Company
     {
         $params = $request->validated();
         if ($job && isset($params['company_id']) && (int) $params['company_id'] !== (int) $job->company_id) {
@@ -179,24 +180,5 @@ class CandidateController extends Controller
         abort_unless($allowed || $job !== null, 403, 'A company with candidate search access is required.');
 
         return $allowed ? $company : null;
-    }
-
-    /** @return list<int> */
-    private function skillIds(mixed $input): array
-    {
-        if (is_string($input)) {
-            $input = explode(',', $input);
-        }
-        if (! is_array($input)) {
-            return [];
-        }
-
-        return collect($input)
-            ->filter(fn ($id) => is_int($id) || (is_string($id) && preg_match('/^\s*\d+\s*$/', $id) === 1))
-            ->map(fn ($id) => (int) $id)
-            ->filter(fn (int $id) => $id > 0)
-            ->unique()
-            ->values()
-            ->all();
     }
 }

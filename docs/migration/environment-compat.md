@@ -15,7 +15,7 @@
 3. Pest 5.x конфликтовал с PHPUnit 13.5.2, поскольку его верхний предел — 13.4.7. Для архитектурных тестов предлагались PHPUnit и уже установленный `nikic/php-parser`.
 4. TypeScript 7.0.2 был отмечен как `latest`. `vue-tsc` 3.4.1 с ним завершался ошибкой, а `typescript-eslint` 8.75.0 требовал `typescript <6.1.0`. Проверенный вариант — `typescript ~6.0.3`.
 5. `@vee-validate/zod` 4.15.1 требовал `zod ^3.24`, с Zod 4 установка завершилась ERESOLVE. Для vee-validate 4.15.1 отсутствовал Standard Schema. В отчёте предложили Zod 4 и собственную логику формы.
-6. В npm `lucide-vue-next` был помечен устаревшим с предложением использовать @lucide/vue. У `@lucide/vue` 1.89.0 проверили все 23 требовавшиеся иконки.
+6. В npm `lucide-vue-next` был помечен устаревшим с предложением использовать @lucide/vue (пометка реестра «use @lucide/vue»). У `@lucide/vue` 1.89.0 проверили все 23 требовавшиеся иконки.
 7. SQLite 3.45.2 поддерживал FTS5 и trigram. Для строк короче трёх символов (`C#`, `Go`, `AI`) требовался LIKE, а `remove_diacritics` не приводил `Ł`, `ß` и `Œ` к ожидаемым простым вариантам.
 8. В `php -m` по умолчанию не было pcov и xdebug. `pcov.so` поставлялся со сборкой и работал при `-d extension=pcov.so`. См. раздел 4.1.
 
@@ -83,7 +83,7 @@
 | Пакет | Версия | Решение | Основание и проверка |
 |---|---|---|---|
 | reka-ui | `^2.12.0` (MIT) | Установить по плану | Общие Dialog, Popover, DropdownMenu, Select, Combobox, Tabs, Tooltip, Checkbox, Progress и Calendar. `vue >= 3.5.22` при 3.5.47, зависимости `@vueuse/core ^14.1`, `@internationalized/date`, `@tanstack/vue-virtual` и `@floating-ui/vue`. Диалоги дали около 75 kB до минификации, типизация, сборка и Vitest прошли |
-| @lucide/vue | `^1.89.0` (ISC) | Установить по плану | Замена `@heroicons/vue`. `lucide-vue-next@1.0.0` помечен устаревшим. В `.d.ts` найдены все 23 имени, включая псевдонимы `Building2` → `BuildingComplex`, `TriangleAlert` → `TriangleExclamationPoint` и `CircleHelp` → `CircleQuestionMark` |
+| @lucide/vue | `^1.89.0` (ISC) | Установить по плану | Замена `@heroicons/vue`. `lucide-vue-next@1.0.0` помечен устаревшим с исходным текстом «Please use @lucide/vue instead». В `.d.ts` найдены все 23 имени, включая псевдонимы `Building2` → `BuildingComplex`, `TriangleAlert` → `TriangleExclamationPoint` и `CircleHelp` → `CircleQuestionMark` |
 | class-variance-authority | `^0.7.1` | Установить по плану | Варианты кнопок и меток без новых зависимостей, стабильный выпуск с 2024-11 |
 | clsx | `^2.1.1` | Установить по плану | Условная композиция классов через `cn()` |
 | tailwind-merge | `^3.7.3` | Установить по плану | Для Tailwind 4 нужна ветка 3.x, около 59 kB. Vitest подтвердил `cn('p-4','p-2') === 'p-2'` |
@@ -171,7 +171,7 @@
 
 В этом эксперименте ни один рабочий процесс GitHub Actions не запускали.
 
-- `shivammathur/setup-php` 2.40.0 выпущен 2026-10-08. Строка исходной таблицы README — `8.6 | Stable | Active | GitHub-hosted, self-hosted`. Для `8.7` указывался Nightly. Закрытая 2026-12-08 задача #1161 сообщала о стабильных сборках 8.6.0 на всех поддерживаемых ОС.
+- `shivammathur/setup-php` 2.40.0 выпущен 2026-10-08. Строка исходной таблицы README — `8.6 | Stable | Active | GitHub-hosted, self-hosted`. Для `8.7` указывался Nightly. Закрытая 2026-12-08 задача #1161 «PHP 8.6.0 support rollout» сообщала о стабильных сборках 8.6.0 на всех поддерживаемых ОС и возможности добавить `'8.6'` в матрицу CI.
 - Для Ubuntu релизы `shivammathur/php-ubuntu` содержали `php_8.6-nts+ubuntu22.04`, `24.04` и `26.04` для x64 и arm64 от 2026-12-03. `windows.php.net/downloads/releases/releases.json` содержал серию `8.6` с `nts-vs18-x64`, `ts-vs18-x64` и x86. В `shivammathur/homebrew-php` файл `php.rb` указывал 8.6.0, `php@8.6.rb` не было.
 - Метки окружений в README: `ubuntu-latest`/`ubuntu-24.04`, `windows-latest`/`windows-2025`, `macos-latest`/`macos-26`. Сложности intl на ABI RC и `pdo_oci` были отмечены как исправленные 2026-11-20 и 2026-11-22. Наличие pdo_sqlite, sqlite3, intl и mbstring отдельно по ОС не проверяли. Предлагалось оставить `php: ^8.6` и `shivammathur/setup-php@v2`, реальная проверка ожидалась в CI.
 - `actions/setup-node` v7.2.0 вышел 2026-12-02. `node-version: 26` разрешался по `actions/node-versions` из `versions-manifest.json`. Среди 22 записей 26.x последней была 26.14.0, отмеченная Stable и LTS «Lithium». Файлы были для linux-x64/arm64, darwin-x64/arm64, win32-x64/arm64. Значение `26` устанавливало 26.14.0, хотя на nodejs.org к 2026-12-07 уже был 26.15.0.

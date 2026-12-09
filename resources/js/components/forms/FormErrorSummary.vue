@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, ref, useId, watch } from 'vue';
 import './forms.css';
+import { validationFieldId } from './validationErrors';
 
 const props = defineProps({
     errors: { type: [Array, Object], default: () => [] },
@@ -14,11 +15,11 @@ const id = useId();
 const messages = computed(() => {
     if (Array.isArray(props.errors)) {
         return props.errors.map((entry) => typeof entry === 'string' ? { message: entry } : entry)
-            .filter((entry) => entry?.message).map((entry) => ({ ...entry, id: entry.id ?? props.fieldIds[entry.field] }));
+            .filter((entry) => entry?.message).map((entry) => ({ ...entry, id: entry.id ?? validationFieldId(entry.field, props.fieldIds) }));
     }
 
     return Object.entries(props.errors).flatMap(([field, value]) => (Array.isArray(value) ? value : [value])
-        .filter(Boolean).map((message) => ({ field, message, id: props.fieldIds[field] ?? field })));
+        .filter(Boolean).map((message) => ({ field, message, id: validationFieldId(field, props.fieldIds) })));
 });
 
 watch(messages, async () => {

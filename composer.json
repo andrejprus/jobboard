@@ -79,6 +79,11 @@
         ],
         "pre-package-uninstall": [
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
+        ],
+        "validation:check": [
+            "@php vendor/bin/phpstan analyse --no-progress --memory-limit=768M",
+            "@php tools/validation/audit.php",
+            "@php artisan test --compact --filter=ValidationLocalizationTest"
         ]
     },
     "extra": {

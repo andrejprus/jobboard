@@ -11,8 +11,8 @@ final class CompanyFields
         return [
             'name' => Fields::text(255)->required()->when(! $create, fn ($rule) => $rule->sometimes()),
             'description' => FluentRule::string()->nullable(),
-            'website' => Fields::text(255)->nullable()->url(),
-            'logo' => Fields::text(255)->nullable()->url(),
+            'website' => Fields::safeUrl(255)->nullable(),
+            'logo' => Fields::safeUrl(255)->nullable(),
         ];
     }
 }

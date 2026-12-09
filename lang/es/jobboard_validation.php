@@ -48,4 +48,10 @@ return [
     'active_assignments' => 'Elimina las asignaciones activas a empresas antes de convertir esta cuenta en una cuenta de candidato.',
     'registration_closed' => 'El registro está cerrado en este momento.',
     'login_invalid' => 'Las credenciales indicadas no coinciden con nuestros registros.',
+    'applications_closed' => 'Esta vacante ya no admite solicitudes.',
+    'applications_external' => 'Presenta tu solicitud en el sitio web de la empresa.',
+    'job_archive_copy' => 'Copia las vacantes archivadas antes de publicarlas.',
+    'job_extend_before_publication' => 'Amplía la vigencia de esta vacante antes de publicarla.',
+    'job_extend_archived' => 'Las vacantes archivadas no se pueden prorrogar.',
+    'active_jobs_limit' => 'La empresa alcanzó el límite de vacantes activas.',
 ];

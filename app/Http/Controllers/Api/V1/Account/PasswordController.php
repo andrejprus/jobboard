@@ -2,15 +2,14 @@
 
 namespace App\Http\Controllers\Api\V1\Account;
 
+use App\Http\Requests\Account\RequestPasswordLink;
+use App\Http\Requests\Account\ResetPasswordRequest;
 use App\Models\User;
 use App\Support\Account\AccountEmail;
 use App\Support\Account\AuthenticationAttempts;
 use App\Support\Account\BrowserSessions;
-use App\Http\Requests\Account\RequestPasswordLink;
-use App\Http\Requests\Account\ResetPasswordRequest;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;

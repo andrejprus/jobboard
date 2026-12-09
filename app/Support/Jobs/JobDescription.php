@@ -2,6 +2,7 @@
 
 namespace App\Support\Jobs;
 
+use App\Rules\SafeUrl;
 use Illuminate\Validation\ValidationException;
 
 final class JobDescription
@@ -116,7 +117,7 @@ final class JobDescription
             $seen[] = $type;
             if ($type === 'link') {
                 $url = $mark['attrs']['href'] ?? null;
-                if (! \App\Rules\SafeUrl::allows($url) || strlen($url) > 2048) {
+                if (! SafeUrl::allows($url) || strlen($url) > 2048) {
                     self::invalid();
                 }
                 $safe[] = ['type' => $type, 'attrs' => ['href' => $url]];

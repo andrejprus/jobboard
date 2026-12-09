@@ -17,10 +17,12 @@ use InvalidArgumentException;
  */
 final class AuditLogger
 {
-    /**
-     * Validation rule for the `justification` input of a sensitive action.
-     */
-    public const JUSTIFICATION_RULE = 'required|string|min:10|max:500';
+    public const MIN_JUSTIFICATION_LENGTH = 10;
+
+    public const MAX_JUSTIFICATION_LENGTH = 500;
+
+    /** @deprecated Use the length constants when building validation rules. */
+    public const JUSTIFICATION_RULE = 'required|string|min:'.self::MIN_JUSTIFICATION_LENGTH.'|max:'.self::MAX_JUSTIFICATION_LENGTH;
 
     public function __construct(private readonly Request $request) {}
 
@@ -50,7 +52,7 @@ final class AuditLogger
     {
         $justification = trim($justification);
 
-        if (mb_strlen($justification) < 10) {
+        if (mb_strlen($justification) < self::MIN_JUSTIFICATION_LENGTH) {
             throw new InvalidArgumentException('A sensitive action needs a justification of at least 10 characters.');
         }
 

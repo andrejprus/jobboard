@@ -33,7 +33,10 @@ class JobRequestsTest extends TestCase
 
     private function errors(FormRequest $request, array $data): array
     {
-        return Validator::make($data, $request->rules())->errors()->keys();
+        $validator = Validator::make($data, $request->rules());
+        $validator->after($request->after());
+
+        return $validator->errors()->keys();
     }
 
     public function test_store_request_authorizes_employers_only_and_is_null_safe(): void

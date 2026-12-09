@@ -31,6 +31,23 @@ final class RequestParityTest extends TestCase
         $this->assertNull($job->salary_range);
     }
 
+    public function test_candidate_invitation_requires_a_valid_job_and_uses_the_owned_vacancy(): void
+    {
+        $employer = $this->employer();
+        $secondEmployer = $this->employer();
+        $candidate = $this->seeker();
+        $job = JobListing::factory()->for($employer->company)->create();
+        $otherJob = JobListing::factory()->for($secondEmployer->company)->create();
+        Sanctum::actingAs($employer);
+        $url = '/api/v1/employer/candidates/'.$candidate->id.'/invite';
+
+        $this->postJson($url, [])->assertUnprocessable()->assertJsonValidationErrors('job_id');
+        $this->postJson($url, ['job_id' => $otherJob->id])->assertForbidden();
+        $this->postJson($url, ['job_id' => $job->id])->assertCreated()->assertJsonPath('data.job_id', $job->id);
+        $this->postJson($url, ['job_id' => $job->id])->assertOk();
+        $this->assertDatabaseCount('cabinet_notifications', 1);
+    }
+
     public function test_geography_filters_reject_invalid_bounds_and_legacy_skill_ids_report_index(): void
     {
         $this->getJson('/api/v1/countries?per_page=51')->assertUnprocessable()->assertJsonValidationErrors('per_page');

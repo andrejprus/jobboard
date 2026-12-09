@@ -1,4 +1,5 @@
 <script setup>
+import { validationErrors } from '@/components/forms/validationErrors';
 import { computed, onMounted, reactive, ref } from 'vue';
 import FormDatePicker from '@/components/forms/FormDatePicker.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
@@ -167,7 +168,7 @@ async function save() {
         apply(data, places);
         confirmation.value = 'Work preferences saved.';
     } catch (failure) {
-        errors.value = failure?.response?.data?.errors ?? {};
+        errors.value = validationErrors(failure);
         if (Object.keys(errors.value).length === 0) saveError.value = errorMessage(failure, 'Could not save your preferences.');
     } finally {
         saving.value = false;

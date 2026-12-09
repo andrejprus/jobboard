@@ -48,4 +48,10 @@ return [
     'active_assignments' => 'Usuń aktywne przypisania do firm przed zmianą tego konta na konto kandydata.',
     'registration_closed' => 'Rejestracja jest obecnie zamknięta.',
     'login_invalid' => 'Podane dane logowania są nieprawidłowe.',
+    'applications_closed' => 'Nabór na to stanowisko został zakończony.',
+    'applications_external' => 'Na to stanowisko można aplikować na stronie pracodawcy.',
+    'job_archive_copy' => 'Przed publikacją utwórz kopię zarchiwizowanej oferty.',
+    'job_extend_before_publication' => 'Przed publikacją przedłuż ważność tej oferty.',
+    'job_extend_archived' => 'Nie można przedłużyć zarchiwizowanej oferty.',
+    'active_jobs_limit' => 'Firma osiągnęła limit aktywnych ofert.',
 ];

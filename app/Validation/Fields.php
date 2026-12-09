@@ -5,6 +5,7 @@ namespace App\Validation;
 use App\Rules\SafeUrl;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\Rules\EmailRule;
+use SanderMuller\FluentValidation\Rules\FieldRule;
 use SanderMuller\FluentValidation\Rules\NumericRule;
 use SanderMuller\FluentValidation\Rules\StringRule;
 
@@ -42,8 +43,8 @@ final class Fields
         return FluentRule::string()->alpha(ascii: true)->rule('size:2');
     }
 
-    public static function amount(): StringRule
+    public static function amount(): FieldRule
     {
-        return FluentRule::string()->regex('/^(?:0|[1-9]\d{0,8})(?:\.\d{1,2})?$/D');
+        return FluentRule::field()->rule('regex:/^(?:0|[1-9]\d{0,8})(?:\.\d{1,2})?$/D');
     }
 }

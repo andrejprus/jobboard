@@ -5,14 +5,15 @@ namespace App\Http\Requests\Account;
 use App\Models\PlatformSetting;
 use App\Rules\ValidLocationHierarchy;
 use App\Rules\ValidPhoneNumber;
-use App\Validation\Fields;
 use App\Support\Account\AccountEmail;
 use App\Support\Account\Passwords;
+use App\Validation\Fields;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\Validator;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
@@ -60,7 +61,7 @@ final class RegistrationRequest extends FormRequest
     public function rules(): array
     {
         $country = fn () => Fields::countryCode()->required()->exists('countries', 'code',
-            fn (\Illuminate\Validation\Rules\Exists $rule) => $rule->where('is_active', true));
+            fn (Exists $rule) => $rule->where('is_active', true));
         $rules = [
             'first_name' => Fields::text(100)->required(),
             'last_name' => Fields::text(100)->required(),

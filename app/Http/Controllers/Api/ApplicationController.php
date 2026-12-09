@@ -66,10 +66,10 @@ class ApplicationController extends Controller
         $options = $form['application'] ?? [];
 
         if (! $job->isAvailable()) {
-            return response()->json(['message' => 'This job is no longer accepting applications.'], 422);
+            return response()->json(['message' => __('jobboard_validation.applications_closed')], 422);
         }
         if (($options['method'] ?? 'internal') === 'external') {
-            return response()->json(['message' => 'This vacancy accepts applications on the employer’s website.'], 422);
+            return response()->json(['message' => __('jobboard_validation.applications_external')], 422);
         }
 
         if ($user->applications()->where('job_id', $job->id)->exists()) {

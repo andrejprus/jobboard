@@ -48,4 +48,10 @@ return [
     'active_assignments' => 'Retirez les affectations actives à des entreprises avant de convertir ce compte en compte candidat.',
     'registration_closed' => 'Les inscriptions sont actuellement fermées.',
     'login_invalid' => 'Les identifiants saisis ne correspondent pas à nos données.',
+    'applications_closed' => 'Cette offre ne reçoit plus de candidatures.',
+    'applications_external' => 'Postulez à cette offre sur le site de l’employeur.',
+    'job_archive_copy' => 'Copiez les offres archivées avant de les publier.',
+    'job_extend_before_publication' => 'Prolongez cette offre avant de la publier.',
+    'job_extend_archived' => 'Les offres archivées ne peuvent pas être prolongées.',
+    'active_jobs_limit' => 'Cette entreprise a atteint le nombre maximal d’offres actives.',
 ];

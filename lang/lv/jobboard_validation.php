@@ -48,4 +48,10 @@ return [
     'active_assignments' => 'Pirms pārveidojat šo kontu par kandidāta kontu, noņemiet aktīvos piešķīrumus uzņēmumiem.',
     'registration_closed' => 'Reģistrācija pašlaik ir slēgta.',
     'login_invalid' => 'Norādītie pierakstīšanās dati neatbilst mūsu ierakstiem.',
+    'applications_closed' => 'Pieteikšanās šai vakancei ir beigusies.',
+    'applications_external' => 'Šai vakancei var pieteikties darba devēja vietnē.',
+    'job_archive_copy' => 'Pirms publicēšanas izveidojiet arhivētās vakances kopiju.',
+    'job_extend_before_publication' => 'Pirms publicēšanas pagariniet vakances termiņu.',
+    'job_extend_archived' => 'Arhivētas vakances termiņu nevar pagarināt.',
+    'active_jobs_limit' => 'Uzņēmums sasniedzis aktīvo vakanču limitu.',
 ];

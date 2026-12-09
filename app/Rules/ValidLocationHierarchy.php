@@ -18,8 +18,18 @@ final class ValidLocationHierarchy implements ValidationRule
             return;
         }
 
-        $result = self::check($value['country_id'] ?? $value['country_code'] ?? $value['country'] ?? null,
-            $value['region_id'] ?? null, $value['city_id'] ?? null);
+        $country = $value['country_id'] ?? $value['country_code'] ?? $value['country'] ?? null;
+        $region = $value['region_id'] ?? null;
+        $city = $value['city_id'] ?? null;
+        foreach ([$country, $region, $city] as $part) {
+            if ($part !== null && ! is_int($part) && ! is_string($part)) {
+                $fail(__('geography.invalid_location'));
+
+                return;
+            }
+        }
+
+        $result = self::check($country, $region, $city);
         foreach ($result['errors'] as $message) {
             $fail($message);
         }
@@ -50,7 +60,7 @@ final class ValidLocationHierarchy implements ValidationRule
         }
 
         if ($country !== null && $regionId !== null) {
-            $region = $country->regions()->whereKey((int) $regionId)
+            $region = Region::query()->where('country_id', $country->id)->whereKey((int) $regionId)
                 ->when($activeOnly, fn ($query) => $query->where('is_active', true))->first();
             if ($region === null) {
                 $errors['region_id'] = __('geography.invalid_region');
@@ -58,12 +68,11 @@ final class ValidLocationHierarchy implements ValidationRule
         }
 
         if ($country !== null && $cityId !== null) {
-            $cities = $region?->cities();
-            if ($regionId === null && $country->allows_direct_cities) {
-                $cities = $country->directCities();
+            if ($region !== null || ($regionId === null && $country->allows_direct_cities)) {
+                $city = City::query()->whereKey((int) $cityId)->where('country_id', $country->id)
+                    ->where('region_id', $region?->id)
+                    ->when($activeOnly, fn ($query) => $query->where('is_active', true))->first();
             }
-            $city = $cities?->whereKey((int) $cityId)
-                ->when($activeOnly, fn ($query) => $query->where('is_active', true))->first();
             if ($city === null) {
                 $errors['city_id'] = __('geography.invalid_city');
             }

@@ -1,0 +1,11 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - vendor/sandermuller/laravel-fluent-validation-phpstan/extension.neon
+
+parameters:
+    level: 5
+    paths:
+        - app/Http/Requests
+        - app/Rules
+        - app/Validation
+    tmpDir: storage/framework/cache/phpstan-validation

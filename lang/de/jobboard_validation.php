@@ -48,4 +48,10 @@ return [
     'active_assignments' => 'Entfernen Sie aktive Unternehmenszuordnungen, bevor Sie dieses Konto in ein Bewerberkonto umwandeln.',
     'registration_closed' => 'Die Registrierung ist derzeit geschlossen.',
     'login_invalid' => 'Die eingegebenen Anmeldedaten stimmen nicht mit unseren Daten überein.',
+    'applications_closed' => 'Für diese Stelle werden keine Bewerbungen mehr angenommen.',
+    'applications_external' => 'Bewerben Sie sich für diese Stelle auf der Website des Arbeitgebers.',
+    'job_archive_copy' => 'Kopieren Sie archivierte Stellenanzeigen vor der Veröffentlichung.',
+    'job_extend_before_publication' => 'Verlängern Sie diese Stellenanzeige vor der Veröffentlichung.',
+    'job_extend_archived' => 'Archivierte Stellenanzeigen können nicht verlängert werden.',
+    'active_jobs_limit' => 'Das Unternehmen hat die Höchstzahl aktiver Stellenanzeigen erreicht.',
 ];

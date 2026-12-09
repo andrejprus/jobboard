@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests;
 
-use SanderMuller\FluentValidation\FluentRule;
 use App\Support\Cabinets\NativeReferences;
+use App\Validation\LegacyJobSkills;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
 
 class StoreJobRequest extends FormRequest
@@ -25,7 +27,7 @@ class StoreJobRequest extends FormRequest
      * `company_name` renames (or creates) the employer's company and `skills` is synced to the
      * pivot table; neither is a job_listings column.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -66,11 +68,12 @@ class StoreJobRequest extends FormRequest
             'job_type_id' => FluentRule::integer()
                 ->required()
                 ->rule(NativeReferences::exists('job_types', 'employment_types')),
-            'skills' => FluentRule::array()
-                ->nullable(),
-            'skills.*' => FluentRule::integer()
-                ->distinct()
-                ->rule(NativeReferences::exists('skills', 'skills')),
+            'skills' => FluentRule::array()->nullable()->max(50)->each(FluentRule::integer()->distinct()),
         ];
+    }
+
+    public function after(): array
+    {
+        return [LegacyJobSkills::check(...)];
     }
 }

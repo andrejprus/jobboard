@@ -2,13 +2,14 @@
 
 namespace App\Http\Requests\Geography;
 
-use SanderMuller\FluentValidation\FluentRule;
-use App\Rules\ValidLocationHierarchy;
+use App\Models\Country;
 use App\Rules\ValidCountryCode;
+use App\Rules\ValidLocationHierarchy;
 use App\Validation\Fields;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
+use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
 
 final class SaveGeographyRequest extends FormRequest
@@ -62,7 +63,7 @@ final class SaveGeographyRequest extends FormRequest
                     'code_alpha3' => ['nullable', 'regex:/^[A-Z]{3}$/D',
                         Rule::unique('countries', 'code_alpha3')->ignore((int) $this->route('entry')),
                         Rule::prohibitedIf($this->input('code') === 'XK' || $this->route('entry') &&
-                            \App\Models\Country::query()->whereKey((int) $this->route('entry'))->where('code', 'XK')->exists())],
+                            Country::query()->whereKey((int) $this->route('entry'))->where('code', 'XK')->exists())],
                     'currency_code' => ['nullable', 'regex:/^[A-Z]{3}$/D'],
                     'phone_code' => ['nullable', 'regex:/^\+?[0-9][0-9 -]{0,20}$/D'],
                     'allows_direct_cities' => FluentRule::boolean()->sometimes(),

@@ -4,16 +4,17 @@ namespace App\Support\Jobs;
 
 use App\Models\Company;
 use App\Models\Country;
-use App\Rules\ValidLocationHierarchy;
 use App\Models\JobListing;
 use App\Models\User;
+use App\Rules\ValidLocationHierarchy;
 use App\Support\Cabinets\NativeReferences;
-use App\Validation\BatchedIds;
-use SanderMuller\FluentValidation\RuleSet;
 use App\Support\Companies\CompanyAccess;
+use App\Validation\BatchedIds;
+use App\Validation\JobFormRules;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use SanderMuller\FluentValidation\RuleSet;
 
 final class JobFormValidation
 {
@@ -66,8 +67,8 @@ final class JobFormValidation
     private static function validate(array $form, bool $required, bool $publish = false): array
     {
         $form = self::trimAndNormalize($form);
-        $rules = \App\Validation\JobFormRules::schema(self::FIELDS, $required, $publish);
-        $validated = RuleSet::from($rules)->validate(['form' => $form], attributes: self::labels())['form'];
+        $rules = JobFormRules::schema(self::FIELDS, $required, $publish);
+        $validated = RuleSet::from($rules)->validate(['form' => $form])['form'];
         if (isset($validated['description'])) {
             $document = JobDescription::document($validated['description']);
             $length = mb_strlen(trim(JobDescription::plain($document)));
@@ -175,7 +176,8 @@ final class JobFormValidation
             }
         }
         foreach (BatchedIds::missing($ids, NativeReferences::active(DB::table('skills'), 'skills', 'skills')) as $field) {
-            $errors[$field] = __('validation.exists', ['attribute' => str_replace('_', ' ', $field)]);
+            $attribute = substr($field, 0, strrpos($field, '.'));
+            $errors[$field] = __('validation.exists', ['attribute' => __('validation.attributes')[$attribute]]);
         }
 
         self::location($form, $errors);
@@ -273,15 +275,5 @@ final class JobFormValidation
         }
 
         return DB::table('reference_entries')->where(['kind' => $kind, 'active' => true])->whereRaw('LOWER(code) = ?', [mb_strtolower($code)])->first();
-    }
-
-    private static function labels(): array
-    {
-        $map = [];
-        foreach (self::FIELDS as $field) {
-            $map['form.'.$field] = str_replace('_', ' ', $field);
-        }
-
-        return [...$map, 'form.category_id' => 'category', 'form.job_type_id' => 'employment type', 'form.priority' => 'vacancy priority'];
     }
 }

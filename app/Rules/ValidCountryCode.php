@@ -3,9 +3,9 @@
 namespace App\Rules;
 
 use Closure;
+use DomainException;
 use Illuminate\Contracts\Validation\ValidationRule;
 use League\ISO3166\ISO3166;
-use DomainException;
 use OutOfBoundsException;
 
 final class ValidCountryCode implements ValidationRule

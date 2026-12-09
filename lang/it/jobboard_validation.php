@@ -48,4 +48,10 @@ return [
     'active_assignments' => 'Rimuovi le assegnazioni aziendali attive prima di convertire questo account in un account candidato.',
     'registration_closed' => 'La registrazione è al momento chiusa.',
     'login_invalid' => 'Le credenziali inserite non corrispondono ai nostri dati.',
+    'applications_closed' => 'Questa offerta non accetta più candidature.',
+    'applications_external' => 'Invia la candidatura sul sito del datore di lavoro.',
+    'job_archive_copy' => 'Copia le offerte archiviate prima di pubblicarle.',
+    'job_extend_before_publication' => 'Proroga questa offerta prima di pubblicarla.',
+    'job_extend_archived' => 'Le offerte archiviate non si possono prorogare.',
+    'active_jobs_limit' => 'Questa azienda ha raggiunto il limite di offerte attive.',
 ];

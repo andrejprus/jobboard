@@ -1,4 +1,5 @@
 <script setup>
+import { validationErrors } from '@/components/forms/validationErrors';
 import { computed, ref, watch } from 'vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import FormField from '@/components/forms/FormField.vue';
@@ -50,7 +51,7 @@ async function commit(action, success, editingPhoto = false) {
         avatar.value = null;
         notice.value = success;
     } catch (reason) {
-        errors.value = reason?.response?.data?.errors ?? {};
+        errors.value = validationErrors(reason);
         if (!Object.keys(errors.value).length) problem.value = failure(reason, 'The profile could not be saved.');
     } finally {
         busy.value = false;

@@ -2,9 +2,12 @@
 
 namespace App\Http\Requests;
 
-use SanderMuller\FluentValidation\FluentRule;
 use App\Support\Cabinets\NativeReferences;
+use App\Validation\Fields;
+use App\Validation\LegacyJobSkills;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
 
 class UpdateJobRequest extends FormRequest
@@ -23,13 +26,13 @@ class UpdateJobRequest extends FormRequest
     /**
      * Every field is optional; `skills`, when present, replaces the job's skills.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
             ...JobMatchingRules::rules(),
-            'company_id' => \App\Validation\Fields::id()->nullable(),
+            'company_id' => Fields::id()->nullable(),
             'country' => FluentRule::string()
                 ->nullable()
                 ->max(100),
@@ -69,12 +72,12 @@ class UpdateJobRequest extends FormRequest
                 ->sometimes()
                 ->required()
                 ->rule('in:active,closed'),
-            'skills' => FluentRule::array()
-                ->sometimes()
-                ->nullable(),
-            'skills.*' => FluentRule::integer()
-                ->distinct()
-                ->rule(NativeReferences::exists('skills', 'skills')),
+            'skills' => FluentRule::array()->nullable()->max(50)->each(FluentRule::integer()->distinct()),
         ];
+    }
+
+    public function after(): array
+    {
+        return [LegacyJobSkills::check(...)];
     }
 }

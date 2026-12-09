@@ -3,18 +3,22 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Companies\UpdateCompanyRequest;
 use App\Http\Requests\Companies\StoreCompanyRequest;
+use App\Http\Requests\Companies\UpdateCompanyRequest;
 use App\Http\Resources\Public\CompanyPublicResource;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use App\Models\Company;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Str;
 
 class CompanyController extends Controller
 {
+    private const COMPANY_WRITE_RESPONSE_FIELDS = [
+        'id', 'user_id', 'name', 'slug', 'description', 'logo', 'website', 'verified_at', 'created_at', 'updated_at',
+    ];
+
     public function index(Request $request): JsonResponse
     {
         $companies = $this->visibleCompanies()->paginate(15)
@@ -68,7 +72,7 @@ class CompanyController extends Controller
             'slug' => $this->slug($data['name']),
         ]);
 
-        return response()->json($company, 201);
+        return response()->json($this->companyWriteResponse($company), 201);
     }
 
     public function update(UpdateCompanyRequest $request): JsonResponse
@@ -80,7 +84,12 @@ class CompanyController extends Controller
         }
         $company->update($data);
 
-        return response()->json($company);
+        return response()->json($this->companyWriteResponse($company));
+    }
+
+    private function companyWriteResponse(Company $company): array
+    {
+        return array_intersect_key($company->attributesToArray(), array_flip(self::COMPANY_WRITE_RESPONSE_FIELDS));
     }
 
     private function slug(string $name): string

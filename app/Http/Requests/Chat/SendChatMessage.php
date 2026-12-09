@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Chat;
 
-use SanderMuller\FluentValidation\FluentRule;
 use App\Support\Chat\ChatAttachmentUpload;
 use Illuminate\Validation\Validator;
+use SanderMuller\FluentValidation\FluentRule;
 
 class SendChatMessage extends ConversationRequest
 {
@@ -30,8 +30,8 @@ class SendChatMessage extends ConversationRequest
                 ->each(FluentRule::file()
                     ->bail()
                     ->required()
-                    ->rule('max:' . ChatAttachmentUpload::MAX_KIBIBYTES)
-                    ->rule(new ChatAttachmentUpload())),
+                    ->rule('max:'.ChatAttachmentUpload::MAX_KIBIBYTES)
+                    ->rule(new ChatAttachmentUpload)),
             'client_nonce' => self::nonce(),
         ];
     }

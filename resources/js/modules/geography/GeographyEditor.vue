@@ -1,4 +1,5 @@
 <script setup>
+import { validationErrors } from '@/components/forms/validationErrors';
 import { computed, reactive, ref } from 'vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormError from '@/components/forms/FormError.vue';
@@ -103,7 +104,7 @@ async function submit() {
         await saveGeography(kindDefinition[props.kind].route, props.record.id, payload);
         emit('saved');
     } catch (failure) {
-        errors.value = failure?.response?.data?.errors ?? {};
+        errors.value = validationErrors(failure);
         notice.value = text('saveError');
     } finally {
         busy.value = false;

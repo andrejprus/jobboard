@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Jobs\JobActionRequest;
 use App\Http\Requests\Jobs\EmployerJobsRequest;
+use App\Http\Requests\Jobs\JobActionRequest;
 use App\Http\Requests\Jobs\JobContextRequest;
 use App\Http\Requests\Jobs\JobSearchRequest;
 use App\Http\Requests\StoreJobRequest;
@@ -19,6 +19,7 @@ use App\Models\PlatformSetting;
 use App\Support\Audit\AuditLogger;
 use App\Support\Companies\CompanyAccess;
 use App\Support\Geography\LocationFilters;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -205,11 +206,11 @@ class JobController extends Controller
     private function applyLifecycle(JobListing $job, string $action, ?string $expiresAt = null): void
     {
         if ($action === 'publish') {
-            abort_if($job->archived_at !== null, 422, 'Archived jobs must be copied before publication.');
-            abort_if($job->expires_at?->isPast() === true, 422, 'Extend this job before publication.');
+            abort_if($job->archived_at !== null, 422, __('jobboard_validation.job_archive_copy'));
+            abort_if($job->expires_at?->isPast() === true, 422, __('jobboard_validation.job_extend_before_publication'));
             $this->assertCanPublish($job->company, $job->id);
         }
-        abort_if($job->archived_at !== null && $action === 'extend', 422, 'Archived jobs cannot be extended.');
+        abort_if($job->archived_at !== null && $action === 'extend', 422, __('jobboard_validation.job_extend_archived'));
 
         $job->fill(match ($action) {
             'publish' => ['status' => 'active', 'is_draft' => false, 'published_at' => $job->published_at ?? now(), 'closed_at' => null, 'paused_at' => null],
@@ -224,10 +225,10 @@ class JobController extends Controller
     {
         abort_if(DB::table('company_admin_reviews')->where('company_id', $company->id)->where('publishing_restricted', true)->exists(), 403, 'Job publication is restricted for this company.');
         $limit = (int) PlatformSetting::get('max_active_jobs_per_employer', 0);
-        abort_if($limit > 0 && $company->jobs()->available()->when($except, fn ($jobs) => $jobs->whereKeyNot($except))->count() >= $limit, 422, 'This company has reached its active job limit.');
+        abort_if($limit > 0 && $company->jobs()->available()->when($except, fn ($jobs) => $jobs->whereKeyNot($except))->count() >= $limit, 422, __('jobboard_validation.active_jobs_limit'));
     }
 
-    private function assertCompany(\Illuminate\Foundation\Http\FormRequest $request, JobListing $job): void
+    private function assertCompany(FormRequest $request, JobListing $job): void
     {
         $params = $request->validated();
         abort_if(isset($params['company_id']) && (int) $params['company_id'] !== (int) $job->company_id, 403);

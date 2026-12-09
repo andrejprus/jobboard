@@ -28,6 +28,7 @@ jobs:
           tools: composer:v2
       - run: composer install --no-interaction --prefer-dist
       - run: npm ci
+      - run: composer validation:check
       - run: php vendor/bin/phpunit
       - run: npm test
       - run: npm run build

@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Jobs;
 
-use SanderMuller\FluentValidation\FluentRule;
 use App\Support\Geography\LocationFilters;
 use Illuminate\Foundation\Http\FormRequest;
+use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
 
 final class JobSearchRequest extends FormRequest

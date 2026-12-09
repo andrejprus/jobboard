@@ -48,4 +48,10 @@ return [
     'active_assignments' => 'Remova as atribuições ativas a empresas antes de passar esta conta para o perfil de candidato.',
     'registration_closed' => 'O registo está temporariamente encerrado.',
     'login_invalid' => 'As credenciais introduzidas não correspondem aos nossos registos.',
+    'applications_closed' => 'Esta vaga já não aceita candidaturas.',
+    'applications_external' => 'Candidate-se a esta vaga no sítio do empregador.',
+    'job_archive_copy' => 'Copie as vagas arquivadas antes de as publicar.',
+    'job_extend_before_publication' => 'Prolongue o prazo desta vaga antes de a publicar.',
+    'job_extend_archived' => 'Não é possível prolongar o prazo de vagas arquivadas.',
+    'active_jobs_limit' => 'Esta empresa atingiu o limite de vagas ativas.',
 ];

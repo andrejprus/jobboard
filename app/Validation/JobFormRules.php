@@ -21,7 +21,7 @@ final class JobFormRules
         $country = fn () => FluentRule::field()->rule('regex:/^[A-Z]{2}$/D');
         $date = fn () => FluentRule::date()->format('Y-m-d')->nullable()
             ->when($publishing, fn ($rule) => $rule->afterOrEqual('today'));
-        $amount = fn () => FluentRule::field()->nullable()->rule('regex:/^(?:0|[1-9]\d{0,8})(?:\.\d{1,2})?$/D');
+        $amount = fn () => Fields::amount()->nullable();
         $bool = fn () => FluentRule::boolean()->sometimes();
         $bounds = fn (int $min, int $max) => FluentRule::numeric()->between($min, $max)->nullable();
         $skills = fn () => FluentRule::list()->nullable()->max(50)->each(Fields::id()->required()->distinct());

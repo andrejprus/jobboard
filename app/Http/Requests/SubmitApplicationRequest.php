@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests;
 
-use SanderMuller\FluentValidation\FluentRule;
 use App\Support\Candidates\ResumeUpload;
 use Illuminate\Foundation\Http\FormRequest;
+use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
 
 class SubmitApplicationRequest extends FormRequest
@@ -13,10 +13,12 @@ class SubmitApplicationRequest extends FormRequest
 
     public function rules(): array
     {
-        $resume = ['bail', 'nullable', 'prohibits:resume_version_id', 'file'];
-        $resume = $this->routeIs('audience.candidate.apply')
-            ? [...$resume, 'max:10240', new ResumeUpload]
-            : [...$resume, 'mimes:pdf,doc,docx', 'max:2048'];
+        $resume = FluentRule::file()->bail()->nullable()->prohibits('resume_version_id');
+        if ($this->routeIs('audience.candidate.apply')) {
+            $resume->max(10240)->rule(new ResumeUpload);
+        } else {
+            $resume->mimes('pdf', 'doc', 'docx')->max(2048);
+        }
 
         return [
             'resume' => $resume,

@@ -48,4 +48,10 @@ return [
     'active_assignments' => 'Remove active company assignments before changing this account to a candidate.',
     'registration_closed' => 'Registration is currently closed.',
     'login_invalid' => 'The provided credentials do not match our records.',
+    'applications_closed' => 'This job is no longer accepting applications.',
+    'applications_external' => 'This vacancy accepts applications on the employer’s website.',
+    'job_archive_copy' => 'Archived jobs must be copied before publication.',
+    'job_extend_before_publication' => 'Extend this job before publication.',
+    'job_extend_archived' => 'Archived jobs cannot be extended.',
+    'active_jobs_limit' => 'This company has reached its active job limit.',
 ];

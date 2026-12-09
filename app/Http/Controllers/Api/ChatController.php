@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Chat\ChatInboxRequest;
-use App\Http\Requests\Chat\StartConversationRequest;
-use App\Http\Requests\Chat\ConversationRequest;
-use App\Http\Requests\Chat\ChatHistoryRequest;
 use App\Http\Requests\Chat\BlockContactRequest;
+use App\Http\Requests\Chat\ChatHistoryRequest;
+use App\Http\Requests\Chat\ChatInboxRequest;
+use App\Http\Requests\Chat\ConversationRequest;
 use App\Http\Requests\Chat\ReportMessageRequest;
 use App\Http\Requests\Chat\SendChatMessage;
+use App\Http\Requests\Chat\StartConversationRequest;
 use App\Http\Resources\Chat\MessageResource;
 use App\Models\Conversation;
 use App\Models\JobListing;
@@ -67,11 +67,11 @@ class ChatController extends Controller
             ->values();
         $contacts = ChatContext::inboxContacts($user, $conversations);
         $inbox = $conversations->map(fn (Conversation $thread) => [
-                ...$this->summary($thread),
-                'contact' => $contacts[$thread->id],
-                'unread_count' => $thread->unread_count,
-                'messages' => $thread->messages->map(fn (Message $item) => (new MessageResource($item))->resolve($request))->all(),
-            ]);
+            ...$this->summary($thread),
+            'contact' => $contacts[$thread->id],
+            'unread_count' => $thread->unread_count,
+            'messages' => $thread->messages->map(fn (Message $item) => (new MessageResource($item))->resolve($request))->all(),
+        ]);
 
         return $this->response($inbox->all());
     }

@@ -31,3 +31,5 @@ php vendor/bin/phpunit tests/Feature
 ```
 
 [Разработка backend](backend.md) · [Договорённости миграции](migration/test-contract.md) · [Тестирование](testing.md)
+
+[Валидация HTTP-входа и локализованные ответы 422](validation.md)

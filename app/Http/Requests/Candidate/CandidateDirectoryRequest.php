@@ -11,10 +11,29 @@ final class CandidateDirectoryRequest extends FormRequest
 {
     use HasFluentRules;
 
+    protected function prepareForValidation(): void
+    {
+        $skills = $this->input('skills');
+        if (is_string($skills)) {
+            $skills = $skills === '' ? [] : explode(',', $skills, 51);
+        }
+        if (is_array($skills) && count($skills) <= 50) {
+            $skills = array_values(array_filter(array_map(static function (mixed $value): ?int {
+                if (! is_int($value) && (! is_string($value) || ! preg_match('/^\s*\d+\s*$/D', $value))) {
+                    return null;
+                }
+
+                return (int) $value > 0 ? (int) $value : null;
+            }, $skills)));
+        }
+        $this->merge(['skills' => is_array($skills) ? $skills : null]);
+    }
+
     public function rules(): array
     {
         return [
             ...LocationFilters::rules(),
+            'skills' => FluentRule::list()->nullable()->max(50)->each(FluentRule::integer()->min(1)),
             'company_id' => FluentRule::integer()->sometimes()->min(1),
             'search' => FluentRule::string()
                 ->nullable()

@@ -2,9 +2,8 @@
 
 namespace App\Http\Requests\Jobs;
 
-use SanderMuller\FluentValidation\FluentRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
+use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
 
 class PublishJobFormRequest extends FormRequest

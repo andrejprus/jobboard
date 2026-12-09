@@ -14,6 +14,7 @@ final readonly class RecruitmentScope
 {
     public function __construct(public Company $company, public User $actor) {}
 
+    /** @return Builder<JobListing> */
     public function jobs(string $ability = CompanyAccess::JOBS_VIEW): Builder
     {
         abort_unless(CompanyAccess::hasAbility($this->actor, $this->company, $ability), 403);
@@ -25,6 +26,7 @@ final readonly class RecruitmentScope
             );
     }
 
+    /** @return Builder<Application> */
     public function applications(string $ability = CompanyAccess::APPLICATIONS_VIEW): Builder
     {
         return Application::query()->whereIn('applications.job_id', $this->jobs($ability)->select('id'));

@@ -10,23 +10,25 @@ use App\Support\Audit\AuditLogger;
 use App\Support\BooleanSearch;
 use App\Support\Cabinets\NativeReferences;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class SkillController extends Controller
 {
+    private const RESPONSE_FIELDS = ['id', 'name', 'created_at', 'updated_at'];
+
     /**
      * Up to 20 skills whose name contains `query` (matched literally, so `C#`, `C++` and `100%` work).
      */
     public function index(SearchSkillsRequest $request): JsonResponse
     {
-        $request->validated();
-        $term = trim((string) $request->input('query'));
+        $term = trim((string) $request->validated('query'));
 
-        $skills = Skill::query()->whereIn('id', NativeReferences::active(\Illuminate\Support\Facades\DB::table('skills'), 'skills', 'skills')->select('id'))
+        $skills = Skill::query()->whereIn('id', NativeReferences::active(DB::table('skills'), 'skills', 'skills')->select('id'))
             ->when($term !== '', fn ($q) => BooleanSearch::whereContains($q, 'name', $term))
             ->orderBy('name')
             ->limit(20)
-            ->get();
+            ->get(self::RESPONSE_FIELDS)
+            ->map(fn (Skill $skill) => $skill->only(self::RESPONSE_FIELDS));
 
         return response()->json($skills);
     }
@@ -37,6 +39,6 @@ class SkillController extends Controller
         $skill = Skill::create(['name' => trim($validated['name'])]);
         $audit->record('references.created', $skill, ['kind' => 'skills']);
 
-        return response()->json($skill, 201);
+        return response()->json($skill->only(self::RESPONSE_FIELDS), 201);
     }
 }

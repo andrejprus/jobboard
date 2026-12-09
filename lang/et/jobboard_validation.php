@@ -48,4 +48,10 @@ return [
     'active_assignments' => 'Enne selle konto muutmist kandidaadikontoks eemaldage aktiivsed seosed ettevõtetega.',
     'registration_closed' => 'Registreerimine on praegu suletud.',
     'login_invalid' => 'Sisestatud sisselogimisandmed ei vasta meie andmetele.',
+    'applications_closed' => 'Sellele töökohale enam kandideerida ei saa.',
+    'applications_external' => 'Sellele töökohale saab kandideerida tööandja veebilehel.',
+    'job_archive_copy' => 'Tehke enne avaldamist arhiveeritud kuulutusest koopia.',
+    'job_extend_before_publication' => 'Pikendage enne avaldamist kuulutuse kehtivust.',
+    'job_extend_archived' => 'Arhiveeritud kuulutuse kehtivust ei saa pikendada.',
+    'active_jobs_limit' => 'Ettevõte on jõudnud aktiivsete kuulutuste piirini.',
 ];

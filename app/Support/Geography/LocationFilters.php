@@ -2,6 +2,7 @@
 
 namespace App\Support\Geography;
 
+use App\Models\City;
 use App\Rules\ValidLocationHierarchy;
 use App\Validation\Fields;
 use Illuminate\Database\Eloquent\Builder;
@@ -83,9 +84,9 @@ final class LocationFilters
         });
     }
 
-    private static function hasUniqueCityName(\App\Models\City $city): bool
+    private static function hasUniqueCityName(City $city): bool
     {
-        return ! \App\Models\City::query()->where('country_id', $city->country_id)
+        return ! City::query()->where('country_id', $city->country_id)
             ->where('search_name', $city->search_name)->whereKeyNot($city->id)->exists();
     }
 }

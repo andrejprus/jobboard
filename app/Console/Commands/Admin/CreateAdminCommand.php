@@ -5,9 +5,11 @@ namespace App\Console\Commands\Admin;
 use App\Models\User;
 use App\Support\Audit\AuditLogger;
 use App\Support\Cabinets\AdminLevel;
+use App\Validation\Fields;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use SanderMuller\FluentValidation\FluentRule;
+use SanderMuller\FluentValidation\RuleSet;
 
 /**
  * The only way to create an administrator besides the local/testing AdminSeeder: there is no API for it.
@@ -35,18 +37,18 @@ class CreateAdminCommand extends Command
         // A public deployment needs a stronger password than a local one.
         $minimum = app()->environment('local') ? 8 : 12;
 
-        $validator = Validator::make([
+        $result = RuleSet::from([
+            'email' => Fields::email(255)->required()->rule(Rule::unique('users', 'email')),
+            'password' => FluentRule::string()->required()->min($minimum),
+            'level' => FluentRule::field()->required()->rule(Rule::enum(AdminLevel::class)),
+        ])->check([
             'email' => $this->argument('email'),
             'password' => $password,
             'level' => $this->option('level'),
-        ], [
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
-            'password' => ['required', 'string', "min:{$minimum}"],
-            'level' => ['required', Rule::enum(AdminLevel::class)],
         ]);
 
-        if ($validator->fails()) {
-            foreach ($validator->errors()->all() as $message) {
+        if ($result->fails()) {
+            foreach ($result->errors()->all() as $message) {
                 $this->error($message);
             }
 
