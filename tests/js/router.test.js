@@ -118,7 +118,7 @@ describe('router', () => {
             loginAs(employer);
             const r = appRouter();
             for (const [name, landsOn] of Object.entries(EMPLOYER_ONLY)) {
-                await r.push({ name, params: { id: 5 } });
+                await r.push({ name, params: name === 'candidate-match' ? { id: 5 } : {} });
                 expect(r.currentRoute.value.name, name).toBe(landsOn);
             }
             await r.push('/employer/alerts');

@@ -3,97 +3,48 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\PlatformSetting;
+use App\Http\Requests\Account\RegistrationRequest;
 use App\Models\User;
+use App\Support\Account\AccountEmail;
+use App\Support\Account\AccountRegistration;
+use App\Support\Account\AuthenticationAttempts;
 use App\Support\Cabinets\Cabinets;
 use App\Support\Cabinets\SecurityEventType;
 use App\Support\Security\SecurityEventRecorder;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
+use Throwable;
 
 class AuthController extends Controller
 {
-    public function register(Request $request): JsonResponse
+    public function register(RegistrationRequest $request, AccountRegistration $registration, AuthenticationAttempts $attempts): JsonResponse
     {
-        if (! PlatformSetting::get('registration_enabled')) {
-            return response()->json(['message' => 'Registration is currently closed.'], 403);
-        }
-
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed',
-            'role' => 'required|in:seeker,employer',
-        ]);
-
-        $user = DB::transaction(function () use ($validated) {
-            $user = User::create([
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'password' => Hash::make($validated['password']),
-                'role' => $validated['role'],
-            ]);
-
-            if ($user->isEmployer()) {
-                $user->company()->create([
-                    'name' => $user->name."'s Company",
-                    'slug' => Str::slug($user->name."'s Company").'-'.Str::random(5),
-                    'description' => 'Default company profile.',
-                ]);
-            }
-
-            return $user;
-        });
-
-        $this->startSession($request, $user);
-
-        return response()->json([
-            'user' => Cabinets::userPayload($user->load(['company', 'skills'])),
-            'token' => $user->createToken('auth_token')->plainTextToken,
-        ], 201);
+        return $this->registerAccount($request, $registration, $attempts, issueToken: true);
     }
 
-    public function login(Request $request, SecurityEventRecorder $security): JsonResponse
+    public function sessionRegister(RegistrationRequest $request, AccountRegistration $registration, AuthenticationAttempts $attempts): JsonResponse
     {
-        $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required|string',
-        ]);
+        $this->requireBrowserSession($request);
 
-        $user = User::where('email', $credentials['email'])->first();
+        return $this->registerAccount($request, $registration, $attempts, issueToken: false);
+    }
 
-        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
-            $security->record(SecurityEventType::LoginFailed, $user, $credentials['email'], [
-                'reason' => $user ? 'bad_password' : 'unknown_email',
-            ]);
+    public function login(Request $request, SecurityEventRecorder $security, AuthenticationAttempts $attempts): JsonResponse
+    {
+        return $this->loginAccount($request, $security, $attempts, issueToken: true);
+    }
 
-            throw ValidationException::withMessages([
-                'email' => ['The provided credentials do not match our records.'],
-            ]);
-        }
+    public function sessionLogin(Request $request, SecurityEventRecorder $security, AuthenticationAttempts $attempts): JsonResponse
+    {
+        $this->requireBrowserSession($request);
 
-        // Checked only after the password matched, so suspended accounts cannot be discovered by guessing e-mails.
-        if ($user->isBlocked()) {
-            $security->record(SecurityEventType::LoginFailed, $user, $credentials['email'], ['reason' => 'account_suspended']);
-
-            return response()->json(['message' => 'This account is suspended.'], 403);
-        }
-
-        $this->startSession($request, $user);
-
-        User::withoutTimestamps(fn () => $user->forceFill(['last_login_at' => now()])->save());
-        $security->record(SecurityEventType::LoginSucceeded, $user, $credentials['email']);
-
-        return response()->json([
-            'user' => Cabinets::userPayload($user->load(['company', 'skills'])),
-            'token' => $user->createToken('auth_token')->plainTextToken,
-        ]);
+        return $this->loginAccount($request, $security, $attempts, issueToken: false);
     }
 
     public function logout(Request $request, SecurityEventRecorder $security): JsonResponse
@@ -119,17 +70,95 @@ class AuthController extends Controller
         return response()->json(Cabinets::userPayload($request->user()->load(['company', 'skills'])));
     }
 
-    /**
-     * SPA requests (Sanctum stateful) carry a session: log the user into it and rotate
-     * its id so a session id planted before login cannot be reused.
-     */
+    private function registerAccount(RegistrationRequest $request, AccountRegistration $registration, AuthenticationAttempts $attempts, bool $issueToken): JsonResponse
+    {
+        $data = $request->validated();
+        $attempts->take('register', $data['email'], perSource: 12, perAccount: 3);
+        $user = $registration->create($data, $request->isEmployerRegistration());
+        $this->startSession($request, $user);
+
+        try {
+            event(new Registered($user));
+        } catch (Throwable $failure) {
+            // The account remains usable and can request another verification message.
+            logger()->warning('Registration verification notification failed.', ['type' => $failure::class]);
+        }
+
+        return $this->payload($user, $issueToken, 201);
+    }
+
+    private function loginAccount(Request $request, SecurityEventRecorder $security, AuthenticationAttempts $attempts, bool $issueToken): JsonResponse
+    {
+        $credentials = $request->validate([
+            'email' => 'required|string|email|max:255',
+            'password' => 'required|string|max:1024',
+        ]);
+        $email = $credentials['email'];
+        $attempts->take('login', $email, perSource: 30, perAccount: 5);
+        $user = AccountEmail::query($email)->first();
+        $passwordMatches = $user
+            ? Hash::check($credentials['password'], $user->password)
+            : $this->consumePasswordHashingTime();
+
+        if (! $user || ! $passwordMatches) {
+            $security->record(SecurityEventType::LoginFailed, $user, $email, [
+                'reason' => $user ? 'bad_password' : 'unknown_email',
+            ]);
+            if ($attempts->atAccountLimit('login', $email, 5)) {
+                $security->record(SecurityEventType::Lockout, $user, $email);
+            }
+
+            throw ValidationException::withMessages([
+                'email' => ['The provided credentials do not match our records.'],
+            ]);
+        }
+
+        if ($user->isBlocked()) {
+            $security->record(SecurityEventType::LoginFailed, $user, $email, ['reason' => 'account_suspended']);
+
+            return response()->json(['message' => 'This account is suspended.'], 403);
+        }
+
+        $attempts->clearAccount('login', $email);
+        $this->startSession($request, $user);
+
+        User::withoutTimestamps(fn () => $user->forceFill(['last_login_at' => now()])->save());
+        $security->record(SecurityEventType::LoginSucceeded, $user, $email);
+
+        return $this->payload($user, $issueToken);
+    }
+
+    private function payload(User $user, bool $issueToken, int $status = 200): JsonResponse
+    {
+        $data = ['user' => Cabinets::userPayload($user->load(['company', 'skills']))];
+        if ($issueToken) {
+            $data['token'] = $user->createToken('auth_token')->plainTextToken;
+        }
+
+        return response()->json($data, $status)->header('Cache-Control', 'no-store');
+    }
+
+    private function consumePasswordHashingTime(): false
+    {
+        Hash::make(Str::random(32));
+
+        return false;
+    }
+
+    private function requireBrowserSession(Request $request): void
+    {
+        abort_unless($request->hasSession(), 419, 'Start a browser session before signing in.');
+    }
+
     private function startSession(Request $request, User $user): void
     {
         if (! $request->hasSession()) {
             return;
         }
 
-        Auth::guard('web')->login($user);
+        $guard = Auth::guard('web');
+        $guard->login($user);
         $request->session()->regenerate();
+        $request->session()->put('password_hash_web', $guard->hashPasswordForCookie($user->getAuthPassword()));
     }
 }

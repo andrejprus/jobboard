@@ -13,10 +13,10 @@ defineProps({
 defineEmits(['dismiss']);
 
 const tone = {
-    info: 'bg-blue-50 text-blue-900 ring-blue-200',
-    success: 'bg-green-50 text-green-900 ring-green-200',
-    warning: 'bg-amber-50 text-amber-900 ring-amber-200',
-    error: 'bg-red-50 text-red-900 ring-red-200',
+    info: 'bg-info-surface text-info ring-blue-200',
+    success: 'bg-success-surface text-success ring-green-200',
+    warning: 'bg-warning-surface text-warning ring-amber-200',
+    error: 'bg-danger-surface text-danger ring-red-200',
 };
 </script>
 

@@ -68,14 +68,14 @@ function save() {
   <PageHeader :title="creating ? 'Company profile' : data.name" description="Manage the company identity and the information applicants see." />
   <WorkspaceStatus :loading="loading" :error="error" @retry="load">
     <div v-if="data?.verification" :class="panel" class="mb-5">
-      <p class="text-sm font-semibold">Verification <span class="ml-2 rounded-full bg-gray-100 px-2 py-1 text-xs">{{ humanize(data.verification.status) }}</span></p>
-      <p v-if="data.verification.note" class="mt-2 text-sm text-gray-600">{{ data.verification.note }}</p>
-      <p v-if="data.verification.publishing_restricted" class="mt-2 text-sm text-red-700">Vacancy publication is restricted.</p>
+      <p class="text-sm font-semibold">Verification <span class="ml-2 rounded-full bg-surface-muted px-2 py-1 text-xs">{{ humanize(data.verification.status) }}</span></p>
+      <p v-if="data.verification.note" class="mt-2 text-sm text-secondary">{{ data.verification.note }}</p>
+      <p v-if="data.verification.publishing_restricted" class="mt-2 text-sm text-danger">Vacancy publication is restricted.</p>
     </div>
 
     <form class="max-w-4xl space-y-5" @submit.prevent="save">
       <fieldset v-for="section in sections" :key="section.label" :class="panel" :disabled="!creating && !data?.can_manage">
-        <legend class="px-2 font-semibold text-gray-900">{{ section.label }}</legend>
+        <legend class="px-2 font-semibold text-strong">{{ section.label }}</legend>
         <div class="grid gap-4 sm:grid-cols-2">
           <label v-for="([label, type], key) in section.fields" :key="key" class="space-y-1 text-sm font-medium">
             <span>{{ label }}</span>
@@ -84,7 +84,7 @@ function save() {
         </div>
       </fieldset>
       <fieldset :class="panel" :disabled="!creating && !data?.can_manage">
-        <legend class="px-2 font-semibold text-gray-900">Public profile</legend>
+        <legend class="px-2 font-semibold text-strong">Public profile</legend>
         <div class="grid gap-4 sm:grid-cols-2">
           <label v-for="(label, key) in (creating ? { description: textFields.description } : textFields)" :key="key" class="space-y-1 text-sm font-medium">
             <span>{{ label }}</span>

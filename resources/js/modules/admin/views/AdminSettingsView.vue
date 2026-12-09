@@ -54,17 +54,17 @@ onMounted(load);
         <div class="space-y-4 text-sm">
           <label class="flex items-center gap-2 font-medium"><input v-model="values.registration_enabled" type="checkbox" class="rounded" />Allow new registrations</label>
           <label class="block font-medium">Maintenance banner
-            <textarea v-model.trim="values.maintenance_banner" maxlength="500" rows="3" class="mt-1 block w-full rounded-md border-slate-300 text-sm" />
+            <textarea v-model.trim="values.maintenance_banner" maxlength="500" rows="3" class="mt-1 block w-full rounded-md border-control text-sm" />
           </label>
           <label class="block font-medium">Maximum active vacancies per company
-            <input v-model.number="values.max_active_jobs_per_employer" required type="number" min="0" max="10000" class="mt-1 block rounded-md border-slate-300 text-sm" />
-            <span class="mt-1 block font-normal text-slate-600">Use zero for unlimited vacancies.</span>
+            <input v-model.number="values.max_active_jobs_per_employer" required type="number" min="0" max="10000" class="mt-1 block rounded-md border-control text-sm" />
+            <span class="mt-1 block font-normal text-secondary">Use zero for unlimited vacancies.</span>
           </label>
         </div>
       </SettingsSection>
-      <button :disabled="busy" type="submit" class="rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Save settings</button>
-      <p v-if="error" role="alert" class="text-sm text-red-700">{{ error }}</p>
-      <p v-if="saved" role="status" class="text-sm text-emerald-700">Settings saved.</p>
+      <button :disabled="busy" type="submit" class="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary disabled:opacity-50">Save settings</button>
+      <p v-if="error" role="alert" class="text-sm text-danger">{{ error }}</p>
+      <p v-if="saved" role="status" class="text-sm text-success">Settings saved.</p>
     </form>
   </section>
 </template>

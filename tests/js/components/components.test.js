@@ -112,22 +112,22 @@ describe('Footer', () => {
 
 describe('StatusBadge', () => {
     it.each([
-        ['pending', 'bg-yellow-100'],
-        ['reviewed', 'bg-blue-100'],
-        ['rejected', 'bg-red-100'],
-        ['hired', 'bg-green-100'],
-        ['archived', 'bg-gray-100'],
+        ['pending', 'warning'],
+        ['reviewed', 'info'],
+        ['rejected', 'danger'],
+        ['hired', 'success'],
+        ['archived', 'neutral'],
     ])('styles %s applications', async (status, cls) => {
         const { wrapper } = await mountPage({ render: () => h(StatusBadge, { status }) });
         const badge = wrapper.find('[data-test="status-badge"]');
         expect(badge.text()).toBe(status);
-        expect(badge.classes()).toContain(cls);
+        expect(badge.attributes('data-tone')).toBe(cls);
     });
 
     it('regression: reviewed applications get their own badge style', async () => {
         const { wrapper } = await mountPage({ render: () => h(StatusBadge, { status: 'reviewed' }) });
         const badge = wrapper.find('[data-test="status-badge"]');
-        expect(badge.classes()).toEqual(expect.arrayContaining(['bg-blue-100', 'text-blue-800']));
-        expect(badge.classes()).not.toContain('bg-gray-100');
+        expect(badge.attributes('data-tone')).toBe('info');
+        expect(badge.text()).toBe('reviewed');
     });
 });

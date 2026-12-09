@@ -23,10 +23,10 @@ function change(field, event) {
 
 <template>
     <div class="grid gap-4 sm:grid-cols-2">
-        <label v-for="field in fields" :key="field.key" class="block text-sm font-medium text-slate-800"
+        <label v-for="field in fields" :key="field.key" class="block text-sm font-medium text-strong"
             :class="{ 'sm:col-span-2': field.type === 'textarea' }">
             <template v-if="field.type === 'checkbox'">
-                <input type="checkbox" class="mr-2 rounded border-slate-300 text-primary-700" :checked="modelValue[field.key]" @change="change(field, $event)">
+                <input type="checkbox" class="mr-2 rounded border-control text-info" :checked="modelValue[field.key]" @change="change(field, $event)">
                 {{ field.label }}
             </template>
             <template v-else>
@@ -38,7 +38,7 @@ function change(field, event) {
                     <option value="">{{ field.required ? 'Choose…' : 'Not specified' }}</option>
                     <option v-for="option in field.options" :key="option.value" :value="option.value">{{ option.label }}</option>
                 </select>
-                <select v-else-if="field.type === 'multi'" class="mt-1 block min-h-26 w-full rounded-md border-slate-300 text-sm" multiple @change="change(field, $event)">
+                <select v-else-if="field.type === 'multi'" class="mt-1 block min-h-26 w-full rounded-md border-control text-sm" multiple @change="change(field, $event)">
                     <option v-for="option in field.options" :key="option.value" :value="option.value"
                         :selected="(modelValue[field.key] ?? []).includes(option.value)">{{ option.label }}</option>
                 </select>

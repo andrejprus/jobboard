@@ -54,16 +54,16 @@ const baseline = computed(() => PAD.top + plotHeight.value);
 </script>
 
 <template>
-  <figure class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-gray-900/5" :aria-busy="loading ? 'true' : undefined" data-test="bar-chart">
+  <figure class="rounded-lg bg-surface p-4 shadow-sm ring-1 ring-gray-900/5" :aria-busy="loading ? 'true' : undefined" data-test="bar-chart">
     <figcaption class="mb-3">
-      <span class="block text-sm font-semibold text-gray-900">{{ title }}</span>
-      <span v-if="description" class="block text-xs text-gray-500">{{ description }}</span>
+      <span class="block text-sm font-semibold text-strong">{{ title }}</span>
+      <span v-if="description" class="block text-xs text-muted">{{ description }}</span>
     </figcaption>
 
-    <div v-if="loading" class="h-40 animate-pulse rounded bg-gray-100" data-test="chart-loading">
+    <div v-if="loading" class="h-40 animate-pulse rounded bg-surface-muted" data-test="chart-loading">
       <span class="sr-only" role="status">{{ loadingText }}</span>
     </div>
-    <p v-else-if="data.length === 0" class="py-10 text-center text-sm text-gray-500" data-test="chart-empty">{{ emptyText }}</p>
+    <p v-else-if="data.length === 0" class="py-10 text-center text-sm text-muted" data-test="chart-empty">{{ emptyText }}</p>
 
     <template v-else>
       <div class="overflow-x-auto">
@@ -93,14 +93,14 @@ const baseline = computed(() => PAD.top + plotHeight.value);
         <caption :class="showTable ? 'sr-only' : ''">{{ defaults.chart.tableCaption(title) }}</caption>
         <thead>
           <tr>
-            <th scope="col" class="py-1 pr-4 font-semibold text-gray-700">{{ labelLabel }}</th>
-            <th scope="col" class="py-1 font-semibold text-gray-700">{{ valueLabel }}</th>
+            <th scope="col" class="py-1 pr-4 font-semibold text-secondary">{{ labelLabel }}</th>
+            <th scope="col" class="py-1 font-semibold text-secondary">{{ valueLabel }}</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="bar in bars" :key="bar.key">
-            <th scope="row" class="py-1 pr-4 font-normal text-gray-700">{{ bar.label }}</th>
-            <td class="py-1 text-gray-900">{{ bar.text }}</td>
+            <th scope="row" class="py-1 pr-4 font-normal text-secondary">{{ bar.label }}</th>
+            <td class="py-1 text-strong">{{ bar.text }}</td>
           </tr>
         </tbody>
       </table>

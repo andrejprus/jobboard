@@ -68,8 +68,8 @@ function saveDetails() {
       <div class="grid gap-5 xl:grid-cols-2">
         <section :class="panel" class="space-y-3">
           <h2 class="font-semibold">Vacancy preview</h2>
-          <p class="text-sm text-gray-600">Published {{ formatDate(job.published_at) }} · Expires {{ formatDate(job.expires_at) }}</p>
-          <p class="whitespace-pre-line text-sm text-gray-800">{{ job.description }}</p>
+          <p class="text-sm text-secondary">Published {{ formatDate(job.published_at) }} · Expires {{ formatDate(job.expires_at) }}</p>
+          <p class="whitespace-pre-line text-sm text-strong">{{ job.description }}</p>
         </section>
 
         <div class="space-y-5">
@@ -89,7 +89,7 @@ function saveDetails() {
 
           <form v-if="details" :class="panel" class="space-y-3" @submit.prevent="saveDetails">
             <h2 class="font-semibold">Recruitment targets</h2>
-            <p v-if="details.remaining !== null" class="text-sm text-gray-600">{{ details.remaining }} open positions</p>
+            <p v-if="details.remaining !== null" class="text-sm text-secondary">{{ details.remaining }} open positions</p>
             <fieldset :disabled="!details.can_manage" class="grid gap-3 sm:grid-cols-2">
               <label class="block space-y-1 text-sm"><span>Priority</span>
                 <select v-model="form.priority" :class="field">
@@ -112,13 +112,13 @@ function saveDetails() {
         <ol class="mt-3 divide-y divide-gray-100 text-sm">
           <li v-for="change in job.history" :key="change.id" class="py-2">
             {{ change.action.replaceAll('.', ' ') }} · {{ formatDate(change.created_at) }}
-            <span v-if="change.actor_id" class="text-gray-500"> · Account #{{ change.actor_id }}</span>
-            <details v-if="Object.keys(change.meta?.after ?? {}).length" class="mt-1 text-gray-700">
+            <span v-if="change.actor_id" class="text-muted"> · Account #{{ change.actor_id }}</span>
+            <details v-if="Object.keys(change.meta?.after ?? {}).length" class="mt-1 text-secondary">
               <summary class="cursor-pointer">Changed fields</summary>
               <dl class="mt-2 space-y-2 pl-3">
                 <div v-for="(value, key) in change.meta.after" :key="key">
                   <dt class="font-medium">{{ humanize(key) }}</dt>
-                  <dd class="break-words whitespace-pre-wrap text-gray-600">Previous {{ change.meta.before?.[key] ?? '—' }} · Updated {{ value ?? '—' }}</dd>
+                  <dd class="break-words whitespace-pre-wrap text-secondary">Previous {{ change.meta.before?.[key] ?? '—' }} · Updated {{ value ?? '—' }}</dd>
                 </div>
               </dl>
             </details>

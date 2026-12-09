@@ -1,5 +1,3 @@
-// Values fall back to the Tailwind palette, so SCSS stays in step with the @theme in resources/css/tailwind.css.
-$body-bg: var(--color-slate-50, #f8fafc);
-$body-color: var(--color-slate-900, #0f172a);
-$primary: var(--color-primary-600, #2563eb);
-$primary-hover: var(--color-primary-500, #3b82f6);
+// The application theme is sourced from resources/css/themes/light.css.
+$body-bg: var(--ui-color-canvas);
+$body-color: var(--ui-color-text);

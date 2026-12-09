@@ -20,8 +20,8 @@ async function remove(id) {
     <PageHeader title="Saved searches" description="Re-run a search or check your dashboard for new matches.">
         <template #actions><RouterLink to="/candidate/jobs" :class="button">Find jobs</RouterLink></template>
     </PageHeader>
-    <p v-if="issue" role="alert" class="mb-3 text-sm text-red-700">{{ issue }}</p>
-    <p v-if="notice" role="status" class="mb-3 text-sm text-emerald-700">{{ notice }}</p>
+    <p v-if="issue" role="alert" class="mb-3 text-sm text-danger">{{ issue }}</p>
+    <p v-if="notice" role="status" class="mb-3 text-sm text-success">{{ notice }}</p>
     <StateBlock v-if="busy" state="loading" />
     <StateBlock v-else-if="error" state="error" :message="error" action-label="Try again" @action="refresh()" />
     <StateBlock v-else-if="!data?.length" title="No saved searches" message="Save filters from Find jobs to run them again later." />
@@ -29,7 +29,7 @@ async function remove(id) {
         <li v-for="search in data" :key="search.id" :class="card" class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <RouterLink :to="{ name: 'candidate.jobs', query: search.filters }" :class="link">{{ search.title }}</RouterLink>
-                <p class="mt-1 text-sm text-slate-600">{{ [search.filters.search, search.filters.location, day(search.created_at)].filter(Boolean).join(' · ') }}</p>
+                <p class="mt-1 text-sm text-secondary">{{ [search.filters.search, search.filters.location, day(search.created_at)].filter(Boolean).join(' · ') }}</p>
             </div>
             <button type="button" :class="button" :disabled="saving" @click="remove(search.id)">Remove<span class="sr-only"> {{ search.title }}</span></button>
         </li>

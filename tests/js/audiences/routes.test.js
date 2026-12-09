@@ -183,8 +183,13 @@ describe('the pages the brief names', () => {
 
     it('the public routes live under the public layout and the cabinets do not', () => {
         const publicRoot = routes.find((r) => r.path === '/');
-        expect(publicRoot.children.map((r) => r.name)).toEqual(expect.arrayContaining(['home', 'login', 'register', 'jobs', 'job-details', 'about', 'contact', 'not-found']));
+        expect(publicRoot.children.map((r) => r.name)).toEqual(expect.arrayContaining(['home', 'jobs', 'job-details', 'companies', 'company-details', 'about', 'contact']));
         expect(publicRoot.children.some((r) => r.meta?.cabinet)).toBe(false);
+        const router = appRouter();
+        for (const pathname of ['/login', '/register']) {
+            expect(String(router.resolve(pathname).matched[0].components.default)).toContain('AuthLayout');
+        }
+        expect(String(router.resolve('/missing-route').matched[0].components.default)).toContain('ErrorLayout');
         expect(routes.filter((r) => r.meta?.cabinet).map((r) => r.meta.cabinet).sort()).toEqual(['admin', 'candidate', 'employer']);
     });
 });

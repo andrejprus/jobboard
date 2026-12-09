@@ -85,30 +85,30 @@ const remove = (skillId) => {
 
 <template>
   <div>
-    <label :for="inputId" class="block text-sm font-medium text-gray-700">{{ label }}</label>
+    <label :for="inputId" class="block text-sm font-medium text-secondary">{{ label }}</label>
     <div class="mt-1 relative">
       <input :id="inputId" v-model="query" type="text" autocomplete="off" @keydown.enter.prevent="addFirst"
-        class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-primary-600 sm:text-sm sm:leading-6 px-3"
+        class="block w-full rounded-md border-0 py-1.5 text-strong shadow-sm ring-1 ring-inset ring-control placeholder:text-muted focus:ring-2 focus:ring-inset focus:ring-primary-600 sm:text-sm sm:leading-6 px-3"
         :placeholder="placeholder">
 
-      <ul v-if="results.length" class="absolute z-10 mt-1 w-full bg-white shadow-lg max-h-60 rounded-md py-1 text-base ring-1 ring-black/5 overflow-auto focus:outline-none sm:text-sm" role="listbox">
+      <ul v-if="results.length" class="absolute z-10 mt-1 w-full bg-surface shadow-ui-overlay max-h-60 rounded-md py-1 text-base ring-1 ring-black/5 overflow-auto focus:outline-none sm:text-sm" role="listbox">
         <li v-for="skill in results" :key="skill.id">
           <button type="button" @click="add(skill)"
-            class="w-full text-left cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-indigo-600 hover:text-white">
+            class="w-full text-left cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-action-hover hover:text-on-primary">
             {{ skill.name }}
           </button>
         </li>
       </ul>
-      <p v-else-if="searched && query" class="mt-1 text-sm text-gray-500">No skills match "{{ query }}".</p>
-      <p v-if="error" class="mt-1 text-sm text-red-600">{{ error }}</p>
+      <p v-else-if="searched && query" class="mt-1 text-sm text-muted">No skills match "{{ query }}".</p>
+      <p v-if="error" class="mt-1 text-sm text-danger">{{ error }}</p>
     </div>
     <div class="mt-2 flex flex-wrap gap-2">
       <span v-for="skill in modelValue" :key="skill.id"
-        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-info-surface text-info">
         {{ skill.name }}
-        <button type="button" @click="remove(skill.id)" class="ml-1 text-indigo-400 hover:text-indigo-600" :aria-label="`Remove ${skill.name}`">×</button>
+        <button type="button" @click="remove(skill.id)" class="ml-1 text-indigo-400 hover:text-primary" :aria-label="`Remove ${skill.name}`">×</button>
       </span>
-      <span v-if="!modelValue.length && emptyText" class="text-gray-500 text-sm italic">{{ emptyText }}</span>
+      <span v-if="!modelValue.length && emptyText" class="text-muted text-sm italic">{{ emptyText }}</span>
     </div>
   </div>
 </template>

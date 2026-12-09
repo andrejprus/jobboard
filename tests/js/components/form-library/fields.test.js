@@ -1,0 +1,140 @@
+import { mount } from '@vue/test-utils';
+import { defineComponent, h, nextTick, ref } from 'vue';
+import { describe, expect, it, vi } from 'vitest';
+import * as forms from '@/components/forms';
+
+const expected = [
+    'Field', 'Label', 'Description', 'Error', 'ErrorSummary', 'Input', 'Textarea', 'Select',
+    'Combobox', 'MultiSelect', 'Checkbox', 'RadioGroup', 'Switch', 'DatePicker', 'DateRangePicker',
+    'TimePicker', 'PhoneInput', 'EmailInput', 'PasswordInput', 'NumberInput', 'CurrencyInput',
+    'SalaryRange', 'FileUpload', 'ImageUpload', 'RichTextEditor', 'TagInput', 'SkillsSelect',
+    'LanguageSelect', 'LocationSelect', 'Stepper',
+].map((suffix) => `Form${suffix}`);
+
+function modelView(Component, initial, props = {}, slots = {}) {
+    const value = ref(initial);
+    const wrapper = mount(defineComponent({
+        setup: () => () => h(Component, { ...props, modelValue: value.value, 'onUpdate:modelValue': (change) => { value.value = change; } }, slots),
+    }));
+
+    return { wrapper, value };
+}
+
+describe('shared form controls', () => {
+    it('exports the complete requested form library', () => {
+        expect(Object.keys(forms).sort()).toEqual(expected.sort());
+    });
+
+    it('wires a native input to its label, description, required flag and error', async () => {
+        const value = ref('');
+        const error = ref('');
+        const wrapper = mount(defineComponent({
+            setup: () => () => h(forms.FormField, {
+                label: 'Work email', description: 'We will use this for interviews.', error: error.value, name: 'email', required: true,
+            }, () => h(forms.FormEmailInput, {
+                modelValue: value.value, 'onUpdate:modelValue': (updated) => { value.value = updated; },
+                'aria-describedby': 'additional-note',
+            })),
+        }));
+        const field = wrapper.get('input');
+        const id = field.attributes('id');
+        expect(wrapper.get('label').attributes('for')).toBe(id);
+        expect(field.attributes('name')).toBe('email');
+        expect(field.attributes('type')).toBe('email');
+        expect(field.attributes()).toHaveProperty('required');
+        expect(field.attributes('aria-describedby').split(' ')).toEqual(expect.arrayContaining([`${id}-description`, 'additional-note']));
+        await field.setValue('alice@work.test');
+        expect(value.value).toBe('alice@work.test');
+        error.value = 'Use a different email.';
+        await nextTick();
+        expect(field.attributes('aria-invalid')).toBe('true');
+        expect(field.attributes('aria-errormessage')).toBe(`${id}-error`);
+        expect(wrapper.get('[role=alert]').text()).toBe('Use a different email.');
+    });
+
+    it('keeps select values typed and readonly values in native form submissions', async () => {
+        const options = [{ value: 7, label: 'Editor' }, { value: 8, label: 'Manager' }];
+        const { wrapper, value } = modelView(forms.FormSelect, 7, { name: 'role', options });
+
+        await wrapper.get('select').setValue('8');
+        expect(value.value).toBe(8);
+
+        const readonly = mount(defineComponent({
+            setup: () => () => h('form', [h(forms.FormSelect, { name: 'role', options, readonly: true, modelValue: 7 })]),
+        }));
+        expect(new FormData(readonly.get('form').element).get('role')).toBe('7');
+    });
+
+    it('uses native number and date controls and respects range constraints', async () => {
+        const salary = modelView(forms.FormSalaryRange, { min: 1000, max: 2000 }, { name: 'salary', currency: 'EUR' });
+        const amounts = salary.wrapper.findAll('input[type=number]');
+        expect(amounts[0].attributes('max')).toBe('2000');
+        await amounts[0].setValue('1400.5');
+        expect(salary.value.value).toEqual({ min: 1400.5, max: 2000 });
+        const dates = modelView(forms.FormDateRangePicker, { start: '2027-01-03', end: '' }, { name: 'period' });
+        const fields = dates.wrapper.findAll('input[type=date]');
+        expect(fields[1].attributes('min')).toBe('2027-01-03');
+        await fields[1].setValue('2027-02-03');
+        expect(dates.value.value.end).toBe('2027-02-03');
+    });
+
+    it('allows keyboard selection and Escape in a searchable combobox', async () => {
+        const { wrapper, value } = modelView(forms.FormCombobox, null, {
+            name: 'city', required: true, options: [{ value: 1, label: 'Vilnius' }, { value: 2, label: 'Vienna' }],
+        });
+        const search = wrapper.get('[role=combobox]');
+        await search.setValue('Vi');
+        await search.trigger('keydown', { key: 'ArrowDown' });
+        expect(search.attributes('aria-activedescendant')).toBe(wrapper.findAll('[role=option]')[1].attributes('id'));
+        await search.trigger('keydown', { key: 'Enter' });
+        expect(value.value).toBe(2);
+        expect(wrapper.get('input[type=hidden]').element.value).toBe('2');
+        await search.setValue('unknown');
+        await search.trigger('keydown', { key: 'Escape' });
+        expect(search.element.value).toBe('Vienna');
+        expect(search.attributes('aria-expanded')).toBe('false');
+    });
+
+    it('rejects invalid files, reports why, and sends a selected File', async () => {
+        const { wrapper, value } = modelView(forms.FormFileUpload, null, { name: 'cv', accept: '.pdf', maxSize: 64 });
+        const input = wrapper.get('input[type=file]');
+        const rejected = new File(['<b>bad</b>'], 'demo.html', { type: 'text/html' });
+        Object.defineProperty(input.element, 'files', { configurable: true, value: [rejected] });
+        await input.trigger('change');
+        expect(wrapper.get('[role=alert]').text()).toContain('demo.html');
+        expect(value.value).toBeNull();
+
+        const accepted = new File(['%PDF'], 'cv.pdf', { type: 'application/pdf' });
+        Object.defineProperty(input.element, 'files', { configurable: true, value: [accepted] });
+        await input.trigger('change');
+        expect(value.value).toBe(accepted);
+        expect(wrapper.text()).toContain('cv.pdf');
+    });
+
+    it('handles tag insertion, duplicate validation and keyboard removal', async () => {
+        const { wrapper, value } = modelView(forms.FormTagInput, ['Vue'], { name: 'skills[]' });
+        const input = wrapper.get('input[type=text]');
+        await input.setValue('Laravel');
+        await input.trigger('keydown', { key: 'Enter' });
+        expect(value.value).toEqual(['Vue', 'Laravel']);
+        await input.setValue('vue');
+        await input.trigger('keydown', { key: 'Enter' });
+        expect(wrapper.get('[role=alert]').text()).toContain('already added');
+        await input.setValue('');
+        await input.trigger('keydown', { key: 'Backspace' });
+        expect(value.value).toEqual(['Vue']);
+    });
+
+    it('checks a step guard before advancing and marks the active step', async () => {
+        const guard = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+        const { wrapper, value } = modelView(forms.FormStepper, 'profile', { steps: [
+            { value: 'profile', label: 'Profile' }, { value: 'review', label: 'Review' },
+        ], beforeChange: guard });
+        const next = () => wrapper.findAll('button').find((button) => button.text() === 'Next');
+        await next().trigger('click');
+        expect(value.value).toBe('profile');
+        await next().trigger('click');
+        expect(value.value).toBe('review');
+        expect(wrapper.get('[aria-current=step]').text()).toContain('Review');
+    });
+});

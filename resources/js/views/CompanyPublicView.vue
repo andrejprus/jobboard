@@ -31,27 +31,27 @@ watch(() => route.params.slug, async (slug) => {
     <StateBlock v-if="loading" state="loading" />
     <StateBlock v-else-if="error" state="error" title="Company unavailable" :message="error" />
     <template v-else-if="company">
-      <header class="overflow-hidden rounded-xl border border-gray-200 bg-white">
+      <header class="overflow-hidden rounded-xl border border-subtle bg-surface">
         <img v-if="company.profile?.cover_url" :src="company.profile.cover_url" alt="" class="h-48 w-full object-cover">
         <div class="p-6">
           <img v-if="company.logo" :src="company.logo" alt="" class="mb-3 size-14 rounded-lg object-cover">
-          <h1 class="text-3xl font-bold text-gray-900">{{ company.name }}</h1>
-          <p v-if="company.verified" class="mt-1 text-sm font-medium text-emerald-800">Verified company</p>
-          <p class="mt-2 text-sm text-gray-600">{{ [company.profile?.industry, company.profile?.size].filter(Boolean).join(' · ') }}</p>
-          <p v-if="company.description" class="mt-4 whitespace-pre-line text-gray-700">{{ company.description }}</p>
-          <a v-if="/^https?:\/\//i.test(company.website)" :href="company.website" rel="noopener noreferrer" target="_blank" class="mt-4 inline-block text-sm font-semibold text-primary-700 underline">Company website</a>
+          <h1 class="text-3xl font-bold text-strong">{{ company.name }}</h1>
+          <p v-if="company.verified" class="mt-1 text-sm font-medium text-success">Verified company</p>
+          <p class="mt-2 text-sm text-secondary">{{ [company.profile?.industry, company.profile?.size].filter(Boolean).join(' · ') }}</p>
+          <p v-if="company.description" class="mt-4 whitespace-pre-line text-secondary">{{ company.description }}</p>
+          <a v-if="/^https?:\/\//i.test(company.website)" :href="company.website" rel="noopener noreferrer" target="_blank" class="mt-4 inline-block text-sm font-semibold text-info underline">Company website</a>
         </div>
       </header>
-      <section v-for="(label, key) in fields" v-show="company.profile?.[key]" :key="key" class="rounded-xl border border-gray-200 bg-white p-5">
-        <h2 class="font-semibold text-gray-900">{{ label }}</h2>
-        <p class="mt-2 whitespace-pre-line text-sm text-gray-700">{{ company.profile?.[key] }}</p>
+      <section v-for="(label, key) in fields" v-show="company.profile?.[key]" :key="key" class="rounded-xl border border-subtle bg-surface p-5">
+        <h2 class="font-semibold text-strong">{{ label }}</h2>
+        <p class="mt-2 whitespace-pre-line text-sm text-secondary">{{ company.profile?.[key] }}</p>
       </section>
       <section>
-        <h2 class="mb-3 text-xl font-semibold text-gray-900">Open vacancies</h2>
+        <h2 class="mb-3 text-xl font-semibold text-strong">Open vacancies</h2>
         <div v-if="company.jobs?.length" class="grid gap-3 sm:grid-cols-2">
           <JobCard v-for="job in company.jobs" :key="job.id" :job="job" />
         </div>
-        <p v-else class="text-sm text-gray-600">No open vacancies.</p>
+        <p v-else class="text-sm text-secondary">No open vacancies.</p>
       </section>
       <ReportContent target-type="company" :target-id="company.id" />
     </template>

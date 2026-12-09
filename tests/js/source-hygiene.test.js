@@ -60,14 +60,14 @@ describe('Tailwind v4 setup', () => {
         expect(ringOpacity).toBeNull();
     });
 
-    it('the forms plugin styles bordered inputs and the v3 compatibility base styles are present', async () => {
+    it('the forms plugin styles bordered inputs and semantic base styles are present', async () => {
         const twn = await import(pathToFileURL(path.join(ROOT, 'node_modules/@tailwindcss/node/dist/index.mjs')).href);
         const compiler = await twn.compile(css, { base: path.join(ROOT, 'resources/css'), onDependency: () => {} });
         const out = compiler.build(['border-gray-300', 'rounded-md']);
         // @tailwindcss/forms gives text inputs a border, so `border-gray-300 rounded-md` inputs are no longer borderless
         expect(out).toMatch(/\[type=['"]?text['"]?\][^{]*\{[^}]*border-width:\s*1px/);
-        expect(out).toContain('border-color: var(--color-gray-200, currentColor)');
+        expect(out).toContain('border-color: var(--ui-color-border)');
         expect(out).toMatch(/button:not\(:disabled\)[\s\S]*cursor: pointer/);
-        expect(out).toMatch(/::placeholder[\s\S]*color: var\(--color-gray-400\)/);
+        expect(out).toMatch(/::placeholder[\s\S]*color: var\(--ui-color-text-muted\)/);
     });
 });

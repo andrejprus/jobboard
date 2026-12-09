@@ -1,7 +1,7 @@
 <template>
   <div class="max-w-3xl mx-auto py-12 px-4">
-    <h1 class="text-3xl font-bold text-gray-900 mb-6">About Us</h1>
-    <div class="prose prose-blue text-gray-500">
+    <h1 class="text-3xl font-bold text-strong mb-6">About Us</h1>
+    <div class="prose prose-blue text-muted">
       <p>
         Welcome to Job Board! We are dedicated to connecting talented professionals with top companies.
       </p>

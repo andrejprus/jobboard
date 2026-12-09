@@ -96,11 +96,11 @@ function updateStatus(row, status) {
           <li v-for="row in data" :key="row.id" class="space-y-2 py-4 text-sm">
             <div class="flex items-start justify-between gap-3">
               <p class="font-semibold">{{ row.job.title }}</p>
-              <span class="rounded-full bg-gray-100 px-2 py-1 text-xs">{{ humanize(row.status) }}</span>
+              <span class="rounded-full bg-surface-muted px-2 py-1 text-xs">{{ humanize(row.status) }}</span>
             </div>
-            <p class="text-gray-700">{{ formatDate(row.starts_at, row.timezone) }} – {{ formatDate(row.ends_at, row.timezone) }} · {{ row.timezone }}</p>
-            <p v-if="row.proposed_at" class="font-medium text-primary-700">Proposed {{ formatDate(row.proposed_at, row.timezone) }}</p>
-            <p class="text-gray-600">{{ humanize(row.format) }}<span v-if="row.location"> · {{ row.location }}</span></p>
+            <p class="text-secondary">{{ formatDate(row.starts_at, row.timezone) }} – {{ formatDate(row.ends_at, row.timezone) }} · {{ row.timezone }}</p>
+            <p v-if="row.proposed_at" class="font-medium text-info">Proposed {{ formatDate(row.proposed_at, row.timezone) }}</p>
+            <p class="text-secondary">{{ humanize(row.format) }}<span v-if="row.location"> · {{ row.location }}</span></p>
             <div class="flex flex-wrap gap-2">
               <RouterLink :to="scoped(`/employer/applications/${row.application_id}`)" :class="secondaryButton">Application</RouterLink>
               <template v-if="meta.can_manage && !['cancelled', 'completed'].includes(row.status)">

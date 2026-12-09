@@ -56,27 +56,27 @@ async function favorite(job) {
     <template v-if="mode === 'jobs'">
         <JobFilters :key="route.fullPath" :initial-filters="filters" @update:filters="apply" />
         <form :class="card" class="mb-5 flex flex-wrap items-end gap-3" @submit.prevent="apply({})">
-            <label class="min-w-45 flex-1 text-sm font-medium text-slate-800">Location
+            <label class="min-w-45 flex-1 text-sm font-medium text-strong">Location
                 <input v-model="filters.location" :class="input" type="search" maxlength="150" placeholder="City or remote">
             </label>
             <button :class="button" type="submit">Search location</button>
         </form>
         <form :class="card" class="mb-5 flex flex-wrap items-end gap-3" @submit.prevent="saveSearch">
-            <label class="min-w-45 flex-1 text-sm font-medium text-slate-800">Name this search
+            <label class="min-w-45 flex-1 text-sm font-medium text-strong">Name this search
                 <input v-model="title" :class="input" required maxlength="100" placeholder="Backend roles in Vilnius">
             </label>
             <button :class="primary" :disabled="saving">Save search</button>
         </form>
     </template>
 
-    <p v-if="issue" role="alert" class="mb-3 text-sm text-red-700">{{ issue }}</p>
-    <p v-if="notice" role="status" class="mb-3 text-sm text-emerald-700">{{ notice }}</p>
+    <p v-if="issue" role="alert" class="mb-3 text-sm text-danger">{{ issue }}</p>
+    <p v-if="notice" role="status" class="mb-3 text-sm text-success">{{ notice }}</p>
     <StateBlock v-if="busy" state="loading" />
     <StateBlock v-else-if="error" state="error" :message="error" action-label="Try again" @action="refresh()" />
     <StateBlock v-else-if="!data?.length" title="No jobs to show"
         :message="mode === 'recommendations' ? 'Add skills or job preferences, and check that recommendations are enabled in Privacy.' : (mode === 'favorites' ? 'Save vacancies as you browse to find them here.' : 'Try a different search or clear some filters.')" />
     <ul v-else class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <li v-for="job in data" :key="job.id" class="flex flex-col justify-between rounded-lg bg-white shadow-sm">
+        <li v-for="job in data" :key="job.id" class="flex flex-col justify-between rounded-lg bg-surface shadow-sm">
             <JobCard :job="job" />
             <button type="button" :class="button" class="m-4 self-start" :disabled="saving" :aria-pressed="job.is_favorite" @click="favorite(job)">
                 {{ job.is_favorite ? 'Remove from favorites' : 'Save to favorites' }}<span class="sr-only"> {{ job.title }}</span>

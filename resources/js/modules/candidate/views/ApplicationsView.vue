@@ -23,8 +23,8 @@ async function withdraw(application) {
     <PageHeader title="My applications" description="Review where each application stands and what you sent.">
         <template #actions><RouterLink to="/candidate/jobs" :class="button">Find jobs</RouterLink></template>
     </PageHeader>
-    <p v-if="issue" role="alert" class="mb-3 text-sm text-red-700">{{ issue }}</p>
-    <p v-if="notice" role="status" class="mb-3 text-sm text-emerald-700">{{ notice }}</p>
+    <p v-if="issue" role="alert" class="mb-3 text-sm text-danger">{{ issue }}</p>
+    <p v-if="notice" role="status" class="mb-3 text-sm text-success">{{ notice }}</p>
     <StateBlock v-if="busy" state="loading" />
     <StateBlock v-else-if="error" state="error" :message="error" action-label="Try again" @action="refresh()" />
     <StateBlock v-else-if="!data?.length" title="No applications yet" message="Apply from a listing to start tracking your progress." />
@@ -32,16 +32,16 @@ async function withdraw(application) {
         <li v-for="application in data" :key="application.id" :class="card">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h2 class="font-semibold text-slate-900">
+                    <h2 class="font-semibold text-strong">
                         <RouterLink v-if="application.job" :to="{ name: 'job-details', params: { slug: application.job.slug } }" :class="link">{{ application.job.title }}</RouterLink>
                         <template v-else>Vacancy unavailable</template>
                     </h2>
-                    <p class="mt-1 text-sm text-slate-600">{{ application.job?.company?.name }} · {{ day(application.created_at) }}</p>
+                    <p class="mt-1 text-sm text-secondary">{{ application.job?.company?.name }} · {{ day(application.created_at) }}</p>
                 </div>
-                <span class="rounded-full bg-primary-50 px-3 py-1 text-sm font-medium text-primary-800">{{ statusLabel(application.status) }}</span>
+                <span class="rounded-full bg-info-surface px-3 py-1 text-sm font-medium text-info">{{ statusLabel(application.status) }}</span>
             </div>
-            <details class="mt-4 rounded-md bg-slate-50 p-3 text-sm">
-                <summary class="cursor-pointer font-medium text-slate-800">Application details</summary>
+            <details class="mt-4 rounded-md bg-canvas p-3 text-sm">
+                <summary class="cursor-pointer font-medium text-strong">Application details</summary>
                 <div class="mt-3 space-y-3">
                     <a :href="application.resume.download_url" :class="link">Download {{ application.resume.name || 'submitted resume' }}<template v-if="application.resume.version"> (version {{ application.resume.version }})</template></a>
                     <div v-if="application.cover_letter"><h3 class="font-semibold">Cover letter</h3><p class="whitespace-pre-wrap">{{ application.cover_letter }}</p></div>
@@ -50,7 +50,7 @@ async function withdraw(application) {
                         <dl class="mt-1 grid gap-2">
                             <div v-for="answer in application.answers" :key="answer.id">
                                 <dt class="font-medium">{{ answer.question }}</dt>
-                                <dd class="whitespace-pre-wrap text-slate-700">{{ answer.answer || 'No answer provided' }}</dd>
+                                <dd class="whitespace-pre-wrap text-secondary">{{ answer.answer || 'No answer provided' }}</dd>
                             </div>
                         </dl>
                     </div>

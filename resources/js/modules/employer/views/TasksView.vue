@@ -61,15 +61,15 @@ function complete(id) {
       <DataTable :columns="columns" :rows="data ?? []" caption="Company tasks" :loading="loading" :error="error"
         :page="meta.current_page ?? page" :last-page="meta.last_page ?? 1" :total="meta.total ?? null" @retry="load" @update:page="page = $event">
         <template #cell-title="{ row }">
-          <button type="button" class="font-semibold text-primary-700 hover:underline" @click="edit(row)">{{ row.title }}</button>
-          <p v-if="row.description" class="mt-1 text-xs text-gray-600">{{ row.description }}</p>
+          <button type="button" class="font-semibold text-info hover:underline" @click="edit(row)">{{ row.title }}</button>
+          <p v-if="row.description" class="mt-1 text-xs text-secondary">{{ row.description }}</p>
         </template>
         <template #cell-status="{ row }">{{ humanize(row.status) }}</template>
         <template #cell-priority="{ row }">{{ humanize(row.priority) }}</template>
         <template #cell-due_at="{ row }">{{ formatDate(row.due_at) }}</template>
         <template #cell-actions="{ row }">
-          <RouterLink v-if="row.application_id" :to="scoped(`/employer/applications/${row.application_id}`)" class="block text-xs text-primary-700">Application</RouterLink>
-          <button v-if="row.status !== 'done'" type="button" class="text-xs font-semibold text-primary-700" :disabled="saving" @click="complete(row.id)">Complete</button>
+          <RouterLink v-if="row.application_id" :to="scoped(`/employer/applications/${row.application_id}`)" class="block text-xs text-info">Application</RouterLink>
+          <button v-if="row.status !== 'done'" type="button" class="text-xs font-semibold text-info" :disabled="saving" @click="complete(row.id)">Complete</button>
         </template>
       </DataTable>
     </div>

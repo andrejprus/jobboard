@@ -50,24 +50,24 @@ onMounted(load);
 <template>
   <section class="mx-auto max-w-screen-xl space-y-4">
     <PageHeader :title="copy.pages.content.title" :description="copy.pages.content.description">
-      <template #actions><button type="button" class="rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white" @click="edit()">New content</button></template>
+      <template #actions><button type="button" class="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary" @click="edit()">New content</button></template>
     </PageHeader>
     <DataTable :columns="columns" :rows="data ?? []" :loading="loading" :error="resultError" caption="Public content"
       :page="meta?.current_page ?? 1" :last-page="meta?.last_page ?? 1" :total="meta?.total ?? null" @retry="load" @update:page="showPage">
       <template #cell-published_at="{ value }">{{ value ? 'Published' : 'Draft' }}</template>
-      <template #cell-edit="{ row }"><button type="button" class="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-semibold" @click="edit(row)">Edit</button></template>
+      <template #cell-edit="{ row }"><button type="button" class="rounded-md border border-control px-2.5 py-1 text-xs font-semibold" @click="edit(row)">Edit</button></template>
     </DataTable>
-    <form v-if="editing" class="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 text-sm sm:grid-cols-2" @submit.prevent="save">
-      <label class="font-medium">Slug<input v-model.trim="form.slug" required pattern="[a-z0-9][a-z0-9\-]{0,79}" class="mt-1 block w-full rounded-md border-slate-300 text-sm" /></label>
-      <label class="font-medium">Locale<input v-model.trim="form.locale" required maxlength="12" class="mt-1 block w-full rounded-md border-slate-300 text-sm" /></label>
-      <label class="font-medium sm:col-span-2">Title<input v-model.trim="form.title" required maxlength="150" class="mt-1 block w-full rounded-md border-slate-300 text-sm" /></label>
-      <label class="font-medium sm:col-span-2">Content<textarea v-model.trim="form.body" rows="8" required maxlength="20000" class="mt-1 block w-full rounded-md border-slate-300 text-sm" /></label>
+    <form v-if="editing" class="grid gap-4 rounded-xl border border-subtle bg-surface p-5 text-sm sm:grid-cols-2" @submit.prevent="save">
+      <label class="font-medium">Slug<input v-model.trim="form.slug" required pattern="[a-z0-9][a-z0-9\-]{0,79}" class="mt-1 block w-full rounded-md border-control text-sm" /></label>
+      <label class="font-medium">Locale<input v-model.trim="form.locale" required maxlength="12" class="mt-1 block w-full rounded-md border-control text-sm" /></label>
+      <label class="font-medium sm:col-span-2">Title<input v-model.trim="form.title" required maxlength="150" class="mt-1 block w-full rounded-md border-control text-sm" /></label>
+      <label class="font-medium sm:col-span-2">Content<textarea v-model.trim="form.body" rows="8" required maxlength="20000" class="mt-1 block w-full rounded-md border-control text-sm" /></label>
       <label class="flex items-center gap-2 font-medium"><input v-model="form.published" type="checkbox" class="rounded" />Published</label>
       <div class="flex justify-end gap-2">
-        <button type="button" class="rounded-md border border-slate-300 px-3 py-2" @click="editing = false">Cancel</button>
-        <button :disabled="busy" type="submit" class="rounded-md bg-slate-900 px-4 py-2 font-semibold text-white disabled:opacity-50">Save content</button>
+        <button type="button" class="rounded-md border border-control px-3 py-2" @click="editing = false">Cancel</button>
+        <button :disabled="busy" type="submit" class="rounded-md bg-primary px-4 py-2 font-semibold text-on-primary disabled:opacity-50">Save content</button>
       </div>
-      <p v-if="error" role="alert" class="text-red-700 sm:col-span-2">{{ error }}</p>
+      <p v-if="error" role="alert" class="text-danger sm:col-span-2">{{ error }}</p>
     </form>
   </section>
 </template>

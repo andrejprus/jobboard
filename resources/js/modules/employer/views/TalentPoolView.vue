@@ -58,15 +58,15 @@ function remove(application) {
         <h2 class="font-semibold">Candidate lists</h2>
         <ul class="space-y-1">
           <li v-for="item in lists" :key="item.id">
-            <button type="button" class="w-full rounded-md px-2.5 py-2 text-left text-sm hover:bg-gray-50"
-              :class="list === item.id ? 'bg-primary-50 font-semibold text-primary-800' : 'text-gray-700'" :aria-pressed="list === item.id"
+            <button type="button" class="w-full rounded-md px-2.5 py-2 text-left text-sm hover:bg-canvas"
+              :class="list === item.id ? 'bg-info-surface font-semibold text-info' : 'text-secondary'" :aria-pressed="list === item.id"
               @click="list = item.id; entryPage = 1">
-              {{ item.name }} <span v-if="item.category" class="block text-xs text-gray-500">{{ item.category }}</span>
+              {{ item.name }} <span v-if="item.category" class="block text-xs text-muted">{{ item.category }}</span>
             </button>
           </li>
         </ul>
         <WorkspacePagination :page="meta.current_page ?? page" :last-page="meta.last_page" @page="page = $event" />
-        <form class="space-y-2 border-t border-gray-100 pt-4" @submit.prevent="create">
+        <form class="space-y-2 border-t border-subtle pt-4" @submit.prevent="create">
           <h3 class="text-sm font-semibold">Create a list</h3>
           <label class="block space-y-1 text-sm"><span>Name</span><input v-model="listDraft.name" required maxlength="150" :class="field"></label>
           <label class="block space-y-1 text-sm"><span>Professional category</span><input v-model="listDraft.category" maxlength="150" :class="field"></label>
@@ -78,15 +78,15 @@ function remove(application) {
         <WorkspaceStatus :loading="entriesLoading" :error="entriesError" @retry="loadEntries">
           <section :class="panel">
             <h2 class="font-semibold">{{ lists.find((item) => item.id === list)?.name ?? 'Selected list' }}</h2>
-            <p v-if="!entries?.length" class="mt-2 text-sm text-gray-600">No eligible candidates saved.</p>
+            <p v-if="!entries?.length" class="mt-2 text-sm text-secondary">No eligible candidates saved.</p>
             <ul v-else class="mt-2 divide-y divide-gray-100">
               <li v-for="entry in entries" :key="entry.id" class="flex flex-wrap justify-between gap-3 py-3 text-sm">
                 <div>
-                  <RouterLink :to="scoped(`/employer/applications/${entry.application_id}`)" class="font-semibold text-primary-700 hover:underline">{{ entry.candidate_name }}</RouterLink>
-                  <p v-if="entry.tags.length" class="text-gray-600">{{ entry.tags.join(' · ') }}</p>
-                  <p v-if="entry.note" class="whitespace-pre-line text-gray-700">{{ entry.note }}</p>
-                  <p class="mt-1 text-xs text-gray-500">Basis: submitted application · Retain through {{ formatDate(entry.retain_until) }}</p>
-                  <p v-if="entry.remind_at" class="mt-1 text-xs text-gray-500">Reminder {{ formatDate(entry.remind_at) }}</p>
+                  <RouterLink :to="scoped(`/employer/applications/${entry.application_id}`)" class="font-semibold text-info hover:underline">{{ entry.candidate_name }}</RouterLink>
+                  <p v-if="entry.tags.length" class="text-secondary">{{ entry.tags.join(' · ') }}</p>
+                  <p v-if="entry.note" class="whitespace-pre-line text-secondary">{{ entry.note }}</p>
+                  <p class="mt-1 text-xs text-muted">Basis: submitted application · Retain through {{ formatDate(entry.retain_until) }}</p>
+                  <p v-if="entry.remind_at" class="mt-1 text-xs text-muted">Reminder {{ formatDate(entry.remind_at) }}</p>
                 </div>
                 <button type="button" :class="secondaryButton" :disabled="saving" @click="remove(entry.application_id)">Remove</button>
               </li>

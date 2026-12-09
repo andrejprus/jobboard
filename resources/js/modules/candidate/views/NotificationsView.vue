@@ -18,7 +18,7 @@ async function markRead(id) {
 
 <template>
     <PageHeader title="Notifications" :description="meta.unread ? `${meta.unread} unread` : 'Updates from JobBoard and your applications.'" />
-    <p v-if="issue" role="alert" class="mb-3 text-sm text-red-700">{{ issue }}</p>
+    <p v-if="issue" role="alert" class="mb-3 text-sm text-danger">{{ issue }}</p>
     <StateBlock v-if="busy" state="loading" />
     <StateBlock v-else-if="error" state="error" :message="error" action-label="Try again" @action="refresh()" />
     <StateBlock v-else-if="!data?.length" title="No notifications" />
@@ -26,9 +26,9 @@ async function markRead(id) {
         <li v-for="entry in data" :key="entry.id" :class="[card, !entry.read_at && 'border-l-4 border-l-primary-600']">
             <div class="flex flex-wrap items-start justify-between gap-2">
                 <h2 class="font-semibold">{{ entry.title }}</h2>
-                <time :datetime="entry.created_at" class="text-sm text-slate-600">{{ moment(entry.created_at) }}</time>
+                <time :datetime="entry.created_at" class="text-sm text-secondary">{{ moment(entry.created_at) }}</time>
             </div>
-            <p class="mt-2 text-sm whitespace-pre-wrap text-slate-700">{{ entry.message }}</p>
+            <p class="mt-2 text-sm whitespace-pre-wrap text-secondary">{{ entry.message }}</p>
             <button v-if="!entry.read_at" type="button" :class="button" class="mt-3" :disabled="saving" @click="markRead(entry.id)">Mark as read</button>
         </li>
     </ul>

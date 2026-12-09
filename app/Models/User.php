@@ -11,11 +11,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use App\Support\Cabinets\AdminLevel;
 use App\Support\Cabinets\Cabinet;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
@@ -47,6 +48,8 @@ class User extends Authenticatable
         'blocked_at',
         'blocked_reason',
         'last_login_at',
+        'terms_accepted_at',
+        'marketing_opt_in',
     ];
 
     /**
@@ -63,6 +66,8 @@ class User extends Authenticatable
             'admin_level' => AdminLevel::class,
             'blocked_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
+            'marketing_opt_in' => 'boolean',
         ];
     }
 

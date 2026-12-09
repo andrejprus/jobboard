@@ -41,13 +41,13 @@ onMounted(load);
   <section class="mx-auto max-w-screen-2xl space-y-4">
     <PageHeader :title="copy.pages.monitoring.title" :description="copy.pages.monitoring.description" />
     <div v-if="auth.can('admin.security')" class="flex flex-wrap gap-2" aria-label="Monitoring views">
-      <button type="button" class="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium" :class="{ 'bg-slate-900 text-white': tab === 'system' }" :aria-pressed="tab === 'system'" @click="tab = 'system'">System health</button>
-      <button type="button" class="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium" :class="{ 'bg-slate-900 text-white': tab === 'security' }" :aria-pressed="tab === 'security'" @click="showSecurity()">Security center</button>
+      <button type="button" class="rounded-md border border-control px-3 py-2 text-sm font-medium" :class="{ 'bg-primary text-on-primary': tab === 'system' }" :aria-pressed="tab === 'system'" @click="tab = 'system'">System health</button>
+      <button type="button" class="rounded-md border border-control px-3 py-2 text-sm font-medium" :class="{ 'bg-primary text-on-primary': tab === 'security' }" :aria-pressed="tab === 'security'" @click="showSecurity()">Security center</button>
     </div>
 
     <template v-if="tab === 'system'">
       <label class="inline-flex items-center gap-2 text-sm font-medium">Period
-        <select v-model="period" class="rounded-md border-slate-300 text-sm" @change="load">
+        <select v-model="period" class="rounded-md border-control text-sm" @change="load">
           <option value="today">Today</option><option value="week">This week</option><option value="month">This month</option>
           <option value="year">This year</option><option value="all">All time</option>
         </select>
@@ -55,10 +55,10 @@ onMounted(load);
       <StateBlock v-if="error" state="error" :message="error" action-label="Retry" @action="load" />
       <StateBlock v-else-if="loading && !data" state="loading" />
       <template v-else-if="data">
-        <dl class="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm sm:grid-cols-3">
-          <div><dt class="text-slate-600">SQLite</dt><dd class="font-semibold capitalize">{{ data.database.status }} · {{ formatSize(data.database.size_bytes) }}</dd></div>
-          <div><dt class="text-slate-600">Document storage</dt><dd class="font-semibold capitalize">{{ data.storage.status }} · {{ formatSize(data.storage.size_bytes) }}</dd></div>
-          <div><dt class="text-slate-600">Runtime</dt><dd class="font-semibold">PHP {{ data.versions.php }} · Laravel {{ data.versions.laravel }}</dd></div>
+        <dl class="grid gap-3 rounded-xl border border-subtle bg-surface p-4 text-sm sm:grid-cols-3">
+          <div><dt class="text-secondary">SQLite</dt><dd class="font-semibold capitalize">{{ data.database.status }} · {{ formatSize(data.database.size_bytes) }}</dd></div>
+          <div><dt class="text-secondary">Document storage</dt><dd class="font-semibold capitalize">{{ data.storage.status }} · {{ formatSize(data.storage.size_bytes) }}</dd></div>
+          <div><dt class="text-secondary">Runtime</dt><dd class="font-semibold">PHP {{ data.versions.php }} · Laravel {{ data.versions.laravel }}</dd></div>
         </dl>
 
         <div class="grid gap-3 sm:grid-cols-2 2xl:grid-cols-5" :aria-busy="loading">

@@ -154,62 +154,62 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="space-y-5 rounded-xl border border-sky-200 bg-white p-5 shadow-sm" aria-label="Record details">
+  <section class="space-y-5 rounded-xl border border-sky-200 bg-surface p-5 shadow-sm" aria-label="Record details">
     <div class="flex items-start justify-between gap-4">
-      <h2 ref="heading" tabindex="-1" class="text-xl font-semibold text-slate-950">{{ title }}</h2>
-      <button type="button" class="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50" @click="emit('close')">Close</button>
+      <h2 ref="heading" tabindex="-1" class="text-xl font-semibold text-strong">{{ title }}</h2>
+      <button type="button" class="rounded-md border border-control px-3 py-1.5 text-sm font-medium hover:bg-canvas" @click="emit('close')">Close</button>
     </div>
 
     <StateBlock v-if="detailError" state="error" :message="detailError" action-label="Retry" @action="load" />
     <StateBlock v-else-if="loading && !data" state="loading" />
     <template v-else>
-      <dl class="grid gap-x-5 gap-y-3 rounded-lg bg-slate-50 p-4 sm:grid-cols-2 lg:grid-cols-3">
+      <dl class="grid gap-x-5 gap-y-3 rounded-lg bg-canvas p-4 sm:grid-cols-2 lg:grid-cols-3">
         <div v-for="(label, field) in longFields" v-show="record[field] !== undefined" :key="field">
-          <dt class="text-xs font-medium text-slate-500">{{ label }}</dt>
-          <dd class="mt-1 whitespace-pre-line break-words text-sm text-slate-900">{{ readableValue(field, record[field]) }}</dd>
+          <dt class="text-xs font-medium text-muted">{{ label }}</dt>
+          <dd class="mt-1 whitespace-pre-line break-words text-sm text-strong">{{ readableValue(field, record[field]) }}</dd>
         </div>
       </dl>
 
       <section v-if="record.companies || record.team" class="text-sm">
         <h3 class="font-semibold">{{ record.team ? 'HR team' : 'Linked companies' }}</h3>
         <ul v-if="(record.team ?? record.companies).length" class="mt-2 flex flex-wrap gap-2">
-          <li v-for="member in record.team ?? record.companies" :key="member.id" class="rounded-md bg-slate-100 px-2 py-1">{{ member.name }}{{ member.role ? ` · ${readableValue('role', member.role)}` : '' }}</li>
+          <li v-for="member in record.team ?? record.companies" :key="member.id" class="rounded-md bg-surface-muted px-2 py-1">{{ member.name }}{{ member.role ? ` · ${readableValue('role', member.role)}` : '' }}</li>
         </ul>
-        <p v-else class="mt-1 text-slate-500">None recorded.</p>
+        <p v-else class="mt-1 text-muted">None recorded.</p>
       </section>
 
       <section v-if="record.verification_documents" class="space-y-2 text-sm">
         <h3 class="font-semibold">Verification documents</h3>
-        <p v-if="!record.verification_documents.length" class="text-slate-500">The company has not submitted documents.</p>
+        <p v-if="!record.verification_documents.length" class="text-muted">The company has not submitted documents.</p>
         <template v-else>
           <label class="block max-w-lg font-medium">Document access justification
-            <input v-model.trim="justification" minlength="10" maxlength="500" class="mt-1 block w-full rounded-md border-slate-300 text-sm" />
+            <input v-model.trim="justification" minlength="10" maxlength="500" class="mt-1 block w-full rounded-md border-control text-sm" />
           </label>
-          <ul class="divide-y divide-slate-100 rounded-md border border-slate-200">
+          <ul class="divide-y divide-slate-100 rounded-md border border-subtle">
             <li v-for="file in record.verification_documents" :key="file.id" class="flex flex-wrap items-center justify-between gap-2 p-2">
               <span>{{ file.name }} · {{ readableValue('created_at', file.created_at) }}</span>
-              <button type="button" class="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-semibold disabled:opacity-50" :disabled="busy || justification.length < 10" @click="readVerificationDocument(file)">Download</button>
+              <button type="button" class="rounded-md border border-control px-2.5 py-1 text-xs font-semibold disabled:opacity-50" :disabled="busy || justification.length < 10" @click="readVerificationDocument(file)">Download</button>
             </li>
           </ul>
         </template>
       </section>
       <section v-if="record.active_sessions"  class="text-sm">
         <h3 class="font-semibold">Active sessions</h3>
-        <ul v-if="record.active_sessions.sessions.length" class="mt-1 text-slate-600">
+        <ul v-if="record.active_sessions.sessions.length" class="mt-1 text-secondary">
           <li v-for="(session, index) in record.active_sessions.sessions" :key="index">{{ readableValue('last_activity_at', session.last_activity_at) }}</li>
         </ul>
-        <p v-else class="mt-1 text-slate-500">{{ record.active_sessions.available ? 'No active browser sessions.' : 'Session inventory is unavailable with the current session driver.' }}</p>
+        <p v-else class="mt-1 text-muted">{{ record.active_sessions.available ? 'No active browser sessions.' : 'Session inventory is unavailable with the current session driver.' }}</p>
       </section>
 
       <section v-if="record.history" class="text-sm">
         <h3 class="font-semibold">Change history</h3>
-        <ul v-if="record.history.length" class="mt-2 divide-y divide-slate-100 rounded-md border border-slate-200">
+        <ul v-if="record.history.length" class="mt-2 divide-y divide-slate-100 rounded-md border border-subtle">
           <li v-for="event in record.history" :key="event.id" class="px-3 py-2">
             <div class="flex flex-wrap justify-between gap-3">
               <strong class="font-medium">{{ event.action }}</strong>
-              <span class="text-slate-600">Administrator #{{ event.actor_id }} · {{ readableValue('created_at', event.created_at) }}</span>
+              <span class="text-secondary">Administrator #{{ event.actor_id }} · {{ readableValue('created_at', event.created_at) }}</span>
             </div>
-            <p v-if="event.meta?.reason" class="mt-1 text-slate-600">{{ event.meta.reason }}</p>
+            <p v-if="event.meta?.reason" class="mt-1 text-secondary">{{ event.meta.reason }}</p>
             <dl v-if="event.meta?.after && typeof event.meta.after === 'object'" class="mt-2 space-y-1">
               <div v-for="(after, field) in event.meta.after" :key="field" class="flex flex-wrap gap-2 text-xs">
                 <dt class="font-medium">{{ longFields[field] ?? field }}</dt>
@@ -218,15 +218,15 @@ onMounted(() => {
             </dl>
           </li>
         </ul>
-        <p v-else class="mt-1 text-slate-500">No changes recorded.</p>
+        <p v-else class="mt-1 text-muted">No changes recorded.</p>
       </section>
       <section v-if="record.privacy_requests?.length" class="space-y-2 text-sm">
         <h3 class="font-semibold">Privacy requests</h3>
-        <div v-for="request in record.privacy_requests" :key="request.id" class="rounded-md border border-slate-200 p-3">
+        <div v-for="request in record.privacy_requests" :key="request.id" class="rounded-md border border-subtle p-3">
           <p>{{ request.kind }} · {{ request.status }} · {{ readableValue('created_at', request.created_at) }}</p>
-          <p v-if="request.resolution_note" class="text-slate-600">{{ request.resolution_note }}</p>
+          <p v-if="request.resolution_note" class="text-secondary">{{ request.resolution_note }}</p>
           <form v-if="request.status === 'pending' && auth.can('admin.users.export')" class="mt-2 flex flex-wrap items-end gap-2" @submit.prevent>
-            <label class="min-w-52 flex-1">Review note<input v-model.trim="form.note" maxlength="1000" class="mt-1 block w-full rounded-md border-slate-300 text-sm" /></label>
+            <label class="min-w-52 flex-1">Review note<input v-model.trim="form.note" maxlength="1000" class="mt-1 block w-full rounded-md border-control text-sm" /></label>
             <button type="button" :disabled="busy || !form.note" class="rounded-md border px-3 py-2 disabled:opacity-50" @click="resolvePrivacy(request.id, 'approved')">Approve</button>
             <button type="button" :disabled="busy || !form.note" class="rounded-md border px-3 py-2 disabled:opacity-50" @click="resolvePrivacy(request.id, 'rejected')">Reject</button>
           </form>
@@ -234,50 +234,50 @@ onMounted(() => {
       </section>
     </template>
 
-    <form v-if="Object.keys(actions).length" class="flex flex-wrap items-end gap-3 rounded-md border border-slate-200 p-4 text-sm" @submit.prevent="update">
+    <form v-if="Object.keys(actions).length" class="flex flex-wrap items-end gap-3 rounded-md border border-subtle p-4 text-sm" @submit.prevent="update">
       <label class="min-w-52 font-medium">Action
-        <select v-model="form.action" required class="mt-1 block w-full rounded-md border-slate-300 text-sm">
+        <select v-model="form.action" required class="mt-1 block w-full rounded-md border-control text-sm">
           <option value="">Select an action</option>
           <option v-for="(label, key) in actions" :key="key" :value="key">{{ label }}</option>
         </select>
       </label>
       <label v-if="needsNote" class="min-w-52 flex-1 font-medium">Reason
-        <input v-model.trim="form.note" required maxlength="1000" class="mt-1 block w-full rounded-md border-slate-300 text-sm" />
+        <input v-model.trim="form.note" required maxlength="1000" class="mt-1 block w-full rounded-md border-control text-sm" />
       </label>
       <label v-if="form.action === 'role'" class="font-medium">Role
-        <select v-model="form.role" class="mt-1 block w-full rounded-md border-slate-300 text-sm">
+        <select v-model="form.role" class="mt-1 block w-full rounded-md border-control text-sm">
           <option value="candidate">Candidate</option><option value="employer">Employer</option><option value="admin">Administrator</option>
         </select>
       </label>
       <label v-if="form.action === 'role' && form.role === 'admin'" class="font-medium">Administrator level
-        <select v-model="form.admin_level" class="mt-1 block w-full rounded-md border-slate-300 text-sm">
+        <select v-model="form.admin_level" class="mt-1 block w-full rounded-md border-control text-sm">
           <option v-for="level in ['owner', 'moderator', 'technical', 'analyst']" :key="level" :value="level">{{ readableValue('admin_level', level) }}</option>
         </select>
       </label>
       <template v-if="form.action === 'notify'">
-        <label class="min-w-52 flex-1 font-medium">Title<input v-model.trim="form.title" required maxlength="120" class="mt-1 block w-full rounded-md border-slate-300 text-sm" /></label>
-        <label class="min-w-52 flex-1 font-medium">Message<textarea v-model.trim="form.message" required maxlength="4000" rows="2" class="mt-1 block w-full rounded-md border-slate-300 text-sm" /></label>
+        <label class="min-w-52 flex-1 font-medium">Title<input v-model.trim="form.title" required maxlength="120" class="mt-1 block w-full rounded-md border-control text-sm" /></label>
+        <label class="min-w-52 flex-1 font-medium">Message<textarea v-model.trim="form.message" required maxlength="4000" rows="2" class="mt-1 block w-full rounded-md border-control text-sm" /></label>
       </template>
       <template v-if="form.action === 'assign'">
-        <label class="font-medium">Assignee ID<input v-model="form.assignee_id" type="number" min="1" class="mt-1 block w-full rounded-md border-slate-300 text-sm" /></label>
+        <label class="font-medium">Assignee ID<input v-model="form.assignee_id" type="number" min="1" class="mt-1 block w-full rounded-md border-control text-sm" /></label>
         <label class="font-medium">Priority
-          <select v-model="form.priority" class="mt-1 block w-full rounded-md border-slate-300 text-sm">
+          <select v-model="form.priority" class="mt-1 block w-full rounded-md border-control text-sm">
             <option v-for="choice in ['low', 'normal', 'high', 'urgent']" :key="choice" :value="choice">{{ readableValue('priority', choice) }}</option>
           </select>
         </label>
       </template>
-      <button :disabled="busy || !form.action" type="submit" class="rounded-md bg-slate-900 px-4 py-2.5 font-semibold text-white disabled:opacity-50">Apply action</button>
+      <button :disabled="busy || !form.action" type="submit" class="rounded-md bg-primary px-4 py-2.5 font-semibold text-on-primary disabled:opacity-50">Apply action</button>
     </form>
 
-    <form v-if="canReadSensitive" class="flex flex-wrap items-end gap-3 rounded-md border border-slate-200 p-4 text-sm" @submit.prevent="readSensitive">
+    <form v-if="canReadSensitive" class="flex flex-wrap items-end gap-3 rounded-md border border-subtle p-4 text-sm" @submit.prevent="readSensitive">
       <label class="min-w-52 flex-1 font-medium">Access justification
-        <input v-model.trim="justification" required minlength="10" maxlength="500" class="mt-1 block w-full rounded-md border-slate-300 text-sm" />
+        <input v-model.trim="justification" required minlength="10" maxlength="500" class="mt-1 block w-full rounded-md border-control text-sm" />
       </label>
-      <button :disabled="busy" type="submit" class="rounded-md border border-slate-300 px-4 py-2.5 font-semibold text-slate-900">{{ sensitiveAction }}</button>
-      <div v-if="sensitive" class="w-full whitespace-pre-wrap rounded-md bg-slate-100 p-3" role="status">{{ sensitive.content ?? [sensitive.email, sensitive.phone].filter(Boolean).join(' · ') }}</div>
+      <button :disabled="busy" type="submit" class="rounded-md border border-control px-4 py-2.5 font-semibold text-strong">{{ sensitiveAction }}</button>
+      <div v-if="sensitive" class="w-full whitespace-pre-wrap rounded-md bg-surface-muted p-3" role="status">{{ sensitive.content ?? [sensitive.email, sensitive.phone].filter(Boolean).join(' · ') }}</div>
     </form>
 
-    <p v-if="failure" role="alert" class="text-sm text-red-700">{{ failure }}</p>
-    <p v-if="result" role="status" class="text-sm text-emerald-700">{{ result }}</p>
+    <p v-if="failure" role="alert" class="text-sm text-danger">{{ failure }}</p>
+    <p v-if="result" role="status" class="text-sm text-success">{{ result }}</p>
   </section>
 </template>

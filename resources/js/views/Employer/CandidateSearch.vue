@@ -46,15 +46,15 @@ watch(() => route.query.company_id, () => search(), { immediate: true });
 
 <template>
     <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <h1 class="text-3xl font-bold text-gray-900 mb-6">Candidate Search</h1>
+        <h1 class="text-3xl font-bold text-strong mb-6">Candidate Search</h1>
 
-        <div class="bg-white shadow sm:rounded-lg p-6 mb-6">
+        <div class="bg-surface shadow sm:rounded-lg p-6 mb-6">
             <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
                 <div class="sm:col-span-3">
-                    <label for="keywords" class="block text-sm font-medium text-gray-700">Keywords (Boolean Search)</label>
+                    <label for="keywords" class="block text-sm font-medium text-secondary">Keywords (Boolean Search)</label>
                     <div class="mt-1">
                         <input id="keywords" type="text" v-model="searchQuery" @keyup.enter="search()"
-                            class="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                            class="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-control rounded-md"
                             placeholder="e.g. PHP AND Laravel">
                     </div>
                 </div>
@@ -64,16 +64,16 @@ watch(() => route.query.company_id, () => search(), { immediate: true });
                 </div>
             </div>
             <details class="mt-5">
-                <summary class="cursor-pointer text-sm font-semibold text-gray-800">Advanced filters</summary>
+                <summary class="cursor-pointer text-sm font-semibold text-strong">Advanced filters</summary>
                 <div class="mt-3 grid gap-3 sm:grid-cols-3">
-                    <label v-for="(label, name) in filterLabels" :key="name" class="grid gap-1 text-sm font-medium text-gray-700">
+                    <label v-for="(label, name) in filterLabels" :key="name" class="grid gap-1 text-sm font-medium text-secondary">
                         {{ label }}
-                        <input v-model="filters[name]" :type="{ experience: 'number', available_by: 'date' }[name] ?? 'text'" class="rounded-md border-gray-300 text-sm">
+                        <input v-model="filters[name]" :type="{ experience: 'number', available_by: 'date' }[name] ?? 'text'" class="rounded-md border-control text-sm">
                     </label>
                 </div>
             </details>
             <div class="mt-4">
-                <button type="button" @click="search()" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                <button type="button" @click="search()" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-on-primary bg-primary hover:bg-action-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                     Search Candidates
                 </button>
             </div>
@@ -81,22 +81,22 @@ watch(() => route.query.company_id, () => search(), { immediate: true });
 
         <div v-if="loading" class="text-center">Loading...</div>
 
-        <div v-else-if="error" class="text-red-600" role="alert">{{ error }}</div>
+        <div v-else-if="error" class="text-danger" role="alert">{{ error }}</div>
 
-        <div v-else class="bg-white shadow overflow-hidden sm:rounded-md">
+        <div v-else class="bg-surface shadow overflow-hidden sm:rounded-md">
             <ul role="list" class="divide-y divide-gray-200">
                 <li v-for="candidate in candidates" :key="candidate.id" data-test="candidate">
                     <CandidateSummary :candidate="candidate" />
                 </li>
             </ul>
-            <div v-if="lastPage > 1" class="flex items-center justify-between gap-3 border-t border-gray-200 p-4 text-sm">
+            <div v-if="lastPage > 1" class="flex items-center justify-between gap-3 border-t border-subtle p-4 text-sm">
                 <span>Page {{ page }} of {{ lastPage }} · {{ total }} candidates</span>
                 <span class="flex gap-2">
                     <button class="rounded-md border px-3 py-1 disabled:opacity-40" :disabled="page <= 1" @click="search(page - 1)">Previous</button>
                     <button class="rounded-md border px-3 py-1 disabled:opacity-40" :disabled="page >= lastPage" @click="search(page + 1)">Next</button>
                 </span>
             </div>
-            <div v-if="candidates.length === 0" class="p-4 text-center text-gray-500">
+            <div v-if="candidates.length === 0" class="p-4 text-center text-muted">
                 No candidates found.
             </div>
         </div>

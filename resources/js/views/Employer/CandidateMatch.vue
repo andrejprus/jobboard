@@ -36,26 +36,26 @@ watch([jobId, () => route.query.company_id], fetchMatches, { immediate: true });
 
 <template>
     <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <h1 class="text-3xl font-bold text-gray-900 mb-2">Candidate Matches for {{ job?.title ?? `Job #${jobId}` }}</h1>
-        <p class="mb-6 text-sm text-gray-500">
+        <h1 class="text-3xl font-bold text-strong mb-2">Candidate Matches for {{ job?.title ?? `Job #${jobId}` }}</h1>
+        <p class="mb-6 text-sm text-muted">
             Listed skill overlap determines the order. Scores use recorded evidence for each configured criterion and leave missing information for review.
-            <router-link v-if="job?.slug" :to="{ name: 'job-details', params: { slug: job.slug } }" class="font-medium text-indigo-600 hover:text-indigo-900">View job</router-link>
+            <router-link v-if="job?.slug" :to="{ name: 'job-details', params: { slug: job.slug } }" class="font-medium text-primary hover:text-info">View job</router-link>
         </p>
 
-        <p v-if="criteria?.listed_skills?.length" class="mb-4 text-sm text-gray-600">
+        <p v-if="criteria?.listed_skills?.length" class="mb-4 text-sm text-secondary">
             Listed skills: {{ criteria.listed_skills.map((skill) => skill.name).join(', ') }}
         </p>
 
         <div v-if="loading" class="text-center">Loading matches...</div>
 
-        <div v-else-if="error" class="text-red-600" role="alert">{{ error }}</div>
+        <div v-else-if="error" class="text-danger" role="alert">{{ error }}</div>
 
-        <div v-else class="bg-white shadow overflow-hidden sm:rounded-md">
-            <p v-if="total > candidates.length" class="px-4 py-3 text-sm text-gray-500 border-b border-gray-200">Showing the top {{ candidates.length }} of {{ total }} candidates.</p>
+        <div v-else class="bg-surface shadow overflow-hidden sm:rounded-md">
+            <p v-if="total > candidates.length" class="px-4 py-3 text-sm text-muted border-b border-subtle">Showing the top {{ candidates.length }} of {{ total }} candidates.</p>
             <ul role="list" class="divide-y divide-gray-200">
                 <li v-for="candidate in candidates" :key="candidate.id" data-test="candidate">
                     <CandidateSummary :candidate="candidate" />
-                    <details v-if="candidate.matching?.configured_criteria" class="mx-5 mb-4 rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-700">
+                    <details v-if="candidate.matching?.configured_criteria" class="mx-5 mb-4 rounded-md border border-subtle px-3 py-2 text-sm text-secondary">
                         <summary class="cursor-pointer font-semibold">
                             {{ candidate.matching.percent === null ? 'Insufficient evidence' : `${candidate.matching.percent}% of measured criteria` }}
                             · {{ candidate.matching.measured_criteria }}/{{ candidate.matching.configured_criteria }} measured
@@ -64,13 +64,13 @@ watch([jobId, () => route.query.company_id], fetchMatches, { immediate: true });
                             <div v-for="(evidence, key) in candidate.matching.criteria" :key="key">
                                 <dt class="font-medium">{{ names[key] }}</dt>
                                 <dd>{{ evidence.score === null ? 'Needs review' : `${Math.round(evidence.score * 100)}%` }}</dd>
-                                <dd v-if="evidence.matched?.length" class="text-gray-500">{{ evidence.matched.join(', ') }}</dd>
+                                <dd v-if="evidence.matched?.length" class="text-muted">{{ evidence.matched.join(', ') }}</dd>
                             </div>
                         </dl>
                     </details>
                 </li>
             </ul>
-             <div v-if="candidates.length === 0" class="p-4 text-center text-gray-500">
+             <div v-if="candidates.length === 0" class="p-4 text-center text-muted">
                 No matching candidates found. Candidates are matched on the job's required skills.
             </div>
         </div>

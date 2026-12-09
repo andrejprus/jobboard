@@ -67,32 +67,32 @@ onMounted(() => {
     <PageHeader :title="copy.pages[props.page].title" :description="copy.pages[props.page].description" />
     <StateBlock v-if="!auth.can('admin.overview')" title="Dashboard access is restricted" message="This account does not have platform statistics permissions." />
     <template v-else>
-      <form class="grid items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-3 2xl:grid-cols-7" aria-label="Statistics filters" @submit.prevent="load">
-        <label class="text-sm font-medium text-slate-700">Period
-          <select v-model="filter.period" class="mt-1 block w-full rounded-md border-slate-300 text-sm">
+      <form class="grid items-end gap-3 rounded-xl border border-subtle bg-surface p-4 sm:grid-cols-3 2xl:grid-cols-7" aria-label="Statistics filters" @submit.prevent="load">
+        <label class="text-sm font-medium text-secondary">Period
+          <select v-model="filter.period" class="mt-1 block w-full rounded-md border-control text-sm">
             <option value="all">All time</option><option value="today">Today</option><option value="week">This week</option><option value="month">This month</option><option value="year">This year</option>
           </select>
         </label>
-        <label class="text-sm font-medium text-slate-700">Country
-          <input v-model.trim="filter.country" maxlength="100" class="mt-1 block w-full rounded-md border-slate-300 text-sm" />
+        <label class="text-sm font-medium text-secondary">Country
+          <input v-model.trim="filter.country" maxlength="100" class="mt-1 block w-full rounded-md border-control text-sm" />
         </label>
-        <label class="text-sm font-medium text-slate-700">City
-          <input v-model.trim="filter.city" maxlength="100" class="mt-1 block w-full rounded-md border-slate-300 text-sm" />
+        <label class="text-sm font-medium text-secondary">City
+          <input v-model.trim="filter.city" maxlength="100" class="mt-1 block w-full rounded-md border-control text-sm" />
         </label>
-        <label class="text-sm font-medium text-slate-700">Language
-          <input v-model.trim="filter.locale" maxlength="12" class="mt-1 block w-full rounded-md border-slate-300 text-sm" />
+        <label class="text-sm font-medium text-secondary">Language
+          <input v-model.trim="filter.locale" maxlength="12" class="mt-1 block w-full rounded-md border-control text-sm" />
         </label>
-        <label class="text-sm font-medium text-slate-700">Category
-          <select v-model="filter.category" class="mt-1 block w-full rounded-md border-slate-300 text-sm">
+        <label class="text-sm font-medium text-secondary">Category
+          <select v-model="filter.category" class="mt-1 block w-full rounded-md border-control text-sm">
             <option value="">All categories</option><option v-for="option in options.data.value?.categories" :key="option.id" :value="option.id">{{ option.name }}</option>
           </select>
         </label>
-        <label class="text-sm font-medium text-slate-700">Company
-          <select v-model="filter.company" class="mt-1 block w-full rounded-md border-slate-300 text-sm">
+        <label class="text-sm font-medium text-secondary">Company
+          <select v-model="filter.company" class="mt-1 block w-full rounded-md border-control text-sm">
             <option value="">All companies</option><option v-for="option in options.data.value?.companies" :key="option.id" :value="option.id">{{ option.name }}</option>
           </select>
         </label>
-        <button type="submit" class="rounded-md bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700" :disabled="loading">Apply filters</button>
+        <button type="submit" class="rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary hover:bg-action-hover" :disabled="loading">Apply filters</button>
       </form>
 
       <StateBlock v-if="error" state="error" :message="error" action-label="Retry" @action="load" />
@@ -112,9 +112,9 @@ onMounted(() => {
               { label: 'Today', value: data.registrations.today }, { label: 'This week', value: data.registrations.week },
               { label: 'This month', value: data.registrations.month }, { label: 'This year', value: data.registrations.year },
             ]" />
-            <section class="rounded-xl border border-slate-200 bg-white p-4">
-              <h2 class="text-sm font-semibold text-slate-900">Verification queue</h2>
-              <p class="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{{ data.metrics.companies_pending }}</p>
+            <section class="rounded-xl border border-subtle bg-surface p-4">
+              <h2 class="text-sm font-semibold text-strong">Verification queue</h2>
+              <p class="mt-1 text-2xl font-semibold tabular-nums text-strong">{{ data.metrics.companies_pending }}</p>
               <RouterLink v-if="auth.can('admin.companies')" to="/admin/verification" class="text-sm font-medium text-sky-700 hover:underline">Review companies</RouterLink>
             </section>
           </div>
@@ -124,8 +124,8 @@ onMounted(() => {
           <MetricBreakdown v-for="group in groups" :key="group.title" :title="group.title" :rows="group.rows" />
         </div>
 
-        <section v-if="data.technical" class="flex flex-wrap gap-6 rounded-xl border border-slate-200 bg-white p-4 text-sm">
-          <h2 class="font-semibold text-slate-900">System health</h2>
+        <section v-if="data.technical" class="flex flex-wrap gap-6 rounded-xl border border-subtle bg-surface p-4 text-sm">
+          <h2 class="font-semibold text-strong">System health</h2>
           <p>Database <strong class="ml-1 capitalize">{{ data.technical.database.status }}</strong></p>
           <p>Storage <strong class="ml-1 capitalize">{{ data.technical.storage.status }}</strong></p>
           <p>API requests <strong class="ml-1 tabular-nums">{{ data.technical.api_requests }}</strong></p>

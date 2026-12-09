@@ -60,7 +60,7 @@ function addTemplate() {
     </div>
 
     <OperationNotice :notice="notice" :problem="problem" />
-    <form v-if="creating" class="space-y-3 rounded-lg bg-gray-50 p-3" @submit.prevent="addTemplate">
+    <form v-if="creating" class="space-y-3 rounded-lg bg-canvas p-3" @submit.prevent="addTemplate">
       <label class="block space-y-1 text-sm"><span>Template name</span><input v-model="draft.name" maxlength="150" required :class="field"></label>
       <label v-if="categories.length" class="block space-y-1 text-sm"><span>Profession category</span>
         <select v-model="draft.category_id" :class="field">
@@ -80,24 +80,24 @@ function addTemplate() {
           <option v-for="item in templates" :key="item.id" :value="item.id">{{ item.name }}</option>
         </select>
       </label>
-      <fieldset v-for="rating in ratings" :key="rating.criterion" class="space-y-2 rounded-lg border border-gray-200 p-3">
+      <fieldset v-for="rating in ratings" :key="rating.criterion" class="space-y-2 rounded-lg border border-subtle p-3">
         <legend class="px-1 text-sm font-semibold">{{ rating.criterion }}</legend>
         <label class="block space-y-1 text-sm"><span>Score (1 to 5)</span><input v-model.number="rating.score" type="number" min="1" max="5" required :class="field"></label>
         <label class="block space-y-1 text-sm"><span>Comment</span><textarea v-model="rating.comment" rows="2" maxlength="2000" :class="field" /></label>
       </fieldset>
       <button v-if="ratings.length" type="submit" :class="primaryButton" :disabled="saving">Save assessment</button>
     </form>
-    <p v-else-if="templates" class="text-sm text-gray-600">No assessment templates have been added.</p>
+    <p v-else-if="templates" class="text-sm text-secondary">No assessment templates have been added.</p>
 
     <WorkspaceStatus :loading="loading" :error="error" @retry="load">
-      <ul v-if="scores?.length" class="divide-y divide-gray-100 border-t border-gray-100">
+      <ul v-if="scores?.length" class="divide-y divide-gray-100 border-t border-subtle">
         <li v-for="score in scores" :key="score.id" class="py-3 text-sm">
           <p class="font-semibold">{{ score.template }} · {{ score.author ?? 'Deleted account' }}</p>
-          <p class="text-xs text-gray-500">{{ formatDate(score.created_at) }}</p>
+          <p class="text-xs text-muted">{{ formatDate(score.created_at) }}</p>
           <dl class="mt-2 space-y-1">
             <div v-for="rating in score.ratings" :key="rating.criterion">
               <dt class="font-medium">{{ rating.criterion }} · {{ rating.score }}/5</dt>
-              <dd v-if="rating.comment" class="whitespace-pre-line text-gray-600">{{ rating.comment }}</dd>
+              <dd v-if="rating.comment" class="whitespace-pre-line text-secondary">{{ rating.comment }}</dd>
             </div>
           </dl>
         </li>

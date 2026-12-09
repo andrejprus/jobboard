@@ -1,10 +1,12 @@
 <script setup>
+import { useWorkspaceIndicators } from '@/components/navigation/useWorkspaceIndicators';
 import LanguageSelect from '@/components/navigation/LanguageSelect.vue';
 import { useLanguageStore } from '@/stores/language';
 const language = useLanguageStore();
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
-import { ChevronDownIcon } from '@heroicons/vue/24/outline';
+import UiAvatar from '@/components/ui/UiAvatar.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import SkipLink from '@/components/navigation/SkipLink.vue';
 import FlashNotice from '@/components/feedback/FlashNotice.vue';
 import { useDisclosure } from '@/components/navigation/useDisclosure';
@@ -24,9 +26,12 @@ const auth = useAuthStore();
 const flash = useFlashStore();
 const route = useRoute();
 const router = useRouter();
+const collapsed = ref(false);
+const indicators = useWorkspaceIndicators('candidate');
 
 // one unlabeled section = one tab bar
-const tabs = computed(() => visibleNav(navSections, { can: auth.can }).flatMap((section) => section.items));
+const sections = computed(() => visibleNav(navSections, { can: auth.can }));
+const tabs = computed(() => sections.value.flatMap((section) => section.items));
 const isActive = (item) => pathIsActive(route.path, item.to, item);
 
 const { open: menuOpen, root: menuRoot, toggle: menuToggle, hide: hideMenu, flip: flipMenu } = useDisclosure();
@@ -45,7 +50,7 @@ async function logout() {
 </script>
 
 <template>
-  <div class="candidate-shell min-h-screen">
+  <div class="candidate-shell min-h-screen" :data-sidebar-collapsed="collapsed">
     <SkipLink :label="copy.layout.skipLink" />
 
     <header class="candidate-header">
@@ -55,9 +60,16 @@ async function logout() {
         </RouterLink>
 
         <div class="flex items-center gap-1">
-          <RouterLink to="/" class="candidate-header__site rounded-full px-3 py-1.5 text-sm" data-test="back-to-site">{{ copy.layout.backToSite }}</RouterLink>
+          <RouterLink to="/" class="candidate-header__site hidden sm:inline-flex rounded-md px-3 py-1.5 text-sm" data-test="back-to-site">{{ copy.layout.backToSite }}</RouterLink>
 
-        <LanguageSelect />
+        <RouterLink to="/candidate/jobs" aria-label="Find jobs" class="workspace-action inline-flex min-h-9 items-center rounded-md px-2 hover:bg-surface-muted"><UiIcon name="search" size="navigation" /></RouterLink>
+          <RouterLink to="/candidate/messages" :aria-label="`Messages, ${indicators.messages.value} unread`" class="workspace-action relative hidden min-h-9 items-center rounded-md px-2 hover:bg-surface-muted sm:inline-flex">
+            <UiIcon name="messages" size="navigation" /><span v-if="indicators.messages.value" aria-hidden="true" class="absolute right-0 top-0 rounded bg-info-surface text-meta text-info">{{ indicators.messages.value }}</span>
+          </RouterLink>
+          <RouterLink to="/candidate/notifications" :aria-label="`Notifications, ${indicators.notifications.value} unread`" class="workspace-action relative inline-flex min-h-9 items-center rounded-md px-2 hover:bg-surface-muted">
+            <UiIcon name="notifications" size="navigation" /><span v-if="indicators.notifications.value" aria-hidden="true" class="absolute right-0 top-0 rounded bg-info-surface text-meta text-info">{{ indicators.notifications.value }}</span>
+          </RouterLink>
+          <LanguageSelect />
           <div ref="menuRoot" class="relative">
             <button
               ref="menuToggle"
@@ -69,38 +81,47 @@ async function logout() {
               data-test="user-menu-toggle"
               @click="flipMenu()"
             >
+              <UiAvatar :name="auth.user?.name" :src="auth.user?.avatar" size="sm" decorative />
               <span class="max-w-32 truncate">{{ auth.user?.name }}</span>
-              <ChevronDownIcon class="h-4 w-4" aria-hidden="true" />
+              <UiIcon name="expand" size="inline" />
             </button>
-            <div v-if="menuOpen" id="candidate-user-menu" class="candidate-usermenu absolute right-0 mt-2 w-56 rounded-xl py-1 shadow-lg" data-test="user-menu">
-              <p class="truncate px-4 py-2 text-xs text-gray-500">{{ auth.user?.email }}</p>
-              <button type="button" class="candidate-usermenu__item block w-full px-4 py-2 text-left text-sm" data-test="logout" @click="logout">{{ language.text('navigation.logout', copy.layout.logout) }}</button>
+            <div v-if="menuOpen" id="candidate-user-menu" class="candidate-usermenu absolute right-0 mt-2 w-56 rounded-xl py-1 shadow-ui-overlay" data-test="user-menu">
+              <p class="wrap-anywhere px-4 py-2 text-xs text-muted">{{ auth.user?.email }}</p>
+              <RouterLink to="/candidate/profile" class="workspace-action flex items-center gap-2 rounded-md px-3 py-2 text-sm text-secondary hover:bg-surface-muted"><UiIcon name="candidate" /> Profile settings</RouterLink>
+              <RouterLink to="/account/sessions" class="workspace-action flex items-center gap-2 rounded-md px-3 py-2 text-sm text-secondary hover:bg-surface-muted"><UiIcon name="security" /> Active sessions</RouterLink>
+              <button type="button" class="candidate-usermenu__item block w-full px-4 py-2 text-left text-sm" data-test="logout" @click="logout"><UiIcon name="logout" class="mr-1" />{{ language.text('navigation.logout', copy.layout.logout) }}</button>
             </div>
           </div>
         </div>
       </div>
 
-      <nav :aria-label="copy.layout.navLabel" class="mx-auto hidden max-w-5xl px-4 md:block" data-test="tabs">
-        <ul role="list" class="candidate-tabs -mb-px flex flex-wrap gap-x-1">
-          <li v-for="item in tabs" :key="item.id" class="shrink-0">
-            <RouterLink v-slot="{ href, navigate }" :to="item.to" custom>
-              <a
-                :href="href"
-                class="candidate-tabs__link flex items-center gap-2 whitespace-nowrap px-3 py-3 text-sm"
-                :aria-current="isActive(item) ? 'page' : undefined"
-                :data-item="item.id"
-                @click="navigate"
-              >
-                {{ language.text('navigation.candidate.' + item.id, item.label) }}
-                <span v-if="item.soon" class="candidate-tabs__soon rounded-full px-1.5" data-test="soon-badge">{{ copy.layout.soon }}</span>
-              </a>
-            </RouterLink>
-          </li>
-        </ul>
-      </nav>
     </header>
 
-    <div class="mx-auto max-w-5xl px-4 pb-24 pt-6 md:pb-10">
+    <div class="candidate-workspace mx-auto grid max-w-7xl items-start gap-5 px-4 pb-24 pt-6 md:pb-10">
+      <nav :aria-label="copy.layout.navLabel" id="candidate-sidebar" class="workspace-navigation candidate-sidebar hidden rounded-lg border border-subtle bg-surface p-3 md:block" data-test="tabs">
+        <button type="button" class="workspace-action mb-2 flex min-h-9 min-w-9 items-center justify-center rounded-md text-secondary hover:bg-surface-muted"
+          :aria-label="collapsed ? 'Expand sidebar' : 'Collapse sidebar'" :aria-expanded="!collapsed" aria-controls="candidate-sidebar" @click="collapsed = !collapsed">
+          <UiIcon :name="collapsed ? 'sidebar-open' : 'sidebar-close'" size="navigation" />
+        </button>
+        <section v-for="section in sections" :key="section.id" class="mb-4">
+          <h2 class="workspace-nav-label mb-1 px-2 text-meta font-semibold text-muted">{{ language.text('navigation.candidate.section.' + section.id, section.label) }}</h2>
+          <ul role="list">
+            <li v-for="item in section.items" :key="item.id">
+              <RouterLink v-slot="{ href, navigate }" :to="item.to" custom>
+                <a :href="href" :aria-current="isActive(item) ? 'page' : undefined" :data-item="item.id"
+                  :aria-label="language.text('navigation.candidate.' + item.id, item.label)"
+                  class="candidate-sidebar__link flex min-h-9 items-center gap-2 rounded-md px-2 py-1 text-caption text-secondary"
+                  @click="navigate">
+                  <UiIcon :name="item.icon" size="navigation" />
+                  <span class="workspace-nav-label wrap-anywhere">{{ language.text('navigation.candidate.' + item.id, item.label) }}</span>
+                  <span v-if="item.id === 'messages' && indicators.messages.value" class="rounded bg-info-surface px-1 text-meta text-info">{{ indicators.messages.value }} unread</span>
+                </a>
+              </RouterLink>
+            </li>
+          </ul>
+        </section>
+      </nav>
+      <div class="min-w-0">
       <aside v-if="$slots['profile-completeness']" class="mb-6" :aria-label="copy.layout.profileCompleteness" data-slot="profile-completeness">
         <slot name="profile-completeness" />
       </aside>
@@ -109,9 +130,10 @@ async function logout() {
         <FlashNotice class="mb-4" :notices="flash.items" :label="copy.layout.notices" :dismiss-label="copy.layout.dismissNotice" @dismiss="flash.dismiss" />
         <RouterView />
       </main>
+      </div>
     </div>
 
-    <nav :aria-label="copy.layout.mobileNavLabel" class="candidate-bottombar fixed inset-x-0 bottom-0 z-30 md:hidden" data-test="bottom-bar">
+    <nav :aria-label="copy.layout.mobileNavLabel" class="candidate-bottombar workspace-navigation fixed inset-x-0 bottom-0 z-30 md:hidden" data-test="bottom-bar">
       <div class="flex">
       <ul role="list" class="flex min-w-0 flex-1 overflow-x-auto">
         <li v-for="item in tabs" :key="item.id" class="min-w-20 flex-1 shrink-0">
@@ -123,22 +145,22 @@ async function logout() {
               :data-item="item.id"
               @click="navigate"
             >
-              <component :is="item.icon" class="h-6 w-6" aria-hidden="true" />
+              <UiIcon :name="item.icon" size="navigation" />
               <span class="whitespace-nowrap">{{ language.text('navigation.candidate.' + item.id, item.label) }}</span>
               <span v-if="item.soon" class="sr-only">({{ copy.layout.soon }})</span>
             </a>
           </RouterLink>
         </li>
       </ul>
-      <div ref="moreRoot" class="shrink-0 border-l border-teal-100">
-        <button ref="moreToggle" type="button" class="flex h-full flex-col items-center justify-center gap-0.5 px-3 text-xs font-medium text-teal-800" :aria-expanded="moreOpen" aria-controls="candidate-more-menu" @click="flipMore()">
-          <ChevronDownIcon class="h-5 w-5 rotate-180" aria-hidden="true" />
+      <div ref="moreRoot" class="shrink-0 border-l border-subtle">
+        <button ref="moreToggle" type="button" class="flex h-full flex-col items-center justify-center gap-0.5 px-3 text-xs font-medium text-info" :aria-expanded="moreOpen" aria-controls="candidate-more-menu" @click="flipMore()">
+          <UiIcon name="expand" size="inline" class="rotate-180" />
           {{ language.text('navigation.candidate.more', 'More') }}
         </button>
-        <div v-if="moreOpen" id="candidate-more-menu" class="absolute inset-x-0 bottom-full max-h-[60vh] overflow-y-auto rounded-t-xl border border-teal-100 bg-white p-3 shadow-lg">
+        <div v-if="moreOpen" id="candidate-more-menu" class="absolute inset-x-0 bottom-full max-h-[60vh] overflow-y-auto rounded-t-xl border border-subtle bg-surface p-3 shadow-ui-overlay">
           <div class="grid grid-cols-2 gap-1">
-            <RouterLink v-for="item in tabs" :key="item.id" :to="item.to" class="flex items-center gap-2 rounded-md p-2 text-sm text-gray-800 hover:bg-teal-50" @click="hideMore()">
-              <component :is="item.icon" class="h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+            <RouterLink v-for="item in tabs" :key="item.id" :to="item.to" class="flex items-center gap-2 rounded-md p-2 text-sm text-strong hover:bg-info-surface" @click="hideMore()">
+              <UiIcon :name="item.icon" class="text-info" />
               {{ language.text('navigation.candidate.' + item.id, item.label) }}
             </RouterLink>
           </div>
@@ -149,92 +171,24 @@ async function logout() {
   </div>
 </template>
 
-<style lang="scss" scoped>
-// The candidate's identity: warm teal on soft white, rounded shapes, a narrow centered column.
-.candidate-shell {
-  --candidate-page: var(--color-teal-50, #f0fdfa);
-  --candidate-accent: var(--color-teal-600, #0d9488);
-  --candidate-accent-strong: var(--color-teal-700, #0f766e);
-  --candidate-line: var(--color-teal-100, #ccfbf1);
-
-  background: var(--candidate-page);
+<style scoped>
+.candidate-shell { background: var(--ui-color-canvas); }
+.candidate-header, .candidate-bottombar, .candidate-usermenu { background: var(--ui-color-surface); }
+.candidate-header { border-bottom: 1px solid var(--ui-color-border); }
+.candidate-header__brand { color: var(--ui-color-info); font-weight: 650; }
+.candidate-bottombar { border-top: 1px solid var(--ui-color-border); padding-bottom: env(safe-area-inset-bottom); }
+.candidate-sidebar__link:hover, .candidate-bottombar__link:hover, .candidate-usermenu__item:hover { background: var(--ui-color-surface-muted); }
+.candidate-sidebar__link[aria-current='page'], .candidate-bottombar__link[aria-current='page'] {
+  background: var(--ui-color-info-bg);
+  color: var(--ui-color-info);
+  font-weight: 650;
+  box-shadow: inset 3px 0 var(--ui-color-focus);
 }
-
-.candidate-header {
-  background: #fff;
-  border-bottom: 1px solid var(--candidate-line);
-
-  &__brand {
-    font-weight: 700;
-    color: var(--candidate-accent-strong);
-  }
-
-  &__site {
-    color: var(--color-gray-600, #4b5563);
-
-    &:hover {
-      background: var(--candidate-page);
-    }
-  }
-}
-
-.candidate-tabs {
-  scrollbar-width: thin;
-
-  &__link {
-    color: var(--color-gray-600, #4b5563);
-    border-bottom: 3px solid transparent;
-
-    &:hover {
-      color: var(--candidate-accent-strong);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--candidate-accent);
-      outline-offset: -2px;
-    }
-
-    &[aria-current='page'] {
-      color: var(--candidate-accent-strong);
-      font-weight: 600;
-      border-bottom-color: var(--candidate-accent);
-    }
-  }
-
-  &__soon {
-    font-size: 0.6875rem;
-    background: var(--candidate-page);
-    color: var(--candidate-accent-strong);
-  }
-}
-
-.candidate-usermenu {
-  background: #fff;
-  border: 1px solid var(--candidate-line);
-
-  &__button:hover,
-  &__item:hover {
-    background: var(--candidate-page);
-  }
-}
-
-.candidate-bottombar {
-  background: #fff;
-  border-top: 1px solid var(--candidate-line);
-  padding-bottom: env(safe-area-inset-bottom);
-
-  &__link {
-    color: var(--color-gray-500, #6b7280);
-
-    &[aria-current='page'] {
-      color: var(--candidate-accent-strong);
-      font-weight: 600;
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--candidate-accent);
-      outline-offset: -2px;
-    }
-  }
+.candidate-usermenu { border: 1px solid var(--ui-color-border); }
+@media (min-width: 768px) {
+  .candidate-workspace { grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr); }
+  [data-sidebar-collapsed='true'] .candidate-workspace { grid-template-columns: 4rem minmax(0, 1fr); }
+  [data-sidebar-collapsed='true'] .workspace-nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [data-sidebar-collapsed='true'] .candidate-sidebar__link { justify-content: center; }
 }
 </style>

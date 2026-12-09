@@ -52,7 +52,7 @@ describe('EmployerDashboard', () => {
         expect(apps[0].text()).toContain('sam@example.com');
         expect(apps[0].text()).toContain('Line one\nLine two');
         expect(apps[0].find('a[href="/api/v1/employer/applications/1/resume"]').exists()).toBe(true);
-        expect(apps[1].find('[data-test="status-badge"]').classes()).toContain('bg-green-100');
+        expect(apps[1].find('[data-test="status-badge"]').attributes('data-tone')).toBe('success');
 
         expect(wrapper.findAll('a').map((a) => a.attributes('href'))).toEqual(expect.arrayContaining(['/employer/search', '/employer/alerts', '/jobs/senior-laravel-developer']));
     });
@@ -71,7 +71,7 @@ describe('EmployerDashboard', () => {
         const { wrapper } = await mountPage(EmployerDashboard, { path: '/employer/dashboard', user: employer });
         const badge = wrapper.find('[data-test="application"] [data-test="status-badge"]');
         expect(badge.text()).toBe('reviewed');
-        expect(badge.classes()).toEqual(expect.arrayContaining(['bg-blue-100', 'text-blue-800']));
+        expect(badge.attributes('data-tone')).toBe('info');
     });
 
     it('shows the loading, empty and error states', async () => {

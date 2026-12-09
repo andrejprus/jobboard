@@ -30,10 +30,10 @@ function upload() {
     <WorkspaceStatus :loading="loading" :error="error" @retry="load">
       <ul v-if="data?.length" class="divide-y divide-gray-100 text-sm">
         <li v-for="document in data" :key="document.id" class="flex flex-wrap justify-between gap-2 py-2">
-          <span>{{ document.name }}</span><span class="text-gray-500">{{ formatDate(document.created_at) }}</span>
+          <span>{{ document.name }}</span><span class="text-muted">{{ formatDate(document.created_at) }}</span>
         </li>
       </ul>
-      <p v-else class="text-sm text-gray-600">No documents submitted.</p>
+      <p v-else class="text-sm text-secondary">No documents submitted.</p>
     </WorkspaceStatus>
     <form class="space-y-2" @submit.prevent="upload">
       <label class="block max-w-lg space-y-1 text-sm">

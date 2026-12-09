@@ -11,19 +11,19 @@ const route = useRoute();
       <RouterLink
         v-if="route.meta.cabinet === 'employer'"
         :to="{ name: 'employer.candidate-detail', params: { id: candidate.id }, query: route.query.company_id ? { company_id: route.query.company_id } : {} }"
-        class="font-semibold text-primary-700 hover:underline"
+        class="font-semibold text-info hover:underline"
       >{{ candidate.name }}</RouterLink>
-      <p v-else class="font-semibold text-gray-900">{{ candidate.name }}</p>
-      <p v-if="candidate.profile?.headline" class="mt-1 text-sm text-gray-700">{{ candidate.profile.headline }}</p>
-      <p v-if="candidate.email" class="mt-1 text-sm text-gray-600">{{ candidate.email }}</p>
-      <p v-if="candidate.profile?.city || candidate.profile?.country" class="mt-1 text-sm text-gray-600">
+      <p v-else class="font-semibold text-strong">{{ candidate.name }}</p>
+      <p v-if="candidate.profile?.headline" class="mt-1 text-sm text-secondary">{{ candidate.profile.headline }}</p>
+      <p v-if="candidate.email" class="mt-1 text-sm text-secondary">{{ candidate.email }}</p>
+      <p v-if="candidate.profile?.city || candidate.profile?.country" class="mt-1 text-sm text-secondary">
         {{ [candidate.profile.city, candidate.profile.country].filter(Boolean).join(', ') }}
       </p>
       <ul v-if="candidate.skills?.length" class="mt-2 flex flex-wrap gap-2" aria-label="Professional skills">
-        <li v-for="skill in candidate.skills" :key="skill.id" class="rounded-md bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700">{{ skill.name }}</li>
+        <li v-for="skill in candidate.skills" :key="skill.id" class="rounded-md bg-surface-muted px-2 py-1 text-xs font-medium text-secondary">{{ skill.name }}</li>
       </ul>
     </div>
-    <p v-if="candidate.skills_count !== undefined" class="self-start rounded-md bg-emerald-50 px-2 py-1 text-sm font-medium text-emerald-900">
+    <p v-if="candidate.skills_count !== undefined" class="self-start rounded-md bg-success-surface px-2 py-1 text-sm font-medium text-success">
       {{ candidate.skills_count }} Matched Skills
     </p>
   </div>

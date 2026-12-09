@@ -1,0 +1,22 @@
+<script setup>
+import { RouterLink, RouterView } from 'vue-router';
+import SkipLink from '@/components/navigation/SkipLink.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
+</script>
+
+<template>
+  <div class="error-shell min-h-screen bg-canvas text-strong">
+    <SkipLink />
+    <header class="border-b border-subtle bg-surface">
+      <div class="mx-auto flex min-h-16 max-w-6xl items-center px-4 sm:px-6">
+        <RouterLink to="/" class="workspace-action inline-flex items-center gap-2 font-semibold">
+          <UiIcon name="jobs" size="navigation" class="text-primary" />
+          Job Board
+        </RouterLink>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <RouterView />
+    </main>
+  </div>
+</template>

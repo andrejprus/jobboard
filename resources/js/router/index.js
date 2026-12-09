@@ -32,16 +32,29 @@ export const routes = [
         component: PublicLayout,
         children: [
             { path: '', name: 'home', component: HomeView },
-            { path: 'login', name: 'login', component: () => import('../views/Auth/LoginView.vue'), meta: { guestOnly: true } },
-            { path: 'register', name: 'register', component: () => import('../views/Auth/RegisterView.vue'), meta: { guestOnly: true } },
             { path: 'jobs', name: 'jobs', component: () => import('../views/Jobs/JobIndex.vue') },
             { path: 'jobs/:slug', name: 'job-details', component: () => import('../views/Jobs/JobShow.vue') },
+            { path: 'companies', name: 'companies', component: () => import('../views/CompanyIndexView.vue') },
             { path: 'companies/:slug', name: 'company-details', component: () => import('../views/CompanyPublicView.vue') },
             { path: 'candidates/:id', name: 'candidate-public', component: () => import('../views/Employer/CandidateDetail.vue') },
             { path: 'about', name: 'about', component: () => import('../views/AboutView.vue') },
             { path: 'contact', name: 'contact', component: () => import('../views/ContactView.vue') },
             ...legacyRoutes,
-            { path: ':pathMatch(.*)*', name: 'not-found', component: () => import('../views/NotFoundView.vue') },
+        ],
+    },
+    {
+        path: '/',
+        component: () => import('@/layouts/AuthLayout.vue'),
+        children: [
+            { path: 'login', name: 'login', component: () => import('../views/Auth/LoginView.vue'), meta: { guestOnly: true } },
+            { path: 'register', name: 'register', component: () => import('../views/Auth/RegisterView.vue'), meta: { guestOnly: true } },
+        ],
+    },
+    {
+        path: '/:pathMatch(.*)*',
+        component: () => import('@/layouts/ErrorLayout.vue'),
+        children: [
+            { path: '', name: 'not-found', component: () => import('../views/NotFoundView.vue') },
         ],
     },
     ...adminRoutes,

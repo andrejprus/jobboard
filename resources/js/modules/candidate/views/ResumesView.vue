@@ -154,10 +154,10 @@ const size = (bytes) => new Intl.NumberFormat(undefined, { style: 'unit', unit: 
     <PageHeader title="My resumes" description="Keep separate resumes for different roles and languages. A submitted application retains the version you sent.">
         <template #actions><button type="button" :class="primary" :disabled="saving" @click="edit('create')">Add resume</button></template>
     </PageHeader>
-    <p v-if="notice" role="status" class="mb-3 text-sm text-emerald-700">{{ notice }}</p>
-    <p v-if="issue && !editor" role="alert" class="mb-3 text-sm text-red-700">{{ issue }}</p>
+    <p v-if="notice" role="status" class="mb-3 text-sm text-success">{{ notice }}</p>
+    <p v-if="issue && !editor" role="alert" class="mb-3 text-sm text-danger">{{ issue }}</p>
     <form v-if="editor" :class="card" class="mb-5 space-y-4" @submit.prevent="save">
-        <h2 class="font-semibold text-slate-900">{{ editingTitle }}</h2>
+        <h2 class="font-semibold text-strong">{{ editingTitle }}</h2>
         <CandidateFields v-if="editor.type !== 'version'" v-model="details" :fields="metadataFields" />
         <template v-if="editor.type !== 'metadata'">
             <div class="flex flex-wrap gap-2">
@@ -170,7 +170,7 @@ const size = (bytes) => new Intl.NumberFormat(undefined, { style: 'unit', unit: 
                 <CandidateFields v-model="builder" :fields="builderFields" />
             </template>
         </template>
-        <p v-if="issue" role="alert" class="text-sm text-red-700">{{ issue }}</p>
+        <p v-if="issue" role="alert" class="text-sm text-danger">{{ issue }}</p>
         <div class="flex flex-wrap gap-2">
             <button :class="primary" :disabled="saving">Save resume</button>
             <button type="button" :class="button" :disabled="saving" @click="editor = null">Cancel</button>
@@ -183,10 +183,10 @@ const size = (bytes) => new Intl.NumberFormat(undefined, { style: 'unit', unit: 
         <li v-for="resume in data" :key="resume.id" :class="card">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h2 class="font-semibold text-slate-900">{{ resume.title }}</h2>
-                    <p class="mt-1 text-sm text-slate-600">{{ resume.language.toUpperCase() }} · {{ visibilityLabels[resume.visibility] }} · Updated {{ day(resume.updated_at) }}</p>
+                    <h2 class="font-semibold text-strong">{{ resume.title }}</h2>
+                    <p class="mt-1 text-sm text-secondary">{{ resume.language.toUpperCase() }} · {{ visibilityLabels[resume.visibility] }} · Updated {{ day(resume.updated_at) }}</p>
                 </div>
-                <span v-if="resume.is_primary" class="rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-800">Primary resume</span>
+                <span v-if="resume.is_primary" class="rounded-full bg-info-surface px-3 py-1 text-xs font-semibold text-info">Primary resume</span>
             </div>
             <div class="mt-4 flex flex-wrap gap-2">
                 <button type="button" :class="button" :disabled="saving" @click="edit('metadata', resume)">Edit details</button>
@@ -197,17 +197,17 @@ const size = (bytes) => new Intl.NumberFormat(undefined, { style: 'unit', unit: 
                 <button v-if="resume.visibility === 'shared'" type="button" :class="button" :disabled="saving" @click="beginSharing(resume)">Manage sharing</button>
                 <button type="button" :class="button" :disabled="saving" @click="toDelete = resume.id">Remove</button>
             </div>
-            <div v-if="toDelete === resume.id" class="mt-3 space-y-2 rounded-md bg-amber-50 p-3 text-sm">
+            <div v-if="toDelete === resume.id" class="mt-3 space-y-2 rounded-md bg-warning-surface p-3 text-sm">
                 <p>Remove this resume from your library?</p>
                 <button type="button" :class="primary" :disabled="saving" @click="remove(resume)">Confirm removal</button>
                 <button type="button" :class="button" class="ml-2" @click="toDelete = null">Cancel</button>
             </div>
-            <section v-if="sharing === resume.id && resume.visibility === 'shared'" class="mt-4 space-y-3 rounded-md border border-slate-200 p-3 text-sm" aria-label="Company resume sharing">
+            <section v-if="sharing === resume.id && resume.visibility === 'shared'" class="mt-4 space-y-3 rounded-md border border-subtle p-3 text-sm" aria-label="Company resume sharing">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h3 class="font-semibold">Company access</h3>
                     <button type="button" :class="button" @click="sharing = null">Close</button>
                 </div>
-                <p class="text-slate-600">Choose a company and the exact version its authorized recruiters may download.</p>
+                <p class="text-secondary">Choose a company and the exact version its authorized recruiters may download.</p>
                 <ul v-if="resume.grants?.length" class="divide-y divide-slate-200">
                     <li v-for="record in resume.grants" :key="record.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
                         <span>{{ record.company.name }} · Version {{ resume.versions.find((entry) => entry.id === record.version_id)?.version }}</span>
@@ -239,14 +239,14 @@ const size = (bytes) => new Intl.NumberFormat(undefined, { style: 'unit', unit: 
                     <button :class="primary" :disabled="saving">Grant access</button>
                 </form>
             </section>
-            <details class="mt-4 rounded-md bg-slate-50 p-3 text-sm" open>
-                <summary class="cursor-pointer font-medium text-slate-800">Version history</summary>
+            <details class="mt-4 rounded-md bg-canvas p-3 text-sm" open>
+                <summary class="cursor-pointer font-medium text-strong">Version history</summary>
                 <ol class="mt-2 divide-y divide-slate-200">
                     <li v-for="version in resume.versions" :key="version.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
                         <div>
                             <span class="font-medium">Version {{ version.version }}</span>
-                            <p class="text-slate-600">{{ version.format.toUpperCase() }} · {{ size(version.size_bytes) }} · {{ day(version.created_at) }}</p>
-                            <details v-if="version.downloads" class="text-slate-600">
+                            <p class="text-secondary">{{ version.format.toUpperCase() }} · {{ size(version.size_bytes) }} · {{ day(version.created_at) }}</p>
+                            <details v-if="version.downloads" class="text-secondary">
                                 <summary class="cursor-pointer">{{ version.downloads }} authorized employer downloads</summary>
                                 <ul class="my-1 space-y-1">
                                     <li v-for="(event, index) in version.access_history" :key="index">{{ event.company || 'Employer' }} · {{ day(event.created_at) }}</li>

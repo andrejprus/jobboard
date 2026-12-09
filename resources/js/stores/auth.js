@@ -2,8 +2,7 @@ import { defineStore } from 'pinia';
 import api, { errorMessage } from '@/services/api';
 import { cabinetOf, homePath } from '@/modules/audiences';
 
-// Sanctum SPA cookie auth: GET /sanctum/csrf-cookie, then POST /api/login (or /api/register);
-// the session cookie authenticates every later request. Nothing is kept in localStorage.
+// Browser authentication runs through the versioned account endpoints and Sanctum cookies.
 export const useAuthStore = defineStore('auth', {
     state: () => ({
         user: null,
@@ -54,6 +53,8 @@ export const useAuthStore = defineStore('auth', {
                 }
             } else if (status === 419) {
                 this.generalError = 'Your session expired. Please refresh the page and try again.';
+            } else if (status === 429) {
+                this.generalError = 'Too many attempts. Try again shortly.';
             } else if (status === 403) {
                 // a blocked account: the server says so in its message
                 this.generalError = errorMessage(error, 'This account is suspended.');
@@ -62,28 +63,26 @@ export const useAuthStore = defineStore('auth', {
             }
         },
 
-        async register(data) {
+        async accountPost(path, data) {
             this.clearErrors();
             try {
                 await api.get('/sanctum/csrf-cookie', { baseURL: '' });
-                const response = await api.post('/register', data);
-                this.setUser(response.data.user);
+                const response = await api.post(`/v1/account/${path}`, data);
+                return response.data;
             } catch (error) {
                 this.handleAuthError(error);
                 throw error;
             }
         },
 
+        async register(audience, data) {
+            const response = await this.accountPost(`register/${audience}`, data);
+            this.setUser(response.user);
+        },
+
         async login(credentials) {
-            this.clearErrors();
-            try {
-                await api.get('/sanctum/csrf-cookie', { baseURL: '' });
-                const response = await api.post('/login', credentials);
-                this.setUser(response.data.user);
-            } catch (error) {
-                this.handleAuthError(error);
-                throw error;
-            }
+            const response = await this.accountPost('login', credentials);
+            this.setUser(response.user);
         },
 
         async logout() {

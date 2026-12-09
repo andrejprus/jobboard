@@ -88,7 +88,7 @@ function preview() {
             <tr v-for="(row, index) in rows" :key="index"><td v-for="(value, column) in row" :key="column" class="p-2">{{ value ?? '—' }}</td></tr>
           </tbody>
         </table>
-        <p v-else class="mt-3 text-sm text-gray-600">Select Preview to display the report.</p>
+        <p v-else class="mt-3 text-sm text-secondary">Select Preview to display the report.</p>
       </div>
     </div>
   </WorkspaceStatus>

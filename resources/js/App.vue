@@ -1,4 +1,5 @@
 <script setup>
+import './components/ui/library/ui.css'
 import { RouterView } from 'vue-router'
 </script>
 

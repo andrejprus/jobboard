@@ -73,15 +73,15 @@ describe('AdminLayout', () => {
 
     it('marks exactly the current page with aria-current (the dashboard only on its own path)', async () => {
         const dashboard = await open('/admin');
-        expect(dashboard.wrapper.findAll('[aria-current]').map((a) => a.attributes('data-item'))).toEqual(['dashboard']);
+        expect(dashboard.wrapper.findAll('[data-item][aria-current]').map((a) => a.attributes('data-item'))).toEqual(['dashboard']);
         expect(dashboard.wrapper.find('[aria-current]').attributes('aria-current')).toBe('page');
 
         const users = await open('/admin/users');
-        expect(users.wrapper.findAll('[aria-current]').map((a) => a.attributes('data-item'))).toEqual(['users']);
+        expect(users.wrapper.findAll('[data-item][aria-current]').map((a) => a.attributes('data-item'))).toEqual(['users']);
 
         await users.router.push('/admin/audit-log');
         await flushPromises();
-        expect(users.wrapper.findAll('[aria-current]').map((a) => a.attributes('data-item'))).toEqual(['audit-log']);
+        expect(users.wrapper.findAll('[data-item][aria-current]').map((a) => a.attributes('data-item'))).toEqual(['audit-log']);
     });
 
     it('has one skip link, one main#main, no public header or footer, a back-to-site link and a flash area', async () => {
@@ -242,14 +242,14 @@ describe('EmployerLayout', () => {
 
     it('marks the current page with aria-current; the jobs item also covers its forms and detail pages', async () => {
         const jobs = await open('/employer/jobs');
-        expect(jobs.wrapper.findAll('[aria-current]').map((a) => a.attributes('data-item'))).toEqual(['jobs']);
+        expect(jobs.wrapper.findAll('[data-item][aria-current]').map((a) => a.attributes('data-item'))).toEqual(['jobs']);
         for (const path of ['/employer/jobs/new', '/employer/jobs/5/matches']) {
             await jobs.router.push(path);
             await flushPromises();
-            expect(jobs.wrapper.findAll('[aria-current]').map((a) => a.attributes('data-item')), path).toEqual(['jobs']);
+            expect(jobs.wrapper.findAll('[data-item][aria-current]').map((a) => a.attributes('data-item')), path).toEqual(['jobs']);
         }
         const home = await open('/employer');
-        expect(home.wrapper.findAll('[aria-current]').map((a) => a.attributes('data-item'))).toEqual(['dashboard']);
+        expect(home.wrapper.findAll('[data-item][aria-current]').map((a) => a.attributes('data-item'))).toEqual(['dashboard']);
     });
 
     it('has a skip link, one main#main, no public header or footer, back-to-site, a flash area and a user menu', async () => {
@@ -309,12 +309,12 @@ describe('EmployerLayout', () => {
 describe('CandidateLayout', () => {
     const open = (path = '/candidate', user = USERS.candidate, extra = {}) => mountApp({ path, user, ...extra });
 
-    it('renders the tabs of nav.js across the top and as a bottom bar, in one unlabeled section (development: everything)', async () => {
+    it('renders grouped sidebar links and mobile navigation from the same configuration', async () => {
         const { wrapper } = await open();
         const clean = (t) => t.replace('(Soon)', '').replace('Soon', '').trim();
         expect(texts(wrapper, '[data-test="tabs"] a[data-item]').map(clean)).toEqual(labelsOf(candidateNav));
         expect(texts(wrapper, '[data-test="bottom-bar"] a[data-item]').map(clean)).toEqual(labelsOf(candidateNav));
-        expect(wrapper.find('nav h2').exists()).toBe(false);
+        expect(texts(wrapper, 'nav h2')).toEqual(candidateNav.map((section) => section.label));
         // no sidebar
         expect(wrapper.find('aside[data-test]').exists()).toBe(false);
     });
@@ -336,7 +336,7 @@ describe('CandidateLayout', () => {
         }
         await router.push('/candidate');
         await flushPromises();
-        expect(wrapper.findAll('[aria-current]').map((a) => a.attributes('data-item'))).toEqual(['dashboard', 'dashboard']);
+        expect(wrapper.findAll('[data-item][aria-current]').map((a) => a.attributes('data-item'))).toEqual(['dashboard', 'dashboard']);
     });
 
     it('is a narrow centered column with a skip link, one main#main, no public header or footer, and back-to-site', async () => {

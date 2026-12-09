@@ -47,27 +47,27 @@ onBeforeUnmount(() => emitUpdate.cancel());
 </script>
 
 <template>
-  <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+  <div class="bg-surface p-4 rounded-lg shadow-sm border border-subtle grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
     
     <!-- Search -->
     <div>
-        <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Search</label>
+        <label for="search" class="block text-sm font-medium text-secondary mb-1">Search</label>
         <input 
             v-model="filters.search"
             id="search"
             type="text" 
             placeholder="Keywords, companies..." 
-            class="w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm py-2 px-3 border"
+            class="w-full rounded-md border-control shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm py-2 px-3 border"
         >
     </div>
 
     <!-- Category -->
     <div>
-        <label for="category" class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+        <label for="category" class="block text-sm font-medium text-secondary mb-1">Category</label>
         <select 
             v-model="filters.category_id"
             id="category"
-            class="w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm py-2 px-3 border"
+            class="w-full rounded-md border-control shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm py-2 px-3 border"
         >
             <option value="">All Categories</option>
             <option v-for="cat in categories" :key="cat.id" :value="cat.id">
@@ -78,11 +78,11 @@ onBeforeUnmount(() => emitUpdate.cancel());
 
     <!-- Job Type -->
     <div>
-        <label for="type" class="block text-sm font-medium text-gray-700 mb-1">Job Type</label>
+        <label for="type" class="block text-sm font-medium text-secondary mb-1">Job Type</label>
         <select 
             v-model="filters.type"
             id="type"
-            class="w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm py-2 px-3 border"
+            class="w-full rounded-md border-control shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm py-2 px-3 border"
         >
             <option value="">All Types</option>
             <option v-for="type in jobTypes" :key="type.id" :value="type.id">

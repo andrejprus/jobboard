@@ -112,45 +112,45 @@ onMounted(languages.load);
 <template>
   <section class="mx-auto max-w-screen-2xl space-y-4">
     <PageHeader :title="copy.pages.translations.title" :description="copy.pages.translations.description">
-      <template #actions><button :disabled="busy" type="button" class="rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white" @click="edit({})">Add language</button></template>
+      <template #actions><button :disabled="busy" type="button" class="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary" @click="edit({})">Add language</button></template>
     </PageHeader>
     <DataTable :columns="columns" :rows="languages.data.value ?? []" :loading="languages.loading.value" :error="languages.error.value" caption="Managed languages" row-key="code" @retry="languages.load">
       <template #cell-active="{ row }">{{ row.is_default ? 'Default' : row.active ? 'Active' : 'Inactive' }}</template>
       <template #cell-translation_percent="{ value }">{{ value }}%</template>
-      <template #cell-edit="{ row }"><button :disabled="busy" type="button" class="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-semibold" @click="edit(row)">Manage</button></template>
+      <template #cell-edit="{ row }"><button :disabled="busy" type="button" class="rounded-md border border-control px-2.5 py-1 text-xs font-semibold" @click="edit(row)">Manage</button></template>
     </DataTable>
-    <div v-if="selected" class="space-y-5 rounded-xl border border-slate-200 bg-white p-5">
+    <div v-if="selected" class="space-y-5 rounded-xl border border-subtle bg-surface p-5">
       <form class="flex flex-wrap items-end gap-4 text-sm" @submit.prevent="saveLanguage">
-        <label class="font-medium">Locale<input v-model.trim="model.code" required :disabled="!newLanguage" pattern="[a-z]{2,3}(-[a-zA-Z]{2,4})?" class="mt-1 block w-28 rounded-md border-slate-300 text-sm" /></label>
-        <label class="font-medium">Language name<input v-model.trim="model.name" required maxlength="80" class="mt-1 block rounded-md border-slate-300 text-sm" /></label>
+        <label class="font-medium">Locale<input v-model.trim="model.code" required :disabled="!newLanguage" pattern="[a-z]{2,3}(-[a-zA-Z]{2,4})?" class="mt-1 block w-28 rounded-md border-control text-sm" /></label>
+        <label class="font-medium">Language name<input v-model.trim="model.name" required maxlength="80" class="mt-1 block rounded-md border-control text-sm" /></label>
         <label class="mb-2 flex items-center gap-2"><input v-model="model.active" type="checkbox" class="rounded" />Active</label>
         <label class="mb-2 flex items-center gap-2"><input v-model="model.is_default" type="checkbox" class="rounded" />Default language</label>
-        <button :disabled="busy" type="submit" class="rounded-md border border-slate-300 px-3 py-2.5 font-semibold">Save language</button>
+        <button :disabled="busy" type="submit" class="rounded-md border border-control px-3 py-2.5 font-semibold">Save language</button>
       </form>
       <StateBlock v-if="busy && !translation && !newLanguage" state="loading" />
-      <form v-if="translation" class="space-y-3 border-t border-slate-200 pt-4 text-sm" @submit.prevent="importTranslations">
+      <form v-if="translation" class="space-y-3 border-t border-subtle pt-4 text-sm" @submit.prevent="importTranslations">
         <div class="flex flex-wrap items-end gap-3">
           <label class="font-medium">Version
-            <select :value="translation.version" :disabled="busy" class="mt-1 block rounded-md border-slate-300 text-sm" @change="readVersion(Number($event.target.value))">
+            <select :value="translation.version" :disabled="busy" class="mt-1 block rounded-md border-control text-sm" @change="readVersion(Number($event.target.value))">
               <option v-if="!translation.versions.length" :value="0">No versions</option>
               <option v-for="version in translation.versions" :key="version.version" :value="version.version">Version {{ version.version }}</option>
             </select>
           </label>
-          <button type="button" class="rounded-md border border-slate-300 px-3 py-2.5 font-semibold" @click="exportTranslations">Export JSON</button>
+          <button type="button" class="rounded-md border border-control px-3 py-2.5 font-semibold" @click="exportTranslations">Export JSON</button>
           <label class="max-w-72 font-medium">Load translation file
-            <input ref="importFile" type="file" accept=".json,application/json" class="mt-1 block w-full text-sm file:mr-2 file:rounded-md file:border file:border-slate-300 file:bg-slate-50 file:px-2 file:py-1" @change="readFile" />
+            <input ref="importFile" type="file" accept=".json,application/json" class="mt-1 block w-full text-sm file:mr-2 file:rounded-md file:border file:border-control file:bg-canvas file:px-2 file:py-1" @change="readFile" />
           </label>
         </div>
         <label class="block font-medium">Translations (JSON)
-          <textarea v-model="importText" spellcheck="false" rows="9" required class="mt-1 block w-full rounded-md border-slate-300 font-mono text-sm" />
+          <textarea v-model="importText" spellcheck="false" rows="9" required class="mt-1 block w-full rounded-md border-control font-mono text-sm" />
         </label>
-        <details v-if="selected.missing?.length" class="rounded-md bg-slate-50 p-3">
+        <details v-if="selected.missing?.length" class="rounded-md bg-canvas p-3">
           <summary class="cursor-pointer font-medium">{{ selected.missing.length }} missing keys</summary>
           <ul class="mt-2 max-h-56 overflow-y-auto font-mono text-xs"><li v-for="key in selected.missing" :key="key">{{ key }}</li></ul>
         </details>
-        <button :disabled="busy" type="submit" class="rounded-md bg-slate-900 px-4 py-2 font-semibold text-white disabled:opacity-50">Import as new version</button>
+        <button :disabled="busy" type="submit" class="rounded-md bg-primary px-4 py-2 font-semibold text-on-primary disabled:opacity-50">Import as new version</button>
       </form>
-      <p v-if="error" role="alert" class="text-sm text-red-700">{{ error }}</p>
+      <p v-if="error" role="alert" class="text-sm text-danger">{{ error }}</p>
     </div>
   </section>
 </template>

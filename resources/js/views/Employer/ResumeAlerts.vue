@@ -56,29 +56,29 @@ onMounted(fetchAlerts);
 
 <template>
     <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <h1 class="text-3xl font-bold text-gray-900 mb-6">Resume Alerts</h1>
+        <h1 class="text-3xl font-bold text-strong mb-6">Resume Alerts</h1>
 
         <!-- Create Alert Form -->
-        <div class="bg-white shadow sm:rounded-lg p-6 mb-6">
-            <h2 class="text-lg font-medium text-gray-900 mb-4">Create New Alert</h2>
-            <p v-if="formError" class="mb-4 text-sm text-red-600" role="alert" data-test="form-error">{{ formError }}</p>
+        <div class="bg-surface shadow sm:rounded-lg p-6 mb-6">
+            <h2 class="text-lg font-medium text-strong mb-4">Create New Alert</h2>
+            <p v-if="formError" class="mb-4 text-sm text-danger" role="alert" data-test="form-error">{{ formError }}</p>
             <form @submit.prevent="createAlert" class="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-4">
                 <div>
-                    <label for="alert-name" class="block text-sm font-medium text-gray-700">Alert Name</label>
+                    <label for="alert-name" class="block text-sm font-medium text-secondary">Alert Name</label>
                     <input id="alert-name" type="text" v-model="newAlert.name" required
-                        class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
+                        class="mt-1 block w-full shadow-sm sm:text-sm border-control rounded-md"
                         placeholder="e.g. Senior PHP Devs">
-                    <p v-if="formErrors.name" class="mt-1 text-sm text-red-600">{{ formErrors.name[0] }}</p>
+                    <p v-if="formErrors.name" class="mt-1 text-sm text-danger">{{ formErrors.name[0] }}</p>
                 </div>
                 <div>
-                    <label for="alert-keywords" class="block text-sm font-medium text-gray-700">Keywords</label>
+                    <label for="alert-keywords" class="block text-sm font-medium text-secondary">Keywords</label>
                     <input id="alert-keywords" type="text" v-model="newAlert.keywords"
-                        class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
+                        class="mt-1 block w-full shadow-sm sm:text-sm border-control rounded-md"
                         placeholder="e.g. Laravel, Vue, MySQL">
-                    <p v-if="formErrors.keywords" class="mt-1 text-sm text-red-600">{{ formErrors.keywords[0] }}</p>
+                    <p v-if="formErrors.keywords" class="mt-1 text-sm text-danger">{{ formErrors.keywords[0] }}</p>
                 </div>
                 <div class="sm:col-span-2">
-                    <button type="submit" :disabled="creating" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50">
+                    <button type="submit" :disabled="creating" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-on-primary bg-primary hover:bg-action-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50">
                         Create Alert
                     </button>
                 </div>
@@ -86,18 +86,18 @@ onMounted(fetchAlerts);
         </div>
 
         <!-- Alerts List -->
-        <p v-if="error" class="mb-4 text-red-600" role="alert" data-test="list-error">{{ error }}</p>
+        <p v-if="error" class="mb-4 text-danger" role="alert" data-test="list-error">{{ error }}</p>
         <div v-if="loading" class="text-center">Loading...</div>
-        <div v-else-if="alerts.length === 0" class="text-center text-gray-500">No alerts configured.</div>
-        <div v-else class="bg-white shadow overflow-hidden sm:rounded-md">
+        <div v-else-if="alerts.length === 0" class="text-center text-muted">No alerts configured.</div>
+        <div v-else class="bg-surface shadow overflow-hidden sm:rounded-md">
             <ul role="list" class="divide-y divide-gray-200">
                 <li v-for="item in alerts" :key="item.id" class="px-4 py-4 sm:px-6" data-test="alert">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h3 class="text-lg leading-6 font-medium text-gray-900">{{ item.name }}</h3>
-                            <p class="mt-1 max-w-2xl text-sm text-gray-500">Keywords: {{ item.keywords }}</p>
+                            <h3 class="text-lg leading-6 font-medium text-strong">{{ item.name }}</h3>
+                            <p class="mt-1 max-w-2xl text-sm text-muted">Keywords: {{ item.keywords }}</p>
                         </div>
-                        <button type="button" @click="deleteAlert(item.id)" class="text-red-600 hover:text-red-900">Delete</button>
+                        <button type="button" @click="deleteAlert(item.id)" class="text-danger hover:text-danger">Delete</button>
                     </div>
                 </li>
             </ul>

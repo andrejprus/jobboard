@@ -45,13 +45,13 @@ function target(row) {
     :page="meta.current_page ?? page" :last-page="meta.last_page ?? 1" :total="meta.total ?? null"
     empty-title="No hiring updates recorded" @retry="load" @update:page="page = $event">
     <template #cell-action="{ row }">
-      <RouterLink v-if="target(row)" :to="target(row)" class="font-medium text-primary-700 hover:underline">{{ labels[row.action] ?? row.action }}</RouterLink>
+      <RouterLink v-if="target(row)" :to="target(row)" class="font-medium text-info hover:underline">{{ labels[row.action] ?? row.action }}</RouterLink>
       <span v-else>{{ labels[row.action] ?? row.action }}</span>
     </template>
     <template #cell-actor="{ row }">{{ row.actor ?? '—' }}</template>
     <template #cell-created_at="{ row }">{{ formatDate(row.created_at) }}</template>
     <template #cell-read_at="{ row }">
-      <span v-if="row.read_at" class="text-gray-500">Read</span>
+      <span v-if="row.read_at" class="text-muted">Read</span>
       <button v-else type="button" :class="secondaryButton" :disabled="saving" @click="markRead(row.id)">Mark read</button>
     </template>
   </DataTable>

@@ -19,9 +19,9 @@ async function change(event) {
 
 <template>
   <div v-if="language.enabled" class="grid gap-1">
-    <select :value="language.current" aria-label="Interface language" class="max-w-36 rounded-md border-gray-200 px-2 py-1 text-xs text-gray-800" @change="change">
+    <select :value="language.current" aria-label="Interface language" class="max-w-36 rounded-md border-subtle px-2 py-1 text-xs text-strong" @change="change">
       <option v-for="item in language.languages" :key="item.code" :value="item.code">{{ item.name }}</option>
     </select>
-    <p v-if="failure" role="alert" class="text-xs text-red-700">{{ failure }}</p>
+    <p v-if="failure" role="alert" class="text-xs text-danger">{{ failure }}</p>
   </div>
 </template>

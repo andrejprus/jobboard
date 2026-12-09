@@ -2,9 +2,10 @@
 import LanguageSelect from '@/components/navigation/LanguageSelect.vue';
 import { useLanguageStore } from '@/stores/language';
 const language = useLanguageStore();
-import { computed, nextTick, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
-import { Bars3Icon, ChevronDownIcon, XMarkIcon } from '@heroicons/vue/24/outline';
+import UiAvatar from '@/components/ui/UiAvatar.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import SkipLink from '@/components/navigation/SkipLink.vue';
 import FlashNotice from '@/components/feedback/FlashNotice.vue';
 import { focusableIn, useDisclosure } from '@/components/navigation/useDisclosure';
@@ -25,6 +26,7 @@ const auth = useAuthStore();
 const flash = useFlashStore();
 const route = useRoute();
 const router = useRouter();
+const collapsed = ref(false);
 
 const sections = computed(() => visibleNav(navSections, { can: auth.can }));
 const isActive = (item) => pathIsActive(route.path, item.to, item);
@@ -56,7 +58,7 @@ async function logout() {
 </script>
 
 <template>
-  <div class="admin-shell min-h-screen">
+  <div class="admin-shell min-h-screen" :data-sidebar-collapsed="collapsed">
     <SkipLink :label="copy.layout.skipLink" />
 
     <div v-if="drawerOpen" class="admin-backdrop fixed inset-0 z-30 lg:hidden" aria-hidden="true" data-test="drawer-backdrop" @click="hideDrawer()" />
@@ -64,7 +66,7 @@ async function logout() {
     <aside
       id="admin-sidebar"
       ref="drawerRoot"
-      class="admin-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col transition-transform duration-200 lg:translate-x-0"
+      class="admin-sidebar workspace-navigation fixed inset-y-0 left-0 z-40 flex w-64 flex-col transition-transform duration-200 lg:translate-x-0"
       :class="drawerOpen ? 'translate-x-0' : '-translate-x-full invisible lg:visible'"
       :role="drawerOpen ? 'dialog' : undefined"
       :aria-modal="drawerOpen ? 'true' : undefined"
@@ -76,13 +78,13 @@ async function logout() {
           <a :href="href" class="admin-sidebar__brand-link" @click="navigate">{{ copy.layout.brand }}</a>
         </RouterLink>
         <button type="button" class="admin-sidebar__close rounded p-1 lg:hidden" :aria-label="copy.layout.closeNav" data-test="drawer-close" @click="hideDrawer({ restoreFocus: true })">
-          <XMarkIcon class="h-5 w-5" aria-hidden="true" />
+          <UiIcon name="close" size="navigation" />
         </button>
       </div>
 
       <nav :aria-label="copy.layout.navLabel" class="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
         <section v-for="section in sections" :key="section.id" class="admin-sidebar__section" :data-section="section.id">
-          <h2 class="admin-sidebar__heading px-2">{{ section.label }}</h2>
+          <h2 class="admin-sidebar__heading px-2">{{ language.text('navigation.admin.section.' + section.id, section.label) }}</h2>
           <ul role="list">
             <li v-for="item in section.items" :key="item.id">
               <RouterLink v-slot="{ href, navigate }" :to="item.to" custom>
@@ -90,10 +92,12 @@ async function logout() {
                   :href="href"
                   class="admin-sidebar__link flex items-center justify-between gap-2 rounded px-2 py-1.5"
                   :aria-current="isActive(item) ? 'page' : undefined"
+                  :aria-label="language.text('navigation.admin.' + item.id, item.label)"
                   :data-item="item.id"
                   @click="navigate"
                 >
-                  <span class="truncate">{{ language.text('navigation.admin.' + item.id, item.label) }}</span>
+                  <UiIcon :name="item.icon" size="navigation" />
+                  <span class="workspace-nav-label min-w-0 flex-1 wrap-anywhere">{{ language.text('navigation.admin.' + item.id, item.label) }}</span>
                   <span v-if="item.soon" class="admin-sidebar__soon shrink-0 rounded px-1.5" data-test="soon-badge">{{ copy.layout.soon }}</span>
                 </a>
               </RouterLink>
@@ -107,7 +111,7 @@ async function logout() {
       </div>
     </aside>
 
-    <div class="lg:pl-64">
+    <div class="admin-body">
       <header class="admin-topbar sticky top-0 z-20 flex h-14 items-center gap-3 px-4 lg:px-6">
         <button
           ref="drawerToggle"
@@ -119,13 +123,18 @@ async function logout() {
           data-test="drawer-toggle"
           @click="showDrawer()"
         >
-          <Bars3Icon class="h-6 w-6" aria-hidden="true" />
+          <UiIcon name="menu" size="primary" />
         </button>
 
+      <button type="button" class="workspace-action hidden min-h-9 min-w-9 items-center justify-center rounded-md text-secondary hover:bg-surface-muted lg:inline-flex"
+        :aria-label="collapsed ? 'Expand sidebar' : 'Collapse sidebar'" :aria-expanded="!collapsed" aria-controls="admin-sidebar" @click="collapsed = !collapsed">
+        <UiIcon :name="collapsed ? 'sidebar-open' : 'sidebar-close'" size="navigation" />
+      </button>
         <div class="ml-auto flex items-center gap-3">
           <div v-if="$slots.environment" data-slot="environment"><slot name="environment" /></div>
           <div v-if="$slots['system-status']" data-slot="system-status"><slot name="system-status" /></div>
 
+          <RouterLink v-if="auth.can('admin.users')" to="/admin/users" class="workspace-action inline-flex min-h-9 items-center rounded-md px-2 text-secondary hover:bg-surface-muted" aria-label="Search users"><UiIcon name="search" size="navigation" /></RouterLink>
           <LanguageSelect />
         <div ref="menuRoot" class="relative">
             <button
@@ -138,12 +147,15 @@ async function logout() {
               data-test="user-menu-toggle"
               @click="flipMenu()"
             >
+              <UiAvatar :name="auth.user?.name" :src="auth.user?.avatar" size="sm" decorative />
               <span class="hidden max-w-40 truncate sm:block">{{ auth.user?.name }}</span>
-              <ChevronDownIcon class="h-4 w-4" aria-hidden="true" />
+              <UiIcon name="expand" size="inline" />
             </button>
-            <div v-if="menuOpen" id="admin-user-menu" class="admin-usermenu absolute right-0 mt-2 w-60 rounded-md py-1 shadow-lg" data-test="user-menu">
-              <p class="truncate px-3 py-2 text-xs text-slate-500">{{ auth.user?.email }}</p>
-              <button type="button" class="admin-usermenu__item block w-full px-3 py-2 text-left" data-test="logout" @click="logout">{{ language.text('navigation.logout', copy.layout.logout) }}</button>
+            <div v-if="menuOpen" id="admin-user-menu" class="admin-usermenu absolute right-0 mt-2 w-60 rounded-md py-1 shadow-ui-overlay" data-test="user-menu">
+              <p class="wrap-anywhere px-3 py-2 text-xs text-muted">{{ auth.user?.email }}</p>
+              <RouterLink v-if="auth.can('admin.settings')" to="/admin/settings" class="workspace-action flex items-center gap-2 rounded-md px-3 py-2 text-sm text-secondary hover:bg-surface-muted"><UiIcon name="candidate" /> Profile settings</RouterLink>
+              <RouterLink to="/account/sessions" class="workspace-action flex items-center gap-2 rounded-md px-3 py-2 text-sm text-secondary hover:bg-surface-muted"><UiIcon name="security" /> Active sessions</RouterLink>
+              <button type="button" class="admin-usermenu__item block w-full px-3 py-2 text-left" data-test="logout" @click="logout"><UiIcon name="logout" class="mr-1" />{{ language.text('navigation.logout', copy.layout.logout) }}</button>
             </div>
           </div>
         </div>
@@ -157,108 +169,32 @@ async function logout() {
   </div>
 </template>
 
-<style lang="scss" scoped>
-// The administrator's identity: dark slate, dense type, a blue edge on the active item.
+<style scoped>
 .admin-shell {
-  --admin-page: var(--color-slate-100, #f1f5f9);
-  --admin-sidebar: var(--color-slate-900, #0f172a);
-  --admin-sidebar-line: var(--color-slate-800, #1e293b);
-  --admin-text: var(--color-slate-300, #cbd5e1);
-  --admin-text-strong: #fff;
-  --admin-accent: var(--color-primary-400, #60a5fa);
-
-  background: var(--admin-page);
-  font-size: 0.8125rem;
+  --workspace-sidebar-width: 15rem;
+  background: var(--ui-color-canvas);
 }
-
-.admin-backdrop {
-  background: rgb(15 23 42 / 0.6);
-}
-
-.admin-sidebar {
-  background: var(--admin-sidebar);
-  color: var(--admin-text);
-  border-right: 1px solid var(--admin-sidebar-line);
-
-  &__brand {
-    border-bottom: 1px solid var(--admin-sidebar-line);
-  }
-
-  &__brand-link {
-    color: var(--admin-text-strong);
-    font-weight: 700;
-    letter-spacing: 0.02em;
-  }
-
-  &__close {
-    color: var(--admin-text);
-
-    &:hover {
-      color: var(--admin-text-strong);
-    }
-  }
-
-  &__section {
-    margin-top: 1rem;
-  }
-
-  &__heading {
-    margin-bottom: 0.25rem;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-slate-500, #64748b);
-  }
-
-  &__link {
-    color: var(--admin-text);
-
-    &:hover {
-      background: var(--admin-sidebar-line);
-      color: var(--admin-text-strong);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--admin-accent);
-      outline-offset: -2px;
-    }
-
-    &[aria-current='page'] {
-      background: var(--admin-sidebar-line);
-      color: var(--admin-text-strong);
-      font-weight: 600;
-      box-shadow: inset 3px 0 0 var(--admin-accent);
-    }
-  }
-
-  &__soon {
-    font-size: 0.625rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    background: var(--admin-sidebar-line);
-    color: var(--color-slate-400, #94a3b8);
-  }
-
-  &__footer {
-    border-top: 1px solid var(--admin-sidebar-line);
-  }
-}
-
-.admin-topbar {
-  background: #fff;
-  border-bottom: 1px solid var(--color-slate-200, #e2e8f0);
-  color: var(--color-slate-700, #334155);
-}
-
-.admin-usermenu {
-  background: #fff;
-  border: 1px solid var(--color-slate-200, #e2e8f0);
-  color: var(--color-slate-800, #1e293b);
-
-  &__button:hover,
-  &__item:hover {
-    background: var(--color-slate-100, #f1f5f9);
-  }
+.admin-shell[data-sidebar-collapsed='true'] { --workspace-sidebar-width: 4.5rem; }
+.admin-sidebar, .admin-topbar, .admin-usermenu { background: var(--ui-color-surface); color: var(--ui-color-text); }
+.admin-sidebar { border-right: 1px solid var(--ui-color-border); }
+.admin-topbar, .admin-sidebar__brand { border-bottom: 1px solid var(--ui-color-border); }
+.admin-sidebar__brand-link, .admin-topbar__brand { font-weight: 650; color: var(--ui-color-text); }
+.admin-topbar__company { color: var(--ui-color-text-secondary); font-size: var(--ui-font-secondary); }
+.admin-sidebar__heading { color: var(--ui-color-text-muted); font-weight: 650; font-size: var(--ui-font-meta); margin-block: 0.25rem; }
+.admin-sidebar__section + .admin-sidebar__section { margin-block-start: 1.25rem; }
+.admin-sidebar__link { color: var(--ui-color-text-secondary); min-block-size: var(--ui-control-height-compact); font-size: var(--ui-font-secondary); }
+.admin-sidebar__link:hover, .admin-usermenu__button:hover, .admin-usermenu__item:hover { background: var(--ui-color-surface-muted); }
+.admin-sidebar__link[aria-current='page'] { background: var(--ui-color-info-bg); color: var(--ui-color-info); font-weight: 650; box-shadow: inset 3px 0 var(--ui-color-focus); }
+.admin-sidebar__soon { color: var(--ui-color-text-muted); font-size: var(--ui-font-meta); }
+.admin-sidebar__footer, .admin-usermenu { border: 1px solid var(--ui-color-border); }
+.admin-backdrop { background: var(--ui-color-overlay); }
+.employer-cta { color: var(--ui-color-on-primary); background: var(--ui-color-primary); min-block-size: var(--ui-control-height-compact); }
+.employer-cta:hover { background: var(--ui-color-primary-hover); }
+.employer-cta:active { background: var(--ui-color-primary-active); }
+@media (min-width: 1024px) {
+  .admin-sidebar { width: var(--workspace-sidebar-width); }
+  .admin-body { padding-left: var(--workspace-sidebar-width); }
+  [data-sidebar-collapsed='true'] .workspace-nav-label, [data-sidebar-collapsed='true'] .admin-sidebar__heading, [data-sidebar-collapsed='true'] .admin-sidebar__brand-link { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [data-sidebar-collapsed='true'] .admin-sidebar__link[data-item] { justify-content: center; }
 }
 </style>

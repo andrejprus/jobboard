@@ -1,0 +1,29 @@
+<script setup>
+import { RouterLink, RouterView } from 'vue-router';
+import LanguageSelect from '@/components/navigation/LanguageSelect.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
+import SkipLink from '@/components/navigation/SkipLink.vue';
+</script>
+
+<template>
+  <div class="auth-shell min-h-screen bg-canvas text-strong">
+    <SkipLink />
+    <header class="border-b border-subtle bg-surface">
+      <div class="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
+        <RouterLink to="/" class="workspace-action inline-flex items-center gap-2 font-semibold">
+          <UiIcon name="jobs" size="navigation" class="text-primary" />
+          Job Board
+        </RouterLink>
+        <div class="flex items-center gap-4">
+          <LanguageSelect />
+          <RouterLink to="/jobs" class="workspace-action inline-flex items-center gap-2 text-caption text-info">
+            <UiIcon name="back" /> Browse jobs
+          </RouterLink>
+        </div>
+      </div>
+    </header>
+    <main id="main" tabindex="-1" class="mx-auto w-full max-w-6xl px-4 py-8">
+      <RouterView />
+    </main>
+  </div>
+</template>

@@ -37,8 +37,8 @@ async function respond(interview, status) {
             <RouterLink to="/candidate/interviews" :class="button">All interviews</RouterLink>
         </template>
     </PageHeader>
-    <p v-if="issue" role="alert" class="mb-3 text-sm text-red-700">{{ issue }}</p>
-    <p v-if="notice" role="status" class="mb-3 text-sm text-emerald-700">{{ notice }}</p>
+    <p v-if="issue" role="alert" class="mb-3 text-sm text-danger">{{ issue }}</p>
+    <p v-if="notice" role="status" class="mb-3 text-sm text-success">{{ notice }}</p>
     <StateBlock v-if="busy" state="loading" />
     <StateBlock v-else-if="error" state="error" :message="error" action-label="Try again" @action="refresh()" />
     <StateBlock v-else-if="!data?.length" title="No interviews on this page" message="Interview invitations from companies will appear here." />
@@ -46,10 +46,10 @@ async function respond(interview, status) {
         <li v-for="entry in data" :id="`interview-${entry.id}`" :key="entry.id" :class="card" class="target:ring-2 target:ring-primary-600">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h2 class="font-semibold text-slate-900">{{ entry.job.title }}</h2>
-                    <p class="mt-1 text-sm text-slate-600">{{ entry.company.name }}</p>
+                    <h2 class="font-semibold text-strong">{{ entry.job.title }}</h2>
+                    <p class="mt-1 text-sm text-secondary">{{ entry.company.name }}</p>
                 </div>
-                <span class="rounded-full bg-primary-50 px-3 py-1 text-sm font-medium text-primary-800">{{ statusLabel(entry.status) }}</span>
+                <span class="rounded-full bg-info-surface px-3 py-1 text-sm font-medium text-info">{{ statusLabel(entry.status) }}</span>
             </div>
             <dl class="mt-3 grid gap-2 text-sm sm:grid-cols-2">
                 <div><dt class="font-medium">Starts</dt><dd>{{ moment(entry.starts_at, entry.timezone) }} ({{ entry.timezone }})</dd></div>

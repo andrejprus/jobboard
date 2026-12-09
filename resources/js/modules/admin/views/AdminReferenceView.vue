@@ -80,10 +80,10 @@ onMounted(() => { filters.load(); entries.load(); });
 <template>
   <section class="mx-auto max-w-screen-2xl space-y-4">
     <PageHeader :title="copy.pages.references.title" :description="copy.pages.references.description">
-      <template #actions><button type="button" class="rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white" @click="edit()">Add entry</button></template>
+      <template #actions><button type="button" class="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary" @click="edit()">Add entry</button></template>
     </PageHeader>
     <label class="inline-flex items-center gap-3 text-sm font-medium">Reference list
-      <select v-model="kind" class="rounded-md border-slate-300 text-sm" @change="changeKind">
+      <select v-model="kind" class="rounded-md border-control text-sm" @change="changeKind">
         <option v-for="item in filters.data.value ?? ['categories']" :key="item" :value="item">{{ readableValue('status', item) }}</option>
       </select>
     </label>
@@ -92,23 +92,23 @@ onMounted(() => { filters.load(); entries.load(); });
       :last-page="entries.meta.value?.last_page ?? 1" :total="entries.meta.value?.total ?? null"
       @retry="entries.load" @update:page="showPage">
       <template #cell-active="{ value }">{{ readableValue('active', value) }}</template>
-      <template #cell-edit="{ row }"><button type="button" class="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-semibold" @click="edit(row)">Edit</button></template>
+      <template #cell-edit="{ row }"><button type="button" class="rounded-md border border-control px-2.5 py-1 text-xs font-semibold" @click="edit(row)">Edit</button></template>
     </DataTable>
 
-    <form v-if="editing" class="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 text-sm sm:grid-cols-2" @submit.prevent="save">
+    <form v-if="editing" class="grid gap-4 rounded-xl border border-subtle bg-surface p-5 text-sm sm:grid-cols-2" @submit.prevent="save">
       <h2 class="text-lg font-semibold sm:col-span-2">{{ record.id ? 'Edit reference entry' : 'New reference entry' }}</h2>
-      <label class="font-medium">Name<input v-model.trim="form.name" required maxlength="150" class="mt-1 block w-full rounded-md border-slate-300 text-sm" /></label>
-      <label class="font-medium">Stable code<input v-model.trim="form.code" :disabled="!!record.id" maxlength="80" pattern="[a-z0-9][a-z0-9_\-]*" placeholder="Generated from the name" class="mt-1 block w-full rounded-md border-slate-300 text-sm" /></label>
-      <label class="font-medium">Sort order<input v-model.number="form.sort_order" type="number" min="0" max="100000" required class="mt-1 block w-full rounded-md border-slate-300 text-sm" /></label>
-      <label class="font-medium">Parent registry ID<input v-model="form.parent_id" type="number" min="1" class="mt-1 block w-full rounded-md border-slate-300 text-sm" /></label>
-      <label class="font-medium">Description<textarea v-model.trim="form.description" maxlength="2000" rows="4" class="mt-1 block w-full rounded-md border-slate-300 text-sm" /></label>
-      <label class="font-medium">Localized names (JSON)<textarea v-model="form.labels" rows="4" required class="mt-1 block w-full rounded-md border-slate-300 font-mono text-sm" /></label>
+      <label class="font-medium">Name<input v-model.trim="form.name" required maxlength="150" class="mt-1 block w-full rounded-md border-control text-sm" /></label>
+      <label class="font-medium">Stable code<input v-model.trim="form.code" :disabled="!!record.id" maxlength="80" pattern="[a-z0-9][a-z0-9_\-]*" placeholder="Generated from the name" class="mt-1 block w-full rounded-md border-control text-sm" /></label>
+      <label class="font-medium">Sort order<input v-model.number="form.sort_order" type="number" min="0" max="100000" required class="mt-1 block w-full rounded-md border-control text-sm" /></label>
+      <label class="font-medium">Parent registry ID<input v-model="form.parent_id" type="number" min="1" class="mt-1 block w-full rounded-md border-control text-sm" /></label>
+      <label class="font-medium">Description<textarea v-model.trim="form.description" maxlength="2000" rows="4" class="mt-1 block w-full rounded-md border-control text-sm" /></label>
+      <label class="font-medium">Localized names (JSON)<textarea v-model="form.labels" rows="4" required class="mt-1 block w-full rounded-md border-control font-mono text-sm" /></label>
       <label class="flex items-center gap-2 font-medium"><input v-model="form.active" type="checkbox" class="rounded" />Active</label>
       <div class="flex justify-end gap-2">
-        <button type="button" class="rounded-md border border-slate-300 px-3 py-2" @click="record = null">Cancel</button>
-        <button :disabled="busy" type="submit" class="rounded-md bg-slate-900 px-4 py-2 font-semibold text-white disabled:opacity-50">Save entry</button>
+        <button type="button" class="rounded-md border border-control px-3 py-2" @click="record = null">Cancel</button>
+        <button :disabled="busy" type="submit" class="rounded-md bg-primary px-4 py-2 font-semibold text-on-primary disabled:opacity-50">Save entry</button>
       </div>
-      <p v-if="error" role="alert" class="text-red-700 sm:col-span-2">{{ error }}</p>
+      <p v-if="error" role="alert" class="text-danger sm:col-span-2">{{ error }}</p>
     </form>
   </section>
 </template>

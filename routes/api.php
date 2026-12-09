@@ -17,6 +17,8 @@ use App\Http\Controllers\Api\V1\Candidate\ResumeGrantController;
 use App\Http\Middleware\EnsureAccountIsActive;
 use Illuminate\Support\Facades\Route;
 
+Route::prefix('v1/account')->name('account.')->group(base_path('routes/api/v1/account.php'));
+
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
@@ -82,10 +84,10 @@ Route::middleware(['auth:sanctum', EnsureAccountIsActive::class])->group(functio
     Route::prefix('v1/candidate')->middleware('role:candidate')->group(function () {
         Route::post('reports', [ModerationController::class, 'file'])->middleware('throttle:10,1')->name('audience.candidate.reports');
         Route::post('jobs/{id}/apply', [ApplicationController::class, 'store'])->name('audience.candidate.apply');
-        Route::post('reports', [ModerationController::class, 'file'])->middleware('throttle:10,1')->name('audience.employer.reports');
         Route::get('applications/{application}/resume', [ApplicationResumeController::class, 'candidateDownload'])->name('audience.candidate.application-resume');
     });
     Route::prefix('v1/employer')->middleware('role:employer')->group(function () {
+        Route::post('reports', [ModerationController::class, 'file'])->middleware('throttle:10,1')->name('audience.employer.reports');
         Route::get('applications/{application}/resume', [ApplicationResumeController::class, 'employerDownload'])->name('audience.employer.application-resume');
         Route::get('candidates/{candidate}/resumes', [ResumeGrantController::class, 'employerIndex'])
             ->whereNumber('candidate')->name('audience.employer.candidate-resumes');

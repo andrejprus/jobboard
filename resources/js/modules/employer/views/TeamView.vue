@@ -38,13 +38,13 @@ function save() {
     <div v-if="data" class="grid items-start gap-5 xl:grid-cols-[1.4fr_1fr]">
       <section :class="panel" aria-labelledby="team-members">
         <h2 id="team-members" class="mb-3 font-semibold">Members</h2>
-        <p v-if="response.owner" class="mb-2 rounded-lg bg-gray-50 px-3 py-2 text-sm"><strong>{{ response.owner.user.name }}</strong> · Company owner</p>
+        <p v-if="response.owner" class="mb-2 rounded-lg bg-canvas px-3 py-2 text-sm"><strong>{{ response.owner.user.name }}</strong> · Company owner</p>
         <ul class="divide-y divide-gray-100">
           <li v-for="member in data" :key="member.id" class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
             <div>
-              <p class="font-semibold">{{ member.user.name }} <span v-if="!member.active" class="ml-1 font-normal text-gray-600">(Inactive)</span></p>
-              <p class="text-gray-600">{{ humanize(member.role) }}{{ member.position ? ` · ${member.position}` : '' }}</p>
-              <p v-if="member.jobs.length" class="text-gray-500">{{ member.jobs.map((job) => job.title).join(', ') }}</p>
+              <p class="font-semibold">{{ member.user.name }} <span v-if="!member.active" class="ml-1 font-normal text-secondary">(Inactive)</span></p>
+              <p class="text-secondary">{{ humanize(member.role) }}{{ member.position ? ` · ${member.position}` : '' }}</p>
+              <p v-if="member.jobs.length" class="text-muted">{{ member.jobs.map((job) => job.title).join(', ') }}</p>
             </div>
             <button type="button" :class="secondaryButton" @click="edit(member)">Edit access</button>
           </li>

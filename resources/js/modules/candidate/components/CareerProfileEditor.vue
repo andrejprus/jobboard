@@ -152,8 +152,8 @@ watch([section, list], loadLookups);
     <div class="mb-6 space-y-5">
         <section :class="card" aria-label="Profile details">
             <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-                <h2 class="text-lg font-semibold text-slate-900">Career profile</h2>
-                <span v-if="profile.data.value" class="text-sm text-slate-600">{{ profile.data.value.completion.percent }}% complete</span>
+                <h2 class="text-lg font-semibold text-strong">Career profile</h2>
+                <span v-if="profile.data.value" class="text-sm text-secondary">{{ profile.data.value.completion.percent }}% complete</span>
             </div>
 
             <div class="mb-4 flex flex-wrap gap-2">
@@ -163,27 +163,27 @@ watch([section, list], loadLookups);
             <StateBlock v-if="profile.busy.value && !profile.data.value" state="loading" />
             <StateBlock v-else-if="profile.error.value" state="error" :message="profile.error.value" action-label="Try again" @action="profile.refresh()" />
             <form v-else-if="profile.data.value" class="space-y-4" @submit.prevent="saveProfile">
-                <p v-if="section === 'personal'" class="text-sm text-slate-600">Account email <span class="font-medium">{{ profile.data.value.email }}</span>. <RouterLink to="/candidate/privacy" :class="link">Manage visibility</RouterLink></p>
+                <p v-if="section === 'personal'" class="text-sm text-secondary">Account email <span class="font-medium">{{ profile.data.value.email }}</span>. <RouterLink to="/candidate/privacy" :class="link">Manage visibility</RouterLink></p>
                 <CandidateFields v-model="form" :fields="profileFields" />
-                <p v-if="profileChange.issue.value" role="alert" class="text-sm text-red-700">{{ profileChange.issue.value }}</p>
-                <p v-if="profileChange.notice.value" role="status" class="text-sm text-emerald-700">{{ profileChange.notice.value }}</p>
+                <p v-if="profileChange.issue.value" role="alert" class="text-sm text-danger">{{ profileChange.issue.value }}</p>
+                <p v-if="profileChange.notice.value" role="status" class="text-sm text-success">{{ profileChange.notice.value }}</p>
                 <button :class="primary" :disabled="profileChange.saving.value">Save {{ sections[section].toLowerCase() }}</button>
             </form>
         </section>
 
         <section :class="card" aria-label="Professional history">
             <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 class="text-lg font-semibold text-slate-900">{{ types[list] }}</h2>
+                <h2 class="text-lg font-semibold text-strong">{{ types[list] }}</h2>
                 <button type="button" :class="primary" :disabled="entryChange.saving.value" @click="beginEntry()">Add entry</button>
             </div>
             <div class="mb-4 flex flex-wrap gap-2">
                 <button v-for="(label, type) in types" :key="type" type="button" :class="list === type ? primary : button"
                     :aria-pressed="list === type" :disabled="entryChange.saving.value" @click="selectType(type)">{{ label }}</button>
             </div>
-            <p v-if="entryChange.issue.value" role="alert" class="mb-3 text-sm text-red-700">{{ entryChange.issue.value }}</p>
-            <p v-if="entryChange.notice.value" role="status" class="mb-3 text-sm text-emerald-700">{{ entryChange.notice.value }}</p>
-            <form v-if="editorOpen" class="mb-5 space-y-4 rounded-lg border border-slate-200 bg-slate-50 p-4" @submit.prevent="saveEntry">
-                <h3 class="font-medium text-slate-900">{{ editing ? 'Edit entry' : 'New entry' }}</h3>
+            <p v-if="entryChange.issue.value" role="alert" class="mb-3 text-sm text-danger">{{ entryChange.issue.value }}</p>
+            <p v-if="entryChange.notice.value" role="status" class="mb-3 text-sm text-success">{{ entryChange.notice.value }}</p>
+            <form v-if="editorOpen" class="mb-5 space-y-4 rounded-lg border border-subtle bg-canvas p-4" @submit.prevent="saveEntry">
+                <h3 class="font-medium text-strong">{{ editing ? 'Edit entry' : 'New entry' }}</h3>
                 <CandidateFields v-model="entryForm" :fields="careerFields" />
                 <button :class="primary" :disabled="entryChange.saving.value">Save entry</button>
                 <button type="button" :class="button" class="ml-2" :disabled="entryChange.saving.value" @click="editorOpen = false">Cancel</button>
@@ -192,21 +192,21 @@ watch([section, list], loadLookups);
             <StateBlock v-else-if="entries.error.value" state="error" :message="entries.error.value" action-label="Try again" @action="entries.refresh()" />
             <StateBlock v-else-if="!entries.data.value?.length" title="No entries yet" message="Add the details you want to keep on your professional profile." />
             <ol v-else :class="{ 'ml-2 border-l-2 border-primary-200 pl-5': list === 'work' }" class="space-y-3">
-                <li v-for="entry in entries.data.value" :key="entry.id" class="relative rounded-md bg-slate-50 p-4">
-                    <span v-if="list === 'work'" class="absolute top-5 -left-7 h-3 w-3 rounded-full border-2 border-white bg-primary-700" aria-hidden="true" />
+                <li v-for="entry in entries.data.value" :key="entry.id" class="relative rounded-md bg-canvas p-4">
+                    <span v-if="list === 'work'" class="absolute top-5 -left-7 h-3 w-3 rounded-full border-2 border-white bg-action-hover" aria-hidden="true" />
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                            <h3 class="font-semibold text-slate-900">{{ titleOf(entry) }}</h3>
-                            <p v-if="descriptionOf(entry)" class="text-sm text-slate-700">{{ descriptionOf(entry) }}</p>
+                            <h3 class="font-semibold text-strong">{{ titleOf(entry) }}</h3>
+                            <p v-if="descriptionOf(entry)" class="text-sm text-secondary">{{ descriptionOf(entry) }}</p>
                         </div>
                         <div class="flex gap-2">
                             <button type="button" :class="button" @click="beginEntry(entry)">Edit</button>
                             <button type="button" :class="button" @click="pendingDelete = entry.id">Remove</button>
                         </div>
                     </div>
-                    <p v-if="entry.details.starts_at || entry.details.current" class="mt-1 text-sm text-slate-600">{{ day(entry.details.starts_at) }} – {{ entry.details.current ? 'Present' : day(entry.details.ends_at) }}</p>
-                    <p v-if="entry.details.duties || entry.details.description" class="mt-2 text-sm whitespace-pre-wrap text-slate-700">{{ entry.details.duties || entry.details.description }}</p>
-                    <p v-if="entry.details.technologies?.length" class="mt-2 text-sm text-slate-600">{{ entry.details.technologies.join(' · ') }}</p>
+                    <p v-if="entry.details.starts_at || entry.details.current" class="mt-1 text-sm text-secondary">{{ day(entry.details.starts_at) }} – {{ entry.details.current ? 'Present' : day(entry.details.ends_at) }}</p>
+                    <p v-if="entry.details.duties || entry.details.description" class="mt-2 text-sm whitespace-pre-wrap text-secondary">{{ entry.details.duties || entry.details.description }}</p>
+                    <p v-if="entry.details.technologies?.length" class="mt-2 text-sm text-secondary">{{ entry.details.technologies.join(' · ') }}</p>
                     <a v-if="entry.document_url" :href="entry.document_url" :class="link" class="mt-2 inline-block text-sm">Download certificate</a>
                     <div v-if="pendingDelete === entry.id" class="mt-4 flex flex-wrap items-center gap-2 text-sm">
                         Remove this entry?

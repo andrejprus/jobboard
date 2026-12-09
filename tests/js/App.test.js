@@ -136,7 +136,7 @@ describe('PublicLayout shell', () => {
         expect(menuOpen(wrapper)).toBe(false);
 
         const labels = menu(wrapper).findAll('a').map((a) => a.text()).filter((t) => t !== 'Job Board');
-        expect(labels).toEqual(['Home', 'Find Jobs', 'About Us', 'Contact Us', 'Log in', 'Register']);
+        expect(labels).toEqual(['Home', 'Find Jobs', 'Companies', 'About Us', 'Contact Us', 'Log in', 'Register']);
         for (const label of labels) {
             await openMenu(wrapper);
             await menu(wrapper).findAll('a').find((a) => a.text() === label).trigger('click');

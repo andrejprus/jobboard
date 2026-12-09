@@ -42,18 +42,18 @@ async function saveRegionalSettings() {
     <div v-else-if="data" class="grid gap-4 lg:grid-cols-2">
         <form :class="card" class="space-y-4"
             @submit.prevent="preferenceChange.mutate(() => candidateApi.patch('/settings', alerts), 'Notification settings saved.')">
-            <h2 class="font-semibold text-slate-900">Notifications</h2>
+            <h2 class="font-semibold text-strong">Notifications</h2>
             <CandidateFields v-model="alerts" :fields="notificationFields" />
-            <p v-if="preferenceChange.issue.value" role="alert" class="text-sm text-red-700">{{ preferenceChange.issue.value }}</p>
-            <p v-if="preferenceChange.notice.value" role="status" class="text-sm text-emerald-700">{{ preferenceChange.notice.value }}</p>
+            <p v-if="preferenceChange.issue.value" role="alert" class="text-sm text-danger">{{ preferenceChange.issue.value }}</p>
+            <p v-if="preferenceChange.notice.value" role="status" class="text-sm text-success">{{ preferenceChange.notice.value }}</p>
             <button :class="primary" :disabled="preferenceChange.saving.value">Save notifications</button>
         </form>
         <form :class="card" class="space-y-4"
             @submit.prevent="saveRegionalSettings">
-            <h2 class="font-semibold text-slate-900">Language and time zone</h2>
+            <h2 class="font-semibold text-strong">Language and time zone</h2>
             <CandidateFields v-model="local" :fields="regionalFields" />
-            <p v-if="languageChange.issue.value" role="alert" class="text-sm text-red-700">{{ languageChange.issue.value }}</p>
-            <p v-if="languageChange.notice.value" role="status" class="text-sm text-emerald-700">{{ languageChange.notice.value }}</p>
+            <p v-if="languageChange.issue.value" role="alert" class="text-sm text-danger">{{ languageChange.issue.value }}</p>
+            <p v-if="languageChange.notice.value" role="status" class="text-sm text-success">{{ languageChange.notice.value }}</p>
             <button :class="primary" :disabled="languageChange.saving.value">Save regional preferences</button>
         </form>
     </div>

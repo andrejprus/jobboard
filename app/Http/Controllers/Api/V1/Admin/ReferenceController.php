@@ -28,12 +28,15 @@ final class ReferenceController
     public function publicIndex(AdminFilters $request, ReferenceCatalog $catalog, string $kind): JsonResponse
     {
         $locale = $request->validated('locale') ?? DB::table('managed_languages')->where('is_default', true)->value('code');
-        $entries = $catalog->entries($kind)->paginate($request->pageSize())->withQueryString();
+        $filters = $request->validate(['parent_id' => 'nullable|integer|min:1']);
+        $entries = $catalog->entries($kind)
+            ->when(isset($filters['parent_id']), fn ($query) => $query->where('registry.parent_id', $filters['parent_id']))
+            ->paginate($request->pageSize())->withQueryString();
         $entries->through(function ($entry) use ($locale) {
             $labels = json_decode($entry->labels ?? '{}', true, flags: JSON_THROW_ON_ERROR);
 
             return [
-                'id' => (int) $entry->id, 'code' => $entry->code, 'name' => $labels[$locale] ?? $entry->name,
+                'id' => (int) $entry->id, 'registry_id' => $entry->registry_id, 'code' => $entry->code, 'name' => $labels[$locale] ?? $entry->name,
                 'parent_id' => $entry->parent_id,
             ];
         });

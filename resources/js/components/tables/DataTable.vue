@@ -54,23 +54,23 @@ const cellKey = (row, index) => row[props.rowKey] ?? index;
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-gray-900/5" :aria-busy="loading ? 'true' : undefined" data-test="data-table">
+  <div class="overflow-hidden rounded-lg bg-surface shadow-sm ring-1 ring-gray-900/5" :aria-busy="loading ? 'true' : undefined" data-test="data-table">
     <div class="overflow-x-auto">
       <table class="min-w-full divide-y divide-gray-200 text-sm">
         <caption class="sr-only">{{ caption }}</caption>
-        <thead class="bg-gray-50">
+        <thead class="bg-canvas">
           <tr>
             <th
               v-for="column in columns"
               :key="column.key"
               scope="col"
               :aria-sort="ariaSort(column)"
-              class="px-4 py-2.5 font-semibold text-gray-700"
+              class="px-4 py-2.5 font-semibold text-secondary"
               :class="alignClass(column)"
             >
-              <button v-if="column.sortable" type="button" class="group inline-flex items-center gap-1 rounded font-semibold hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600" data-test="sort-button" @click="requestSort(column)">
+              <button v-if="column.sortable" type="button" class="group inline-flex items-center gap-1 rounded font-semibold hover:text-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600" data-test="sort-button" @click="requestSort(column)">
                 {{ column.label }}
-                <span aria-hidden="true" class="text-xs text-gray-400" :class="{ 'text-gray-900': sort?.key === column.key }">{{ sort?.key === column.key ? (sort.dir === 'desc' ? '▼' : '▲') : '⇅' }}</span>
+                <span aria-hidden="true" class="text-xs text-muted" :class="{ 'text-strong': sort?.key === column.key }">{{ sort?.key === column.key ? (sort.dir === 'desc' ? '▼' : '▲') : '⇅' }}</span>
                 <span v-if="sort?.key === column.key" class="sr-only">({{ sort.dir === 'desc' ? labels.sortedDescending : labels.sortedAscending }})</span>
               </button>
               <template v-else>{{ column.label }}</template>
@@ -78,8 +78,8 @@ const cellKey = (row, index) => row[props.rowKey] ?? index;
           </tr>
         </thead>
         <tbody v-if="showRows" class="divide-y divide-gray-100">
-          <tr v-for="(row, index) in rows" :key="cellKey(row, index)" class="hover:bg-gray-50" data-test="data-row">
-            <td v-for="column in columns" :key="column.key" class="px-4 py-2.5 text-gray-900" :class="alignClass(column)">
+          <tr v-for="(row, index) in rows" :key="cellKey(row, index)" class="hover:bg-canvas" data-test="data-row">
+            <td v-for="column in columns" :key="column.key" class="px-4 py-2.5 text-strong" :class="alignClass(column)">
               <slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]">{{ row[column.key] }}</slot>
             </td>
           </tr>
@@ -96,14 +96,14 @@ const cellKey = (row, index) => row[props.rowKey] ?? index;
       </table>
     </div>
 
-    <nav v-if="showPagination" :aria-label="labels.pagination" class="flex items-center justify-between gap-3 border-t border-gray-200 px-4 py-2.5 text-sm" data-test="pagination">
-      <p class="text-gray-600">
+    <nav v-if="showPagination" :aria-label="labels.pagination" class="flex items-center justify-between gap-3 border-t border-subtle px-4 py-2.5 text-sm" data-test="pagination">
+      <p class="text-secondary">
         <span data-test="page-status">{{ labels.page(page, lastPage) }}</span>
-        <span v-if="total !== null" class="ml-2 text-gray-500" data-test="page-total">{{ labels.total(total) }}</span>
+        <span v-if="total !== null" class="ml-2 text-muted" data-test="page-total">{{ labels.total(total) }}</span>
       </p>
       <div class="flex items-center gap-2">
-        <button type="button" class="rounded-md px-3 py-1.5 font-semibold ring-1 ring-inset ring-gray-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50" :disabled="page <= 1 || loading" data-test="page-prev" @click="goTo(page - 1)">{{ labels.previous }}</button>
-        <button type="button" class="rounded-md px-3 py-1.5 font-semibold ring-1 ring-inset ring-gray-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50" :disabled="page >= lastPage || loading" data-test="page-next" @click="goTo(page + 1)">{{ labels.next }}</button>
+        <button type="button" class="rounded-md px-3 py-1.5 font-semibold ring-1 ring-inset ring-control hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-50" :disabled="page <= 1 || loading" data-test="page-prev" @click="goTo(page - 1)">{{ labels.previous }}</button>
+        <button type="button" class="rounded-md px-3 py-1.5 font-semibold ring-1 ring-inset ring-control hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-50" :disabled="page >= lastPage || loading" data-test="page-next" @click="goTo(page + 1)">{{ labels.next }}</button>
       </div>
     </nav>
   </div>

@@ -1,10 +1,6 @@
-/*
- * Tailwind CSS v4 entry. Tailwind v4 does not run through Sass, so this file stays plain CSS:
- * only @import 'tailwindcss', @plugin, @source, @theme and @layer belong here. Project styles live in resources/scss.
- */
 @import 'tailwindcss';
+@import './themes/light.css';
 
-/* Official plugins: form controls are styled by @tailwindcss/forms, `prose` comes from @tailwindcss/typography. */
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 
@@ -12,45 +8,115 @@
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
+@source '../**/*.ts';
 @source '../**/*.vue';
 @source '../**/*.scss';
 
-@theme {
-  --color-primary-50: #eff6ff;
-  --color-primary-100: #dbeafe;
-  --color-primary-200: #bfdbfe;
-  --color-primary-300: #93c5fd;
-  --color-primary-400: #60a5fa;
-  --color-primary-500: #3b82f6;
-  --color-primary-600: #2563eb;
-  --color-primary-700: #1d4ed8;
-  --color-primary-800: #1e40af;
-  --color-primary-900: #1e3a8a;
-  --color-primary-950: #172554;
-  --font-sans: 'Inter', sans-serif;
+@theme inline {
+  --color-canvas: var(--ui-color-canvas);
+  --color-surface: var(--ui-color-surface);
+  --color-surface-muted: var(--ui-color-surface-muted);
+  --color-strong: var(--ui-color-text);
+  --color-secondary: var(--ui-color-text-secondary);
+  --color-muted: var(--ui-color-text-muted);
+  --color-subtle: var(--ui-color-border);
+  --color-control: var(--ui-color-input-border);
+  --color-focus: var(--ui-color-focus);
+  --color-primary: var(--ui-color-primary);
+  --color-action-hover: var(--ui-color-primary-hover);
+  --color-action-active: var(--ui-color-primary-active);
+  --color-on-primary: var(--ui-color-on-primary);
+  --color-success: var(--ui-color-success);
+  --color-success-surface: var(--ui-color-success-bg);
+  --color-warning: var(--ui-color-warning);
+  --color-warning-surface: var(--ui-color-warning-bg);
+  --color-danger: var(--ui-color-danger);
+  --color-danger-surface: var(--ui-color-danger-bg);
+  --color-info: var(--ui-color-info);
+  --color-info-surface: var(--ui-color-info-bg);
+  --color-overlay: var(--ui-color-overlay);
+
+  /* Keep the established utility API usable while feature templates adopt semantic names. */
+  --color-primary-50: var(--ui-color-canvas);
+  --color-primary-100: var(--ui-color-info-bg);
+  --color-primary-200: var(--ui-color-border);
+  --color-primary-400: var(--ui-color-primary);
+  --color-primary-500: var(--ui-color-primary);
+  --color-primary-600: var(--ui-color-primary);
+  --color-primary-700: var(--ui-color-primary-hover);
+  --color-primary-800: var(--ui-color-primary-active);
+  --color-primary-900: var(--ui-color-text);
+  --font-sans: var(--ui-font-family);
+  --spacing: var(--ui-space-unit);
+  --radius-sm: var(--ui-radius-sm);
+  --radius-md: var(--ui-radius-sm);
+  --radius-lg: var(--ui-radius-md);
+  --radius-xl: var(--ui-radius-lg);
+  --radius-2xl: var(--ui-radius-xl);
+  --shadow-ui-overlay: var(--ui-shadow-overlay);
+
+  --text-display: var(--ui-font-display);
+  --text-display--line-height: var(--ui-line-heading);
+  --text-page-title: var(--ui-font-page);
+  --text-page-title--line-height: var(--ui-line-heading);
+  --text-section-heading: var(--ui-font-section);
+  --text-section-heading--line-height: var(--ui-line-heading);
+  --text-card-title: var(--ui-font-card);
+  --text-card-title--line-height: var(--ui-line-heading);
+  --text-body: var(--ui-font-body);
+  --text-body--line-height: var(--ui-line-body);
+  --text-table: var(--ui-font-table);
+  --text-caption: var(--ui-font-secondary);
+  --text-meta: var(--ui-font-meta);
 }
 
-/*
- * Compatibility base styles from the Tailwind v4 upgrade guide, so the templates (written for v3)
- * keep their v3 defaults: gray-200 borders instead of currentColor, pointer cursor on buttons,
- * gray-400 placeholders.
- */
 @layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentColor);
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    border-color: var(--ui-color-border);
   }
 
-  button:not(:disabled),
-  [role='button']:not(:disabled) {
-    cursor: pointer;
+  body {
+    min-block-size: 100vh;
+    background: var(--ui-color-canvas);
+    color: var(--ui-color-text);
+    font-family: var(--ui-font-family);
+    font-size: var(--ui-font-body);
+    line-height: var(--ui-line-body);
   }
 
-  input::placeholder,
-  textarea::placeholder {
-    color: var(--color-gray-400);
+  h1, h2, h3, [role='alert'] { overflow-wrap: anywhere; }
+  h1 { font-size: var(--ui-font-page); line-height: var(--ui-line-heading); }
+  h2 { font-size: var(--ui-font-section); line-height: var(--ui-line-heading); }
+  h3 { font-size: var(--ui-font-card); line-height: var(--ui-line-heading); }
+
+  button:not(:disabled), [role='button']:not(:disabled) { cursor: pointer; }
+
+  input::placeholder, textarea::placeholder {
+    color: var(--ui-color-text-muted);
+    opacity: 1;
+  }
+
+  input:where(:not([type]), [type='email'], [type='tel'], [type='password'], [type='number'], [type='text'], [type='search'], [type='date'], [type='time'], [type='url']),
+  textarea, select {
+    min-block-size: var(--ui-input-height);
+    border-color: var(--ui-color-input-border);
+    border-radius: var(--ui-radius-sm);
+  }
+
+  table { font-size: var(--ui-font-table); }
+  th, td { block-size: var(--ui-table-row-height); }
+
+  progress { accent-color: var(--ui-color-primary); }
+}
+
+:is(button, a, input, select, textarea, summary, [tabindex='0']):focus-visible {
+  outline: 2px solid var(--ui-color-focus);
+  outline-offset: 3px;
+}
+
+@media (pointer: coarse) {
+  .workspace-navigation a, .workspace-action {
+    min-inline-size: var(--ui-control-height);
+    min-block-size: var(--ui-control-height);
   }
 }

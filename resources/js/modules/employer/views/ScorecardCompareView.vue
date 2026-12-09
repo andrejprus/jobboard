@@ -32,8 +32,8 @@ const criteria = computed(() => templates.value?.find((item) => item.id === temp
         <caption class="sr-only">Scorecards by application and evaluator</caption>
         <thead><tr><th scope="col" class="p-2">Criterion</th>
           <th v-for="score in scores" :key="score.id" scope="col" class="p-2">
-            <RouterLink :to="scoped(`/employer/applications/${score.application_id}`)" class="text-primary-700 hover:underline">Application #{{ score.application_id }}</RouterLink>
-            <span class="block font-normal text-gray-600">{{ score.author ?? 'Deleted account' }}</span>
+            <RouterLink :to="scoped(`/employer/applications/${score.application_id}`)" class="text-info hover:underline">Application #{{ score.application_id }}</RouterLink>
+            <span class="block font-normal text-secondary">{{ score.author ?? 'Deleted account' }}</span>
           </th>
         </tr></thead>
         <tbody class="divide-y divide-gray-100">
@@ -42,7 +42,7 @@ const criteria = computed(() => templates.value?.find((item) => item.id === temp
           </tr>
         </tbody>
       </table>
-      <p v-else class="text-sm text-gray-600">{{ template ? 'No assessments use this template.' : 'Select at least two applications and choose a template.' }}</p>
+      <p v-else class="text-sm text-secondary">{{ template ? 'No assessments use this template.' : 'Select at least two applications and choose a template.' }}</p>
     </div>
   </WorkspaceStatus>
 </template>

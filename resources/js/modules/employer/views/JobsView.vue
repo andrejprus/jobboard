@@ -28,8 +28,8 @@ const columns = [
     :page="meta.current_page ?? page" :last-page="meta.last_page ?? 1" :total="meta.total ?? null"
     empty-title="No vacancies found" @retry="load" @update:page="page = $event">
     <template #cell-title="{ row }">
-      <RouterLink :to="scoped(`/employer/jobs/${row.id}`)" class="font-semibold text-primary-700 hover:underline">{{ row.title }}</RouterLink>
-      <p class="text-xs text-gray-600">{{ row.location }}</p>
+      <RouterLink :to="scoped(`/employer/jobs/${row.id}`)" class="font-semibold text-info hover:underline">{{ row.title }}</RouterLink>
+      <p class="text-xs text-secondary">{{ row.location }}</p>
     </template>
     <template #cell-lifecycle="{ row }">{{ humanize(row.lifecycle) }}</template>
     <template #cell-published_at="{ row }">{{ formatDate(row.published_at) }}</template>

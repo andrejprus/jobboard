@@ -20,7 +20,7 @@ function jump(event) {
 <template>
   <a
     :href="`#${target}`"
-    class="sr-only z-50 rounded-md bg-white px-4 py-2 text-sm font-semibold text-gray-900 shadow-lg ring-2 ring-primary-600 focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+    class="sr-only z-50 rounded-md bg-surface px-4 py-2 text-sm font-semibold text-strong shadow-ui-overlay ring-2 ring-primary-600 focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
     data-test="skip-link"
     @click="jump"
   >{{ label }}</a>

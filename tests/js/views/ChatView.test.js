@@ -77,7 +77,7 @@ describe('ChatView', () => {
         expect(api.get).toHaveBeenCalledWith('/conversations/5');
         expect(api.get).not.toHaveBeenCalledWith('/conversations/1');
         expect(wrapper.find('[data-test="chat-partner"]').text()).toBe('Olga Other');
-        expect(wrapper.findAll('[data-test="conversation"]')[1].classes()).toContain('bg-indigo-50');
+        expect(wrapper.findAll('[data-test="conversation"]')[1].classes()).toContain('bg-info-surface');
     });
 
     it('switches conversations on click, with a loading state', async () => {

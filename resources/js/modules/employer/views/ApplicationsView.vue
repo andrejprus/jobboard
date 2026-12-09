@@ -47,7 +47,7 @@ function apply() {
       <input v-model="comparing" type="checkbox" :value="row.id" :aria-label="`Compare ${row.candidate.name}`">
     </template>
     <template #cell-candidate="{ row }">
-      <RouterLink :to="scoped(`/employer/applications/${row.id}`)" class="font-semibold text-primary-700 hover:underline">{{ row.candidate.name }}</RouterLink>
+      <RouterLink :to="scoped(`/employer/applications/${row.id}`)" class="font-semibold text-info hover:underline">{{ row.candidate.name }}</RouterLink>
     </template>
     <template #cell-job="{ row }">{{ row.job.title }}</template>
     <template #cell-status="{ row }">{{ humanize(row.status) }}</template>

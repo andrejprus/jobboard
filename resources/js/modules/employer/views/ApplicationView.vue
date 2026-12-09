@@ -69,15 +69,15 @@ function addNote() {
         <div class="space-y-5">
           <section :class="panel">
             <h2 class="font-semibold">Application</h2>
-            <p class="mt-1 text-sm text-gray-600">Received {{ formatDate(data.created_at) }}</p>
-            <p v-if="data.cover_letter" class="mt-4 whitespace-pre-line text-sm text-gray-800">{{ data.cover_letter }}</p>
+            <p class="mt-1 text-sm text-secondary">Received {{ formatDate(data.created_at) }}</p>
+            <p v-if="data.cover_letter" class="mt-4 whitespace-pre-line text-sm text-strong">{{ data.cover_letter }}</p>
             <dl v-if="data.answers?.length" class="mt-3 space-y-2 text-sm">
               <div v-for="answer in data.answers" :key="answer.id">
                 <dt class="font-semibold">{{ answer.question }}</dt>
-                <dd class="whitespace-pre-line text-gray-600">{{ answer.answer ?? 'No response' }}</dd>
+                <dd class="whitespace-pre-line text-secondary">{{ answer.answer ?? 'No response' }}</dd>
               </div>
             </dl>
-            <RouterLink :to="scoped(`/employer/candidates/${data.candidate.id}`)" class="mt-4 inline-block text-sm font-semibold text-primary-700">Professional profile</RouterLink>
+            <RouterLink :to="scoped(`/employer/candidates/${data.candidate.id}`)" class="mt-4 inline-block text-sm font-semibold text-info">Professional profile</RouterLink>
           </section>
 
           <section v-if="data.can_manage && data.status !== 'withdrawn'" :class="panel" class="space-y-5">
@@ -110,13 +110,13 @@ function addNote() {
           <section :class="panel">
             <h2 class="font-semibold">Stage history</h2>
             <ul v-if="data.history?.length" class="mt-2 divide-y divide-gray-100">
-              <li v-for="step in data.history" :key="step.id" class="py-2 text-sm text-gray-700">
+              <li v-for="step in data.history" :key="step.id" class="py-2 text-sm text-secondary">
                 {{ humanize(step.from_stage) }} → {{ humanize(step.to_stage) }}
                 <span v-if="step.public_status"> · {{ humanize(step.public_status) }}</span>
-                <span class="block text-xs text-gray-500">{{ formatDate(step.created_at) }}</span>
+                <span class="block text-xs text-muted">{{ formatDate(step.created_at) }}</span>
               </li>
             </ul>
-            <p v-else class="mt-2 text-sm text-gray-600">No recorded changes.</p>
+            <p v-else class="mt-2 text-sm text-secondary">No recorded changes.</p>
           </section>
         </div>
 
@@ -125,7 +125,7 @@ function addNote() {
             <h2 class="font-semibold">Internal notes</h2>
             <ul v-if="data.notes.length" class="my-3 divide-y divide-gray-100">
               <li v-for="entry in data.notes" :key="entry.id" class="py-2 text-sm">
-                <p class="whitespace-pre-line">{{ entry.body }}</p><p class="text-xs text-gray-500">{{ formatDate(entry.created_at) }}</p>
+                <p class="whitespace-pre-line">{{ entry.body }}</p><p class="text-xs text-muted">{{ formatDate(entry.created_at) }}</p>
               </li>
             </ul>
             <form v-if="data.can_write_notes" class="mt-3 space-y-2" @submit.prevent="addNote">

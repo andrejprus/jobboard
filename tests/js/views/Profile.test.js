@@ -107,7 +107,7 @@ describe('Profile', () => {
         expect(rows[0].text()).toContain('Acme Corp');
         expect(rows[0].text()).toContain('Remote');
         expect(rows[0].find('[data-test="status-badge"]').text()).toBe('reviewed');
-        expect(rows[0].find('[data-test="status-badge"]').classes()).toContain('bg-blue-100');
+        expect(rows[0].find('[data-test="status-badge"]').attributes('data-tone')).toBe('info');
         expect(rows[0].find('time').attributes('datetime')).toBe('2026-12-01T10:00:00.000000Z');
         expect(rows[0].find('time').text()).toMatch(/^Applied .*2026/);
         // an application whose job was deleted
