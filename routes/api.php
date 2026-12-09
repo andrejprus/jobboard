@@ -18,6 +18,8 @@ use App\Http\Controllers\Api\V1\Candidate\ResumeGrantController;
 use App\Http\Middleware\EnsureAccountIsActive;
 use Illuminate\Support\Facades\Route;
 
+Route::prefix('v1')->name('geography.')->group(base_path('routes/api/v1/geography.php'));
+
 Route::prefix('v1/account')->name('account.')->group(base_path('routes/api/v1/account.php'));
 
 Route::post('/register', [AuthController::class, 'register']);

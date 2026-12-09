@@ -44,7 +44,7 @@ describe('Tailwind v4 setup', () => {
     const css = fs.readFileSync(path.join(ROOT, 'resources/css/tailwind.css'), 'utf8');
 
     it('regression: tailwind.css loads the forms and typography plugins and no template uses removed v3 classes', async () => {
-        expect(css).toContain("@import 'tailwindcss';");
+        expect(css).toContain("@import 'tailwindcss' source(none);");
         expect(css).toContain("@plugin '@tailwindcss/forms';");
         expect(css).toContain("@plugin '@tailwindcss/typography';");
 

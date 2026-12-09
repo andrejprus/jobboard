@@ -104,4 +104,27 @@ describe('form composition', () => {
         await validation.trigger('invalid');
         expect(wrapper.get('[role=alert]').text()).toContain('Enter a description.');
     });
+
+    it('sets valid and reversible ARIA states on the Tiptap editor', async () => {
+        const flags = {
+            'aria-required': false, 'aria-readonly': false, 'aria-busy': false, 'aria-disabled': false, 'aria-invalid': false,
+        };
+        const wrapper = mount(FormRichTextEditor, { attrs: { 'aria-label': 'Vacancy description' } });
+        await flushPromises();
+        const input = wrapper.get('[role=textbox]');
+        for (const [attribute, state] of Object.entries(flags)) expect(input.attributes(attribute)).toBe(String(state));
+        for (const attribute of ['aria-describedby', 'aria-labelledby', 'aria-errormessage']) expect(input.attributes(attribute)).toBeUndefined();
+        expect(input.attributes('aria-label')).toBe('Vacancy description');
+
+        await wrapper.setProps({ required: true, readonly: true, loading: true, invalid: true });
+        for (const attribute of Object.keys(flags)) expect(input.attributes(attribute)).toBe('true');
+        expect(input.attributes('contenteditable')).toBe('false');
+        expect(input.attributes('tabindex')).toBe('-1');
+
+        await wrapper.setProps({ required: false, readonly: false, loading: false, invalid: false });
+        for (const attribute of Object.keys(flags)) expect(input.attributes(attribute)).toBe('false');
+        expect(input.attributes('contenteditable')).toBe('true');
+        expect(input.attributes('tabindex')).toBe('0');
+        wrapper.unmount();
+    });
 });
