@@ -326,6 +326,10 @@
                 {
                     "id": "changelog-review-interview-scheduling",
                     "text": "Pakeitimų istorija papildyta informacija apie kvietimus į darbo pokalbius ir galimybę susitarti dėl kito laiko."
+                },
+                {
+                    "id": "public-changelog-release-refresh",
+                    "text": "Viešoje pakeitimų istorijoje atnaujinta informacija apie darbo pokalbius ir greičiau atveriamus svetainės puslapius. Įrašus galite rasti pagal datą, sritį arba paieškos žodžius."
                 }
             ]
         }
