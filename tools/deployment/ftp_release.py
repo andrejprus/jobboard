@@ -37,6 +37,7 @@ RewriteCond %{HTTP:x-xsrf-token} .
 RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 RewriteRule ^\.well-known/acme-challenge/[A-Za-z0-9_-]+$ - [END]
 RewriteRule ^(?:jobboard-(?:check|stage)-[0-9a-f]{32}\.php|index\.php|favicon\.png|robots\.txt|build/.*)$ - [END]
+RewriteRule ^deploy\.command(?:/|$) - [F,END,NC]
 RewriteRule ^(?:\.|(?:app|bootstrap|config|database|docs|jobboard|lang|public_html|resources|routes|storage|vendor)(?:/|$)|artisan$|composer\.) - [F,END,NC]
 RewriteRule ^$ index.php [END]
 RewriteCond %{REQUEST_FILENAME} -f [OR]
@@ -44,6 +45,7 @@ RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [F,END]
 RewriteRule ^ index.php [END]
 '''
+PREVIOUS_DIRECT_RULES = DIRECT_RULES.replace(br'RewriteRule ^deploy\.command(?:/|$) - [F,END,NC]' + b'\n', b'')
 APP_ROOTS = (
     'app/', 'config/', 'lang/', 'resources/', 'routes/', 'vendor/',
     'database/data/', 'database/factories/', 'database/migrations/', 'database/seeders/',
@@ -305,9 +307,9 @@ def make_plan(remote, files, web_root=False):
 
 def public_router_status(remote):
     content = remote.read_file('.htaccess', limit=64 * 1024)
-    if content is not None and content != DIRECT_RULES:
+    if content not in (None, DIRECT_RULES, PREVIOUS_DIRECT_RULES):
         raise ValueError('В веб-корне уже есть собственные правила Apache. Согласуйте их перед публикацией.')
-    return content == DIRECT_RULES
+    return content
 
 
 def read_https(url):
@@ -321,7 +323,7 @@ def read_https(url):
         return response.code, response.read(4096)
 
 
-def verify_web_root(remote, url, guarded):
+def verify_web_root(remote, url, active_rules):
     print('Проверяю поддомен, PHP и закрытый каталог через HTTPS.')
     token = uuid4().hex
     filename = f'jobboard-check-{token}.php'
@@ -345,7 +347,7 @@ def verify_web_root(remote, url, guarded):
     if not result.get('compatible') or not result.get('sqlite') or not result.get('zip'):
         raise ValueError(f'Поддомен использует PHP {result.get("php")}. Для запуска нужны PHP 8.5 или новее в ветке 8.x, SQLite и ZIP.')
     print(f'Поддомен использует PHP {result["php"]}.')
-    if not guarded:
+    if active_rules != DIRECT_RULES:
         remote.put_bytes('.htaccess', DIRECT_RULES)
     private_probe = f'{LOCK}/probe-{token}.txt'
     try:
@@ -357,8 +359,10 @@ def verify_web_root(remote, url, guarded):
         finally:
             remote.delete(private_probe)
     except ERRORS:
-        if not guarded:
+        if active_rules is None:
             remote.delete('.htaccess')
+        elif active_rules != DIRECT_RULES:
+            remote.put_bytes('.htaccess', active_rules)
         raise
 
 
@@ -552,7 +556,7 @@ def run(ftp, directory, release, args):
     ftp.cwd(directory)
     print(f'Проверяю файлы в каталоге сервера {ftp.pwd()}.')
     remote = Remote(ftp, direct=bool(args.web_root))
-    routed = public_router_status(remote) if args.web_root else False
+    active_rules = public_router_status(remote) if args.web_root else None
     if args.web_root:
         del files['public_html/.htaccess']
     plan = make_plan(remote, files, args.web_root)
@@ -569,9 +573,9 @@ def run(ftp, directory, release, args):
             raise ValueError('Сервер изменился после проверки. Запустите публикацию заново.')
         bundle_url = None
         if args.web_root:
-            if public_router_status(remote) != routed:
+            if public_router_status(remote) != active_rules:
                 raise ValueError('Правила Apache изменились после проверки. Запустите публикацию заново.')
-            verify_web_root(remote, args.web_root, routed)
+            verify_web_root(remote, args.web_root, active_rules)
             if len(uploads) >= 100:
                 bundle_url = args.web_root
         if args.initialize:

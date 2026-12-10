@@ -53,6 +53,8 @@ class DeployCommandTest(unittest.TestCase):
         self.vite(self.domain, 'old-asset.js')
         self.vite(self.release, 'first-asset.js')
         write(self.release, 'jobboard/app/retired.php', 'tracked source from first release')
+        write(self.release, 'deploy.command', 'local launcher fixture')
+        write(self.release, 'jobboard/.env', 'local settings fixture')
 
         case = self
 
@@ -113,6 +115,8 @@ class DeployCommandTest(unittest.TestCase):
         self.assertIn('До конца загрузки', first.stdout)
         self.assertFalse((self.domain / 'public_html/build/assets/old-asset.js').exists())
         self.assertTrue((self.domain / 'jobboard/app/retired.php').is_file())
+        self.assertFalse((self.domain / 'deploy.command').exists())
+        self.assertFalse((self.domain / 'public_html/deploy.command').exists())
 
         (self.release / 'jobboard/app/retired.php').unlink()
         (self.release / 'public_html/build/assets/first-asset.js').unlink()

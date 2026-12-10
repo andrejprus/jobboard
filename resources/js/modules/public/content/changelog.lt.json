@@ -48,6 +48,14 @@
                 {
                     "id": "guided-account-setup",
                     "text": "Nauji darbo ieškantys žmonės ir darbdaviai gali žingsnis po žingsnio pasiruošti darbui svetainėje. Grįžę vėliau jie gali tęsti nuo tos vietos, kurioje sustojo."
+                },
+                {
+                    "id": "workspace-menu-search",
+                    "text": "Kai įjungta meniu paieška, darbo ieškantys žmonės, darbdaviai ir administratoriai gali greitai rasti jiems prieinamą skiltį pagal jos pavadinimą."
+                },
+                {
+                    "id": "icons-beside-labels",
+                    "text": "Prisijungimo, registracijos ir darbo paieškos paskyros naršymo piktogramos rodomos šalia užrašų. Telefone ilgesni užrašai gali tęstis eilutėje šalia piktogramos."
                 }
             ],
             "jobSeekers": [
@@ -100,6 +108,18 @@
                 {
                     "id": "vacancy-terms-and-draft",
                     "text": "Rengiant skelbimą galima nurodyti darbo adresą, numatomą grafiką, bandomąjį laikotarpį ir paraiškų pateikimo terminą. Nepaskelbtą skelbimą galima išsaugoti ir prie jo grįžti vėliau."
+                },
+                {
+                    "id": "candidate-search-preview-and-comparison",
+                    "text": "Darbdaviai gali ieškoti kandidatų pagal profesiją, įgūdžius, kalbą ir kitus kriterijus. Pasirinktus kandidatus galima palyginti. Iš greitosios peržiūros galima išsiųsti žinutę arba kvietimą kandidatuoti, jei tam suteikta teisė."
+                },
+                {
+                    "id": "employer-analytics-and-team-activity",
+                    "text": "Darbdavio suvestinėje galima matyti paskelbtų skelbimų, gautų paraiškų ir priimtų darbuotojų skaičių per pastaruosius šešis mėnesius. Rodikliai pateikiami grafikuose ir lentelėse, o komandos veiksmų sąraše matyti, kas ir kada atnaujino skelbimą."
+                },
+                {
+                    "id": "application-quick-preview",
+                    "text": "Atrankos sąraše galima atverti trumpą paraiškos peržiūrą ir tiesiai iš jos pereiti prie išsamios informacijos."
                 }
             ],
             "administrators": [
@@ -148,8 +168,12 @@
                     "text": "Pakeitimų istorijoje galima ieškoti pagal žodžius, sritį ir datą. Pasirinkta paieška ir filtrai išlieka pasidalijus puslapio nuoroda."
                 },
                 {
+                    "id": "changelog-reconciliation-after-workspace-updates",
+                    "text": "Pakeitimų istorija dar kartą sutikrinta ir papildyta įrašais apie paiešką kabinetuose, kandidatų palyginimą, paraiškų peržiūrą ir darbdavio suvestinę."
+                },
+                {
                     "id": "execution-verification-and-tab-navigation",
-                    "text": "Skaitant iš dešinės į kairę, rodyklių klavišais galima pereiti į gretimą skirtuką ekrane. Pagrindiniam puslapiui reikia atsisiųsti mažiau šrifto duomenų."
+                    "text": "Skaitant iš dešinės į kairę, rodyklių klavišais galima pereiti į gretimą skirtuką ekrane. Pagrindiniam puslapiui reikia atsisiųsti mažiau šrifto duomenų. Darbdavio kabinete vėl rodomos aktyvių, pristabdytų ir uždarytų skelbimų būsenos."
                 },
                 {
                     "id": "ftp-release-progress",
@@ -174,6 +198,10 @@
                 {
                     "id": "publish-in-domain-root",
                     "text": "Svetainės leidimas paruoštas tiesioginiam paskelbimui pasirinktu adresu. Asmeniniai failai ir svetainės nustatymai apsaugoti nuo viešos prieigos."
+                },
+                {
+                    "id": "live-domain-root-verification",
+                    "text": "Svetainė paskelbta pasirinktu adresu. Patikrinta, kad veikia pradinis puslapis, pakeitimų istorija ir darbo skelbimų paieška, o privatūs duomenys lieka apsaugoti."
                 }
             ]
         }
