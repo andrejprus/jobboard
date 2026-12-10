@@ -37,8 +37,14 @@ test('alert icons and calendar event counts remain available in forced colors', 
     await page.emulateMedia({ forcedColors: 'active' });
     await page.goto('/iframe.html?id=ui-alert--tones&viewMode=story');
     await expect(page.locator('.ui-alert[data-tone="success"] .lucide-circle-check')).toBeVisible();
+    await expect(page.getByText('Application sent', { exact: true })).toBeVisible();
     await expect(page.locator('.ui-alert[data-tone="warning"] .lucide-triangle-alert')).toBeVisible();
+    await expect(page.getByText('Complete your profile', { exact: true })).toBeVisible();
     await expect(page.getByRole('alert')).toContainText('Changes could not be saved');
+
+    await page.goto('/iframe.html?id=ui-status-badge--application-statuses&viewMode=story');
+    await expect(page.getByText('Hired', { exact: true })).toBeVisible();
+    await expect(page.getByText('Rejected', { exact: true })).toBeVisible();
 
     await page.goto('/iframe.html?id=ui-calendar--default&viewMode=story');
     const day = page.getByRole('button', { name: /^Monday.*18 May 2026$/ });
@@ -48,14 +54,30 @@ test('alert icons and calendar event counts remain available in forced colors', 
     await expect(page.getByRole('gridcell', { selected: true })).toContainText('18');
 });
 
+test('a long notice keeps room for its text and dismissal at 320 pixels', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 480 });
+    await page.goto('/iframe.html?id=ui-alert--dismissible&viewMode=story');
+    const notice = page.locator('.ui-alert');
+    const content = notice.locator('.ui-alert-content');
+    const dismiss = notice.getByRole('button', { name: /Dismiss/i });
+    await expect(content).toBeVisible();
+    await expect(dismiss).toBeVisible();
+    await expect.poll(() => content.evaluate((element) => element.clientWidth)).toBeGreaterThanOrEqual(160);
+    await expect.poll(() => notice.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+});
+
 test('document palette changes reach portaled dialogs and their keyboard focus', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/iframe.html?id=ui-modal--default&viewMode=story');
-    await page.addStyleTag({ content: `
-        html[data-theme='contrast-fixture'] {
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+    const palette = await page.addStyleTag({ content: `
+        [data-theme='contrast-fixture'] {
             --ui-color-surface: rgb(255 251 235);
             --ui-color-primary: rgb(30 64 175);
+            --ui-color-focus: rgb(29 78 216);
         }
     ` });
+    await palette.evaluate((element) => document.head.prepend(element));
     await page.evaluate(() => { document.documentElement.dataset.theme = 'contrast-fixture'; });
     await page.getByRole('button', { name: 'View interview details' }).focus();
     await page.keyboard.press('Enter');
@@ -64,7 +86,7 @@ test('document palette changes reach portaled dialogs and their keyboard focus',
     await expect(dialog).toHaveCSS('background-color', 'rgb(255, 251, 235)');
     await expect(action).toBeFocused();
     await expect(action).toHaveCSS('outline-style', 'solid');
-    await expect(action).toHaveCSS('outline-color', 'rgb(30, 64, 175)');
+    await expect(action).toHaveCSS('outline-color', 'rgb(29, 78, 216)');
 });
 
 test('shared components expose the expected control, font and icon sizes', async ({ page }) => {

@@ -1,4 +1,4 @@
-:root,
+:where(:root),
 [data-theme='light'] {
   color-scheme: light;
 
@@ -20,6 +20,7 @@
   --ui-color-warning-bg: #FEF3C7;
   --ui-color-danger: #B91C1C;
   --ui-color-danger-hover: #A11B1E;
+  --ui-color-on-danger: var(--ui-color-on-primary);
   --ui-color-danger-bg: #FEE2E2;
   --ui-color-info: #1D4ED8;
   --ui-color-info-bg: #DBEAFE;

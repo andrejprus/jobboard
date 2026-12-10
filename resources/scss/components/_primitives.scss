@@ -46,7 +46,10 @@
 .ui-button:is([data-variant='secondary'], [data-variant='ghost'], .workspace-button-secondary):is(:hover, :active) {
   background: var(--ui-color-hover);
 }
-.ui-button[data-variant='danger'] { background: var(--ui-color-danger); }
+.ui-button[data-variant='danger'] {
+  color: var(--ui-color-on-danger);
+  background: var(--ui-color-danger);
+}
 .ui-button[data-variant='danger']:is(:hover, :active) {
   background: var(--ui-color-danger-hover);
 }
@@ -119,18 +122,22 @@
 :where(.ui-alert, .ui-badge, .ui-timeline-item)[data-tone='info'] {
   --ui-tone-text: var(--ui-color-info);
   --ui-tone-bg: var(--ui-color-info-bg);
+  --ui-tone-border: var(--ui-color-border-info);
 }
 :where(.ui-alert, .ui-badge, .ui-timeline-item)[data-tone='success'] {
   --ui-tone-text: var(--ui-color-success);
   --ui-tone-bg: var(--ui-color-success-bg);
+  --ui-tone-border: var(--ui-color-border-success);
 }
 :where(.ui-alert, .ui-badge, .ui-timeline-item)[data-tone='warning'] {
   --ui-tone-text: var(--ui-color-warning);
   --ui-tone-bg: var(--ui-color-warning-bg);
+  --ui-tone-border: var(--ui-color-border-warning);
 }
 :where(.ui-alert, .ui-badge, .ui-timeline-item)[data-tone='danger'] {
   --ui-tone-text: var(--ui-color-danger);
   --ui-tone-bg: var(--ui-color-danger-bg);
+  --ui-tone-border: var(--ui-color-border-danger);
 }
 .ui-badge {
   display: inline-flex;
@@ -195,7 +202,7 @@
 .ui-card-header h2 { font-size: var(--ui-font-card); font-weight: var(--ui-weight-heading); }
 .ui-card-body, .ui-card-footer { padding: var(--ui-card-padding); }
 .ui-card-footer { border-block-start: var(--ui-border-width) solid var(--ui-color-border); }
-.ui-table th { overflow-wrap: normal; }
+.ui-table :is(th, td .ui-button) { overflow-wrap: normal; }
 .ui-container { max-inline-size: var(--ui-container-lg); inline-size: 100%; margin-inline: auto; }
 .ui-container[data-size='sm'] { max-inline-size: var(--ui-container-sm); }
 .ui-container[data-size='md'] { max-inline-size: var(--ui-container-md); }
@@ -426,18 +433,22 @@
 .ui-progress[data-size='lg'] progress { block-size: var(--ui-space-3); }
 .ui-alert {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--ui-space-3);
   padding: var(--ui-space-3) var(--ui-space-4);
-  border: var(--ui-border-width) solid var(--ui-tone-text);
+  border: var(--ui-border-width) solid var(--ui-tone-border, var(--ui-color-border));
+  border-inline-start: var(--ui-border-heavy-width) solid var(--ui-tone-text);
   border-radius: var(--ui-radius-md);
-  color: var(--ui-tone-text);
+  color: var(--ui-color-text);
   background: var(--ui-tone-bg);
   font-size: var(--ui-font-secondary);
 }
 .ui-alert-title { margin-block-end: var(--ui-space-1); font-weight: var(--ui-weight-heading); }
 .ui-alert-icon { margin-block-start: var(--ui-focus-offset-compact); }
-.ui-alert-content { flex: 1; min-inline-size: 0; }
+.ui-alert-title, .ui-alert-icon { color: var(--ui-tone-text); }
+.ui-alert-dismiss { flex-shrink: 0; margin-inline-start: auto; }
+.ui-alert-content { flex: 1 1 var(--ui-grid-column-sm); min-inline-size: 0; overflow-wrap: anywhere; }
 .ui-toast { max-inline-size: min(var(--ui-toast-width), 100%); box-shadow: var(--ui-shadow-overlay); }
 
 .ui-dialog {

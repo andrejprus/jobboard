@@ -27,6 +27,10 @@ const { text: t } = useLanguageStore();
       <slot>{{ message }}</slot>
       <slot name="actions" />
     </div>
-    <UiButton v-if="dismissible" variant="ghost" size="sm" @click="$emit('dismiss')">{{ dismissLabel ?? t('navigation.dismissNotice') }}</UiButton>
+    <slot name="dismiss">
+      <UiButton v-if="dismissible" variant="ghost" size="sm" class="ui-alert-dismiss" @click="$emit('dismiss')">
+        {{ dismissLabel ?? t('navigation.dismissNotice') }}
+      </UiButton>
+    </slot>
   </div>
 </template>

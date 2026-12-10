@@ -137,7 +137,22 @@ for (const directory of ['resources/css', 'resources/scss']) {
     }
 }
 
-const colorTokens = (css) => [...css.matchAll(/--ui-color-([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]);
+function colorTokens(css, name) {
+    const entries = [...css.matchAll(/--ui-color-([\w-]+):\s*([^;]+);/g)]
+        .map(([, role, value]) => [role, value.trim()]);
+    const tokens = new Map(entries);
+    assert.equal(tokens.size, entries.length, `${name} defines a color role more than once`);
+    return tokens;
+}
+
+function assertPaletteRoles(palette, colors, required, defaults) {
+    for (const role of required.keys()) {
+        assert(colors.has(role), `${palette} must define --ui-color-${role}`);
+    }
+    for (const role of colors.keys()) {
+        assert(required.has(role) || defaults.has(role), `${palette} defines an unknown color role --ui-color-${role}`);
+    }
+}
 function linearColor(tokens, name, visited = new Set()) {
     assert(!visited.has(name), `Circular color alias ${name}`);
     const value = tokens.get(name);
@@ -160,20 +175,52 @@ const tintedSurfaces = tones.map((tone) => tone + '-bg');
 const on = (foregrounds, backgrounds, minimum) => foregrounds.flatMap((foreground) =>
     backgrounds.map((background) => [foreground, background, minimum]));
 const pairs = [
-    ...on(['text', 'text-secondary', 'text-muted', 'info', 'disabled'], ordinarySurfaces, 4.5),
+    ...on(['text', 'text-secondary', 'text-muted', 'info'], [...ordinarySurfaces, ...tintedSurfaces], 4.5),
     ...on(['primary', 'primary-active', 'success', 'warning', 'danger'], ordinarySurfaces, 4.5),
-    ...on(['text', 'text-secondary', 'text-muted', 'primary-active'], tintedSurfaces, 4.5),
-    ...on(['on-primary'], ['primary', 'primary-hover', 'primary-active', 'danger', 'danger-hover'], 4.5),
+    ...on(['primary-active'], tintedSurfaces, 4.5),
+    ...on(['on-primary'], ['primary', 'primary-hover', 'primary-active'], 4.5),
+    ...on(['on-danger'], ['danger', 'danger-hover'], 4.5),
+    ['text', 'hover', 4.5],
+    ['disabled', 'disabled-bg', 4.5],
     ...tones.map((tone) => [tone, tone + '-bg', 4.5]),
     ['selected', 'selected-bg', 4.5],
     ...on(['input-border', 'focus', 'danger'], [...ordinarySurfaces, ...tintedSurfaces], 3),
+    ...on(['primary', 'primary-hover', 'primary-active', 'danger-hover'], [...ordinarySurfaces, ...tintedSurfaces], 3),
+    ['input-border', 'hover', 3],
+    ['focus', 'selected-bg', 3],
+    ['selected', 'surface', 3],
+    ...on(tones, ['surface-muted'], 3),
 ];
+
+const defaults = colorTokens(source(tokenFile), 'tokens.css');
+const light = source(join(paletteDirectory, 'light.css'));
+const required = colorTokens(light, 'light.css');
+assert.match(light, /:where\(:root\)\s*,\s*\[data-theme=['"]light['"]\]/);
+const references = new Set(
+    ['resources/css', 'resources/scss']
+        .flatMap((directory) => files(join(root, directory)))
+        .filter((file) => /\.s?css$/.test(file))
+        .flatMap((file) => [...source(file).matchAll(/var\(--ui-color-([\w-]+)/g)].map(([, role]) => role)),
+);
+for (const role of references) {
+    assert(required.has(role) || defaults.has(role), `Undefined color role --ui-color-${role}`);
+}
+assert.throws(() => assertPaletteRoles('fixture.css', new Map(), required, defaults), /must define --ui-color-/);
+assert.throws(() => colorTokens('--ui-color-text: #ffffff; --ui-color-text: #000000;', 'fixture.css'), /more than once/);
+
 for (const palette of paletteFiles) {
     assert(cssEntry.includes(`./themes/${palette}`), `Palette ${palette} is missing from the CSS entry`);
-    const tokens = new Map([...colorTokens(source(tokenFile)), ...colorTokens(source(join(paletteDirectory, palette)))]);
+    const theme = palette.slice(0, -4);
+    const css = source(join(paletteDirectory, palette));
+    assert.match(theme, /^[a-z][a-z0-9-]*$/);
+    assert.match(css, new RegExp(`\\[data-theme=['"]${theme}['"]\\]\\s*\\{`));
+    assert.match(css, /\bcolor-scheme:\s*(?:light|dark)\s*;/);
+    const colors = colorTokens(css, palette);
+    assertPaletteRoles(palette, colors, required, defaults);
+    const tokens = new Map([...defaults, ...colors]);
     for (const [foreground, background, minimum] of pairs) {
-        const levels = [luminance(tokens, foreground), luminance(tokens, background)];
-        const contrast = (Math.max(...levels) + 0.05) / (Math.min(...levels) + 0.05);
+        const [front, back] = [luminance(tokens, foreground), luminance(tokens, background)];
+        const contrast = (Math.max(front, back) + 0.05) / (Math.min(front, back) + 0.05);
         const result = `${palette} ${foreground} on ${background}: ${contrast.toFixed(3)} (min ${minimum})`;
         if (contrast < minimum) problems.push(result);
         if (process.argv.includes('--contrast-report')) console.log(result);

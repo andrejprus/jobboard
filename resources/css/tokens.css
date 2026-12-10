@@ -1,5 +1,4 @@
-:root,
-[data-theme] {
+:where(:root, [data-theme]) {
   --ui-color-focus: var(--ui-color-primary);
   --ui-color-overlay: color-mix(in srgb, var(--ui-color-text) 45%, transparent);
   --ui-color-hover: var(--ui-color-surface-muted);
@@ -7,6 +6,10 @@
   --ui-color-selected-bg: var(--ui-color-info-bg);
   --ui-color-disabled: var(--ui-color-text-muted);
   --ui-color-disabled-bg: var(--ui-color-surface-muted);
+}
+
+:root,
+[data-theme] {
   --ui-opacity-disabled: 0.65;
 
   --ui-font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;

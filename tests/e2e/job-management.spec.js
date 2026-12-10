@@ -17,6 +17,7 @@ test('employer searches, reviews, assigns and pauses vacancies in the management
     await main.getByLabel('Sort by', { exact: true }).selectOption('title');
     await main.getByRole('button', { name: 'Reverse sort order' }).click();
     await expect(page.getByTestId('data-row').first().getByRole('link', { name: 'Operations E2E Alpha' })).toBeVisible();
+    await expect(main.getByRole('button', { name: 'Actions for Operations E2E Alpha' })).toHaveCSS('overflow-wrap', 'normal');
 
     await main.getByRole('button', { name: 'Cards', exact: true }).click();
     await expect(page.getByTestId('job-management-card')).toHaveCount(2);

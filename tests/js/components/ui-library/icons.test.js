@@ -109,8 +109,20 @@ describe('shared Lucide icons', () => {
     it('uses the dismiss icon while keeping the notice action accessible', async () => {
         const notice = mount(FlashNotice, {
             global: { plugins: [createPinia()] },
-            props: { notices: [{ id: 8, type: 'success', message: 'Saved' }], dismissLabel: 'Dismiss notification' },
+            props: {
+                notices: [
+                    { id: 8, type: 'success', message: 'Saved' },
+                    { id: 9, type: 'error', message: 'Could not save' },
+                ],
+                dismissLabel: 'Dismiss notification',
+            },
         });
+        const status = notice.get('[role="status"]');
+        expect(status.text()).toContain('Saved');
+        expect(status.get('svg.lucide-circle-check').attributes('aria-hidden')).toBe('true');
+        const problem = notice.get('[role="alert"]');
+        expect(problem.text()).toContain('Could not save');
+        expect(problem.get('svg.lucide-circle-x').attributes('aria-hidden')).toBe('true');
         const button = notice.get('button[aria-label="Dismiss notification"]');
         expect(button.get('svg.lucide-x').attributes('aria-hidden')).toBe('true');
         expect(button.text()).toBe('');
