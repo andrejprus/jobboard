@@ -82,9 +82,9 @@ const report = { coverage, totals: { errors: totals(errors), findings: totals(fi
 if (values.report) {
     console.log(JSON.stringify(report, null, 2));
 } else {
-    console.log('Localization audit:', JSON.stringify(report.totals));
+    console.log(JSON.stringify(report.totals));
     for (const item of errors.slice(0, 20)) console.error(JSON.stringify(item));
-    if (errors.length > 20) console.error(`Use --report to inspect all ${errors.length} errors.`);
+    if (errors.length > 20) console.error(JSON.stringify({ remaining: errors.length - 20, full_report: '--report' }));
     if (errors.length === 0) console.log('LOCALIZATION VERIFIED');
 }
 process.exitCode = errors.length === 0 ? 0 : 1;

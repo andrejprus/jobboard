@@ -10,7 +10,7 @@ use App\Enums\Identity\UserRole;
 | Cabinets: the three audiences of the platform
 |--------------------------------------------------------------------------
 |
-| Each cabinet has a label and the abilities (permission strings) its accounts hold. Every ability
+| Each cabinet has the abilities (permission strings) its accounts hold. Every ability
 | becomes a Laravel Gate (App\Services\Identity\Cabinets::registerGates()), so routes can use
 | `can:applications.own` or `can:admin.users`. The cabinet of an account is User::cabinet().
 |
@@ -24,7 +24,6 @@ use App\Enums\Identity\UserRole;
 
 return [
     Cabinet::Candidate->value => [
-        'label' => 'Job seeker',
         'legacy_role' => UserRole::Seeker->value,
         'abilities' => [
             'profile.own',
@@ -36,7 +35,6 @@ return [
     ],
 
     Cabinet::Employer->value => [
-        'label' => 'Employer',
         'legacy_role' => UserRole::Employer->value,
         'abilities' => [
             'company.manage',
@@ -50,7 +48,6 @@ return [
     ],
 
     Cabinet::Admin->value => [
-        'label' => 'Administrator',
         'abilities' => [
             'admin.overview',
             'admin.users',

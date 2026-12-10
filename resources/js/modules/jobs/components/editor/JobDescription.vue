@@ -2,7 +2,7 @@
 import { FormMultiSelect, FormRichTextEditor, FormTextarea } from '@/components/forms';
 import { UiHeading } from '@/components/ui';
 import JobField from '@/components/jobs/JobField.vue';
-import JobTextList from '@/components/jobs/JobTextList.vue';
+import FormTextList from '@/components/forms/FormTextList.vue';
 import { useLanguageStore } from '@/stores/language';
 import type { JobEditorOptions } from '../../types/editor';
 import { documentText, jobDescriptionLimits, optionRows, taskLists } from '../../schemas/jobFormFields';
@@ -43,7 +43,7 @@ function updateList(field: keyof typeof taskLists | 'benefit_codes', value: unkn
     <div class="grid gap-4 sm:grid-cols-2">
       <JobField v-for="(labelKey, name) in taskLists" :key="name" :name="name" :label="t(labelKey)"
         :description="t('jobForm.requirements.listHint')" :errors="errors">
-        <JobTextList :model-value="form[name]" @update:model-value="updateList(name, $event)" />
+        <FormTextList :model-value="form[name]" @update:model-value="updateList(name, $event)" />
       </JobField>
     </div>
     <JobField name="hiring_process_document" :label="t('editor.hiringProcess')" :errors="errors">

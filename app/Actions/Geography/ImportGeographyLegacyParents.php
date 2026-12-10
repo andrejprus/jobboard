@@ -16,7 +16,7 @@ final class ImportGeographyLegacyParents
     {
         $dataset = new ImportGeographyDataset(null);
         if (! isset($dataset->countries()[$country])) {
-            throw new RuntimeException("No authoritative regional data for legacy settlements in {$country}.");
+            throw new RuntimeException(__('runtime.geography.missing_legacy_regions', ['country' => $country]));
         }
 
         $names = $cities->groupBy(fn (object $city): string => GeographyNames::normalize($city->name));
@@ -24,7 +24,7 @@ final class ImportGeographyLegacyParents
         $alternateMatches = [];
         foreach ($dataset->cities($country) as $row) {
             if (($row['country_code'] ?? null) !== $country || ! array_key_exists('region_code', $row)) {
-                throw new RuntimeException("Invalid authoritative settlement record in {$country}.");
+                throw new RuntimeException(__('runtime.geography.invalid_legacy_settlement', ['country' => $country]));
             }
 
             $region = $row['region_code'];
@@ -49,7 +49,7 @@ final class ImportGeographyLegacyParents
         foreach ($names as $name => $entries) {
             $codes = array_keys($matches[$name] ?? $alternateMatches[$name] ?? []);
             if (count($codes) !== 1 || ! $regions->has($codes[0])) {
-                throw new RuntimeException("Cannot assign legacy settlements {$entries->pluck('id')->join(', ')} to a unique region in {$country}.");
+                throw new RuntimeException(__('runtime.geography.ambiguous_legacy_settlement', ['ids' => $entries->pluck('id')->join(', '), 'country' => $country]));
             }
 
             foreach ($entries as $entry) {

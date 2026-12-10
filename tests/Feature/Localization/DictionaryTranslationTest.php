@@ -3,9 +3,7 @@
 namespace Tests\Feature\Localization;
 
 use App\Enums\Identity\AdminLevel;
-use App\Enums\TranslationManagement\TranslationDomain;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 final class DictionaryTranslationTest extends TestCase
@@ -56,10 +54,7 @@ final class DictionaryTranslationTest extends TestCase
             'code' => 'current-dictionary', 'name' => 'Current reference', 'description' => 'Original',
         ])->assertCreated()->json('data.id');
         $translator = $this->admin(AdminLevel::Translator);
-        DB::table('translator_grants')->insert([
-            'user_id' => $translator->id, 'locales' => json_encode(['lt'], JSON_THROW_ON_ERROR),
-            'domains' => json_encode(['dictionaries'], JSON_THROW_ON_ERROR),
-        ]);
+        $this->putJson('/api/v1/admin/translation-grants/'.$translator->id, ['locales' => ['lt'], 'domains' => ['dictionaries']])->assertOk();
         $path = self::API.'/industries/'.$id.'/description';
         $this->actingAs($translator);
         $this->getJson(self::API)->assertOk()->assertJsonCount(1, 'data.locales');
@@ -89,8 +84,12 @@ final class DictionaryTranslationTest extends TestCase
         $this->getJson('/api/v1/public/references/cities?locale=lt&ids[]='.$city->id)->assertOk()
             ->assertJsonPath('data.0.name', 'Paveldėtas miestelis')->assertJsonPath('data.0.parent_id', $region->id)
             ->assertJsonPath('data.0.description', 'Įsikūręs prie upės');
-        $this->getJson('/api/v1/public/locations/cities/'.$city->id.'?locale=lt')->assertOk()
+        $this->getJson('/api/v1/public/cities/'.$city->id.'?locale=lt')->assertOk()
             ->assertJsonPath('data.description', 'Įsikūręs prie upės');
+        $this->getJson('/api/v1/public/locations/search?kind=city&locale=lt&q='.rawurlencode('Paveldėtas miestelis'))
+            ->assertOk()->assertJsonPath('data.0.id', $city->id);
+        $this->getJson(self::API.'/cities?locale=lt&q=paveldetas%20miestelis')->assertOk()->assertJsonPath('data.0.id', $city->id);
+        $this->getJson(self::API.'/cities?locale=lt&q=city-'.$city->id)->assertOk()->assertJsonPath('data.0.id', $city->id);
         $current = $city->fresh();
         $this->assertSame($city->name, $current->name);
         $this->assertSame($city->description, $current->description);

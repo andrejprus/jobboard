@@ -10,13 +10,14 @@ class ApplicationResource extends JsonResource
     public function toArray(Request $request): array
     {
         $historyView = $request->routeIs('audience.candidate.applications.index', 'audience.candidate.applications.show', 'audience.candidate.applications.withdraw');
+        $showStatus = $historyView || $request->routeIs('audience.candidate.dashboard');
 
         return [
             'id' => $this->id,
             'status' => $this->api_status,
-            'public_status' => $this->when($historyView, $this->api_public_status),
-            'updated_at' => $this->when($historyView, $this->api_updated_at),
-            'job_available' => $this->when($historyView, $this->api_job_available),
+            'public_status' => $this->when($showStatus, $this->api_public_status),
+            'updated_at' => $this->when($showStatus, $this->api_updated_at),
+            'job_available' => $this->when($showStatus, $this->api_job_available),
             'job' => $this->whenLoaded('job', fn ($job) => [
                 'id' => $job->id,
                 'title' => $job->title,

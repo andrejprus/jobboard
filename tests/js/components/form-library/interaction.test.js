@@ -50,17 +50,18 @@ describe('form composition', () => {
         expect(search.element.validationMessage).not.toBe('');
     });
 
-    it('links an announced validation summary to the actual input', async () => {
+    it('moves focus from an announced validation summary to the actual input', async () => {
         const wrapper = mount(defineComponent({
             setup: () => () => h('form', [
                 h(FormErrorSummary, { errors: { email: ['Enter an email.'] }, fieldIds: { email: 'summary-email' }, focusOnError: true }),
                 h('input', { id: 'summary-email' }),
             ]),
-        }), { attachTo: document.body });
+        }), { attachTo: document.body, global: { plugins: [createPinia()] } });
         await flushPromises();
 
         expect(document.activeElement).toBe(wrapper.get('h2').element);
-        await wrapper.get('a').trigger('click');
+        expect(wrapper.find('a').exists()).toBe(false);
+        await wrapper.get('button[type="button"]').trigger('click');
         expect(document.activeElement).toBe(wrapper.get('input').element);
     });
 

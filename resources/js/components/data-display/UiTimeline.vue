@@ -1,13 +1,15 @@
 <script setup>
+import { useLanguageStore } from '@/stores/language';
+const { text: t } = useLanguageStore();
 defineProps({
     items: { type: Array, required: true },
-    label: { type: String, default: 'Timeline' },
+    label: String,
     size: { type: String, default: 'md' },
 });
 </script>
 
 <template>
-  <ol class="ui-timeline" :data-size="size" :aria-label="label">
+  <ol class="ui-timeline" :data-size="size" :aria-label="label ?? t('components.timeline.label')">
     <li v-for="(item, index) in items" :key="item.id ?? index" class="ui-timeline-item" :data-tone="item.variant ?? 'info'">
       <div class="ui-timeline-marker" aria-hidden="true"><slot name="marker" :item="item" /></div>
       <div class="ui-timeline-content">

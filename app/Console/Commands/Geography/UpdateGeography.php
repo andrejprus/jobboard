@@ -8,17 +8,28 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Symfony\Component\Console\Input\InputOption;
 
 final class UpdateGeography extends Command
 {
-    protected $signature = 'geography:update
-        {--path= : Prepared dataset directory, or empty staging directory with --refresh}
-        {--refresh : Prepare a fresh dataset from the upstream sources}
-        {--cache= : Download cache directory for source preparation}
-        {--dry-run : Validate and report without committing database changes}
-        {--json : Print the per-country report as JSON}';
+    protected $name = 'geography:update';
 
-    protected $description = 'Validate and import a geography dataset with a per-country change report';
+    protected function configureDefaults(): void
+    {
+        $this->setDescription(__('console.geography.description'));
+    }
+
+    /** @return list<InputOption> */
+    protected function getOptions(): array
+    {
+        return [
+            new InputOption('path', null, InputOption::VALUE_OPTIONAL, __('console.geography.path')),
+            new InputOption('refresh', null, InputOption::VALUE_NONE, __('console.geography.refresh')),
+            new InputOption('cache', null, InputOption::VALUE_OPTIONAL, __('console.geography.cache')),
+            new InputOption('dry-run', null, InputOption::VALUE_NONE, __('console.geography.dry_run')),
+            new InputOption('json', null, InputOption::VALUE_NONE, __('console.geography.json')),
+        ];
+    }
 
     public function handle(ImportGeographyAction $import): int
     {
@@ -40,9 +51,19 @@ final class UpdateGeography extends Command
             return self::SUCCESS;
         }
 
-        $this->info($this->option('dry-run') ? 'Geography validated. Database changes would be:' : 'Geography imported.');
+        $this->info($this->option('dry-run') ? __('console.geography.validated') : __('console.geography.imported'));
         $this->table(
-            ['Code', 'Countries +/~', 'Regions +/~', 'Settlements +/~', 'Cities', 'Translations', 'Skipped', 'Duplicates', 'Links corrected local/source'],
+            [
+                __('console.geography.headings.code'),
+                __('console.geography.headings.countries'),
+                __('console.geography.headings.regions'),
+                __('console.geography.headings.settlements'),
+                __('console.geography.headings.cities'),
+                __('console.geography.headings.translations'),
+                __('console.geography.headings.skipped'),
+                __('console.geography.headings.duplicates'),
+                __('console.geography.headings.corrected_links'),
+            ],
             collect($report)->map(fn (array $row, string $code): array => [
                 $code,
                 $row['countries']['inserted'].'/'.$row['countries']['updated'],
@@ -64,7 +85,7 @@ final class UpdateGeography extends Command
         $path ??= storage_path('app/geography/refresh-'.Str::uuid());
         File::ensureDirectoryExists($path);
         if (! File::isEmptyDirectory($path)) {
-            throw new RuntimeException('Source preparation requires an empty staging directory.');
+            throw new RuntimeException(__('console.geography.empty_staging'));
         }
 
         $command = ['python3', base_path('tools/geography/prepare.py'), '--output', $path];
@@ -74,11 +95,13 @@ final class UpdateGeography extends Command
 
         $result = Process::timeout(3600)->run($command);
         if ($result->failed()) {
-            throw new RuntimeException('Geography source preparation failed. '.trim($result->errorOutput() ?: $result->output()));
+            $details = trim($result->errorOutput() ?: $result->output());
+
+            throw new RuntimeException(trim(__('console.geography.prepare_failed', ['details' => $details])));
         }
 
         if (! $this->option('json')) {
-            $this->info("Prepared geography at {$path}.");
+            $this->info(__('console.geography.prepared', ['path' => $path]));
         }
 
         return $path;

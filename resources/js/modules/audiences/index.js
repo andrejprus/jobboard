@@ -44,7 +44,7 @@ export function cabinetOfPath(path) {
 
 // Old (pre-cabinet) URLs. Each keeps its route name, so `router.push({ name: 'chat' })` in a legacy
 // view still works: the router guard redirects it to the signed-in user's own equivalent, keeping
-// the query string (the chat page uses ?id=) and the hash. `to` is one path for everybody, or one
+// the query string (the chat page uses ?id=). `to` is one path for everybody, or one
 // path per cabinet; `:name` segments are filled from the legacy route's params.
 export const LEGACY_REDIRECTS = [
     { name: 'profile', path: '/profile', to: { candidate: '/candidate/profile', employer: '/employer/company', admin: '/admin/settings' } },

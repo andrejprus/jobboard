@@ -1,9 +1,11 @@
 <script setup>
+import { useLanguageStore } from '@/stores/language';
 import { computed, nextTick, ref, useId, watch } from 'vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiIconButton from '../ui/UiIconButton.vue';
 import { asDay, dayKey, offsetDays, offsetMonths, startOfMonth, today } from '../../utils/calendar';
 
+const { text: t } = useLanguageStore();
 const props = defineProps({
     modelValue: { type: String, default: undefined },
     initialMonth: { type: String, default: '' },
@@ -12,9 +14,9 @@ const props = defineProps({
     max: { type: String, default: '' },
     locale: { type: [String, Array], default: undefined },
     weekStart: { type: Number, default: 1, validator: (day) => Number.isInteger(day) && day >= 0 && day <= 6 },
-    label: { type: String, default: 'Calendar' },
-    previousLabel: { type: String, default: 'Previous month' },
-    nextLabel: { type: String, default: 'Next month' },
+    label: String,
+    previousLabel: String,
+    nextLabel: String,
     size: { type: String, default: 'md' },
     disabled: Boolean,
     readonly: Boolean,
@@ -120,13 +122,13 @@ function keydown(event, date) {
 </script>
 
 <template>
-  <section class="ui-calendar" :data-size="size" :aria-label="label">
+  <section class="ui-calendar" :data-size="size" :aria-label="label ?? t('components.calendar.label')">
     <div class="ui-calendar-header">
-      <UiIconButton :label="previousLabel" variant="ghost" size="sm" :disabled="!canPrevious" @click="go(offsetMonths(focused, -1))">
+      <UiIconButton :label="previousLabel ?? t('components.calendar.previousMonth')" variant="ghost" size="sm" :disabled="!canPrevious" @click="go(offsetMonths(focused, -1))">
         <UiIcon name="chevron-left" size="button" />
       </UiIconButton>
       <h2 :id="id + '-month'" aria-live="polite">{{ monthLabel }}</h2>
-      <UiIconButton :label="nextLabel" variant="ghost" size="sm" :disabled="!canNext" @click="go(offsetMonths(focused, 1))">
+      <UiIconButton :label="nextLabel ?? t('components.calendar.nextMonth')" variant="ghost" size="sm" :disabled="!canNext" @click="go(offsetMonths(focused, 1))">
         <UiIcon name="chevron-right" size="button" />
       </UiIconButton>
     </div>

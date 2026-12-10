@@ -30,7 +30,7 @@ async function respond(interview, status) {
         const proposed = status === InterviewResponse.RescheduleRequested ? { proposed_at: new Date(date.value).toISOString() } : {};
         const response = await answerInterview(interview.id, { status, ...proposed });
         Object.assign(interview, response.data);
-    }, 'Response sent.');
+    }, uiText('interviews.feedback.responseSent'));
     if (done) proposing.value = null;
 }
 

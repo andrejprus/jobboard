@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\TranslationManagement;
 
-use App\Enums\TranslationManagement\DictionaryTranslationField;
 use App\Rules\Fields;
 use App\Services\TranslationManagement\TranslationQuality;
 use Illuminate\Foundation\Http\FormRequest;

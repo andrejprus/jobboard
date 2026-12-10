@@ -1,4 +1,4 @@
-<x-mail::message>
+<x-mail-message :copyright="$mailStrings['copyright']">
 # {{ $mailStrings['title'] }}
 
 {{ $mailStrings['greeting'] }}
@@ -24,4 +24,4 @@
 
 {{ $mailStrings['signOff'] }}<br>
 {{ config('app.name') }}
-</x-mail::message>
+</x-mail-message>

@@ -10,6 +10,7 @@ import { validationErrors } from '@/components/forms/validationErrors';
 import { errorMessage } from '@/localization/apiErrors';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
+import { usePlatformUiStore } from '@/stores/platformUi';
 import type { PageMeta } from '@/types/api';
 import type { PublicJob } from '@/types/openapi.generated';
 import { listDiscoveryJobs } from '../api';
@@ -18,12 +19,13 @@ import JobFilterChips from '../components/JobFilterChips.vue';
 import JobFilterDrawer from '../components/JobFilterDrawer.vue';
 import JobFilters from '../components/JobFilters.vue';
 import JobList from '@/components/jobs/JobList.vue';
+import JobListSkeleton from '@/components/jobs/JobListSkeleton.vue';
 import JobSearchEmptyState from '@/components/jobs/JobSearchEmptyState.vue';
 import JobQuickPreview from '../components/JobQuickPreview.vue';
 import JobResultsHeader from '../components/JobResultsHeader.vue';
 import JobSearchBar from '../components/JobSearchBar.vue';
 import SavedSearchDialog from '../components/SavedSearchDialog.vue';
-import { activeFilterLabels, hasFilters, jobSearchFiltersHash, jobSearchFiltersId, listFilters, searchPage, searchQuery, searchSelection, withoutFilter, type FilterKey, type FilterLabels, type SearchParams, type SearchSelection, type SearchSort } from '../utils/searchFilters';
+import { activeFilterLabels, hasFilters, jobSearchFiltersId, listFilters, searchPage, searchQuery, searchSelection, withoutFilter, type FilterKey, type FilterLabels, type SearchParams, type SearchSelection, type SearchSort } from '../utils/searchFilters';
 
 type Listing = PublicJob & { is_favorite?: boolean };
 
@@ -32,6 +34,7 @@ const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const language = useLanguageStore();
+const platform = usePlatformUiStore();
 const { text: t } = language;
 const drawer = ref(false);
 const filterTrigger = ref<HTMLElement>();
@@ -44,6 +47,7 @@ const notice = ref(false);
 const labels = shallowRef<FilterLabels>({});
 const filters = shallowRef<SearchSelection>(searchSelection(route.query));
 const page = computed(() => searchPage(route.query));
+const advanced = computed(() => route.query.advanced === '1');
 const preview = computed(() => typeof route.query.preview === 'string' ? route.query.preview : undefined);
 const jobs = shallowRef<Listing[]>([]);
 const meta = shallowRef<PageMeta>({});
@@ -57,7 +61,8 @@ const sort = computed<SearchSort>({
     get: () => filters.value.sort ?? JobSearchSort.Relevance,
     set: (value) => apply({ ...filters.value, sort: value === JobSearchSort.Relevance ? undefined : value }),
 });
-const visiblePreview = computed(() => widePreview.value && !loading.value && !error.value && jobs.value.some((job) => job.slug === preview.value)
+const canPreview = computed(() => platform.settings.ui_job_preview && widePreview.value);
+const visiblePreview = computed(() => canPreview.value && !loading.value && !error.value && jobs.value.some((job) => job.slug === preview.value)
     ? preview.value : undefined);
 const canSave = computed(() => props.candidate || auth.isSeeker || !auth.isAuthenticated);
 
@@ -77,8 +82,12 @@ watch(columns, (element, _, onCleanup) => {
     onCleanup(() => observer.disconnect());
 }, { flush: 'post' });
 
-watch([() => route.hash, filterTrigger, filterPanel], ([hash, trigger, panel]) => {
-    if (hash !== jobSearchFiltersHash || !trigger || !panel) return;
+watch([advanced, filterTrigger, filterPanel], ([open, trigger, panel], [wasOpen]) => {
+    if (!open) {
+        if (wasOpen && drawer.value) closeDrawer();
+        return;
+    }
+    if (!trigger || !panel) return;
     if (trigger.getClientRects().length) {
         drawer.value = true;
     } else {
@@ -125,7 +134,7 @@ watch([filters, page, retry, () => props.candidate, () => language.current], asy
 }, { immediate: true });
 
 function apply(selection: SearchSelection) {
-    if (drawer.value) changeDrawer(false);
+    if (drawer.value) closeDrawer();
     return router.push({ path: route.path, query: searchQuery(selection) });
 }
 
@@ -139,9 +148,18 @@ function focusResults() {
     document.getElementById('job-search-results')?.focus();
 }
 
+function closeDrawer() {
+    drawer.value = false;
+    void nextTick(() => filterTrigger.value?.querySelector('button')?.focus());
+}
+
 function changeDrawer(open: boolean) {
-    drawer.value = open;
-    if (!open) void nextTick(() => filterTrigger.value?.querySelector('button')?.focus());
+    if (open) {
+        drawer.value = true;
+        return;
+    }
+    closeDrawer();
+    if (advanced.value) void router.replace({ query: { ...route.query, advanced: undefined } });
 }
 
 function remove(key: FilterKey, value?: string) {
@@ -174,8 +192,8 @@ async function goToPage(next: number) {
 </script>
 
 <template>
-    <div class="job-search-center py-4 sm:py-6" :class="{ 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8': !candidate }">
-        <header class="space-y-4">
+    <div class="job-search-center py-4 sm:py-6">
+        <header class="space-y-3">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <h1 class="text-page-title">{{ t('jobs.search.title') }}</h1>
                 <UiButton v-if="canSave" variant="secondary" @click="saveOpen = true">
@@ -195,7 +213,7 @@ async function goToPage(next: number) {
             </p>
         </header>
 
-        <div ref="columns" class="job-search-columns mt-5" :data-preview="Boolean(visiblePreview)">
+        <div ref="columns" class="job-search-columns mt-4" :data-preview="Boolean(visiblePreview)">
             <aside :id="jobSearchFiltersId" ref="filterPanel" tabindex="-1" class="job-search-sidebar job-search-panel" :aria-label="t('home.search.filters')">
                 <h2 class="mb-4 text-card-title">{{ t('home.search.filters') }}</h2>
                 <JobFilters v-if="!drawer" :filters="filters" :errors="fieldErrors" @apply="apply" @labels="updateLabels" />
@@ -203,8 +221,8 @@ async function goToPage(next: number) {
 
             <section class="min-w-0 space-y-4" aria-labelledby="job-search-results">
                 <JobResultsHeader v-model="sort" :total="loading || error ? null : meta.total ?? 0"
-                    :salary-comparable="Boolean(filters.salary_currency && filters.salary_period)" />
-                <StateBlock v-if="loading" state="loading" :title="t('jobs.search.loading')" />
+                    :salary-comparable="Boolean(filters.salary_currency && filters.salary_period)" :salary-controls="platform.settings.ui_search_salary" />
+                <JobListSkeleton v-if="loading" :label="t('jobs.search.loading')" />
                 <StateBlock v-else-if="error" state="error" :message="error" :action-label="fieldMessages.length ? '' : t('jobs.search.retry')" @action="retry += 1">
                     <p>{{ error }}</p>
                     <ul v-if="fieldMessages.length" class="mt-2 space-y-1">
@@ -215,7 +233,7 @@ async function goToPage(next: number) {
                     </template>
                 </StateBlock>
                 <JobSearchEmptyState v-else-if="!jobs.length" :filtered="hasFilters(filters)" @reset="reset" />
-                <JobList v-else :jobs="jobs" :preview="visiblePreview" :quick-preview="widePreview" @preview="changePreview" />
+                <JobList v-else :jobs="jobs" :preview="visiblePreview" :quick-preview="canPreview" @preview="changePreview" />
 
                 <div v-if="!loading && !error && (meta.last_page ?? 1) > 1" class="space-y-2">
                     <p class="text-center text-sm text-secondary">{{ t('jobs.search.page', undefined, { page, total: meta.last_page }) }}</p>

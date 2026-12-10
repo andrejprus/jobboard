@@ -81,7 +81,10 @@ watch(() => props.open, async (open) => {
     }
 });
 onMounted(() => { if (props.open) show(); });
-onBeforeUnmount(restoreFocus);
+onBeforeUnmount(() => {
+    if (dialog.value?.open && typeof dialog.value.close === 'function') dialog.value.close();
+    restoreFocus();
+});
 </script>
 
 <template>

@@ -2,7 +2,6 @@ import { JobSearchSort, SalaryPeriod } from '@/generated/enums';
 import type { LocationQuery, LocationQueryRaw } from 'vue-router';
 
 export const jobSearchFiltersId = 'job-search-filters';
-export const jobSearchFiltersHash = `#${jobSearchFiltersId}`;
 export const jobSearchFilterFormId = 'job-search-filter-form';
 
 export const scalarFilters = [
@@ -90,6 +89,20 @@ export function searchPage(query: LocationQuery): number {
 
 export function searchQuery(filters: SearchSelection, page = 1, preview?: string): LocationQueryRaw {
     return { ...filters, ...(page > 1 ? { page: String(page) } : {}), ...(preview ? { preview } : {}) };
+}
+
+export function savedSearchLocation(filters: Record<string, unknown>) {
+    const query: LocationQuery = {};
+    for (const key of [...scalarFilters, ...listFilters, ...flagFilters, 'search', 'type', 'sort']) {
+        const value = filters[key];
+        if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+            query[key] = String(value);
+        } else if (Array.isArray(value)) {
+            query[key] = value.filter((item: unknown) => typeof item === 'string' || typeof item === 'number').map(String);
+        }
+    }
+
+    return { name: 'candidate.jobs', query: searchQuery(searchSelection(query)) };
 }
 
 export function withoutFilter(selection: SearchSelection, key: FilterKey): SearchSelection {

@@ -9,4 +9,8 @@
 3. Выполните `php artisan enums:discover`, `php artisan enums:check`, `php artisan enums:sync` и `php artisan translations:sync`. `composer enums:check` проверяет актуальность сгенерированного TypeScript в CI. Проверка `translations:check --check-usage` сверяет реестр обнаруженных ссылок.
 4. Для активированных из панели локалей дополнительно выполните `php artisan enums:check --active --json`. Итог указывает недостающие и исторические ключи. История сохраняется.
 
-`EnumTranslationService` получает текст через Laravel Translator. Для явно указанной локали используется изолированный переводчик. Публичный список групп и вариантов ограничивает `PublicEnumGroup`. Административное дерево перечисляет группы и лениво загружает случаи. `config/enum-translations.php` перечисляет технические исключения с объяснениями. [Модернизация типизации](reports/enum-modernization.md) · [API](translation-api.md)
+`EnumTranslationService` получает текст через Laravel Translator. Для явно указанной локали используется изолированный переводчик. Публичный список групп и вариантов ограничивает `PublicEnumGroup`. Административное дерево перечисляет группы и лениво загружает случаи. [Модернизация типизации](reports/enum-modernization.md) · [API](translation-api.md)
+
+Секция `technical` в `config/enum-translations.php` сопоставляет класс со стабильным идентификатором. Каждому идентификатору соответствует `enum_registry.technical.<идентификатор>` во всех поставляемых каталогах `lang/<локаль>/enum_registry.php`. `enums:discover` читает объяснение и справку в локали приложения. `enums:check` и генератор TypeScript проверяют наличие объяснений вместе с подписями отображаемых перечислений.
+
+`JobDiscoveryKind` ограничивает технические сегменты маршрутов каталога вакансий. Названия разделов берутся из `jobs.discovery.*`, а названия ветвей из справочников. Перечисление зарегистрировано в списке технических исключений.

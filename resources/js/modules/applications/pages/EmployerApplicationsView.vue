@@ -3,8 +3,9 @@ import { useLanguageStore } from '@/stores/language';
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
+import { FormField, FormInput, FormSelect } from '@/components/forms';
 import PageHeader from '@/components/layouts/PageHeader.vue';
-import { field, formatDate, humanize, secondaryButton, useWorkspaceData } from '../../../composables/employerWorkspace';
+import { formatDate, humanize, secondaryButton, useWorkspaceData } from '../../../composables/employerWorkspace';
 
 const page = ref(1);
 const search = ref('');
@@ -48,13 +49,10 @@ const { text: uiText } = useLanguageStore();
     </template>
   </PageHeader>
   <form class="mb-4 flex flex-wrap items-end gap-3" @submit.prevent="apply">
-    <label class="block space-y-1 text-sm"><span>{{ uiText('employer.ui.candidate-name') }}</span><input v-model="search" type="search" :class="field"></label>
-    <label class="block space-y-1 text-sm">
-      <span>{{ uiText('common.ui.vacancy') }}</span>
-      <select v-model="selected" :class="field">
-        <option value="">{{ uiText('employer.ui.all-vacancies') }}</option><option v-for="job in vacancyOptions" :key="job.id" :value="job.id">{{ job.title }}</option>
-      </select>
-    </label>
+    <FormField :label="uiText('employer.ui.candidate-name')"><FormInput v-model="search" type="search" /></FormField>
+    <FormField :label="uiText('common.ui.vacancy')">
+      <FormSelect v-model="selected" :options="vacancyOptions.map(({ id, title }) => ({ value: id, label: title }))" :placeholder="uiText('employer.ui.all-vacancies')" />
+    </FormField>
     <button type="submit" :class="secondaryButton">{{ uiText('common.ui.apply-filters') }}</button>
   </form>
   <UiDataTable :columns="columns" :rows="data ?? []" :caption="uiText('employer.ui.company-applicants')" :loading="loading" :error="error"

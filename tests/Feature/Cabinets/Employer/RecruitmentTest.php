@@ -2,10 +2,16 @@
 
 namespace Tests\Feature\Cabinets\Employer;
 
+use App\Enums\CompanyTeams\TeamMemberRole;
+use App\Enums\JobOffers\OfferStatus;
 use App\Models\Applications\Application;
+use App\Models\CompanyTeams\CompanyMember;
+use App\Models\JobOffers\RecruitmentOffer;
 use App\Models\Jobs\JobListing;
+use App\Models\Skills\Skill;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -14,6 +20,98 @@ class RecruitmentTest extends TestCase
     use RefreshDatabase;
 
     private const API = '/api/v1/employer';
+
+    public function test_pipeline_shows_withdrawn_applications_and_protects_terminal_states(): void
+    {
+        $owner = $this->employer();
+        $job = JobListing::factory()->for($owner->company)->create();
+        $rejected = Application::factory()->for($job, 'job')->create(['status' => 'rejected']);
+        $withdrawn = Application::factory()->for($job, 'job')->create(['withdrawn_at' => now()]);
+        Sanctum::actingAs($owner);
+
+        $columns = collect($this->getJson(self::API.'/pipeline?job_id='.$job->id)->assertOk()->assertJsonPath('meta.total', 2)->json('data'))->keyBy('status_key');
+        self::assertSame($rejected->id, $columns['rejected']['applications'][0]['id']);
+        self::assertSame([], $columns['rejected']['applications'][0]['allowed_stage_keys']);
+        self::assertSame($withdrawn->id, $columns['withdrawn']['applications'][0]['id']);
+        self::assertSame([], $columns['withdrawn']['applications'][0]['allowed_stage_keys']);
+        foreach ([$withdrawn, $rejected] as $application) {
+            $detail = self::API.'/applications/'.$application->id;
+            $this->getJson($detail)->assertOk()->assertJsonPath('data.allowed_stage_keys', []);
+            $this->patchJson($detail.'/stage', ['stage_key' => 'review'])->assertConflict();
+        }
+        $this->assertDatabaseCount('recruitment_stage_transitions', 0);
+    }
+
+    public function test_application_workspace_shows_visible_profile_and_future_interviews_without_candidate_leaks(): void
+    {
+        $owner = $this->employer();
+        $seeker = $this->seeker();
+        $job = JobListing::factory()->for($owner->company)->create();
+        $application = Application::factory()->for($job, 'job')->for($seeker)->create();
+        $skill = Skill::factory()->create();
+        $seeker->skills()->attach($skill);
+        $seeker->careerEntries()->create(['type' => 'work', 'data' => ['position' => 'Systems engineer', 'company' => 'Test lab', 'phone' => 'private']]);
+        Sanctum::actingAs($owner);
+        $meeting = $this->postJson(self::API.'/interviews', [
+            'application_id' => $application->id, 'starts_at' => now()->addDay()->toIso8601String(),
+            'ends_at' => now()->addDay()->addHour()->toIso8601String(), 'format' => 'remote', 'location' => 'https://meeting.example/one',
+        ])->assertCreated()->json('data.id');
+        $detail = self::API.'/applications/'.$application->id;
+        $this->postJson($detail.'/notes', ['body' => 'Internal assessment'])->assertCreated();
+        $this->getJson($detail)->assertOk()->assertJsonPath('data.interviews.0.id', $meeting)
+            ->assertJsonPath('data.professional_profile.skills.0.id', $skill->id)
+            ->assertJsonPath('data.professional_profile.work_history.0.position', 'Systems engineer')
+            ->assertJsonMissingPath('data.professional_profile.work_history.0.phone');
+
+        $seeker->settings()->create(['data' => ['field_visibility' => ['work_history' => 'private']]]);
+        $this->getJson($detail)->assertOk()->assertJsonPath('data.professional_profile.work_history', []);
+        Sanctum::actingAs($seeker);
+        $this->getJson('/api/v1/candidate/applications/'.$application->id)->assertOk()->assertDontSee('Internal assessment')
+            ->assertJsonMissingPath('data.notes');
+    }
+
+    public function test_pipeline_reports_only_allowed_stage_choices_without_per_card_queries(): void
+    {
+        $owner = $this->employer();
+        $job = JobListing::factory()->for($owner->company)->create();
+        $application = Application::factory()->for($job, 'job')->create();
+        RecruitmentOffer::factory()->for($application)->create(['status' => OfferStatus::Sent]);
+
+        Sanctum::actingAs($owner);
+        DB::enableQueryLog();
+        $response = $this->getJson(self::API.'/pipeline?job_id='.$job->id)->assertOk();
+        $single = count(DB::getQueryLog());
+        DB::disableQueryLog();
+        $response->assertJsonPath('data.0.applications.0.allowed_stage_keys', ['offer']);
+
+        Application::factory()->count(12)->for($job, 'job')->create();
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->getJson(self::API.'/pipeline?job_id='.$job->id)->assertOk()->assertJsonPath('meta.total', 13);
+        $this->assertSame($single, count(DB::getQueryLog()));
+        DB::disableQueryLog();
+        $this->patchJson(self::API.'/applications/'.$application->id.'/stage', ['stage_key' => 'review'])->assertConflict();
+        $this->patchJson(self::API.'/applications/'.$application->id.'/stage', ['stage_key' => 'offer'])->assertOk();
+    }
+
+    public function test_pipeline_read_only_member_has_no_move_choices_and_sees_only_assigned_jobs(): void
+    {
+        $owner = $this->employer();
+        $viewer = $this->employerWithoutCompany();
+        $job = JobListing::factory()->for($owner->company)->create();
+        $assigned = Application::factory()->for($job, 'job')->create();
+        Application::factory()->for(JobListing::factory()->for($owner->company), 'job')->create();
+        $member = CompanyMember::factory()->for($owner->company)->for($viewer)->create(['role' => TeamMemberRole::Interviewer]);
+        $member->jobs()->attach($job);
+
+        Sanctum::actingAs($viewer);
+        $company = '?company_id='.$owner->company->id;
+        $this->getJson(self::API.'/pipeline'.$company)->assertOk()
+            ->assertJsonPath('meta.total', 1)->assertJsonPath('meta.can_move_cards', false)
+            ->assertJsonPath('data.0.applications.0.id', $assigned->id)
+            ->assertJsonPath('data.0.applications.0.allowed_stage_keys', []);
+        $this->patchJson(self::API.'/applications/'.$assigned->id.'/stage'.$company, ['stage_key' => 'review'])->assertForbidden();
+    }
 
     public function test_dashboard_counts_only_jobs_and_applications_in_the_selected_company(): void
     {

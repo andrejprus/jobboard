@@ -50,9 +50,13 @@ async function render(path = '/employer/jobs/new?company_id=2', user = null) {
 }
 
 function click(label) {
-    const button = wrapper.findAll('button').find((candidate) => candidate.text() === label);
+    const button = wrapper.findAll('button').find((candidate) => (candidate.attributes('aria-label') ?? candidate.text()) === label);
     if (!button) throw new Error('Missing button ' + label);
     return button.trigger('click');
+}
+
+function statusOf(step) {
+    return wrapper.get('#' + step.attributes('aria-describedby'));
 }
 
 beforeEach(() => {
@@ -155,6 +159,8 @@ describe('structured vacancy editor', () => {
         expect(router.currentRoute.value.query.company_id).toBe('2');
         expect(wrapper.get('[data-editor-mode]').attributes('data-editor-mode')).toBe('creation');
         expect(wrapper.get('[data-test="job-draft-status"]').text()).toBe('Draft saved');
+        expect(wrapper.get('[data-test="job-draft-saved-at"]').attributes('datetime')).toBe('2026-12-09T12:00:00Z');
+        expect(statusOf(wrapper.get('[aria-current="step"]')).find('[data-section-state="saved"]').exists()).toBe(true);
 
         await wrapper.get('#job-form-title').setValue('Senior platform engineer');
         await vi.advanceTimersByTimeAsync(900);
@@ -170,7 +176,71 @@ describe('structured vacancy editor', () => {
         await flushPromises();
         expect(wrapper.text()).toContain('Enter a title of at least 3 characters.');
         expect(document.activeElement.id).toBe('job-form-title');
-        expect(wrapper.get('[aria-current="step"]').text()).toBe('Vacancy details');
+        const step = wrapper.get('[aria-current="step"]');
+        expect(step.attributes('aria-label')).toBe('Vacancy details');
+        expect(statusOf(step).text()).toMatch(/4$/);
+        await wrapper.get('#job-form-title').setValue('Platform engineer');
+        expect(statusOf(step).text()).toMatch(/3$/);
+    });
+
+    it('opens a selected section of an incomplete draft while the sequential action checks the current section', async () => {
+        await render();
+        await click('Description');
+        await flushPromises();
+        expect(wrapper.get('[aria-current="step"]').attributes('aria-label')).toBe('Description');
+        expect(document.activeElement.getAttribute('aria-labelledby')).toBe(wrapper.get('[aria-current="step"]').attributes('id'));
+        await click('Continue');
+        await flushPromises();
+        expect(document.activeElement.id).toBe('job-form-description');
+        expect(statusOf(wrapper.get('[aria-current="step"]')).find('[data-section-state="errors"]').exists()).toBe(true);
+
+        await click('Vacancy details');
+        expect(statusOf(wrapper.get('button[aria-label="Description"]')).find('[data-section-state="errors"]').exists()).toBe(true);
+    });
+
+    it('keeps unsaved input after an optimistic revision conflict and reloads only with confirmation', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        let current = { id: 36, company_id: 2, job_id: null, status: 'draft', revision: 3, form: { ...defaults(), title: 'Initial engineer' } };
+        api.get.mockImplementation(async (path) => ({ data: { data: path.endsWith('/options') ? selectedOptions : current } }));
+        api.patch.mockRejectedValueOnce({ response: { status: 409, data: { message: 'Draft revision changed.' } } });
+
+        await render('/employer/jobs/new?company_id=2&draft_id=36');
+        current = { ...current, revision: 4, form: { ...current.form, title: 'Colleague change' } };
+        const title = wrapper.get('#job-form-title');
+        await title.setValue('My first edit');
+        await vi.advanceTimersByTimeAsync(900);
+        await title.setValue('My newer edit');
+        await vi.advanceTimersByTimeAsync(900);
+        expect(api.patch).toHaveBeenCalledTimes(1);
+        expect(wrapper.get('[data-test="job-draft-conflict"]').text()).toContain('Draft revision changed.');
+
+        const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+        try {
+            await wrapper.get('[data-test="job-draft-reload"]').trigger('click');
+            expect(title.element.value).toBe('My newer edit');
+            await wrapper.get('[data-test="job-draft-reload"]').trigger('click');
+            await flushPromises();
+            expect(wrapper.get('#job-form-title').element.value).toBe('Colleague change');
+        } finally {
+            confirm.mockRestore();
+        }
+    });
+
+    it('never overwrites a newer reused draft when its first response did not reach the editor', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        const record = { id: 37, company_id: 2, job_id: null, status: 'draft', revision: 2, reused: true,
+            form: { ...defaults(), title: 'Saved in another editor' } };
+        api.post.mockResolvedValueOnce({ data: { data: record } });
+        const router = await render('/employer/jobs/new');
+        const title = wrapper.get('#job-form-title');
+        await title.setValue('Local copy to recover');
+        await vi.advanceTimersByTimeAsync(900);
+        await flushPromises();
+
+        expect(router.currentRoute.value.query.draft_id).toBe('37');
+        expect(title.element.value).toBe('Local copy to recover');
+        expect(api.patch).not.toHaveBeenCalled();
+        expect(wrapper.get('[data-test="job-draft-reload"]').exists()).toBe(true);
     });
 
     it('keeps unsaved input when the user cancels switching the editor company', async () => {
@@ -231,11 +301,14 @@ describe('structured vacancy editor', () => {
         await click('Publish vacancy');
         await flushPromises();
         expect(api.post).toHaveBeenCalledWith(apiUrl + '/drafts/34/publish', { revision: 3, intent: 'publish' }, { params: { company_id: '2' } });
-        expect(wrapper.get('[aria-current="step"]').text()).toBe('Description');
+        expect(wrapper.get('[aria-current="step"]').attributes('aria-label')).toBe('Description');
         expect(wrapper.text()).toContain('Enter at least 50 characters.');
         expect(document.activeElement.id).toBe('job-form-description');
         expect(wrapper.get('#job-form-description').attributes('role')).toBe('textbox');
-        await wrapper.get('a[href="#job-form-contact-email"]').trigger('click');
+        const summary = wrapper.get('#job-form-error-summary');
+        const contactIssue = summary.findAll('button').find((button) => button.text() === 'Enter a valid contact email.');
+        expect(contactIssue).toBeDefined();
+        await contactIssue.trigger('click');
         await flushPromises();
         expect(document.activeElement.id).toBe('job-form-contact-email');
     });

@@ -1,6 +1,6 @@
 <script setup>
 import { loadAdminDashboard, loadDashboardFilters } from '@/modules/admin/api';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import FormField from '@/components/forms/FormField.vue';
@@ -12,10 +12,12 @@ import UiButton from '@/components/ui/UiButton.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import UiStatCard from '@/components/charts/UiStatCard.vue';
 import UiChart from '@/components/charts/UiChart.vue';
+import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { formatDate, formatNumber } from '@/localization/format';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
+import { displayName } from '@/modules/jobs/utils/jobPresentation';
 import { useAdminQuery } from '../composables/useAdminQuery';
 import MetricBreakdown from '@/components/dashboard/MetricBreakdown.vue';
 import { useCopy } from '../../../localization/cabinets/admin';
@@ -75,7 +77,7 @@ const groups = computed(() => {
         ] },
         { title: t('admin.dashboard.occupations'), rows: data.value.occupations },
         { title: t('admin.dashboard.demandedSkills'), rows: data.value.skills },
-        { title: t('geography.countries'), rows: data.value.countries },
+        { title: t('geography.countries'), rows: data.value.countries, countries: true },
         { title: t('geography.cities'), rows: data.value.cities },
         { title: t('admin.dashboard.profileLanguages'), rows: data.value.languages },
     ];
@@ -88,6 +90,10 @@ onMounted(() => {
     }
 });
 
+watch(() => language.current, () => {
+    if (auth.can('admin.overview')) loadFilters();
+});
+
 const uiText = t;
 const healthLabels = {
     ok: 'admin.health.ok', error: 'admin.health.error',
@@ -97,7 +103,7 @@ const health = (status) => Object.hasOwn(healthLabels, status) ? t(healthLabels[
 </script>
 
 <template>
-  <section class="mx-auto max-w-screen-2xl space-y-5">
+  <section class="space-y-5">
     <PageHeader
       :title="props.page === 'dashboard' ? t('dashboard.admin.title') : t('navigation.admin.analytics', copy.pages[props.page].title)"
       :description="props.page === 'dashboard' ? t('dashboard.admin.description') : copy.pages[props.page].description" />
@@ -151,7 +157,13 @@ const health = (status) => Object.hasOwn(healthLabels, status) ? t(healthLabels[
         </div>
 
         <div class="grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
-          <MetricBreakdown v-for="group in groups" :key="group.title" :title="group.title" :rows="group.rows" />
+          <MetricBreakdown v-for="group in groups" :key="group.title" :title="group.title" :rows="group.rows">
+            <template v-if="group.countries" #label="{ row }">
+              <span class="flex items-center gap-2">
+                <UiCountryFlag :code="row.label" />{{ displayName(language.current, 'region', row.label) }}
+              </span>
+            </template>
+          </MetricBreakdown>
         </div>
 
         <section v-if="data.technical" class="ui-surface flex flex-wrap gap-6 p-4 text-sm">

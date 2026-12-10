@@ -11,6 +11,7 @@ use App\Rules\ValidCurrencyAmount;
 use App\Rules\ValidPhoneNumber;
 use App\Services\Certifications\CertificationEntry;
 use App\Services\Settings\CandidatePrivacy;
+use App\Support\CandidateProfiles\WorkAchievements;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\Rules\ArrayRule;
 use SanderMuller\FluentValidation\Rules\StringRule;
@@ -46,7 +47,7 @@ final class ProfileSchema
     public const PROFILE_NARRATIVE_LIMITS = ['about' => 5000, 'achievements' => 4000, 'recommendations' => 4000];
 
     public const ENTRY_NARRATIVE_LIMITS = [
-        'work' => ['description' => 5000, 'duties' => 5000, 'achievements' => 5000],
+        'work' => ['description' => 5000, 'duties' => 5000, 'achievements' => WorkAchievements::MAX_LENGTH],
         'education' => ['description' => 5000],
         'portfolio' => ['description' => 5000],
     ];
@@ -120,6 +121,8 @@ final class ProfileSchema
                 'job_type_id' => FluentRule::integer()->nullable()->rule(ProfileTaxonomy::activeNative('job_types', 'employment_types')),
                 'current' => FluentRule::boolean()->nullable(),
                 ...self::narrativeRules(self::ENTRY_NARRATIVE_LIMITS['work']),
+                'achievement_items' => FluentRule::list()->nullable()->max(WorkAchievements::MAX_ITEMS)
+                    ->each(Fields::text(WorkAchievements::MAX_ITEM_LENGTH)->required()->rule('not_regex:/\R/u')),
                 'technologies' => self::textChoices(30),
                 ...EntryFields::location(),
                 ...EntryFields::period(),

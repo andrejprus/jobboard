@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'achievement_length' => 'Pasiekimų sąraše gali būti ne daugiau kaip :max simbolių.',
     'invalid_entry_fields' => 'Neteisingi įrašo laukai.',
     'resume_hidden_company' => 'Prieš bendrindami gyvenimo aprašymą pašalinkite šią įmonę iš paslėptų įmonių sąrašo.',
     'resume_not_shareable' => 'Pirmiausia nustatykite, kad gyvenimo aprašymą galėtumėte bendrinti su įmonėmis.',

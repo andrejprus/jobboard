@@ -15,6 +15,7 @@ use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use App\Services\CompanyTeams\CompanyAccess;
+use App\Services\Jobs\JobPublication;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -60,13 +61,16 @@ final class JobManagementQuery
         $hires = $readApplications ? $this->hires($company->id, $ids) : [];
         $interviews = $readApplications ? $this->interviews($company->id, $ids) : [];
         $offers = $readOffers ? $this->offers($company->id, $ids) : [];
+        $canPublish = $manage && $page->getCollection()->contains(fn (JobListing $job) => JobCommand::Publish->visibleFor($job->lifecycleStatus()))
+            && JobPublication::canPublishAnother($company);
         foreach ($page->getCollection() as $job) {
             $job->forceFill([
                 'saves_count' => (int) ($saves[$job->id] ?? 0),
                 'hired_count' => $readApplications ? ($hires[$job->id] ?? 0) : null,
                 'interviews_count' => $readApplications ? ($interviews[$job->id] ?? 0) : null,
                 'offers_count' => $readOffers ? ($offers[$job->id] ?? 0) : null,
-                'management_actions' => self::actions($job, $access['can_create_jobs'], $manage, $readApplications, isset($can[CompanyAccess::ANALYTICS_VIEW])),
+                'management_actions' => self::actions($job, $access['can_create_jobs'], $manage, $readApplications,
+                    isset($can[CompanyAccess::ANALYTICS_VIEW]), $canPublish),
             ]);
         }
 
@@ -137,9 +141,11 @@ final class JobManagementQuery
         $access = CompanyAccess::summary($actor, $company, $membership);
         $can = array_fill_keys($access['abilities'], true);
 
+        $manage = isset($can[CompanyAccess::JOBS_MANAGE]);
         $actions = self::actions(
-            $job, $access['can_create_jobs'], isset($can[CompanyAccess::JOBS_MANAGE]),
+            $job, $access['can_create_jobs'], $manage,
             isset($can[CompanyAccess::APPLICATIONS_VIEW]), isset($can[CompanyAccess::ANALYTICS_VIEW]),
+            $manage && JobCommand::Publish->visibleFor($job->lifecycleStatus()) && JobPublication::canPublishAnother($company),
         );
 
         return isset($can[CompanyAccess::CANDIDATES_SEARCH]) ? [...$actions, 'matches'] : $actions;
@@ -172,7 +178,7 @@ final class JobManagementQuery
             ->pluck('total', 'job_id')->all();
     }
 
-    public static function actions(JobListing $job, bool $canCopy, bool $manage, bool $applications, bool $analytics): array
+    private static function actions(JobListing $job, bool $canCopy, bool $manage, bool $applications, bool $analytics, bool $publish): array
     {
         $state = $job->lifecycleStatus();
         $actions = ['preview'];
@@ -180,7 +186,7 @@ final class JobManagementQuery
             $actions[] = 'edit';
             $actions[] = 'assign';
             foreach ([JobCommand::Publish, JobCommand::Pause, JobCommand::Extend, JobCommand::Close, JobCommand::Archive] as $command) {
-                if ($command->visibleFor($state)) {
+                if ($command->visibleFor($state) && ($command !== JobCommand::Publish || $publish)) {
                     $actions[] = $command->value;
                 }
             }

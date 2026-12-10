@@ -87,6 +87,27 @@ final class RecruitmentOffers
         return RecruitmentOffer::query()->where('application_id', $application->id)->where('company_id', $company);
     }
 
+    /**
+     * @param  list<int>  $applicationIds
+     * @return array<int, OfferStatus>
+     */
+    public function latestStatuses(int $company, array $applicationIds): array
+    {
+        if ($applicationIds === []) {
+            return [];
+        }
+
+        $offers = RecruitmentOffer::query()->where('company_id', $company)
+            ->whereIntegerInRaw('recruitment_offers.application_id', $applicationIds);
+        $versions = (clone $offers)->select('application_id')->selectRaw('MAX(version) AS version')->groupBy('application_id');
+
+        return $offers->joinSub($versions, 'latest', fn ($join) => $join
+            ->on('latest.application_id', '=', 'recruitment_offers.application_id')
+            ->on('latest.version', '=', 'recruitment_offers.version'))
+            ->get(['recruitment_offers.application_id', 'status', 'expires_on'])
+            ->mapWithKeys(fn (RecruitmentOffer $offer) => [$offer->application_id => $offer->displayStatus()])->all();
+    }
+
     public static function prepareForDisplay(RecruitmentOffer $offer): RecruitmentOffer
     {
         return $offer->setAttribute('display_status', $offer->displayStatus());

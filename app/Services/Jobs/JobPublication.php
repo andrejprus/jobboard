@@ -15,9 +15,25 @@ final class JobPublication
     {
         // Publication of different vacancies competes for the same company quota.
         Company::query()->lockForUpdate()->findOrFail($company->id);
-        ApiProblem::when(DB::table('company_admin_reviews')->where('company_id', $company->id)->where('publishing_restricted', true)->exists(), 403, 'jobboard_messages.job_publication_restricted');
+        ApiProblem::when(self::isRestricted($company), 403, 'jobboard_messages.job_publication_restricted');
+        ApiProblem::when(self::atLimit($company, $except), 422, 'jobboard_validation.active_jobs_limit');
+    }
+
+    public static function canPublishAnother(Company $company): bool
+    {
+        return ! self::isRestricted($company) && ! self::atLimit($company);
+    }
+
+    private static function isRestricted(Company $company): bool
+    {
+        return DB::table('company_admin_reviews')->where('company_id', $company->id)->where('publishing_restricted', true)->exists();
+    }
+
+    private static function atLimit(Company $company, ?int $except = null): bool
+    {
         $limit = (int) PlatformSetting::get('max_active_jobs_per_employer', 0);
-        ApiProblem::when($limit > 0 && $company->jobs()->available()->when($except, fn ($jobs) => $jobs->whereKeyNot($except))->count() >= $limit, 422, 'jobboard_validation.active_jobs_limit');
+
+        return $limit > 0 && $company->jobs()->available()->when($except, fn ($jobs) => $jobs->whereKeyNot($except))->count() >= $limit;
     }
 
     public static function publish(JobListing $job): void

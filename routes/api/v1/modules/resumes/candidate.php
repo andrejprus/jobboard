@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('can:resumes.own')->group(function () {
     Route::get('/resumes', [ResumeController::class, 'index'])->name('resumes.index');
     Route::post('/resumes', [ResumeController::class, 'store'])->name('resumes.store');
+    Route::post('/resumes/preview', [ResumeController::class, 'preview'])->middleware('throttle:10,1')->name('resumes.preview');
     Route::patch('/resumes/{id}', [ResumeController::class, 'update'])->where(RouteId::constraints('id'))->name('resumes.update');
     Route::post('/resumes/{id}/grants', [ResumeGrantController::class, 'store'])->where(RouteId::constraints('id'))->name('resumes.grants.store');
     Route::delete('/resumes/{id}/grants/{grant}', [ResumeGrantController::class, 'destroy'])

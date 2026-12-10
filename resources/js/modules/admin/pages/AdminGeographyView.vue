@@ -60,7 +60,7 @@ async function exportRows() {
 </script>
 
 <template>
-    <section class="mx-auto max-w-screen-2xl">
+    <section>
         <PageHeader class="[&_[data-test=page-actions]]:max-w-full" :title="text('title')" :description="text('description')">
             <template #actions>
                 <UiButton size="sm" variant="secondary" @click="refresh">

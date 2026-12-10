@@ -48,10 +48,10 @@ test('keeps favorite and application state visible on shared vacancy cards', asy
     await page.keyboard.press('Enter');
     await expect(card.getByRole('button', { name: /^Remove from favorites/ })).toHaveAttribute('aria-pressed', 'true');
     await card.getByRole('link', { name: 'Apply', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`/jobs/${job.slug}#apply$`));
+    await expect(page).toHaveURL(new RegExp(`/jobs/${job.slug}\\?action=apply$`));
     const dialog = page.getByRole('dialog', { name: 'Apply for this job' });
     await expect(dialog.getByRole('heading', { level: 3 })).toBeFocused();
-    await expect(dialog.getByText(job.company.name, { exact: false })).toBeVisible();
+    await expect(dialog.getByRole('heading', { level: 3 })).toContainText(job.company.name);
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(page.getByTestId('apply-panel')).toBeFocused();
@@ -59,6 +59,7 @@ test('keeps favorite and application state visible on shared vacancy cards', asy
     const picker = dialog.getByLabel('Submitted resume version');
     await picker.selectOption({ label: 'Platform engineering CV · Version 2' });
     const confirmation = dialog.getByRole('checkbox', { name: 'I confirm that these details can be sent to this employer.' });
+    await expect(confirmation).toHaveAccessibleDescription(new RegExp(job.company.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     await dialog.getByRole('button', { name: 'Submit application' }).click();
     await expect(confirmation).toBeFocused();
     await confirmation.check();
@@ -95,7 +96,16 @@ test('keeps favorite and application state visible on shared vacancy cards', asy
     expect(stateRequests).toHaveLength(1);
     page.off('request', recordStateRequest);
 
+    await page.getByRole('main').getByRole('link', { name: /Active applications/ }).click();
+    await expect(page).toHaveURL('/candidate/applications?status_group=active');
+    const historyEntry = page.getByTestId('candidate-application').filter({ hasText: job.title });
+    await expect(historyEntry.getByText(job.company.name)).toBeVisible();
+    await expect(historyEntry.getByText('Last update')).toBeVisible();
+    await expect(historyEntry.getByRole('button', { name: 'Withdraw application' })).toBeEnabled();
+
     await page.goto(`/companies/${job.company.slug}`);
+    await page.getByRole('tab', { name: 'Open vacancies' }).click();
+    await expect(page.getByRole('tabpanel', { name: 'Open vacancies' })).toBeVisible();
     await expect(card.getByTestId('job-application-status')).toContainText('Pending');
     await expect(card.getByRole('button', { name: /^Remove from favorites/ })).toBeEnabled();
     await card.getByRole('button', { name: /^Remove from favorites/ }).click();

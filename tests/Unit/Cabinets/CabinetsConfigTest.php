@@ -35,10 +35,10 @@ class CabinetsConfigTest extends TestCase
         $this->assertEqualsCanonicalizing(['admin.pii', 'admin.messages.review', 'admin.users.delete'], config('cabinets.admin.sensitive'));
     }
 
-    public function test_every_cabinet_has_a_label_and_the_candidate_cabinet_maps_the_legacy_seeker_role(): void
+    public function test_every_cabinet_has_permissions_and_the_candidate_cabinet_maps_the_legacy_seeker_role(): void
     {
         foreach (Cabinet::cases() as $cabinet) {
-            $this->assertNotEmpty(config("cabinets.{$cabinet->value}.label"));
+            $this->assertNotEmpty(config("cabinets.{$cabinet->value}.abilities"));
         }
 
         $this->assertSame('seeker', config('cabinets.candidate.legacy_role'));

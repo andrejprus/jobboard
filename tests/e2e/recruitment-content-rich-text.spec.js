@@ -50,7 +50,7 @@ test('interview instructions reach the candidate and the talent-pool note stays 
     const context = await browser.newContext({ baseURL });
     try {
         const applicant = await context.newPage();
-        await signIn(applicant, 'seeker', `/jobs/${publicJob.slug}#apply`);
+        await signIn(applicant, 'seeker', `/jobs/${publicJob.slug}?action=apply`);
         const send = responseFor(applicant, 'POST', `/api/v1/candidate/jobs/${job.id}/apply`);
         await applicant.getByRole('checkbox', { name: 'I confirm that these details can be sent to this employer.' }).check();
         await applicant.getByRole('button', { name: 'Submit application' }).click();

@@ -11,6 +11,7 @@ import FormSelect from '@/components/forms/FormSelect.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
+import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiCard from '@/components/ui/UiCard.vue';
@@ -92,7 +93,7 @@ function open(row: unknown, field: DictionaryField) {
 </script>
 
 <template>
-  <section class="mx-auto max-w-screen-2xl min-w-0 space-y-5">
+  <section class="min-w-0 space-y-5">
     <PageHeader :title="t('admin.translations.dictionaries.title')" :description="t('admin.translations.dictionaries.description')" />
     <StateBlock v-if="metadata.isPending.value" state="loading" />
     <StateBlock v-else-if="metadata.error.value" state="error" :message="errorMessage(metadata.error.value)"
@@ -126,7 +127,10 @@ function open(row: unknown, field: DictionaryField) {
         :empty-message="t('admin.translations.emptyHelp')" @retry="entries.refetch()">
         <template #cell-source="{ row }">
           <div class="min-w-0 space-y-1">
-            <bdi class="block wrap-anywhere font-semibold">{{ entry(row).name }}</bdi>
+            <div class="flex items-center gap-2">
+              <UiCountryFlag v-if="kind === 'countries'" :code="entry(row).code" />
+              <bdi class="wrap-anywhere font-semibold">{{ entry(row).name }}</bdi>
+            </div>
             <bdi class="block break-all text-sm text-secondary">{{ entry(row).code }}</bdi>
             <p v-if="entry(row).parent_id !== null && entry(row).parent_kind" class="wrap-anywhere text-sm text-secondary">
               {{ t('admin.translations.dictionaries.parent') }}
@@ -142,7 +146,7 @@ function open(row: unknown, field: DictionaryField) {
             </p>
             <p v-else class="text-sm text-secondary">{{ t('admin.translations.noValue') }}</p>
             <UiButton variant="secondary" size="sm"
-              :aria-label="t('admin.translations.dictionaries.editField', undefined, { field: fieldLabel(field), name: entry(row).name })"
+              :aria-label="[t('common.ui.open'), t('admin.translations.dictionaries.editField', undefined, { field: fieldLabel(field), name: entry(row).name })].join(' · ')"
               @click="open(row, field)">{{ t('common.ui.open') }}</UiButton>
           </div>
         </template>

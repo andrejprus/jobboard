@@ -3,12 +3,14 @@
 namespace App\Http\Resources\Jobs;
 
 use App\Enums\Jobs\ApplicationMethod;
+use App\Enums\Jobs\JobWorkMode;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
 use App\Services\JobCategories\ReferenceCatalog;
 use App\Support\Jobs\ApplicationDeadline;
 use App\Support\MinorUnits;
+use App\Support\SalaryAmounts;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -35,6 +37,7 @@ final class JobCardResource extends JsonResource
                 ], $request->attributes->get('api_locale') ?? app()->getLocale(), config('app.fallback_locale')),
             ],
             'salary' => self::salary($form),
+            'salary_negotiable' => ! empty($data['salary']['visible']) && ! empty($data['salary']['negotiable']),
             'summary' => $data['summary'] ?? null,
             'is_new' => $postedAt !== null && $postedAt->betweenIncluded(now()->subDays(JobListing::NEW_DAYS), now()),
             'application_deadline_passed' => isset($data['application_deadline']) && ApplicationDeadline::hasPassed($data['application_deadline']),
@@ -47,9 +50,19 @@ final class JobCardResource extends JsonResource
 
     public static function salaryText(JobListing $job): ?string
     {
-        $form = $job->relationLoaded('jobFormDetails') ? $job->jobFormDetails : null;
+        $salary = $job->relationLoaded('jobFormDetails') ? $job->jobFormDetails?->data['salary'] ?? [] : [];
 
-        return isset($form?->data['salary']['visible']) && ! $form->data['salary']['visible'] ? null : $job->salary_range;
+        return isset($salary['visible']) && ! $salary['visible'] ? null : (SalaryAmounts::jobLabel($salary) ?? $job->salary_range);
+    }
+
+    public static function locationText(JobListing $job): ?string
+    {
+        $format = $job->relationLoaded('jobFormDetails') ? $job->jobFormDetails?->data['work_format'] ?? null : null;
+
+        return $format === JobWorkMode::Remote->referenceCode() && $job->country === null && $job->city === null
+            && $job->location === __('runtime.jobs.remote_location', locale: 'en')
+            ? __('runtime.jobs.remote_location')
+            : $job->location;
     }
 
     private static function salary(?JobFormDetails $form): ?array

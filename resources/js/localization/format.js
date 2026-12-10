@@ -24,6 +24,15 @@ export function formatCurrency(value, currency, options, locale) {
     return formatNumber(value, { ...options, style: 'currency', currency }, locale);
 }
 
+export function formatCurrencyRange(min, max, currency, options, locale) {
+    if (/^[a-z]{3}$/iu.test(currency ?? '')) {
+        const currencyFormat = formatter(Intl.NumberFormat, locale, { ...options, style: 'currency', currency });
+        if (typeof currencyFormat.formatRange === 'function') return currencyFormat.formatRange(Number(min), Number(max));
+    }
+
+    return [formatCurrency(min, currency, options, locale), formatCurrency(max, currency, options, locale)].join(' – ');
+}
+
 export function formatDate(value, options, locale) {
     if (value == null || value === '') return '';
     const date = typeof value === 'string'

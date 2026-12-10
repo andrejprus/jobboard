@@ -1,0 +1,643 @@
+import argparse
+from base64 import b64encode
+from contextlib import contextmanager, suppress
+from dataclasses import dataclass
+import ftplib
+import hashlib
+from io import BytesIO
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+from secrets import token_bytes, token_hex
+import ssl
+import subprocess
+import sys
+import tempfile
+from time import monotonic, time
+from urllib.error import HTTPError
+from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
+from uuid import uuid4
+from zipfile import ZIP_DEFLATED, ZipFile
+
+
+PROJECT = Path(__file__).resolve().parents[2]
+MANIFEST = 'jobboard/.deploy-manifest.json'
+VITE_MANIFEST = 'public_html/build/manifest.json'
+LOCK = 'jobboard/.jobboard-deploy.lock'
+STAGING_FILE = f'{LOCK}/payload'
+MAX_MANIFEST = 8 * 1024 * 1024
+ERRORS = ftplib.all_errors + (ValueError, subprocess.CalledProcessError)
+DIRECT_RULES = br'''Options -Indexes -MultiViews
+RewriteEngine On
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteCond %{HTTP:x-xsrf-token} .
+RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+RewriteRule ^\.well-known/acme-challenge/[A-Za-z0-9_-]+$ - [END]
+RewriteRule ^(?:jobboard-(?:check|stage)-[0-9a-f]{32}\.php|index\.php|favicon\.png|robots\.txt|build/.*)$ - [END]
+RewriteRule ^(?:\.|(?:app|bootstrap|config|database|docs|jobboard|lang|public_html|resources|routes|storage|vendor)(?:/|$)|artisan$|composer\.) - [F,END,NC]
+RewriteRule ^$ index.php [END]
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [F,END]
+RewriteRule ^ index.php [END]
+'''
+APP_ROOTS = (
+    'app/', 'config/', 'lang/', 'resources/', 'routes/', 'vendor/',
+    'database/data/', 'database/factories/', 'database/migrations/', 'database/seeders/',
+)
+APP_FILES = frozenset((
+    'artisan', 'composer.json', 'composer.lock', 'bootstrap/app.php',
+    'bootstrap/providers.php', 'docs/api-contracts/openapi.json',
+))
+WEB_FILES = frozenset(('.htaccess', 'index.php', 'favicon.png', 'robots.txt'))
+REQUIRED_FILES = frozenset((
+    'jobboard/app/Providers/AppServiceProvider.php', 'jobboard/bootstrap/app.php',
+    'jobboard/composer.lock', 'jobboard/config/app.php', 'jobboard/routes/web.php',
+    'jobboard/vendor/autoload.php',
+    'public_html/.htaccess', 'public_html/index.php', VITE_MANIFEST,
+))
+RUNTIME_DIRS = (
+    'jobboard/bootstrap/cache', 'jobboard/database', 'jobboard/storage/app/private',
+    'jobboard/storage/app/public', 'jobboard/storage/framework/cache/data',
+    'jobboard/storage/framework/sessions', 'jobboard/storage/framework/views', 'jobboard/storage/logs',
+)
+
+
+def managed(path):
+    if not isinstance(path, str) or not path or '\\' in path or not path.isprintable():
+        return False
+    parts = path.split('/')
+    if any(part in ('', '.', '..') for part in parts):
+        return False
+    root, _, name = path.partition('/')
+    if root == 'public_html':
+        allowed = name in WEB_FILES or name.startswith('build/')
+    elif root == 'jobboard':
+        allowed = name in APP_FILES or name.startswith(APP_ROOTS)
+    else:
+        return False
+    return allowed and not any(
+        part.lower().startswith(('.env', '.jobboard-', '.git'))
+        or re.search(r'\.(?:sqlite[0-9]*|db)(?:$|[-.])', part, re.IGNORECASE)
+        or part in ('.DS_Store', 'auth.json')
+        for part in parts
+    )
+
+
+def vite_assets(document):
+    assets = set()
+    if not isinstance(document, dict) or not document:
+        raise ValueError('Манифест Vite пуст или имеет неверную структуру.')
+    for entry in document.values():
+        if not isinstance(entry, dict) or not isinstance(entry.get('file'), str):
+            raise ValueError('Манифест Vite содержит некорректную запись.')
+        paths = [entry['file']]
+        for key in ('assets', 'css'):
+            items = entry.get(key, [])
+            if not isinstance(items, list):
+                raise ValueError('Манифест Vite содержит некорректный список ассетов.')
+            paths.extend(items)
+        for name in paths:
+            if not isinstance(name, str) or not managed(f'public_html/build/{name}'):
+                raise ValueError('Манифест Vite содержит путь за пределами ассетов выпуска.')
+            assets.add(f'public_html/build/{name}')
+    return assets
+
+
+@dataclass(frozen=True)
+class File:
+    source: Path
+    size: int
+    digest: str
+
+
+def release_files(root):
+    files = {}
+    for source in sorted(root.rglob('*')):
+        name = source.relative_to(root).as_posix()
+        if source.is_symlink() and (managed(name) or managed(f'{name}/release-file')):
+            raise ValueError(f'В выпуске найдена символическая ссылка {name}.')
+        if not managed(name):
+            continue
+        if source.is_file():
+            digest = hashlib.sha256()
+            with source.open('rb') as stream:
+                for block in iter(lambda: stream.read(1024 * 1024), b''):
+                    digest.update(block)
+                files[name] = File(source, stream.tell(), digest.hexdigest())
+    missing = REQUIRED_FILES - files.keys()
+    if missing:
+        raise ValueError(f'Выпуск неполный. Отсутствуют {", ".join(sorted(missing))}.')
+    vite_files = vite_assets(json.loads(files[VITE_MANIFEST].source.read_text(encoding='utf-8')))
+    if vite_files - files.keys():
+        raise ValueError('В выпуске отсутствуют ассеты из манифеста Vite.')
+    return files
+
+
+class Remote:
+    def __init__(self, ftp, direct=False):
+        self.ftp = ftp
+        self.direct = direct
+        self.listings = {}
+
+    def path(self, path):
+        root, _, child = path.partition('/')
+        if self.direct and root in ('jobboard', 'public_html'):
+            return child or '.'
+        return path
+
+    def entries(self, directory):
+        directory = self.path(directory)
+        if directory not in self.listings:
+            if directory == '.':
+                entries = self.ftp.mlsd()
+            else:
+                found = self.stat(directory)
+                if found is None:
+                    return {}
+                if found.get('type') != 'dir':
+                    raise ValueError(f'На сервере {directory} не является обычным каталогом.')
+                entries = self.ftp.mlsd(directory)
+            self.listings[directory] = dict(entries)
+        return self.listings[directory]
+
+    def stat(self, path):
+        name = PurePosixPath(self.path(path))
+        if name == PurePosixPath('.'):
+            return {'type': 'dir'}
+        return self.entries(name.parent.as_posix()).get(name.name)
+
+    def ensure_dir(self, path):
+        path = self.path(path)
+        if path == '.':
+            return
+        found = self.stat(path)
+        if found is not None:
+            if found.get('type') != 'dir':
+                raise ValueError(f'На сервере {path} не является обычным каталогом.')
+            return
+        parent = PurePosixPath(path).parent.as_posix()
+        self.ensure_dir(parent)
+        self.ftp.mkd(path)
+        self.listings.pop(parent, None)
+
+    def file(self, path):
+        found = self.stat(path)
+        if found is not None and found.get('type') != 'file':
+            raise ValueError(f'На сервере {path} не является обычным файлом.')
+        return found
+
+    def read_file(self, path, limit=MAX_MANIFEST):
+        if self.file(path) is None:
+            return None
+        data = BytesIO()
+
+        def read(block):
+            if data.tell() + len(block) > limit:
+                raise ValueError(f'Превышен допустимый размер файла {path}.')
+            data.write(block)
+
+        self.ftp.retrbinary(f'RETR {self.path(path)}', read)
+        return data.getvalue()
+
+    def read_json(self, path):
+        data = self.read_file(path)
+        if data is None:
+            return None
+        try:
+            document = json.loads(data)
+        except (ValueError, UnicodeError) as error:
+            raise ValueError(f'Повреждён манифест {path}.') from error
+        if document is None:
+            raise ValueError(f'Повреждён манифест {path}.')
+        return document
+
+    def put(self, path, stream, size, callback=None):
+        path = self.path(path)
+        staging = self.path(STAGING_FILE)
+        parent = PurePosixPath(path).parent.as_posix()
+        try:
+            self.ensure_dir(parent)
+            self.ftp.storbinary(f'STOR {staging}', stream, blocksize=256 * 1024, callback=callback)
+            if self.ftp.size(staging) != size:
+                raise ValueError('Размер на сервере отличается от локального.')
+            self.ftp.rename(staging, path)
+        except ERRORS as error:
+            raise ValueError(f'Не удалось загрузить {path}. {error}') from error
+        self.listings.pop(parent, None)
+
+    def put_bytes(self, path, data):
+        self.put(path, BytesIO(data), len(data))
+
+    def delete(self, path):
+        self.ftp.delete(self.path(path))
+
+    def write_state(self, files, pending):
+        payload = json.dumps({'version': 1, 'files': files, 'pending': sorted(pending)}, ensure_ascii=False).encode()
+        if len(payload) > MAX_MANIFEST:
+            raise ValueError('Манифест выпуска превышает разрешённый размер.')
+        self.put_bytes(MANIFEST, payload)
+
+    @contextmanager
+    def lock(self):
+        self.ensure_dir('jobboard')
+        try:
+            self.ftp.mkd(self.path(LOCK))
+        except ftplib.error_perm as error:
+            raise ValueError(f'Не удалось открыть блокировку {LOCK}. Проверьте права и другие запуски.') from error
+        self.listings.clear()
+        try:
+            yield
+        finally:
+            deploy_failed = sys.exc_info()[0] is not None
+            try:
+                with suppress(ftplib.error_perm):
+                    self.delete(STAGING_FILE)
+                self.ftp.rmd(self.path(LOCK))
+            except ftplib.all_errors:
+                print(f'Проверьте серверный каталог блокировки {LOCK} перед повтором.', file=sys.stderr)
+                if not deploy_failed:
+                    raise
+
+
+def previous_state(remote):
+    document = remote.read_json(MANIFEST)
+    if document is None:
+        vite = remote.read_json(VITE_MANIFEST)
+        return {}, vite_assets(vite) if vite is not None else set()
+    if not isinstance(document, dict) or document.get('version') != 1:
+        raise ValueError('Манифест предыдущего выпуска имеет неподдерживаемый формат.')
+    files, pending = document.get('files'), document.get('pending')
+    if not isinstance(files, dict) or not isinstance(pending, list) or not all(
+        managed(path) and isinstance(digest, str) and re.fullmatch(r'[0-9a-f]{64}', digest)
+        for path, digest in files.items()
+    ) or not all(managed(path) for path in pending):
+        raise ValueError('Манифест предыдущего выпуска содержит недопустимые файлы.')
+    return files, set(pending)
+
+
+def upload_order(path):
+    late = {
+        'jobboard/vendor/autoload.php': 2,
+        'public_html/.htaccess': 3,
+        'public_html/index.php': 4,
+        VITE_MANIFEST: 5,
+    }
+    return late.get(path, int(path.startswith('jobboard/vendor/composer/'))), path
+
+
+def make_plan(remote, files, web_root=False):
+    public = remote.stat('public_html')
+    if not web_root and (public is None or public.get('type') != 'dir'):
+        raise ValueError('FTP-аккаунту нужен доступ к каталогу домена, где виден public_html и может быть создан соседний закрытый jobboard.')
+    old, pending = previous_state(remote)
+    uploads = []
+    for path in sorted(files, key=upload_order):
+        details = remote.file(path)
+        if old.get(path) != files[path].digest or details is None or details.get('size') != str(files[path].size):
+            uploads.append(path)
+    obsolete = sorted(path for path in (old.keys() | pending) - files.keys() if remote.file(path) is not None)
+    return old, pending, uploads, obsolete
+
+
+def public_router_status(remote):
+    content = remote.read_file('.htaccess', limit=64 * 1024)
+    if content is not None and content != DIRECT_RULES:
+        raise ValueError('В веб-корне уже есть собственные правила Apache. Согласуйте их перед публикацией.')
+    return content == DIRECT_RULES
+
+
+def read_https(url):
+    try:
+        response = urlopen(url, timeout=15)
+    except HTTPError as error:
+        response = error
+    with response:
+        if response.geturl() != url:
+            raise ValueError('Проверочный HTTPS-запрос перенаправлен на другой адрес.')
+        return response.code, response.read(4096)
+
+
+def verify_web_root(remote, url, guarded):
+    print('Проверяю поддомен, PHP и закрытый каталог через HTTPS.')
+    token = uuid4().hex
+    filename = f'jobboard-check-{token}.php'
+    probe = (
+        '<?php header("Content-Type: application/json"); header("Cache-Control: no-store"); '
+        f'echo json_encode(["token"=>"{token}","php"=>PHP_VERSION,'
+        '"compatible"=>PHP_VERSION_ID >= 80500 && PHP_VERSION_ID < 90000,'
+        '"sqlite"=>extension_loaded("pdo_sqlite"),"zip"=>extension_loaded("zip")]);'
+    ).encode()
+    remote.put_bytes(filename, probe)
+    try:
+        status, content = read_https(f'{url}/{filename}')
+    finally:
+        remote.delete(filename)
+    try:
+        result = json.loads(content)
+    except (ValueError, UnicodeError) as error:
+        raise ValueError(f'PHP-проверка по адресу {url} вернула HTTP {status} вместо ожидаемых данных.') from error
+    if status != 200 or not isinstance(result, dict) or result.get('token') != token:
+        raise ValueError(f'Выбранный FTP-каталог не соответствует {url}.')
+    if not result.get('compatible') or not result.get('sqlite') or not result.get('zip'):
+        raise ValueError(f'Поддомен использует PHP {result.get("php")}. Для запуска нужны PHP 8.5 или новее в ветке 8.x, SQLite и ZIP.')
+    print(f'Поддомен использует PHP {result["php"]}.')
+    if not guarded:
+        remote.put_bytes('.htaccess', DIRECT_RULES)
+    private_probe = f'{LOCK}/probe-{token}.txt'
+    try:
+        remote.put_bytes(private_probe, token.encode())
+        try:
+            status, content = read_https(f'{url}/{remote.path(private_probe)}')
+            if status != 403 or token.encode() in content:
+                raise ValueError('Apache должен вернуть 403 для закрытых файлов приложения. Публикация остановлена.')
+        finally:
+            remote.delete(private_probe)
+    except ERRORS:
+        if not guarded:
+            remote.delete('.htaccess')
+        raise
+
+
+class Progress:
+    def __init__(self, count):
+        self.count = count
+        self.completed = 0
+        self.start = monotonic()
+        self.last = self.start
+        self.path = ''
+        self.terminal = sys.stdout.isatty()
+
+    def transfer(self, _block):
+        self.show()
+
+    def show(self, force=False):
+        now = monotonic()
+        if not force and now - self.last < (0.25 if self.terminal else 2):
+            return
+        self.last = now
+        elapsed = now - self.start
+        remaining = self.count - self.completed
+        if not remaining:
+            eta = '00:00'
+        elif self.completed < 3:
+            eta = 'измеряем скорость'
+        else:
+            seconds = round(elapsed * remaining / self.completed)
+            hours, seconds = divmod(seconds, 3600)
+            minutes, seconds = divmod(seconds, 60)
+            eta = f'{hours:02d}:{minutes:02d}:{seconds:02d}' if hours else f'{minutes:02d}:{seconds:02d}'
+        line = f'Осталось файлов {remaining}/{self.count} · До конца загрузки {eta} · {self.path}'
+        if self.terminal:
+            print(f'\r\x1b[2K{line}', end='\n' if not remaining else '', flush=True)
+        else:
+            print(line, flush=True)
+
+
+def publish_bundle(remote, files, uploads, url):
+    print('Собираю архив для быстрой передачи первого выпуска.')
+    remote_archive = f'{LOCK}/release.zip'
+    runner_name = f'jobboard-stage-{uuid4().hex}.php'
+    key = token_hex(32)
+    with tempfile.TemporaryFile() as archive:
+        with ZipFile(archive, 'w', compression=ZIP_DEFLATED, compresslevel=3) as bundle:
+            for path in uploads:
+                bundle.write(files[path].source, arcname=path)
+        size = archive.tell()
+        archive.seek(0)
+        digest = hashlib.sha256()
+        for block in iter(lambda: archive.read(1024 * 1024), b''):
+            digest.update(block)
+        archive.seek(0)
+
+        sent = 0
+        start = last_report = monotonic()
+
+        def report(block):
+            nonlocal sent, last_report
+            sent += len(block)
+            now = monotonic()
+            if now - last_report >= 3 or sent == size:
+                eta = round((now - start) * (size - sent) / sent)
+                print(f'Архив отправлен на {sent * 100 // size}% · До конца передачи около {eta} с')
+                last_report = now
+
+        try:
+            print(f'Передаю архив ({size / 1024**2:.1f} МиБ, {len(uploads)} файлов).')
+            remote.put(remote_archive, archive, size, report)
+            runner = (PROJECT / 'tools/deployment/extract-staged-release.php').read_text(encoding='utf-8')
+            runner = runner.replace('__KEY_HASH__', hashlib.sha256(key.encode()).hexdigest())
+            runner = runner.replace('__ARCHIVE_HASH__', digest.hexdigest())
+            runner = runner.replace('__EXPIRES_AT__', str(int(time()) + 600))
+            remote.put_bytes(runner_name, runner.encode())
+            print('Размещаю файлы в закрытых каталогах.')
+            request = Request(f'{url}/{runner_name}', method='POST', headers={'X-JobBoard-Release-Key': key})
+            progress = Progress(len(uploads))
+            progress.path = 'размещение на сервере'
+            complete = False
+            with urlopen(request, timeout=120) as response:
+                if response.geturl() != request.full_url:
+                    raise ValueError('Адрес размещения выпуска неожиданно перенаправлен.')
+                for line in response:
+                    result = json.loads(line)
+                    if 'error' in result:
+                        raise ValueError(result['error'])
+                    progress.completed = result['count']
+                    complete = result.get('complete') is True
+                    progress.show(force=complete)
+            if not complete or progress.completed != len(uploads):
+                raise ValueError('Сервер не подтвердил размещение всех файлов выпуска.')
+        finally:
+            for path in (runner_name, remote_archive):
+                with suppress(ftplib.error_perm):
+                    remote.delete(path)
+
+
+def publish(remote, files, plan, bundle_url=None):
+    old, pending, uploads, obsolete = plan
+    for directory in RUNTIME_DIRS:
+        remote.ensure_dir(directory)
+    if uploads or obsolete:
+        # Invalidate checksums for every file we may overwrite before the first transfer.
+        retained = {path: digest for path, digest in old.items() if path not in uploads}
+        remote.write_state(retained, pending | set(uploads))
+    if uploads and bundle_url:
+        publish_bundle(remote, files, uploads, bundle_url)
+    elif uploads:
+        progress = Progress(len(uploads))
+        try:
+            for index, path in enumerate(uploads):
+                progress.path = path
+                progress.show(force=index == 0)
+                file = files[path]
+                with file.source.open('rb') as stream:
+                    remote.put(path, stream, file.size, progress.transfer)
+                progress.completed += 1
+            progress.show(force=True)
+        except BaseException:
+            if progress.terminal:
+                print()
+            raise
+    for number, path in enumerate(obsolete, 1):
+        print(f'Удаление {number}/{len(obsolete)} · {path}')
+        try:
+            remote.delete(path)
+        except ftplib.all_errors as error:
+            raise ValueError(f'Не удалось удалить {path}. {error}') from error
+    if uploads or obsolete or pending:
+        remote.write_state({path: file.digest for path, file in files.items()}, set())
+
+
+def initialize_site(remote, release, url):
+    settings_path = 'jobboard/.env'
+    database_path = 'jobboard/database/database.sqlite'
+    if remote.file(settings_path) is not None:
+        return
+    if remote.file(database_path) is not None or remote.file('public_html/index.php') is not None:
+        raise ValueError('На сервере уже есть приложение или SQLite. Сохраните действующие настройки установки.')
+
+    print('Готовлю конфигурацию и чистую SQLite для первого запуска.')
+    key = 'base64:' + b64encode(token_bytes(32)).decode()
+    config = {
+        'APP_NAME': '"Job Board"', 'APP_ENV': 'production', 'APP_KEY': key, 'APP_DEBUG': 'false',
+        'APP_URL': url, 'FRONTEND_URL': url, 'APP_LOCALE': 'en', 'APP_FALLBACK_LOCALE': 'en',
+        'DB_CONNECTION': 'sqlite', 'SESSION_DRIVER': 'database', 'SESSION_SECURE_COOKIE': 'true',
+        'SESSION_ENCRYPT': 'true', 'SANCTUM_STATEFUL_DOMAINS': urlsplit(url).netloc,
+        'CACHE_STORE': 'database', 'QUEUE_CONNECTION': 'sync', 'MAIL_MAILER': 'log', 'LOG_LEVEL': 'warning',
+    }
+    with tempfile.TemporaryDirectory(prefix='jobboard-new-db-') as name:
+        data = Path(name)
+        database = data / 'database.sqlite'
+        database.touch()
+        environment = {key: value for key, value in os.environ.items() if not key.startswith('DEPLOY_FTP_')}
+        environment.update({**config, 'DB_DATABASE': str(database), 'DB_URL': '', 'APP_CONFIG_CACHE': str(data / 'config.php')})
+        for command in (('migrate', '--force'), ('db:seed', '--class=GeographySeeder', '--force')):
+            subprocess.run(['php', 'artisan', *command], cwd=release / 'jobboard', env=environment, check=True)
+        encoded = ''.join(f'{name}={value}\n' for name, value in config.items()).encode()
+        remote.put_bytes(settings_path, encoded)
+        try:
+            with database.open('rb') as stream:
+                remote.put(database_path, stream, database.stat().st_size)
+        except ERRORS:
+            remote.delete(settings_path)
+            raise
+
+
+def setting(key, default=None):
+    name = f'DEPLOY_FTP_{key}'
+    value = os.getenv(name) or default
+    if not value or not value.isprintable():
+        raise ValueError(f'Задайте корректное значение {name}.')
+    return value
+
+
+def connection_settings():
+    host = setting('HOST')
+    user = setting('USER')
+    mode = os.getenv('DEPLOY_FTP_MODE', 'ftps')
+    port = int(setting('PORT', '21'))
+    directory = setting('DIRECTORY')
+    if mode not in ('ftps', 'ftp') or not 1 <= port <= 65535 or any(symbol in host for symbol in '/ @'):
+        raise ValueError('Укажите имя FTP-сервера, порт от 1 до 65535 и режим ftps или ftp.')
+    password = setting('PASSWORD')
+    return host, user, mode, port, directory, password
+
+
+def run(ftp, directory, release, args):
+    print('Проверяю состав выпуска и вычисляю контрольные суммы.')
+    files = release_files(release)
+    ftp.cwd(directory)
+    print(f'Проверяю файлы в каталоге сервера {ftp.pwd()}.')
+    remote = Remote(ftp, direct=bool(args.web_root))
+    routed = public_router_status(remote) if args.web_root else False
+    if args.web_root:
+        del files['public_html/.htaccess']
+    plan = make_plan(remote, files, args.web_root)
+    _, _, uploads, obsolete = plan
+    mib = sum(files[path].size for path in uploads) / (1024 * 1024)
+    print(f'К загрузке {len(uploads)} файлов ({mib:.1f} МиБ). К удалению {len(obsolete)} файлов.')
+    for path in obsolete:
+        print(f'  удалить {path}')
+    if args.dry_run:
+        print('Предварительная проверка завершена. На сервере изменений нет.')
+        return
+    with remote.lock():
+        if make_plan(remote, files, args.web_root) != plan:
+            raise ValueError('Сервер изменился после проверки. Запустите публикацию заново.')
+        bundle_url = None
+        if args.web_root:
+            if public_router_status(remote) != routed:
+                raise ValueError('Правила Apache изменились после проверки. Запустите публикацию заново.')
+            verify_web_root(remote, args.web_root, routed)
+            if len(uploads) >= 100:
+                bundle_url = args.web_root
+        if args.initialize:
+            initialize_site(remote, release, args.web_root)
+        publish(remote, files, plan, bundle_url)
+    print(f'Публикация завершена. Загружено {len(uploads)} файлов, удалено {len(obsolete)}.')
+    print('Проверьте сайт по HTTPS и выполните необходимые команды обслуживания через панель хостинга.')
+
+
+def main():
+    parser = argparse.ArgumentParser(prog='deploy.command', description='Сборка и публикация JobBoard через FTP/FTPS.')
+    options = parser.add_mutually_exclusive_group()
+    options.add_argument('--dry-run', action='store_true', help='показать план без изменений на сервере')
+    options.add_argument('--apply', action='store_true', help='публиковать, этот режим применяется по умолчанию')
+    parser.add_argument('--release-dir', type=Path, help='использовать готовый каталог выпуска')
+    parser.add_argument('--web-root', metavar='HTTPS_URL', help='публиковать через FTP-аккаунт с корнем в веб-каталоге Apache')
+    parser.add_argument('--initialize', action='store_true', help='создать настройки и новую SQLite для первого запуска')
+    args = parser.parse_args()
+    password = None
+    try:
+        if args.initialize and not args.web_root:
+            raise ValueError('Для --initialize укажите также --web-root.')
+        if args.web_root:
+            args.web_root = args.web_root.rstrip('/')
+            url = urlsplit(args.web_root)
+            if url.scheme != 'https' or not url.hostname or url.username or url.password or url.path or url.query or url.fragment:
+                raise ValueError('Для --web-root укажите HTTPS-адрес поддомена без вложенного пути.')
+        host, user, mode, port, directory, password = connection_settings()
+        if args.web_root and mode != 'ftps':
+            raise ValueError('Публикация в веб-каталог Apache требует FTPS.')
+        tls = ssl.create_default_context() if mode == 'ftps' else None
+        client = ftplib.FTP_TLS(context=tls, timeout=30) if tls else ftplib.FTP(timeout=30)
+        with tempfile.TemporaryDirectory(prefix='jobboard-deploy-') as scratch:
+            release = args.release_dir
+            if release is None:
+                print('Собираю production-выпуск JobBoard.')
+                release = Path(scratch) / 'release'
+                environment = {key: value for key, value in os.environ.items() if not key.startswith('DEPLOY_FTP_')}
+                with tempfile.TemporaryFile() as log:
+                    result = subprocess.run(
+                        ['sh', str(PROJECT / 'tools/deployment/build-shared-release.sh'), str(release)],
+                        cwd=PROJECT, env=environment, stdout=log, stderr=subprocess.STDOUT,
+                    )
+                    if result.returncode:
+                        log.seek(max(0, log.tell() - 12_000))
+                        print(log.read().decode(errors='replace'), file=sys.stderr)
+                        raise ValueError(f'Сборка выпуска завершилась с кодом {result.returncode}.')
+            print(f'Подключаюсь к {host}:{port} по {mode.upper()}.')
+            with client as ftp:
+                ftp.connect(host, port)
+                ftp.login(user, password)
+                if tls:
+                    ftp.prot_p()
+                ftp.set_pasv(True)
+                run(ftp, directory, release, args)
+    except (KeyboardInterrupt, EOFError):
+        print('\nПубликация остановлена.', file=sys.stderr)
+        return 130
+    except ERRORS as error:
+        message = str(error)
+        if password:
+            message = message.replace(password, '[пароль скрыт]')
+        print(f'Ошибка публикации. {message}', file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

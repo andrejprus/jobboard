@@ -1,13 +1,13 @@
 <script setup>
 import { ExportFormat, RecruitmentMetric, RecruitmentReportGroup } from '@/generated/enums';
-import FormSelect from '@/components/forms/FormSelect.vue';
+import { FormDatePicker, FormField, FormSelect } from '@/components/forms';
 import { loadRecruitmentReport } from '@/modules/reports/api';
 import { useLanguageStore } from '@/stores/language';
 import { computed, reactive, ref } from 'vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
-import { field, panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
+import { panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
 
 const { data, loading, error, load, params } = useWorkspaceData('/analytics');
 const { data: jobs } = useWorkspaceData('/jobs', { filters: () => ({ per_page: 50 }) });
@@ -18,15 +18,16 @@ const chosen = ref([...groupMetrics]);
 const rows = ref([]);
 const headers = ref([]);
 const formats = [
-    { value: ExportFormat.Csv, label: 'CSV' }, { value: ExportFormat.Xlsx, label: 'Excel' },
-    { value: ExportFormat.Json, label: 'JSON' }, { value: ExportFormat.Pdf, label: 'PDF' },
+    { value: ExportFormat.Csv, labelKey: 'enums.export_format.csv.label' },
+    { value: ExportFormat.Xlsx, labelKey: 'employer.reports.excel' },
+    { value: ExportFormat.Json, labelKey: 'enums.export_format.json.label' },
+    { value: ExportFormat.Pdf, labelKey: 'enums.export_format.pdf.label' },
 ];
-const groupLabels = {
-    [RecruitmentReportGroup.Summary]: 'employer.ui.company-summary',
-    [RecruitmentReportGroup.Month]: 'employer.ui.month',
-    [RecruitmentReportGroup.Job]: 'common.ui.vacancy',
-    [RecruitmentReportGroup.Source]: 'employer.ui.application-source',
-};
+const { text: uiText } = useLanguageStore();
+const groupOptions = computed(() => Object.values(RecruitmentReportGroup).map((value) => ({
+    value, label: uiText(`enums.recruitment_report_group.${value}.label`),
+})));
+const jobOptions = computed(() => (jobs.value ?? []).map(({ id, title }) => ({ value: id, label: title })));
 const labels = computed(() => data.value?.labels ?? {});
 const allowed = computed(() => Object.entries(labels.value).filter(([key]) => draft.group === RecruitmentReportGroup.Summary || groupMetrics.includes(key)));
 const selected = computed(() => chosen.value.filter((key) => allowed.value.some(([allowedKey]) => key === allowedKey)));
@@ -50,16 +51,15 @@ function preview() {
         const metrics = [...selected.value];
         const response = await loadRecruitmentReport({ params: query(ExportFormat.Json) });
         if (group === RecruitmentReportGroup.Summary) {
-            headers.value = ['Metric', 'Value'];
+            headers.value = [{ labelKey: 'employer.reports.metric' }, { labelKey: 'components.chart.valueHeader' }];
             rows.value = Object.entries(response.data).map(([key, value]) => [labels.value[key], value]);
         } else {
-            headers.value = ['Group', ...metrics.map((key) => labels.value[key])];
+            headers.value = [{ labelKey: 'employer.reports.group' }, ...metrics.map((key) => ({ label: labels.value[key] }))];
             rows.value = response.data.map((row) => [row.label, ...metrics.map((key) => row[key])]);
         }
     });
 }
 
-const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
@@ -68,15 +68,15 @@ const { text: uiText } = useLanguageStore();
     <div v-if="data" class="grid items-start gap-5 xl:layout-report-editor">
       <form :class="panel" class="space-y-4" @submit.prevent="preview">
         <div class="grid gap-3 sm:grid-cols-2">
-          <label class="block space-y-1 text-sm"><span>{{ uiText('employer.ui.applications-from') }}</span><input v-model="draft.from" type="date" :class="field"></label>
-          <label class="block space-y-1 text-sm"><span>{{ uiText('employer.ui.applications-through') }}</span><input v-model="draft.to" type="date" :class="field"></label>
+          <FormField :label="uiText('employer.ui.applications-from')"><FormDatePicker v-model="draft.from" /></FormField>
+          <FormField :label="uiText('employer.ui.applications-through')"><FormDatePicker v-model="draft.to" /></FormField>
         </div>
-        <label class="block space-y-1 text-sm"><span>{{ uiText('common.ui.vacancy') }}</span>
-          <select v-model="draft.job_id" :class="field"><option value="">{{ uiText('employer.ui.all-vacancies') }}</option><option v-for="job in jobs ?? []" :key="job.id" :value="job.id">{{ job.title }}</option></select>
-        </label>
-        <label class="block space-y-1 text-sm"><span>{{ uiText('employer.ui.group-by') }}</span>
-          <FormSelect v-model="draft.group" :options="Object.values(RecruitmentReportGroup).map(value => ({ value, label: uiText(groupLabels[value]) }))" />
-        </label>
+        <FormField :label="uiText('common.ui.vacancy')">
+          <FormSelect v-model="draft.job_id" :options="jobOptions" :placeholder="uiText('employer.ui.all-vacancies')" />
+        </FormField>
+        <FormField :label="uiText('employer.ui.group-by')">
+          <FormSelect v-model="draft.group" :options="groupOptions" />
+        </FormField>
         <fieldset class="grid gap-2 sm:grid-cols-2">
           <legend class="mb-2 text-sm font-semibold">{{ uiText('employer.ui.metrics') }}</legend>
           <label v-for="[key, label] in allowed" :key="key" class="flex items-start gap-2 text-sm">
@@ -87,7 +87,7 @@ const { text: uiText } = useLanguageStore();
         <div class="flex flex-wrap gap-2">
           <button type="submit" :class="primaryButton" :disabled="saving || !selected.length">{{ uiText('common.ui.preview') }}</button>
           <template v-if="selected.length">
-            <a v-for="format in formats" :key="format.value" :href="download(format.value)" :class="secondaryButton" download>{{ uiText('employer.ui.export-value1', undefined, { value1: (format.label) }) }}</a>
+            <a v-for="format in formats" :key="format.value" :href="download(format.value)" :class="secondaryButton" download>{{ uiText('employer.ui.export-value1', undefined, { value1: uiText(format.labelKey) }) }}</a>
           </template>
         </div>
       </form>
@@ -95,7 +95,7 @@ const { text: uiText } = useLanguageStore();
       <div :class="panel" class="overflow-x-auto">
         <h2 class="font-semibold">{{ uiText('employer.ui.report-preview') }}</h2>
         <table v-if="rows.length" class="mt-3 w-full divide-y divide-subtle text-left text-sm">
-          <thead><tr><th v-for="label in headers" :key="label" scope="col" class="p-2">{{ label }}</th></tr></thead>
+          <thead><tr><th v-for="(header, index) in headers" :key="index" scope="col" class="p-2">{{ header.labelKey ? uiText(header.labelKey) : header.label }}</th></tr></thead>
           <tbody class="divide-y divide-subtle">
             <tr v-for="(row, index) in rows" :key="index"><td v-for="(value, column) in row" :key="column" class="p-2">{{ value ?? '—' }}</td></tr>
           </tbody>

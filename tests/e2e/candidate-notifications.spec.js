@@ -1,0 +1,65 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { signIn } from './helpers';
+
+test('a candidate filters unread notices by URL and clears their unread count on mobile', async ({ page, browser, baseURL }) => {
+    const subjects = ['Review the candidate account', 'Prepare for your next application'];
+    await signIn(page, 'admin', '/admin/users');
+    const filters = page.getByRole('form', { name: 'Catalog filters' });
+    await filters.getByRole('searchbox', { name: 'Search', exact: true }).fill('seeker@example.com');
+    await filters.getByRole('button', { name: 'Apply filters', exact: true }).click();
+    const account = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'seeker@example.com', exact: true }) });
+    await account.getByRole('button', { name: 'Open', exact: true }).click();
+    const details = page.getByRole('dialog', { name: 'Test Seeker' });
+    for (const subject of subjects) {
+        await details.getByRole('combobox', { name: 'Action', exact: true }).selectOption('notify');
+        await details.getByRole('textbox', { name: 'Title', exact: true }).fill(subject);
+        await details.getByRole('textbox', { name: 'Message', exact: true }).fill('Open your JobBoard workspace to review this notice.');
+        const sent = page.waitForResponse(response => response.request().method() === 'PATCH' && /\/api\/v1\/admin\/users\/\d+$/.test(response.url()));
+        await details.getByRole('button', { name: 'Apply action' }).click();
+        expect((await sent).status()).toBe(200);
+        await expect(details.getByText('Change saved.', { exact: true })).toBeVisible();
+    }
+
+    const candidate = await browser.newContext({ baseURL, viewport: { width: 320, height: 800 } });
+    try {
+        const inbox = await candidate.newPage();
+        await signIn(inbox, 'seeker', '/candidate/notifications');
+        const unread = inbox.getByRole('link', { name: 'Unread notifications', exact: true });
+        await unread.click();
+        await expect(inbox).toHaveURL(/\/candidate\/notifications\?unread=1$/);
+        await inbox.reload();
+        await expect(unread).toHaveAttribute('aria-current', 'page');
+        const item = (subject) => inbox.getByRole('listitem').filter({ has: inbox.getByRole('heading', { name: subject, exact: true }) });
+        await item(subjects[0]).getByRole('button', { name: 'Mark as read', exact: true }).click();
+        await expect(item(subjects[0])).toHaveCount(0);
+        await expect(inbox.getByRole('navigation', { name: 'Notifications', exact: true })).toBeFocused();
+        await expect(item(subjects[1])).toBeVisible();
+
+        const markAll = inbox.getByRole('button', { name: 'Mark all as read', exact: true });
+        const readAllPath = '**/api/v1/candidate/notifications/read-all';
+        await inbox.route(readAllPath, route => route.fulfill({ status: 503, json: {} }));
+        await markAll.click();
+        await expect(inbox.getByRole('alert').getByText('The change could not be saved.', { exact: true })).toBeVisible();
+        await expect(item(subjects[1])).toBeVisible();
+        await inbox.unroute(readAllPath);
+
+        const updated = inbox.waitForResponse(response => response.request().method() === 'PATCH' && response.url().endsWith('/api/v1/candidate/notifications/read-all'));
+        await markAll.click();
+        expect(await (await updated).json()).toEqual({ data: { read: true } });
+        await expect(inbox.getByText('No unread notifications', { exact: true })).toBeVisible();
+        await expect(inbox.getByText('All notifications marked as read.', { exact: true })).toBeVisible();
+        await expect(inbox.getByRole('link', { name: 'Unread notifications: 0', exact: true })).toBeVisible();
+        await inbox.getByRole('button', { name: 'All notifications', exact: true }).click();
+        await expect(inbox).toHaveURL(/\/candidate\/notifications$/);
+        await expect(item(subjects[0])).toBeVisible();
+        await expect(item(subjects[1]).getByRole('button', { name: 'Mark as read', exact: true })).toHaveCount(0);
+
+        expect(await inbox.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+        const accessibility = await new AxeBuilder({ page: inbox }).include('main')
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+        expect(accessibility.violations).toEqual([]);
+    } finally {
+        await candidate.close();
+    }
+});

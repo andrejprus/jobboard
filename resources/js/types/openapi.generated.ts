@@ -59,6 +59,11 @@ export type AdminDashboardResponse = {
     };
 };
 
+export type AdminPlatformSettings = PublicPlatformSettings & {
+    "registration_enabled": boolean;
+    "max_active_jobs_per_employer": number;
+};
+
 export type ApplicationDocument = {
     "version": number | null;
     "name": string | null;
@@ -211,6 +216,7 @@ export type CandidateDashboardResponse = {
         "recommendations": Array<DiscoveryJob>;
         "favorites": Array<DiscoveryJob>;
         "saved_matches": Array<DiscoveryJob>;
+        "saved_searches": Array<SavedJobSearch>;
         "application_invitations": Array<{
             "id": number;
             "slug": string;
@@ -261,6 +267,31 @@ export type CandidateJobSearchPage = {
 
 export type CandidateJobSearchResult = PublicJob & {
     "is_favorite": boolean;
+};
+
+export type CandidateNotification = {
+    "id": number;
+    "title": string;
+    "message": string;
+    "message_document"?: Record<string, unknown> | null;
+    "read_at": string | null;
+    "created_at": string | null;
+};
+
+export type CandidateNotificationMeta = {
+    "unread": number;
+    "next_cursor"?: string | null;
+    "prev_cursor"?: string | null;
+    "per_page"?: number;
+    "current_page"?: number;
+    "last_page"?: number;
+    "total"?: number;
+};
+
+export type CandidateNotificationPage = {
+    "data": Array<CandidateNotification>;
+    "links"?: PageLinks;
+    "meta": CandidateNotificationMeta;
 };
 
 export type CandidateOffer = {
@@ -384,6 +415,7 @@ export type CandidatePrivateProfileResponse = {
         "name": string;
         "email": string;
         "profile": CandidateProfileDetails;
+        "job_search_status": "active_search" | "open_to_offers" | "temporarily_unavailable" | "not_interested" | null;
         "completion": {
             "percent": number;
             "missing": Array<string>;
@@ -423,6 +455,7 @@ export type CandidateProfessionalSkillDetails = {
 
 export type CandidateProfileDetails = CandidateProfileFields & {
     "avatar"?: string | null;
+    "region"?: string | null;
 };
 
 export type CandidateProfileEntry = {
@@ -435,6 +468,16 @@ export type CandidateProfileEntry = {
         "id": number;
         "name": string;
     }>;
+    "catalog_labels"?: {
+        "country_code"?: string;
+        "education_level_code"?: string;
+        "language_code"?: string;
+        "proficiency_level"?: string;
+        "speaking_level"?: string;
+        "writing_level"?: string;
+        "reading_level"?: string;
+        "listening_level"?: string;
+    };
     "evidence"?: Array<CandidateProfileEvidence>;
     "assets": Array<Record<string, unknown>>;
     "document_url": string | null;
@@ -685,6 +728,7 @@ export type CompanyProfileChanges = {
     "city_id"?: number | null;
     "legal_address"?: string | null;
     "office_address"?: string | null;
+    "address"?: string | null;
     "public_address"?: string | null;
     "postal_code"?: string | null;
     "phone"?: string | null;
@@ -694,7 +738,7 @@ export type CompanyProfileChanges = {
     "industry_id"?: number | null;
     "industry"?: string | null;
     "size"?: string | null;
-    "company_size"?: string | null;
+    "company_size"?: "0-9" | "10-49" | "50-249" | "250-plus" | null;
     "employee_count"?: number | null;
     "employees_count"?: number | null;
     "founded_year"?: number | null;
@@ -790,6 +834,92 @@ export type CountedLabel = {
     "value": number;
 };
 
+export type DictionaryTranslationDraftInput = {
+    "locale": string;
+    "text": string;
+    "expected_revision": number;
+    "comment"?: string | null;
+};
+
+export type DictionaryTranslationEntry = {
+    "id": number;
+    "code": string;
+    "name": string;
+    "parent_id": number | null;
+    "parent_kind": string | null;
+    "fields": {
+        "name": DictionaryTranslationRow;
+        "description"?: DictionaryTranslationRow;
+    };
+};
+
+export type DictionaryTranslationHistoryPage = {
+    "data": Array<DictionaryTranslationRevision>;
+    "meta": DictionaryTranslationPageMeta;
+};
+
+export type DictionaryTranslationKind = {
+    "id": "categories" | "subcategories" | "professions" | "positions" | "skills" | "industries" | "currencies" | "languages" | "language_levels" | "education_levels" | "experience_levels" | "employment_types" | "work_formats" | "contract_types" | "benefits" | "rejection_reasons" | "countries" | "regions" | "cities";
+    "fields": Array<"name" | "description">;
+};
+
+export type DictionaryTranslationLocale = {
+    "code": string;
+    "name": string;
+    "is_default": boolean;
+};
+
+export type DictionaryTranslationOptionsResponse = {
+    "data": {
+        "kinds": Array<DictionaryTranslationKind>;
+        "locales": Array<DictionaryTranslationLocale>;
+    };
+};
+
+export type DictionaryTranslationPage = {
+    "data": Array<DictionaryTranslationEntry>;
+    "meta": DictionaryTranslationPageMeta;
+};
+
+export type DictionaryTranslationPageMeta = {
+    "current_page": number;
+    "last_page": number;
+    "total": number;
+};
+
+export type DictionaryTranslationResponse = {
+    "data": DictionaryTranslationRow;
+};
+
+export type DictionaryTranslationRevision = {
+    "locale": string;
+    "key": string;
+    "text": string | null;
+    "previous_text": string | null;
+    "status": "missing" | "draft" | "machine_translated" | "needs_review" | "approved" | "published" | "outdated" | "rejected";
+    "previous_status": "missing" | "draft" | "machine_translated" | "needs_review" | "approved" | "published" | "outdated" | "rejected";
+    "source": "language_file" | "manual" | "imported" | "machine_translation" | "translation_memory";
+    "source_hash": string;
+    "revision": number;
+    "comment": string | null;
+    "updated_at": string | null;
+    "updated_by": number | null;
+    "reviewed_by": number | null;
+    "published_at": string | null;
+};
+
+export type DictionaryTranslationRow = TranslationEntry & {
+    "domain": string;
+    "source_locale": null;
+};
+
+export type DictionaryTranslationTransitionInput = {
+    "locale": string;
+    "expected_revision": number;
+    "restore_revision"?: number;
+    "comment"?: string | null;
+};
+
 export type DiscoveryJob = PublicJob & {
     "is_favorite": boolean;
     "matching_skills"?: number;
@@ -821,6 +951,51 @@ export type EmployerApplicationResponse = {
     "data": EmployerApplication;
 };
 
+export type EmployerCandidateDetail = EmployerSavedCandidate & {
+    "is_favorite": boolean;
+    "contacts": Record<string, unknown> | Array<unknown>;
+    "preferences": Record<string, unknown> | Array<unknown>;
+    "history": Array<Record<string, unknown>>;
+    "portfolio": Array<Record<string, unknown>>;
+};
+
+export type EmployerCandidateDetailResponse = {
+    "data": EmployerCandidateDetail;
+};
+
+export type EmployerCandidateInvitationJobPage = {
+    "data": Array<{
+        "id": number;
+        "title": string;
+    }>;
+    "links": PageLinks;
+    "meta": PageMeta;
+};
+
+export type EmployerCandidateInvitationRequest = {
+    "job_id": number;
+    "company_id"?: number;
+};
+
+export type EmployerCandidateInvitationResponse = {
+    "data": {
+        "candidate_id": number;
+        "job_id": number;
+    };
+};
+
+export type EmployerCandidateSearchCard = EmployerSavedCandidate & {
+    "role": string;
+    "skills_count"?: number;
+    "matched_skill_ids": Array<number>;
+    "preferences": EmployerCandidateSearchPreferences;
+    "search_actions": {
+        "is_favorite": boolean;
+        "can_message": boolean;
+        "can_invite": boolean;
+    };
+};
+
 export type EmployerCandidateSearchList = {
     "id": number;
     "name": string;
@@ -828,6 +1003,26 @@ export type EmployerCandidateSearchList = {
 
 export type EmployerCandidateSearchListResponse = {
     "data": EmployerCandidateSearchList;
+};
+
+export type EmployerCandidateSearchPage = EmployerFavoriteCandidatesPage & {
+    "data": Array<EmployerCandidateSearchCard>;
+    "first_page_url": string;
+    "from": number | null;
+    "last_page_url": string;
+    "links": Array<PageLink>;
+    "next_page_url": string | null;
+    "path": string;
+    "prev_page_url": string | null;
+    "to": number | null;
+};
+
+export type EmployerCandidateSearchPreferences = {
+    "available_from"?: string | null;
+    "minimum_salary"?: string | number | null;
+    "desired_salary"?: string | number | null;
+    "currency"?: string | null;
+    "salary_period"?: string | null;
 };
 
 export type EmployerCompany = {
@@ -852,6 +1047,12 @@ export type EmployerCompany = {
 
 export type EmployerCompanyResponse = {
     "data": EmployerCompany | null;
+};
+
+export type EmployerConversationJob = {
+    "id": number;
+    "title": string;
+    "slug": string;
 };
 
 export type EmployerCreateCandidateSearchList = {
@@ -995,6 +1196,49 @@ export type EmployerSavedSearchResponse = {
     "data": EmployerSavedSearch;
 };
 
+export type EmployerStartCandidateConversationRequest = {
+    "seeker_id": number;
+    "company_id"?: number | null;
+    "job_listing_id"?: number | null;
+    "message": string;
+    "client_nonce"?: string | null;
+};
+
+export type EmployerStartCandidateConversationResponse = {
+    "conversation": {
+        "id": number;
+        "employer_id": number;
+        "seeker_id": number;
+        "company_id": number | null;
+        "job_listing_id": number | null;
+        "created_at": string | null;
+        "updated_at": string | null;
+        "employer": {
+            "id": number;
+            "name": string;
+        };
+        "seeker": {
+            "id": number;
+            "name": string;
+        };
+        "job_listing": EmployerConversationJob | null;
+    };
+    "message": {
+        "id": number;
+        "conversation_id": number;
+        "sender_id": number;
+        "content": string | null;
+        "created_at": string | null;
+        "updated_at": string | null;
+        "read_at": string | null;
+        "sender"?: {
+            "id": number;
+            "name": string;
+        };
+        "attachments": Array<Record<string, unknown>>;
+    };
+};
+
 export type JobCardApplication = {
     "id": number;
     "status": string;
@@ -1009,6 +1253,7 @@ export type JobCardFacts = {
     "work_format": string | null;
     "experience": JobCardExperience | null;
     "salary": JobCardSalary | null;
+    "salary_negotiable"?: boolean;
     "summary": string | null;
     "is_new": boolean;
     "application_deadline_passed"?: boolean;
@@ -1035,6 +1280,50 @@ export type JobCardState = {
 
 export type JobCardStatesResponse = {
     "data": Array<JobCardState>;
+};
+
+export type JobDiscoveryNode = {
+    "id": number;
+    "kind": "categories" | "subcategories" | "professions" | "countries" | "regions" | "cities";
+    "name": string;
+    "description": string | null;
+    "jobs_count": number | null;
+};
+
+export type JobDiscoveryResponse = {
+    "data": {
+        "kind": "categories" | "subcategories" | "professions" | "countries" | "regions" | "cities";
+        "root": "categories" | "countries";
+        "hierarchy": Array<JobDiscoveryNode>;
+        "filters": {
+            "category_id"?: number;
+            "subcategory_id"?: number;
+            "profession_id"?: number;
+            "country_code"?: string;
+            "region_id"?: number;
+            "city_id"?: number;
+        };
+        "children_kind": "categories" | "subcategories" | "professions" | "countries" | "regions" | "cities" | null;
+        "children": Array<JobDiscoveryNode>;
+        "page": number;
+        "last_page": number;
+        "jobs_count": number | null;
+        "latest_jobs": Array<PublicHomeJob>;
+        "cities": Array<JobDiscoveryNode>;
+        "categories": Array<JobDiscoveryNode>;
+        "companies": Array<{
+            "id": number;
+            "name": string;
+            "slug": string;
+            "logo": string | null;
+            "verified": boolean;
+            "jobs_count": number;
+        }>;
+        "skills": Array<{
+            "id": number;
+            "name": string;
+        }>;
+    };
 };
 
 export type JobEditorChoice = {
@@ -1154,7 +1443,7 @@ export type MachineTranslationPreviewInput = {
     "locale": string;
     "provider": "memory" | "deepl";
     "selection": "missing" | "outdated" | "selected";
-    "domain"?: "frontend" | "backend" | "shared" | "enums" | "validation" | "emails" | "notifications" | "documents" | "dictionaries" | "seo" | "vendor" | null;
+    "domain"?: "frontend" | "backend" | "shared" | "enums" | "validation" | "emails" | "notifications" | "documents" | "seo" | "vendor" | null;
     "group"?: string | null;
     "keys"?: Array<string>;
 };
@@ -1211,6 +1500,27 @@ export type MachineTranslationTaskPage = {
 
 export type MachineTranslationTaskResponse = {
     "data": MachineTranslationTask;
+};
+
+export type OnboardingResponse = {
+    "data": {
+        "company_id": number | null;
+        "version": number;
+        "current_step": "identity" | "profession" | "skills" | "location" | "preferences" | "salary" | "resume" | "privacy" | "company" | "legal" | "office" | "industry" | "size" | "logo" | "description" | "team" | "verification" | "vacancy" | null;
+        "finished_at": string | null;
+        "can_finish": boolean;
+        "steps": Array<{
+            "id": "identity" | "profession" | "skills" | "location" | "preferences" | "salary" | "resume" | "privacy" | "company" | "legal" | "office" | "industry" | "size" | "logo" | "description" | "team" | "verification" | "vacancy";
+            "status": "pending" | "done" | "skipped" | "submitted" | "unavailable";
+            "required": boolean;
+        }>;
+    };
+};
+
+export type OnboardingUpdate = {
+    "operation": "visit" | "skip" | "review" | "finish";
+    "step"?: "identity" | "profession" | "skills" | "location" | "preferences" | "salary" | "resume" | "privacy" | "company" | "legal" | "office" | "industry" | "size" | "logo" | "description" | "team" | "verification" | "vacancy";
+    "version": number;
 };
 
 export type PageLink = {
@@ -1276,16 +1586,83 @@ export type PlatformContentTransitionInput = {
     "restore_revision"?: number;
 };
 
+export type PlatformSettingsChanges = {
+    "registration_enabled"?: boolean;
+    "maintenance_banner"?: string | null;
+    "max_active_jobs_per_employer"?: number;
+    "ui_density"?: "compact" | "comfortable";
+    "ui_card_radius"?: "standard" | "soft";
+    "ui_motion"?: "standard" | "fast";
+    "ui_sidebar_default"?: "expanded" | "collapsed";
+    "ui_brand_icon"?: "jobs" | "companies";
+    "ui_navigation_search"?: boolean;
+    "ui_home_categories"?: boolean;
+    "ui_home_companies"?: boolean;
+    "ui_job_preview"?: boolean;
+    "ui_search_salary"?: boolean;
+    "ui_company_navigation"?: boolean;
+};
+
+export type PlatformSettingsResponse = {
+    "data": AdminPlatformSettings;
+};
+
+export type PlatformUiPreferences = {
+    "ui_density": "compact" | "comfortable";
+    "ui_card_radius": "standard" | "soft";
+    "ui_motion": "standard" | "fast";
+    "ui_sidebar_default": "expanded" | "collapsed";
+    "ui_brand_icon": "jobs" | "companies";
+    "ui_navigation_search": boolean;
+    "ui_home_categories": boolean;
+    "ui_home_companies": boolean;
+    "ui_job_preview": boolean;
+    "ui_search_salary": boolean;
+    "ui_company_navigation": boolean;
+};
+
+export type PublicCompanyDirectoryEntry = {
+    "id": number;
+    "name": string;
+    "slug": string;
+    "description": string | null;
+    "website": string | null;
+    "logo": string | null;
+    "verified": boolean;
+    "jobs_count": number;
+    "directory"?: PublicCompanyDirectoryFacts | null;
+};
+
+export type PublicCompanyDirectoryFacts = {
+    "short_description": string | null;
+    "industry": string | null;
+    "size": string | null;
+    "country_code": string | null;
+    "country": string | null;
+};
+
+export type PublicCompanyDirectoryResponse = {
+    "data": Array<PublicCompanyDirectoryEntry>;
+    "links": PageLinks;
+    "meta": PageMeta;
+};
+
 export type PublicCompanyProfile = {
     "short_description": string | null;
     "industry": string | null;
     "industry_id": number | null;
     "size": string | null;
+    "company_size": "0-9" | "10-49" | "50-249" | "250-plus" | null;
     "employee_count": number | null;
     "founded_year": number | null;
     "country_code": string | null;
     "public_address": string | null;
     "postal_code": string | null;
+    "location": {
+        "country": string | null;
+        "region": string | null;
+        "city": string | null;
+    };
     "public_email": string | null;
     "public_phone": string | null;
     "linkedin_url": string | null;
@@ -1394,7 +1771,7 @@ export type PublicJob = {
     "location": string | null;
     "salary_range": string | null;
     "card"?: JobCardFacts;
-    "screening_questions": Array<unknown>;
+    "screening_questions": Array<PublicScreeningQuestion | string>;
     "screening_key": string | null;
     "form"?: PublicJobForm;
     "is_public"?: boolean;
@@ -1416,6 +1793,7 @@ export type PublicJob = {
     "category_id": number | null;
     "type": string | null;
     "job_type_id": number | null;
+    "taxonomy"?: Array<JobDiscoveryNode>;
     "skills": Array<{
         "id": number;
         "name": string;
@@ -1467,6 +1845,14 @@ export type PublicJobPage = {
     "meta": PageMeta;
 };
 
+export type PublicPlatformSettings = PlatformUiPreferences & {
+    "maintenance_banner": string | null;
+};
+
+export type PublicPlatformSettingsResponse = {
+    "data": PublicPlatformSettings;
+};
+
 export type PublicReferenceEntry = {
     "id": number;
     "registry_id": number | null;
@@ -1491,6 +1877,17 @@ export type PublicReferencePage = {
     };
 };
 
+export type PublicScreeningQuestion = {
+    "id"?: number | string;
+    "label": string;
+    "type": "text" | "textarea" | "number" | "boolean" | "single" | "multiple";
+    "required"?: boolean;
+    "max_length"?: number | null;
+    "min"?: number | string | null;
+    "max"?: number | string | null;
+    "choices"?: Array<string>;
+};
+
 export type PublishedLegalContentResponse = {
     "data": {
         "title": string;
@@ -1499,6 +1896,33 @@ export type PublishedLegalContentResponse = {
         "body": string;
         "body_document": Record<string, unknown> | null;
         "version"?: string;
+    };
+};
+
+export type ReadNotificationResponse = {
+    "data": {
+        "read": boolean;
+    };
+};
+
+export type RecruitmentPipelineCard = EmployerApplication & {
+    "allowed_stage_keys": Array<string>;
+};
+
+export type RecruitmentPipelineResponse = {
+    "data": Array<{
+        "key": string;
+        "name": string;
+        "public_status": string | null;
+        "count": number;
+        "applications": Array<RecruitmentPipelineCard>;
+    }>;
+    "meta": {
+        "can_manage_stages": boolean;
+        "can_move_cards": boolean;
+        "current_page": number;
+        "last_page": number;
+        "total": number;
     };
 };
 
@@ -1528,7 +1952,15 @@ export type ResumeBuilderContent = {
     "experience"?: string | null;
     "education"?: string | null;
     "skills"?: string | null;
+    "languages"?: string | null;
+    "certifications"?: string | null;
     "formatted"?: Record<string, unknown>;
+};
+
+export type ResumeDraftPreview = {
+    "language": string;
+    "template": "classic" | "modern" | "compact";
+    "content": ResumeBuilderContent;
 };
 
 export type ResumeGrantCompany = {
@@ -1544,13 +1976,21 @@ export type ResumeMetadata = {
     "is_primary"?: boolean;
 };
 
+export type SavedJobSearch = {
+    "id": number;
+    "title": string;
+    "filters": Record<string, unknown>;
+    "created_at": string | null;
+};
+
+export type SavedJobSearchPage = {
+    "data": Array<SavedJobSearch>;
+    "links": PageLinks;
+    "meta": PageMeta;
+};
+
 export type SavedJobSearchResponse = {
-    "data": {
-        "id": number;
-        "title": string;
-        "filters": Record<string, unknown>;
-        "created_at": string | null;
-    };
+    "data": SavedJobSearch;
 };
 
 export type SimilarJobsResponse = {
@@ -1606,6 +2046,50 @@ export type TranslationAuditResponse = {
     };
 };
 
+export type TranslationEntry = {
+    "locale": string;
+    "key": string;
+    "group": string;
+    "domain": "frontend" | "backend" | "shared" | "enums" | "validation" | "emails" | "notifications" | "documents" | "dictionaries" | "seo" | "vendor";
+    "status": "missing" | "draft" | "machine_translated" | "needs_review" | "approved" | "published" | "outdated" | "rejected";
+    "source": "language_file" | "manual" | "imported" | "machine_translation" | "translation_memory" | null;
+    "source_text": string;
+    "text": string | null;
+    "published_text": string | null;
+    "revision": number;
+    "namespace": string | null;
+    "source_locale": string | null;
+    "source_hash": string;
+    "message_format": "plain_text" | "laravel_message" | "laravel_plural" | "vue_message";
+    "usage_locations": Array<TranslationUsageLocation>;
+    "reference_status": "static" | "dynamic" | "unknown";
+    "comment": string | null;
+    "updated_at": string | null;
+    "updated_by": number | null;
+    "reviewed_by": number | null;
+    "published_at": string | null;
+};
+
+export type TranslationMemoryMatch = {
+    "key": string;
+    "domain": "frontend" | "backend" | "shared" | "enums" | "validation" | "emails" | "notifications" | "documents" | "dictionaries" | "seo" | "vendor";
+    "source_text": string;
+    "target_text": string;
+    "match"?: "exact" | "similar";
+    "score"?: number;
+};
+
+export type TranslationMemorySearchInput = {
+    "target_locale": string;
+    "source_text": string;
+    "domain"?: "frontend" | "backend" | "shared" | "enums" | "validation" | "emails" | "notifications" | "documents" | "dictionaries" | "seo" | "vendor" | null;
+    "include_similar"?: boolean;
+};
+
+export type TranslationMemorySearchResponse = {
+    "data": Array<TranslationMemoryMatch>;
+};
+
 export type TranslationProviderSettingsInput = {
     "enabled": boolean;
     "password"?: string | null;
@@ -1624,6 +2108,12 @@ export type TranslationProviderSettingsResponse = {
     };
 };
 
+export type TranslationUsageLocation = {
+    "file": string;
+    "line": number;
+    "kind": "static" | "group" | "dynamic";
+};
+
 export type TwoFactorResponse = {
     "data": {
         "enabled": boolean;
@@ -1631,6 +2121,8 @@ export type TwoFactorResponse = {
         "recovery_codes"?: Array<string>;
     };
 };
+
+export type WorkAchievementItems = Array<string>;
 
 export type WorkExperienceDetails = {
     "company_name"?: string;
@@ -1649,6 +2141,32 @@ export type WorkExperienceDetails = {
     "description"?: string | null;
     "responsibilities"?: string | null;
     "achievements"?: string | null;
+    "achievement_items"?: WorkAchievementItems;
+    "description_document"?: Record<string, unknown> | null;
+    "responsibilities_document"?: Record<string, unknown> | null;
+    "achievements_document"?: Record<string, unknown> | null;
+    "skills"?: WorkExperienceSkillIds | null;
+    "skill_ids"?: WorkExperienceSkillIds | null;
+};
+
+export type WorkExperienceInput = {
+    "company_name"?: string;
+    "job_title"?: string;
+    "employment_type"?: number | null;
+    "employment_type_id"?: number | null;
+    "job_type_id"?: number | null;
+    "country_code"?: string | null;
+    "region_id"?: number | null;
+    "city_id"?: number | null;
+    "country"?: string | null;
+    "city"?: string | null;
+    "start_date"?: string | null;
+    "end_date"?: string | null;
+    "currently_working"?: boolean | null;
+    "description"?: string | null;
+    "responsibilities"?: string | null;
+    "achievements"?: WorkAchievementItems | string | null;
+    "achievement_items"?: WorkAchievementItems | null;
     "description_document"?: Record<string, unknown> | null;
     "responsibilities_document"?: Record<string, unknown> | null;
     "achievements_document"?: Record<string, unknown> | null;

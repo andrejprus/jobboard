@@ -9,6 +9,6 @@ class PlatformPublicSettingsController
 {
     public function __invoke(): PublicSettingsResource
     {
-        return new PublicSettingsResource(PlatformSetting::get('maintenance_banner'));
+        return new PublicSettingsResource(PlatformSetting::resolved());
     }
 }

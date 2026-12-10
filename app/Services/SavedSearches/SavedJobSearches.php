@@ -6,6 +6,7 @@ use App\Exceptions\ApiProblem;
 use App\Models\SavedSearches\SavedSearch;
 use App\Models\Users\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
@@ -15,6 +16,12 @@ final class SavedJobSearches
     public static function forUser(User $user): Builder
     {
         return SavedSearch::query()->where('user_id', $user->id);
+    }
+
+    /** @return Collection<int, SavedSearch> */
+    public static function forMatching(User $user): Collection
+    {
+        return self::forUser($user)->latest('id')->limit(50)->get(['id', 'title', 'filters', 'created_at']);
     }
 
     public static function save(User $user, array $data): SavedSearch

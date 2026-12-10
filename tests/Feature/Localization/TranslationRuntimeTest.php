@@ -61,10 +61,14 @@ final class TranslationRuntimeTest extends TestCase
             'code' => 'de-CH', 'name' => 'Deutsch (Schweiz)', 'active' => true, 'fallback_locale' => 'fr',
         ]);
         $key = 'notifications.unreadCount';
+        $literal = 'notifications.inbox.intro';
+        $this->putPublication('fr', 1, [$literal => 'Réponses | Suivi']);
         $dictionary = '/api/v1/public/translations/de-CH?groups[]=notifications';
         $manifest = '/api/v1/public/translations-manifest/de-CH?groups[]=notifications';
         $fallback = $this->getJson($dictionary)->assertOk();
         $this->assertSame([$key => 'fr'], array_intersect_key($fallback->json('data.plural_locales') ?? [], [$key => true]));
+        $this->assertSame('Réponses | Suivi', $fallback->json('data.entries')[$literal]);
+        $this->assertArrayNotHasKey($literal, $fallback->json('data.plural_locales'));
         $text = $fallback->json('data.entries')[$key];
         $first = $this->getJson($manifest)->assertOk();
         $etag = $first->headers->get('ETag');
@@ -85,6 +89,22 @@ final class TranslationRuntimeTest extends TestCase
         $this->assertNotSame($first->json('data.groups.0.revision'), $updated->json('data.groups.0.revision'));
         $this->getJson('/api/v1/public/translations/de-CH')->assertOk()->assertJsonMissingPath('data.plural_locales');
         $this->getJson('/api/v1/public/translations/de-CH?groups[]=navigation')->assertOk()->assertJsonMissingPath('data.plural_locales');
+    }
+
+    public function test_laravel_choice_keeps_range_selectors_and_named_placeholder_casing(): void
+    {
+        $key = 'notifications.reset_password.expiry';
+        $line = '{0}No updates for :Name|[1,2]:count update for :name|[3,*]:count updates for :NAME';
+        $this->putPublication('en', 1, [$key => $line]);
+        $translator = app(ManagedLanguage::class)->translatorFor('en');
+        foreach ([
+            0 => 'No updates for Aistė',
+            1 => '1 update for aistė',
+            2 => '2 update for aistė',
+            3 => '3 updates for AISTĖ',
+        ] as $count => $expected) {
+            $this->assertSame($expected, $translator->choice($key, $count, ['name' => 'aistė']));
+        }
     }
 
     public function test_language_manager_persists_metadata_and_protects_fallbacks_and_activation(): void

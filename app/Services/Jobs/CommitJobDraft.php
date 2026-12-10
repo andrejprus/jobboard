@@ -18,8 +18,10 @@ use App\Rules\Jobs\JobFormValidation;
 use App\Services\Audit\AuditLogger;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\ContentManagement\RichTextDocument;
+use App\Services\Notifications\RecruitmentActivity;
 use App\Support\Jobs\ApplicationDeadline;
 use App\Support\Jobs\ScreeningQuestions;
+use App\Support\SalaryAmounts;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -112,6 +114,7 @@ final readonly class CommitJobDraft
                 'updated_at' => now(),
             ]);
             ApiProblem::unless($committed === 1, 409, 'jobboard_messages.draft_publish_conflict');
+            RecruitmentActivity::record($company->id, $actor->id, $publish ? 'job.publish' : 'job.updated', 'job', $job->id);
 
             return JobDrafts::record($drafts->find($id));
         }, attempts: 5);
@@ -135,9 +138,9 @@ final readonly class CommitJobDraft
             'title' => $data['title'],
             'description' => trim(RichTextDocument::plain($data['description'])),
             'category_id' => $data['category_id'], 'job_type_id' => $data['job_type_id'],
-            'location' => $place === [] ? Str::headline($format) : implode(', ', $place),
+            'location' => $place === [] ? __('runtime.jobs.remote_location', locale: 'en') : implode(', ', $place),
             'country' => $country, 'city' => $city,
-            'salary_range' => $publishedSalary ? self::salaryText($salary) : null,
+            'salary_range' => $publishedSalary ? SalaryAmounts::jobLabel($salary, 'en') : null,
             'currency' => $publishedSalary ? $salary['currency'] : null,
             'expires_at' => $expires === null ? null : ApplicationDeadline::endOfDay($expires),
             'screening_questions' => ScreeningQuestions::publicDefinition($data['screening_questions'] ?? []),
@@ -152,17 +155,6 @@ final readonly class CommitJobDraft
                 'salary_period' => $salaryPeriod?->matchingUnit()->value,
             ], fn ($value) => $value !== null),
         ];
-    }
-
-    private static function salaryText(array $salary): string
-    {
-        $amount = match (true) {
-            isset($salary['min'], $salary['max']) => $salary['min'].'–'.$salary['max'],
-            isset($salary['min']) => 'From '.$salary['min'],
-            default => 'Up to '.$salary['max'],
-        };
-
-        return $amount.' '.$salary['currency'].' / '.$salary['period'];
     }
 
     private function updateRecruitment(Company $company, JobListing $job, JobPriority $priority, int $openings, ?int $recruiter): void

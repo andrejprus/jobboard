@@ -21,6 +21,7 @@ const comparing = ref(false);
 const comparisonError = ref('');
 const compared = ref([]);
 const listPage = ref(1);
+const listCandidates = ref([]);
 const result = ref('');
 const { saving, problem, notice, submit } = useOperation();
 const { data: lists, meta, params, scoped, loading, error, load } = useWorkspaceData(
@@ -50,7 +51,7 @@ async function compare() {
 async function addToList(id) {
     const company = route.query.company_id;
     await submit(async () => {
-        await addCandidateListMembers(id, { candidate_ids: props.ids }, { params: params.value });
+        await addCandidateListMembers(id, { candidate_ids: listCandidates.value }, { params: params.value });
         if (route.query.company_id === company) {
             saveOpen.value = false;
             result.value = t('candidate.search.listSaved');
@@ -58,7 +59,8 @@ async function addToList(id) {
     });
 }
 
-function openLists() {
+function openLists(ids = props.ids) {
+    listCandidates.value = [...ids];
     problem.value = '';
     result.value = '';
     listPage.value = 1;
@@ -69,12 +71,16 @@ watch(compareOpen, (next) => {
     if (!next) lookup?.abort();
 });
 watch([() => route.query.company_id, () => props.ids.length], ([, count], [previousCompany]) => {
-    if (!count || route.query.company_id !== previousCompany) {
+    const companyChanged = route.query.company_id !== previousCompany;
+    if (!count || companyChanged) {
         compareOpen.value = false;
+    }
+    if (companyChanged) {
         saveOpen.value = false;
         result.value = '';
     }
 });
+defineExpose({ openLists });
 onScopeDispose(() => lookup?.abort());
 </script>
 
@@ -82,7 +88,7 @@ onScopeDispose(() => lookup?.abort());
   <div class="flex flex-wrap items-center gap-2">
     <span v-if="ids.length" role="status" class="text-sm text-secondary">{{ t('candidate.search.selected', undefined, { count: ids.length }) }}</span>
     <UiButton variant="secondary" :disabled="ids.length < 2" @click="compare">{{ t('candidate.search.compare') }}</UiButton>
-    <UiButton variant="secondary" :disabled="!ids.length" @click="openLists">{{ t('candidate.search.addToList') }}</UiButton>
+    <UiButton variant="secondary" :disabled="!ids.length" @click="openLists()">{{ t('candidate.search.addToList') }}</UiButton>
     <OperationNotice :notice="result" />
   </div>
 

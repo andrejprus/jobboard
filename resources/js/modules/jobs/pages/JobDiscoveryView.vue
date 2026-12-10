@@ -1,0 +1,172 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { ApiError } from '@/api/errors';
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
+import UiBadge from '@/components/data-display/UiBadge.vue';
+import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
+import StateBlock from '@/components/feedback/StateBlock.vue';
+import JobList from '@/components/jobs/JobList.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
+import UiBreadcrumbs from '@/components/navigation/UiBreadcrumbs.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import { errorMessage } from '@/localization/apiErrors';
+import { formatNumber } from '@/localization/format';
+import { useLanguageStore } from '@/stores/language';
+import type { JobDiscoveryResponse } from '@/types/openapi.generated';
+import { loadJobDiscovery } from '../api/discovery';
+import JobDiscoveryBranches from '../components/JobDiscoveryBranches.vue';
+import { discoveryGroup, discoveryKind, discoveryLink, discoveryRoots, type DiscoveryRoot } from '../utils/discoveryRoutes';
+
+const props = defineProps<{ root: DiscoveryRoot }>();
+const route = useRoute();
+const router = useRouter();
+const language = useLanguageStore();
+const { text: t } = language;
+const data = shallowRef<JobDiscoveryResponse['data']>();
+const loading = ref(true);
+const error = ref('');
+const notFound = ref(false);
+const retry = ref(0);
+const previousTitle = document.title;
+
+const page = computed(() => typeof route.query.page === 'string' && /^\d{1,7}$/u.test(route.query.page)
+    ? Math.max(1, Math.min(1_000_000, Number(route.query.page))) : 1);
+const entry = computed(() => typeof route.params.entry === 'string' ? route.params.entry : null);
+const kind = computed(() => entry.value === null ? props.root : route.params.kind);
+const localizedUrl = computed(() => typeof route.query.lang === 'string' ? language.current : undefined);
+const rootTitle = computed(() => t(discoveryRoots[props.root].label));
+const activeNode = computed(() => data.value?.hierarchy.at(-1));
+const title = computed(() => notFound.value ? t('errors.notFound.title') : activeNode.value?.name ?? rootTitle.value);
+const jobCount = (value: number) => t('jobs.search.total', undefined, { count: formatNumber(value, {}, language.current) });
+
+const branchTitle = computed(() => {
+    switch (data.value?.children_kind) {
+        case 'subcategories': return t('jobs.discovery.subcategories');
+        case 'professions': return t('jobs.discovery.professions');
+        case 'regions': return t('geography.regions');
+        case 'cities': return t('geography.cities');
+        default: return rootTitle.value;
+    }
+});
+
+const branchNodes = computed(() => data.value?.children.filter((child) =>
+    data.value?.kind !== 'categories' || child.kind !== 'professions') ?? []);
+const directProfessions = computed(() => data.value?.kind === 'categories'
+    ? data.value.children.filter((child) => child.kind === 'professions') : []);
+
+const breadcrumbs = computed(() => [
+    { label: t('navigation.public.home'), to: { name: 'home' } },
+    { label: rootTitle.value, to: discoveryLink(props.root, localizedUrl.value) },
+    ...(data.value?.hierarchy ?? []).map((node) => ({ label: node.name, to: discoveryLink(props.root, localizedUrl.value, node) })),
+    ...(notFound.value ? [{ label: title.value }] : []),
+]);
+
+watch(title, (value) => { document.title = value; }, { immediate: true });
+onBeforeUnmount(() => {
+    if (document.title === title.value) document.title = previousTitle;
+});
+
+watch([kind, entry, page, () => language.current, retry], async ([group, id, selectedPage, , attempt], prior, onCleanup) => {
+    const controller = new AbortController();
+    onCleanup(() => controller.abort());
+    if (!prior || prior[0] !== group || prior[1] !== id || prior[3] !== language.current) data.value = undefined;
+    notFound.value = false;
+    error.value = '';
+    if (!discoveryKind(group) || discoveryGroup[group] !== props.root || (id !== null && !/^\d{1,19}$/u.test(id))) {
+        notFound.value = true;
+        loading.value = false;
+        return;
+    }
+    loading.value = true;
+    try {
+        const response = await loadJobDiscovery(group, id, selectedPage, { signal: controller.signal, fresh: attempt > 0 });
+        if (!controller.signal.aborted) data.value = response.data.data;
+    } catch (reason) {
+        if (!controller.signal.aborted) {
+            notFound.value = reason instanceof ApiError && reason.status === 404;
+            error.value = errorMessage(reason);
+        }
+    } finally {
+        if (!controller.signal.aborted) loading.value = false;
+    }
+}, { immediate: true });
+
+function changePage(next: number) {
+    void router.push({ query: { ...route.query, page: next > 1 ? String(next) : undefined } });
+}
+</script>
+
+<template>
+    <div class="space-y-6 py-6 sm:py-8">
+        <UiBreadcrumbs :items="breadcrumbs" :label="t('jobs.detail.breadcrumbs')" />
+        <PageHeader :title="title" :description="activeNode?.description ?? ''">
+            <template v-if="data?.jobs_count" #actions>
+                <UiButton :to="{ name: 'jobs', query: data.filters }">{{ t('navigation.browseJobs') }}</UiButton>
+            </template>
+        </PageHeader>
+
+        <StateBlock v-if="notFound" :title="t('errors.notFound.description')">
+            <template #action><UiButton :to="discoveryLink(root, localizedUrl)" variant="secondary">{{ rootTitle }}</UiButton></template>
+        </StateBlock>
+        <StateBlock v-else-if="error" state="error" :message="error" :action-label="t('jobs.search.retry')" @action="retry++" />
+        <StateBlock v-else-if="loading && !data" state="loading" />
+        <template v-else-if="data">
+            <StateBlock v-if="data.page > data.last_page" :action-label="t('jobs.search.previous')" @action="changePage(data.last_page)" />
+            <StateBlock v-else-if="!entry && !data.children.length" :title="t('jobs.discovery.emptyDirectory')">
+                <template #action><UiButton :to="{ name: 'jobs' }" variant="secondary">{{ t('navigation.browseJobs') }}</UiButton></template>
+            </StateBlock>
+            <div v-else class="space-y-8" :aria-busy="loading || undefined">
+                <JobDiscoveryBranches :title="branchTitle" :nodes="branchNodes" :localized-url="localizedUrl" :heading="Boolean(entry)" />
+                <JobDiscoveryBranches :title="t('jobs.discovery.professions')" :nodes="directProfessions" :localized-url="localizedUrl" heading />
+                <UiPagination :page="data.page" :last-page="data.last_page" :loading="loading" size="md" compact @update:page="changePage" />
+
+                <JobDiscoveryBranches :title="t('home.cities')" :nodes="data.cities" :localized-url="localizedUrl" heading />
+
+                <section v-if="data.latest_jobs.length" aria-labelledby="job-discovery-openings" class="space-y-3">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                        <UiHeading id="job-discovery-openings" as="h2">{{ t('home.featuredJobs') }}</UiHeading>
+                        <p v-if="data.jobs_count !== null" class="text-sm text-secondary">{{ jobCount(data.jobs_count) }}</p>
+                    </div>
+                    <JobList :jobs="data.latest_jobs" :columns="3" />
+                </section>
+                <StateBlock v-else-if="entry" :title="t('jobs.discovery.emptyNode')">
+                    <template #action><UiButton :to="{ name: 'jobs' }" variant="secondary">{{ t('navigation.browseJobs') }}</UiButton></template>
+                </StateBlock>
+
+                <JobDiscoveryBranches :title="t('jobs.discovery.categories')" :nodes="data.categories" :search-filters="data.filters" heading />
+
+                <section v-if="data.skills.length" aria-labelledby="job-discovery-skills" class="space-y-3">
+                    <UiHeading id="job-discovery-skills" as="h2">{{ t('common.ui.skills') }}</UiHeading>
+                    <ul class="flex flex-wrap gap-2" role="list">
+                        <li v-for="skill in data.skills" :key="skill.id">
+                            <RouterLink :to="{ name: 'jobs', query: { ...data.filters, skills: String(skill.id) } }"
+                                class="inline-flex min-h-11 items-center wrap-anywhere">
+                                <UiBadge variant="info">{{ skill.name }}</UiBadge>
+                            </RouterLink>
+                        </li>
+                    </ul>
+                </section>
+
+                <section v-if="data.companies.length" aria-labelledby="job-discovery-companies" class="space-y-3">
+                    <UiHeading id="job-discovery-companies" as="h2">{{ t('home.companies') }}</UiHeading>
+                    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list">
+                        <li v-for="company in data.companies" :key="company.id" class="min-w-0">
+                            <RouterLink :to="{ name: 'company-details', params: { slug: company.slug } }"
+                                class="ui-surface flex h-full items-start gap-3 rounded-lg p-4 hover:border-control">
+                                <UiAvatar :name="company.name" :src="company.logo ?? ''" decorative />
+                                <span class="min-w-0 space-y-1 wrap-anywhere">
+                                    <span class="block font-semibold text-strong">{{ company.name }}</span>
+                                    <span class="block text-caption text-secondary">{{ jobCount(company.jobs_count) }}</span>
+                                    <UiStatusBadge v-if="company.verified" status="verified" :label="t('common.status.verified')" :dot="false" />
+                                </span>
+                            </RouterLink>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </template>
+    </div>
+</template>

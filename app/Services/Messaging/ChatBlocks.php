@@ -8,6 +8,16 @@ use Illuminate\Support\Facades\DB;
 
 final class ChatBlocks
 {
+    /** @param list<int> $contacts @return list<int> */
+    public static function blockedContacts(int $actor, array $contacts): array
+    {
+        return DB::table('chat_contact_blocks')
+            ->where(fn ($query) => $query->where('blocker_id', $actor)->whereIn('blocked_id', $contacts))
+            ->orWhere(fn ($query) => $query->where('blocked_id', $actor)->whereIn('blocker_id', $contacts))
+            ->selectRaw('CASE WHEN blocker_id = ? THEN blocked_id ELSE blocker_id END AS contact_id', [$actor])
+            ->distinct()->pluck('contact_id')->map(intval(...))->all();
+    }
+
     public static function state(int $actor, int $contact): array
     {
         $rows = DB::table('chat_contact_blocks')->where(function ($query) use ($actor, $contact) {

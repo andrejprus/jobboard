@@ -14,7 +14,7 @@ test('company sends an approved offer and the applicant accepts it from the mobi
     const candidate = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 } });
     try {
         const applicant = await candidate.newPage();
-        await signIn(applicant, 'seeker', `/jobs/${published.slug}#apply`);
+        await signIn(applicant, 'seeker', `/jobs/${published.slug}?action=apply`);
         const applied = responseFor(applicant, 'POST', `/api/v1/candidate/jobs/${job.id}/apply`);
         await applicant.getByRole('checkbox', { name: 'I confirm that these details can be sent to this employer.' }).check();
         await applicant.getByRole('button', { name: 'Submit application' }).click();
@@ -41,6 +41,10 @@ test('company sends an approved offer and the applicant accepts it from the mobi
         await page.getByRole('button', { name: 'Send offer' }).click();
         await page.getByRole('alertdialog').getByRole('button', { name: 'Confirm' }).click();
         await expect(page.getByText('Awaiting response', { exact: true })).toBeVisible();
+        await page.goto('/employer/offers');
+        await page.getByRole('link', { name: title, exact: true }).click();
+        await expect(page).toHaveURL(new RegExp(`/employer/applications/${application.id}\\?panel=offers$`));
+        await expect(page.locator('#job-offers')).toBeFocused();
 
         await applicant.goto('/candidate');
         const main = applicant.getByRole('main');

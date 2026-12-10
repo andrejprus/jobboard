@@ -1,0 +1,164 @@
+<script setup lang="ts">
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref } from 'vue';
+import { validationErrors } from '@/components/forms/validationErrors';
+import UiModal from '@/components/overlays/UiModal.vue';
+import UiProgress from '@/components/feedback/UiProgress.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import FormCheckbox from '@/components/forms/FormCheckbox.vue';
+import FormField from '@/components/forms/FormField.vue';
+import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
+import FormFileUpload from '@/components/forms/FormFileUpload.vue';
+import FormInput from '@/components/forms/FormInput.vue';
+import FormLanguageSelect from '@/components/forms/FormLanguageSelect.vue';
+import EnumSelect from '@/components/forms/EnumSelect.vue';
+import { PublicEnumGroup, ResumeTemplate, ResumeVisibility } from '@/generated/enums';
+import { errorMessage } from '@/localization/apiErrors';
+import { updateResume, uploadResume } from '@/modules/resumes/api';
+import { resumeVisibilityLabels } from '@/modules/resumes/presentation';
+import { useLanguageStore } from '@/stores/language';
+import type { CandidateResume, ResumeBuilderContent, ResumeDraftPreview, ResumeMetadata } from '@/types/openapi.generated';
+
+const props = defineProps<{ type: 'create' | 'metadata' | 'version'; resume?: CandidateResume | null }>();
+const emit = defineEmits<{ close: []; saved: [] }>();
+const ResumeBuilder = defineAsyncComponent(() => import('@/components/resumes/ResumeBuilder.vue'));
+const { text: t } = useLanguageStore();
+const label = computed(() => t({ create: 'resumes.ui.add-resume', metadata: 'resumes.ui.edit-details', version: 'resumes.ui.new-version' }[props.type]));
+const latest = props.resume?.versions[0];
+const mode = ref(props.type === 'version' && latest?.content ? 'build' : 'upload');
+const step = ref('identity');
+const content = ref<Partial<ResumeBuilderContent>>({ ...latest?.content });
+const template = ref<ResumeDraftPreview['template']>(latest?.template ?? ResumeTemplate.Classic);
+const title = ref(props.resume?.title ?? '');
+const language = ref(props.resume?.language ?? 'en');
+const visibility = ref(props.resume?.visibility ?? ResumeVisibility.Private);
+const defaultResume = ref(false);
+const file = ref<File | null>(null);
+const pending = ref(false);
+const progress = ref<number | null>(null);
+const errors = ref<Record<string, string[]>>({});
+const issue = ref('');
+const canceled = ref(false);
+const fileUpload = computed(() => props.type !== 'metadata' && mode.value === 'upload');
+const saveAvailable = computed(() => props.type === 'metadata' || mode.value === 'upload' || step.value === 'preview');
+const fieldIds = computed(() => Object.fromEntries(Object.keys(errors.value).map((field) => [field, `candidate-resume-${field.split('.').at(-1)}`])));
+let transfer: AbortController | undefined;
+let attempt: { key: string; fingerprint: string; file: File | null } | undefined;
+
+function idempotencyKey(fingerprint: string, document: File | null) {
+    if (!attempt || attempt.fingerprint !== fingerprint || attempt.file !== document) {
+        const key = crypto.randomUUID?.()
+            ?? Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+        attempt = { key, fingerprint, file: document };
+    }
+    return attempt.key;
+}
+
+function cancelUpload() {
+    transfer?.abort();
+    canceled.value = true;
+}
+
+onBeforeUnmount(() => transfer?.abort());
+
+function focusError(path: string) {
+    const field = path.split('.').at(-1);
+    if (['name', 'headline', 'contacts'].includes(field ?? '')) step.value = 'identity';
+    else if (['summary', 'experience'].includes(field ?? '')) step.value = 'experience';
+    else if (['education', 'certifications'].includes(field ?? '')) step.value = 'education';
+    else if (['skills', 'languages'].includes(field ?? '')) step.value = 'skills';
+    else if (field === 'template') step.value = 'preview';
+}
+
+async function save() {
+    if (!saveAvailable.value || pending.value) return;
+    pending.value = true;
+    canceled.value = false;
+    progress.value = null;
+    errors.value = {};
+    issue.value = '';
+    const metadata: ResumeMetadata = { title: title.value, language: language.value, visibility: visibility.value };
+    try {
+        if (props.type === 'metadata' && props.resume) {
+            await updateResume(props.resume.id, metadata);
+        } else {
+            const resumeId = props.type === 'create' ? null : props.resume?.id ?? null;
+            const fields = props.type === 'create' ? { ...metadata, ...(defaultResume.value ? { is_default: true } : {}) } : {};
+            if (mode.value === 'build') {
+                const input = { ...fields, content: content.value, template: template.value };
+                await uploadResume(resumeId, input, { headers: { 'Idempotency-Key': idempotencyKey(JSON.stringify(input), null) } });
+            } else if (file.value) {
+                const document = file.value;
+                const input = new FormData();
+                for (const [key, value] of Object.entries(fields)) input.set(key, value === true ? '1' : String(value));
+                input.set('file', document);
+                const controller = new AbortController();
+                transfer = controller;
+                await uploadResume(resumeId, input, {
+                    headers: { 'Idempotency-Key': idempotencyKey(JSON.stringify(fields), document) },
+                    signal: controller.signal,
+                    onUploadProgress: ({ loaded, total }) => {
+                        if (!controller.signal.aborted && total) progress.value = Math.min(100, Math.round(100 * loaded / total));
+                    },
+                });
+                if (controller.signal.aborted) return;
+            } else {
+                return;
+            }
+        }
+        emit('saved');
+    } catch (reason) {
+        if (!transfer?.signal.aborted) {
+            const issues = validationErrors(reason);
+            focusError(Object.keys(issues)[0] ?? '');
+            await nextTick();
+            errors.value = issues;
+            issue.value = errorMessage(reason, t('errors.saveFailed'));
+        }
+    } finally {
+        pending.value = false;
+        transfer = undefined;
+    }
+}
+</script>
+
+<template>
+    <UiModal open size="lg" :title="label" :busy="pending" @update:open="emit('close')">
+        <form class="space-y-4" @submit.prevent="save">
+            <FormErrorSummary :errors="errors" :field-ids="fieldIds" focus-on-error />
+            <template v-if="type !== 'version'">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <FormField id="candidate-resume-title" name="title" :label="t('resumes.library.title')" :error="errors.title" required :disabled="pending">
+                        <FormInput v-model.trim="title" maxlength="150" data-autofocus />
+                    </FormField>
+                    <FormField id="candidate-resume-visibility" name="visibility" :label="t('resumes.library.visibility')" :error="errors.visibility" required :disabled="pending">
+                        <EnumSelect v-model="visibility" :group="PublicEnumGroup.ResumeVisibility" :fallback-keys="resumeVisibilityLabels" />
+                    </FormField>
+                </div>
+                <FormField id="candidate-resume-language" name="language" :label="t('resumes.language')" :error="errors.language" required :disabled="pending">
+                    <FormLanguageSelect v-model="language" :allow-legacy="type === 'metadata'" />
+                </FormField>
+                <FormField v-if="type === 'create'" id="candidate-resume-is_default" name="is_default" :error="errors.is_default" :disabled="pending">
+                    <FormCheckbox v-model="defaultResume" :label="t('resumes.ui.make-primary')" />
+                </FormField>
+            </template>
+            <template v-if="type !== 'metadata'">
+                <div class="flex flex-wrap gap-2">
+                    <UiButton type="button" :variant="mode === 'upload' ? 'primary' : 'secondary'" :aria-pressed="mode === 'upload'" :disabled="pending" @click="mode = 'upload'">{{ t('common.ui.upload-a-file') }}</UiButton>
+                    <UiButton type="button" :variant="mode === 'build' ? 'primary' : 'secondary'" :aria-pressed="mode === 'build'" :disabled="pending" @click="mode = 'build'">{{ t('resumes.ui.build-a-resume') }}</UiButton>
+                </div>
+                <FormField v-if="mode === 'upload'" id="candidate-resume-file" name="file" :label="t('resumes.library.file')" :error="errors.file" required :disabled="pending">
+                    <FormFileUpload v-model="file" accept=".pdf,.docx" :max-size="10485760" :max-files="1" dropzone />
+                </FormField>
+                <ResumeBuilder v-else v-model="content" v-model:template="template" v-model:step="step" :language="language" :errors="errors" :disabled="pending" />
+            </template>
+            <UiProgress v-if="pending && fileUpload" :value="progress ?? undefined" :label="t('resumes.library.uploading')" show-value />
+            <p v-if="canceled" role="status" class="text-sm text-secondary">{{ t('resumes.library.uploadCanceled') }}</p>
+            <p v-if="issue && !Object.keys(errors).length" role="alert" class="text-sm text-danger">{{ issue }}</p>
+            <div class="flex flex-wrap gap-2">
+                <UiButton v-if="saveAvailable" type="submit" :disabled="pending">{{ t('resumes.ui.save-resume') }}</UiButton>
+                <UiButton v-if="pending && fileUpload" type="button" variant="secondary" :disabled="canceled" @click="cancelUpload">{{ t('resumes.library.cancelUpload') }}</UiButton>
+                <UiButton v-else type="button" variant="secondary" :disabled="pending" @click="emit('close')">{{ t('editor.cancel') }}</UiButton>
+            </div>
+        </form>
+    </UiModal>
+</template>

@@ -1,15 +1,17 @@
 <script setup>
+import { useLanguageStore } from '@/stores/language';
 import { computed } from 'vue';
 import FormCurrencyInput from './FormCurrencyInput.vue';
 import { fieldProps, useFormControl } from './formContext';
 
 defineOptions({ inheritAttrs: false });
+const { text: t } = useLanguageStore();
 const props = defineProps({
     ...fieldProps,
     label: String,
     currency: { type: String, default: 'EUR' },
-    lowerLabel: { type: String, default: 'Minimum salary' },
-    upperLabel: { type: String, default: 'Maximum salary' },
+    lowerLabel: String,
+    upperLabel: String,
     lowerName: String,
     upperName: String,
     min: { type: Number, default: 0 },
@@ -32,14 +34,14 @@ function update(key, value) {
         <legend v-if="label" class="form-legend">{{ label }}</legend>
         <div class="form-grid">
             <label :for="id" class="form-stack form-label">
-                {{ lowerLabel }}
+                {{ lowerLabel ?? t('components.salaryRange.minimum') }}
                 <FormCurrencyInput v-bind="$attrs" :id="id" :name="lowerName || (name ? `${name}[min]` : undefined)"
                     :model-value="model?.min" :currency="currency" :min="min" :max="maxLower ?? undefined"
                     :disabled="unavailable" :readonly="readonly" :loading="loading" :invalid="invalid"
                     :required="required" @update:model-value="update('min', $event)" />
             </label>
             <label :for="upperId" class="form-stack form-label">
-                {{ upperLabel }}
+                {{ upperLabel ?? t('components.salaryRange.maximum') }}
                 <FormCurrencyInput v-bind="$attrs" :id="upperId" :name="upperName || (name ? `${name}[max]` : undefined)"
                     :model-value="model?.max" :currency="currency" :min="minUpper" :max="max" :disabled="unavailable"
                     :readonly="readonly" :loading="loading" :invalid="invalid" :required="required" @update:model-value="update('max', $event)" />

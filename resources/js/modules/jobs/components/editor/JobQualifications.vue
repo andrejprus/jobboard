@@ -4,7 +4,7 @@ import { computed } from 'vue';
 import { FormCheckbox, FormNumberInput, FormSelect, FormSkillsSelect } from '@/components/forms';
 import { UiButton, UiHeading } from '@/components/ui';
 import JobField from '@/components/jobs/JobField.vue';
-import JobTextList from '@/components/jobs/JobTextList.vue';
+import FormTextList from '@/components/forms/FormTextList.vue';
 import { optionRows } from '../../schemas/jobFormFields';
 
 const props = defineProps({ form: Object, options: Object, errors: Object, selectedSkills: Array });
@@ -50,7 +50,7 @@ const { text: uiText } = useLanguageStore();
       <JobField v-model="form.experience_min" name="experience_min" :label="uiText('jobForm.ui.minimum-experience-in-years')" :errors="errors" :control="FormNumberInput" :min="0" :max="60" :step="1" />
       <JobField v-model="form.experience_max" name="experience_max" :label="uiText('jobForm.ui.maximum-experience-in-years')" :errors="errors" :control="FormNumberInput" :min="0" :max="60" :step="1" />
     </div>
-    <JobField name="certificates" :label="uiText('jobForm.ui.certificates')" :description="uiText('jobForm.qualifications.certificatesHint')" :errors="errors"><JobTextList v-model="form.certificates" /></JobField>
+    <JobField name="certificates" :label="uiText('jobForm.ui.certificates')" :description="uiText('jobForm.qualifications.certificatesHint')" :errors="errors"><FormTextList v-model="form.certificates" /></JobField>
 
     <fieldset class="grid gap-3">
       <legend class="mb-2 font-semibold">{{ uiText('jobForm.ui.language-proficiency') }}</legend>

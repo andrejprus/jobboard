@@ -2,7 +2,9 @@
 
 namespace App\Models\Skills;
 
+use App\Filters\BooleanSearch;
 use Database\Factories\Skills\SkillSynonymFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,6 +30,18 @@ final class SkillSynonym extends Model
     public static function normalize(string $name): string
     {
         return Str::lower(Str::squish($name));
+    }
+
+    /** @param list<string> $terms */
+    public static function matchingSkills(array $terms): Builder
+    {
+        $aliases = array_unique(array_map(self::normalize(...), $terms));
+
+        return self::query()->select('skill_id')->where(function (Builder $names) use ($aliases): void {
+            foreach ($aliases as $alias) {
+                BooleanSearch::whereContains($names, 'skill_synonyms.normalized_name', $alias, 'or');
+            }
+        });
     }
 
     protected function setNameAttribute(string $name): void

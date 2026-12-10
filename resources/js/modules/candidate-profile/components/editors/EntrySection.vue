@@ -1,10 +1,11 @@
 <script setup>
 import { deleteProfileEntry, listProfileEntries, reorderExperience, storeProfileEntry, updateProfileEntry } from '@/modules/candidate-profile/api';
 import { validationErrors } from '@/components/forms/validationErrors';
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import UiTimeline from '@/components/data-display/UiTimeline.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import ProfileEntryCard from './ProfileEntryCard.vue';
 import { useLanguageStore } from '@/stores/language';
 import { button, card, failure, primary, useCandidateResource } from '../../../../composables/candidateWorkspace';
@@ -15,16 +16,17 @@ import CertificationForm from './CertificationForm.vue';
 import SkillsEditor from './SkillsEditor.vue';
 import LanguageEditor from './LanguageEditor.vue';
 import PortfolioEditor from './PortfolioEditor.vue';
-import { certificateFields, educationFields, experienceFields, languageFields, narrativeLengthErrors, portfolioFields, skillFields } from './editorFields';
+import { certificateFields, educationFields, experienceFields, languageFields, legacyExperienceAchievements, narrativeLengthErrors, portfolioFields, skillFields } from './editorFields';
 
 const props = defineProps({
     type: { type: String, required: true },
     skills: { type: Array, default: () => [] },
 });
 const emit = defineEmits(['saved']);
-const { text: t } = useLanguageStore();
+const language = useLanguageStore();
+const { text: t } = language;
 const sections = {
-    work: { title: 'settings.ui.work-history', singular: 'candidate.records.item.work', component: CandidateExperienceForm, fields: experienceFields },
+    work: { title: 'settings.ui.work-history', singular: 'candidate.records.item.work', component: CandidateExperienceForm, fields: [...experienceFields, legacyExperienceAchievements] },
     education: { title: 'candidate.records.section.education', singular: 'candidate.records.item.education', component: EducationForm, fields: educationFields },
     certificate: { title: 'candidate.records.section.certificates', singular: 'candidate.records.item.certificate', component: CertificationForm, fields: certificateFields },
     skill: { title: 'components.ui.professional-skills', singular: 'candidate.records.item.skill', component: SkillsEditor, fields: skillFields },
@@ -48,10 +50,35 @@ const editorFields = computed(() => new Set([
 const { data: entries, meta, busy, error, refresh } = useCandidateResource((page) =>
     listProfileEntries({ params: { type: props.type, page } }),
 );
+watch(() => language.current, () => refresh(meta.value.current_page ?? 1));
 
-const editingSkills = computed(() => [...props.skills, ...(editor.value?.skills ?? [])]);
+const editingSkills = computed(() => {
+    const stored = entries.value?.find(({ id }) => id === editor.value?.id);
+    return [...(stored?.skills ?? editor.value?.skills ?? []), ...props.skills];
+});
+const legacyWorkAchievements = computed(() => {
+    const details = editor.value?.details;
+    return details && !Array.isArray(details.achievement_items) && Boolean(details.achievements_document || details.achievements);
+});
 const legacySkills = computed(() => props.type === 'skill' && meta.value.last_page === 1
     ? props.skills.filter(({ id }) => !(entries.value ?? []).some((record) => record.details.skill_id === id)) : []);
+const skillLevels = [...skillFields.find(({ key }) => key === 'proficiency_level').options].reverse();
+const entryGroups = computed(() => {
+    const records = entries.value ?? [];
+    if (props.type !== 'skill') return [{ key: 'all', records, legacy: [] }];
+
+    return [
+        ...skillLevels.map(({ value, labelKey }) => ({
+            key: value, labelKey, records: records.filter(({ details }) => details.proficiency_level === value), legacy: [],
+        })),
+        {
+            key: 'unspecified',
+            labelKey: 'candidate.ui.not-specified',
+            records: records.filter(({ details }) => !skillLevels.some(({ value }) => details.proficiency_level === value)),
+            legacy: legacySkills.value,
+        },
+    ].filter(({ records, legacy }) => records.length || legacy.length);
+});
 
 function start(record = null, defaults = {}) {
     confirming.value = null;
@@ -197,7 +224,8 @@ function fieldId(path) {
             <FormErrorSummary :errors="errors" :title="t('auth.failure.validation')"
                 :field-ids="Object.fromEntries(Object.keys(errors).map((key) => [key, fieldId(key)]))" focus-on-error />
             <p v-if="problem && !Object.keys(errors).length" role="alert" class="text-sm text-danger">{{ problem }}</p>
-            <component :is="category.component" v-model="draft" :errors="errors" :busy="pending" :skills="editingSkills" :evidence="editor.evidence ?? []" />
+            <component :is="category.component" v-model="draft" :errors="errors" :busy="pending" :skills="editingSkills" :evidence="editor.evidence ?? []"
+                v-bind="type === 'work' ? { legacyAchievements: legacyWorkAchievements } : {}" />
             <label v-if="editor.document_url" class="block text-sm text-secondary">
                 <input id="candidate-entry-remove_document" v-model="draft.remove_document" type="checkbox" class="mr-2">
                 {{ t('candidate.ui.remove-attached-certificate-document') }}
@@ -219,6 +247,7 @@ function fieldId(path) {
         <StateBlock v-else-if="error" state="error" :message="error" :action-label="t('jobs.search.retry')" @action="refresh()" />
         <StateBlock v-else-if="!entries?.length && !legacySkills.length" :title="t('candidate.records.empty', undefined, { section: category.title })" />
         <UiTimeline v-else-if="type === 'work'" :items="entries" :label="category.title">
+            <template #marker><span class="ui-timeline-icon mt-3 p-1"><UiIcon name="jobs" /></span></template>
             <template #default="{ item, index }">
                 <ProfileEntryCard :id="`candidate-work-${item.id}`" tabindex="-1" :record="item" :category="category.singular" :busy="pending"
                     :confirming="confirming === item.id" :can-move-up="canMove(index, -1)" :can-move-down="canMove(index, 1)"
@@ -226,17 +255,22 @@ function fieldId(path) {
                     @confirm="remove" @cancel="confirming = null" />
             </template>
         </UiTimeline>
-        <ol v-else class="space-y-3">
-            <li v-for="record in entries" :key="record.id">
-                <ProfileEntryCard :record="record" :category="category.singular" :skills="skills" :busy="pending"
-                    :confirming="confirming === record.id" @edit="start(record)" @remove="confirming = record.id"
-                    @confirm="remove" @cancel="confirming = null" />
-            </li>
-            <li v-for="skill in legacySkills" :key="`legacy-${skill.id}`" class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-subtle bg-canvas p-4">
-                <span class="font-medium">{{ skill.name }}</span>
-                <button type="button" :class="button" @click="start(null, { skill_id: skill.id })">{{ t('candidate.ui.add-skill-details') }}</button>
-            </li>
-        </ol>
+        <div v-else class="space-y-4">
+            <div v-for="group in entryGroups" :key="group.key">
+                <h3 v-if="group.labelKey" class="mb-2 text-card-title">{{ t(group.labelKey) }}</h3>
+                <ol class="space-y-3">
+                    <li v-for="record in group.records" :key="record.id">
+                        <ProfileEntryCard :record="record" :category="category.singular" :skills="skills" :busy="pending"
+                            :confirming="confirming === record.id" @edit="start(record)" @remove="confirming = record.id"
+                            @confirm="remove" @cancel="confirming = null" />
+                    </li>
+                    <li v-for="skill in group.legacy" :key="`legacy-${skill.id}`" class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-subtle bg-canvas p-4">
+                        <span class="font-medium">{{ skill.name }}</span>
+                        <button type="button" :class="button" @click="start(null, { skill_id: skill.id })">{{ t('candidate.ui.add-skill-details') }}</button>
+                    </li>
+                </ol>
+            </div>
+        </div>
         <UiPagination class="mt-5" :page="meta.current_page" :last-page="meta.last_page" :loading="busy || pending" size="md" compact @update:page="refresh" />
     </section>
 </template>

@@ -71,15 +71,15 @@ const editor = useEditor({
 });
 
 const actions = [
-    { label: 'bold', active: 'bold', command: 'toggleBold' },
-    { label: 'italic', active: 'italic', command: 'toggleItalic' },
-    { label: 'heading2', active: 'heading', command: 'toggleHeading', options: { level: 2 } },
-    { label: 'heading3', active: 'heading', command: 'toggleHeading', options: { level: 3 } },
-    { label: 'bullets', active: 'bulletList', command: 'toggleBulletList' },
-    { label: 'numbers', active: 'orderedList', command: 'toggleOrderedList' },
-    { label: 'quote', active: 'blockquote', command: 'toggleBlockquote' },
-    { label: 'undo', command: 'undo' },
-    { label: 'redo', command: 'redo' },
+    { labelKey: 'bold', active: 'bold', command: 'toggleBold' },
+    { labelKey: 'italic', active: 'italic', command: 'toggleItalic' },
+    { labelKey: 'heading2', active: 'heading', command: 'toggleHeading', options: { level: 2 } },
+    { labelKey: 'heading3', active: 'heading', command: 'toggleHeading', options: { level: 3 } },
+    { labelKey: 'bullets', active: 'bulletList', command: 'toggleBulletList' },
+    { labelKey: 'numbers', active: 'orderedList', command: 'toggleOrderedList' },
+    { labelKey: 'quote', active: 'blockquote', command: 'toggleBlockquote' },
+    { labelKey: 'undo', command: 'undo' },
+    { labelKey: 'redo', command: 'redo' },
 ];
 const empty = computed(() => {
     void change.value;
@@ -204,9 +204,9 @@ defineExpose({ editor, focus: () => editor.value?.commands.focus() });
     <div class="form-stack">
         <div class="form-actions" role="group" :aria-label="toolbarLabel ?? t('toolbar')">
             <slot name="toolbar" :editor="editor" :disabled="locked">
-                <button v-for="action in actionState" :key="action.label" type="button" class="form-action"
+                <button v-for="action in actionState" :key="action.labelKey" type="button" class="form-action"
                     :aria-pressed="action.pressed" :disabled="locked || !action.enabled"
-                    @mousedown.prevent @click="apply(action)">{{ t(action.label) }}</button>
+                    @mousedown.prevent @click="apply(action)">{{ t(action.labelKey) }}</button>
                 <button ref="linkButton" type="button" class="form-action" :disabled="locked || !editor" :aria-expanded="showingLink"
                     :aria-controls="showingLink ? `${id}-link` : undefined" @mousedown.prevent @click="beginLink">
                     {{ linkActive ? t('editLink') : t('addLink') }}

@@ -6,10 +6,10 @@ use App\Actions\Companies\CreateCompany;
 use App\Actions\Companies\UpdateCompany;
 use App\Data\Companies\CompanyData;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Companies\PublicCompanyPageRequest;
 use App\Http\Requests\Companies\StoreCompanyRequest;
 use App\Http\Requests\Companies\UpdateCompanyRequest;
 use App\Http\Requests\Support\PageRequest;
-use App\Http\Requests\Companies\PublicCompanyPageRequest;
 use App\Http\Resources\Companies\CompanyWriteResource;
 use App\Http\Resources\Companies\Public\CompanyListResource;
 use App\Http\Resources\Companies\Public\CompanyPublicResource;
@@ -33,8 +33,8 @@ class CompanyController extends Controller
 
     public function publicIndex(PublicCompanyPageRequest $request, CompanyCatalog $catalog): AnonymousResourceCollection
     {
-        return CompanyListResource::collection($catalog->paginate(
-            $request->pageNumber(), $request->validated('q'), $request->safe()->nullableInteger('id'),
+        return CompanyListResource::collection($catalog->paginateDirectory(
+            $request->pageNumber(), $request->filters(),
         )->appends($request->validated()));
     }
 

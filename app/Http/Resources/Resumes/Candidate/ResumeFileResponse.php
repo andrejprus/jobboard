@@ -30,17 +30,18 @@ final class ResumeFileResponse
 
                 return response($html, 200, $previewHeaders);
             }
+
             return $disk->response($document->path, $document->safeFilename(), $previewHeaders);
         }
 
         return PrivateFileResponse::download($document->path, $document->safeFilename());
     }
 
-    public function exportPdf(string $pdf): Response
+    public function exportPdf(string $pdf, bool $inline = false): Response
     {
         return response($pdf, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="resume.pdf"',
+            'Content-Disposition' => ($inline ? 'inline' : 'attachment').'; filename="resume.pdf"',
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);

@@ -179,10 +179,10 @@ describe('legacy URLs go to the signed-in user\'s own cabinet', () => {
         expect((await visit(null, path)).fullPath).toBe(`/login?redirect=${path}`);
     });
 
-    it('keeps the query string and the hash (the chat page uses ?id=)', async () => {
+    it('preserves query parameters and strips fragments from legacy links', async () => {
         expect((await visit(candidate, '/chat?id=5')).fullPath).toBe('/candidate/messages?id=5');
         expect((await visit(employerUser, '/chat?id=12&x=y')).fullPath).toBe('/employer/messages?id=12&x=y');
-        expect((await visit(employerUser, '/jobs/3/match?tab=skills#top')).fullPath).toBe('/employer/jobs/3/matches?tab=skills#top');
+        expect((await visit(employerUser, '/jobs/3/match?tab=skills#top')).fullPath).toBe('/employer/jobs/3/matches?tab=skills');
     });
 
     it('the old route names still push to the old paths (legacy views use them) and end up in the right cabinet', async () => {

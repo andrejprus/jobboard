@@ -20,8 +20,7 @@ final readonly class CreateJobDepartment
                     'company_id' => $company->id, 'name' => $name, 'created_at' => now(), 'updated_at' => now(),
                 ]);
             } catch (UniqueConstraintViolationException) {
-                $attributes = __('validation.attributes');
-                throw ValidationException::withMessages(['name' => __('validation.unique', ['attribute' => $attributes['name'] ?? 'name'])]);
+                throw ValidationException::withMessages(['name' => __('validation.unique', ['attribute' => __('validation.attributes.name')])]);
             }
             $this->audit->record('job.department_created', $company, ['department_id' => $id]);
 

@@ -7,6 +7,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
+import { jobLifecyclePresentation } from '@/components/data-display/enumStatus';
 import UiStatCard from '@/components/charts/UiStatCard.vue';
 import { useLanguageStore } from '@/stores/language';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
@@ -31,8 +32,16 @@ watch(details, (value) => {
 
 const actions = computed(() => (job.value?.actions ?? []).filter((name) =>
     Object.values(JobCommand).includes(name)));
+const canRunAction = computed(() => actions.value.includes(selectedAction.value));
+const canAssign = computed(() => details.value?.can_manage && job.value?.actions?.includes('assign'));
+const description = computed(() => {
+    if (!job.value) return '';
+    const lifecycle = jobLifecyclePresentation[job.value.lifecycle];
+    return [lifecycle && t(lifecycle.label), job.value.location ?? t('jobs.location.unspecified')].filter(Boolean).join(' · ');
+});
 
 function lifecycle() {
+    if (!canRunAction.value) return;
     submit(async () => {
         const action = selectedAction.value;
         if (action === JobCommand.Copy) {
@@ -53,6 +62,7 @@ function lifecycle() {
 }
 
 function saveDetails() {
+    if (!canAssign.value) return;
     submit(async () => {
         await saveMatchingRequirements(id.value, form, { params: params.value });
         await loadDetails();
@@ -61,11 +71,11 @@ function saveDetails() {
 </script>
 
 <template>
-  <PageHeader :title="job?.title ?? t('common.ui.vacancy-details')" :description="job ? `${humanize(job.lifecycle)} · ${job.location ?? t('jobs.location.unspecified')}` : ''">
+  <PageHeader :title="job?.title ?? t('common.ui.vacancy-details')" :description="description">
     <template v-if="job" #actions>
       <RouterLink :to="scoped('/employer/jobs')" :class="secondaryButton">{{ t('employer.ui.all-vacancies') }}</RouterLink>
       <RouterLink v-if="job.actions?.includes('matches')" :to="scoped(`/employer/jobs/${id}/matches`)" :class="secondaryButton">{{ t('employer.ui.candidate-matches') }}</RouterLink>
-      <RouterLink v-if="details?.can_manage" :to="scoped(`/employer/jobs/${id}/edit`)" :class="primaryButton">{{ t('common.ui.edit-vacancy') }}</RouterLink>
+      <RouterLink v-if="job.actions?.includes('edit')" :to="scoped(`/employer/jobs/${id}/edit`)" :class="primaryButton">{{ t('common.ui.edit-vacancy') }}</RouterLink>
     </template>
   </PageHeader>
   <WorkspaceStatus :loading="loading" :error="error" @retry="load">
@@ -98,13 +108,13 @@ function saveDetails() {
             <label v-if="selectedAction === JobCommand.Extend" class="block space-y-1 text-sm">
               <span>{{ t('employer.ui.new-expiration') }}</span><input v-model="expiresAt" type="datetime-local" required :class="field">
             </label>
-            <button type="submit" :class="primaryButton" :disabled="saving || !selectedAction">{{ t('common.ui.apply-action') }}</button>
+            <button type="submit" :class="primaryButton" :disabled="saving || !canRunAction">{{ t('common.ui.apply-action') }}</button>
           </form>
 
           <form v-if="details" :class="panel" class="space-y-3" @submit.prevent="saveDetails">
             <h2 class="font-semibold">{{ t('employer.ui.recruitment-targets') }}</h2>
             <p v-if="details.remaining !== null" class="text-sm text-secondary">{{ t('employer.ui.value1-open-positions', undefined, { value1: (details.remaining) }) }}</p>
-            <fieldset :disabled="!details.can_manage" class="grid gap-3 sm:grid-cols-2">
+            <fieldset :disabled="!canAssign" class="grid gap-3 sm:grid-cols-2">
               <label class="block space-y-1 text-sm"><span>{{ t('common.ui.priority') }}</span>
                 <FormSelect v-model="form.priority" :options="jobPriorities.map((value) => ({ value, label: t('common.priority.' + value) }))" />
               </label>
@@ -119,7 +129,7 @@ function saveDetails() {
               </button>
               <p v-if="recruiterError && recruiters?.length" class="text-sm text-danger" role="alert">{{ recruiterError }}</p>
             </fieldset>
-            <button v-if="details.can_manage" type="submit" :class="secondaryButton" :disabled="saving">{{ t('employer.ui.save-recruitment-targets') }}</button>
+            <button v-if="canAssign" type="submit" :class="secondaryButton" :disabled="saving">{{ t('employer.ui.save-recruitment-targets') }}</button>
           </form>
         </div>
       </div>

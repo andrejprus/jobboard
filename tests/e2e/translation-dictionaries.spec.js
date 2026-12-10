@@ -26,7 +26,13 @@ async function findReference(page, kind, code) {
     await page.getByRole('combobox', { name: 'Dictionary', exact: true }).selectOption(kind);
     await page.locator('#dictionary-translation-locale').selectOption('lt');
     await page.getByRole('searchbox', { name: 'Search by name or code', exact: true }).fill(code);
+    const request = page.waitForRequest((request) => {
+        const url = new URL(request.url());
+        return url.pathname === `${api}/admin/translation-workspace/dictionaries/${kind}`
+            && url.searchParams.get('locale') === 'lt' && url.searchParams.get('q') === code && url.searchParams.get('page') === '1';
+    });
     await page.getByRole('button', { name: 'Search', exact: true }).click();
+    await request;
 }
 
 async function publish(editor, page) {
@@ -49,7 +55,7 @@ test('publishes a dictionary name after approval and restores an older revision 
     const first = 'Šiltnamio bandymai';
     const published = 'Šiltnamių tyrimai';
     await findReference(page, 'categories', item.code);
-    await page.getByRole('button', { name: 'Edit Name for Greenhouse testing', exact: true }).click();
+    await page.getByRole('button', { name: 'Open · Edit Name for Greenhouse testing', exact: true }).click();
     const editor = page.getByRole('dialog', { name: 'Translation editor' });
     const target = editor.getByLabel('Translated text', { exact: true });
     await target.fill(first);
@@ -82,7 +88,7 @@ test('publishes a nested dictionary description and keeps a safe editor at 320 p
     await findReference(page, 'subcategories', child.code);
     const baseline = await publicReference(page, 'subcategories', child.code);
     expect(baseline.parent_id).toBe(parent.registry_id);
-    await page.getByRole('button', { name: 'Edit Description for Freshwater field work', exact: true }).click();
+    await page.getByRole('button', { name: 'Open · Edit Description for Freshwater field work', exact: true }).click();
     const editor = page.getByRole('dialog', { name: 'Translation editor' });
     const source = editor.getByText('Study freshwater habitats.', { exact: true }).first();
     await expect(source).toHaveAttribute('dir', 'auto');

@@ -4,6 +4,8 @@ namespace Tests\Feature\Cabinets\Employer;
 
 use App\Models\CandidateProfiles\Profile;
 use App\Models\JobCategories\JobType;
+use App\Models\Jobs\JobFormDetails;
+use App\Models\Jobs\JobListing;
 use App\Models\Resumes\Resume;
 use App\Models\Resumes\ResumeGrant;
 use App\Models\Skills\Skill;
@@ -18,6 +20,83 @@ final class CandidateSearchCenterTest extends TestCase
     use RefreshDatabase;
 
     private const API = '/api/v1/employer';
+
+    public function test_search_cards_project_scoped_actions_and_only_visible_professional_facts(): void
+    {
+        $skill = Skill::factory()->create();
+        $candidate = $this->profile('Cloud Architect', ['experience_years' => 8, 'phone' => '+12025550000',
+            'job_preferences' => ['expected_salary_min' => '3000', 'expected_salary_currency' => 'EUR', 'expected_salary_period' => 'month', 'availability_date' => '2027-03-01']]);
+        $candidate->skills()->attach($skill);
+        $owner = $this->employer();
+        JobListing::factory()->for($owner->company)->create();
+        Sanctum::actingAs($owner);
+        $this->putJson(self::API.'/favorite-candidates/'.$candidate->id)->assertNoContent();
+
+        $url = self::API.'/candidate-search?skills='.$skill->id;
+        $this->getJson($url)->assertOk()->assertHeader('Cache-Control', 'no-store, private')
+            ->assertJsonPath('data.0.preferences.minimum_salary', '3000')
+            ->assertJsonPath('data.0.preferences.salary_period', 'monthly')
+            ->assertJsonPath('data.0.preferences.available_from', '2027-03-01')
+            ->assertJsonPath('data.0.search_actions', ['is_favorite' => true, 'can_message' => true, 'can_invite' => true])
+            ->assertJsonPath('data.0.matched_skill_ids', [$skill->id])
+            ->assertJsonMissingPath('data.0.email')->assertJsonMissingPath('data.0.phone')->assertJsonMissingPath('data.0.resumes');
+
+        $candidate->settings()->create(['data' => ['field_visibility' => ['salary_expectations' => 'private', 'work_history' => 'private']]]);
+        DB::table('chat_contact_blocks')->insert(['blocker_id' => $candidate->id, 'blocked_id' => $owner->id, 'created_at' => now()]);
+        $this->getJson($url)->assertOk()->assertJsonMissingPath('data.0.preferences.minimum_salary')
+            ->assertJsonMissingPath('data.0.profile.experience_years')
+            ->assertJsonPath('data.0.search_actions', ['is_favorite' => true, 'can_message' => false, 'can_invite' => false]);
+        $this->postJson(self::API.'/messages', ['seeker_id' => $candidate->id, 'message' => 'Hello'])->assertForbidden();
+        $candidate->settings()->update(['data' => ['profile_audience' => 'private']]);
+        $this->getJson(self::API.'/candidates/'.$candidate->id)->assertNotFound();
+    }
+
+    public function test_invitation_options_exclude_foreign_draft_and_unavailable_jobs(): void
+    {
+        $owner = $this->employer();
+        $candidate = $this->profile('Engineer');
+        $job = JobListing::factory()->for($owner->company)->create();
+        $draft = JobListing::factory()->for($owner->company)->create(['is_draft' => true]);
+        $external = JobListing::factory()->for($owner->company)->create();
+        JobFormDetails::query()->create(['job_id' => $external->id, 'data' => ['application' => ['method' => 'external']]]);
+        $deadline = JobListing::factory()->for($owner->company)->create();
+        JobFormDetails::query()->create(['job_id' => $deadline->id, 'data' => ['conditions' => ['application_deadline' => now()->subDay()->toIso8601String()]]]);
+        JobListing::factory()->for($this->employer()->company)->create();
+        Sanctum::actingAs($owner);
+
+        $url = self::API.'/candidates/'.$candidate->id;
+        $this->getJson($url.'/invitation-jobs')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $job->id);
+        foreach ([$draft, $external, $deadline] as $unavailable) {
+            $this->postJson($url.'/invite', ['job_id' => $unavailable->id])->assertUnprocessable();
+        }
+        DB::table('chat_contact_blocks')->insert(['blocker_id' => $candidate->id, 'blocked_id' => $owner->id, 'created_at' => now()]);
+        $this->postJson($url.'/invite', ['job_id' => $job->id])->assertForbidden();
+    }
+
+    public function test_card_action_queries_are_bounded_by_page_and_not_candidate_count(): void
+    {
+        $owner = $this->employer();
+        JobListing::factory()->for($owner->company)->create();
+        $this->profile('Cloud Architect');
+        Sanctum::actingAs($owner);
+        $url = self::API.'/candidate-search?headline=Cloud';
+        $this->getJson($url)->assertOk();
+
+        DB::enableQueryLog();
+        try {
+            DB::flushQueryLog();
+            $this->getJson($url)->assertOk()->assertJsonCount(1, 'data');
+            $one = count(DB::getQueryLog());
+            for ($index = 0; $index < 12; $index++) {
+                $this->profile('Cloud Architect');
+            }
+            DB::flushQueryLog();
+            $this->getJson($url)->assertOk()->assertJsonCount(13, 'data');
+            self::assertSame($one, count(DB::getQueryLog()));
+        } finally {
+            DB::disableQueryLog();
+        }
+    }
 
     public function test_boolean_grouping_literal_phrases_and_negation_respect_visibility(): void
     {

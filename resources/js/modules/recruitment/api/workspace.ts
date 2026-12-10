@@ -2,7 +2,7 @@ import { employerApi } from '@/api/employer';
 import type { RequestOptions } from '@/api/client';
 import type {
     EmployerAddCandidateSearchListMembers, EmployerCandidateSearchListResponse, EmployerCreateCandidateSearchList,
-    EmployerFavoriteCandidatesPage, EmployerSavedSearchRequest, EmployerSavedSearchResponse,
+    EmployerCandidateSearchPage, EmployerSavedSearchRequest, EmployerSavedSearchResponse,
 } from '@/types/openapi.generated';
 
 export const saveCandidateFavorite = (candidate: number, options?: RequestOptions) =>
@@ -21,7 +21,7 @@ export const removeSavedCandidateSearch = (search: number, options?: RequestOpti
     employerApi.delete(`/saved-searches/${search}`, options);
 
 export const findCompanyCandidates = (options?: RequestOptions) =>
-    employerApi.get<EmployerFavoriteCandidatesPage>('/candidate-search', options);
+    employerApi.get<EmployerCandidateSearchPage>('/candidate-search', options);
 
 export const createCandidateList = (input: EmployerCreateCandidateSearchList, options?: RequestOptions) =>
     employerApi.post<EmployerCandidateSearchListResponse>('/candidate-lists', input, options);

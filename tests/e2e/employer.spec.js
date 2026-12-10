@@ -133,7 +133,7 @@ test('employer moves an applicant through the ATS, scores an interview and recei
     const candidate = await browser.newContext({ baseURL });
     try {
         const applicant = await candidate.newPage();
-        await signIn(applicant, 'seeker', `/jobs/${published.slug}#apply`);
+        await signIn(applicant, 'seeker', `/jobs/${published.slug}?action=apply`);
         const account = await currentAccount(applicant);
         const send = responseFor(applicant, 'POST', `/api/v1/candidate/jobs/${job.id}/apply`);
         await applicant.getByRole('checkbox', { name: 'I confirm that these details can be sent to this employer.' }).check();
@@ -142,9 +142,16 @@ test('employer moves an applicant through the ATS, scores an interview and recei
 
         await page.reload();
         await page.getByRole('combobox', { name: 'Vacancy', exact: true }).selectOption({ label: title });
-        const card = page.getByRole('link', { name: account.name, exact: true });
+        const card = page.getByRole('button', { name: account.name, exact: true });
         await expect(card).toBeVisible();
         await card.click();
+        const preview = page.getByRole('dialog', { name: account.name, exact: true });
+        await expect(preview.getByText(title, { exact: true })).toBeVisible();
+        await expect(preview.getByText('Pending', { exact: true })).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(card).toBeFocused();
+        await card.click();
+        await preview.getByRole('link', { name: /application details/i }).click();
         await expect(page).toHaveURL(new RegExp(`/employer/applications/${application.id}(?:\\?|$)`));
         await page.getByRole('combobox', { name: 'Stage', exact: true }).selectOption('interview');
         await page.getByRole('button', { name: 'Update stage', exact: true }).click();
@@ -232,10 +239,12 @@ test('company team invitation and revocation scope assigned vacancies @company-t
         await page.getByLabel('Position', { exact: true }).fill('External hiring reviewer');
         await page.getByLabel('Assigned vacancies').selectOption({ label: assignedTitle });
         const saved = responseFor(page, 'POST', '/api/v1/employer/team');
-        await page.getByRole('button', { name: 'Create invitation link', exact: true }).click();
+        await page.getByRole('button', { name: 'Create invitation', exact: true }).click();
         await jsonFrom(await saved, 201);
         const link = page.getByLabel('Invitation link', { exact: true });
-        await expect(link).toHaveValue(/#\w{64}$/);
+        const code = page.getByLabel('Invitation code', { exact: true });
+        await expect(link).toHaveValue(new URL('/company-invitation', baseURL).href);
+        await expect(code).toHaveValue(/^[0-9a-f]{64}$/);
         await expect(page.getByText('Viewer · External hiring reviewer')).toHaveCount(0);
 
         await member.setViewportSize({ width: 390, height: 844 });
@@ -246,6 +255,18 @@ test('company team invitation and revocation scope assigned vacancies @company-t
         await member.getByLabel('Email address').fill(memberEmail);
         await member.locator('#password').fill('password');
         await member.getByRole('button', { name: 'Sign in', exact: true }).click();
+        await expect(member).toHaveURL(/\/company-invitation$/);
+        const invitationCode = await code.inputValue();
+        await member.getByRole('button', { name: 'Review invitation', exact: true }).click();
+        await expect(member.getByText('Enter a valid 64-character invitation code.')).toBeVisible();
+        await expect(member.getByLabel('Invitation code')).toBeFocused();
+        await member.getByLabel('Invitation code').fill(invitationCode);
+        await member.getByRole('button', { name: 'Review invitation', exact: true }).click();
+        await expect(member.getByRole('heading', { name: 'Tech Corp', exact: true })).toBeVisible();
+        await member.goto(`/company-invitation#${invitationCode}`);
+        await expect(member).toHaveURL(/\/company-invitation$/);
+        expect(await member.evaluate(() => sessionStorage.getItem('jobboard-company-invitation'))).toBeNull();
+        expect(await member.evaluate((value) => JSON.stringify(history.state).includes(value), invitationCode)).toBe(false);
         await expect(member.getByRole('heading', { name: 'Tech Corp', exact: true })).toBeVisible();
         const accessibility = await new AxeBuilder({ page: member }).include('main')
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();

@@ -10,6 +10,7 @@ use App\Http\Middleware\SystemHealth\RecordApiMetrics;
 use App\Http\Resources\Support\MessageResource;
 use App\Http\Resources\Support\ValidationErrorsResource;
 use App\Http\Responses\ApiContract;
+use App\Http\Responses\LocalizedHttpError;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,7 +18,8 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
-return Application::configure(basePath: dirname(__DIR__))
+$basePath = dirname(__DIR__);
+$app = Application::configure(basePath: $basePath)
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
@@ -53,8 +55,18 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return null;
         });
-        $exceptions->respond(fn (Response $response, Throwable $error, Request $request) => ApiContract::apply($request, $response, $error));
+        $exceptions->respond(fn (Response $response, Throwable $error, Request $request) => LocalizedHttpError::forPage(
+            $request, ApiContract::apply($request, $response, $error),
+        ));
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api', 'api/*') || $request->expectsJson(),
         );
     })->create();
+
+if (is_file($basePath.'/index.php') && is_file($basePath.'/build/manifest.json')) {
+    $app->usePublicPath($basePath);
+} elseif (! is_dir($basePath.'/public') && is_dir(dirname($basePath).'/public_html')) {
+    $app->usePublicPath(dirname($basePath).'/public_html');
+}
+
+return $app;

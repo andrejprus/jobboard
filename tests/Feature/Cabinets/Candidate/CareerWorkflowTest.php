@@ -72,6 +72,24 @@ class CareerWorkflowTest extends TestCase
         $this->deleteJson(self::API.'/profile/entries/'.$id)->assertNotFound();
     }
 
+    public function test_profile_summary_reflects_work_search_status_even_when_it_is_private(): void
+    {
+        $candidate = $this->seeker();
+        Sanctum::actingAs($candidate);
+        $this->getJson(self::API.'/profile')->assertOk()->assertJsonPath('data.job_search_status', null);
+
+        $this->patchJson(self::API.'/preferences', ['job_search_status' => 'open_to_offers'])->assertOk();
+        $this->patchJson(self::API.'/privacy', [
+            'profile_audience' => 'public',
+            'field_visibility' => ['job_search_status' => 'private'],
+        ])->assertOk();
+        $this->getJson(self::API.'/profile')->assertOk()->assertJsonPath('data.job_search_status', 'open_to_offers');
+
+        Sanctum::actingAs($this->seeker());
+        $this->getJson('/api/v1/public/candidates/'.$candidate->id)->assertOk()->assertJsonMissingPath('data.job_search_status');
+        $this->getJson(self::API.'/profile')->assertOk()->assertJsonPath('data.job_search_status', null);
+    }
+
     public function test_resume_versions_are_private_and_previous_versions_remain_available(): void
     {
         Storage::fake('local');

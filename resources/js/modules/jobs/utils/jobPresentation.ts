@@ -1,5 +1,5 @@
 import { JobWorkMode, SalaryTaxType } from '@/generated/enums';
-import { formatNumber } from '@/localization/format';
+import { formatCurrency, formatCurrencyRange } from '@/localization/format';
 import { payPeriods } from './searchFilters';
 
 export const onSiteWorkFormatCode = 'onsite';
@@ -57,18 +57,23 @@ export function formatJobSalary(
     locale: string, t: Translate,
 ): string {
     const salary = asJobRecord(source);
+    if ([false, 0, '0'].some((value) => value === salary.visible)) return '';
+    const negotiable = [true, 1, '1'].some((value) => value === salary.negotiable) ? t('jobForm.ui.negotiable-salary') : '';
     if (typeof salary.currency !== 'string') {
-        if (!legacy) return '';
-        return currency && !legacy.toUpperCase().includes(currency.toUpperCase()) ? legacy + ' ' + currency : legacy;
+        const amount = legacy && currency && !legacy.toUpperCase().includes(currency.toUpperCase()) ? legacy + ' ' + currency : legacy;
+        return [amount, negotiable].filter(Boolean).join(' · ');
     }
-    const format = (amount: unknown) => typeof amount === 'string' || typeof amount === 'number'
-        ? formatNumber(amount, { maximumFractionDigits: 4 }, locale) : '';
-    const min = format(salary.min);
-    const max = format(salary.max);
-    if (!min && !max) return legacy ?? '';
-    const range = min && max ? (min === max ? min : min + ' – ' + max)
-        : t(min ? 'jobs.card.salaryFrom' : 'jobs.card.salaryUpTo', undefined, { amount: min || max });
+    const decimal = (amount: unknown) => typeof amount === 'number' && Number.isFinite(amount)
+        || typeof amount === 'string' && amount.trim() !== '' && Number.isFinite(Number(amount));
+    const min = decimal(salary.min);
+    const max = decimal(salary.max);
+    if (!min && !max) return [legacy, negotiable].filter(Boolean).join(' · ');
+    const currencyFormat = { currencyDisplay: 'code', minimumFractionDigits: 0, maximumFractionDigits: 4 } as const;
+    const precise = (amount: unknown) => formatCurrency(amount, salary.currency, currencyFormat, locale);
+    const range = min && max ? (Number(salary.min) === Number(salary.max) ? precise(salary.min)
+        : formatCurrencyRange(salary.min, salary.max, salary.currency, currencyFormat, locale))
+        : t(min ? 'jobs.card.salaryFrom' : 'jobs.card.salaryUpTo', undefined, { amount: precise(min ? salary.min : salary.max) });
     const period = payPeriods.find((option) => option === salary.period);
     const basis = salary.basis === SalaryTaxType.Gross ? t('jobs.card.gross') : salary.basis === SalaryTaxType.Net ? t('jobs.card.net') : '';
-    return [range + ' ' + salary.currency, period ? t('jobs.search.salary_period.' + period) : '', basis].filter(Boolean).join(' · ');
+    return [range, period ? t('jobs.search.salary_period.' + period) : '', basis, negotiable].filter(Boolean).join(' · ');
 }

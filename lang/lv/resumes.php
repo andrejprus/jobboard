@@ -11,6 +11,8 @@ return [
         'experience' => 'Darba pieredze',
         'education' => 'Izglītība',
         'skills' => 'Prasmes',
+        'languages' => 'Valodas',
+        'certifications' => 'Sertifikāti',
     ],
     'errors' => [
         'store' => 'Neizdevās saglabāt CV.',

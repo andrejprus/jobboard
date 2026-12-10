@@ -9,9 +9,10 @@ vi.mock('@/api/client', async (importOriginal) => ({
 
 const base = '/v1/candidate';
 const person = {
+    name: 'Account name',
     email: 'account@example.test',
-    profile: { first_name: 'Asta', last_name: 'Jonaitė', headline: 'Backend engineer', contact_email: 'work@example.test' },
-    skills: [], completion: { percent: 40, missing: [] },
+    profile: { first_name: 'Asta', last_name: 'Jonaitė', headline: 'Backend engineer', contact_email: 'work@example.test', city: 'Vilnius', country: 'Lithuania' },
+    job_search_status: 'open_to_offers', skills: [], completion: { percent: 40, missing: [] },
 };
 const work = [
     { id: 2, type: 'work', details: { company_name: 'Orbit', job_title: 'Lead developer', start_date: '2025-01-01', currently_working: true } },
@@ -32,6 +33,12 @@ describe('professional profile editors', () => {
 
         const firstName = wrapper.get('input[name=first_name]');
         expect(firstName.element.value).toBe('Asta');
+        const summary = wrapper.get('[aria-labelledby="candidate-profile-name"]');
+        expect(summary.text()).toContain('Asta Jonaitė');
+        expect(summary.text()).toContain('Vilnius, Lithuania');
+        expect(summary.text()).toContain('Open to offers');
+        expect(summary.get('progress').attributes('value')).toBe('40');
+        expect(summary.text()).not.toContain('work@example.test');
         expect(wrapper.find('input[name=contact_email]').exists()).toBe(false);
         await firstName.setValue('Aistė');
         await wrapper.findAll('form').at(-1).trigger('submit');
@@ -39,6 +46,7 @@ describe('professional profile editors', () => {
 
         expect(api.patch).toHaveBeenCalledWith(`${base}/profile`, { first_name: 'Aistė' }, undefined);
         expect(wrapper.text()).toContain('Profile saved.');
+        expect(summary.text()).toContain('Aistė Jonaitė');
         await router.push('/candidate/profile?section=contact');
         await flushPromises();
         expect(wrapper.get('input[name=contact_email]').element.value).toBe('work@example.test');
@@ -65,6 +73,25 @@ describe('professional profile editors', () => {
         await flushPromises();
 
         expect(api.patch).toHaveBeenCalledWith(`${base}/profile/entries/1`, { data: expect.objectContaining({ currently_working: true, end_date: null }) }, undefined);
+    });
+
+    it('keeps the rich-text editor for previously formatted work achievements', async () => {
+        const document = { type: 'doc', content: [{
+            type: 'paragraph', content: [{ type: 'text', text: 'Led the release', marks: [{ type: 'bold' }] }],
+        }] };
+        const record = { ...work[0], details: { ...work[0].details, achievements: 'Led the release', achievements_document: document } };
+        api.get.mockImplementation(async (url) => url === `${base}/profile/entries`
+            ? { data: { data: [record], meta: { current_page: 1, last_page: 1 } } } : resources(url));
+        api.patch.mockResolvedValue({ data: { data: record } });
+        const { wrapper } = await mountApp({ path: '/candidate/profile?section=work', user: USERS.candidate });
+        await wrapper.get('#candidate-work-2').findAll('button').find((item) => item.text() === 'Edit').trigger('click');
+        await flushPromises();
+        expect(wrapper.get('#candidate-entry-achievements').get('strong').text()).toBe('Led the release');
+        expect(wrapper.find('#candidate-entry-achievement_items').exists()).toBe(false);
+        await wrapper.get('input[name=job_title]').setValue('Staff developer');
+        await wrapper.get('form').trigger('submit');
+        await flushPromises();
+        expect(api.patch).toHaveBeenCalledWith(`${base}/profile/entries/2`, { data: expect.objectContaining({ achievements_document: document }) }, undefined);
     });
 
     it('uses the dedicated portfolio editor and submits selected attachment data', async () => {

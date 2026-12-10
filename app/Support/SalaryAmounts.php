@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Enums\Jobs\SalaryPeriod;
+
 final class SalaryAmounts
 {
     private const PROFILE_FIELDS = [
@@ -20,6 +22,28 @@ final class SalaryAmounts
             'salary_min_minor' => MinorUnits::of($salary['min'] ?? null, $currency),
             'salary_max_minor' => MinorUnits::of($salary['max'] ?? null, $currency),
         ];
+    }
+
+    /**
+     * Human-readable compatibility field for callers of the legacy vacancy API.
+     * The structured API continues to return decimals and machine values.
+     */
+    public static function jobLabel(array $salary, ?string $locale = null): ?string
+    {
+        if (! isset($salary['currency'], $salary['period']) || (! isset($salary['min']) && ! isset($salary['max']))) {
+            return null;
+        }
+
+        $amount = match (true) {
+            isset($salary['min'], $salary['max']) => $salary['min'].'–'.$salary['max'],
+            isset($salary['min']) => __('runtime.jobs.salary_from', ['amount' => $salary['min']], $locale),
+            default => __('runtime.jobs.salary_up_to', ['amount' => $salary['max']], $locale),
+        };
+
+        $period = SalaryPeriod::tryFrom($salary['period']);
+        $periodLabel = $period === null ? $salary['period'] : __('runtime.jobs.period.'.$period->value, locale: $locale);
+
+        return $amount.' '.$salary['currency'].' / '.$periodLabel;
     }
 
     /** @return array{expected_salary_min_minor: int|null, expected_salary_max_minor: int|null} */

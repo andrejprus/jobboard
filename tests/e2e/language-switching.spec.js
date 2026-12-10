@@ -60,6 +60,55 @@ test('registration and error pages share the global switcher on mobile', async (
     await expect(selector(page)).toHaveAccessibleName(dictionary('et')['navigation.language.label']);
 });
 
+test('translates vacancy filter options and preserves the selected category', async ({ page }) => {
+    await page.goto('/jobs');
+    await chooseLanguage(page, 'en');
+    const category = page.getByLabel('Category', { exact: true });
+    const chosen = await category.selectOption({ label: 'Engineering' });
+    await chooseLanguage(page, 'lt');
+
+    const filters = page.getByRole('form', { name: 'Paieškos filtrai' });
+    const localizedCategory = filters.getByLabel('Kategorija', { exact: true });
+    await expect(localizedCategory).toHaveValue(chosen[0]);
+    await expect(localizedCategory.locator('option:checked')).toHaveText('Inžinerija');
+    await expect(localizedCategory.locator('option').first()).toHaveText('Visos kategorijos');
+    await expect(filters.getByLabel('Darbo rūšis', { exact: true }).locator('option').first()).toHaveText('Visi tipai');
+    await expect(filters.getByLabel('Darbo rūšis', { exact: true }).locator('option').filter({ hasText: /^Visas etatas$/ })).toHaveCount(1);
+    await expect(filters.getByLabel('Darbo formatas', { exact: true }).locator('option').first()).toHaveText('Visi darbo formatai');
+    await expect(filters.getByLabel('Darbo formatas', { exact: true }).locator('option[value="remote"]')).toHaveText('Nuotolinis darbas');
+    await expect(filters.getByRole('combobox', { name: 'Subkategorija' })).toHaveAttribute('placeholder', 'Ieškoti');
+
+    await filters.getByRole('button', { name: 'Išvalyti lauką', exact: true }).click();
+    await expect(localizedCategory).toHaveValue('');
+    await expect(localizedCategory).toBeFocused();
+});
+
+test('shows a local country flag and clears the location by keyboard on mobile', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await chooseLanguage(page, 'lt');
+
+    const form = page.getByRole('form', { name: 'Darbo paieška' });
+    const location = form.getByRole('combobox', { name: dictionary('lt')['geography.location'] });
+    await location.fill('Lithuania');
+    const country = form.getByRole('option', { name: /^(Lietuva|Lithuania)$/ });
+    await expect(country.locator('img')).toHaveAttribute('src', /\/build\/assets\/lt-.*\.svg$/);
+    await country.click();
+    const clear = form.getByRole('button', { name: dictionary('lt')['components.combobox.clear'], exact: true });
+    const field = location.locator('..');
+    const flag = field.locator('img');
+    await expect(flag).toHaveAttribute('alt', '');
+    await expect.poll(() => flag.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+    const [inputBox, clearBox] = await Promise.all([location.boundingBox(), clear.boundingBox()]);
+    expect(clearBox.x).toBeGreaterThanOrEqual(inputBox.x + inputBox.width);
+    await location.press('Tab');
+    await expect(clear).toBeFocused();
+    await clear.press('Enter');
+    await expect(location).toHaveValue('');
+    await expect(location).toBeFocused();
+    await expect(clear).toHaveCount(0);
+});
+
 test('translates company and vacancy editing without clearing the form', async ({ page }) => {
     await signIn(page, 'employer', '/employer/company');
     const companyName = 'Company name before changing language';
@@ -76,7 +125,9 @@ test('translates company and vacancy editing without clearing the form', async (
     await expect(page.getByRole('heading', { name: lt['common.ui.create-vacancy'], exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: lt['common.ui.vacancy-details'], exact: true })).toBeVisible();
     await page.getByRole('button', { name: lt['jobForm.ui.continue'], exact: true }).click();
-    await expect(page.getByRole('link', { name: lt['jobs.editor.validation.title'], exact: true })).toHaveAttribute('href', '#job-form-title');
+    await page.getByRole('button', { name: lt['jobs.editor.validation.title'], exact: true }).click();
+    await expect(page.locator('#job-form-title')).toBeFocused();
+    expect(new URL(page.url()).hash).toBe('');
 });
 
 for (const [account, path, locale, area] of [

@@ -40,6 +40,12 @@ const closingStage = computed(() => [ApplicationStatus.Closed, ApplicationStatus
 const reasons = useReferenceOptions(() => closingStage.value ? 'rejection_reasons' : null, { locale: () => language.current, valueKey: 'code' });
 const reasonOptions = computed(() => reasons.options.value.map(({ value, label }) => ({ value, label })));
 const reasonName = (code, fallback) => reasonOptions.value.find(({ value }) => value === code)?.label ?? fallback;
+watch([() => route.query.panel, () => data.value?.can_view_offers], ([selectedPanel, available]) => {
+    if (selectedPanel !== 'offers' || !available) return;
+    const panel = document.getElementById('job-offers');
+    panel?.scrollIntoView?.({ block: 'center' });
+    panel?.focus({ preventScroll: true });
+}, { flush: 'post' });
 watch(id, () => {
     note.value = '';
     noteErrors.value = [];
@@ -112,7 +118,7 @@ function addNote() {
             <dl v-if="data.answers?.length" class="mt-3 space-y-2 text-sm">
               <div v-for="answer in data.answers" :key="answer.id">
                 <dt class="font-semibold">{{ answer.question }}</dt>
-                <dd class="whitespace-pre-line text-secondary">{{ formatScreeningAnswer(answer.answer) }}</dd>
+                <dd class="whitespace-pre-line text-secondary">{{ formatScreeningAnswer(answer.answer, t) }}</dd>
               </div>
             </dl>
             <RouterLink :to="scoped(`/employer/candidates/${data.candidate.id}`)" class="mt-4 inline-block text-sm font-semibold text-info">{{ t('employer.ui.professional-profile') }}</RouterLink>
@@ -175,7 +181,7 @@ function addNote() {
         </div>
 
         <div class="space-y-5">
-          <OfferPanel v-if="data.can_view_offers" id="job-offers" :application-id="id" @stage-changed="load" />
+          <OfferPanel v-if="data.can_view_offers" id="job-offers" tabindex="-1" :application-id="id" @stage-changed="load" />
           <section v-if="data.can_write_notes || data.notes.length" :class="panel">
             <h2 class="font-semibold">{{ t('employer.ui.internal-notes') }}</h2>
             <ul v-if="data.notes.length" class="my-3 divide-y divide-subtle">

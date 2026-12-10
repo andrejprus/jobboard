@@ -16,6 +16,11 @@ final class CompanyVerificationDocuments
         return $this->query($company)->latest('id')->limit(50)->get(self::METADATA);
     }
 
+    public function hasSubmitted(Company $company): bool
+    {
+        return $this->query($company)->exists();
+    }
+
     public function metadata(Company $company, int $id): object
     {
         return $this->query($company)->where('id', $id)->first(self::METADATA);

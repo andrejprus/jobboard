@@ -96,13 +96,47 @@ final class CandidateDashboardTest extends TestCase
     public function test_saved_matches_use_the_publication_date_of_a_draft_published_after_the_search(): void
     {
         $candidate = $this->seeker();
-        SavedSearch::query()->create(['user_id' => $candidate->id, 'title' => 'Platform', 'filters' => ['search' => 'Platform']]);
+        $saved = SavedSearch::query()->create(['user_id' => $candidate->id, 'title' => 'Platform', 'filters' => ['search' => 'Platform']]);
+        SavedSearch::query()->create(['user_id' => $this->seeker()->id, 'title' => 'Other account', 'filters' => ['search' => 'Unrelated']]);
         $published = JobListing::factory()->create(['title' => 'Platform engineer', 'created_at' => now()->subDay(), 'published_at' => now()->addSecond()]);
         JobListing::factory()->create(['title' => 'Platform engineer opening', 'created_at' => now()->subDay(), 'published_at' => now()->subHour()]);
+        JobListing::factory()->create(['title' => 'Unrelated analyst', 'published_at' => now()->addSecond()]);
         Sanctum::actingAs($candidate);
 
         $this->getJson(self::API.'/dashboard')->assertOk()->assertJsonPath('data.stats.saved_matches', 1)
-            ->assertJsonPath('data.saved_matches.0.id', $published->id);
+            ->assertJsonPath('data.saved_matches.0.id', $published->id)
+            ->assertJsonCount(1, 'data.saved_searches')
+            ->assertJsonPath('data.saved_searches.0.id', $saved->id)
+            ->assertJsonPath('data.saved_searches.0.filters.search', 'Platform');
+        $this->getJson(self::API.'/saved-matches')->assertOk()->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', $published->id);
+    }
+
+    public function test_history_filters_agree_with_dashboard_counts_and_keep_account_isolation(): void
+    {
+        $candidate = $this->seeker();
+        $reviewed = Application::factory()->for($candidate)->create(['status' => 'reviewed']);
+        $pending = Application::factory()->for($candidate)->create(['status' => 'pending']);
+        $closed = Application::factory()->for($candidate)->for(JobListing::factory()->create(['status' => 'closed', 'archived_at' => now()]), 'job')
+            ->create(['status' => 'reviewed', 'created_at' => now()->addSecond()]);
+        Application::factory()->for($candidate)->create(['status' => 'reviewed', 'withdrawn_at' => now()]);
+        $foreign = Application::factory()->for($this->seeker())->create(['status' => 'reviewed']);
+
+        Sanctum::actingAs($candidate);
+        $this->getJson(self::API.'/dashboard')->assertOk()
+            ->assertJsonPath('data.stats.active_applications', 2)
+            ->assertJsonPath('data.stats.in_review', 1)
+            ->assertJsonPath('data.latest_applications.0.id', $closed->id)
+            ->assertJsonPath('data.latest_applications.0.job_available', false)
+            ->assertJsonStructure(['data' => ['latest_applications' => [['public_status', 'updated_at']]]]);
+        $this->getJson(self::API.'/applications?status_group=active')->assertOk()
+            ->assertJsonPath('meta.total', 2)->assertJsonFragment(['id' => $pending->id]);
+        $this->getJson(self::API.'/applications?status_group=in_review')->assertOk()
+            ->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $reviewed->id);
+        $this->getJson(self::API.'/applications?application_id='.$closed->id)->assertOk()
+            ->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $closed->id);
+        $this->getJson(self::API.'/applications?application_id='.$foreign->id)->assertOk()->assertJsonPath('meta.total', 0);
+        $this->getJson(self::API.'/applications?status_group=invalid')->assertUnprocessable();
     }
 
     public function test_application_invitations_keep_the_summary_and_add_a_shared_vacancy_card(): void

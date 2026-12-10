@@ -28,7 +28,7 @@ describe('job listing cards', () => {
         }
         const salary = wrapper.get('[data-test="job-salary"]').text();
         for (const text of ['2,500.01', 'EUR', 'Monthly', 'Gross']) expect(salary).toContain(text);
-        expect(wrapper.get('[data-test="job-apply"]').attributes('href')).toBe('/jobs/senior-laravel-developer#apply');
+        expect(wrapper.get('[data-test="job-apply"]').attributes('href')).toBe('/jobs/senior-laravel-developer?action=apply');
     });
 
     it('loads personal states in one batch and updates favorites with the real response', async () => {
@@ -49,5 +49,13 @@ describe('job listing cards', () => {
         await flushPromises();
         expect(api.put.mock.calls[0][0]).toBe('/v1/candidate/favorites/42');
         expect(first.get('[data-test="job-favorite"]').attributes('aria-pressed')).toBe('true');
+    });
+
+    it('shows a negotiable salary without inventing a numeric amount', async () => {
+        const job = makeJob({ salary_range: null, card: { salary: null, salary_negotiable: true } });
+        const { wrapper } = await mountPage(JobCard, { props: { job } });
+        expect(wrapper.get('[data-test="job-salary"]').text()).toBe('Negotiable salary');
+        await wrapper.setProps({ job: { ...job, card: { salary: null, salary_negotiable: false } } });
+        expect(wrapper.find('[data-test="job-salary"]').exists()).toBe(false);
     });
 });

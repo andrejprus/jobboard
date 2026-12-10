@@ -1,19 +1,19 @@
-const field = (key, label, type, extra = {}) => ({ key, label, type, ...extra });
+const field = (key, labelKey, type, extra = {}) => ({ key, labelKey, type, ...extra });
 
 export const contacts = [
-    field('phone', 'Phone', 'tel'),
-    field('website', 'Personal website', 'url'),
-    field('portfolio', 'Portfolio', 'url'),
-    field('github', 'GitHub', 'url'),
-    field('gitlab', 'GitLab', 'url'),
-    field('linkedin', 'LinkedIn', 'url'),
-    field('behance', 'Behance', 'url'),
-    field('dribbble', 'Dribbble', 'url'),
-    field('other_links', 'Other professional links', 'list'),
+    field('phone', 'candidate.profile.phone', 'tel'),
+    field('website', 'candidate.profile.website', 'url'),
+    field('portfolio', 'candidate.ui.portfolio', 'url'),
+    field('github', 'candidate.profile.github', 'url'),
+    field('gitlab', 'candidate.profile.gitlab', 'url'),
+    field('linkedin', 'candidate.profile.linkedin', 'url'),
+    field('behance', 'candidate.profile.behance', 'url'),
+    field('dribbble', 'candidate.profile.dribbble', 'url'),
+    field('other_links', 'candidate.profile.additionalLinks', 'list'),
 ];
 
 export const localization = [
-    field('locale', 'Preferred language code', 'text', { maxlength: 8 }),
+    field('locale', 'candidate.settings.preferredLanguageCode', 'text', { maxlength: 8 }),
 ];
 
 export function formValues(data, fields) {

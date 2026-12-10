@@ -5,8 +5,6 @@ namespace App\Models\Companies;
 use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
-
-use App\Models\Companies\CompanyProfile;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,11 +34,13 @@ class Company extends Model
         return ['verified_at' => 'datetime'];
     }
 
+    /** @return HasOne<CompanyProfile, $this> */
     public function publicProfile(): HasOne
     {
         return $this->hasOne(CompanyProfile::class);
     }
 
+    /** @return HasMany<JobListing, $this> */
     public function jobs(): HasMany
     {
         return $this->hasMany(JobListing::class);

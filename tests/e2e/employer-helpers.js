@@ -23,7 +23,7 @@ export function audienceGet(page, path) {
     return page.request.get(path, { headers: sessionHeaders(page) });
 }
 
-export async function publishFixtureVacancy(page, title) {
+export async function publishFixtureVacancy(page, title, formOverrides = {}) {
     const { data: options } = await jsonFrom(await audienceGet(page, jobFormPath + '/options'));
     const { categories, employment_types: employmentTypes } = options.references;
     const { value: csrf } = (await page.context().cookies()).find(({ name }) => name === 'XSRF-TOKEN');
@@ -43,6 +43,7 @@ export async function publishFixtureVacancy(page, title) {
                     }] }],
                 },
                 application: { method: 'internal', resume_required: false, cover_letter_required: false },
+                ...formOverrides,
             },
         },
     });

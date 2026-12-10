@@ -9,6 +9,7 @@ use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Interviews\RecruitmentInterview;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
+use App\Models\Settings\PlatformSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
@@ -19,6 +20,67 @@ final class JobManagementTest extends TestCase
     use RefreshDatabase;
 
     private const API = '/api/v1/employer/jobs';
+
+    public function test_publication_controls_reflect_company_restrictions_and_preserve_other_actions(): void
+    {
+        $owner = $this->employer();
+        $job = JobListing::factory()->for($owner->company)->create(['paused_at' => now()]);
+        Sanctum::actingAs($owner);
+
+        $url = self::API.'?view=management&lifecycle=paused';
+        self::assertContains('publish', $this->getJson($url)->assertOk()->json('data.0.actions'));
+        JobListing::factory()->for($owner->company)->create();
+        PlatformSetting::set('max_active_jobs_per_employer', 1);
+        self::assertNotContains('publish', $this->getJson($url)->assertOk()->json('data.0.actions'));
+        $this->postJson(self::API.'/'.$job->id.'/actions', ['action' => 'publish'])->assertUnprocessable();
+        PlatformSetting::set('max_active_jobs_per_employer', 0);
+        DB::table('company_admin_reviews')->insert([
+            'company_id' => $owner->company->id, 'status' => 'restricted', 'publishing_restricted' => true,
+        ]);
+
+        $actions = $this->getJson($url)->assertOk()->json('data.0.actions');
+        self::assertNotContains('publish', $actions);
+        self::assertContains('copy', $actions);
+        self::assertContains('close', $actions);
+        $this->postJson(self::API.'/'.$job->id.'/actions', ['action' => 'publish'])->assertForbidden();
+        $this->postJson(self::API.'/'.$job->id.'/actions', ['action' => 'close'])->assertOk();
+        $this->postJson(self::API.'/'.$job->id.'/actions', ['action' => 'close'])->assertOk();
+        $this->assertDatabaseCount('recruitment_activities', 1);
+        $this->getJson('/api/v1/employer/dashboard')->assertOk()
+            ->assertJsonPath('data.activity.0.action', 'job.close')->assertJsonPath('data.activity.0.job', $job->title);
+
+        $this->postJson(self::API.'/'.$job->id.'/actions', ['action' => 'archive'])->assertOk();
+        $archivedActions = $this->getJson(self::API.'/'.$job->id)->assertOk()->json('data.actions');
+        self::assertNotContains('edit', $archivedActions);
+        self::assertNotContains('assign', $archivedActions);
+        self::assertContains('copy', $archivedActions);
+    }
+
+    public function test_management_drafts_search_only_personal_new_drafts(): void
+    {
+        $owner = $this->employer();
+        $other = $this->employer();
+        $job = JobListing::factory()->for($owner->company)->create();
+        foreach ([
+            [$owner->id, null, 'Platform Operations'],
+            [$owner->id, $job->id, 'Platform Editor'],
+            [$other->id, null, 'Platform Private'],
+            [$owner->id, null, 'Sales'],
+        ] as [$actor, $jobId, $title]) {
+            DB::table('job_form_drafts')->insert([
+                'company_id' => $owner->company->id, 'created_by' => $actor, 'job_id' => $jobId,
+                'data' => json_encode(['title' => $title], JSON_THROW_ON_ERROR),
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+        Sanctum::actingAs($owner);
+
+        $this->getJson('/api/v1/employer/job-form/drafts?new_only=1&search=platform')
+            ->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.title', 'Platform Operations');
+        $this->getJson('/api/v1/employer/job-form/drafts?search=platform')
+            ->assertOk()->assertJsonPath('meta.total', 2);
+        $this->getJson('/api/v1/employer/job-form/drafts?new_only=maybe')->assertUnprocessable();
+    }
 
     public function test_management_page_filters_sorts_and_reports_scoped_workload(): void
     {

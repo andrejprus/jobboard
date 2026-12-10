@@ -1,64 +1,66 @@
 import { AccountStatus, Cabinet, CandidateAdminStatus,
     CompanyVerificationStatus, JobLifecycle, ReportStatus } from '@/generated/enums';
 
-const column = (key, label, sortable = false) => ({ key, label, sortable });
+const column = (key, labelKey, sortable = false) => ({ key, labelKey, sortable });
 
 export const catalogs = {
     users: {
-        columns: [column('id', 'ID', true), column('name', 'Name', true), column('email', 'Email', true), column('role', 'Role'), column('status', 'Status', true), column('created_at', 'Registered', true), column('last_activity_at', 'Last activity')],
+        columns: [column('id', 'admin.ui.id', true), column('name', 'common.ui.name', true), column('email', 'common.ui.email', true), column('role', 'common.ui.role'), column('status', 'common.ui.status', true), column('created_at', 'admin.record.fields.registered', true), column('last_activity_at', 'admin.record.fields.lastActivity')],
         statuses: Object.values(AccountStatus), roles: Object.values(Cabinet), search: true, detail: '/users',
     },
     candidates: {
-        columns: [column('id', 'ID', true), column('name', 'Candidate', true), column('category', 'Profession'), column('status', 'Status'), column('visibility', 'Visibility'), column('completion_percent', 'Completeness'), column('resume_count', 'Resumes'), column('applications_count', 'Applications'), column('profile_updated_at', 'Updated')],
+        columns: [column('id', 'admin.ui.id', true), column('name', 'common.ui.candidate', true), column('category', 'candidate.search.profession'), column('status', 'common.ui.status'), column('visibility', 'admin.record.fields.visibility'), column('completion_percent', 'candidate.ui.profile-completeness'), column('resume_count', 'admin.translations.groups.resumes'), column('applications_count', 'navigation.admin.applications'), column('profile_updated_at', 'admin.record.fields.updated')],
         statuses: Object.values(CandidateAdminStatus), search: true, detail: '/candidates',
     },
     companies: {
-        columns: [column('id', 'ID', true), column('name', 'Company', true), column('country', 'Country'), column('verification_status', 'Verification'), column('active_jobs_count', 'Active jobs'), column('applications_count', 'Applications'), column('reports_count', 'Complaints')],
+        columns: [column('id', 'admin.ui.id', true), column('name', 'navigation.employer.section.company', true), column('country', 'geography.country'), column('verification_status', 'navigation.admin.verification'), column('active_jobs_count', 'admin.record.fields.activeJobs'), column('applications_count', 'navigation.admin.applications'), column('reports_count', 'admin.record.fields.complaints')],
         statuses: Object.values(CompanyVerificationStatus), search: true, detail: '/companies',
     },
     verification: { detail: '/companies', preset: CompanyVerificationStatus.Pending },
     jobs: {
-        columns: [column('id', 'ID', true), column('title', 'Job', true), column('company', 'Company'), column('location', 'Location'), column('status', 'Status', true), column('moderation_status', 'Moderation'), column('applications_count', 'Applications'), column('views_count', 'Views')],
+        columns: [column('id', 'admin.ui.id', true), column('title', 'common.ui.vacancy', true), column('company', 'navigation.employer.section.company'), column('location', 'common.ui.location'), column('status', 'common.ui.status', true), column('moderation_status', 'navigation.admin.moderation'), column('applications_count', 'navigation.admin.applications'), column('views_count', 'admin.record.fields.views')],
         statuses: Object.values(JobLifecycle), search: true, detail: '/jobs',
     },
     applications: {
-        columns: [column('id', 'ID'), column('job', 'Job'), column('company', 'Company'), column('candidate_id', 'Candidate ID'), column('status', 'Status'), column('created_at', 'Submitted')],
+        columns: [column('id', 'admin.ui.id'), column('job', 'common.ui.vacancy'), column('company', 'navigation.employer.section.company'), column('candidate_id', 'admin.record.fields.candidateID'), column('status', 'common.ui.status'), column('created_at', 'admin.record.fields.submitted')],
         detail: '/applications',
     },
     moderation: {
-        columns: [column('id', 'ID'), column('target_type', 'Target'), column('reason', 'Reason'), column('priority', 'Priority'), column('status', 'Status'), column('assignee_id', 'Assignee ID'), column('created_at', 'Filed')],
+        columns: [column('id', 'admin.ui.id'), column('target_type', 'admin.record.fields.target'), column('reason', 'common.ui.reason'), column('priority', 'common.ui.priority'), column('status', 'common.ui.status'), column('assignee_id', 'admin.ui.assignee-id'), column('created_at', 'admin.record.fields.filed')],
         statuses: Object.values(ReportStatus), preset: ReportStatus.Open, detail: '/moderation',
     },
     'audit-log': {
-        columns: [column('id', 'ID'), column('action', 'Action'), column('actor_id', 'Actor ID'), column('subject_type', 'Subject'), column('subject_id', 'Subject ID'), column('created_at', 'Time')],
+        columns: [column('id', 'admin.ui.id'), column('action', 'common.ui.action'), column('actor_id', 'admin.record.fields.actorID'), column('subject_type', 'admin.record.fields.subject'), column('subject_id', 'admin.record.fields.subjectID'), column('created_at', 'admin.ui.time')],
         search: true,
     },
 };
 
-export const longFields = {
-    id: 'ID', first_name: 'First name', last_name: 'Last name', locale: 'Language', country: 'Country', email: 'Email',
-    name: 'Name', status: 'Status', created_at: 'Created', last_activity_at: 'Last activity', email_verified: 'Email verified',
-    two_factor_enabled: 'Two-factor enabled', role: 'Role', admin_level: 'Administrator level', reports_count: 'Complaints',
-    administrative_actions_count: 'Administrative actions', jobs_count: 'Vacancies', applications_count: 'Applications',
-    category: 'Profession category', visibility: 'Profile visibility', completion_percent: 'Profile completeness', resume_count: 'Resumes', profile_updated_at: 'Profile updated',
-    website: 'Website', legal_name: 'Legal name', registration_number: 'Registration number', legal_address: 'Legal address',
-    industry: 'Industry', size: 'Company size', owner_name: 'Owner', verification_status: 'Verification',
-    verification_note: 'Verification note', verified_at: 'Verified at', publishing_restricted: 'Publishing restricted',
-    active_jobs_count: 'Active jobs', hires_count: 'Hires', title: 'Title', company: 'Company', employment_type: 'Employment type',
-    location: 'Location', city: 'City', salary_range: 'Salary', currency: 'Currency', published_at: 'Published', expires_at: 'Expires',
-    moderation_status: 'Moderation status', moderation_note: 'Moderation note', views_count: 'Views', job: 'Job',
-    candidate_id: 'Candidate ID', has_resume: 'Resume attached', target_type: 'Target type', target_id: 'Target ID',
-    reporter_id: 'Reporter ID', reason: 'Reason', details: 'Details', priority: 'Priority', assignee_id: 'Assignee ID',
-    resolved_at: 'Resolved', resolution_note: 'Decision', description: 'Description',
+export const recordFields = {
+    id: 'admin.ui.id', first_name: 'common.firstName', last_name: 'common.lastName', locale: 'candidate.settings.language', country: 'geography.country', email: 'common.ui.email',
+    name: 'common.ui.name', status: 'common.ui.status', created_at: 'admin.record.fields.created', last_activity_at: 'admin.record.fields.lastActivity', email_verified: 'auth.emailVerified',
+    two_factor_enabled: 'Two-factor enabled', role: 'common.ui.role', admin_level: 'admin.ui.administrator-level', reports_count: 'admin.record.fields.complaints',
+    administrative_actions_count: 'admin.record.fields.administrativeActions', jobs_count: 'admin.record.fields.vacancies', applications_count: 'navigation.admin.applications',
+    category: 'admin.record.fields.professionCategory', visibility: 'admin.record.fields.profileVisibility', completion_percent: 'candidate.ui.profile-completeness', resume_count: 'admin.translations.groups.resumes', profile_updated_at: 'admin.record.fields.profileUpdated',
+    website: 'company.editor.field.website', legal_name: 'company.editor.field.legal_name', registration_number: 'company.editor.field.registration_number', legal_address: 'company.editor.field.legal_address',
+    industry: 'company.editor.field.industry', size: 'company.editor.field.size', owner_name: 'admin.record.fields.owner', verification_status: 'navigation.admin.verification',
+    verification_note: 'admin.record.fields.verificationNote', verified_at: 'admin.record.fields.verifiedAt', publishing_restricted: 'admin.record.fields.publishingRestricted',
+    active_jobs_count: 'admin.record.fields.activeJobs', hires_count: 'admin.record.fields.hires', title: 'common.ui.title', company: 'navigation.employer.section.company', employment_type: 'candidate.profile.employmentType',
+    location: 'common.ui.location', city: 'geography.city', salary_range: 'admin.record.fields.salary', currency: 'common.ui.currency', published_at: 'common.ui.published', expires_at: 'admin.record.fields.expires',
+    moderation_status: 'admin.record.fields.moderationStatus', moderation_note: 'admin.record.fields.moderationNote', views_count: 'admin.record.fields.views', job: 'common.ui.vacancy',
+    candidate_id: 'admin.record.fields.candidateID', has_resume: 'admin.record.fields.resumeAttached', target_type: 'admin.record.fields.targetType', target_id: 'admin.record.fields.targetID',
+    reporter_id: 'admin.record.fields.reporterID', reason: 'common.ui.reason', details: 'common.ui.details', priority: 'common.ui.priority', assignee_id: 'admin.ui.assignee-id',
+    resolved_at: 'admin.record.fields.resolved', resolution_note: 'admin.record.fields.decision', description: 'editor.referenceDescription',
 };
 
-export function readableValue(key, value, locale) {
+export function readableValue(key, value, language, enumGroup) {
     if (value === undefined || value === null || value === '') return '—';
     if (key === 'completion_percent') return `${value}%`;
-    if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+    if (typeof value === 'boolean') return language.text(value ? 'jobs.ui.yes' : 'jobs.ui.no');
     if ((key.endsWith('_at') || key === 'hour') && Number.isFinite(Date.parse(value))) {
-        return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+        return new Intl.DateTimeFormat(language.current, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
     }
+    const label = enumGroup && language.text(`enums.${enumGroup}.${value}.label`);
+    if (label) return label;
     if (['role', 'admin_level', 'status', 'visibility', 'moderation_status', 'verification_status', 'target_type', 'reason', 'priority'].includes(key)) {
         return String(value).replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
     }

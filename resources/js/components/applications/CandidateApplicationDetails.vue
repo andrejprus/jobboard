@@ -37,7 +37,7 @@ const timeline = computed(() => (props.application.public_timeline ?? props.appl
             <dl class="mt-1 grid gap-2">
                 <div v-for="answer in application.answers" :key="answer.id">
                     <dt class="font-medium">{{ answer.question }}</dt>
-                    <dd class="whitespace-pre-wrap text-secondary">{{ formatScreeningAnswer(answer.answer) }}</dd>
+                    <dd class="whitespace-pre-wrap text-secondary">{{ formatScreeningAnswer(answer.answer, t) }}</dd>
                 </div>
             </dl>
         </section>

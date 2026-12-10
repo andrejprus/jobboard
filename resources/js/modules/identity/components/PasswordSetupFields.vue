@@ -15,8 +15,15 @@ const password = defineModel<string>('password', { required: true });
 const confirmation = defineModel<string>('confirmation', { required: true });
 const { text: t } = useLanguageStore();
 const length = computed(() => [...password.value].length);
-const strength = computed(() => length.value < 12 ? t('auth.password.strength.short')
-    : length.value < 20 ? t('auth.password.strength.minimum') : t('auth.password.strength.long'));
+const repeats = computed(() => {
+    const phrase = password.value.toLowerCase();
+    return phrase.length > 1 && (phrase + phrase).slice(1, -1).includes(phrase);
+});
+const strength = computed(() => {
+    if (length.value < 12) return t('auth.password.strength.short');
+    if (repeats.value) return t('auth.password.strength.repeated');
+    return length.value < 20 ? t('auth.password.strength.minimum') : t('auth.password.strength.long');
+});
 const mismatch = computed(() => props.confirmationError ?? (confirmation.value !== '' && confirmation.value !== password.value
     ? t('auth.password.confirmationMismatch') : undefined));
 </script>
@@ -26,7 +33,7 @@ const mismatch = computed(() => props.confirmationError ?? (confirmation.value !
     <FormPasswordInput v-model="password" minlength="12" maxlength="1024" autocomplete="new-password" />
   </FormField>
   <div v-if="length" class="grid gap-1">
-    <UiProgress :value="length" :max="20" :label="t('auth.password.strength.label')" size="sm" />
+    <UiProgress :value="repeats ? Math.min(length, 6) : length" :max="20" :label="t('auth.password.strength.label')" size="sm" />
     <p class="text-sm text-muted" role="status">{{ strength }}</p>
   </div>
   <FormField id="password_confirmation" name="password_confirmation" :label="confirmationLabel" :error="mismatch" required>

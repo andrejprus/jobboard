@@ -14,6 +14,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Locale;
 
 final class ReferenceCatalog
 {
@@ -86,9 +87,23 @@ final class ReferenceCatalog
             ->where(fn (Builder $status) => $status->where('parent.active', false)->orWhere('grandparent.active', false)->orWhere('root.active', false)));
     }
 
-    public static function label(object $entry, ?string $locale, ?string $fallbackLocale = null): string
+    public static function label(object $entry, ?string $locale, ?string $fallbackLocale = null, ?string $kind = null): string
     {
-        return self::localized($entry->labels ?? null, $locale, $fallbackLocale) ?? $entry->name;
+        $translation = self::localized($entry->labels ?? null, $locale, $fallbackLocale);
+        if ($translation !== null) {
+            return $translation;
+        }
+        if ($kind === 'language_levels' && $entry->code === 'native' && $entry->name === 'Native') {
+            return __('enums.language_proficiency.native.label', [], $locale);
+        }
+        if ($kind === 'languages' && class_exists(Locale::class)) {
+            $display = Locale::getDisplayName($entry->code, $locale);
+            if (is_string($display) && $display !== '' && $display !== $entry->code) {
+                return $display;
+            }
+        }
+
+        return $entry->name;
     }
 
     public static function description(object $entry, ?string $locale, ?string $fallbackLocale = null): ?string

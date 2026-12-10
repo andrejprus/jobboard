@@ -10,7 +10,6 @@ use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -23,27 +22,26 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
-        // 1. Job Types
-        $types = ['Full-time', 'Part-time', 'Contract', 'Freelance', 'Remote'];
-        $jobTypes = collect($types)->map(fn (string $name) => JobType::create([
-            'name' => $name,
-            'slug' => Str::slug($name),
+        $referenceLabels = require database_path('data/localization/search-filter-labels.php');
+        $jobTypes = collect($referenceLabels['employment_types'])->map(fn (array $entry, string $code) => JobType::create([
+            'name' => $entry['name'],
+            'slug' => $code,
         ]));
-
-        // 2. Categories
-        $categoryNames = ['Engineering', 'Design', 'Marketing', 'Sales', 'Product', 'Customer Support', 'Finance', 'HR'];
-        $categories = collect($categoryNames)->map(fn (string $name) => Category::create([
-            'name' => $name,
-            'slug' => Str::slug($name),
+        $categories = collect($referenceLabels['categories'])->map(fn (array $entry, string $code) => Category::create([
+            'name' => $entry['name'],
+            'slug' => $code,
         ]));
-        DB::table('reference_entries')->insertOrIgnore($categories->map(fn (Category $category): array => [
-            'kind' => 'categories',
-            'native_id' => $category->id,
-            'code' => $category->slug,
-            'name' => $category->name,
-            'created_at' => $category->created_at,
-            'updated_at' => $category->updated_at,
-        ])->all());
+        foreach (['employment_types' => $jobTypes, 'categories' => $categories] as $kind => $entries) {
+            DB::table('reference_entries')->insertOrIgnore($entries->map(fn (Category|JobType $entry): array => [
+                'kind' => $kind,
+                'native_id' => $entry->id,
+                'code' => $entry->slug,
+                'name' => $entry->name,
+                'labels' => json_encode($referenceLabels[$kind][$entry->slug]['labels'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+                'created_at' => $entry->created_at,
+                'updated_at' => $entry->updated_at,
+            ])->all());
+        }
 
         // 3. Test employer with a company
         $employer = User::factory()->employer()->create([
@@ -96,6 +94,6 @@ class DatabaseSeeder extends Seeder
             $job->skills()->attach($skills->random(rand(1, 4))->pluck('id'));
         }
 
-        $this->call([AdminSeeder::class, GeographySeeder::class]);
+        $this->call([AdminSeeder::class, GeographySeeder::class, PlatformUiSettingsSeeder::class]);
     }
 }

@@ -15,7 +15,7 @@ final class ImportGeographyAttributes
         $currency = self::text($row, 'currency_code', 3, optional: true);
         if (($alpha3 !== null && ! ValidCountryCode::matchesAlpha3($row['code'], $alpha3))
             || ($currency !== null && ! preg_match('/^[A-Z]{3}$/D', $currency))) {
-            throw new RuntimeException("Invalid country or currency code for {$row['code']}.");
+            throw new RuntimeException(__('runtime.geography.country_currency', ['country' => $row['code']]));
         }
 
         return [
@@ -31,7 +31,7 @@ final class ImportGeographyAttributes
     {
         $code = self::text($row, 'code', 80);
         if (! preg_match('/^[A-Z0-9][A-Z0-9-]*$/D', $code) || ! str_starts_with($code, ($row['country_code'] ?? '').'-')) {
-            throw new RuntimeException("Invalid administrative region code {$code}.");
+            throw new RuntimeException(__('runtime.geography.region_code', ['code' => $code]));
         }
 
         return ['code' => $code, ...self::identity($row)];
@@ -41,14 +41,14 @@ final class ImportGeographyAttributes
     {
         $population = $row['population'] ?? null;
         if ($population !== null && (! is_int($population) || $population < 0)) {
-            throw new RuntimeException('Invalid settlement population.');
+            throw new RuntimeException(__('runtime.geography.population'));
         }
 
         $timezone = self::text($row, 'timezone', 100, optional: true);
         static $timezones;
         $timezones ??= array_fill_keys(DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), true);
         if ($timezone !== null && ! isset($timezones[$timezone])) {
-            throw new RuntimeException("Invalid IANA timezone {$timezone}.");
+            throw new RuntimeException(__('runtime.geography.timezone', ['timezone' => $timezone]));
         }
 
         return [
@@ -81,7 +81,7 @@ final class ImportGeographyAttributes
         $active = self::boolean($row, 'is_active', default: true);
         $sortOrder = $row['sort_order'] ?? 0;
         if (! is_int($sortOrder) || $sortOrder < 0) {
-            throw new RuntimeException("Invalid sort order for {$name}.");
+            throw new RuntimeException(__('runtime.geography.sort_order', ['name' => $name]));
         }
 
         return [
@@ -104,7 +104,7 @@ final class ImportGeographyAttributes
             return null;
         }
         if (! is_string($value) || trim($value) === '' || mb_strlen($value) > $max) {
-            throw new RuntimeException("Invalid geography field {$key}.");
+            throw new RuntimeException(__('runtime.geography.field', ['field' => $key]));
         }
 
         return trim($value);
@@ -125,7 +125,7 @@ final class ImportGeographyAttributes
     {
         $type = self::text($row, 'type', 48);
         if (! preg_match('/^[a-z][a-z0-9_-]*$/D', $type)) {
-            throw new RuntimeException("Invalid geography type {$type}.");
+            throw new RuntimeException(__('runtime.geography.type', ['type' => $type]));
         }
 
         return [
@@ -139,7 +139,7 @@ final class ImportGeographyAttributes
     {
         $value = $row[$key] ?? $default;
         if (! in_array($value, [false, true, 0, 1], true)) {
-            throw new RuntimeException("Invalid geography flag {$key}.");
+            throw new RuntimeException(__('runtime.geography.flag', ['field' => $key]));
         }
 
         return (int) (bool) $value;
@@ -149,7 +149,7 @@ final class ImportGeographyAttributes
     {
         $value = $row[$key] ?? null;
         if ($value !== null && ((! is_int($value) && ! is_float($value)) || ! is_finite($value) || $value < -$limit || $value > $limit)) {
-            throw new RuntimeException("Invalid geography coordinate {$key}.");
+            throw new RuntimeException(__('runtime.geography.coordinate', ['field' => $key]));
         }
 
         return $value;
@@ -159,12 +159,12 @@ final class ImportGeographyAttributes
     {
         $labels = $row['labels'] ?? [];
         if (! is_array($labels)) {
-            throw new RuntimeException('Invalid geography translation map.');
+            throw new RuntimeException(__('runtime.geography.translation_map'));
         }
         foreach ($labels as $locale => $value) {
             if (! is_string($locale) || ! preg_match('/^[a-z]{2,3}([_-][a-zA-Z0-9]{2,8})*$/D', $locale)
                 || ! is_string($value) || trim($value) === '' || mb_strlen($value) > 255) {
-                throw new RuntimeException('Invalid geography translation.');
+                throw new RuntimeException(__('runtime.geography.translation'));
             }
         }
 
@@ -175,11 +175,11 @@ final class ImportGeographyAttributes
     {
         $names = $row['alternate_names'] ?? [];
         if (! is_array($names) || ! array_is_list($names)) {
-            throw new RuntimeException('Invalid geography alternate names.');
+            throw new RuntimeException(__('runtime.geography.alternate_names'));
         }
         foreach ($names as $name) {
             if (! is_string($name) || trim($name) === '' || mb_strlen($name) > 255) {
-                throw new RuntimeException('Invalid geography alternate name.');
+                throw new RuntimeException(__('runtime.geography.alternate_name'));
             }
         }
 

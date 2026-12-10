@@ -157,14 +157,19 @@ final class JobSearchFilters
     {
         $query->whereExists(fn (Subquery $entries) => $entries->selectRaw('1')->from('reference_entries as profession')
             ->where('profession.id', $id)->where('profession.kind', 'professions')->where('profession.active', true)
-            ->whereExists(fn (Subquery $titles) => $titles->selectRaw('1')->from('reference_entries as title')
-                ->where(fn (Subquery $scope) => $scope->whereColumn('title.id', 'profession.id')
-                    ->orWhere(fn (Subquery $positions) => $positions->whereColumn('title.parent_id', 'profession.id')->where('title.kind', 'positions')))
-                ->where('title.active', true)
-                ->where(fn (Subquery $matches) => $matches
-                    ->whereRaw("title.name <> '' AND instr(LOWER(job_listings.title), LOWER(title.name)) > 0")
-                    ->orWhereRaw("EXISTS (SELECT 1 FROM json_each(title.labels)
-                        WHERE value <> '' AND instr(LOWER(job_listings.title), LOWER(value)) > 0)"))));
+            ->whereExists(fn (Subquery $titles) => self::professionTitles($titles, 'profession.id')));
+    }
+
+    public static function professionTitles(Subquery $titles, string $professionColumn): Subquery
+    {
+        return $titles->selectRaw('1')->from('reference_entries as title')
+            ->where(fn (Subquery $scope) => $scope->whereColumn('title.id', $professionColumn)
+                ->orWhere(fn (Subquery $positions) => $positions->whereColumn('title.parent_id', $professionColumn)->where('title.kind', 'positions')))
+            ->where('title.active', true)
+            ->where(fn (Subquery $matches) => $matches
+                ->whereRaw("title.name <> '' AND instr(LOWER(job_listings.title), LOWER(title.name)) > 0")
+                ->orWhereRaw("EXISTS (SELECT 1 FROM json_each(title.labels)
+                    WHERE value <> '' AND instr(LOWER(job_listings.title), LOWER(value)) > 0)"));
     }
 
     private static function withinRadius(Builder $query, array $location, int $radius): void

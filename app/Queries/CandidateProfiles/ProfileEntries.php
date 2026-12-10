@@ -3,7 +3,6 @@
 namespace App\Queries\CandidateProfiles;
 
 use App\Models\CandidateProfiles\ProfileEntry;
-use App\Models\Skills\Skill;
 use App\Services\JobCategories\ReferenceCatalog;
 use App\Support\CandidateProfiles\ProfileEvidence;
 use Illuminate\Database\Eloquent\Builder;
@@ -44,6 +43,7 @@ final class ProfileEntries
     {
         $this->loadSkills($entries);
         $this->loadEvidence($entries);
+        $this->loadCatalogLabels($entries);
         $work = $entries->where('type', 'work');
         $ids = $work->map(fn (ProfileEntry $entry) => $entry->data['job_type_id'] ?? null)->filter()->unique()->values();
         if ($ids->isEmpty()) {
@@ -61,11 +61,53 @@ final class ProfileEntries
     private function loadSkills(Collection $entries): void
     {
         $idsFor = fn (ProfileEntry $entry) => $entry->type === 'skill' ? (array) ($entry->data['skill_id'] ?? []) : ($entry->data['skill_ids'] ?? []);
-        $ids = $entries->flatMap($idsFor)->map(intval(...))->unique();
-        $skills = $ids->isEmpty() ? collect() : Skill::query()->whereKey($ids->all())->get(['id', 'name'])->keyBy('id');
+        $ids = $entries->flatMap($idsFor)->map(fn ($id) => (int) $id)->unique();
+        $skills = $ids->isEmpty() ? collect() : $this->references->entries('skills', includeInactive: true)
+            ->whereIn('native.id', $ids)->select(['native.id', 'native.name', 'registry.labels'])->get()
+            ->mapWithKeys(fn (object $skill) => [$skill->id => [
+                'id' => $skill->id, 'name' => ReferenceCatalog::label($skill, app()->getLocale(), config('app.fallback_locale')),
+            ]]);
 
         foreach ($entries as $entry) {
-            $entry->setRelation('skillOptions', collect($idsFor($entry))->map(fn ($id) => $skills->get($id))->filter()->values());
+            $entry->setRelation('skillOptions', collect($idsFor($entry))->map(fn ($id) => $skills->get($id))->filter()
+                ->values());
+        }
+    }
+
+    private function loadCatalogLabels(Collection $entries): void
+    {
+        $education = $entries->where('type', 'education');
+        $languages = $entries->where('type', 'language');
+        $groups = [
+            ['countries', $education, ['country_code' => 'country_code']],
+            ['education_levels', $education, ['education_level_code' => 'education_level_code']],
+            ['languages', $education->merge($languages), ['language_code' => 'language_code', 'locale' => 'language_code']],
+            ['language_levels', $languages, [
+                'proficiency' => 'proficiency_level', 'speaking' => 'speaking_level', 'writing' => 'writing_level',
+                'reading' => 'reading_level', 'listening' => 'listening_level',
+            ]],
+        ];
+        foreach ($groups as [$kind, $records, $fields]) {
+            $codes = $records->flatMap(fn (ProfileEntry $entry) => array_values(array_intersect_key($entry->data, $fields)))
+                ->filter(fn ($code) => is_string($code) && $code !== '')->map(fn (string $code) => mb_strtolower($code))->unique();
+            if ($codes->isEmpty()) {
+                continue;
+            }
+            $labels = $this->references->entries($kind, includeInactive: true)->whereIn('registry.code', $codes)
+                ->select(['registry.code', 'registry.name', 'registry.labels'])->get()
+                ->mapWithKeys(fn (object $row) => [$row->code => ReferenceCatalog::label($row, app()->getLocale(), config('app.fallback_locale'), $kind)]);
+            foreach ($records as $entry) {
+                $catalogLabels = $entry->getAttribute('catalog_labels') ?? [];
+                foreach ($fields as $field => $output) {
+                    $value = $entry->data[$field] ?? null;
+                    if (is_string($value) && $labels->has($code = mb_strtolower($value))) {
+                        $catalogLabels[$output] = $labels->get($code);
+                    }
+                }
+                if ($catalogLabels !== []) {
+                    $entry->setAttribute('catalog_labels', $catalogLabels);
+                }
+            }
         }
     }
 

@@ -17,7 +17,15 @@ const candidates = ref([]);
 const total = ref(0);
 const currentPage = ref(1);
 const lastPage = ref(1);
-const names = { skills: 'Skills', experience: 'Experience', salary: 'Salary', work_format: 'Work format', location: 'Location', education: 'Education', language: 'Language' };
+const criteriaLabels = {
+    skills: 'common.ui.skills',
+    experience: 'candidate.matching.criteria.experience',
+    salary: 'candidate.matching.criteria.salary',
+    work_format: 'jobs.ui.work-format',
+    location: 'common.ui.location',
+    education: 'candidate.records.section.education',
+    language: 'candidate.settings.language',
+};
 const loading = ref(true);
 const error = ref('');
 let lookup;
@@ -59,8 +67,8 @@ const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
-    <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <h1 class="text-page-title text-strong mb-2">{{ uiText('candidate.ui.candidate-matches-for-value1', undefined, { value1: (job?.title ?? `Job #${jobId}`) }) }}</h1>
+    <div class="py-6">
+        <h1 class="text-page-title text-strong mb-2">{{ uiText('candidate.ui.candidate-matches-for-value1', undefined, { value1: (job?.title ?? uiText('candidate.matching.jobId', undefined, { id: jobId })) }) }}</h1>
         <p class="mb-6 text-sm text-muted">
             {{ uiText('candidate.matching.rankingHint') }}
             <router-link v-if="job?.slug" :to="{ name: 'job-details', params: { slug: job.slug } }" class="font-medium text-primary hover:text-info">{{ uiText('candidate.ui.view-job') }}</router-link>
@@ -81,11 +89,11 @@ const { text: uiText } = useLanguageStore();
                     <CandidateSummary :candidate="candidate" />
                     <details v-if="candidate.matching?.configured_criteria" class="mx-5 mb-4 rounded-md border border-subtle px-3 py-2 text-sm text-secondary">
                         <summary class="cursor-pointer font-semibold">
-                            {{ uiText('candidate.ui.value1-value2-value3-measured', undefined, { value1: (candidate.matching.percent === null ? 'Insufficient evidence' : `${candidate.matching.percent}% of measured criteria`), value2: (candidate.matching.measured_criteria), value3: (candidate.matching.configured_criteria) }) }}
+                            {{ uiText('candidate.ui.value1-value2-value3-measured', undefined, { value1: (candidate.matching.percent === null ? uiText('candidate.matching.insufficientEvidence') : uiText('candidate.matching.percentMeasured', undefined, { percent: candidate.matching.percent })), value2: (candidate.matching.measured_criteria), value3: (candidate.matching.configured_criteria) }) }}
                         </summary>
                         <dl class="mt-3 grid gap-2 sm:grid-cols-2">
                             <div v-for="(evidence, key) in candidate.matching.criteria" :key="key">
-                                <dt class="font-medium">{{ names[key] }}</dt>
+                                <dt class="font-medium">{{ criteriaLabels[key] ? uiText(criteriaLabels[key]) : key }}</dt>
                                 <dd>{{ evidence.score === null ? uiText('candidate.ui.needs-review') : `${Math.round(evidence.score * 100)}%` }}</dd>
                                 <dd v-if="evidence.matched?.length" class="text-muted">{{ evidence.matched.join(', ') }}</dd>
                             </div>

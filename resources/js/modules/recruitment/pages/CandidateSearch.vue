@@ -1,12 +1,15 @@
 <script setup>
 import { computed, inject, nextTick, onScopeDispose, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import { useQueryClient } from '@tanstack/vue-query';
+import { loadReferencePage } from '@/api/references';
+import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { errorMessage } from '@/localization/apiErrors';
-import { FormCheckbox, FormErrorSummary, FormField, FormInput, FormSelect } from '@/components/forms';
+import { FormErrorSummary, FormField, FormInput } from '@/components/forms';
 import FormSkillsSelect from '@/components/forms/FormSkillsSelect.vue';
 import { useFieldValidation, validationErrors } from '@/components/forms/validationErrors';
-import CandidateSummary from '@/components/candidates/CandidateSummary.vue';
+import CandidateCard from '@/components/candidates/CandidateCard.vue';
 import OperationNotice from '@/components/feedback/OperationNotice.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
@@ -16,15 +19,20 @@ import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import { panel, useCompanyContext, useOperation } from '@/composables/employerWorkspace';
+import CandidateBooleanSearch from '../components/CandidateBooleanSearch.vue';
+import CandidateQuickPreview from '../components/CandidateQuickPreview.vue';
 import CandidateSearchFilters from '../components/CandidateSearchFilters.vue';
 import CandidateSearchSelection from '../components/CandidateSearchSelection.vue';
-import { findCompanyCandidates, loadSavedCandidateSearch, saveCandidateSearch } from '../api/workspace';
+import { findCompanyCandidates, loadSavedCandidateSearch, removeCandidateFavorite, saveCandidateFavorite, saveCandidateSearch } from '../api/workspace';
 
 const route = useRoute();
-const { params, scoped } = useCompanyContext();
+const client = useQueryClient();
+const auth = useAuthStore();
+const { companyId, params, scoped } = useCompanyContext();
 const company = inject('selectedEmployerCompany', ref(null));
 const canRecommend = computed(() => company.value?.abilities?.includes('jobs.view'));
-const { text: t } = useLanguageStore();
+const language = useLanguageStore();
+const { text: t } = language;
 const { saving, notice, problem, errors, submit } = useOperation();
 const emptyLocation = () => ({ country: null, region: null, city: null });
 const location = ref(emptyLocation());
@@ -43,15 +51,16 @@ const filters = ref({});
 const expanded = ref(false);
 const searchName = ref('');
 const selected = ref([]);
+const selection = ref(null);
+const preview = ref(null);
+const previewOpen = ref(false);
+const favoritePending = ref(new Set());
+const favoriteError = ref('');
 const savedSearchFailed = ref(false);
 const reload = ref(0);
 let lookup;
 let appliedFilters = {};
 
-const modeOptions = computed(() => [
-    { value: 'keyword', label: t('candidate.search.modeKeyword') },
-    { value: 'boolean', label: t('candidate.search.modeBoolean') },
-]);
 const fieldIds = {
     search: 'keywords', search_mode: 'candidate-search-mode', skills: 'candidate-skills',
     country_code: 'candidate-search-location', region_id: 'candidate-search-location-region', city_id: 'candidate-search-location-city',
@@ -100,19 +109,22 @@ async function showFilterErrors(messages, signal) {
     }
 }
 
-async function search(targetPage = 1, criteria = currentFilters()) {
+async function search(targetPage = 1, criteria = currentFilters(), preserveSelection = false) {
     lookup?.abort();
     lookup = new AbortController();
     const { signal } = lookup;
-    selected.value = [];
+    if (!preserveSelection) selected.value = [];
     loading.value = true;
     savedSearchFailed.value = false;
     error.value = '';
     fieldErrors.value = {};
     appliedFilters = criteria;
     try {
-        const response = await findCompanyCandidates({
-            params: { ...criteria, ...params.value, ...(targetPage > 1 ? { page: targetPage } : {}) }, signal,
+        const requestParams = { ...criteria, ...params.value, ...(targetPage > 1 ? { page: targetPage } : {}) };
+        const response = await client.fetchQuery({
+            queryKey: ['employer-candidate-search', auth.user?.id, companyId.value ?? company.value?.id, language.current, requestParams],
+            queryFn: ({ signal: querySignal }) => findCompanyCandidates({ params: requestParams, signal: AbortSignal.any([signal, querySignal]) }),
+            staleTime: 0, gcTime: 0, retry: false,
         });
         if (signal.aborted) return;
         candidates.value = response.data ?? [];
@@ -142,11 +154,52 @@ function resetSearch() {
     search();
 }
 
+function select(candidateId) {
+    if (selected.value.includes(candidateId)) selected.value = selected.value.filter((id) => id !== candidateId);
+    else if (selected.value.length < 4) selected.value = [...selected.value, candidateId];
+}
+
+function showPreview(candidate) {
+    preview.value = candidate;
+    previewOpen.value = true;
+}
+
+async function addPreviewToList() {
+    const id = preview.value?.id;
+    if (id == null) return;
+    previewOpen.value = false;
+    await nextTick();
+    selection.value?.openLists([id]);
+}
+
+async function toggleFavorite(candidate) {
+    if (favoritePending.value.has(candidate.id)) return;
+    favoritePending.value.add(candidate.id);
+    favoriteError.value = '';
+    const company = companyId.value;
+    const saved = !candidate.search_actions.is_favorite;
+    const operation = saved ? saveCandidateFavorite : removeCandidateFavorite;
+    try {
+        await operation(candidate.id, { params: params.value });
+        if (company === companyId.value) {
+            for (const result of candidates.value.filter(({ id }) => id === candidate.id)) {
+                result.search_actions.is_favorite = saved;
+            }
+        }
+    } catch (issue) {
+        if (company === companyId.value) favoriteError.value = errorMessage(issue, t('errors.actionFailed'));
+    } finally {
+        favoritePending.value.delete(candidate.id);
+    }
+}
+
 watch([() => route.query.company_id, () => route.query.search_id, reload], async ([, searchId], _, onCleanup) => {
     lookup?.abort();
     resetCriteria();
     candidates.value = [];
     selected.value = [];
+    previewOpen.value = false;
+    favoriteError.value = '';
     searchName.value = '';
     notice.value = '';
     problem.value = '';
@@ -185,6 +238,21 @@ function retrySearch() {
     else search(page.value, appliedFilters);
 }
 
+watch(() => language.current, async (locale, _, onCleanup) => {
+    const ids = selectedSkills.value.map(({ id }) => id);
+    if (!ids.length) return;
+    const request = new AbortController();
+    onCleanup(() => request.abort());
+    try {
+        const { data } = await loadReferencePage('skills', { params: { ids, locale, per_page: 50 }, signal: request.signal });
+        if (request.signal.aborted) return;
+        const names = new Map(data.data.map(({ id, name }) => [id, name]));
+        selectedSkills.value = selectedSkills.value.map((skill) => ({ ...skill, name: names.get(skill.id) ?? skill.name }));
+    } catch {
+        // The selected skill IDs still apply if a localized name is unavailable.
+    }
+});
+
 onScopeDispose(() => lookup?.abort());
 </script>
 
@@ -197,63 +265,65 @@ onScopeDispose(() => lookup?.abort());
     </template>
   </PageHeader>
 
-  <div :class="panel" class="grid min-w-0 gap-4">
-    <form class="grid min-w-0 gap-4" @submit.prevent="search()">
-      <FormErrorSummary v-if="Object.keys(fieldErrors).some((field) => field !== 'search')" :errors="fieldErrors" :field-ids="fieldIds"
-        :title="t('candidate.search.checkFilters')" focus-on-error />
-      <div class="grid min-w-0 gap-4 lg:grid-cols-3">
-        <FormField id="candidate-search-mode" :label="t('candidate.search.modeLabel')" :error="fieldErrors.search_mode">
-          <FormSelect v-model="searchMode" :options="modeOptions" />
-        </FormField>
-        <FormField id="keywords" name="search" class="lg:col-span-2"
-          :label="t(searchMode === 'boolean' ? 'candidate.ui.keywords-boolean-search' : 'candidate.search.keywords')"
-          :description="searchMode === 'boolean' ? t('candidate.search.booleanGuide') : undefined"
-          :error="fieldErrors.search">
-          <FormInput v-model="searchQuery" :placeholder="searchMode === 'boolean' ? t('candidate.search.expressionExample') : undefined" maxlength="255" />
-        </FormField>
-      </div>
-      <FormField id="candidate-skills" :label="t('candidate.ui.skills-smart-search')" :error="filterMessages('skills')">
-        <FormSkillsSelect v-model="selectedSkills" :max-skills="50" />
-      </FormField>
-      <CandidateSearchFilters v-model:filters="filters" v-model:location="location" v-model:open="expanded" :errors="fieldErrors" />
-      <div class="flex flex-wrap gap-2">
-        <UiButton type="submit" :loading="loading" :loading-label="t('common.ui.loading')">
-          <template #leading><UiIcon name="search" size="button" /></template>
-          {{ t('candidate.ui.search-candidates') }}
-        </UiButton>
-        <UiButton v-if="hasCriteria || Object.keys(appliedFilters).length" variant="secondary" @click="resetSearch">{{ t('jobs.search.reset') }}</UiButton>
-      </div>
-    </form>
-    <form v-if="hasCriteria" class="flex min-w-0 flex-wrap items-end gap-3 border-t border-subtle pt-4" @submit.prevent="saveSearch">
-      <FormField id="saved-candidate-search" class="min-w-0" :label="t('employer.workspace.searchName')" :error="errors.name">
-        <FormInput v-model.trim="searchName" maxlength="150" required />
-      </FormField>
-      <UiButton type="submit" variant="secondary" :loading="saving" :loading-label="t('common.ui.loading')">{{ t('employer.workspace.saveSearch') }}</UiButton>
-    </form>
-    <OperationNotice :notice="notice" :problem="problem" />
-  </div>
+  <form :class="panel" class="min-w-0 space-y-3" @submit.prevent="search()">
+    <CandidateBooleanSearch v-model="searchQuery" v-model:mode="searchMode" :error="fieldErrors.search" :mode-error="fieldErrors.search_mode" />
+    <div class="flex flex-wrap gap-2">
+      <UiButton type="submit" :loading="loading" :loading-label="t('common.ui.loading')">
+        <template #leading><UiIcon name="search" size="button" /></template>
+        {{ t('candidate.ui.search-candidates') }}
+      </UiButton>
+      <UiButton v-if="hasCriteria || Object.keys(appliedFilters).length" variant="ghost" @click="resetSearch">{{ t('jobs.search.reset') }}</UiButton>
+    </div>
+  </form>
 
-  <section class="mt-6 min-w-0" :aria-label="t('candidate.search.results')">
-    <WorkspaceStatus :loading="loading" :error="Object.keys(fieldErrors).length ? '' : error" @retry="retrySearch">
-      <template v-if="candidates.length">
-        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <UiHeading class="wrap-anywhere">{{ t('candidate.search.results') }}</UiHeading>
-          <p class="text-sm text-secondary" role="status">{{ t('candidate.search.pagination', undefined, { value1: page, value2: lastPage, value3: total }) }}</p>
-        </div>
-        <div class="mb-3">
-          <CandidateSearchSelection :ids="selected" />
-        </div>
-        <ul class="divide-y divide-subtle rounded-lg border border-subtle bg-surface">
-          <li v-for="candidate in candidates" :key="candidate.id" class="flex min-w-0 flex-wrap items-start gap-1" data-test="candidate">
-            <CandidateSummary :candidate="candidate" class="min-w-0 flex-1 wrap-anywhere" />
-            <FormCheckbox v-model="selected" :value="candidate.id" :disabled="selected.length >= 4 && !selected.includes(candidate.id)"
-              class="m-4 min-h-11 max-w-full items-center wrap-anywhere"
-              :aria-label="t('candidate.search.selectNamed', undefined, { name: candidate.name })">{{ t('candidate.search.select') }}</FormCheckbox>
-          </li>
-        </ul>
-        <UiPagination class="mt-4" :page="page" :last-page="lastPage" size="md" compact @update:page="search($event, appliedFilters)" />
-      </template>
-      <StateBlock v-else-if="!Object.keys(fieldErrors).length" :title="t('candidate.ui.no-candidates-found')" />
-    </WorkspaceStatus>
-  </section>
+  <div class="mt-4 grid min-w-0 items-start gap-5 xl:grid-cols-3">
+    <aside :class="panel" class="min-w-0 space-y-4" aria-labelledby="candidate-filters-heading">
+      <UiHeading id="candidate-filters-heading">{{ t('candidate.search.filters') }}</UiHeading>
+      <form class="min-w-0 space-y-3" @submit.prevent="search()">
+        <FormErrorSummary v-if="Object.keys(fieldErrors).some((field) => !['search', 'search_mode'].includes(field))"
+          :errors="fieldErrors" :field-ids="fieldIds" :title="t('candidate.search.checkFilters')" focus-on-error />
+        <FormField id="candidate-skills" :label="t('candidate.ui.skills-smart-search')" :error="filterMessages('skills')">
+          <FormSkillsSelect v-model="selectedSkills" :max-skills="50" />
+        </FormField>
+        <CandidateSearchFilters v-model:filters="filters" v-model:location="location" v-model:open="expanded" :errors="fieldErrors" />
+        <UiButton type="submit" :loading="loading" :loading-label="t('common.ui.loading')" class="w-full">{{ t('common.ui.apply-filters') }}</UiButton>
+      </form>
+      <form v-if="hasCriteria" class="space-y-3 border-t border-subtle pt-4" @submit.prevent="saveSearch">
+        <FormField id="saved-candidate-search" :label="t('employer.workspace.searchName')" :error="errors.name">
+          <FormInput v-model.trim="searchName" :maxlength="150" required />
+        </FormField>
+        <UiButton type="submit" variant="secondary" :loading="saving" :loading-label="t('common.ui.loading')">{{ t('employer.workspace.saveSearch') }}</UiButton>
+      </form>
+      <OperationNotice :notice="notice" :problem="problem" />
+    </aside>
+
+    <section class="min-w-0 xl:col-span-2" aria-labelledby="candidate-results-heading">
+      <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <UiHeading id="candidate-results-heading">{{ t('candidate.search.results') }}</UiHeading>
+        <p v-if="!loading && !error" class="text-sm text-secondary" role="status">{{ t('candidate.search.pagination', undefined, { value1: page, value2: lastPage, value3: total }) }}</p>
+      </div>
+      <div v-if="candidates.length && !loading" class="mb-3">
+        <CandidateSearchSelection ref="selection" :ids="selected" />
+      </div>
+      <OperationNotice :problem="favoriteError" />
+      <WorkspaceStatus :loading="loading" :error="Object.keys(fieldErrors).length ? '' : error" @retry="retrySearch">
+        <template v-if="candidates.length">
+          <ul class="grid min-w-0 gap-3">
+            <li v-for="candidate in candidates" :key="candidate.id" class="min-w-0" data-test="candidate">
+              <CandidateCard :candidate="candidate" :to="scoped('/employer/candidates/' + candidate.id)" :selected="selected.includes(candidate.id)"
+                :selection-full="selected.length >= 4" :saving="favoritePending.has(candidate.id)"
+                @select="select(candidate.id)" @favorite="toggleFavorite(candidate)" @preview="showPreview(candidate)" />
+            </li>
+          </ul>
+          <UiPagination class="mt-4" :page="page" :last-page="lastPage" size="md" compact @update:page="search($event, appliedFilters, true)" />
+        </template>
+        <StateBlock v-else-if="!Object.keys(fieldErrors).length" :title="t('candidate.ui.no-candidates-found')">
+          <template v-if="hasCriteria" #action>
+            <UiButton variant="secondary" @click="resetSearch">{{ t('jobs.search.reset') }}</UiButton>
+          </template>
+        </StateBlock>
+      </WorkspaceStatus>
+    </section>
+  </div>
+  <CandidateQuickPreview v-if="preview && previewOpen" :key="preview.id" v-model:open="previewOpen" :candidate="preview" @add-to-list="addPreviewToList" />
 </template>

@@ -15,7 +15,7 @@ const { text: uiText } = language;
     <h2 class="mb-3 text-card-title text-strong">{{ title }}</h2>
     <dl v-if="rows.length" class="divide-y divide-subtle">
       <div v-for="row in rows" :key="row.label" class="flex items-center justify-between gap-6 py-2 text-sm">
-        <dt class="text-secondary">{{ row.label }}</dt>
+        <dt class="text-secondary"><slot name="label" :row="row">{{ row.label }}</slot></dt>
         <dd class="font-medium tabular-nums text-strong">{{ formatNumber(row.value, undefined, language.current) }}</dd>
       </div>
     </dl>

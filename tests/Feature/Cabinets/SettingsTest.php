@@ -6,6 +6,8 @@ use App\Models\Settings\PlatformSetting;
 use App\Models\Users\User;
 use App\Models\Settings\UserSetting;
 use App\Enums\Identity\Cabinet;
+use App\Enums\Identity\AdminLevel;
+use Database\Seeders\PlatformUiSettingsSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -13,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
+use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -20,12 +23,27 @@ class SettingsTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const DEFAULT_UI = [
+        'ui_density' => 'compact',
+        'ui_card_radius' => 'standard',
+        'ui_motion' => 'standard',
+        'ui_sidebar_default' => 'expanded',
+        'ui_brand_icon' => 'jobs',
+        'ui_navigation_search' => true,
+        'ui_home_categories' => true,
+        'ui_home_companies' => true,
+        'ui_job_preview' => true,
+        'ui_search_salary' => true,
+        'ui_company_navigation' => true,
+    ];
+
     public function test_platform_defaults_are_defined_in_code(): void
     {
         $this->assertSame([
             'registration_enabled' => true,
             'maintenance_banner' => null,
             'max_active_jobs_per_employer' => 0,
+            ...self::DEFAULT_UI,
         ], PlatformSetting::defaults());
         $this->assertSame(PlatformSetting::defaults(), PlatformSetting::resolved());
         $this->assertTrue(PlatformSetting::get('registration_enabled'));
@@ -65,6 +83,96 @@ class SettingsTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         PlatformSetting::set('theme', 'dark');
+    }
+
+    public function test_only_authorized_admins_can_open_or_save_platform_settings(): void
+    {
+        $url = '/api/v1/admin/settings';
+        $data = ['ui_density' => 'comfortable'];
+        $this->getJson($url)->assertUnauthorized();
+        $this->patchJson($url, $data)->assertUnauthorized();
+        Sanctum::actingAs($this->employer());
+        $this->getJson($url)->assertForbidden();
+        $this->patchJson($url, $data)->assertForbidden();
+        Sanctum::actingAs($this->admin(AdminLevel::Analyst));
+        $this->getJson($url)->assertForbidden();
+        $this->patchJson($url, $data)->assertForbidden();
+        $this->assertDatabaseCount('platform_settings', 0);
+    }
+
+    public function test_appearance_changes_persist_and_keep_public_data_allowlisted(): void
+    {
+        $public = '/api/v1/public/settings';
+        $admin = '/api/v1/admin/settings';
+        PlatformSetting::set('registration_enabled', false);
+        PlatformSetting::set('max_active_jobs_per_employer', 24);
+        PlatformSetting::set('maintenance_banner', 'Fixture announcement');
+        DB::table('platform_settings')->insert(['key' => 'internal_config', 'value' => '"private"']);
+        $this->getJson($public)->assertOk()->assertExactJson(['data' => [
+            'maintenance_banner' => 'Fixture announcement', ...self::DEFAULT_UI,
+        ]]);
+        $actor = $this->admin();
+        Sanctum::actingAs($actor);
+        $changes = [
+            'ui_density' => 'comfortable', 'ui_card_radius' => 'soft', 'ui_motion' => 'fast',
+            'ui_sidebar_default' => 'collapsed', 'ui_brand_icon' => 'companies', 'ui_navigation_search' => false,
+            'ui_home_categories' => false, 'ui_home_companies' => false, 'ui_job_preview' => false,
+            'ui_search_salary' => false, 'ui_company_navigation' => false,
+        ];
+        $expected = ['registration_enabled' => false, 'maintenance_banner' => 'Fixture announcement', 'max_active_jobs_per_employer' => 24, ...$changes];
+        $this->patchJson($admin, $changes)->assertOk()->assertExactJson(['data' => $expected]);
+        $this->patchJson($admin, ['ui_density' => 'comfortable'])->assertOk()->assertExactJson(['data' => $expected]);
+        $this->assertDatabaseCount('platform_settings', 4 + count($changes));
+        $this->assertDatabaseHas('platform_settings', ['key' => 'ui_density', 'value' => '"comfortable"', 'updated_by' => $actor->id]);
+        $this->assertDatabaseHas('platform_settings', ['key' => 'ui_home_companies', 'value' => 'false']);
+        $this->assertDatabaseHas('audit_logs', ['actor_id' => $actor->id, 'action' => 'platform.settings_updated']);
+        Cache::forget(PlatformSetting::CACHE_KEY);
+        $this->getJson($admin)->assertOk()->assertExactJson(['data' => $expected]);
+        $this->getJson($public)->assertOk()->assertExactJson(['data' => ['maintenance_banner' => 'Fixture announcement', ...$changes]]);
+    }
+
+    public function test_invalid_appearance_fields_reject_the_entire_update(): void
+    {
+        Sanctum::actingAs($this->admin());
+        $this->patchJson('/api/v1/admin/settings', [
+            'ui_density' => ['compact'], 'ui_card_radius' => '8px; background: url(x)', 'ui_motion' => null,
+            'ui_sidebar_default' => 'automatic', 'ui_brand_icon' => '<svg></svg>', 'ui_home_companies' => '1',
+            'ui_custom_css' => 'background: red', 'maintenance_banner' => 'Would otherwise be valid',
+        ], ['Accept-Language' => 'fr'])->assertUnprocessable()->assertJsonValidationErrors([
+            'ui_density', 'ui_card_radius', 'ui_motion', 'ui_sidebar_default', 'ui_brand_icon', 'ui_home_companies', 'ui_custom_css',
+        ])->assertJsonPath('errors.ui_card_radius.0', 'Le champ coins des cartes est invalide.');
+        $this->assertDatabaseCount('platform_settings', 0);
+    }
+
+    public function test_appearance_defaults_seed_idempotently_without_replacing_custom_values(): void
+    {
+        PlatformSetting::set('ui_card_radius', 'soft', $this->admin());
+        PlatformSetting::set('maintenance_banner', 'Fixture announcement');
+        $this->seed(PlatformUiSettingsSeeder::class);
+        $this->seed(PlatformUiSettingsSeeder::class);
+        $this->assertDatabaseCount('platform_settings', count(self::DEFAULT_UI) + 1);
+        $this->getJson('/api/v1/public/settings')->assertOk()->assertExactJson(['data' => [
+            'maintenance_banner' => 'Fixture announcement', ...self::DEFAULT_UI, 'ui_card_radius' => 'soft',
+        ]]);
+    }
+
+    public function test_resolved_ui_values_ignore_malformed_storage_and_update_the_public_etag(): void
+    {
+        DB::table('platform_settings')->insert([
+            ['key' => 'ui_card_radius', 'value' => '"20px"'],
+            ['key' => 'ui_job_preview', 'value' => '"false"'],
+        ]);
+        $public = '/api/v1/public/settings';
+        $initial = $this->getJson($public)->assertOk()->assertJsonPath('data.ui_card_radius', 'standard')
+            ->assertJsonPath('data.ui_job_preview', true)->headers->get('ETag');
+        $this->assertIsString($initial);
+        $this->getJson($public, ['If-None-Match' => $initial])->assertNotModified();
+
+        Sanctum::actingAs($this->admin());
+        $this->patchJson('/api/v1/admin/settings', ['ui_card_radius' => 'soft', 'ui_job_preview' => false])->assertOk();
+        $updated = $this->getJson($public, ['If-None-Match' => $initial])->assertOk()
+            ->assertJsonPath('data.ui_card_radius', 'soft')->assertJsonPath('data.ui_job_preview', false);
+        $this->assertNotSame($initial, $updated->headers->get('ETag'));
     }
 
     /**

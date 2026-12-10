@@ -103,7 +103,7 @@ test('registration explains a missing terms preview and allows a retry', { tag: 
 
 test('the public company directory can retry a failed read without losing its page', { tag: '@visual-modernization' }, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 900 });
-    const listing = '**/api/v1/public/companies?*';
+    const listing = (url) => url.pathname === '/api/v1/public/companies';
     await page.route(listing, (route) => route.fulfill({ status: 503, json: { message: 'Directory temporarily unavailable.' } }));
     await page.goto('/companies?page=1');
     await expect(page.getByRole('alert')).toContainText('Directory temporarily unavailable.');

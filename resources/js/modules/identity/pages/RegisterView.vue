@@ -107,7 +107,7 @@ async function register() {
             company_name, company_country, company_region_id, company_city_id, company_registration_number, phone, work_email,
         } : {};
         await auth.register(props.audience, { ...account, ...geography, ...business, terms_version: termsVersion.value });
-        const next = safeRedirect(route.query.redirect, auth.homePath);
+        const next = safeRedirect(route.query.redirect, `/${props.audience}/onboarding`);
         await router.push({ path: '/email/verify', query: { next } });
     } catch {
         if (auth.errors.terms_accepted || auth.errors.terms_version) {

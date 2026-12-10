@@ -1,7 +1,7 @@
 import { candidateApi } from '@/api/candidate';
 import api from '@/api/client';
 import type { RequestOptions } from '@/api/client';
-import type { CandidateResumePage, CandidateResumeResponse, ResumeAccessHistoryResponse, ResumeMetadata } from '@/types/openapi.generated';
+import type { CandidateResumePage, CandidateResumeResponse, ResumeAccessHistoryResponse, ResumeDraftPreview, ResumeMetadata } from '@/types/openapi.generated';
 
 export const copyResume = (resumeId: string | number, ...request: [input?: unknown, options?: RequestOptions]) =>
     candidateApi.post<CandidateResumeResponse>(`/resumes/${resumeId}/copy`, ...request);
@@ -23,6 +23,9 @@ export const listResumeAlerts = (...request: [options?: RequestOptions]) =>
 
 export const listResumes = (...request: [options?: RequestOptions]) =>
     candidateApi.get<CandidateResumePage>('/resumes', ...request);
+
+export const previewResume = (input: ResumeDraftPreview, signal: AbortSignal) =>
+    candidateApi.post<Blob>('/resumes/preview', input, { responseType: 'blob', signal });
 
 export const loadResumeAccessHistory = (resumeId: number, versionId: number, options?: RequestOptions) =>
     candidateApi.get<ResumeAccessHistoryResponse>(`/resumes/${resumeId}/versions/${versionId}/access-history`, options);

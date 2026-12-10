@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'achievement_length' => 'Lista osiągnięć może mieć łącznie do :max znaków.',
     'invalid_entry_fields' => 'Nieprawidłowe pola wpisu.',
     'resume_hidden_company' => 'Usuń tę firmę z listy ukrytych firm przed udostępnieniem CV.',
     'resume_not_shareable' => 'Najpierw włącz udostępnianie tego CV firmom.',

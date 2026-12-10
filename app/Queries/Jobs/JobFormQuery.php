@@ -70,9 +70,17 @@ final readonly class JobFormQuery
     }
 
     /** @return LengthAwarePaginator<int, \stdClass> */
-    public function drafts(JobDrafts $drafts, int $page): LengthAwarePaginator
+    public function drafts(JobDrafts $drafts, int $page, bool $newOnly = false, ?string $search = null): LengthAwarePaginator
     {
-        return $drafts->query()->where('status', JobDraftStatus::Draft)->latest('updated_at')->orderByDesc('id')->paginate(25, page: $page);
+        $query = $drafts->query()->where('status', JobDraftStatus::Draft);
+        if ($newOnly) {
+            $query->whereNull('job_id');
+        }
+        if (filled($search)) {
+            $query->whereRaw("COALESCE(json_extract(data, '$.title'), '') LIKE ? ESCAPE '\\'", ['%'.addcslashes($search, '%_\\').'%']);
+        }
+
+        return $query->latest('updated_at')->orderByDesc('id')->paginate(25, page: $page);
     }
 
     public function editing(JobDrafts $drafts, int $job): array

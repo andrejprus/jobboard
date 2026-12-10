@@ -69,6 +69,22 @@ beforeEach(() => {
 });
 
 describe('FormLocationSelect', () => {
+    it('shows a decorative flag for country options and the selected country', async () => {
+        const wrapper = selected({ country: 'lt', region: null, city: null });
+        await flushPromises();
+        const input = wrapper.get('#my-location');
+        const selectedFlag = input.element.parentElement.querySelector('img');
+        expect(selectedFlag?.getAttribute('src')).toContain('/lt.svg');
+        expect(selectedFlag?.getAttribute('alt')).toBe('');
+
+        await input.trigger('focus');
+        const germany = wrapper.findAll('[role="option"]').find((option) => option.text().includes('Germany'));
+        expect(germany?.get('img').attributes('src')).toContain('/de.svg');
+        await choose(wrapper, 'Country', 'Germany');
+        expect(input.element.parentElement.querySelector('img')?.getAttribute('src')).toContain('/de.svg');
+        expect(wrapper.props('modelValue').country).toBe('DE');
+    });
+
     it('labels the location group and disables it only while unavailable', async () => {
         const wrapper = selected(undefined, { label: 'Work location', loading: true });
         const group = wrapper.get('fieldset');

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, globSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { parse } from 'vue/compiler-sfc';
@@ -120,6 +120,19 @@ function importsIn(file, content, template = '') {
         }
         if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword && ts.isStringLiteral(node.arguments[0])) {
             reference(file, node.arguments[0].text, true);
+        }
+        if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)
+            && node.expression.name.text === 'glob' && ts.isMetaProperty(node.expression.expression)
+            && node.expression.expression.keywordToken === ts.SyntaxKind.ImportKeyword) {
+            const [glob] = node.arguments;
+            const installedPackage = '/node_modules/';
+            if (glob && ts.isStringLiteral(glob) && glob.text.startsWith(installedPackage)) {
+                if (globSync(glob.text.slice(1), { cwd: root }).length === 0) {
+                    invalid.push(`Unresolved installed asset glob ${relative(file)} → ${glob.text}`);
+                } else {
+                    reference(file, glob.text.slice(installedPackage.length), true);
+                }
+            }
         }
         if (ts.isIdentifier(node)) identifiers.add(node.text);
         ts.forEachChild(node, walk);

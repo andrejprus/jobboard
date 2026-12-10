@@ -4,7 +4,8 @@ export const employerRoutes = [
         component: () => import('@/components/layouts/EmployerLayout.vue'),
         meta: { cabinet: 'employer', requiresAuth: true },
         children: [
-            { path: '', name: 'employer.dashboard', component: () => import('./pages/DashboardView.vue') },
+            { path: '', name: 'employer.dashboard', component: () => import('./pages/EmployerDashboard.vue') },
+            { path: 'onboarding', name: 'employer.onboarding', component: () => import('../onboarding/pages/OnboardingView.vue'), props: { audience: 'employer' } },
             { path: 'company', name: 'employer.company', component: () => import('../companies/pages/CompanyForm.vue') },
             { path: 'jobs', name: 'employer.jobs', component: () => import('../jobs/pages/JobsView.vue') },
             { path: 'jobs/new', name: 'employer.jobs.new', component: () => import('../jobs/pages/JobFormView.vue'), meta: { detail: true } },

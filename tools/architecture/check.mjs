@@ -8,6 +8,7 @@ const fail = (message) => { throw new Error(message); };
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
 for (const [command, args] of [
+    [process.execPath, ['tools/changelog/check.mjs']],
     [process.env.PHP_BIN || 'php', ['tools/architecture/backend.php']],
     [process.env.PHP_BIN || 'php', ['tools/architecture/modules.php']],
     [process.execPath, ['tools/architecture/frontend.mjs']],

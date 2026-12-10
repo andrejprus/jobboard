@@ -130,7 +130,7 @@ onMounted(() => { filters.load(); entries.load(); });
 </script>
 
 <template>
-  <section class="mx-auto max-w-screen-2xl space-y-4">
+  <section class="space-y-4">
     <PageHeader :title="copy.pages.references.title" :description="copy.pages.references.description">
       <template #actions><UiButton to="/admin/geography" variant="secondary">{{ text('title') }}</UiButton><UiButton v-if="canEdit" type="button" @click="edit()">{{ t('admin.ui.add-entry') }}</UiButton></template>
     </PageHeader>

@@ -11,6 +11,8 @@ return [
         'experience' => 'Experience',
         'education' => 'Education',
         'skills' => 'Skills',
+        'languages' => 'Languages',
+        'certifications' => 'Certifications',
     ],
     'errors' => [
         'store' => 'The resume could not be stored.',

@@ -79,6 +79,12 @@ return [
         'cover' => ['label' => 'Image de couverture'],
         'office' => ['label' => 'Photo du bureau'],
     ],
+    'company_size' => [
+        '0_9' => ['label' => '0 à 9 salariés'],
+        '10_49' => ['label' => '10 à 49 salariés'],
+        '50_249' => ['label' => '50 à 249 salariés'],
+        '250_plus' => ['label' => '250 salariés ou plus'],
+    ],
     'company_permission' => [
         'jobs_view' => ['label' => 'Offres d’emploi · Consultation'],
         'jobs_manage' => ['label' => 'Offres d’emploi · Gestion'],

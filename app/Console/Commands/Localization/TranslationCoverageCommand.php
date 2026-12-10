@@ -6,14 +6,27 @@ use App\Services\Localization\ManagedLanguage;
 use App\Services\TranslationManagement\TranslationCatalog;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\Console\Input\InputOption;
 
 final class TranslationCoverageCommand extends Command
 {
-    protected $signature = 'translations:coverage {--locale= : Restrict to one registered locale} {--missing : List missing keys}';
+    protected $name = 'translations:coverage';
 
     protected $aliases = ['translations:missing'];
 
-    protected $description = 'Measure direct translation coverage using installed files and published SQLite overrides';
+    protected function configureDefaults(): void
+    {
+        $this->setDescription(__('console.coverage.description'));
+    }
+
+    /** @return list<InputOption> */
+    protected function getOptions(): array
+    {
+        return [
+            new InputOption('locale', null, InputOption::VALUE_OPTIONAL, __('console.coverage.locale')),
+            new InputOption('missing', null, InputOption::VALUE_NONE, __('console.coverage.missing')),
+        ];
+    }
 
     public function handle(TranslationCatalog $catalog, ManagedLanguage $languages): int
     {

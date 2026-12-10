@@ -1,5 +1,7 @@
 <script setup>
+import { FormField, FormInput, FormSelect } from '@/components/forms';
 import UiButton from '@/components/ui/UiButton.vue';
+import { ModerationStatus } from '@/generated/enums';
 import { exportUsers as downloadUsers, listCatalog } from '@/modules/admin/api';
 import { useLanguageStore } from '@/stores/language';
 import { computed, reactive, ref, watch } from 'vue';
@@ -15,6 +17,17 @@ import { download } from '../download';
 const copy = useCopy();
 const props = defineProps({ page: { type: String, required: true } });
 const auth = useAuthStore();
+const language = useLanguageStore();
+const { text: uiText } = language;
+const statusGroups = {
+    users: 'account_status',
+    candidates: 'candidate_admin_status',
+    companies: 'company_verification_status',
+    verification: 'company_verification_status',
+    jobs: 'job_lifecycle',
+    applications: 'application_status',
+    moderation: 'report_status',
+};
 const definition = computed(() => props.page === 'verification' ? { ...catalogs.companies, ...catalogs.verification } : catalogs[props.page]);
 const fields = reactive({ search: '', status: '', moderation_status: '', role: '' });
 const pagination = reactive({ page: 1, sort: undefined, direction: 'desc' });
@@ -27,6 +40,22 @@ const exportError = ref('');
 const columns = computed(() => definition.value.detail
     ? [...definition.value.columns, { key: 'detail', labelKey: 'common.ui.details' }]
     : definition.value.columns);
+const statusOptions = computed(() => enumChoices(statusGroups[props.page], definition.value.statuses));
+const roleOptions = computed(() => enumChoices('cabinet', definition.value.roles));
+const moderationOptions = computed(() => enumChoices('moderation_status', Object.values(ModerationStatus)));
+
+function enumChoices(group, values = []) {
+    return values.map((value) => ({ value, label: readableValue(group, value, language, group) }));
+}
+
+function displayValue(key, value) {
+    const group = key === 'status' ? statusGroups[props.page] : {
+        role: 'cabinet',
+        verification_status: 'company_verification_status',
+        moderation_status: 'moderation_status',
+    }[key];
+    return readableValue(key, value, language, group);
+}
 
 const { data, meta, loading, error, load } = useAdminQuery((signal) => listCatalog(definition.value.detail || `/${props.page}`, {
     params: Object.fromEntries(Object.entries({ ...fields, ...pagination }).filter(([, value]) => value !== '')),
@@ -69,7 +98,7 @@ async function mediaError(failure) {
     try {
         return JSON.parse(await failure.response?.data?.text()).message;
     } catch {
-        return 'Could not export the catalog.';
+        return uiText('admin.record.feedback.exportFailed');
     }
 }
 
@@ -84,11 +113,10 @@ watch(() => props.page, () => {
     applyFilters();
 }, { immediate: true });
 
-const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
-  <section class="mx-auto max-w-screen-2xl space-y-4">
+  <section class="space-y-4">
     <PageHeader :title="copy.pages[page].title" :description="copy.pages[page].description">
       <template v-if="page === 'users' && auth.can('admin.users.export')" #actions>
         <UiButton variant="secondary" :aria-expanded="exportVisible" @click="exportVisible = !exportVisible">{{ uiText('admin.ui.export-csv') }}</UiButton>
@@ -104,34 +132,25 @@ const { text: uiText } = useLanguageStore();
     </form>
 
     <form v-if="definition.search || definition.statuses" class="ui-surface flex flex-wrap items-end gap-3 p-4" :aria-label="uiText('admin.ui.catalog-filters')" @submit.prevent="applyFilters">
-      <label v-if="definition.search" class="w-full min-w-0 text-sm font-medium text-secondary sm:flex-1">{{ uiText('common.ui.search') }}
-        <input v-model.trim="fields.search" type="search" maxlength="255" class="form-control mt-1" />
-      </label>
-      <label v-if="definition.statuses" class="text-sm font-medium text-secondary">{{ uiText('common.ui.status') }}
-        <select v-model="fields.status" class="form-control mt-1">
-          <option value="">{{ uiText('common.ui.all-statuses') }}</option>
-          <option v-for="status in definition.statuses" :key="status" :value="status">{{ readableValue('status', status) }}</option>
-        </select>
-      </label>
-      <label v-if="definition.roles" class="text-sm font-medium text-secondary">{{ uiText('common.ui.role') }}
-        <select v-model="fields.role" class="form-control mt-1">
-          <option value="">{{ uiText('admin.ui.all-roles') }}</option>
-          <option v-for="role in definition.roles" :key="role" :value="role">{{ readableValue('role', role) }}</option>
-        </select>
-      </label>
-      <label v-if="page === 'jobs'" class="text-sm font-medium text-secondary">{{ uiText('navigation.admin.moderation') }}
-        <select v-model="fields.moderation_status" class="form-control mt-1">
-          <option value="">{{ uiText('admin.ui.all-decisions') }}</option>
-          <option v-for="status in ['approved', 'hidden', 'rejected', 'corrections_requested']" :key="status" :value="status">{{ readableValue('moderation_status', status) }}</option>
-        </select>
-      </label>
+      <FormField v-if="definition.search" :label="uiText('common.ui.search')" class="w-full min-w-0 sm:flex-1">
+        <FormInput v-model.trim="fields.search" type="search" maxlength="255" />
+      </FormField>
+      <FormField v-if="definition.statuses" :label="uiText('common.ui.status')">
+        <FormSelect v-model="fields.status" :options="statusOptions" :placeholder="uiText('common.ui.all-statuses')" />
+      </FormField>
+      <FormField v-if="definition.roles" :label="uiText('common.ui.role')">
+        <FormSelect v-model="fields.role" :options="roleOptions" :placeholder="uiText('admin.ui.all-roles')" />
+      </FormField>
+      <FormField v-if="page === 'jobs'" :label="uiText('navigation.admin.moderation')">
+        <FormSelect v-model="fields.moderation_status" :options="moderationOptions" :placeholder="uiText('admin.ui.all-decisions')" />
+      </FormField>
       <UiButton type="submit">{{ uiText('common.ui.apply-filters') }}</UiButton>
     </form>
 
     <UiDataTable :columns="columns" :rows="data ?? []" :caption="copy.pages[page].title" :loading="loading" :error="error"
       :page="meta?.current_page ?? 1" :last-page="meta?.last_page ?? 1" :total="meta?.total ?? null" :sort="sort"
       @retry="load" @sort="applySort" @update:page="showPage">
-      <template v-for="column in definition.columns" :key="column.key" #[`cell-${column.key}`]="{ value }">{{ readableValue(column.key, value) }}</template>
+      <template v-for="column in definition.columns" :key="column.key" #[`cell-${column.key}`]="{ value }">{{ displayValue(column.key, value) }}</template>
       <template #cell-detail="{ row }">
         <UiButton type="button" variant="secondary" size="sm" :aria-expanded="selected?.id === row.id" @click="selected = selected?.id === row.id ? null : row">{{ uiText('common.ui.open') }}</UiButton>
       </template>

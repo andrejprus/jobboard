@@ -11,10 +11,10 @@ use App\Actions\Jobs\SaveJobFormChanges;
 use App\Actions\Jobs\UpdateJobDraft;
 use App\Enums\Jobs\JobFormIntent;
 use App\Http\Requests\Companies\CompanyFilterRequest;
-use App\Http\Requests\Companies\CompanyPageRequest;
 use App\Http\Requests\Jobs\CreateJobDepartmentRequest;
 use App\Http\Requests\Jobs\DeleteJobDraftRequest;
 use App\Http\Requests\Jobs\JobFormOptionsRequest;
+use App\Http\Requests\Jobs\ListJobDraftsRequest;
 use App\Http\Requests\Jobs\PublishJobFormRequest;
 use App\Http\Requests\Jobs\StoreJobDraftRequest;
 use App\Http\Requests\Jobs\UpdateJobDraftRequest;
@@ -52,9 +52,12 @@ final readonly class JobFormController
         return (new JobDepartmentResource($create->handle($company, $request->validated('name'))))->response()->setStatusCode(201);
     }
 
-    public function index(CompanyPageRequest $request, CompanyContext $context): CompactPageCollection
+    public function index(ListJobDraftsRequest $request, CompanyContext $context): CompactPageCollection
     {
-        $rows = $this->query->drafts($this->drafts($request, $context), $request->pageNumber());
+        $rows = $this->query->drafts(
+            $this->drafts($request, $context), $request->pageNumber(),
+            $request->safe()->boolean('new_only'), $request->validated('search'),
+        );
 
         return new CompactPageCollection($rows, JobDraftListResource::class);
     }

@@ -13,6 +13,7 @@ use App\Http\Requests\Companies\CompanyFilterRequest;
 use App\Http\Requests\Companies\CompanyPageRequest;
 use App\Http\Resources\Candidates\CandidateDirectoryPageResource;
 use App\Http\Resources\Candidates\CandidateEmployerResource;
+use App\Http\Resources\Candidates\CandidateInvitationJobResource;
 use App\Http\Resources\Candidates\CandidateInvitationResource;
 use App\Http\Resources\Candidates\CandidateMatchResource;
 use App\Http\Resources\Candidates\CandidatePublicResource;
@@ -21,7 +22,9 @@ use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use App\Queries\Candidates\CandidateDirectory;
+use App\Queries\Candidates\CandidateInvitationJobs;
 use App\Services\CompanyTeams\CompanyAccess;
+use App\Services\Recruitment\RecruitmentScope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -31,9 +34,11 @@ class CandidateController extends Controller
     {
         $data = $request->validated();
         $company = $this->company($request->user(), $request->companyId());
-        $candidates = $directory->paginate($company, $data, $request->location(), $request->pageNumber())->withQueryString();
+        $candidates = $request->routeIs('audience.employer.candidate-search')
+            ? $directory->search(new RecruitmentScope($company, $request->user()), $data, $request->location(), $request->pageNumber())
+            : $directory->paginate($company, $data, $request->location(), $request->pageNumber());
 
-        return new CandidateDirectoryPageResource($candidates, $company->id);
+        return new CandidateDirectoryPageResource($candidates->withQueryString(), $company->id);
     }
 
     public function match(CompanyPageRequest $request, string $id, MatchCandidates $match): JsonResponse|CandidateMatchResource
@@ -58,6 +63,15 @@ class CandidateController extends Controller
     public function publicShow(Request $request, int $candidate, CandidateDirectory $directory): CandidatePublicResource
     {
         return new CandidatePublicResource($directory->details(null, $candidate, $request->user('sanctum')));
+    }
+
+    public function invitationJobs(CompanyPageRequest $request, int $candidate, CandidateInvitationJobs $jobs): JsonResponse
+    {
+        $actor = $request->user();
+        $company = $this->company($actor, $request->companyId());
+        $page = $jobs->forCandidate(new RecruitmentScope($company, $actor), $candidate, $request->pageNumber());
+
+        return CandidateInvitationJobResource::collection($page->withQueryString())->response()->header('Cache-Control', 'private, no-store');
     }
 
     public function invite(InviteCandidateRequest $request, int $candidate, CandidateDirectory $directory, InviteCandidate $invite): JsonResponse

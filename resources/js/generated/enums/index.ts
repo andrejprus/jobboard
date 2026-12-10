@@ -115,6 +115,12 @@ export const CandidateAdminStatus = {
 } as const;
 export type CandidateAdminStatus = (typeof CandidateAdminStatus)[keyof typeof CandidateAdminStatus];
 
+export const CandidateApplicationGroup = {
+    Active: "active",
+    InReview: "in_review",
+} as const;
+export type CandidateApplicationGroup = (typeof CandidateApplicationGroup)[keyof typeof CandidateApplicationGroup];
+
 export const CandidateApplicationStatus = {
     Submitted: "submitted",
     Reviewing: "reviewing",
@@ -185,6 +191,14 @@ export const CompanyReviewAction = {
     Restore: "restore",
 } as const;
 export type CompanyReviewAction = (typeof CompanyReviewAction)[keyof typeof CompanyReviewAction];
+
+export const CompanySize = {
+    UnderTen: "0-9",
+    TenToFortyNine: "10-49",
+    FiftyToTwoHundredFortyNine: "50-249",
+    AtLeastTwoHundredFifty: "250-plus",
+} as const;
+export type CompanySize = (typeof CompanySize)[keyof typeof CompanySize];
 
 export const CompanyVerificationStatus = {
     Pending: "pending",
@@ -296,6 +310,16 @@ export const JobDateFilter = {
     Month: 30,
 } as const;
 export type JobDateFilter = (typeof JobDateFilter)[keyof typeof JobDateFilter];
+
+export const JobDiscoveryKind = {
+    Categories: "categories",
+    Subcategories: "subcategories",
+    Professions: "professions",
+    Countries: "countries",
+    Regions: "regions",
+    Cities: "cities",
+} as const;
+export type JobDiscoveryKind = (typeof JobDiscoveryKind)[keyof typeof JobDiscoveryKind];
 
 export const JobDraftStatus = {
     Draft: "draft",
@@ -460,6 +484,45 @@ export const OfferStatus = {
 } as const;
 export type OfferStatus = (typeof OfferStatus)[keyof typeof OfferStatus];
 
+export const OnboardingOperation = {
+    Visit: "visit",
+    Skip: "skip",
+    Review: "review",
+    Finish: "finish",
+} as const;
+export type OnboardingOperation = (typeof OnboardingOperation)[keyof typeof OnboardingOperation];
+
+export const OnboardingStep = {
+    Identity: "identity",
+    Profession: "profession",
+    Skills: "skills",
+    Location: "location",
+    Preferences: "preferences",
+    Salary: "salary",
+    Resume: "resume",
+    Privacy: "privacy",
+    Company: "company",
+    Legal: "legal",
+    Office: "office",
+    Industry: "industry",
+    Size: "size",
+    Logo: "logo",
+    Description: "description",
+    Team: "team",
+    Verification: "verification",
+    Vacancy: "vacancy",
+} as const;
+export type OnboardingStep = (typeof OnboardingStep)[keyof typeof OnboardingStep];
+
+export const OnboardingStepState = {
+    Pending: "pending",
+    Done: "done",
+    Skipped: "skipped",
+    Submitted: "submitted",
+    Unavailable: "unavailable",
+} as const;
+export type OnboardingStepState = (typeof OnboardingStepState)[keyof typeof OnboardingStepState];
+
 export const PrivacyRequestKind = {
     Export: "export",
     Deletion: "deletion",
@@ -504,6 +567,7 @@ export const ProfileEntryType = {
 export type ProfileEntryType = (typeof ProfileEntryType)[keyof typeof ProfileEntryType];
 
 export const PublicEnumGroup = {
+    CompanySize: "company_size",
     JobSearchStatus: "job_search_status",
     JobSearchSort: "job_search_sort",
     JobWorkMode: "work_mode",
@@ -826,6 +890,7 @@ export const UserRole = {
 export type UserRole = (typeof UserRole)[keyof typeof UserRole];
 
 export const publicEnumChoices = {
+    [PublicEnumGroup.CompanySize]: [CompanySize.UnderTen, CompanySize.TenToFortyNine, CompanySize.FiftyToTwoHundredFortyNine, CompanySize.AtLeastTwoHundredFifty],
     [PublicEnumGroup.JobSearchStatus]: [JobSearchStatus.ActiveSearch, JobSearchStatus.OpenToOffers, JobSearchStatus.TemporarilyUnavailable, JobSearchStatus.NotInterested],
     [PublicEnumGroup.JobSearchSort]: [JobSearchSort.Relevance, JobSearchSort.Latest, JobSearchSort.Oldest, JobSearchSort.SalaryAsc, JobSearchSort.SalaryDesc],
     [PublicEnumGroup.JobWorkMode]: [JobWorkMode.Office, JobWorkMode.Hybrid, JobWorkMode.Remote],

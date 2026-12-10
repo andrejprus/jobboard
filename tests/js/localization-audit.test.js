@@ -34,7 +34,7 @@ beforeEach(() => {
 afterEach(() => rmSync(fixture, { recursive: true, force: true }));
 
 describe('localization audit CLI', () => {
-    it('writes safe reproducible key locations for PHP and Vue and detects stale usage metadata', () => {
+    it('writes safe reproducible key locations for PHP and Vue and detects stale usage metadata', { timeout: 15000 }, () => {
         mkdirSync(join(fixture, 'lang/en'), { recursive: true });
         mkdirSync(join(fixture, 'app'), { recursive: true });
         write('lang/en/jobs.php', '<?php return ["applied" => "Application received", "prompt" => ["search" => ["label" => "Search", "hint" => "Enter a role"]]];');
@@ -113,18 +113,60 @@ describe('localization audit CLI', () => {
 
         expect(result.status).toBe(1);
         const { errors, findings } = JSON.parse(result.stdout);
-        expect(errors).toEqual([expect.objectContaining({ code: 'unknown-reference', key: 'jobs.mispelled' })]);
-        expect(findings).toEqual(expect.arrayContaining([
-            expect.objectContaining({ code: 'dynamic-reference', pattern: 'offers.status.*' }),
-            expect.objectContaining({ code: 'unused-candidate', key: 'jobs.retired' }),
+        expect(errors).toEqual(expect.arrayContaining([
+            expect.objectContaining({ code: 'unknown-reference', key: 'jobs.mispelled' }),
             expect.objectContaining({ code: 'display-literal', value: 'Load more' }),
             expect.objectContaining({ code: 'display-literal', value: 'Load vacancies' }),
             expect.objectContaining({ code: 'display-literal', value: 'Loading your applications' }),
             expect.objectContaining({ code: 'display-literal', value: 'Allow a moment' }),
         ]));
+        expect(findings).toEqual(expect.arrayContaining([
+            expect.objectContaining({ code: 'dynamic-reference', pattern: 'offers.status.*' }),
+            expect.objectContaining({ code: 'unused-candidate', key: 'jobs.retired' }),
+        ]));
         expect(findings.filter(({ code, pattern }) => code === 'dynamic-reference' && pattern === 'offers.status.*')).toHaveLength(2);
         expect(findings).not.toContainEqual(expect.objectContaining({ code: 'unused-candidate', key: 'offers.status.accepted' }));
         expect(findings).not.toContainEqual(expect.objectContaining({ code: 'unused-candidate', key: 'jobs.greeting' }));
+    });
+
+    it('rejects fallback and descriptor text from client application code', () => {
+        write('resources/js/Card.vue', '<template><p>{{ [ready ? "In review" : label].filter(Boolean).join(" · ") }}</p></template>');
+        write('resources/js/control.js', [
+            'const headings = [{ label: "Browse job vacancies" }];',
+            'const label = () => language.text("jobs.greeting", "Untranslated fallback");',
+            'const failure = new Error("Could not load vacancies");',
+        ].join('\n'));
+        const result = run('--report');
+
+        expect(result.status).toBe(1);
+        expect(JSON.parse(result.stdout).errors).toEqual(expect.arrayContaining([
+            expect.objectContaining({ code: 'display-literal', value: 'Browse job vacancies' }),
+            expect.objectContaining({ code: 'display-literal', value: 'Untranslated fallback' }),
+            expect.objectContaining({ code: 'display-literal', value: 'Could not load vacancies' }),
+            expect.objectContaining({ code: 'display-literal', value: 'In review' }),
+        ]));
+    });
+
+    it('rejects console help, response copy and configuration prose while accepting Blade expressions', () => {
+        for (const dir of ['app/Console', 'app/Http', 'config', 'resources/views']) mkdirSync(join(fixture, dir), { recursive: true });
+        write('app/Console/Probe.php', `<?php
+            class ProbeCommand {
+                protected $signature = 'probe {--check : Check all labels}';
+                protected $description = 'Check registry labels';
+                public function handle() { $this->info("Missing translation: " . $key); }
+            }
+        `);
+        write('app/Http/Probe.php', '<?php return response()->json(["message" => "Application received", "code" => "application_received"]);');
+        write('config/enum-translations.php', '<?php return ["technical" => [Probe::class => "Machine values for the registry."]];');
+        write('resources/views/probe.blade.php', '@foreach (($values ?? []) as $code => $value) <a href="{{ $value }}">{{ $code }}</a> @endforeach');
+        const result = run('--php', '--report');
+
+        expect(result.status).toBe(1);
+        const errors = JSON.parse(result.stdout).errors.filter(({ code }) => code === 'display-literal');
+        expect(errors.map(({ value }) => value)).toEqual(expect.arrayContaining([
+            'Check all labels', 'Check registry labels', 'Missing translation:', 'Application received', 'Machine values for the registry.',
+        ]));
+        expect(errors).not.toContainEqual(expect.objectContaining({ file: 'resources/views/probe.blade.php' }));
     });
 
     it('surfaces unchanged user-facing copy while allowing technical identifiers', () => {

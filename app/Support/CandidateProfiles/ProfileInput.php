@@ -62,6 +62,12 @@ final class ProfileInput
     public static function entry(string $type, array $data): array
     {
         $data = self::aliases($data, self::ENTRY_ALIASES[$type] ?? []);
+        if ($type === 'work' && is_array($data['achievements'] ?? null)) {
+            if (! array_key_exists('achievement_items', $data)) {
+                $data['achievement_items'] = $data['achievements'];
+            }
+            unset($data['achievements']);
+        }
         if ($type === 'skill') {
             if (! array_key_exists('last_used_at', $data) && array_key_exists('last_used_date', $data)) {
                 $data['last_used_at'] = $data['last_used_date'];
@@ -88,6 +94,10 @@ final class ProfileInput
     public static function entryProjection(string $type, array $data): array
     {
         $visible = Arr::except($data, ['document_path', 'document_name', 'document', 'attachment_files']);
+        if ($type === 'work' && is_array($data['achievements_document'] ?? null)
+            && ($items = WorkAchievements::items($data['achievements_document'])) !== null) {
+            $visible['achievement_items'] = $items;
+        }
         foreach (self::ENTRY_ALIASES[$type] ?? [] as $external => $internal) {
             if (array_key_exists($internal, $visible)) {
                 $visible[$external] = $visible[$internal];

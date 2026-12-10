@@ -22,7 +22,7 @@ final class PlanMachineTranslationRequest extends FormRequest
             'locale' => FluentRule::string()->required()->regex(Fields::LOCALE_PATTERN),
             'provider' => FluentRule::enum(TranslationProvider::class)->required(),
             'selection' => FluentRule::enum(TranslationTaskSelection::class)->required(),
-            'domain' => FluentRule::enum(TranslationDomain::class)->nullable(),
+            'domain' => FluentRule::enum(TranslationDomain::class, fn ($rule) => $rule->except([TranslationDomain::Dictionaries]))->nullable(),
             'group' => Fields::text(64)->nullable()->regex('/\A[a-zA-Z0-9_-]+\z/'),
             'keys' => $this->input('selection') === TranslationTaskSelection::Selected->value
                 ? FluentRule::list()->required()->between(1, PlanMachineTranslation::MAX_KEYS)->each(Fields::text(160)->required()->distinct())

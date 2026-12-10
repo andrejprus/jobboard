@@ -105,18 +105,25 @@ final readonly class EmployerDashboardQuery
         $apps = ApplicationQuery::withCases($scope, CompanyAccess::ANALYTICS_VIEW)->toBase();
         $start = now()->startOfMonth()->subMonths(5);
         $applications = (clone $apps)->where('applications.created_at', '>=', $start)->select([])
-            ->selectRaw("strftime('%Y-%m', applications.created_at) AS month, COUNT(*) AS applications, 0 AS hires")
+            ->selectRaw("strftime('%Y-%m', applications.created_at) AS month, COUNT(*) AS applications, 0 AS hires, 0 AS publications")
             ->groupBy('month');
         $firstHires = $this->transitions($scope, CompanyAccess::ANALYTICS_VIEW)->where('steps.public_status', 'hired')
             ->selectRaw('steps.application_id, MIN(steps.created_at) AS hired_at')->groupBy('steps.application_id');
         $hires = DB::query()->fromSub($firstHires, 'first_hires')->where('hired_at', '>=', $start)
-            ->selectRaw("strftime('%Y-%m', hired_at) AS month, 0 AS applications, COUNT(*) AS hires")->groupBy('month');
-        $events = DB::query()->fromSub($applications->unionAll($hires), 'events')
-            ->selectRaw('month, SUM(applications) AS applications, SUM(hires) AS hires')->groupBy('month')->get()->keyBy('month');
+            ->selectRaw("strftime('%Y-%m', hired_at) AS month, 0 AS applications, COUNT(*) AS hires, 0 AS publications")->groupBy('month');
+        $publications = (clone $jobs)->toBase()->whereBetween('job_listings.published_at', [$start, now()])->select([])
+            ->selectRaw("strftime('%Y-%m', job_listings.published_at) AS month, 0 AS applications, 0 AS hires, COUNT(*) AS publications")
+            ->groupBy('month');
+        $events = DB::query()->fromSub($applications->unionAll($hires)->unionAll($publications), 'events')
+            ->selectRaw('month, SUM(applications) AS applications, SUM(hires) AS hires, SUM(publications) AS publications')
+            ->groupBy('month')->get()->keyBy('month');
         $trend = [];
         for ($offset = 0; $offset < 6; $offset++) {
             $month = $start->copy()->addMonths($offset)->format('Y-m');
-            $trend[] = ['month' => $month, 'applications' => (int) ($events[$month]->applications ?? 0), 'hires' => (int) ($events[$month]->hires ?? 0)];
+            $trend[] = [
+                'month' => $month, 'applications' => (int) ($events[$month]->applications ?? 0),
+                'hires' => (int) ($events[$month]->hires ?? 0), 'publications' => (int) ($events[$month]->publications ?? 0),
+            ];
         }
 
         $perJob = (clone $apps)->select([])->selectRaw("applications.job_id, COUNT(*) AS applications,
@@ -129,13 +136,19 @@ final readonly class EmployerDashboardQuery
             ->orderByDesc('applications')->orderByDesc('views')->orderByDesc('job_listings.id')->limit(5)->get();
 
         return [
-            'application_conversion_rate' => $views === 0 ? null : round(100 * $total / $views, 1),
+            'application_conversion_rate' => self::conversion($total, $views),
             'trend' => $trend,
             'jobs' => $rows->map(static fn (object $row): array => [
                 'id' => (int) $row->id, 'title' => $row->title, 'views' => (int) $row->views,
                 'applications' => (int) $row->applications, 'hires' => (int) $row->hires,
+                'application_conversion_rate' => self::conversion((int) $row->applications, (int) $row->views),
             ])->all(),
         ];
+    }
+
+    private static function conversion(int $applications, int $views): ?float
+    {
+        return $views === 0 ? null : round(100 * $applications / $views, 1);
     }
 
     private function activity(RecruitmentScope $scope, array $abilities): array
@@ -153,9 +166,13 @@ final readonly class EmployerDashboardQuery
             ->unionAll(DB::table('companies')->where('id', $scope->company->id)->select('user_id'));
 
         return DB::query()->fromSub($stages->unionAll($events), 'feed')->join('users as actors', 'actors.id', '=', 'feed.actor_id')
+            ->leftJoin('job_listings as event_jobs', fn ($join) => $join
+                ->on('event_jobs.id', '=', 'feed.subject_id')->where('feed.subject_type', 'job')
+                ->where('event_jobs.company_id', $scope->company->id))
             ->whereIn('feed.actor_id', $members)->orderByDesc('feed.created_at')->orderByDesc('feed.id')->orderBy('feed.kind')->limit(8)
-            ->get(['feed.kind', 'feed.id', 'feed.subject_type', 'feed.subject_id', 'feed.action', 'feed.job',
-                'feed.stage', 'feed.status', 'feed.created_at', 'actors.name as actor'])
+            ->select('feed.kind', 'feed.id', 'feed.subject_type', 'feed.subject_id', 'feed.action',
+                'feed.stage', 'feed.status', 'feed.created_at', 'actors.name as actor')
+            ->selectRaw('COALESCE(feed.job, event_jobs.title) AS job')->get()
             ->map(static fn (object $event): array => (array) $event)->all();
     }
 

@@ -8,19 +8,38 @@ use App\Rules\Fields;
 use App\Services\TranslationManagement\TranslationExchange;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Gate;
+use Symfony\Component\Console\Input\InputArgument;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 final class TranslationExportCommand extends Command
 {
-    protected $signature = 'translations:export
-        {locale : Registered target locale}
-        {file : New local destination file}
-        {--as-user= : Administrator account ID}
-        {--format= : JSON, CSV, XLSX, XLIFF or ZIP; inferred from the file by default}
-        {--group= : Translation group}
-        {--page= : Export a single import-sized page}';
+    protected $name = 'translations:export';
 
-    protected $description = 'Export the effective published translations available to the acting account';
+    protected function configureDefaults(): void
+    {
+        $this->setDescription(__('console.translation_export.description'));
+    }
+
+    /** @return list<InputArgument> */
+    protected function getArguments(): array
+    {
+        return [
+            new InputArgument('locale', InputArgument::REQUIRED, __('console.exchange.locale')),
+            new InputArgument('file', InputArgument::REQUIRED, __('console.translation_export.file')),
+        ];
+    }
+
+    /** @return list<InputOption> */
+    protected function getOptions(): array
+    {
+        return [
+            new InputOption('as-user', null, InputOption::VALUE_OPTIONAL, __('console.exchange.as_user')),
+            new InputOption('format', null, InputOption::VALUE_OPTIONAL, __('console.exchange.format')),
+            new InputOption('group', null, InputOption::VALUE_OPTIONAL, __('console.translation_export.group')),
+            new InputOption('page', null, InputOption::VALUE_OPTIONAL, __('console.translation_export.page')),
+        ];
+    }
 
     public function handle(TranslationExchange $exchange): int
     {

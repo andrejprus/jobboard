@@ -1,0 +1,148 @@
+import { expect, test } from '@playwright/test';
+import { signIn } from './helpers';
+
+test('public page content and the changelog panels line up with the header', async ({ page }) => {
+    for (const width of [1600, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const route of ['/changelog', '/jobs', '/about', '/contact']) {
+            await page.goto(route);
+            await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
+
+            const layout = await page.evaluate(() => {
+                const edges = (element, padded = false) => {
+                    const box = element.getBoundingClientRect();
+                    const styles = getComputedStyle(element);
+                    return padded
+                        ? [box.left + parseFloat(styles.paddingLeft), box.right - parseFloat(styles.paddingRight)]
+                        : [box.left, box.right];
+                };
+                const header = edges(document.querySelector('.public-navigation'), true);
+                const content = edges(document.querySelector('main > .ui-container'), true);
+                const changelog = document.getElementById('changelog-title')?.closest('section');
+                const panels = changelog ? [...changelog.querySelectorAll('form, ol')] : [];
+                const footer = edges(document.querySelector('footer > .ui-container'), true);
+
+                return { header, content, footer, panels: panels.map((panel) => edges(panel)),
+                    overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+            });
+
+            for (const edges of [layout.content, layout.footer, ...layout.panels]) {
+                expect(edges[0]).toBeCloseTo(layout.header[0], 0);
+                expect(edges[1]).toBeCloseTo(layout.header[1], 0);
+            }
+            if (route === '/changelog') expect(layout.panels).toHaveLength(2);
+            expect(layout.overflow).toBe(false);
+        }
+    }
+});
+
+test('the public footer opens the Lithuanian change history without switching the site language', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+
+    const footer = page.getByRole('contentinfo');
+    const language = footer.getByTestId('footer-language');
+    await expect(language).toHaveValue('en');
+
+    const link = footer.getByRole('link', { name: 'Pakeitimų istorija' });
+    await expect(link).toHaveAttribute('lang', 'lt');
+    await link.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL('/changelog');
+
+    const history = page.getByRole('region', { name: 'Pakeitimų istorija' });
+    await expect(history).toHaveAttribute('lang', 'lt');
+    await expect(history.getByRole('heading', { level: 1 })).toHaveText('Pakeitimų istorija');
+    const dates = history.locator('time');
+    await expect(dates.last()).toHaveAttribute('datetime', '2026-12-09');
+    await expect(dates.last()).toHaveText('2026 m. gruodžio 9 d.');
+    const chronology = await dates.evaluateAll((items) => items.map((item) => item.dateTime));
+    expect(chronology).toEqual([...new Set(chronology)].sort().reverse());
+
+    const recent = history.getByRole('region', { name: '2026 m. gruodžio 10 d.', exact: true });
+    const initial = history.getByRole('region', { name: '2026 m. gruodžio 9 d.', exact: true });
+    await expect(recent.getByRole('heading', { level: 3 })).toHaveText([
+        'Svetainė ir paieška', 'Paskyra ir svetainės naudojimas', 'Darbo ieškantiems',
+        'Darbdaviams', 'Administratoriams', 'Kalbos ir vertimai', 'Svetainės priežiūra',
+    ]);
+    await expect(initial.getByRole('heading', { name: 'Kalbos ir vertimai' })).toHaveCount(0);
+    await expect(initial.getByText(/^Sukurta pirmoji „JobBoard“ versija\./)).toBeVisible();
+    await expect(recent.getByText(/paskirti vertėjus/)).toBeVisible();
+    await expect(recent.getByText(/Kiekvienos dienos pakeitimai suskirstyti pagal sritis/)).toBeVisible();
+    await expect(recent.getByText(/Peržiūrėta visa pakeitimų istorija/)).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(link).toHaveAttribute('aria-current', 'page');
+
+    for (const locale of ['lt', 'de']) {
+        await language.selectOption(locale);
+        await expect(page.locator('html')).toHaveAttribute('lang', locale);
+        await expect(history.getByRole('heading', { level: 1 })).toHaveText('Pakeitimų istorija');
+        await expect(link).toHaveAttribute('lang', 'lt');
+    }
+
+    const response = await page.reload();
+    expect(response?.ok()).toBe(true);
+    await expect(history.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test('administrators can read the change history from the public site', async ({ page }) => {
+    await signIn(page, 'admin');
+    await expect(page).toHaveURL(/\/admin(?:\/|$)/);
+    await page.getByTestId('back-to-site').click();
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Pakeitimų istorija' }).click();
+    await expect(page).toHaveURL('/changelog');
+    await expect(page.getByRole('heading', { name: 'Administratoriams' }).first()).toBeVisible();
+});
+
+test('finds a Lithuanian update with combined filters and restores a shared address', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto('/changelog');
+
+    const journal = page.getByRole('region', { name: 'Pakeitimų istorija', exact: true });
+    const filters = journal.getByRole('form', { name: 'Pakeitimų paieška' });
+    const search = filters.getByRole('searchbox', { name: 'Paieškos žodžiai' });
+    await filters.getByLabel('Sritis').selectOption({ label: 'Darbo ieškantiems' });
+    await filters.getByLabel('Data').selectOption('2026-12-10');
+    await search.fill('PERSKAITYTUS PRANESIMUS');
+    await search.press('Enter');
+
+    const matches = journal.getByRole('region', { name: '2026 m. gruodžio 10 d.', exact: true });
+    await expect(matches.getByRole('heading', { level: 3 })).toHaveText('Darbo ieškantiems');
+    await expect(matches.getByText(/^Pranešimų sąraše/)).toBeVisible();
+    await expect(journal.locator('time')).toHaveCount(1);
+    await expect(journal.getByRole('status')).toHaveText('Rastas 1 įrašas.');
+    expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({
+        q: 'PERSKAITYTUS PRANESIMUS', section: 'jobSeekers', date: '2026-12-10',
+    });
+
+    const response = await page.reload();
+    expect(response?.ok()).toBe(true);
+    await expect(search).toHaveValue('PERSKAITYTUS PRANESIMUS');
+    await expect(filters.getByLabel('Sritis')).toHaveValue('jobSeekers');
+    await expect(filters.getByLabel('Data')).toHaveValue('2026-12-10');
+    await expect(matches.getByText(/^Pranešimų sąraše/)).toBeVisible();
+
+    await search.fill('žodis-be-rezultatų');
+    await filters.getByRole('button', { name: 'Rodyti' }).click();
+    await expect(journal.getByRole('status')).toHaveText('Pakeitimų nerasta.');
+    await expect(journal.locator('time')).toHaveCount(0);
+
+    await page.goBack();
+    await expect(search).toHaveValue('PERSKAITYTUS PRANESIMUS');
+    await expect(matches.getByText(/^Pranešimų sąraše/)).toBeVisible();
+
+    await filters.getByRole('button', { name: 'Išvalyti filtrus' }).click();
+    await expect(page).toHaveURL('/changelog');
+    await expect(search).toHaveValue('');
+    await expect(search).toBeFocused();
+    await expect(journal.locator('time[datetime="2026-12-09"]')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+    await page.goto('/changelog?date=invalid&section=unknown&q=one&q=two');
+    await expect(search).toHaveValue('');
+    await expect(filters.getByLabel('Sritis')).toHaveValue('');
+    await expect(filters.getByLabel('Data')).toHaveValue('');
+    await expect(journal.locator('time[datetime="2026-12-09"]')).toBeVisible();
+});

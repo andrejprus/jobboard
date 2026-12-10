@@ -1,0 +1,169 @@
+import json
+import logging
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+
+from pyftpdlib.authorizers import DummyAuthorizer
+from pyftpdlib.handlers import FTPHandler
+from pyftpdlib.log import config_logging
+from pyftpdlib.servers import FTPServer
+
+
+PROJECT = Path(__file__).resolve().parents[2]
+
+
+def write(root, path, content):
+    file = root / path
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(content, encoding='utf-8')
+    return file
+
+
+class DeployCommandTest(unittest.TestCase):
+    def setUp(self):
+        config_logging(level=logging.CRITICAL)
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.domain = Path(folder.name) / 'server' / 'domains' / 'jobboard.test'
+        self.release = Path(folder.name) / 'release'
+        self.block_upload = False
+        self.protected = {
+            'jobboard/.env': 'APP_KEY=server-only',
+            'jobboard/database/database.sqlite': 'existing database fixture',
+            'jobboard/storage/app/private/resumes/id.pdf': 'existing user file',
+            'jobboard/bootstrap/cache/config.php': 'existing cache',
+            'jobboard/app/local-only.php': 'unknown server file',
+            'public_html/.well-known/acme-challenge/test': 'server verification',
+            'public_html/build/assets/operator-added.txt': 'unknown public file',
+        }
+        for path, content in self.protected.items():
+            write(self.domain, path, content)
+        for path in (
+            'jobboard/app/Providers/AppServiceProvider.php', 'jobboard/bootstrap/app.php',
+            'jobboard/composer.lock', 'jobboard/config/app.php', 'jobboard/routes/web.php', 'jobboard/vendor/autoload.php',
+            'public_html/index.php', 'public_html/.htaccess',
+        ):
+            write(self.release, path, 'synthetic release fixture')
+        write(self.domain, 'public_html/build/assets/old-asset.js', 'legacy asset')
+        self.vite(self.domain, 'old-asset.js')
+        self.vite(self.release, 'first-asset.js')
+        write(self.release, 'jobboard/app/retired.php', 'tracked source from first release')
+
+        case = self
+
+        class Handler(FTPHandler):
+            def ftp_RNTO(self, path):
+                if case.block_upload and Path(path).name == 'new-entry.php':
+                    self.respond('550 Synthetic write failure.')
+                    return
+                return super().ftp_RNTO(path)
+
+        authorizer = DummyAuthorizer()
+        authorizer.add_user('fixture', 'synthetic-password', str(Path(folder.name) / 'server'), perm='elradfmw')
+        Handler.authorizer = authorizer
+        self.server = FTPServer(('127.0.0.1', 0), Handler)
+        self.port = self.server.socket.getsockname()[1]
+        stop = threading.Event()
+
+        def serve():
+            while not stop.is_set():
+                self.server.ioloop.loop(timeout=0.05, blocking=False)
+
+        thread = threading.Thread(target=serve)
+        thread.start()
+        self.addCleanup(self.server.close_all)
+        self.addCleanup(thread.join, 3)
+        self.addCleanup(stop.set)
+
+    def vite(self, root, filename):
+        write(root, f'public_html/build/assets/{filename}', f'asset {filename}')
+        write(root, 'public_html/build/manifest.json', json.dumps({'app.js': {'file': f'assets/{filename}'}}))
+
+    def deploy(self, option, directory='/domains/jobboard.test', build=False):
+        release_args = [] if build else ['--release-dir', str(self.release)]
+        return subprocess.run(
+            [sys.executable, '-u', str(PROJECT / 'tools/deployment/ftp_release.py'), *release_args, option],
+            cwd=self.release.parent,
+            env={**os.environ, 'PYTHONUNBUFFERED': '1', 'DEPLOY_FTP_HOST': '127.0.0.1',
+                 'DEPLOY_FTP_PORT': str(self.port), 'DEPLOY_FTP_MODE': 'ftp', 'DEPLOY_FTP_USER': 'fixture',
+                 'DEPLOY_FTP_PASSWORD': 'synthetic-password', 'DEPLOY_FTP_DIRECTORY': directory},
+            stdin=subprocess.DEVNULL, text=True, capture_output=True, timeout=180 if build else 30,
+        )
+
+    def assert_protected(self):
+        for path, content in self.protected.items():
+            self.assertEqual((self.domain / path).read_text(encoding='utf-8'), content, path)
+
+    def test_preview_and_publish_then_clean_up_only_release_files(self):
+        preview = self.deploy('--dry-run')
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        self.assertIn('public_html/build/assets/old-asset.js', preview.stdout)
+        self.assertTrue((self.domain / 'public_html/build/assets/old-asset.js').is_file())
+        self.assertFalse((self.domain / 'jobboard/app/retired.php').exists())
+        self.assertFalse((self.domain / 'jobboard/.deploy-manifest.json').exists())
+
+        first = self.deploy('--apply')
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertIn('Осталось файлов', first.stdout)
+        self.assertIn('До конца загрузки', first.stdout)
+        self.assertFalse((self.domain / 'public_html/build/assets/old-asset.js').exists())
+        self.assertTrue((self.domain / 'jobboard/app/retired.php').is_file())
+
+        (self.release / 'jobboard/app/retired.php').unlink()
+        (self.release / 'public_html/build/assets/first-asset.js').unlink()
+        self.vite(self.release, 'second-asset.js')
+        update = self.deploy('--apply')
+        self.assertEqual(update.returncode, 0, update.stderr)
+        self.assertFalse((self.domain / 'jobboard/app/retired.php').exists())
+        self.assertFalse((self.domain / 'public_html/build/assets/first-asset.js').exists())
+        self.assertTrue((self.domain / 'public_html/build/assets/second-asset.js').is_file())
+        self.assert_protected()
+
+        repeat = self.deploy('--apply')
+        self.assertEqual(repeat.returncode, 0, repeat.stderr)
+        self.assertIn('К загрузке 0 файлов', repeat.stdout)
+        self.assertIn('К удалению 0 файлов', repeat.stdout)
+        self.assertNotIn('synthetic-password', first.stdout + first.stderr)
+
+    def test_failed_transfer_preserves_old_files_and_retry_recovers(self):
+        first = self.deploy('--apply')
+        self.assertEqual(first.returncode, 0, first.stderr)
+        (self.release / 'jobboard/app/retired.php').unlink()
+        write(self.release, 'jobboard/app/new-entry.php', 'next release')
+        self.block_upload = True
+        failure = self.deploy('--apply')
+        self.assertNotEqual(failure.returncode, 0)
+        self.assertIn('new-entry.php', failure.stderr)
+        self.assertTrue((self.domain / 'jobboard/app/retired.php').is_file())
+        self.assertFalse((self.domain / 'jobboard/app/new-entry.php').exists())
+        self.assertFalse((self.domain / 'jobboard/.jobboard-deploy.lock').exists())
+        self.assert_protected()
+
+        self.block_upload = False
+        retry = self.deploy('--apply')
+        self.assertEqual(retry.returncode, 0, retry.stderr)
+        self.assertFalse((self.domain / 'jobboard/app/retired.php').exists())
+        self.assertEqual((self.domain / 'jobboard/app/new-entry.php').read_text(), 'next release')
+        self.assert_protected()
+
+    def test_invalid_remote_manifest_prevents_changes(self):
+        manifest = write(self.domain, 'jobboard/.deploy-manifest.json', json.dumps({
+            'version': 1, 'files': {'jobboard/storage/app/private/resumes/id.pdf': '0' * 64}, 'pending': [],
+        }))
+        result = self.deploy('--apply')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('манифест', result.stderr.lower())
+        self.assertTrue(manifest.is_file())
+        self.assertTrue((self.domain / 'public_html/build/assets/old-asset.js').is_file())
+        self.assert_protected()
+
+    def test_refuses_account_confined_to_the_web_root(self):
+        result = self.deploy('--apply', directory='/domains/jobboard.test/public_html')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('FTP-аккаунту нужен доступ', result.stderr)
+        self.assertFalse((self.domain / 'public_html/jobboard').exists())

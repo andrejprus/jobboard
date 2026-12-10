@@ -41,13 +41,17 @@ final readonly class OfferLifecycle
     public static function assertManualStageAllowed(Application $application, int $company, ApplicationStatus $status): void
     {
         $latest = RecruitmentOffers::forApplication($application, $company)->orderByDesc('version')->first(['status', 'expires_on']);
-        $allowed = match ($latest?->displayStatus()) {
+        ApiProblem::unless(self::allowsManualStage($latest?->displayStatus(), $status), 409, 'recruitment_offers.stage_conflict');
+    }
+
+    public static function allowsManualStage(?OfferStatus $offer, ApplicationStatus $status): bool
+    {
+        return match ($offer) {
             null => true,
             OfferStatus::Sent => $status === ApplicationStatus::Offer,
             OfferStatus::Accepted => $status !== ApplicationStatus::Offer,
             default => ! in_array($status, [ApplicationStatus::Offer, ApplicationStatus::OfferAccepted, ApplicationStatus::Hired], true),
         };
-        ApiProblem::unless($allowed, 409, 'recruitment_offers.stage_conflict');
     }
 
     public function withdrawWithApplication(Application $application): void

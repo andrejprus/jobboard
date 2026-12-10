@@ -2,9 +2,10 @@
 import { useLanguageStore } from '@/stores/language';
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
+import { FormField, FormSelect } from '@/components/forms';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
-import { field, panel, secondaryButton, useWorkspaceData } from '../../../composables/employerWorkspace';
+import { panel, secondaryButton, useWorkspaceData } from '../../../composables/employerWorkspace';
 
 const route = useRoute();
 const template = ref('');
@@ -24,11 +25,9 @@ const { text: uiText } = useLanguageStore();
   <PageHeader :title="uiText('employer.ui.compare-applicant-scorecards')" :description="uiText('employer.scorecards.compareIntro')">
     <template #actions><RouterLink :to="scoped('/employer/candidates')" :class="secondaryButton">{{ uiText('employer.ui.back-to-applicants') }}</RouterLink></template>
   </PageHeader>
-  <label v-if="ids.length >= 2" class="mb-5 block max-w-xs space-y-1 text-sm"><span>{{ uiText('employer.ui.template') }}</span>
-    <select v-model="template" :class="field">
-      <option value="">{{ uiText('employer.ui.choose-a-template') }}</option><option v-for="item in templates ?? []" :key="item.id" :value="item.id">{{ item.name }}</option>
-    </select>
-  </label>
+  <FormField v-if="ids.length >= 2" class="mb-5 max-w-xs" :label="uiText('employer.ui.template')">
+    <FormSelect v-model="template" :options="templates ?? []" :placeholder="uiText('employer.ui.choose-a-template')" />
+  </FormField>
   <WorkspaceStatus :loading="loading" :error="error" @retry="load">
     <div :class="panel" class="overflow-x-auto">
       <table v-if="scores?.length" class="w-full divide-y divide-subtle text-left text-sm">

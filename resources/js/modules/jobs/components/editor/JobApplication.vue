@@ -4,7 +4,7 @@ import { useLanguageStore } from '@/stores/language';
 import { FormCheckbox, FormEmailInput, FormNumberInput, FormSelect } from '@/components/forms';
 import { UiButton, UiHeading } from '@/components/ui';
 import JobField from '@/components/jobs/JobField.vue';
-import JobTextList from '@/components/jobs/JobTextList.vue';
+import FormTextList from '@/components/forms/FormTextList.vue';
 import { enumRows } from '../../schemas/jobFormFields';
 
 const props = defineProps({ form: Object, options: Object, errors: Object });
@@ -55,7 +55,7 @@ const { text: uiText } = useLanguageStore();
         <JobField v-model="item.type" :name="`screening_questions.${index}.type`" :label="uiText('jobForm.ui.answer-type')" :errors="errors" :control="FormSelect"
           :options="enumRows(options.question_types, uiText)" />
         <JobField v-if="[ScreeningQuestionType.Single, ScreeningQuestionType.Multiple].includes(item.type)" :name="`screening_questions.${index}.choices`" :label="uiText('jobForm.ui.answer-choices')"
-          :description="uiText('jobForm.application.choiceRequirements')" :errors="errors"><JobTextList v-model="item.choices" /></JobField>
+          :description="uiText('jobForm.application.choiceRequirements')" :errors="errors"><FormTextList v-model="item.choices" /></JobField>
         <div v-if="item.type === ScreeningQuestionType.Number" class="grid gap-4 sm:grid-cols-2">
           <JobField v-model="item.min" :name="`screening_questions.${index}.min`" :label="uiText('jobForm.ui.minimum-answer')" :errors="errors" :control="FormNumberInput" step="any" />
           <JobField v-model="item.max" :name="`screening_questions.${index}.max`" :label="uiText('jobForm.ui.maximum-answer')" :errors="errors" :control="FormNumberInput" step="any" />

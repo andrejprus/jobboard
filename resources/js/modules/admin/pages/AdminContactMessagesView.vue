@@ -67,7 +67,7 @@ async function resolve(id: number) {
 </script>
 
 <template>
-  <section class="mx-auto max-w-5xl space-y-5">
+  <section class="space-y-5">
     <PageHeader :title="t('navigation.admin.contact-messages')" :description="t('admin.contact.description')" />
     <FormField class="max-w-xs" :label="t('common.ui.status')" :disabled="saving !== null">
       <FormSelect v-model="status" :options="statusOptions" />

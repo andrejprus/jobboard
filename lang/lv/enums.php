@@ -79,6 +79,12 @@ return [
         'cover' => ['label' => 'Vāka attēls'],
         'office' => ['label' => 'Biroja fotoattēls'],
     ],
+    'company_size' => [
+        '0_9' => ['label' => '0–9 darbinieki'],
+        '10_49' => ['label' => '10–49 darbinieki'],
+        '50_249' => ['label' => '50–249 darbinieki'],
+        '250_plus' => ['label' => '250 vai vairāk darbinieku'],
+    ],
     'company_permission' => [
         'jobs_view' => ['label' => 'Vakances · Skatīšana'],
         'jobs_manage' => ['label' => 'Vakances · Pārvaldība'],
@@ -106,7 +112,7 @@ return [
         'restore' => ['label' => 'Atjaunot'],
     ],
     'company_verification_status' => [
-        'pending' => ['label' => 'Gaida'],
+        'pending' => ['label' => 'Gaida pārbaudi'],
         'documents_requested' => ['label' => 'Pieprasīti dokumenti'],
         'verified' => ['label' => 'Pārbaudīts'],
         'rejected' => ['label' => 'Noraidīts'],
@@ -342,7 +348,7 @@ return [
     ],
     'recruitment_report_group' => [
         'summary' => ['label' => 'Kopsavilkums'],
-        'month' => ['label' => 'Mēness'],
+        'month' => ['label' => 'Mēnesis'],
         'job' => ['label' => 'Vakance'],
         'source' => ['label' => 'Pieteikuma avots'],
     ],
@@ -451,7 +457,7 @@ return [
     ],
     'task_status' => [
         'open' => ['label' => 'Atvērts'],
-        'in_progress' => ['label' => 'Progresīvi'],
+        'in_progress' => ['label' => 'Procesā'],
         'done' => ['label' => 'Pabeigts'],
     ],
     'team_member_role' => [

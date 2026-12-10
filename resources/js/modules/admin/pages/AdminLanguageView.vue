@@ -152,7 +152,7 @@ onMounted(languages.load);
 </script>
 
 <template>
-  <section class="mx-auto max-w-screen-2xl space-y-4">
+  <section class="space-y-4">
     <PageHeader :title="uiText('translations.settings.title')" :description="uiText('translations.settings.description')">
       <template #actions><UiButton :disabled="busy" type="button" @click="edit({})">{{ uiText('common.ui.add-language') }}</UiButton></template>
     </PageHeader>

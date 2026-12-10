@@ -2,6 +2,7 @@
 
 namespace App\Rules\Companies;
 
+use App\Enums\Companies\CompanySize;
 use App\Models\Companies\CompanyProfile;
 use App\Rules\Fields;
 use App\Rules\ValidPhoneNumber;
@@ -14,7 +15,7 @@ final class CompanyFields
 {
     private const ALIASES = [
         'website_url' => 'website',
-        'company_size' => 'size',
+        'address' => 'office_address',
         'employees_count' => 'employee_count',
         'company_history' => 'history',
         'company_history_document' => 'history_document',
@@ -46,7 +47,7 @@ final class CompanyFields
     {
         return [
             'name' => Fields::text(200)->min(2)->required()->when(! $create, fn ($rule) => $rule->sometimes()),
-            'description' => Fields::text(20000)->nullable(),
+            'description' => Fields::text(CompanyProfile::DESCRIPTION_LIMIT)->nullable(),
             'website' => Fields::safeUrl(255)->nullable(),
             'logo' => Fields::safeUrl(255)->nullable(),
         ];
@@ -81,6 +82,7 @@ final class CompanyFields
             'industry_id' => Fields::id()->nullable()->rule(Rule::exists('reference_entries', 'id')->where('kind', 'industries')
                 ->where(fn ($query) => $query->where('active', true)->orWhere('id', $current?->industry_id))),
             'size' => Fields::text(100)->nullable(),
+            'company_size' => Fields::text(20)->nullable()->rule(Rule::enum(CompanySize::class)),
             'employee_count' => FluentRule::integer()->nullable()->between(0, 100000000),
             'founded_year' => FluentRule::integer()->nullable()->between(1000, now()->year),
             'phone' => Fields::text(100)->nullable()->rule(new ValidPhoneNumber($country)),
@@ -109,6 +111,11 @@ final class CompanyFields
 
     public static function documents(array $data): array
     {
+        if (array_key_exists('company_size', $data)) {
+            $data['size'] = $data['company_size'];
+            unset($data['company_size']);
+        }
+
         foreach (CompanyProfile::DOCUMENT_FIELDS as $documentKey) {
             $field = Str::beforeLast($documentKey, '_document');
             if (isset($data[$documentKey])) {
@@ -126,6 +133,6 @@ final class CompanyFields
 
     private static function narrativeLimit(string $field): int
     {
-        return $field === 'description' ? 20000 : 10000;
+        return $field === 'description' ? CompanyProfile::DESCRIPTION_LIMIT : 10000;
     }
 }

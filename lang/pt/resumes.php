@@ -11,6 +11,8 @@ return [
         'experience' => 'Experiência',
         'education' => 'Formação',
         'skills' => 'Competências',
+        'languages' => 'Idiomas',
+        'certifications' => 'Certificações',
     ],
     'errors' => [
         'store' => 'Não foi possível guardar o currículo.',

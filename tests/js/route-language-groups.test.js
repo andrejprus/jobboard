@@ -12,6 +12,7 @@ it('requests only translation groups that the API can serve', () => {
         { name: 'candidate.jobs', meta: { cabinet: 'candidate' } },
         { name: 'admin.languages', meta: { cabinet: 'admin' } },
         { name: 'admin.translation-terminology', meta: { cabinet: 'admin' } },
+        { name: 'employer.pipeline', meta: { cabinet: 'employer' } },
         ...['admin', 'candidate', 'employer'].map((cabinet) => ({ meta: { cabinet } })),
     ];
 
@@ -19,4 +20,5 @@ it('requests only translation groups that the API can serve', () => {
         expect(groups.length).toBeLessThanOrEqual(24);
         for (const group of groups) expect(installed.has(group), group).toBe(true);
     }
+    expect(routeLanguageGroups({ name: 'employer.pipeline', meta: { cabinet: 'employer' } })).toContain('enums');
 });

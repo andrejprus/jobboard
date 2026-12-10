@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\CandidateProfiles\Candidate;
 
+use App\Enums\CandidateProfiles\JobSearchStatus;
 use App\Services\CandidateProfiles\ProfileAssets;
 use App\Support\CandidateProfiles\ProfileInput;
 use Illuminate\Http\Request;
@@ -13,6 +14,7 @@ class CandidatePrivateResource extends JsonResource
     {
         $data = ProfileInput::profileProjection($this->resource['profile']);
         $user = $this->resource['user'];
+        $status = $data['job_preferences']['job_search_status'] ?? null;
         if ($user->preferred_locale !== null) {
             $data['preferred_locale'] = $user->preferred_locale;
         }
@@ -25,6 +27,7 @@ class CandidatePrivateResource extends JsonResource
             'id' => $this->resource['user']->id,
             'name' => $this->resource['user']->name,
             'email' => $this->resource['user']->email,
+            'job_search_status' => is_string($status) ? JobSearchStatus::tryFrom($status)?->value : null,
             'profile' => $data ?: new \stdClass,
             'completion' => $this->resource['completion'],
             'skills' => $this->resource['skills'],

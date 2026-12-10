@@ -1,0 +1,32 @@
+{
+    "title": "Pakeitimų istorija",
+    "intro": "Raskite „JobBoard“ pakeitimus pagal sritį, datą arba paieškos žodžius.",
+    "filters": {
+        "label": "Pakeitimų paieška",
+        "query": "Paieškos žodžiai",
+        "section": "Sritis",
+        "date": "Data",
+        "allSections": "Visos sritys",
+        "allDates": "Visos datos",
+        "apply": "Rodyti",
+        "clear": "Išvalyti filtrus"
+    },
+    "results": {
+        "count": {
+            "one": "Rastas {count} įrašas.",
+            "few": "Rasti {count} įrašai.",
+            "other": "Rasta {count} įrašų."
+        },
+        "none": "Pakeitimų nerasta.",
+        "hint": "Pabandykite kitus paieškos žodžius arba išvalykite filtrus."
+    },
+    "sections": {
+        "website": "Svetainė ir paieška",
+        "account": "Paskyra ir svetainės naudojimas",
+        "jobSeekers": "Darbo ieškantiems",
+        "employers": "Darbdaviams",
+        "administrators": "Administratoriams",
+        "translations": "Kalbos ir vertimai",
+        "maintenance": "Svetainės priežiūra"
+    }
+}

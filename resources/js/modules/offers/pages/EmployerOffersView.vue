@@ -27,7 +27,7 @@ const columns = [
     :loading="loading" :error="error" :empty-title="t('employer.workspace.noOffers')"
     :page="meta.current_page ?? page" :last-page="meta.last_page ?? 1" :total="meta.total ?? null" @retry="load" @update:page="page = $event">
     <template #cell-title="{ row }">
-      <RouterLink :to="{ ...scoped(`/employer/applications/${row.application_id}`), hash: '#job-offers' }" class="font-semibold text-info hover:underline">{{ row.title }}</RouterLink>
+      <RouterLink :to="scoped(`/employer/applications/${row.application_id}`, { panel: 'offers' })" class="font-semibold text-info hover:underline">{{ row.title }}</RouterLink>
     </template>
     <template #cell-status="{ row }">
       <UiStatusBadge :status="row.status" :label="t('offers.status.' + row.status)" />

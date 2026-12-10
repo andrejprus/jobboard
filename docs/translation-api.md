@@ -3,7 +3,7 @@
 | Маршрут относительно `/api/v1` | Назначение |
 | --- | --- |
 | `GET /public/languages` | Активные языки, направление письма, код и название. Следующая страница указана в `Link`. |
-| `GET /public/translations/{locale}` | С `groups[]` возвращает эффективный словарь и `group_revisions`. Запрос без групп сохраняет прежний контракт публикаций. |
+| `GET /public/translations/{locale}` | С `groups[]` возвращает эффективный словарь и `group_revisions`. Необязательная карта `plural_locales` указывает грамматическую локаль унаследованных сообщений с формами. Запрос без групп сохраняет прежний контракт публикаций. |
 | `GET /public/translations-manifest/{locale}` | Версии выбранных групп. `If-None-Match` возвращает `304` при неизменном представлении. |
 | `GET /public/enums/{group}` | Стабильные публичные `value` и локализованные `label` из разрешённых групп. |
 | `GET/PUT /admin/languages` с локалью при записи | Настройки языков, покрытие и цепочка fallback. |
@@ -13,6 +13,11 @@
 | `GET /admin/translation-workspace/audit` | Прямое покрытие, устаревшие ключи, недавние публикации и кандидаты на ручную проверку для `locale` и необязательной `domain`. Подчиняется назначенной области переводчика. |
 | `GET /admin/translation-workspace/history` | История по `locale` и `key`. |
 | `GET /admin/translation-workspace/enums[/{group}]` | Группы и разрешённые варианты с прямым покрытием. |
+| `GET /admin/translation-workspace/dictionaries` | Доступные локали и поддерживаемые справочники для области `dictionaries`. |
+| `GET /admin/translation-workspace/dictionaries/{kind}` | Страница записей и их полей для `locale`, необязательного `q` и `page`. |
+| `GET /admin/translation-workspace/dictionaries/{kind}/{entry}/{field}/history` | История поля по `locale` и `page`. |
+| `PUT /admin/translation-workspace/dictionaries/{kind}/{entry}/{field}` | Черновик с `locale`, `text`, `expected_revision` и необязательным `comment`. |
+| `POST /admin/translation-workspace/dictionaries/{kind}/{entry}/{field}/{transition}` | Ревью, одобрение, отклонение, публикация или восстановление версии. |
 | `PUT /admin/translation-workspace/drafts` | Черновик с `expected_revision`. |
 | `POST /admin/translation-workspace/{transition}` | `review`, `approve`, `reject`, `publish`, `restore` и `reset` по правам и состоянию. |
 | `POST /admin/translation-workspace/bulk` | Атомарный переход для выбранных строк одного языка. |
@@ -31,6 +36,6 @@
 | `POST /admin/content/{slug}/{locale}/revisions/{transition}` | Применяет переход с ожиданием указанной редакции. Для возврата предыдущего текста используется `restore_revision`. |
 | `GET /admin/translation-terminology/languages` | Языки для выбора с флагом `available_as_target`. |
 | `GET/POST /admin/translation-terminology/glossary`, `PATCH/DELETE /admin/translation-terminology/glossary/{entry}` | Выдача и изменение терминов по языковым парам. |
-| `POST /admin/translation-terminology/memory` | Поиск по `target_locale`, `source_text` и необязательной `domain`. Текст передаётся в теле запроса. |
+| `POST /admin/translation-terminology/memory` | Поиск по `target_locale`, `source_text` и необязательной `domain`. При `include_similar: true` строки включают `match` и `score`. Текст передаётся в теле запроса. |
 
 Закрытые маршруты используют сессию, CSRF, ограничения частоты и предметные права. Ошибка конфликта редакции возвращает `409`, проверка формы возвращает `422`. `translations/{locale}` под `/admin` обслуживает прежний интерфейс снимков опубликованных строк и требует отдельного права владельца. Строки рабочего пространства включают язык и хеш исходника, формат, пространство имён, относительные положения обнаруженных ссылок и признак достоверности ссылки. Оболочка и машинные значения сохраняются. [OpenAPI](api-contracts/openapi.json) · [Рабочий процесс](translation-workflow.md)

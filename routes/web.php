@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Identity\VerificationController;
+use App\Http\Controllers\Jobs\Web\JobDiscoveryPageController;
 use App\Http\Controllers\Jobs\Web\JobPageController;
 use App\Http\Middleware\Localization\UseManagedLanguage;
 use App\Http\Routing\RouteId;
@@ -19,6 +20,16 @@ Route::middleware(UseManagedLanguage::class)->group(function () {
     Route::get('/reset-password/{token}', fn () => response()->view('app', ['noIndex' => true])->withHeaders([
         'Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer',
     ]))->where('token', '[a-fA-F0-9]{64}')->name('password.reset');
+
+    Route::get('/job-categories/{kind?}/{entry?}', JobDiscoveryPageController::class)
+        ->whereIn('kind', ['categories', 'subcategories', 'professions'])
+        ->where(RouteId::constraints('entry'))->name('web.discovery.taxonomy');
+    Route::get('/job-locations/{kind?}/{entry?}', JobDiscoveryPageController::class)
+        ->whereIn('kind', ['countries', 'regions', 'cities'])
+        ->where(RouteId::constraints('entry'))->name('web.discovery.geography');
+
+    Route::get('/{directory}/{unmatched}', fn () => response()->view('app', ['noIndex' => true], 404))
+        ->whereIn('directory', ['job-categories', 'job-locations'])->where('unmatched', '.+');
 
     Route::get('/jobs/{slug}', JobPageController::class)->name('web.jobs.show');
     Route::view('/candidates/{candidate}', 'app', ['noIndex' => true])->where(RouteId::constraints('candidate'));

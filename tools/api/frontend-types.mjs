@@ -6,14 +6,22 @@ const target = fileURLToPath(new URL('../../resources/js/types/openapi.generated
 const pending = new Set([
     'AccountResponse', 'AdminDashboardResponse', 'ApplicationSubmissionResponse', 'CandidateApplicationDetailResponse', 'CandidateApplicationPage', 'CandidateApplicationResponse',
     'CandidatePrivacyChanges', 'CandidatePrivacyResponse',
+    'PlatformSettingsChanges', 'PlatformSettingsResponse', 'PublicPlatformSettingsResponse',
+    'WorkExperienceInput', 'ResumeDraftPreview',
     'CandidateActivityStatsResponse', 'CandidateDashboardResponse', 'CandidateJobSearchPage', 'CandidateOfferInboxResponse', 'CandidateOfferPage', 'CandidateOfferResponse', 'CandidatePrivateProfileResponse', 'CandidateProfileEntryPage', 'CandidateProfileEntryResponse', 'CandidateResumePage', 'CandidateResumeResponse', 'CandidateWorkPreferencesResponse', 'EmployerApplicationResponse', 'ResumeAccessHistoryResponse', 'ResumeMetadata', 'WorkExperienceOrderRequest', 'WorkExperienceOrderResponse',
     'ContactMessagePage', 'ContactMessageRequest', 'ContactMessageResponse', 'ContactReceiptResponse',
     'CompanyInvitationIssuedResponse', 'CompanyInvitationPreviewResponse', 'CompanyInvitationRequest', 'CompanyMemberResponse', 'CompanyTeamDepartmentPage', 'CompanyMediaResponse', 'CompanyProfileChanges', 'EmployerCompanyResponse', 'BulkJobActionRequest', 'BulkJobActionResponse', 'EmployerJobManagementPage', 'EmployerJobResponse', 'JobRecruitmentChanges', 'JobRecruitmentResponse', 'EmployerOfferResponse', 'JobCardStatesResponse', 'JobEditorDraftResponse',
     'JobEditorFormInput', 'EmployerAddCandidateSearchListMembers', 'EmployerCandidateSearchListResponse', 'EmployerCreateCandidateSearchList',
     'EmployerFavoriteCandidatesPage', 'EmployerSavedSearchRequest', 'EmployerSavedSearchResponse',
-    'PublicCompanyResponse', 'PublicHomeResponse', 'PublicJobPage', 'PublicReferencePage', 'SavedJobSearchResponse', 'SimilarJobsResponse', 'TwoFactorResponse',
+    'EmployerCandidateSearchPage', 'EmployerCandidateDetailResponse', 'EmployerCandidateInvitationJobPage', 'EmployerCandidateInvitationRequest',
+    'EmployerCandidateInvitationResponse', 'EmployerStartCandidateConversationRequest', 'EmployerStartCandidateConversationResponse',
+    'OnboardingResponse', 'OnboardingUpdate', 'JobDiscoveryNode', 'JobDiscoveryResponse', 'PublicCompanyDirectoryResponse', 'PublicCompanyResponse', 'PublicHomeResponse', 'PublicJobPage', 'PublicReferencePage', 'SavedJobSearchPage', 'SavedJobSearchResponse', 'SimilarJobsResponse', 'TwoFactorResponse',
+    'CandidateNotificationPage', 'ReadNotificationResponse',
+    'RecruitmentPipelineResponse',
     'MachineTranslationPreviewInput', 'MachineTranslationProvidersResponse', 'MachineTranslationTaskPage', 'MachineTranslationTaskResponse',
     'TranslationAuditResponse', 'TranslationProviderSettingsInput', 'TranslationProviderSettingsResponse', 'PlatformContentDraftInput',
+    'DictionaryTranslationDraftInput', 'DictionaryTranslationTransitionInput', 'DictionaryTranslationOptionsResponse',
+    'DictionaryTranslationPage', 'DictionaryTranslationResponse', 'DictionaryTranslationHistoryPage', 'TranslationMemorySearchResponse', 'TranslationMemorySearchInput',
     'PlatformContentRevisionPage', 'PlatformContentRevisionResponse', 'PlatformContentTransitionInput', 'PublishedLegalContentResponse',
 ]);
 const aliases = [];

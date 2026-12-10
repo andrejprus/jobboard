@@ -88,7 +88,10 @@ export function useChatWorkspace({ route, auth, selectedCompany }) {
         try {
             const { items, next } = await client.value.list(term.value, request.signal, listCursors.value[listPage.value]);
             if (request.signal.aborted) return false;
-            if (!Array.isArray(items)) throw new Error('Conversation list response is unavailable.');
+            if (!Array.isArray(items)) {
+                if (!quiet || !threads.value.length) listError.value = translate('messages.history.listFailed');
+                return false;
+            }
             listError.value = '';
             listNext.value = next;
             return updateThreads(items);
@@ -163,7 +166,7 @@ export function useChatWorkspace({ route, auth, selectedCompany }) {
         older.value = null;
         readThrough = null;
         blockBusy.value = false;
-        threadError.value = route.query.id != null && !id ? 'Conversation unavailable.' : '';
+        threadError.value = route.query.id != null && !id ? translate('messages.thread.unavailable') : '';
         earlierError.value = '';
         blockError.value = '';
         threadBusy.value = Boolean(id);

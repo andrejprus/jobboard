@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'achievement_length' => 'La lista de logros puede contener hasta :max caracteres en total.',
     'invalid_entry_fields' => 'Los campos del registro no son válidos.',
     'resume_hidden_company' => 'Quita esta empresa de la lista de empresas ocultas antes de compartir el currículum.',
     'resume_not_shareable' => 'Primero habilita la opción de compartir este currículum con las empresas.',

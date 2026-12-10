@@ -48,7 +48,10 @@ export const ChangingCountry = {
         const city = canvas.getByRole('combobox', { name: 'City' });
         await canvas.findByDisplayValue('Vilnius');
         await userEvent.click(country);
-        await userEvent.click(await canvas.findByRole('option', { name: /Latvija/ }));
+        const option = await canvas.findByRole('option', { name: /Latvija/ });
+        await expect(option.querySelector('img')).toHaveAttribute('alt', '');
+        await userEvent.click(option);
+        await expect(country.parentElement.querySelector('img')).toHaveAttribute('alt', '');
         await waitFor(async () => {
             await expect(region).toHaveValue('');
             await expect(city).toBeDisabled();

@@ -52,6 +52,9 @@ for (const audience of ['candidate', 'employer']) {
         expect((await Promise.all(geographyCookies)).flat()).toEqual([]);
         expect(account.cabinet).toBe(audience);
         if (audience === 'employer') expect(account.company.name).toBe('Workflow Test Company');
+        await page.getByRole('link', { name: 'Continue to your workspace', exact: true }).click();
+        await expect(page).toHaveURL(new RegExp(`/${audience}/onboarding(?:\\?|$)`));
+        await expect(page.getByRole('heading', { name: 'Getting started', level: 1 })).toBeVisible();
     });
 }
 
@@ -77,7 +80,10 @@ test('a guest can reset a password and sign in with the new passphrase', async (
     const passphrase = 'time to choose a memorable phrase';
     await page.goto(`/reset-password/${'a'.repeat(64)}?email=${encodeURIComponent(email)}`);
     await expect(page.getByLabel('Email address')).toHaveValue(email);
-    await page.locator('#password').fill(passphrase);
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.evaluate((value) => navigator.clipboard.writeText(value), passphrase);
+    await page.locator('#password').press('ControlOrMeta+v');
+    await expect(page.locator('#password')).toHaveValue(passphrase);
     await page.getByRole('button', { name: 'Show password' }).first().press('Enter');
     await expect(page.locator('#password')).toHaveAttribute('type', 'text');
     await page.getByRole('button', { name: 'Hide password' }).press('Enter');
@@ -121,10 +127,12 @@ test('password recovery accepts the request and a candidate is denied platform a
 
 test('switches the locale and keeps it across a full reload', async ({ page }) => {
     await page.goto('/');
-    await page.getByLabel('Interface language').selectOption('ru');
+    const language = page.getByTestId('interface-language');
+    await expect(language).toHaveAccessibleName('Interface language');
+    await language.selectOption('ru');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
     await expect(page.getByRole('navigation', { name: 'Основная навигация' }).getByRole('link', { name: 'Компании', exact: true })).toBeVisible();
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
-    await expect(page.getByTestId('interface-language')).toHaveValue('ru');
+    await expect(language).toHaveValue('ru');
 });

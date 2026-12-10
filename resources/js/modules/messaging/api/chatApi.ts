@@ -3,6 +3,12 @@ import { nextPageParameters } from '@/api/pagination';
 import type { AxiosProgressEvent } from 'axios';
 import type { ApiEnvelope } from '@/types/api';
 import type { ChatAttempt, ChatConversation, ChatHistory, ChatId, ChatMessage, ChatPermission } from '../types/chat';
+import type { EmployerStartCandidateConversationRequest, EmployerStartCandidateConversationResponse } from '@/types/openapi.generated';
+
+export async function startCandidateConversation(input: EmployerStartCandidateConversationRequest) {
+    const response = await api.post<EmployerStartCandidateConversationResponse>('/v1/employer/messages', input);
+    return response.data;
+}
 
 type HistoryQuery = { before?: number; after?: number };
 

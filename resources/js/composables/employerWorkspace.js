@@ -29,28 +29,29 @@ export function useWorkspaceData(path, options = {}) {
     const hasNext = computed(() => Boolean(response.value?.links?.next));
     let controller;
 
-    async function fetchPage(append) {
+    async function fetchPage(append, preserve = false) {
         const page = append ? (meta.value.current_page ?? 1) + 1 : 1;
         controller?.abort();
         const active = new AbortController();
         controller = active;
         const endpoint = typeof path === 'function' ? path() : path;
-        if (!append) {
+        if (!append && !preserve) {
             data.value = null;
             response.value = null;
             meta.value = {};
         }
         error.value = '';
-        if (!endpoint) {
+        if (!endpoint && !options.request) {
             loading.value = false;
             return;
         }
 
         loading.value = true;
         try {
-            const result = await employerApi.get(endpoint, {
+            const config = {
                 params: { ...params.value, ...options.filters?.(), ...(append ? { page } : {}) }, signal: active.signal,
-            });
+            };
+            const result = options.request ? await options.request(config) : await employerApi.get(endpoint, config);
             if (controller !== active) return;
             data.value = append ? [...data.value, ...result.data] : result.data;
             response.value = result;
@@ -63,11 +64,12 @@ export function useWorkspaceData(path, options = {}) {
     }
 
     const load = () => fetchPage(false);
+    const refresh = () => fetchPage(false, true);
     const loadNext = () => hasNext.value && !loading.value ? fetchPage(true) : undefined;
-    watch([companyId, () => typeof path === 'function' ? path() : path, () => options.filters?.()], load, { immediate: true });
+    watch([companyId, () => typeof path === 'function' ? path() : path, () => options.filters?.(), () => options.locale?.()], load, { immediate: true });
     onScopeDispose(() => controller?.abort());
 
-    return { data, meta, response, loading, error, load, hasNext, loadNext, params, scoped };
+    return { data, meta, response, loading, error, load, refresh, hasNext, loadNext, params, scoped };
 }
 
 export function useOperation() {

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'achievement_length' => 'The achievements list may contain up to :max characters in total.',
     'invalid_entry_fields' => 'Invalid entry fields.',
     'resume_hidden_company' => 'Remove this company from your hidden companies before sharing a resume.',
     'resume_not_shareable' => 'Set this resume to company sharing first.',

@@ -1,6 +1,7 @@
 <script setup>
 import { InterviewFormat, InterviewStatus } from '@/generated/enums';
 import FormError from '@/components/forms/FormError.vue';
+import FormDatePicker from '@/components/forms/FormDatePicker.vue';
 import { useFieldValidation } from '@/components/forms/validationErrors';
 import { scheduleInterview, updateInterview } from '@/modules/interviews/api';
 import { interviewFormatKey } from '@/modules/interviews/labels';
@@ -96,7 +97,7 @@ function save() {
         else await scheduleInterview({ ...values, application_id }, { params: params.value });
         edit(null);
         await load();
-    }, editing.value ? 'Interview updated.' : 'Interview invitation created.');
+    }, editing.value ? uiText('interviews.feedback.updated') : uiText('interviews.feedback.invitationCreated'));
 }
 
 function updateStatus(row, status) {
@@ -104,7 +105,7 @@ function updateStatus(row, status) {
         await updateInterview(row.id, { status }, { params: params.value });
         if (editing.value === row.id) edit(null);
         await load();
-    }, status === InterviewStatus.Completed ? 'Interview marked completed.' : 'Interview cancelled.');
+    }, status === InterviewStatus.Completed ? uiText('interviews.feedback.completed') : uiText('interviews.feedback.cancelled'));
 }
 
 const { text: uiText } = useLanguageStore();
@@ -122,8 +123,8 @@ const formatOptions = computed(() => Object.values(InterviewFormat).map(value =>
       <section :class="panel" aria-labelledby="scheduled-interviews">
         <h2 id="scheduled-interviews" class="font-semibold">{{ uiText('employer.ui.scheduled-interviews') }}</h2>
         <form class="my-4 flex flex-wrap items-end gap-3" @submit.prevent="updateDates">
-          <label class="block space-y-1 text-sm"><span>{{ uiText('employer.ui.from') }}</span><input v-model="from" type="date" :class="field"></label>
-          <label class="block space-y-1 text-sm"><span>{{ uiText('employer.ui.through') }}</span><input v-model="to" type="date" :class="field"></label>
+          <FormField :label="uiText('employer.ui.from')"><FormDatePicker v-model="from" /></FormField>
+          <FormField :label="uiText('employer.ui.through')"><FormDatePicker v-model="to" /></FormField>
           <button type="submit" :class="secondaryButton">{{ uiText('employer.ui.apply-dates') }}</button>
           <label class="flex items-center gap-2 self-center text-sm"><input v-model="mine" type="checkbox" @change="page = 1"> {{ uiText('employer.ui.my-calendar') }}</label>
         </form>

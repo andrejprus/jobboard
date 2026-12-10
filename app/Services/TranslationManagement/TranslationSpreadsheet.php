@@ -125,6 +125,9 @@ final class TranslationSpreadsheet
             $this->row($xml, $position++, $key, $text);
         }
         $xml->endDocument();
+        $title = trim(str_replace(['[', ']', ':', '*', '?', '/', '\\', "'"], ' ', __('runtime.translation_export.sheet')));
+        $title = mb_strcut(mb_convert_encoding($title, 'UTF-16LE', 'UTF-8'), 0, 62, 'UTF-16LE');
+        $title = htmlspecialchars(mb_convert_encoding($title, 'UTF-8', 'UTF-16LE') ?: '1', ENT_XML1 | ENT_QUOTES | ENT_DISALLOWED, 'UTF-8');
 
         return [
             '[Content_Types].xml' => '<?xml version="1.0" encoding="UTF-8"?>'
@@ -137,7 +140,7 @@ final class TranslationSpreadsheet
             '_rels/.rels' => $this->relationships('officeDocument', self::WORKBOOK),
             self::WORKBOOK => '<?xml version="1.0" encoding="UTF-8"?>'
                 .'<workbook xmlns="'.self::SHEET_NS.'" xmlns:r="'.self::REL_NS.'">'
-                .'<sheets><sheet name="Translations" sheetId="1" r:id="rId1"/></sheets></workbook>',
+                .'<sheets><sheet name="'.$title.'" sheetId="1" r:id="rId1"/></sheets></workbook>',
             self::WORKBOOK_RELS => $this->relationships('worksheet', 'worksheets/sheet1.xml'),
             self::DEFAULT_SHEET => $xml->outputMemory(),
         ];

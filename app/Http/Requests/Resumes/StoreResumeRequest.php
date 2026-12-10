@@ -11,7 +11,7 @@ final class StoreResumeRequest extends ResumeDocumentRequest
     {
         return [
             'title' => ResumeFields::title()->required(),
-            'language' => ResumeFields::catalogLanguage()->required(),
+            'language' => ResumeFields::catalogLanguage(requireKnown: true)->required(),
             'visibility' => ResumeFields::visibility()->sometimes(),
             'is_default' => FluentRule::boolean()->sometimes(),
         ];

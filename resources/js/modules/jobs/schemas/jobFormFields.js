@@ -106,24 +106,27 @@ export function hydrate(form = {}) {
     return values;
 }
 
-const stages = {
-    title: 'basics', category_id: 'basics', subcategory_id: 'basics', job_type_id: 'basics',
-    language: 'basics', work_format: 'basics', career_level: 'basics', department_id: 'basics',
-    recruiter_id: 'basics', priority: 'basics', openings: 'basics',
-    summary: 'description', description: 'description', hiring_process: 'description', hiring_process_document: 'description',
-    ...Object.fromEntries(Object.keys(taskLists).map((field) => [field, 'description'])),
-    benefit_codes: 'description',
-    salary: 'location', location: 'location',
-    education_level: 'qualifications', required_skill_ids: 'qualifications', preferred_skill_ids: 'qualifications',
-    experience_min: 'qualifications', experience_max: 'qualifications', languages: 'qualifications', certificates: 'qualifications',
-    conditions: 'conditions', expires_on: 'conditions', application: 'application', contact: 'application', screening_questions: 'application',
+const descriptiveFields = ['summary', 'description', 'hiring_process', 'hiring_process_document', ...Object.keys(taskLists), 'benefit_codes'];
+const fieldsByStage = {
+    basics: ['title', 'category_id', 'subcategory_id', 'job_type_id', 'language', 'work_format', 'career_level', 'department_id', 'recruiter_id', 'priority', 'openings'],
+    description: descriptiveFields,
+    location: ['salary', 'location'],
+    qualifications: ['education_level', 'required_skill_ids', 'preferred_skill_ids', 'experience_min', 'experience_max', 'languages', 'certificates'],
+    conditions: ['conditions', 'expires_on'],
+    application: ['application', 'contact', 'screening_questions'],
 };
+const stages = new Map(Object.entries(fieldsByStage).flatMap(([stage, fields]) => fields.map((field) => [field, stage])));
 
-export const fieldStage = (field) => stages[field.split('.')[0]] ?? 'preview';
+export const fieldStage = (field) => stages.get(field.split('.')[0]) ?? 'preview';
 export const fieldId = (field) => 'job-form-' + field.replaceAll('.', '-');
 
-export function lines(value) {
-    return String(value ?? '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+export function sectionSnapshots(form) {
+    return Object.fromEntries(Object.entries(fieldsByStage)
+        .map(([stage, fields]) => [stage, JSON.stringify(fields.map((field) => form[field]))]));
+}
+
+export function fieldSnapshot(form, field) {
+    return JSON.stringify(field.split('.').reduce((value, part) => value?.[part], form));
 }
 
 export const documentText = richTextPlain;

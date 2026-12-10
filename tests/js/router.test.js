@@ -152,10 +152,14 @@ describe('router', () => {
     });
 
     it('scrolls to the top on navigation and restores the saved position on back/forward', () => {
-        expect(scrollBehavior({}, {}, null)).toEqual({ top: 0 });
-        expect(scrollBehavior({ name: 'job-details', hash: '#apply' }, {}, null)).toBe(false);
-        expect(scrollBehavior({ name: 'job-details', hash: '#report' }, {}, null)).toBe(false);
-        expect(scrollBehavior({}, {}, { left: 0, top: 300 })).toEqual({ left: 0, top: 300 });
+        const from = router.resolve('/jobs');
+        expect(scrollBehavior(router.resolve('/companies'), from, null)).toEqual({ top: 0 });
+        expect(scrollBehavior(router.resolve('/jobs/position?action=apply'), from, null)).toBe(false);
+        expect(scrollBehavior(router.resolve('/jobs/position?action=report'), from, null)).toBe(false);
+        expect(scrollBehavior(router.resolve('/jobs/position?action=unknown'), from, null)).toEqual({ top: 0 });
+        expect(scrollBehavior(router.resolve('/?section=faq'), from, null)).toBe(false);
+        expect(scrollBehavior(router.resolve('/jobs?advanced=1'), from, null)).toBe(false);
+        expect(scrollBehavior(router.resolve('/companies'), from, { left: 0, top: 300 })).toEqual({ left: 0, top: 300 });
     });
 
     it('regression: login only redirects to paths on this site', () => {

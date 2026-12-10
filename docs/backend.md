@@ -1,6 +1,6 @@
 # Серверная разработка
 
-Проект использует PHP 8.6, Laravel, Sanctum и Eloquent. Проверяемые ограничения находятся в [composer.json](../composer.json) и lock-файле. PHP-классы сгруппированы сначала по назначению, затем по функциональному модулю. Например, вакансия использует `Actions/Jobs`, `Models/Jobs`, `Http/Requests/Jobs` и `Http/Controllers/Jobs`. Внутри HTTP-модуля вложенные `Admin`, `Candidate`, `Employer`, `Public` и `Web` обозначают соответствующую аудиторию, если ей нужен отдельный адаптер. [Каталог модулей](modules/catalog.md)
+Проект использует PHP 8.5 и более новые версии ветки 8.x, Laravel, Sanctum и Eloquent. Проверяемые ограничения находятся в [composer.json](../composer.json) и lock-файле. PHP-классы сгруппированы сначала по назначению, затем по функциональному модулю. Например, вакансия использует `Actions/Jobs`, `Models/Jobs`, `Http/Requests/Jobs` и `Http/Controllers/Jobs`. Внутри HTTP-модуля вложенные `Admin`, `Candidate`, `Employer`, `Public` и `Web` обозначают соответствующую аудиторию, если ей нужен отдельный адаптер. [Каталог модулей](modules/catalog.md)
 
 ## Расположение классов
 

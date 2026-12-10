@@ -62,7 +62,7 @@ function complete(id) {
 
 const { text: uiText } = useLanguageStore();
 const statusLabels = {
-    [TaskStatus.Open]: 'common.ui.open',
+    [TaskStatus.Open]: 'employer.tasks.status.open',
     [TaskStatus.InProgress]: 'employer.ui.in-progress',
     [TaskStatus.Done]: 'employer.ui.done',
 };

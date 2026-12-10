@@ -82,7 +82,7 @@ final class ProfileAndTeamActionsTest extends TestCase
         $data = RegistrationData::fromValidated([
             'first_name' => 'Asta', 'last_name' => 'Jonaitė', 'email' => 'asta@example.test',
             'password' => 'valid-password-123', 'preferred_locale' => 'lt', 'country_code' => 'LT',
-        ], Cabinet::Candidate);
+        ], Cabinet::Candidate, requiresTermsVersion: false);
 
         try {
             DB::transaction(function () use ($data) {

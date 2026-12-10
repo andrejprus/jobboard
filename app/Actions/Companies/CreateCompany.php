@@ -20,7 +20,7 @@ final class CreateCompany
     {
         $document = $data->descriptionDocument === null
             ? null
-            : RichTextDocument::document($data->descriptionDocument, 'description_document', 10000);
+            : RichTextDocument::document($data->descriptionDocument, 'description_document', CompanyProfile::DESCRIPTION_LIMIT);
         $attributes = $data->attributes;
         if ($document !== null) {
             $description = trim(RichTextDocument::plain($document));
@@ -31,7 +31,7 @@ final class CreateCompany
             return $this->create($actor, $data, $attributes, $document);
         } catch (UniqueConstraintViolationException $error) {
             if ($data->slug !== null && Company::query()->where('slug', $data->slug)->exists()) {
-                throw ValidationException::withMessages(['slug' => __('validation.unique', ['attribute' => 'slug'])]);
+                throw ValidationException::withMessages(['slug' => __('validation.unique', ['attribute' => __('validation.attributes.slug')])]);
             }
 
             throw $error;

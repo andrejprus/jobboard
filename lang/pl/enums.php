@@ -79,6 +79,12 @@ return [
         'cover' => ['label' => 'Zdjęcie w tle'],
         'office' => ['label' => 'Zdjęcie biura'],
     ],
+    'company_size' => [
+        '0_9' => ['label' => '0–9 pracowników'],
+        '10_49' => ['label' => '10–49 pracowników'],
+        '50_249' => ['label' => '50–249 pracowników'],
+        '250_plus' => ['label' => '250 lub więcej pracowników'],
+    ],
     'company_permission' => [
         'jobs_view' => ['label' => 'Oferty pracy · Podgląd'],
         'jobs_manage' => ['label' => 'Oferty pracy · Zarządzanie'],

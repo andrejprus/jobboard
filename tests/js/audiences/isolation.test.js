@@ -69,8 +69,8 @@ export function violationsFor(file, text) {
         } else if (to.kind === 'module') {
             // Only the router may load a cabinet's route configuration from outside that cabinet.
             const isRoutes = /\/routes(\.js)?$/.test(target);
-            if (!(from.rel === 'router/index.js' && isRoutes)) say(`${from.rel} imports module ${to.audience}`);
-        } else if (to.kind === 'layout' && from.rel !== 'router/index.js') {
+            if (!(from.rel === 'router/records.js' && isRoutes)) say(`${from.rel} imports module ${to.audience}`);
+        } else if (to.kind === 'layout' && from.rel !== 'router/records.js') {
             say(`${from.rel} imports a layout`);
         }
     }
@@ -169,7 +169,7 @@ describe('the scanner itself (synthetic violations must be caught)', () => {
             [at('components/layouts/PublicLayout.vue'), "import { CABINET_LABEL_KEYS } from '@/modules/audiences'; import Footer from '@/components/layout/Footer.vue'"],
             [at('components/ui/StatCard.vue'), "import { defaults } from '../copy'; import StateBlock from '../feedback/StateBlock.vue'"],
             [at('stores/auth.js'), "import { cabinetOf } from '@/modules/audiences'"],
-            [at('router/index.js'), "import { adminRoutes } from '@/modules/admin/routes'; import PublicLayout from '@/components/layouts/PublicLayout.vue'"],
+            [at('router/records.js'), "import { adminRoutes } from '@/modules/admin/routes'; import PublicLayout from '@/components/layouts/PublicLayout.vue'"],
         ];
         for (const [file, text] of ok) expect(violationsFor(file, text), `${path.relative(JS, file)}: ${text}`).toEqual([]);
     });

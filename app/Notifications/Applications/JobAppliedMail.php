@@ -90,6 +90,7 @@ class JobAppliedMail extends Mailable
             'openInDashboard' => $translator->get('notifications.application.open_in_dashboard'),
             'action' => $translator->get('notifications.application.action'),
             'signOff' => $translator->get('notifications.application.sign_off'),
+            'copyright' => $translator->get('runtime.mail.copyright', ['year' => now()->year, 'application' => config('app.name')]),
         ];
     }
 }

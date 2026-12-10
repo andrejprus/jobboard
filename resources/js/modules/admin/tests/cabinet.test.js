@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { DOMWrapper } from '@vue/test-utils';
 import api from '@/api/client';
+import { platformUiDefaults } from '@/stores/platformUi';
 import { admin, flushPromises, mountApp } from '../../../../../tests/js/audiences/helpers';
 
 vi.mock('@/api/client', async (importOriginal) => ({
@@ -59,7 +61,7 @@ describe('admin screens', () => {
         await wrapper.find('[data-test="data-row"] button').trigger('click');
         await flushPromises();
 
-        const details = wrapper.find('section[aria-label="Record details"]');
+        const details = new DOMWrapper(document.body).get('[role="dialog"]');
         expect(details.text()).toContain('Fixture Candidate');
         expect(details.text()).not.toContain('Change role');
         await details.find('select').setValue('block');
@@ -83,22 +85,25 @@ describe('admin screens', () => {
         await wrapper.find('[data-test="data-row"] button').trigger('click');
         await flushPromises();
 
-        expect(wrapper.text()).toContain('Resolve complaint');
-        expect(wrapper.text()).not.toContain('Review reported message');
+        const details = new DOMWrapper(document.body).get('[role="dialog"]');
+        expect(details.text()).toContain('Resolve complaint');
+        expect(details.text()).not.toContain('Review reported message');
         expect(api.post).not.toHaveBeenCalled();
         wrapper.unmount();
     });
 
     it('renders settings and persists the admin form endpoint', async () => {
-        const data = { registration_enabled: true, maintenance_banner: null, max_active_jobs_per_employer: 0 };
+        const data = { registration_enabled: true, maintenance_banner: null, max_active_jobs_per_employer: 0, ...platformUiDefaults };
+        const updated = { ...data, registration_enabled: false, ui_density: 'comfortable' };
         api.get.mockImplementation((path) => path === '/v1/admin/settings' ? ok(data) : ok([]));
-        api.patch.mockResolvedValue({ data: { data: { ...data, registration_enabled: false } } });
+        api.patch.mockResolvedValue({ data: { data: updated } });
         const { wrapper } = await mountApp({ path: '/admin/settings', user: admin });
         await wrapper.find('input[type="checkbox"]').setValue(false);
+        await wrapper.get('select[name="ui_density"]').setValue('comfortable');
         await wrapper.find('.admin-main form').trigger('submit');
         await flushPromises();
 
-        expect(api.patch).toHaveBeenCalledWith('/v1/admin/settings', { ...data, registration_enabled: false }, undefined);
+        expect(api.patch).toHaveBeenCalledWith('/v1/admin/settings', updated, undefined);
         expect(wrapper.text()).toContain('Settings saved.');
         wrapper.unmount();
     });

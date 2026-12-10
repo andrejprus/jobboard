@@ -240,6 +240,9 @@ describe('registration forms', () => {
         expect(wrapper.find('#password_confirmation').attributes('autocomplete')).toBe('new-password');
         expect(wrapper.find('#email').attributes('autocorrect')).toBe('off');
         expect(wrapper.find('summary').text()).toBe('Terms of service');
+        await wrapper.get('#password').setValue('abcabcabcabcabcabcabcabc');
+        expect(wrapper.findAll('[role="status"]').map((status) => status.text())).toContain('Repeated pattern');
+        await wrapper.get('#password').setValue('password long fixture');
 
         await wrapper.find('form').trigger('submit');
         await flushPromises();
@@ -282,17 +285,21 @@ describe('registration forms', () => {
         }));
     });
 
-    it('reports server field errors and presents programmatic error links', async () => {
+    it('reports server field errors and focuses the invalid input from the summary', async () => {
         const { wrapper } = await mountPage(RegisterView, {
-            path: '/register/candidate', props: { audience: 'candidate' }, user: null,
+            path: '/register/candidate', props: { audience: 'candidate' }, user: null, attachTo: document.body,
         });
         api.post.mockRejectedValueOnce(httpError(422, { errors: { email: ['The email has already been taken.'] } }));
         await wrapper.find('form').trigger('submit');
         await flushPromises();
 
-        expect(wrapper.find('[data-test="field-errors"] a').attributes('href')).toBe('#email');
+        const validation = wrapper.get('[data-test="field-errors"] button');
+        expect(validation.text()).toContain('The email has already been taken.');
+        await validation.trigger('click');
+        expect(document.activeElement).toBe(wrapper.get('#email').element);
         expect(wrapper.find('#email').attributes('aria-invalid')).toBe('true');
         expect(wrapper.find('#email').attributes('aria-describedby')).toContain('email-error');
+        wrapper.unmount();
     });
 
     it('requires renewed consent after the published terms change and preserves the form', async () => {

@@ -66,6 +66,8 @@ export const identityFields = {
     ],
 };
 
+export const legacyExperienceAchievements = localized('achievements', 'candidate.profile.achievements', 'rich-text', { maxlength: 5000 });
+
 export const experienceFields = [
     localized('company_name', 'candidate.experience.company', 'text', { maxlength: 150, required: true }),
     localized('job_title', 'candidate.experience.jobTitle', 'text', { maxlength: 150, required: true }),
@@ -79,7 +81,7 @@ export const experienceFields = [
     localized('end_date', 'candidate.experience.end', 'date', { hiddenWhen: 'currently_working', minFrom: 'start_date' }),
     localized('description', 'candidate.profile.description', 'rich-text', { maxlength: 5000, descriptionKey: 'candidate.profile.maxCharacters' }),
     localized('responsibilities', 'candidate.profile.responsibilities', 'rich-text', { maxlength: 5000 }),
-    localized('achievements', 'candidate.profile.achievements', 'rich-text', { maxlength: 5000 }),
+    localized('achievement_items', 'candidate.profile.achievements', 'text-list', { descriptionKey: 'candidate.experience.achievementsHint' }),
     localized('technologies', 'candidate.profile.technologies', 'tags'),
     localized('skills', 'components.ui.professional-skills', 'skills'),
 ];

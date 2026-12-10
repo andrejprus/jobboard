@@ -1,48 +1,47 @@
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const cli = fileURLToPath(import.meta.resolve('@playwright/test/cli'));
+const config = 'playwright.config.js';
 const options = process.argv.slice(2);
-const shardCount = 4;
-const isolatedGroups = [
-    { tag: '@public-locale-sweep', output: 'shard-public-locales' },
-    { tag: 'translation-(workspace|terminology)\\.spec\\.js', output: 'shard-translations' },
-    { tag: 'translation-(machine|editor-context|provider-settings)\\.spec\\.js', output: 'shard-translation-editor' },
-    { tag: 'job-search-center\\.spec\\.js', output: 'shard-job-search' },
-    { tag: 'public-home\\.spec\\.js', output: 'shard-public-home' },
-    { tag: '@two-factor', output: 'shard-two-factor' },
-    { tag: '@candidate-professional-records', output: 'shard-candidate-professional-records' },
-    { tag: '@candidate-work-preferences', output: 'shard-candidate-work-preferences' },
-    { tag: '@resume-manager', output: 'shard-resume-manager' },
-    { tag: '@employer-dashboard', output: 'shard-employer-dashboard' },
-    { tag: '@company-profile', output: 'shard-company-profile' },
-    { tag: '@company-team', output: 'shard-company-team' },
-    { tag: '@job-management', output: 'shard-job-management' },
-    { tag: '@recruitment-rich-text', output: 'shard-recruitment-rich-text' },
-    { tag: '@visual-modernization', output: 'shard-visual-modernization' },
-    { tag: '@browser-vitals', output: 'shard-browser-vitals' },
-];
-const isolatedTags = isolatedGroups.map(({ tag }) => tag).join('|');
 const basePort = Number(process.env.JOBBOARD_E2E_PORT || 8161);
-const runs = options.length > 0
-    ? [{ args: options, port: basePort }]
-    : [
-        ...Array.from({ length: shardCount }, (_, index) => ({
-            args: ['--shard=' + (index + 1) + '/' + shardCount, '--grep-invert=' + isolatedTags, '--output=test-results/e2e/shard-' + (index + 1)],
-            port: basePort + index,
-        })),
-        ...isolatedGroups.map(({ tag, output }, index) => ({
-            args: ['--grep=' + tag, '--output=test-results/e2e/' + output],
-            port: basePort + shardCount + index,
-        })),
-    ];
+const localeSweep = 'public-locale-sweep';
+const reportRoot = 'test-results/e2e/run-' + Date.now() + '-' + process.pid;
 
+function includesLocaleSweep(suite) {
+    return suite.specs?.some((spec) => spec.tags.includes(localeSweep)) || suite.suites?.some(includesLocaleSweep);
+}
+
+function discover() {
+    const output = execFileSync(process.execPath, [cli, 'test', '--config', config, '--list', '--reporter=json'], { encoding: 'utf8' });
+    const { suites } = JSON.parse(output);
+    if (!suites.length) throw new Error('Playwright did not discover any browser specifications.');
+    const groups = suites.flatMap((suite) => {
+        const file = '(?:^|[/\\\\])' + RegExp.escape(suite.file) + '$';
+        const directory = reportRoot + '/' + suite.file.replace(/\.spec\.\w+$/, '');
+        if (!includesLocaleSweep(suite)) return [[file, '--output=' + directory]];
+        return [
+            [file, '--grep-invert=@' + localeSweep, '--output=' + directory],
+            [file, '--grep=@' + localeSweep, '--output=' + directory + '-locale-sweep'],
+        ];
+    });
+    return groups.map((args, index) => ({ args, port: basePort + index }));
+}
+
+// A fresh database per specification isolates persisted preferences and keeps real API quotas enabled.
+const runs = options.length ? [{ args: options, port: basePort }] : discover();
+if (!options.length) console.log('Playwright artifacts: ' + reportRoot);
+const failed = [];
 for (const { args, port } of runs) {
-    const child = spawnSync(process.execPath, [cli, 'test', '--config', 'playwright.config.js', ...args], {
+    const child = spawnSync(process.execPath, [cli, 'test', '--config', config, ...args], {
         env: { ...process.env, JOBBOARD_E2E_PORT: String(port) },
         stdio: 'inherit',
     });
-
-    if (child.error) throw child.error;
-    if (child.status !== 0) process.exit(child.status ?? 1);
+    if (child.status !== 0) {
+        failed.push({ args, port, result: child.error?.message ?? child.signal ?? child.status ?? 1 });
+    }
+}
+if (failed.length) {
+    console.error(JSON.stringify(failed));
+    process.exitCode = 1;
 }

@@ -12,10 +12,11 @@ import UiButton from '@/components/ui/UiButton.vue';
 import { statusLabel } from '@/composables/candidateWorkspace';
 import { formatDate } from '@/localization/format';
 import { relativeJobDate } from '@/modules/jobs/utils/jobDate';
-import { formatJobSalary, jobWorkLabels } from '@/modules/jobs/utils/jobPresentation';
+import { jobWorkLabels } from '@/modules/jobs/utils/jobPresentation';
 import { useLanguageStore } from '@/stores/language';
 import type { JobCardApplication } from '@/types/openapi.generated';
 import type { JobCardListing } from '@/modules/jobs/types/jobCard';
+import JobSalary from './JobSalary.vue';
 
 const props = defineProps<{
     job: JobCardListing;
@@ -37,7 +38,7 @@ const fullDate = computed(() => formatDate(postedAt.value, { dateStyle: 'medium'
 const location = computed(() => props.job.location || [props.job.city, props.job.country].filter(Boolean).join(', '));
 const metadata = computed(() => [...new Set([
     ...jobWorkLabels(props.job.type, props.job.card?.work_format, t), props.job.card?.experience?.label,
-].filter(Boolean))]);
+].filter((value) => value && value !== location.value))]);
 const skills = computed(() => (props.job.card?.primary_skills ?? props.job.skills ?? []).slice(0, 5));
 const favoriteLabel = computed(() => t(props.favorite ? 'jobs.card.removeFavorite' : 'jobs.card.saveFavorite'));
 const excerpt = computed(() => {
@@ -45,9 +46,8 @@ const excerpt = computed(() => {
     return text.length > 150 ? text.slice(0, 150) + '...' : text;
 });
 
-const pay = computed(() => formatJobSalary(props.job.card?.salary, props.job.salary_range, props.job.currency, language.current, t));
 const applicationLink = computed(() => {
-    const destination = { ...details.value, hash: '#apply' };
+    const destination = { ...details.value, query: { action: 'apply' } };
     return props.favoriteLink && !props.job.card?.external_application && !props.application
         ? { name: 'login', query: { redirect: router.resolve(destination).href } }
         : destination;
@@ -59,7 +59,7 @@ const applyLabel = computed(() => props.job.card?.external_application ? 'jobs.d
 </script>
 
 <template>
-    <article data-test="job-card" class="group flex h-full min-w-0 flex-col gap-3 rounded-lg border bg-surface p-5 shadow-sm hover:border-control"
+    <article data-test="job-card" class="group flex h-full min-w-0 flex-col gap-3 rounded-lg border bg-surface p-4 shadow-sm focus-within:border-primary hover:border-control sm:p-5"
         :aria-labelledby="titleId" :class="selected ? 'border-primary ring-1 ring-primary' : 'border-subtle'">
         <header class="flex items-start gap-3">
             <UiAvatar :name="job.company?.name" :src="job.company?.logo ?? ''" decorative>
@@ -81,20 +81,23 @@ const applyLabel = computed(() => props.job.card?.external_application ? 'jobs.d
             </UiIconButton>
         </header>
 
-        <ul v-if="location || metadata.length" class="flex flex-wrap gap-x-3 gap-y-1 text-sm text-secondary wrap-anywhere" role="list">
-            <li v-if="location" class="flex min-w-0 items-center gap-1">
-                <UiIcon name="location" class="shrink-0" /><span>{{ location }}</span>
-            </li>
-            <li v-for="value in metadata" :key="value" class="min-w-0">{{ value }}</li>
-        </ul>
-        <div v-if="pay" class="wrap-anywhere"><UiBadge size="lg" variant="success" data-test="job-salary">{{ pay }}</UiBadge></div>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+            <ul v-if="location || metadata.length" class="flex flex-wrap gap-x-3 gap-y-1 text-sm text-secondary wrap-anywhere" role="list">
+                <li v-if="location" class="flex min-w-0 items-center gap-1">
+                    <UiIcon name="location" class="shrink-0" /><span>{{ location }}</span>
+                </li>
+                <li v-for="value in metadata" :key="value" class="min-w-0">{{ value }}</li>
+            </ul>
+            <JobSalary :source="job.card?.salary" :legacy="job.salary_range" :currency="job.currency"
+                :negotiable="job.card?.salary_negotiable" compact />
+        </div>
 
         <ul v-if="skills.length" class="flex flex-wrap gap-2 wrap-anywhere" role="list" :aria-label="t('common.ui.skills')">
-            <li v-for="skill in skills" :key="skill.id" class="min-w-0"><UiBadge variant="info" size="sm">{{ skill.name }}</UiBadge></li>
+            <li v-for="skill in skills" :key="skill.id" class="min-w-0"><UiBadge variant="neutral" size="sm">{{ skill.name }}</UiBadge></li>
         </ul>
         <p v-if="excerpt" class="text-sm text-secondary wrap-anywhere">{{ excerpt }}</p>
 
-        <footer class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-1">
+        <footer class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-subtle pt-2">
             <div class="flex flex-wrap items-center gap-2 text-meta text-muted">
                 <time v-if="postedAt" :datetime="postedAt" :title="fullDate">{{ relativeJobDate(postedAt, language.current) }}</time>
                 <UiBadge v-if="job.card?.is_new" size="sm" variant="info">{{ t('jobs.card.new') }}</UiBadge>

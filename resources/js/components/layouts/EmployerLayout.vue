@@ -3,11 +3,13 @@ import { useWorkspaceIndicators } from '@/composables/useWorkspaceIndicators';
 import { useCompanyMemberships } from '@/composables/useCompanyMemberships';
 import CompanySelect from '@/components/navigation/CompanySelect.vue';
 import { accountSessions, workspaceLinks } from '@/components/navigation/workspaceLinks';
+import WorkspaceNavigationSearch from '@/components/navigation/WorkspaceNavigationSearch.vue';
+import { usePlatformUiStore } from '@/stores/platformUi';
 import LanguageSelect from '@/components/navigation/LanguageSelect.vue';
 import { useLanguageStore } from '@/stores/language';
 const copy = useCopy();
 const language = useLanguageStore();
-import { computed, nextTick, onMounted, onUnmounted, provide, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, provide, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -22,11 +24,18 @@ import { navSections } from '@/modules/employer/nav';
 import EmployerNavigation from '@/modules/employer/components/EmployerNavigation.vue';
 import { useCopy } from '@/localization/cabinets/employer';
 
+const OnboardingReturn = defineAsyncComponent(() => import('@/modules/onboarding/components/OnboardingReturn.vue'));
+
 const auth = useAuthStore();
 const flash = useFlashStore();
 const route = useRoute();
 const router = useRouter();
-const collapsed = ref(false);
+const platform = usePlatformUiStore();
+const collapsedOverride = ref(null);
+const collapsed = computed({
+    get: () => collapsedOverride.value ?? platform.settings.ui_sidebar_default === 'collapsed',
+    set: (value) => { collapsedOverride.value = value; },
+});
 const panelOpen = ref(false);
 const panelToggle = ref(null);
 
@@ -89,7 +98,7 @@ async function logout() {
   <div class="employer-shell workspace-shell" :data-sidebar-collapsed="collapsed">
     <SkipLink />
 
-    <header class="employer-topbar workspace-topbar sticky top-0 layer-menu grid min-h-14 items-center gap-1 px-2 py-1 sm:flex sm:h-14 sm:gap-3 sm:px-4 sm:py-0">
+    <header class="employer-topbar workspace-topbar sticky top-0 layer-menu grid min-h-14 items-center gap-1 px-3 py-1 sm:flex sm:h-14 sm:gap-3 sm:px-6 sm:py-0 lg:px-8">
       <button
         ref="panelToggle"
         type="button"
@@ -119,7 +128,6 @@ async function logout() {
       </div>
 
       <div class="col-span-2 flex min-w-0 flex-wrap items-center justify-end gap-1 sm:ms-auto sm:flex-nowrap">
-        <RouterLink v-if="shortcuts['candidate-search']" :to="companyRoute(shortcuts['candidate-search'].to)" class="workspace-action hidden min-h-9 items-center rounded-md px-2 text-secondary hover:bg-surface-muted sm:inline-flex" :aria-label="language.text('navigation.employer.candidate-search')"><UiIcon name="search" size="navigation" /></RouterLink>
         <RouterLink v-if="shortcuts.notifications" :to="companyRoute(shortcuts.notifications.to)" class="workspace-action relative inline-flex min-h-9 items-center rounded-md px-2 text-secondary hover:bg-surface-muted" :aria-label="language.text('navigation.unreadNotifications', undefined, { count: indicators.notifications.value })">
           <UiIcon :name="shortcuts.notifications.icon" size="navigation" />
           <span v-if="indicators.notifications.value" aria-hidden="true" class="absolute end-0 top-0 rounded bg-info-surface px-1 text-meta text-info">{{ indicators.notifications.value }}</span>
@@ -177,11 +185,13 @@ async function logout() {
         class="employer-sidebar workspace-sidebar workspace-navigation hidden lg:sticky lg:block lg:shrink-0 lg:overflow-y-auto"
         data-test="employer-sidebar"
       >
+        <WorkspaceNavigationSearch :sections="sections" :destination="companyRoute" class="mx-2 mt-2" />
         <EmployerNavigation :sections="sections" :company-route="companyRoute" :unread-messages="indicators.messages.value" :collapsed="collapsed" />
       </aside>
 
-      <main id="main" tabindex="-1" class="employer-main min-w-0 flex-1 px-4 py-6 focus:outline-none lg:px-8">
+      <main id="main" tabindex="-1" class="employer-main min-w-0 flex-1 px-3 py-6 focus:outline-none sm:px-6 lg:px-8">
         <FlashNotice class="mb-4" :notices="flash.items" :label="language.text('navigation.notifications', copy.layout.notices)" :dismiss-label="language.text('navigation.dismissNotice', copy.layout.dismissNotice)" @dismiss="flash.dismiss" />
+        <OnboardingReturn v-if="route.query.setup === '1' && route.name !== 'employer.onboarding'" />
         <RouterView />
       </main>
     </div>

@@ -3,6 +3,7 @@ import { JobWorkMode } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import { computed, shallowRef } from 'vue';
 import { FormCheckbox, FormField, FormLocationSelect, FormMultiSelect, FormNumberInput, FormSelect } from '@/components/forms';
+import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import { UiHeading } from '@/components/ui';
 import JobField from '@/components/jobs/JobField.vue';
 import { useGeographyLabels } from '@/modules/geography/labels';
@@ -58,8 +59,14 @@ const { text: uiText } = useLanguageStore();
         <JobField v-model="form.location.longitude" name="location.longitude" :label="uiText('jobForm.ui.longitude')"
           :errors="errors" :control="FormNumberInput" :min="-180" :max="180" step="any" />
       </div>
-      <JobField v-model="form.location.remote_countries" name="location.remote_countries" :label="uiText('jobForm.location.remoteCountries')"
-        :description="uiText('jobForm.location.remoteCountriesHint')" :errors="errors" :control="FormMultiSelect" :options="optionRows(data.countries, 'code')" />
+      <JobField name="location.remote_countries" :label="uiText('jobForm.location.remoteCountries')"
+        :description="uiText('jobForm.location.remoteCountriesHint')" :errors="errors">
+        <FormMultiSelect v-model="form.location.remote_countries" :options="optionRows(data.countries, 'code')">
+          <template #option="{ option }">
+            <span class="flex items-center gap-2"><UiCountryFlag :code="option.value" />{{ option.label }}</span>
+          </template>
+        </FormMultiSelect>
+      </JobField>
       <div class="flex flex-wrap gap-4">
         <FormCheckbox v-model="form.location.relocation" :label="uiText('jobForm.ui.relocation-assistance')" />
         <FormCheckbox v-model="form.location.visa_sponsorship" :label="uiText('jobForm.ui.visa-sponsorship')" />

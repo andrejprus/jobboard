@@ -20,6 +20,7 @@ const props = defineProps({
     height: { type: Number, default: 220 },
     barClass: { type: String, default: 'fill-primary' },
     showTable: { type: Boolean, default: false },
+    showTableControl: Boolean,
     loading: { type: Boolean, default: false },
     loadingText: { type: String, default: undefined },
     emptyText: { type: String, default: undefined },
@@ -36,7 +37,8 @@ const SLOT = 56; // width of one bar slot
 
 const width = computed(() => Math.max(props.data.length * SLOT + PAD.left + PAD.right, 240));
 const plotHeight = computed(() => props.height - PAD.top - PAD.bottom);
-const maxValue = computed(() => Math.max(1, ...props.data.map((d) => Number(d.value) || 0)));
+const highestValue = computed(() => Math.max(0, ...props.data.map((d) => Number(d.value) || 0)));
+const maxValue = computed(() => Math.max(1, highestValue.value));
 
 const bars = computed(() => props.data.map((d, i) => {
     const value = Number(d.value) || 0;
@@ -45,6 +47,7 @@ const bars = computed(() => props.data.map((d, i) => {
     return {
         key: `${i}-${d.label}`,
         label: d.label,
+        detailLabel: d.detailLabel ?? d.label,
         text: format(value),
         x,
         y: PAD.top + plotHeight.value - barHeight,
@@ -77,6 +80,12 @@ const defaults = useComponentCopy();
     </slot>
 
     <template v-else>
+      <p v-if="valueLabel" class="mb-2 flex items-center gap-2 text-sm text-secondary" data-test="chart-legend">
+        <svg viewBox="0 0 12 12" class="size-3 shrink-0" aria-hidden="true" focusable="false">
+          <rect width="12" height="12" rx="2" :class="barClass" />
+        </svg>
+        {{ valueLabel }}
+      </p>
       <div class="overflow-x-auto">
         <svg
           role="img"
@@ -90,9 +99,10 @@ const defaults = useComponentCopy();
           data-test="chart-svg"
         >
           <title :id="titleId">{{ title }}</title>
-          <desc :id="descId">{{ description || language.text('components.chart.summary', undefined, { count: data.length, highest: format(maxValue) }) }}</desc>
+          <desc :id="descId">{{ description || language.text('components.chart.summary', undefined, { count: data.length, highest: format(highestValue) }) }}</desc>
           <line :x1="PAD.left" :x2="width - PAD.right" :y1="baseline" :y2="baseline" class="stroke-control" stroke-width="1" />
           <g v-for="bar in bars" :key="bar.key" data-test="chart-bar">
+            <title>{{ bar.detailLabel }} · {{ valueLabel ?? defaults.chart.valueHeader }} {{ bar.text }}</title>
             <rect :x="bar.x" :y="bar.y" :width="bar.width" :height="bar.height" rx="3" :class="barClass" />
             <text :x="bar.center" :y="bar.y - 6" text-anchor="middle" class="fill-secondary text-xs font-semibold">{{ bar.text }}</text>
             <text :x="bar.center" :y="baseline + 16" text-anchor="middle" class="fill-muted text-xs">{{ bar.label }}</text>
@@ -100,21 +110,24 @@ const defaults = useComponentCopy();
         </svg>
       </div>
 
-      <table :class="showTable ? 'mt-3 w-full text-left text-sm' : 'sr-only'" data-test="chart-table">
-        <caption :class="showTable ? 'sr-only' : ''">{{ defaults.chart.tableCaption(title) }}</caption>
-        <thead>
-          <tr>
-            <th scope="col" class="py-1 pr-4 font-semibold text-secondary">{{ labelLabel ?? defaults.chart.labelHeader }}</th>
-            <th scope="col" class="py-1 font-semibold text-secondary">{{ valueLabel ?? defaults.chart.valueHeader }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="bar in bars" :key="bar.key">
-            <th scope="row" class="py-1 pr-4 font-normal text-secondary">{{ bar.label }}</th>
-            <td class="py-1 text-strong">{{ bar.text }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <component :is="showTableControl ? 'details' : 'div'">
+        <summary v-if="showTableControl" class="mt-2 cursor-pointer text-sm font-medium text-info">{{ language.text('components.chart.showValues') }}</summary>
+        <table :class="showTable || showTableControl ? 'mt-3 w-full text-start text-sm' : 'sr-only'" data-test="chart-table">
+          <caption :class="showTable || showTableControl ? 'sr-only' : ''">{{ defaults.chart.tableCaption(title) }}</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="py-1 pe-4 font-semibold text-secondary">{{ labelLabel ?? defaults.chart.labelHeader }}</th>
+              <th scope="col" class="py-1 font-semibold text-secondary">{{ valueLabel ?? defaults.chart.valueHeader }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="bar in bars" :key="bar.key">
+              <th scope="row" class="py-1 pe-4 font-normal text-secondary">{{ bar.detailLabel }}</th>
+              <td class="py-1 text-strong">{{ bar.text }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </component>
     </template>
   </figure>
 </template>

@@ -11,18 +11,18 @@ use App\Actions\Jobs\UpdateJob;
 use App\Enums\Jobs\JobCommand;
 use App\Exceptions\ApiProblem;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Jobs\EmployerJobsRequest;
 use App\Http\Requests\Jobs\BulkJobActionRequest;
+use App\Http\Requests\Jobs\EmployerJobsRequest;
 use App\Http\Requests\Jobs\JobActionRequest;
 use App\Http\Requests\Jobs\JobContextRequest;
 use App\Http\Requests\Jobs\JobSearchRequest;
 use App\Http\Requests\Jobs\StoreJobRequest;
 use App\Http\Requests\Jobs\UpdateJobRequest;
-use App\Http\Resources\Jobs\HomeJobResource;
 use App\Http\Resources\Jobs\BulkJobActionResource;
+use App\Http\Resources\Jobs\HomeJobResource;
 use App\Http\Resources\Jobs\JobEmployerResource;
-use App\Http\Resources\Jobs\JobManagementResource;
 use App\Http\Resources\Jobs\JobListResource;
+use App\Http\Resources\Jobs\JobManagementResource;
 use App\Http\Resources\Jobs\JobPublicResource;
 use App\Http\Resources\Support\MessageResource;
 use App\Models\Jobs\JobListing;
@@ -63,7 +63,7 @@ class JobController extends Controller
         $job = $query->publiclyVisible($slug);
         $view->handle($job);
 
-        return new JobPublicResource($job);
+        return new JobPublicResource($job, includeUnverifiedCompany: true);
     }
 
     public function similar(string $slug, JobQuery $query): AnonymousResourceCollection

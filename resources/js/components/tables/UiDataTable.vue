@@ -4,6 +4,7 @@ import { useLanguageStore } from '@/stores/language';
 import StateBlock from '../feedback/StateBlock.vue';
 import UiIcon from '../icons/UiIcon.vue';
 import UiButton from '../ui/UiButton.vue';
+import UiPopover from '../overlays/UiPopover.vue';
 import { useComponentCopy } from '../copy';
 
 // A sortable, paginated table with loading / empty / error states. It owns no data: the page
@@ -31,6 +32,7 @@ const props = defineProps({
     retryLabel: { type: String, default: undefined },
     loadingText: { type: String, default: undefined },
     labels: { type: Object, default: undefined },
+    manageColumns: { type: Boolean, default: undefined },
 });
 
 const emit = defineEmits(['sort', 'update:page', 'retry']);
@@ -64,13 +66,23 @@ const cellKey = (row, index) => row[props.rowKey] ?? index;
 const defaults = useComponentCopy();
 const { text: t } = useLanguageStore();
 const tableLabels = computed(() => props.labels ?? defaults.value.table);
+const hiddenColumns = ref([]);
+const visibleColumns = computed(() => props.columns.filter(({ key }) => !hiddenColumns.value.includes(key)));
+const changeableColumns = computed(() => props.columns.filter(({ key, hideable }, index) =>
+    hideable ?? (index !== 0 && !['actions', 'detail', 'details', 'select'].includes(key))));
+const showColumnOptions = computed(() => props.manageColumns ?? (props.columns.length > 4 && changeableColumns.value.length > 0));
+function changeColumn(key, visible) {
+    hiddenColumns.value = visible ? hiddenColumns.value.filter((hidden) => hidden !== key) : [...hiddenColumns.value, key];
+}
 const scrollRegion = ref(null);
 const table = ref(null);
 const overflow = ref(false);
 let observer;
 onMounted(() => {
     const region = scrollRegion.value;
-    const measure = () => { overflow.value = region.scrollWidth > region.clientWidth; };
+    const measure = () => {
+        overflow.value = region.scrollWidth > region.clientWidth || region.scrollHeight > region.clientHeight;
+    };
     measure();
     if (typeof ResizeObserver === 'function') {
         observer = new ResizeObserver(measure);
@@ -82,15 +94,33 @@ onScopeDispose(() => observer?.disconnect());
 </script>
 
 <template>
-  <div class="ui-table overflow-hidden rounded-xl bg-surface shadow-sm ring-1 ring-subtle" :aria-busy="loading || undefined" data-test="data-table">
-    <div ref="scrollRegion" class="overflow-x-auto focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-focus"
+  <div class="ui-table rounded-lg bg-surface ring-1 ring-subtle" :aria-busy="loading || undefined" data-test="data-table">
+    <div v-if="showColumnOptions" class="flex justify-end border-b border-subtle px-2 py-1">
+      <UiPopover placement="bottom-end">
+        <template #trigger="{ attrs }">
+          <UiButton v-bind="attrs" variant="ghost" size="sm">
+            <UiIcon name="filters" size="inline" />{{ t('components.table.columns') }}
+          </UiButton>
+        </template>
+        <fieldset class="ui-table-options grid gap-2">
+          <legend class="sr-only">{{ t('components.table.columns') }}</legend>
+          <label v-for="column in changeableColumns" :key="column.key" class="flex items-center gap-2 text-sm text-strong">
+            <input type="checkbox" :checked="!hiddenColumns.includes(column.key)"
+              :disabled="visibleColumns.length === 1 && !hiddenColumns.includes(column.key)"
+              @change="changeColumn(column.key, $event.target.checked)">
+            {{ column.labelKey ? t(column.labelKey) : column.label }}
+          </label>
+        </fieldset>
+      </UiPopover>
+    </div>
+    <div ref="scrollRegion" class="ui-table-scroll focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-focus"
       :role="overflow ? 'region' : undefined" :aria-label="overflow ? caption : undefined" :tabindex="overflow ? 0 : undefined">
       <table ref="table" class="min-w-full divide-y divide-subtle text-sm">
         <caption class="sr-only">{{ caption }}</caption>
         <thead class="bg-canvas">
           <tr>
             <th
-              v-for="column in columns"
+              v-for="column in visibleColumns"
               :key="column.key"
               scope="col"
               :aria-sort="ariaSort(column)"
@@ -109,14 +139,14 @@ onScopeDispose(() => observer?.disconnect());
         </thead>
         <tbody v-if="showRows" class="divide-y divide-subtle">
           <tr v-for="(row, index) in rows" :key="cellKey(row, index)" class="hover:bg-canvas" data-test="data-row">
-            <td v-for="column in columns" :key="column.key" class="ui-table-cell text-strong" :class="alignClass(column)">
+            <td v-for="column in visibleColumns" :key="column.key" class="ui-table-cell text-strong" :class="alignClass(column)">
               <slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]">{{ row[column.key] }}</slot>
             </td>
           </tr>
         </tbody>
         <tbody v-else>
           <tr>
-            <td :colspan="columns.length" class="p-4">
+            <td :colspan="visibleColumns.length" class="p-4">
               <slot v-if="loading" name="loading"><StateBlock state="loading" :title="loadingText ?? defaults.loading" /></slot>
               <slot v-else-if="error" name="error" :message="error" :retry="retry" :disabled="disabled">
                 <StateBlock state="error" :title="errorTitle ?? defaults.errorTitle" :message="error"

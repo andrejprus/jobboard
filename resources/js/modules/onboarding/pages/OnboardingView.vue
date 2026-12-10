@@ -1,0 +1,126 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useRoute } from 'vue-router';
+import UiBadge from '@/components/data-display/UiBadge.vue';
+import FormStepper from '@/components/forms/FormStepper.vue';
+import StateBlock from '@/components/feedback/StateBlock.vue';
+import UiAlert from '@/components/feedback/UiAlert.vue';
+import UiProgress from '@/components/feedback/UiProgress.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import UiCard from '@/components/ui/UiCard.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import { useLanguageStore } from '@/stores/language';
+import type { OnboardingAudience, OnboardingContext, OnboardingStep } from '../api';
+import { useOnboarding } from '../composables/useOnboarding';
+import { destination, onboardingSteps } from '../steps';
+
+const props = defineProps<{ audience: OnboardingAudience }>();
+const route = useRoute();
+const language = useLanguageStore();
+const { text: t } = language;
+const context = computed<OnboardingContext>(() => ({
+    audience: props.audience,
+    companyId: typeof route.query.company_id === 'string' ? route.query.company_id : undefined,
+}));
+const { data, error, loading, saving, activeStep, refresh, save } = useOnboarding(context);
+const feedback = ref('');
+const dashboard = computed(() => ({
+    name: props.audience + '.dashboard',
+    query: { company_id: data.value?.company_id ?? context.value.companyId },
+}));
+const statusLabels = computed(() => ({
+    pending: t('onboarding.pending'),
+    done: t('onboarding.done'),
+    skipped: t('onboarding.skipped'),
+    submitted: t('onboarding.submitted'),
+    unavailable: t('onboarding.unavailable'),
+}));
+const statusTones = { pending: 'neutral', done: 'success', skipped: 'neutral', submitted: 'info', unavailable: 'neutral' };
+const steps = computed(() => (data.value?.steps ?? []).map(({ id, status }) => ({
+    value: id,
+    label: t(onboardingSteps[id].title),
+    status: statusLabels.value[status],
+    tone: statusTones[status],
+    disabled: status === 'unavailable',
+})));
+const selected = computed(() => data.value?.steps.find(({ id }) => id === activeStep.value));
+const actionLabel = computed(() => {
+    if (selected.value?.id !== 'vacancy') return t('onboarding.open');
+    return selected.value.status === 'done' ? t('navigation.employer.jobs') : t('navigation.postJob');
+});
+const available = computed(() => (data.value?.steps ?? []).filter(({ status }) => status !== 'unavailable'));
+const resolved = computed(() => available.value.filter(({ status }) => status !== 'pending').length);
+const completed = computed(() => Boolean(data.value?.finished_at));
+
+function visit(step: OnboardingStep) {
+    feedback.value = '';
+    return save('visit', step);
+}
+
+async function act(operation: 'skip' | 'review' | 'finish') {
+    feedback.value = '';
+    try {
+        await save(operation, operation === 'finish' ? undefined : activeStep.value ?? undefined);
+    } catch (reason) {
+        feedback.value = reason instanceof Error ? reason.message : t('errors.actionFailed');
+    }
+}
+</script>
+
+<template>
+    <PageHeader :title="t('onboarding.title')" :description="t('onboarding.description')">
+        <template #actions>
+            <UiButton :to="dashboard" variant="secondary">{{ t('onboarding.dashboard') }}</UiButton>
+        </template>
+    </PageHeader>
+
+    <StateBlock v-if="error" state="error" :message="error" :action-label="t('common.retry')" @action="refresh" />
+    <StateBlock v-else-if="loading && !data" state="loading" />
+    <StateBlock v-else-if="!steps.length" :title="t('onboarding.companyNeeded')">
+        <template #action><UiButton :to="{ name: 'employer.company', query: { setup: '1' } }">{{ t('employer.ui.create-company') }}</UiButton></template>
+    </StateBlock>
+    <UiCard v-else-if="completed" class="max-w-3xl space-y-3">
+        <UiHeading as="h2">{{ t('onboarding.finished') }}</UiHeading>
+        <p class="text-secondary">{{ t('onboarding.finishedDescription') }}</p>
+        <UiButton :to="dashboard">{{ t('onboarding.dashboard') }}</UiButton>
+    </UiCard>
+    <div v-else class="max-w-4xl space-y-5">
+        <div class="ui-surface p-4">
+            <UiProgress :value="resolved" :max="available.length" :label="t('onboarding.progress')" show-value />
+        </div>
+
+        <FormStepper v-model="activeStep" :steps="steps" :label="t('onboarding.title')" :loading="loading"
+            :disabled="saving" :before-change="visit" focus-on-change>
+            <template #step-status="{ step }">
+                <UiBadge :variant="step.tone" size="sm">{{ step.status }}</UiBadge>
+            </template>
+            <template #default="{ step }">
+                <div v-if="selected" class="ui-surface min-w-0 space-y-3 p-4 sm:p-5">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                        <UiHeading as="h2" class="wrap-anywhere">{{ step.label }}</UiHeading>
+                        <span class="text-sm text-secondary">{{ selected.required ? t('onboarding.required') : t('onboarding.optional') }}</span>
+                    </div>
+                    <p v-if="selected.id === 'privacy'" class="text-sm text-secondary">{{ t('onboarding.privacyHelp') }}</p>
+                    <p v-if="selected.id === 'verification'" class="text-sm text-secondary">{{ t('onboarding.verificationHelp') }}</p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <UiButton :to="destination(selected.id, data?.company_id, selected.status === 'done')"
+                            :variant="selected.status === 'done' ? 'secondary' : 'primary'" :disabled="saving || loading">
+                            {{ actionLabel }}
+                        </UiButton>
+                        <UiButton v-if="selected.id === 'privacy' && selected.status !== 'done'" variant="secondary"
+                            :disabled="saving || loading" @click="act('review')">{{ t('onboarding.reviewed') }}</UiButton>
+                        <UiButton v-if="!selected.required && selected.status === 'pending'" variant="ghost"
+                            :disabled="saving || loading" @click="act('skip')">{{ t('onboarding.skip') }}</UiButton>
+                    </div>
+                </div>
+            </template>
+            <template #actions="{ previous, next, change, disabled }">
+                <UiButton v-if="previous" variant="secondary" :disabled="disabled" @click="change(previous)">{{ t('jobs.search.previous') }}</UiButton>
+                <UiButton v-if="next" variant="secondary" :disabled="disabled" @click="change(next)">{{ t('jobs.search.next') }}</UiButton>
+                <UiButton v-if="data?.can_finish" :loading="saving" :disabled="disabled" @click="act('finish')">{{ t('onboarding.finish') }}</UiButton>
+            </template>
+        </FormStepper>
+        <UiAlert v-if="feedback" variant="danger" announce>{{ feedback }}</UiAlert>
+    </div>
+</template>

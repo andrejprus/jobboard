@@ -79,6 +79,12 @@ return [
         'cover' => ['label' => 'Cover image'],
         'office' => ['label' => 'Office photo'],
     ],
+    'company_size' => [
+        '0_9' => ['label' => '0–9 employees'],
+        '10_49' => ['label' => '10–49 employees'],
+        '50_249' => ['label' => '50–249 employees'],
+        '250_plus' => ['label' => '250 or more employees'],
+    ],
     'company_permission' => [
         'jobs_view' => ['label' => 'Vacancies · View'],
         'jobs_manage' => ['label' => 'Vacancies · Manage'],

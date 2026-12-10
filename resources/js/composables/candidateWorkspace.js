@@ -1,4 +1,5 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { ApplicationStatus } from '@/generated/enums';
 import { errorMessage } from '@/localization/apiErrors';
 import { formatDate } from '@/localization/format';
 import { useLanguageStore } from '@/stores/language';
@@ -14,10 +15,14 @@ export function failure(error, fallback) {
     return Object.values(error?.response?.data?.errors ?? {}).flat().find(Boolean) || errorMessage(error, fallback);
 }
 
+/**
+ * @template Data
+ * @param {(page: number) => Promise<{ data: Data, meta?: { current_page?: number, last_page?: number } }>} load
+ */
 export function useCandidateResource(load) {
     const { text } = useLanguageStore();
-    const data = ref(null);
-    const meta = ref({});
+    const data = ref(/** @type {Data | null} */ (null));
+    const meta = ref(/** @type {{ current_page?: number, last_page?: number }} */ ({}));
     const busy = ref(true);
     const error = ref('');
     let requestId = 0;
@@ -81,6 +86,11 @@ const statusMessages = {
 
 export function statusLabel(status) {
     return Object.hasOwn(statusMessages, status) ? useLanguageStore().text(statusMessages[status], status) : status;
+}
+
+/** @param {{status: string, public_status?: string}} application */
+export function candidateApplicationStatus({ status, public_status: publicStatus }) {
+    return status === ApplicationStatus.OfferAccepted ? status : (publicStatus ?? status);
 }
 
 export const activityMetrics = [

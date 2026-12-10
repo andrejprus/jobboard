@@ -4,7 +4,6 @@ import { useLanguageStore } from '@/stores/language';
 import { loadLegalDocument } from '@/modules/public/api';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import UiButton from '@/components/ui/UiButton.vue';
-import UiContainer from '@/components/ui/UiContainer.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 
 type Document = Awaited<ReturnType<typeof loadLegalDocument>>['data']['data'];
@@ -32,7 +31,7 @@ watch([() => props.slug, () => language.current, retry], async ([slug, locale, a
 </script>
 
 <template>
-  <UiContainer as="section" size="md" class="space-y-5 py-8 sm:py-12" aria-labelledby="legal-document-title" :aria-busy="loading || undefined">
+  <section class="space-y-5 py-8 sm:py-12" aria-labelledby="legal-document-title" :aria-busy="loading || undefined">
     <UiHeading as="h1" id="legal-document-title">{{ entry?.title ?? t(labelKey) }}</UiHeading>
     <RichTextContent v-if="entry" :value="entry.body_document ?? entry.body" :lang="entry.locale" class="wrap-anywhere" />
     <p v-else-if="loading" role="status" class="text-secondary">{{ t('common.ui.loading') }}</p>
@@ -43,5 +42,5 @@ watch([() => props.slug, () => language.current, retry], async ([slug, locale, a
         <UiButton :to="{ name: 'contact' }">{{ t('navigation.public.contact') }}</UiButton>
       </div>
     </div>
-  </UiContainer>
+  </section>
 </template>

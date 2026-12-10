@@ -1,10 +1,12 @@
 <script setup>
+import { useLanguageStore } from '@/stores/language';
 import { computed, nextTick, ref, useId, watch } from 'vue';
 
+const { text: t } = useLanguageStore();
 const props = defineProps({
     items: { type: Array, required: true },
     modelValue: { type: [String, Number], default: undefined },
-    label: { type: String, default: 'Sections' },
+    label: String,
     orientation: { type: String, default: 'horizontal' },
     activation: { type: String, default: 'automatic' },
     disabled: Boolean,
@@ -35,8 +37,9 @@ function select(item) {
 function keydown(event, item) {
     const items = enabled.value;
     const index = items.indexOf(item);
-    const forward = props.orientation === 'vertical' ? 'ArrowDown' : 'ArrowRight';
-    const back = props.orientation === 'vertical' ? 'ArrowUp' : 'ArrowLeft';
+    const rtl = event.currentTarget.closest('[dir]')?.getAttribute('dir') === 'rtl';
+    const forward = props.orientation === 'vertical' ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
+    const back = props.orientation === 'vertical' ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
     const target = {
         [forward]: items[(index + 1) % items.length],
         [back]: items[(index + items.length - 1) % items.length],
@@ -54,7 +57,7 @@ function keydown(event, item) {
 
 <template>
   <div class="ui-tabs" :data-orientation="orientation">
-    <div class="ui-tab-list" role="tablist" :aria-label="label" :aria-orientation="orientation">
+    <div class="ui-tab-list" role="tablist" :aria-label="label ?? t('components.tabs.label')" :aria-orientation="orientation">
       <button v-for="item in items" :id="tabId(item)" :key="item.id" type="button" role="tab" class="ui-tab"
         :disabled="disabled || item.disabled" :aria-selected="item.id === active" :aria-controls="panelId(item)"
         :tabindex="item.id === tabStop ? 0 : -1" @keydown="keydown($event, item)" @click="select(item)">

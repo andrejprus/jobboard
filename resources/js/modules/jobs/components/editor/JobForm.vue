@@ -2,8 +2,9 @@
 import { JobDraftStatus } from '@/generated/enums';
 import { computed } from 'vue';
 import { useLanguageStore } from '@/stores/language';
-import { FormStepper } from '@/components/forms';
-import { UiButton, UiErrorState, UiHeading, UiLink, UiSpinner } from '@/components/ui';
+import { formatDate, formatNumber } from '@/localization/format';
+import { FormErrorSummary, FormStepper } from '@/components/forms';
+import { UiBadge, UiButton, UiErrorState, UiHeading, UiLink, UiSpinner } from '@/components/ui';
 import JobApplication from './JobApplication.vue';
 import JobBasics from './JobBasics.vue';
 import JobCompensation from './JobCompensation.vue';
@@ -19,9 +20,11 @@ defineOptions({ name: 'JobForm' });
 
 const {
     options, form, selectedSkills, activeJob, draftId, draftStatus, copiedFrom, mode, stage, loading, saving, publishing, catalogError,
-    editable, status, error, errors, params, changeCompany, persist, nextStep, publish, focusField, reload,
+    editable, status, savedAt, error, errors, sectionStates, conflict, reloadDraft,
+    params, changeCompany, persist, nextStep, publish, focusField, reload,
 } = useJobForm();
-const { text: t } = useLanguageStore();
+const language = useLanguageStore();
+const { text: t } = language;
 const titles = {
     creation: 'common.ui.create-vacancy',
     editing: 'common.ui.edit-vacancy',
@@ -29,8 +32,19 @@ const titles = {
     draft: 'jobForm.ui.vacancy-draft',
 };
 const title = computed(() => t(titles[mode.value]));
-const localizedSteps = computed(() => steps.map(({ value, labelKey }) => ({ value, label: t(labelKey) })));
-const firstError = computed(() => Object.keys(errors.value)[0]);
+const localizedSteps = computed(() => steps.map(({ value, labelKey }) => {
+    const section = sectionStates.value[value];
+    const label = t(labelKey);
+    if (section.errors) {
+        return { value, label, state: 'errors', tone: 'danger',
+            status: t('jobs.editor.section.errors', undefined, { count: formatNumber(section.errors, {}, language.current) }) };
+    }
+    if (section.unsaved) return { value, label, state: 'unsaved', tone: 'warning', status: t('jobs.editor.status.unsaved') };
+    if (section.saved) return { value, label, state: 'saved', tone: 'success', status: t('jobs.editor.section.saved') };
+    return { value, label };
+}));
+const errorFieldIds = computed(() => Object.fromEntries(Object.keys(errors.value).map((field) => [field, fieldId(field)])));
+const savedTime = computed(() => formatDate(savedAt.value, { dateStyle: 'medium', timeStyle: 'short' }, language.current));
 
 function updateDescription(fields) {
     Object.assign(form, fields);
@@ -47,6 +61,9 @@ function saveDraft() {
       <div>
         <UiHeading as="h1">{{ title }}</UiHeading>
         <p v-if="editable" class="mt-1 text-sm text-secondary" role="status" data-test="job-draft-status">{{ status }}</p>
+        <p v-if="editable && savedTime" class="mt-1 text-sm text-muted">
+          <time :datetime="savedAt" data-test="job-draft-saved-at">{{ t('jobs.editor.status.lastSaved', undefined, { time: savedTime }) }}</time>
+        </p>
       </div>
       <UiLink :to="{ path: '/employer/jobs/drafts', query: params }">{{ t('jobForm.ui.my-vacancy-drafts') }}</UiLink>
     </header>
@@ -59,17 +76,20 @@ function saveDraft() {
 
     <template v-else-if="editable">
       <p v-if="draftStatus === JobDraftStatus.Published" class="mb-4 text-sm text-success" role="status">{{ t('jobForm.draft.published') }}</p>
-      <p v-if="error" class="mb-4 rounded-md border border-danger bg-danger-surface p-3 text-sm text-danger" role="alert">{{ error }}</p>
-      <div v-if="firstError" id="job-form-error-summary" tabindex="-1" class="mb-4 rounded-md border border-danger bg-danger-surface p-3 text-sm text-danger">
-        <p class="font-semibold">{{ t('jobForm.ui.review-the-highlighted-fields') }}</p>
-        <ul class="mt-1 list-disc pl-5">
-          <li v-for="(messages, field) in errors" :key="field">
-            <a :href="'#' + fieldId(field)" class="underline" @click.prevent="focusField(field)">{{ messages.join(' ') }}</a>
-          </li>
-        </ul>
+      <div v-if="error" class="form-summary mb-4" :data-test="conflict ? 'job-draft-conflict' : undefined">
+        <p role="alert">{{ error }}</p>
+        <div v-if="conflict === 'revision'">
+          <UiButton variant="secondary" data-test="job-draft-reload" @click="reloadDraft">{{ t('jobs.editor.status.reloadDraft') }}</UiButton>
+        </div>
       </div>
+      <FormErrorSummary id="job-form-error-summary" class="mb-4" tabindex="-1" :errors="errors" :field-ids="errorFieldIds"
+        :title="t('jobForm.ui.review-the-highlighted-fields')" :on-field-focus="focusField" />
       <p v-if="catalogError" class="text-sm text-danger" role="alert">{{ t('common.reference.unavailable') }}</p>
-      <FormStepper v-model="stage" :steps="localizedSteps" :before-change="nextStep" :disabled="publishing || draftStatus === JobDraftStatus.Published">
+      <FormStepper v-model="stage" class="job-editor-stepper" :steps="localizedSteps" :before-change="nextStep"
+        :disabled="publishing || draftStatus === JobDraftStatus.Published" focus-on-change>
+        <template #step-status="{ step }">
+          <UiBadge :variant="step.tone" size="sm" :data-section-state="step.state">{{ step.status }}</UiBadge>
+        </template>
         <template #default="{ step }">
           <div class="ui-surface p-4 sm:p-6" :inert="publishing || undefined">
             <JobBasics v-if="step.value === 'basics'" :form="form" :options="options" :params="params" :errors="errors" />
@@ -85,11 +105,11 @@ function saveDraft() {
         <template #actions="{ previous, next, change, disabled }">
           <div class="flex flex-wrap gap-3">
             <UiButton v-if="previous" variant="secondary" :disabled="disabled" @click="change(previous)">{{ t('jobForm.ui.back') }}</UiButton>
-            <UiButton variant="secondary" :disabled="disabled" :loading="saving" @click="saveDraft">{{ draftId ? t('offers.save') : t('jobForm.ui.save-as-draft') }}</UiButton>
+            <UiButton variant="secondary" :disabled="disabled || Boolean(conflict)" :loading="saving" @click="saveDraft">{{ draftId ? t('offers.save') : t('jobForm.ui.save-as-draft') }}</UiButton>
             <UiButton v-if="next" :disabled="disabled" @click="change(next)">{{ next.value === 'preview' ? t('jobForm.ui.preview-vacancy') : t('jobForm.ui.continue') }}</UiButton>
             <template v-else>
-              <UiButton :loading="publishing" :disabled="disabled" @click="publish()">{{ activeJob ? t('jobForm.ui.save-vacancy') : t('jobForm.ui.publish-vacancy') }}</UiButton>
-              <UiButton v-if="activeJob" variant="secondary" :disabled="disabled" @click="publish({ reopen: true })">{{ t('jobForm.ui.publish-vacancy') }}</UiButton>
+              <UiButton :loading="publishing" :disabled="disabled || Boolean(conflict)" @click="publish()">{{ activeJob ? t('jobForm.ui.save-vacancy') : t('jobForm.ui.publish-vacancy') }}</UiButton>
+              <UiButton v-if="activeJob" variant="secondary" :disabled="disabled || Boolean(conflict)" @click="publish({ reopen: true })">{{ t('jobForm.ui.publish-vacancy') }}</UiButton>
             </template>
           </div>
         </template>

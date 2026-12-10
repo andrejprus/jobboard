@@ -79,6 +79,12 @@ return [
         'cover' => ['label' => 'Titelbild'],
         'office' => ['label' => 'Bürofoto'],
     ],
+    'company_size' => [
+        '0_9' => ['label' => '0–9 Beschäftigte'],
+        '10_49' => ['label' => '10–49 Beschäftigte'],
+        '50_249' => ['label' => '50–249 Beschäftigte'],
+        '250_plus' => ['label' => '250 oder mehr Beschäftigte'],
+    ],
     'company_permission' => [
         'jobs_view' => ['label' => 'Stellenanzeigen · Ansehen'],
         'jobs_manage' => ['label' => 'Stellenanzeigen · Verwaltung'],
@@ -112,7 +118,7 @@ return [
         'rejected' => ['label' => 'Abgelehnt'],
     ],
     'contact_message_status' => [
-        'open' => ['label' => 'Öffnen'],
+        'open' => ['label' => 'Offen'],
         'resolved' => ['label' => 'Gelöst'],
     ],
     'dashboard_period' => [
@@ -367,7 +373,7 @@ return [
         'other' => ['label' => 'Sonstiges'],
     ],
     'report_status' => [
-        'open' => ['label' => 'Öffnen'],
+        'open' => ['label' => 'Offen'],
         'resolved' => ['label' => 'Gelöst'],
         'dismissed' => ['label' => 'Abgewiesen'],
     ],
@@ -450,8 +456,8 @@ return [
         'urgent' => ['label' => 'Dringend'],
     ],
     'task_status' => [
-        'open' => ['label' => 'Öffnen'],
-        'in_progress' => ['label' => 'Im Fortschritt'],
+        'open' => ['label' => 'Offen'],
+        'in_progress' => ['label' => 'In Bearbeitung'],
         'done' => ['label' => 'Abgeschlossen'],
     ],
     'team_member_role' => [

@@ -8,7 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** @property string $name */
+/**
+ * @property string $name
+ * @property string|null $native_name
+ */
 class Region extends Model
 {
     /** @use HasFactory<RegionFactory> */
@@ -20,6 +23,7 @@ class Region extends Model
     {
         return [
             'labels' => 'array',
+            'description_labels' => 'array',
             'alternate_names' => 'array',
             'is_active' => 'boolean',
             'sort_order' => 'integer',

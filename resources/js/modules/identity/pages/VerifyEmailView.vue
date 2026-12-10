@@ -1,4 +1,5 @@
 <script setup>
+import { Cabinet } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -15,7 +16,10 @@ const auth = useAuthStore();
 const sending = ref(false);
 const message = ref('');
 const verifiedLink = ref(false);
-const next = computed(() => safeRedirect(route.query.next, auth.homePath));
+const next = computed(() => {
+    const onboarding = props.verified && [Cabinet.Candidate, Cabinet.Employer].includes(auth.cabinet);
+    return safeRedirect(route.query.next, onboarding ? `/${auth.cabinet}/onboarding` : auth.homePath);
+});
 const confirmed = computed(() => Boolean(auth.user?.email_verified_at) || verifiedLink.value);
 auth.clearErrors();
 

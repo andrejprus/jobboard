@@ -62,7 +62,7 @@ describe('employer workspace', () => {
                 operations: { overdue_tasks: 2, unread_messages: 1 },
                 insights: config.params.company_id === '7' ? {
                     application_conversion_rate: 12.5,
-                    trend: [{ month: '2026-03', applications: 11, hires: 0 }],
+                    trend: [{ month: '2026-03', applications: 11, hires: 0, publications: 3 }],
                     jobs: [],
                 } : null,
                 activity: [],
@@ -72,8 +72,13 @@ describe('employer workspace', () => {
 
         const { wrapper, router } = await mountApp({ path: '/employer?company_id=7', user: USERS.employer });
         expect(wrapper.text()).toContain('Recruitment activity for Second company');
-        expect(wrapper.findAll('[data-test="stat-value"]').map((node) => node.text())).toEqual(['3', '1', '2', '4', '2', '8', '2', '1', '0', '12.5%']);
-        expect(wrapper.findAll('[data-test="bar-chart"]')).toHaveLength(2);
+        expect(wrapper.findAll('[data-test="stat-value"]').map((node) => node.text())).toEqual(['3', '1', '2', '4', '2', '8', '2', '1', '0']);
+        expect(wrapper.text()).toContain('12.5%');
+        expect(wrapper.findAll('[data-test="bar-chart"]')).toHaveLength(3);
+        const publications = wrapper.get('[data-test="bar-chart"]');
+        expect(publications.find('[data-test="chart-legend"]').text()).toBe('Vacancies');
+        expect(publications.find('[data-test="chart-bar"] title').text()).toContain('March 2026 · Vacancies 3');
+        expect(publications.find('details table').text()).toContain('March 2026');
         expect(wrapper.find('main a[href="/employer/offers?company_id=7"]').exists()).toBe(false);
         expect(wrapper.find('main a[href="/employer/pipeline?company_id=7"]').exists()).toBe(true);
         await router.push('/employer?company_id=2');
@@ -85,7 +90,7 @@ describe('employer workspace', () => {
 
     it('moves an applicant using the keyboard-operable stage selector in the active company', async () => {
         const fallback = api.get.getMockImplementation();
-        const application = { id: 21, candidate: { name: 'Taylor Applicant' }, job: { title: 'Engineer' } };
+        const application = { id: 21, candidate: { name: 'Taylor Applicant' }, job: { title: 'Engineer' }, allowed_stage_keys: ['review'] };
         let moved = false;
         api.get.mockImplementation(async (path, config) => {
             if (path === '/v1/employer/jobs') return { data: { data: [] } };

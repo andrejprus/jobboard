@@ -2,6 +2,7 @@
 
 use App\Enums\Analytics\DashboardPeriod;
 use App\Enums\Applications\ApplicationStatus;
+use App\Enums\Applications\CandidateApplicationGroup;
 use App\Enums\Applications\CandidateApplicationStatus;
 use App\Enums\BusinessModule;
 use App\Enums\CandidateProfiles\JobSearchStatus;
@@ -14,6 +15,7 @@ use App\Enums\Candidates\SkillProficiency;
 use App\Enums\Companies\CompanyCatalogSort;
 use App\Enums\Companies\CompanyMediaType;
 use App\Enums\Companies\CompanyReviewAction;
+use App\Enums\Companies\CompanySize;
 use App\Enums\Companies\CompanyVerificationStatus;
 use App\Enums\CompanyTeams\CompanyInvitationStatus;
 use App\Enums\CompanyTeams\CompanyPermission;
@@ -25,6 +27,9 @@ use App\Enums\Identity\AdminLevel;
 use App\Enums\Identity\AuthenticationAttempt;
 use App\Enums\Identity\Cabinet;
 use App\Enums\Identity\DeviceTokenAbility;
+use App\Enums\Identity\OnboardingOperation;
+use App\Enums\Identity\OnboardingStep;
+use App\Enums\Identity\OnboardingStepState;
 use App\Enums\Identity\UserRole;
 use App\Enums\Interviews\InterviewFormat;
 use App\Enums\Interviews\InterviewResponse;
@@ -37,6 +42,7 @@ use App\Enums\Jobs\JobAdminSort;
 use App\Enums\Jobs\JobCommand;
 use App\Enums\Jobs\JobContactVisibility;
 use App\Enums\Jobs\JobDateFilter;
+use App\Enums\Jobs\JobDiscoveryKind;
 use App\Enums\Jobs\JobDraftStatus;
 use App\Enums\Jobs\JobFormIntent;
 use App\Enums\Jobs\JobLifecycle;
@@ -106,6 +112,7 @@ return [
         'company_media_type' => CompanyMediaType::class,
         'company_permission' => CompanyPermission::class,
         'company_review_action' => CompanyReviewAction::class,
+        'company_size' => CompanySize::class,
         'company_verification_status' => CompanyVerificationStatus::class,
         'contact_message_status' => ContactMessageStatus::class,
         'dashboard_period' => DashboardPeriod::class,
@@ -177,12 +184,17 @@ return [
         'work_mode' => JobWorkMode::class,
     ],
     'technical' => [
-        BusinessModule::class => 'Владельцы маршрутов и кода.',
-        AuthenticationAttempt::class => 'Внутренние ключи ограничения частоты попыток.',
-        DeviceTokenAbility::class => 'Машинные строки области API-токена.',
-        MatchingSalaryPeriod::class => 'Машинные значения старого контракта сопоставления зарплаты.',
-        PublicEnumGroup::class => 'Машинные ключи групп публичного API.',
-        TranslationTaskItemStatus::class => 'Внутренние состояния строк пакета перевода.',
+        CandidateApplicationGroup::class => 'candidate_application_group',
+        OnboardingOperation::class => 'onboarding_protocol',
+        OnboardingStep::class => 'onboarding_protocol',
+        OnboardingStepState::class => 'onboarding_protocol',
+        JobDiscoveryKind::class => 'job_discovery_kind',
+        BusinessModule::class => 'business_module',
+        AuthenticationAttempt::class => 'authentication_attempt',
+        DeviceTokenAbility::class => 'device_token_ability',
+        MatchingSalaryPeriod::class => 'matching_salary_period',
+        PublicEnumGroup::class => 'public_enum_group',
+        TranslationTaskItemStatus::class => 'translation_task_item_status',
     ],
     'descriptions' => [
         TranslationStatus::class => [TranslationStatus::MachineTranslated->value, TranslationStatus::Approved->value, TranslationStatus::Outdated->value],

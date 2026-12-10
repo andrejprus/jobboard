@@ -1,0 +1,42 @@
+#!/bin/sh
+set -eu
+
+if [ "$#" -ne 1 ]; then
+    printf 'Использование: sh tools/deployment/build-shared-release.sh /путь/к/новому-каталогу\n' >&2
+    exit 2
+fi
+
+project=$(cd "$(dirname "$0")/../.." && pwd -P)
+parent=$(cd "$(dirname "$1")" && pwd -P)
+release="$parent/$(basename "$1")"
+case "$release/" in
+    "$project/"*)
+        printf 'Выберите каталог выпуска за пределами рабочего дерева.\n' >&2
+        exit 2
+        ;;
+esac
+
+cd "$project"
+composer check-platform-reqs --lock --no-dev
+mkdir "$release"
+
+application="$release/jobboard"
+web="$release/public_html"
+mkdir -p "$web" "$application/bootstrap/cache" "$application/database" \
+    "$application/docs/api-contracts" "$application/storage/app/private" \
+    "$application/storage/app/public" "$application/storage/framework/cache/data" \
+    "$application/storage/framework/sessions" "$application/storage/framework/views" \
+    "$application/storage/logs"
+
+cp -R app config lang resources routes "$application/"
+cp artisan composer.json composer.lock .env.example "$application/"
+cp bootstrap/app.php bootstrap/providers.php "$application/bootstrap/"
+cp -R database/data database/factories database/migrations database/seeders "$application/database/"
+cp docs/api-contracts/openapi.json "$application/docs/api-contracts/"
+
+composer --working-dir="$application" install --no-dev --optimize-autoloader --no-interaction
+ASSET_URL= npm run build -- --outDir "$web/build"
+test -s "$web/build/manifest.json"
+cp public/.htaccess public/index.php public/favicon.png public/robots.txt "$web/"
+
+printf 'Файлы выпуска готовы: %s\n' "$release"

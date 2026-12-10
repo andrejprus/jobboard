@@ -1,7 +1,6 @@
-import type { CompanyInvitationIssuedResponse, CompanyInvitationPreviewResponse, CompanyInvitationRequest, CompanyMemberResponse, CompanyTeamDepartmentPage, CompanyMediaResponse, CompanyProfileChanges, EmployerCompanyResponse, PublicCompanyResponse } from '@/types/openapi.generated';
+import type { CompanyInvitationIssuedResponse, CompanyInvitationPreviewResponse, CompanyInvitationRequest, CompanyMemberResponse, CompanyTeamDepartmentPage, CompanyMediaResponse, CompanyProfileChanges, EmployerCompanyResponse, PublicCompanyDirectoryResponse, PublicCompanyResponse } from '@/types/openapi.generated';
 import api from '@/api/client';
 import { employerApi } from '@/api/employer';
-import type { ApiEnvelope } from '@/types/api';
 import type { RequestOptions } from '@/api/client';
 
 type WorkspaceCompany = { id: number; name: string; abilities: string[]; can_create_jobs: boolean };
@@ -17,7 +16,7 @@ export const listCompanyMemberships = (...request: [options?: RequestOptions]) =
     employerApi.get<WorkspaceCompanies>('/companies', ...request);
 
 export const listPublicCompanies = (...request: [options?: RequestOptions]) =>
-    api.get<ApiEnvelope<{ id: number; name: string }[]>>('/v1/public/companies', ...request);
+    api.get<PublicCompanyDirectoryResponse>('/v1/public/companies', ...request);
 
 export const loadPublicCompany = (slug: string, ...request: [options?: RequestOptions]) =>
     api.get<PublicCompanyResponse>(`/v1/public/companies/${slug}`, ...request);

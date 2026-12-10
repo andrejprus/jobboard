@@ -56,35 +56,4 @@ abstract class CandidateDetailResource extends CandidateDirectoryResource
 
         return Arr::only($profile, $fields);
     }
-
-    protected function preferences(array $profile, bool $salaryOnly = false): array
-    {
-        $preferences = Arr::only(is_array($profile['preferences'] ?? null) ? $profile['preferences'] : $profile, [
-            'desired_positions', 'category_ids', 'industries', 'countries', 'cities', 'radius_km',
-            'job_type_ids', 'work_formats', 'schedule', 'minimum_salary', 'desired_salary',
-            'currency', 'salary_period', 'travel', 'relocate', 'available_from',
-        ]);
-        $stored = $profile['job_preferences'] ?? [];
-        foreach ([
-            'desired_categories' => 'category_ids', 'preferred_work_modes' => 'work_formats',
-            'expected_salary_min' => 'minimum_salary', 'expected_salary_max' => 'desired_salary',
-            'expected_salary_currency' => 'currency', 'expected_salary_period' => 'salary_period',
-            'availability_date' => 'available_from', 'preferred_schedule' => 'schedule',
-            'willing_to_relocate' => 'relocate', 'willing_to_travel' => 'travel',
-        ] as $source => $target) {
-            if (array_key_exists($source, $stored)) {
-                $preferences[$target] = $stored[$source];
-            }
-        }
-        if (array_key_exists('desired_job_title', $stored)) {
-            $preferences['desired_positions'] = array_values(array_filter([$stored['desired_job_title']]));
-        }
-
-        $salary = ['minimum_salary', 'desired_salary', 'currency', 'salary_period'];
-        if (! $this->allowsField('salary_expectations')) {
-            return $salaryOnly ? [] : Arr::except($preferences, $salary);
-        }
-
-        return $salaryOnly ? Arr::only($preferences, $salary) : $preferences;
-    }
 }

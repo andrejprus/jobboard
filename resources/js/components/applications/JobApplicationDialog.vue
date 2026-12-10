@@ -1,47 +1,53 @@
-<script setup>
+<script setup lang="ts">
 import { ScreeningQuestionType } from '@/generated/enums';
-import { computed, defineAsyncComponent, onScopeDispose, ref, useId, watch } from 'vue';
-import { listApplicationResumes, submitApplication } from '@/modules/jobs/api';
-import { FormCheckbox, FormErrorSummary, FormField, FormFileUpload, FormInput, FormMultiSelect, FormNumberInput, FormSelect, FormTextarea } from '@/components/forms';
+import { computed, onScopeDispose, ref, useId, watch } from 'vue';
+import { submitApplication } from '@/modules/jobs/api';
+import { listResumes } from '@/modules/resumes/api';
+import { FormCheckbox, FormErrorSummary, FormField } from '@/components/forms';
 import { richTextPlain } from '@/components/forms/richTextContent';
 import { validationErrors } from '@/components/forms/validationErrors';
 import UiModal from '@/components/overlays/UiModal.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
+import type { ApplicationSubmissionResponse, CandidateResume, PublicJob } from '@/types/openapi.generated';
+import ApplicationCoverLetter from './ApplicationCoverLetter.vue';
+import ApplicationResumePicker from './ApplicationResumePicker.vue';
+import ApplicationScreeningQuestions from './ApplicationScreeningQuestions.vue';
 
-const FormRichTextEditor = defineAsyncComponent(() => import('@/components/forms/FormRichTextEditor.vue'));
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const MAX_LETTER_LENGTH = 10000;
-const props = defineProps({ job: { type: Object, required: true } });
+const props = defineProps<{ job: PublicJob }>();
 const open = defineModel('open', { type: Boolean, default: false });
-const emit = defineEmits(['submitted', 'duplicate']);
+const emit = defineEmits<{ submitted: [ApplicationSubmissionResponse]; duplicate: [string] }>();
 const { text: t } = useLanguageStore();
 const id = useId();
-const options = computed(() => props.job.form?.application ?? {});
-const requireResume = computed(() => options.value.resume_required ?? true);
-const allowUpload = computed(() => options.value.resume_upload_allowed ?? true);
-const requireLetter = computed(() => options.value.cover_letter_required ?? false);
+const options = computed(() => {
+    const application = props.job.form?.application;
+    return application && !Array.isArray(application) ? application : {};
+});
+const requireResume = computed(() => Boolean(options.value.resume_required ?? true));
+const allowUpload = computed(() => Boolean(options.value.resume_upload_allowed ?? true));
+const requireLetter = computed(() => Boolean(options.value.cover_letter_required ?? false));
 const questions = computed(() => (props.job.screening_questions ?? []).map((question, index) => typeof question === 'string'
     ? { id: index, label: question, type: ScreeningQuestionType.Textarea, max_length: 2000, required: false }
-    : question));
+    : { ...question, id: question.id ?? index }));
 
-const resumeFile = ref(null);
-const version = ref('');
-const resumes = ref([]);
-const selectedResume = computed(() => resumes.value.find(document => document.versions.some(entry => entry.id === version.value)));
+const resumeFile = ref<File | null>(null);
+const version = ref<string | number>('');
+const resumes = ref<CandidateResume[]>([]);
+const selectedResume = computed(() => resumes.value.find((document) => document.versions.some((entry) => entry.id === Number(version.value))));
 const showUpload = computed(() => allowUpload.value && !version.value);
 const page = ref(0);
 const lastPage = ref(1);
 const lookupError = ref('');
 const loading = ref(false);
-const letter = ref('');
-const answers = ref(Object.create(null));
+const letter = ref<string | Record<string, unknown> | null>('');
+const answers = ref<Record<string, string | number | boolean | string[] | null>>(Object.create(null));
 const confirmed = ref(false);
 const busy = ref(false);
-const errors = ref({});
+const errors = ref<Record<string, string[]>>({});
 const failure = ref('');
-let attempt;
+let attempt: { content: string; file: File | null; key: string } | undefined;
 const lifetime = new AbortController();
 onScopeDispose(() => lifetime.abort());
 
@@ -49,7 +55,7 @@ const pickerId = `${id}-resume`;
 const fileId = `${id}-resume-file`;
 const letterId = `${id}-cover-letter`;
 const confirmationId = `${id}-confirmation`;
-const questionId = (index) => `${id}-answer-${index}`;
+const screeningId = `${id}-answers`;
 const fieldIds = computed(() => ({
     job_id: undefined,
     idempotency_key: undefined,
@@ -60,8 +66,8 @@ const fieldIds = computed(() => ({
     cover_letter: letterId,
     cover_letter_document: letterId,
     confirmation: confirmationId,
-    screening_answers: undefined,
-    ...Object.fromEntries(questions.value.map((question, index) => [`screening_answers.${question.id}`, questionId(index)])),
+    screening_answers: screeningId,
+    ...Object.fromEntries(questions.value.map((question, index) => [`screening_answers.${question.id}`, `${screeningId}-${index}`])),
 }));
 
 async function loadResumes() {
@@ -70,9 +76,9 @@ async function loadResumes() {
     lookupError.value = '';
     const nextPage = page.value + 1;
     try {
-        const { data } = await listApplicationResumes({ params: { page: nextPage }, signal: lifetime.signal });
+        const data = await listResumes({ params: { page: nextPage }, signal: lifetime.signal });
         if (lifetime.signal.aborted) return;
-        const documents = Array.isArray(data.data) ? data.data : [];
+        const documents = Array.isArray(data.data) ? data.data.filter((document) => document.versions?.length) : [];
         resumes.value = [...resumes.value, ...documents];
         page.value = nextPage;
         lastPage.value = Number(data.meta?.last_page ?? 1);
@@ -87,26 +93,7 @@ watch(open, (shown) => {
     if (shown && page.value === 0) void loadResumes();
 }, { immediate: true });
 
-watch(version, (selected) => {
-    if (selected) resumeFile.value = null;
-});
-
-function choices(question) {
-    if (question.type === ScreeningQuestionType.Boolean) return [
-        { value: '1', label: t('jobs.ui.yes') }, { value: '0', label: t('jobs.ui.no') },
-    ];
-    return (question.choices ?? []).map(value => ({ value, label: value }));
-}
-
-const controls = {
-    [ScreeningQuestionType.Textarea]: FormTextarea,
-    [ScreeningQuestionType.Number]: FormNumberInput,
-    [ScreeningQuestionType.Boolean]: FormSelect,
-    [ScreeningQuestionType.Single]: FormSelect,
-    [ScreeningQuestionType.Multiple]: FormMultiSelect,
-};
-
-function requestKey(form) {
+function requestKey(form: FormData) {
     const content = JSON.stringify(Array.from(form, ([key, value]) => [key, typeof value === 'string' ? value : null]));
     if (!attempt || attempt.content !== content || attempt.file !== resumeFile.value) {
         const key = globalThis.crypto.randomUUID?.()
@@ -121,8 +108,9 @@ async function submit() {
     errors.value = {};
     failure.value = '';
     const plainLetter = richTextPlain(letter.value).trim();
-    const validation = {};
-    if (requireResume.value && !version.value && !resumeFile.value) {
+    const validation: Record<string, string[]> = {};
+    const upload = allowUpload.value ? resumeFile.value : null;
+    if ((requireResume.value && !selectedResume.value && !upload) || (version.value && !selectedResume.value)) {
         validation.resume = [t(allowUpload.value ? 'jobs.detail.resumeMissing' : 'jobs.application.chooseSavedResume')];
     }
     if (requireLetter.value && !plainLetter) validation.cover_letter = [t('jobs.application.letterRequired')];
@@ -136,11 +124,16 @@ async function submit() {
     const form = new FormData();
     form.append('job_id', String(props.job.id));
     form.append('confirmation', '1');
-    if (version.value) {
-        if (selectedResume.value) form.append('resume_id', String(selectedResume.value.id));
+    if (selectedResume.value) {
+        form.append('resume_id', String(selectedResume.value.id));
         form.append('resume_version_id', String(version.value));
-    } else if (allowUpload.value && resumeFile.value) form.append('resume_file', resumeFile.value);
-    if (plainLetter) form.append('cover_letter_document', JSON.stringify(letter.value));
+    } else if (upload) {
+        form.append('resume_file', upload);
+    }
+    if (plainLetter) {
+        form.append('cover_letter', plainLetter);
+        if (typeof letter.value === 'object') form.append('cover_letter_document', JSON.stringify(letter.value));
+    }
     if (props.job.screening_key) form.append('screening_key', props.job.screening_key);
     for (const [question, answer] of Object.entries(answers.value)) {
         if (Array.isArray(answer)) {
@@ -158,7 +151,8 @@ async function submit() {
         if (!lifetime.signal.aborted) emit('submitted', data);
     } catch (error) {
         if (lifetime.signal.aborted) return;
-        const status = error.response?.status;
+        const response = error && typeof error === 'object' && 'response' in error ? error.response : undefined;
+        const status = response && typeof response === 'object' && 'status' in response ? response.status : undefined;
         if (status === 409) {
             emit('duplicate', errorMessage(error, t('jobs.application.duplicate')));
         } else if (status === 422) {
@@ -180,58 +174,21 @@ async function submit() {
                 <h3 data-autofocus tabindex="-1" class="wrap-anywhere font-semibold">
                     {{ job.title }} · {{ job.company?.name }}
                 </h3>
-                <p>{{ t('jobs.application.disclosure') }}</p>
             </section>
             <p v-if="failure" class="rounded-md bg-danger-surface p-3 text-sm text-danger" role="alert" data-test="apply-error">{{ failure }}</p>
             <FormErrorSummary :errors="errors" :field-ids="fieldIds" :title="t('auth.failure.validation')" focus-on-error />
 
-            <section class="grid gap-3">
-                <FormField v-if="resumes.length" :id="pickerId" name="resume_version_id" :label="t('jobs.ui.submitted-resume-version')"
-                    :error="errors.resume_id ?? errors.resume_version_id ?? errors.resume" :disabled="busy">
-                    <FormSelect v-model="version" :placeholder="t('jobs.application.noSavedResume')">
-                        <template #options>
-                            <optgroup v-for="document in resumes" :key="document.id" :label="document.title">
-                                <option v-for="entry in document.versions" :key="entry.id" :value="entry.id">
-                                    {{ t('common.ui.value1-version-value2', undefined, { value1: document.title, value2: entry.version }) }}
-                                </option>
-                            </optgroup>
-                        </template>
-                    </FormSelect>
-                </FormField>
-                <p v-if="loading" role="status" class="text-sm text-secondary">{{ t('common.ui.loading') }}</p>
-                <div v-if="lookupError" class="flex flex-wrap items-center gap-2">
-                    <p role="alert" class="text-sm text-danger">{{ lookupError }}</p>
-                    <UiButton variant="secondary" :disabled="busy" @click="loadResumes">{{ t('common.retry') }}</UiButton>
-                </div>
-                <UiButton v-else-if="page > 0 && page < lastPage" class="justify-self-start" variant="secondary" :disabled="busy || loading" @click="loadResumes">
-                    {{ t('jobs.search.next') }}
-                </UiButton>
-                <FormField v-if="showUpload" :id="fileId" name="resume_file" :label="t('jobs.application.resumeRequirements')"
-                    :required="requireResume && !resumes.length" :error="errors.resume_file ?? errors.resume" :disabled="busy">
-                    <FormFileUpload v-model="resumeFile" accept=".pdf,.docx" :max-size="MAX_FILE_SIZE" />
-                </FormField>
-                <UiButton v-if="!allowUpload && page > 0 && !resumes.length" :to="{ name: 'candidate.resumes' }" variant="secondary" class="justify-self-start">
-                    {{ t('jobs.application.manageResumes') }}
-                </UiButton>
-            </section>
+            <ApplicationResumePicker v-model:version="version" v-model:file="resumeFile" :resumes="resumes" :picker-id="pickerId" :file-id="fileId"
+                :show-upload="showUpload" :allow-upload="allowUpload" :required="requireResume" :disabled="busy" :loading="loading"
+                :loaded="page > 0" :has-more="page < lastPage" :lookup-error="lookupError" :errors="errors" @load="loadResumes" />
 
-            <FormField :id="letterId" name="cover_letter" :label="t(requireLetter ? 'editor.coverLetter' : 'editor.optionalCoverLetter')"
-                :description="t('jobs.application.letterLimit')" :error="errors.cover_letter_document ?? errors.cover_letter" :required="requireLetter" :disabled="busy">
-                <FormRichTextEditor v-model="letter" format="json" />
-            </FormField>
+            <ApplicationCoverLetter v-model="letter" :id="letterId" :required="requireLetter" :disabled="busy"
+                :error="errors.cover_letter_document ?? errors.cover_letter" />
 
-            <fieldset v-if="questions.length" class="grid gap-3">
-                <legend class="mb-2 font-semibold">{{ t('common.ui.screening-questions') }}</legend>
-                <FormField v-for="(question, index) in questions" :id="questionId(index)" :key="question.id" :label="question.label"
-                    :name="`screening_answers.${question.id}`" :error="errors[`screening_answers.${question.id}`]" :required="question.required" :disabled="busy">
-                    <component :is="controls[question.type] ?? FormInput" v-model="answers[question.id]"
-                        v-bind="[ScreeningQuestionType.Boolean, ScreeningQuestionType.Single, ScreeningQuestionType.Multiple].includes(question.type)
-                            ? { options: choices(question), ...(question.type !== ScreeningQuestionType.Multiple ? { placeholder: t('jobs.ui.choose-an-answer') } : {}) }
-                            : question.type === ScreeningQuestionType.Number ? { min: question.min, max: question.max } : { maxlength: question.max_length ?? 2000 }" />
-                </FormField>
-            </fieldset>
+            <ApplicationScreeningQuestions v-model="answers" :questions="questions" :group-id="screeningId" :errors="errors" :disabled="busy" />
 
-            <FormField :id="confirmationId" name="confirmation" :error="errors.confirmation" required :disabled="busy">
+            <FormField :id="confirmationId" name="confirmation" :error="errors.confirmation"
+                :description="t('jobs.application.disclosure', undefined, { company: job.company.name })" required :disabled="busy">
                 <FormCheckbox v-model="confirmed" :label="t('jobs.application.confirmation')" />
             </FormField>
             <div class="flex flex-wrap justify-end gap-3">

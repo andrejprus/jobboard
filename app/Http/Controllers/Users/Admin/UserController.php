@@ -71,7 +71,7 @@ final class UserController
         $catalog = $users->handle($request->user(), $request->validated('justification'));
 
         return response()->streamDownload(
-            fn () => $csv->stream($catalog),
+            $csv->stream($catalog),
             'jobboard-users.csv',
             ['Content-Type' => 'text/csv', 'Cache-Control' => 'no-store'],
         );

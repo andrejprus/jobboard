@@ -10,11 +10,12 @@ const visibleAttributes = new Set([
     'help', 'hint', 'label', 'loading-text', 'message', 'placeholder', 'title', 'tooltip',
 ]);
 const ignoredElements = new Set(['script', 'style', 'code', 'pre']);
+const visibleProperties = new Set([...visibleAttributes, 'actionLabel', 'emptyMessage', 'mobileLabel', 'valueLabel']);
 const knownCalls = new Set(['t', '$t', 'tc', '$tc', 'uiText']);
 const localeObjects = new Set(['i18n', 'locale', 'language']);
 const anonymousCalls = new Set(['text', 'translate']);
 const fallbackOperators = new Set([
-    ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken, ts.SyntaxKind.AmpersandAmpersandToken,
+    ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken, ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.PlusToken,
 ]);
 
 function files(directory) {
@@ -30,11 +31,18 @@ function unwrap(expression) {
     return expression;
 }
 
-function displayStrings(expression) {
+function displayStrings(expression, listContents = false) {
     const node = unwrap(expression);
     if (ts.isStringLiteralLike(node)) return [node.text];
     if (ts.isTemplateExpression(node)) return [node.head.text + node.templateSpans.map(({ literal }) => `…${literal.text}`).join('')];
     if (ts.isConditionalExpression(node)) return [...displayStrings(node.whenTrue), ...displayStrings(node.whenFalse)];
+    if (listContents && ts.isArrayLiteralExpression(node)) return node.elements.flatMap((element) => displayStrings(element));
+    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
+        const method = node.expression.name.text;
+        if (method === 'join' || (listContents && method === 'filter')) {
+            return displayStrings(node.expression.expression, true);
+        }
+    }
     if (ts.isBinaryExpression(node) && fallbackOperators.has(node.operatorToken.kind)) {
         return [...displayStrings(node.left), ...displayStrings(node.right)];
     }
@@ -65,8 +73,18 @@ function translationCall(node, argument) {
     );
 }
 
+function reportText(value, file, line, errors) {
+    const text = value.trim();
+    if (hasUserFacingWords(text) && !isLocaleKey(text)) errors.push({ code: 'display-literal', file, line, value: text });
+}
+
 function inspectScript(content, file, lineOffset, position, localeMessages, usedKeys, errors, findings) {
     const source = ts.createSourceFile(file + '.ts', content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const checksDisplay = !/(?:^|\/)(?:tests?|generated)\/|\.(?:test|spec|stories)\.[jt]sx?$/.test(file);
+    const lineOf = (node) => position || lineOffset + source.getLineAndCharacterOfPosition(node.getStart(source)).line;
+    const inspectDisplay = (value) => {
+        if (value && checksDisplay) displayStrings(value).forEach((text) => reportText(text, file, lineOf(value), errors));
+    };
     function inspectReference(argument, line) {
         const node = unwrap(argument);
         if (ts.isStringLiteralLike(node)) {
@@ -86,14 +104,21 @@ function inspectScript(content, file, lineOffset, position, localeMessages, used
     }
     function walk(node) {
         if (ts.isStringLiteralLike(node) && localeMessages.has(node.text)) {
-            const line = position || lineOffset + source.getLineAndCharacterOfPosition(node.getStart(source)).line;
+            const line = lineOf(node);
             const locations = usedKeys.get(node.text) ?? [];
             locations.push({ file, line, kind: 'static' });
             usedKeys.set(node.text, locations);
         }
         if (ts.isCallExpression(node) && node.arguments[0] && translationCall(node.expression, node.arguments[0])) {
-            const line = position || lineOffset + source.getLineAndCharacterOfPosition(node.getStart(source)).line;
-            inspectReference(node.arguments[0], line);
+            inspectReference(node.arguments[0], lineOf(node));
+            inspectDisplay(node.arguments[1]);
+        }
+        if (ts.isPropertyAssignment(node) && (ts.isIdentifier(node.name) || ts.isStringLiteralLike(node.name))
+            && visibleProperties.has(node.name.text)) {
+            inspectDisplay(node.initializer);
+        }
+        if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'Error') {
+            inspectDisplay(node.arguments?.[0]);
         }
         ts.forEachChild(node, walk);
     }
@@ -103,7 +128,7 @@ function inspectScript(content, file, lineOffset, position, localeMessages, used
     return ts.isExpressionStatement(statement) ? displayStrings(statement.expression) : [];
 }
 
-function inspectVue(content, file, inspect, errors, findings) {
+function inspectVue(content, file, inspect, errors) {
     const { descriptor, errors: parseErrors } = parse(content, { filename: file });
     for (const error of parseErrors) {
         errors.push({ code: 'invalid-vue', file, detail: typeof error === 'string' ? error : error.message });
@@ -111,21 +136,18 @@ function inspectVue(content, file, inspect, errors, findings) {
     for (const script of [descriptor.script, descriptor.scriptSetup]) {
         if (script) inspect(script.content, script.loc.start.line);
     }
-    const reportText = (value, line) => {
-        if (hasUserFacingWords(value)) findings.push({ code: 'display-literal', file, line, value: value.trim() });
-    };
     function expression(node, visible) {
         if (!node?.content) return;
         const values = inspect(`(${node.content})`, 0, node.loc.start.line);
-        if (visible) values.forEach((value) => reportText(value, node.loc.start.line));
+        if (visible) values.forEach((value) => reportText(value, file, node.loc.start.line, errors));
     }
     function walk(node) {
         if (ignoredElements.has(node.tag)) return;
-        if (node.type === 2) reportText(node.content, node.loc.start.line);
+        if (node.type === 2) reportText(node.content, file, node.loc.start.line, errors);
         if (node.type === 5) expression(node.content, true);
         for (const prop of node.props ?? []) {
             if (prop.type === 6 && prop.value && visibleAttributes.has(prop.name)) {
-                reportText(prop.value.content, prop.loc.start.line);
+                reportText(prop.value.content, file, prop.loc.start.line, errors);
             }
             if (prop.type === 7) expression(prop.exp, prop.name === 'bind' && visibleAttributes.has(prop.arg?.content));
         }
@@ -141,7 +163,7 @@ export function scanFrontend(root, directory, english, errors, findings) {
         const file = path.relative(root, source).split(path.sep).join('/');
         const content = readFileSync(source, 'utf8');
         const inspect = (code, offset, position) => inspectScript(code, file, offset, position, english, usedKeys, errors, activeFindings);
-        if (file.endsWith('.vue')) inspectVue(content, file, inspect, errors, activeFindings);
+        if (file.endsWith('.vue')) inspectVue(content, file, inspect, errors);
         else inspect(content, 1);
     }
     findings.push(...activeFindings);

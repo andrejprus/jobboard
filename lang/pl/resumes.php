@@ -11,6 +11,8 @@ return [
         'experience' => 'Doświadczenie',
         'education' => 'Wykształcenie',
         'skills' => 'Umiejętności',
+        'languages' => 'Języki',
+        'certifications' => 'Certyfikaty',
     ],
     'errors' => [
         'store' => 'Nie udało się zapisać CV.',

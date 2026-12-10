@@ -161,7 +161,7 @@ onMounted(loadLanguages);
 </script>
 
 <template>
-  <section class="mx-auto max-w-screen-2xl space-y-4">
+  <section class="space-y-4">
     <PageHeader :title="label('title')" :description="label('description')" />
     <StateBlock v-if="languages.loading.value" state="loading" />
     <StateBlock v-else-if="languages.error.value" state="error" :message="languages.error.value" :action-label="t('common.retry')" @action="loadLanguages" />

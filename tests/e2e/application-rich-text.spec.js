@@ -17,19 +17,61 @@ test('a formatted cover letter is shared with the hiring team and formatted asse
     const note = 'Private follow-up about accessibility checks';
     const comment = 'Practical example matched the rubric';
     await signIn(page, 'employer', '/employer/pipeline');
-    const job = await publishFixtureVacancy(page, vacancy);
+    const job = await publishFixtureVacancy(page, vacancy, {
+        screening_questions: [
+            { id: 'travel', label: 'Can you travel?', type: 'boolean', required: true },
+            { id: 'experience', label: 'Years of interface experience', type: 'number', required: true, min: 0, max: 10 },
+            { id: 'areas', label: 'Areas of experience', type: 'multiple', required: true, choices: ['Testing', 'Localization', 'Research'] },
+        ],
+    });
     const published = await anonymousJob(request, vacancy);
 
     const applicantContext = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 } });
     try {
         const applicant = await applicantContext.newPage();
-        await signIn(applicant, 'seeker', `/jobs/${published.slug}#apply`);
+        await signIn(applicant, 'seeker', `/jobs/${published.slug}?action=apply`);
         await enterBold(applicant, 'Cover letter (optional)', letter);
-        const sent = responseFor(applicant, 'POST', `/api/v1/candidate/jobs/${job.id}/apply`);
+        const dialog = applicant.getByRole('dialog', { name: 'Apply for this job' });
+        await dialog.getByLabel('Can you travel?').selectOption('0');
+        await dialog.getByLabel('Years of interface experience').fill('4.5');
+        await dialog.getByLabel('Areas of experience').selectOption(['Testing', 'Localization']);
         await applicant.getByRole('checkbox', { name: 'I confirm that these details can be sent to this employer.' }).check();
-        await applicant.getByRole('button', { name: 'Submit application' }).click();
-        const { application } = await jsonFrom(await sent, 201);
+        const path = `/api/v1/candidate/jobs/${job.id}/apply`;
+        const url = `**${path}`;
+        const issue = 'The employer updated the questionnaire.';
+        let attempts = 0;
+        await applicant.route(url, async (route) => {
+            attempts += 1;
+            await route.fulfill({ status: 422, json: { message: issue, errors: { screening_answers: [issue] } } });
+        });
+        const rejected = responseFor(applicant, 'POST', path);
+        const submit = dialog.getByRole('button', { name: 'Submit application' });
+        await submit.evaluate((button) => {
+            button.click();
+            button.click();
+        });
+        const invalid = await rejected;
+        expect(invalid.status()).toBe(422);
+        expect(attempts).toBe(1);
+        const questions = dialog.getByRole('group', { name: 'Screening questions' });
+        await expect(questions.getByText(issue, { exact: true })).toBeVisible();
+        await dialog.getByRole('button', { name: issue, exact: true }).press('Enter');
+        await expect(questions).toBeFocused();
+        await expect(dialog.getByLabel('Can you travel?')).toHaveValue('0');
+        await expect(dialog.getByRole('textbox', { name: 'Cover letter (optional)', exact: true })).toHaveText(letter);
+        await applicant.unroute(url);
+
+        const sent = responseFor(applicant, 'POST', path);
+        await submit.click();
+        const success = await sent;
+        expect(success.request().headers()['idempotency-key']).toBe(invalid.request().headers()['idempotency-key']);
+        const { application } = await jsonFrom(success, 201);
         expect(application.cover_letter).toBe(letter);
+        expect(application.answers).toEqual(expect.arrayContaining([
+            expect.objectContaining({ id: 'travel', answer: false }),
+            expect.objectContaining({ id: 'experience', answer: 4.5 }),
+            expect.objectContaining({ id: 'areas', answer: ['Testing', 'Localization'] }),
+        ]));
 
         await page.goto(`/employer/applications/${application.id}`);
         await expect(page.locator('strong', { hasText: letter })).toBeVisible();

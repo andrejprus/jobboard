@@ -33,7 +33,7 @@ describe('App host', () => {
         expect(wrapper.find('header').exists()).toBe(false);
         expect(wrapper.find('footer').exists()).toBe(false);
         // the router guard, not the shell, asks who is logged in
-        expect(api.get).not.toHaveBeenCalled();
+        expect(api.get).toHaveBeenCalledExactlyOnceWith('/v1/public/settings');
     });
 });
 
@@ -161,7 +161,20 @@ describe('PublicLayout shell', () => {
         const { wrapper } = await mountPage(PublicLayout, { path: '/about', user: null });
         expect(wrapper.findAll('main')).toHaveLength(1);
         expect(wrapper.find('main').attributes('id')).toBe('main');
-        expect(wrapper.find('a[href="#main"]').exists()).toBe(true);
+        expect(wrapper.find('button[data-test="skip-link"]').exists()).toBe(true);
+    });
+
+    it('uses fragment-free footer destinations and follows the company navigation setting', async () => {
+        api.get.mockImplementation(async (path) => {
+            if (path === '/v1/public/settings') return { data: { data: { ui_company_navigation: false } } };
+            throw new Error(`Unexpected GET ${path}`);
+        });
+        const { wrapper } = await mountPublic({ path: '/?section=faq', user: null });
+        const footer = wrapper.get('footer');
+        expect(footer.find('a[href="/companies"]').exists()).toBe(false);
+        expect(footer.get('a[href="/?section=faq"]').attributes('aria-current')).toBe('location');
+        expect(footer.get('a[href="/?section=candidate"]').attributes('aria-current')).toBe('false');
+        expect(footer.findAll('a[href*="#"]')).toHaveLength(0);
     });
 
     it('logs out from the header and returns home', async () => {

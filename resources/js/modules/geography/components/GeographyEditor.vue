@@ -54,17 +54,17 @@ const kindDefinition = {
     },
 };
 const descriptors = {
-    name: { label: 'name', required: true, maxlength: 150 },
-    native_name: { label: 'nativeName', maxlength: 150 },
-    code: { label: 'code', required: true, maxlength: props.kind === 'country' ? 2 : 80 },
-    code_alpha3: { label: 'alpha3', maxlength: 3 },
-    currency_code: { label: 'currency', maxlength: 3 },
-    phone_code: { label: 'phone', maxlength: 16 },
-    type: { label: 'type', required: true, maxlength: 60 },
-    sort_order: { label: 'order', type: 'number', min: 0, max: 100000 },
-    population: { label: 'population', type: 'number', min: 0 },
-    latitude: { label: 'latitude', type: 'number', min: -90, max: 90, step: 'any' },
-    longitude: { label: 'longitude', type: 'number', min: -180, max: 180, step: 'any' },
+    name: { labelKey: 'name', required: true, maxlength: 150 },
+    native_name: { labelKey: 'nativeName', maxlength: 150 },
+    code: { labelKey: 'code', required: true, maxlength: props.kind === 'country' ? 2 : 80 },
+    code_alpha3: { labelKey: 'alpha3', maxlength: 3 },
+    currency_code: { labelKey: 'currency', maxlength: 3 },
+    phone_code: { labelKey: 'phone', maxlength: 16 },
+    type: { labelKey: 'type', required: true, maxlength: 60 },
+    sort_order: { labelKey: 'order', type: 'number', min: 0, max: 100000 },
+    population: { labelKey: 'population', type: 'number', min: 0 },
+    latitude: { labelKey: 'latitude', type: 'number', min: -90, max: 90, step: 'any' },
+    longitude: { labelKey: 'longitude', type: 'number', min: -180, max: 180, step: 'any' },
 };
 const flagLabels = { is_active: 'active', allows_direct_cities: 'direct', is_capital: 'capital', is_regional_capital: 'regionalCapital' };
 const fields = ['name', 'native_name', ...kindDefinition[props.kind].fields, 'sort_order'];
@@ -139,7 +139,7 @@ async function submit() {
                     required @selection-change="onSelection" />
             </FormField>
             <div class="grid gap-3 sm:grid-cols-2">
-                <FormField v-for="key in fields" :key="key" :label="text(descriptors[key].label)"
+                <FormField v-for="key in fields" :key="key" :label="text(descriptors[key].labelKey)"
                     :error="errors[key]" :required="descriptors[key].required" :readonly="edit && key === 'code'">
                     <FormInput v-model.trim="form[key]" :type="descriptors[key].type" :maxlength="descriptors[key].maxlength"
                         :min="descriptors[key].min" :max="descriptors[key].max" :step="descriptors[key].step" />

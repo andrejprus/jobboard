@@ -14,7 +14,7 @@ vi.mock('@/api/client', async (importOriginal) => ({
 describe('CandidateSearch', () => {
     const directoryUrl = '/v1/employer/candidate-search';
     const candidates = [
-        { id: 7, name: 'Sam Seeker', email: 'sam@example.com', skills: [{ id: 1, name: 'PHP' }], skills_count: 1 },
+        { id: 7, name: 'Sam Seeker', email: 'sam@example.com', skills: [{ id: 1, name: 'PHP' }], skills_count: 1, matched_skill_ids: [1] },
         { id: 8, name: 'Kim', email: 'kim@example.com', skills: [] },
     ];
 
@@ -55,14 +55,14 @@ describe('CandidateSearch', () => {
 
     it('searches by the picked skills', async () => {
         vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-        api.get.mockImplementation(async (url) => (url === '/skills' ? { data: [{ id: 3, name: 'C#' }] } : { data: { data: [] } }));
+        api.get.mockImplementation(async (url) => ({ data: { data: url === '/v1/public/references/skills' ? [{ id: 3, name: 'C#' }] : [] } }));
         const { wrapper } = await mountPage(CandidateSearch, { path: '/employer/search', user: employer });
         expect(wrapper.text()).toContain('No candidates found.');
 
         await wrapper.find('#candidate-skills').setValue('c#');
         await vi.advanceTimersByTimeAsync(300);
         await flushPromises();
-        expect(api.get).toHaveBeenCalledWith('/skills', { params: { query: 'c#' }, signal: expect.any(AbortSignal) });
+        expect(api.get).toHaveBeenCalledWith('/v1/public/references/skills', { params: { q: 'c#', locale: 'en', per_page: 20 }, signal: expect.any(AbortSignal) });
         await wrapper.find('[role="option"]').trigger('click');
 
         await wrapper.get('form').trigger('submit');
@@ -94,7 +94,7 @@ describe('CandidateSearch', () => {
         await keywords.setValue('PHP AND');
         const name = wrapper.get('#saved-candidate-search');
         await name.setValue('Hiring search');
-        await wrapper.findAll('form')[1].trigger('submit');
+        await wrapper.findAll('form').find((form) => form.find('#saved-candidate-search').exists()).trigger('submit');
         await flushPromises();
 
         expect(keywords.attributes('aria-invalid')).toBe('true');

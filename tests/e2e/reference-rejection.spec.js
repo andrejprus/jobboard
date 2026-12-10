@@ -10,7 +10,7 @@ test('a recruiter selects a shared rejection reason and sees it in private histo
     const candidate = await browser.newContext({ baseURL });
     try {
         const applicant = await candidate.newPage();
-        await signIn(applicant, 'seeker', `/jobs/${published.slug}#apply`);
+        await signIn(applicant, 'seeker', `/jobs/${published.slug}?action=apply`);
         const send = responseFor(applicant, 'POST', `/api/v1/candidate/jobs/${job.id}/apply`);
         await applicant.getByRole('checkbox', { name: 'I confirm that these details can be sent to this employer.' }).check();
         await applicant.getByRole('button', { name: 'Submit application' }).click();

@@ -1,12 +1,25 @@
 import { setup } from '@storybook/vue3-vite';
 import { createPinia } from 'pinia';
+import { createMemoryHistory, createRouter } from 'vue-router';
 import { seedInterfaceMessages } from '../resources/js/localization/messages';
 import english from '../resources/js/localization/locales/en.json';
+import { discoveryRoots } from '../resources/js/modules/jobs/utils/discoveryRoutes';
 import './stories.css';
 import '../resources/scss/app.scss';
 
 seedInterfaceMessages(english);
-setup((app) => app.use(createPinia()));
+const Destination = { render: () => null };
+setup((app) => app.use(createPinia()).use(createRouter({
+    history: createMemoryHistory(),
+    routes: [
+        { path: '/', component: Destination },
+        { path: '/jobs', name: 'jobs', component: Destination },
+        { path: '/jobs/:slug', name: 'job-details', component: Destination },
+        ...Object.values(discoveryRoots).map(({ path, name }) => ({
+            path: path + '/:kind/:entry', name: name + '-detail', component: Destination,
+        })),
+    ],
+})));
 
 const viewports = {
     mobile1: { name: 'Mobile · 390 × 844', styles: { width: '390px', height: '844px' } },

@@ -100,8 +100,8 @@ describe('work preferences', () => {
         wrapper.unmount();
     });
 
-    it('distinguishes removing a preference from selecting No and links server validation to the field', async () => {
-        const { wrapper } = await view();
+    it('distinguishes removing a preference from selecting No and focuses an available location control', async () => {
+        const { wrapper } = await mountPage(PreferencesView, { path: '/candidate/preferences', user: seeker, attachTo: document.body });
         await wrapper.find('#willing_to_relocate option').setValue();
         await addVilnius(wrapper);
         api.patch.mockRejectedValue(httpError(422, { errors: { 'preferred_cities.0': ['Choose a city in the selected region.'] } }));
@@ -110,7 +110,10 @@ describe('work preferences', () => {
 
         expect(api.patch).toHaveBeenCalledWith(root + '/preferences', { willing_to_relocate: null, preferred_countries: ['LT'], preferred_regions: [20], preferred_cities: [21] }, undefined);
         expect(wrapper.find('#preferred_countries-city').attributes('aria-invalid')).toBe('true');
-        expect(wrapper.find('a[href="#preferred_countries-city"]').text()).toContain('Choose a city in the selected region.');
+        const validation = wrapper.get('.form-summary button');
+        expect(validation.text()).toContain('Choose a city in the selected region.');
+        await validation.trigger('click');
+        expect(document.activeElement).toBe(wrapper.get('#preferred_countries').element);
         expect(wrapper.find('#willing_to_relocate').find('option:checked').text()).toBe('No preference');
         wrapper.unmount();
     });

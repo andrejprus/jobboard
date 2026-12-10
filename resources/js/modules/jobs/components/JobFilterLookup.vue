@@ -15,8 +15,11 @@ const opened = ref(false);
 const loading = ref(false);
 const failed = ref(false);
 const options = shallowRef<{ value: string; label: string }[]>([]);
+const optionsLocale = ref<string>();
+const optionsParent = ref<number | null>();
 const selectedLabel = ref<string>();
 const model = computed({ get: () => value.value || undefined, set: (key) => { value.value = key ?? ''; } });
+const currentOptions = computed(() => optionsLocale.value === language.current && optionsParent.value === props.parentId ? options.value : []);
 
 async function fetchChoices(filters: { q?: string; id?: string }, signal: AbortSignal) {
     if (props.kind === 'companies') {
@@ -28,8 +31,11 @@ async function fetchChoices(filters: { q?: string; id?: string }, signal: AbortS
     })).data.data;
 }
 
-watch([opened, query, () => language.current, () => props.parentId], ([active, term], _, onCleanup) => {
-    if (!active) return;
+watch([opened, query, () => language.current, () => props.parentId], ([active, term, locale, parent], _, onCleanup) => {
+    if (!active) {
+        loading.value = false;
+        return;
+    }
     const controller = new AbortController();
     loading.value = true;
     failed.value = false;
@@ -37,7 +43,11 @@ watch([opened, query, () => language.current, () => props.parentId], ([active, t
     const timer = setTimeout(async () => {
         try {
             const rows = await fetchChoices({ q: term.trim() || undefined }, controller.signal);
-            if (!controller.signal.aborted) options.value = rows.map((row) => ({ value: String(row.id), label: row.name }));
+            if (!controller.signal.aborted) {
+                optionsLocale.value = locale;
+                optionsParent.value = parent;
+                options.value = rows.map((row) => ({ value: String(row.id), label: row.name }));
+            }
         } catch {
             if (!controller.signal.aborted) failed.value = true;
         } finally {
@@ -48,7 +58,7 @@ watch([opened, query, () => language.current, () => props.parentId], ([active, t
 });
 
 watch([value, () => language.current, () => props.parentId], async ([id], _, onCleanup) => {
-    selectedLabel.value = options.value.find((item) => item.value === id)?.label;
+    selectedLabel.value = currentOptions.value.find((item) => item.value === id)?.label;
     emit('label', selectedLabel.value);
     if (!id || selectedLabel.value) return;
     const controller = new AbortController();
@@ -67,8 +77,8 @@ watch([value, () => language.current, () => props.parentId], async ([id], _, onC
 
 <template>
     <FormField :id="id" :label="label">
-        <FormCombobox v-model="model" :options="options" :filter="false" :selected-label="selectedLabel" :aria-busy="loading || undefined"
-            :placeholder="language.text('common.ui.search')" maxlength="100" clearable @open="opened = true" @search="query = $event">
+        <FormCombobox v-model="model" :options="currentOptions" :filter="false" :selected-label="selectedLabel" :aria-busy="loading || undefined"
+            :placeholder="language.text('common.ui.search')" maxlength="100" clearable @open="opened = true" @close="opened = false" @search="query = $event">
             <template #empty>
                 {{ language.text(failed ? 'common.reference.unavailable' : loading ? 'common.ui.loading' : 'components.ui.no-matching-options') }}
             </template>

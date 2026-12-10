@@ -1,6 +1,6 @@
 <script setup>
-import { inviteCandidate, listCandidateCardResumes, listInvitationJobs, loadCandidateCard } from '@/modules/candidate-profile/api';
-import { computed, ref, watch } from 'vue';
+import { listCandidateCardResumes, loadCandidateCard } from '@/modules/candidate-profile/api';
+import { computed, inject, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { errorMessage } from '@/localization/apiErrors';
 import StateBlock from '@/components/feedback/StateBlock.vue';
@@ -8,30 +8,38 @@ import ReportContent from '@/components/feedback/ReportContent.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { useLanguageStore } from '@/stores/language';
-import { formatCurrency, formatNumber } from '@/localization/format';
-import { searchStatusKeys } from '@/modules/candidate-preferences/schemas/workPreferences';
+import { formatCurrency, formatDate, formatNumber } from '@/localization/format';
+import { salaryPeriodKeys, searchStatusKeys } from '@/modules/candidate-preferences/schemas/workPreferences';
+import { workFormatKey } from '@/modules/jobs/utils/jobPresentation';
 import { removeCandidateFavorite, saveCandidateFavorite } from '@/modules/recruitment/api/workspace';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
+import CandidateInvitationForm from '../components/CandidateInvitationForm.vue';
 
 const route = useRoute();
 const language = useLanguageStore();
 const { text: t } = language;
 const candidate = ref(null);
-const jobs = ref([]);
 const resumes = ref([]);
-const jobId = ref('');
-const sending = ref(false);
+const invitationOpen = ref(false);
 const error = ref('');
-const invitation = ref('');
-const inviteError = ref('');
 const loading = ref(true);
 const savingFavorite = ref(false);
 const favoriteError = ref('');
 const isEmployer = computed(() => route.meta.cabinet === 'employer');
+const company = inject('selectedEmployerCompany', ref(null));
+const canInvite = computed(() => isEmployer.value && company.value?.abilities?.includes('jobs.view'));
 const params = computed(() => route.query.company_id ? { company_id: route.query.company_id } : {});
 const profile = computed(() => candidate.value?.profile ?? {});
 const preferences = computed(() => candidate.value?.preferences ?? {});
+const workFormats = computed(() => (preferences.value.work_formats ?? []).map((value) => {
+    const key = workFormatKey(value);
+    return key ? t(key) : value;
+}).join(', '));
+const salaryPeriod = computed(() => {
+    const key = salaryPeriodKeys[preferences.value.salary_period];
+    return key ? t(key) : '';
+});
 const searchStatus = computed(() => {
     const status = candidate.value?.job_search_status;
     return Object.hasOwn(searchStatusKeys, status) ? searchStatusKeys[status] : undefined;
@@ -44,9 +52,15 @@ const salaryRange = computed(() => {
             : formatNumber(value, undefined, language.current))
         .join(' – ');
 });
-const groups = { work: 'Work history', education: 'Education', certificate: 'Certifications', language: 'Languages', skill: 'Skill proficiency' };
-const sections = computed(() => Object.entries(groups).map(([type, label]) => ({
-    type, label, rows: (candidate.value?.history ?? []).filter((entry) => entry.type === type),
+const groups = {
+    work: 'candidate.records.section.workHistory',
+    education: 'candidate.records.section.education',
+    certificate: 'candidate.records.section.certificates',
+    language: 'candidate.records.section.languages',
+    skill: 'candidate.records.section.skillProficiency',
+};
+const sections = computed(() => Object.entries(groups).map(([type, labelKey]) => ({
+    type, label: t(labelKey), rows: (candidate.value?.history ?? []).filter((entry) => entry.type === type),
 })).filter(({ rows }) => rows.length));
 
 watch(() => [route.params.id, route.query.company_id, isEmployer.value], async ([id, , employer], _, onCleanup) => {
@@ -56,11 +70,8 @@ watch(() => [route.params.id, route.query.company_id, isEmployer.value], async (
     candidate.value = null;
     resumes.value = [];
     error.value = '';
-    invitation.value = '';
-    inviteError.value = '';
+    invitationOpen.value = false;
     favoriteError.value = '';
-    jobs.value = [];
-    jobId.value = '';
     const endpoint = employer ? '/v1/employer/candidates' : '/v1/public/candidates';
     const options = { params: params.value, signal: controller.signal };
     const [page, sharedDocuments] = await Promise.allSettled([
@@ -90,41 +101,24 @@ async function toggleFavorite() {
     }
 }
 
-async function loadJobs(event) {
-    if (!event.target.open || jobs.value.length) return;
-    try {
-        const response = await listInvitationJobs({ params: { ...params.value, status: 'active', per_page: 50 } });
-        jobs.value = (response.data.data ?? []).filter((job) => job.lifecycle === 'active' && job.moderation_status === 'approved');
-    } catch (failure) {
-        inviteError.value = errorMessage(failure, t('candidate.invite.jobsError'));
-    }
-}
-
-async function invite() {
-    sending.value = true;
-    inviteError.value = '';
-    try {
-        await inviteCandidate(candidate.value.id, { job_id: jobId.value }, { params: params.value });
-        invitation.value = 'Invitation sent.';
-    } catch (failure) {
-        inviteError.value = errorMessage(failure, t('candidate.invite.sendError'));
-    } finally {
-        sending.value = false;
-    }
-}
-
 function title(entry) {
-    if (entry.type === 'skill') return candidate.value.skills.find((skill) => skill.id === entry.skill_id)?.name ?? 'Professional skill';
+    if (entry.type === 'skill') return candidate.value.skills.find((skill) => skill.id === entry.skill_id)?.name ?? t('candidate.records.fields.professionalSkill');
     return entry.position || entry.institution || entry.name || entry.language;
 }
 
 function safeUrl(value) {
     return typeof value === 'string' && /^https?:\/\//i.test(value);
 }
+
+function period(entry) {
+    const date = (value) => formatDate(value, { dateStyle: 'medium' }, language.current);
+    return [date(entry.starts_at), entry.current || entry.ongoing ? t('candidate.experience.present') : date(entry.ends_at)]
+        .filter(Boolean).join(' – ');
+}
 </script>
 
 <template>
-  <div class="mx-auto max-w-5xl space-y-5 px-4 py-6">
+  <div class="space-y-5 py-6">
     <RouterLink v-if="isEmployer" :to="{ name: 'employer.candidate-search', query: params }" class="text-sm font-semibold text-info hover:underline">{{ t('candidate.ui.back-to-candidate-search') }}</RouterLink>
     <StateBlock v-if="loading" state="loading" />
     <StateBlock v-else-if="error && resumes.length === 0" state="error" :title="t('candidate.ui.profile-unavailable')" :message="error" />
@@ -164,11 +158,11 @@ function safeUrl(value) {
         <h2 class="font-semibold text-strong">{{ t('navigation.candidate.preferences') }}</h2>
         <dl class="mt-3 grid gap-3 text-sm sm:grid-cols-2">
           <div v-if="searchStatus"><dt class="text-muted">{{ t('candidate.ui.job-search-status') }}</dt><dd>{{ t(searchStatus) }}</dd></div>
-          <div v-if="preferences.work_formats?.length"><dt class="text-muted">{{ t('common.ui.format') }}</dt><dd>{{ preferences.work_formats.join(', ') }}</dd></div>
-          <div v-if="preferences.available_from"><dt class="text-muted">{{ t('candidate.ui.available-from') }}</dt><dd>{{ preferences.available_from }}</dd></div>
+          <div v-if="workFormats"><dt class="text-muted">{{ t('common.ui.format') }}</dt><dd>{{ workFormats }}</dd></div>
+          <div v-if="preferences.available_from"><dt class="text-muted">{{ t('candidate.ui.available-from') }}</dt><dd>{{ formatDate(preferences.available_from, { dateStyle: 'medium' }, language.current) }}</dd></div>
           <div v-if="preferences.minimum_salary != null || preferences.desired_salary != null">
             <dt class="text-muted">{{ t('candidate.ui.salary-expectations') }}</dt>
-            <dd>{{ salaryRange }} {{ preferences.salary_period ? `/ ${preferences.salary_period}` : '' }}</dd>
+            <dd>{{ salaryPeriod ? `${salaryRange} / ${salaryPeriod}` : salaryRange }}</dd>
           </div>
           <div v-if="preferences.desired_positions?.length"><dt class="text-muted">{{ t('candidate.ui.desired-positions') }}</dt><dd>{{ preferences.desired_positions.join(', ') }}</dd></div>
         </dl>
@@ -180,7 +174,7 @@ function safeUrl(value) {
           <li v-for="entry in section.rows" :key="entry.id" class="text-sm text-secondary">
             <h3 class="font-semibold text-strong">{{ title(entry) }}</h3>
             <p>{{ [entry.company, entry.issuer, entry.specialty, entry.proficiency, entry.city, entry.country].filter(Boolean).join(' · ') }}</p>
-            <p v-if="entry.starts_at || entry.ends_at || entry.current || entry.ongoing" class="mt-1 text-muted">{{ [entry.starts_at, entry.current || entry.ongoing ? 'Present' : entry.ends_at].filter(Boolean).join(' – ') }}</p>
+            <p v-if="entry.starts_at || entry.ends_at || entry.current || entry.ongoing" class="mt-1 text-muted">{{ period(entry) }}</p>
             <div v-if="entry.description_document || entry.description" class="mt-2">
               <h4 v-if="entry.type === 'work'" class="font-medium text-strong">{{ t('candidate.profile.description') }}</h4>
               <RichTextContent :value="entry.description_document ?? entry.description" />
@@ -238,21 +232,9 @@ function safeUrl(value) {
         </ul>
       </section>
 
-      <details v-if="isEmployer" class="ui-surface p-5" @toggle="loadJobs">
+      <details v-if="canInvite" class="ui-surface p-5" @toggle="invitationOpen = $event.target.open">
         <summary class="cursor-pointer font-semibold text-strong">{{ t('candidate.ui.invite-to-apply') }}</summary>
-        <form v-if="jobs.length" class="mt-4 flex flex-wrap items-end gap-3" @submit.prevent="invite">
-          <label class="grid gap-1 text-sm font-medium">
-            {{ t('candidate.ui.open-vacancy') }}
-            <select v-model="jobId" required class="form-control">
-              <option value="" disabled>{{ t('candidate.ui.select-a-vacancy') }}</option>
-              <option v-for="job in jobs" :key="job.id" :value="job.id">{{ job.title }}</option>
-            </select>
-          </label>
-          <UiButton :disabled="sending" type="submit">{{ t('common.ui.send-invitation') }}</UiButton>
-        </form>
-        <p v-else-if="!inviteError" class="mt-3 text-sm text-secondary">{{ t('candidate.invite.availableJobsEmpty') }}</p>
-        <p v-if="invitation" role="status" class="mt-2 text-sm text-success">{{ invitation }}</p>
-        <p v-if="inviteError" role="alert" class="mt-2 text-sm text-danger">{{ inviteError }}</p>
+        <CandidateInvitationForm v-if="invitationOpen" class="mt-4" :candidate-id="candidate.id" :company-id="params.company_id" />
       </details>
 
       <ReportContent target-type="candidate" :target-id="candidate.id" :company-id="Number(route.query.company_id) || null" />

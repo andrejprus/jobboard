@@ -62,10 +62,10 @@ describe('JobCard', () => {
         expect(apply.text()).toBe('Log in to apply');
         const redirect = new URL(apply.attributes('href'), 'https://jobboard.test');
         expect(redirect.pathname).toBe('/login');
-        expect(redirect.searchParams.get('redirect')).toBe('/jobs/senior-laravel-developer#apply');
+        expect(redirect.searchParams.get('redirect')).toBe('/jobs/senior-laravel-developer?action=apply');
         await wrapper.setProps({ job: { ...job, card: { external_application: true } } });
         expect(apply.text()).toBe('Apply on the company website');
-        expect(apply.attributes('href')).toBe('/jobs/senior-laravel-developer#apply');
+        expect(apply.attributes('href')).toBe('/jobs/senior-laravel-developer?action=apply');
         await wrapper.setProps({ job: { ...job, card: { application_deadline_passed: true } } });
         expect(wrapper.find('[data-test="job-apply"]').exists()).toBe(false);
     });

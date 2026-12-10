@@ -13,7 +13,7 @@ test('company narrative formatting is restored and shown on the public profile',
     const text = 'We build tools that make the hiring process more accessible.';
     await signIn(page, 'employer', '/employer/company');
     await expect(page.getByRole('textbox', { name: 'About the company', exact: true })).toBeInViewport();
-    const descriptions = page.getByRole('link', { name: 'Formatted descriptions', exact: true });
+    const descriptions = page.getByRole('button', { name: 'Formatted descriptions', exact: true });
     await expect(descriptions).toBeInViewport();
     await descriptions.focus();
     await page.keyboard.press('Enter');
@@ -35,7 +35,10 @@ test('company narrative formatting is restored and shown on the public profile',
     expect(account.company.slug).toBeTruthy();
     const { data: company } = await jsonFrom(await page.request.get(`/api/v1/public/companies/${account.company.slug}`));
     await page.goto(`/companies/${account.company.slug}`);
-    await expect(page.locator('.rich-text strong')).toHaveText([about, text]);
+    await page.getByRole('tab', { name: 'About', exact: true }).click();
+    const narrative = page.getByRole('tabpanel', { name: 'About', exact: true });
+    await expect(narrative).toBeVisible();
+    await expect(narrative.locator('.rich-text strong')).toHaveText([about, text]);
     await page.goto(`/jobs/${company.jobs[0].slug}`);
     await expect(page.getByTestId('company').locator('strong')).toHaveText(about);
 });
@@ -47,8 +50,10 @@ test('the resume builder keeps formatting in saved content and its private previ
     await page.getByRole('button', { name: 'Build a resume' }).click();
     await page.getByRole('textbox', { name: 'Resume title', exact: true }).fill('Rich text resume');
     await page.getByRole('textbox', { name: 'Full name', exact: true }).fill('Sam Seeker');
+    await page.getByRole('button', { name: 'Experience and achievements', exact: true }).click();
     const summary = page.getByRole('textbox', { name: 'Professional summary' });
     await bold(page, summary, text);
+    await page.getByRole('button', { name: 'Preview', exact: true }).click();
     const saved = responseFor(page, 'POST', '/api/v1/candidate/resumes');
     await page.getByRole('button', { name: 'Save resume' }).click();
     const { data } = await jsonFrom(await saved, 201);
@@ -111,7 +116,7 @@ test('formatted admin reference descriptions reopen and notices appear in the in
     const filters = page.getByRole('form', { name: 'Catalog filters' });
     const search = filters.getByRole('searchbox', { name: 'Search', exact: true });
     const apply = filters.getByRole('button', { name: 'Apply filters', exact: true });
-    await expect(search).toHaveCSS('min-block-size', '44px');
+    await expect(search.locator('..')).toHaveCSS('height', '44px');
     await expect(apply).toHaveCSS('min-block-size', '44px');
     await expect(search).toHaveCSS('border-radius', await apply.evaluate((element) => getComputedStyle(element).borderRadius));
     await expect.poll(() => filters.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
@@ -134,7 +139,7 @@ test('formatted admin reference descriptions reopen and notices appear in the in
         await apply.click();
         const account = page.getByRole('row').filter({ has: page.getByRole('cell', { name: email, exact: true }) });
         await account.getByRole('button', { name: 'Open', exact: true }).click();
-        const details = page.getByRole('region', { name: 'Record details' });
+        const details = page.getByRole('dialog');
         await details.getByRole('combobox', { name: 'Action', exact: true }).selectOption('notify');
         await details.getByRole('textbox', { name: 'Title', exact: true }).fill(notice.title);
         await bold(page, page.getByRole('textbox', { name: 'Message', exact: true }), notice.text);

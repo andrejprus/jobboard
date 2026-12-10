@@ -50,6 +50,9 @@ describe('JobShow (job details page)', () => {
         await openApplication(wrapper);
         const dialog = wrapper.get('[role="dialog"]');
         expect(dialog.text()).toContain('Acme Corp');
+        const consent = dialog.get('input[name="confirmation"]');
+        const description = consent.attributes('aria-describedby').split(' ')[0];
+        expect(dialog.get(`[id="${description}"]`).text()).toContain('Acme Corp');
         expect(dialog.find('input[type="file"]').exists()).toBe(false);
         await dialog.get('form').trigger('submit');
         expect(api.post).not.toHaveBeenCalled();
@@ -99,6 +102,7 @@ describe('JobShow (job details page)', () => {
             '/v1/public/references/education_levels': { data: [{ id: 1, code: 'bachelor', name: "Bachelor's degree" }] },
         });
         const { wrapper } = await mountJob({ path: PATH });
+        await vi.dynamicImportSettled();
         for (const word of ['Design platform services', 'Commercial PHP experience', 'Localization experience',
             "Bachelor's degree", 'C1', 'Monday to Friday', 'Vilnius', 'Recruiting', 'Platform Engineer']) {
             expect(wrapper.text()).toContain(word);
@@ -149,7 +153,7 @@ describe('JobShow (job details page)', () => {
 
     it('does not open a deep-linked application while its status is unavailable', async () => {
         serve({ applications: networkError() });
-        const { wrapper } = await mountJob({ path: PATH + '#apply', user: seeker, attachTo: document.body });
+        const { wrapper } = await mountJob({ path: PATH + '?action=apply', user: seeker, attachTo: document.body });
         await vi.dynamicImportSettled();
         await flushPromises();
         expect(wrapper.find('[data-test="apply-form"]').exists()).toBe(false);
@@ -160,7 +164,7 @@ describe('JobShow (job details page)', () => {
 
     it('uses the public employer URL for an external application', async () => {
         serve({ job: makeJob({ form: { application: { method: 'external', external_url: 'https://acme.example/apply' } } }) });
-        const { wrapper } = await mountJob({ path: PATH + '#apply' });
+        const { wrapper } = await mountJob({ path: PATH + '?action=apply' });
         const external = wrapper.get('[data-test="apply-panel"] a');
         expect(external.attributes('href')).toBe('https://acme.example/apply');
         expect(external.attributes('rel')).toContain('noopener');
@@ -212,6 +216,7 @@ describe('JobShow (job details page)', () => {
         expect(url).toBe('/v1/candidate/jobs/42/apply');
         expect(body).toBeInstanceOf(FormData);
         expect(body.get('resume_file')).toBe(file);
+        expect(body.get('cover_letter')).toBe('I love anvils.');
         expect(JSON.parse(body.get('cover_letter_document'))).toEqual(letter);
 
         const applied = wrapper.find('[data-test="applied"]');
@@ -283,8 +288,8 @@ describe('JobShow (job details page)', () => {
         const guest = wrapper.find('[data-test="guest"]');
         const [login, register] = guest.findAll('a');
         expect(login.text()).toBe('Log in to apply');
-        expect(login.attributes('href')).toBe(`/login?redirect=${PATH}`);
-        expect(register.attributes('href')).toBe(`/register?redirect=${PATH}`);
+        expect(new URL(login.attributes('href'), window.location.origin).searchParams.get('redirect')).toBe(PATH + '?action=apply');
+        expect(new URL(register.attributes('href'), window.location.origin).searchParams.get('redirect')).toBe(PATH + '?action=apply');
         expect(wrapper.find('[data-test="apply-form"]').exists()).toBe(false);
         // guests never ask for seeker applications
         expect(api.get).not.toHaveBeenCalledWith('/v1/candidate/applications', expect.anything());
@@ -294,7 +299,7 @@ describe('JobShow (job details page)', () => {
         serve();
         const { wrapper } = await mountJob({ path: PATH, user: employer });
         const links = wrapper.find('[data-test="owner-links"]').findAll('a');
-        expect(links.map((a) => a.attributes('href'))).toEqual(['/jobs/42/match', '/employer/dashboard']);
+        expect(links.map((a) => a.attributes('href'))).toEqual(['/jobs/42/match', '/employer/candidates?company_id=11&job_id=42']);
         expect(wrapper.find('[data-test="apply-form"]').exists()).toBe(false);
     });
 

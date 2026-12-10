@@ -91,7 +91,8 @@ final class CandidateProfileRichTextTest extends TestCase
             ->assertJsonPath('data.details.responsibilities', 'Operational handover')
             ->assertJsonPath('data.details.duties_document', $duties)
             ->assertJsonPath('data.details.responsibilities_document', $duties)
-            ->assertJsonPath('data.details.achievements', 'Improved processing time')->json('data.id');
+            ->assertJsonPath('data.details.achievements', 'Improved processing time')
+            ->assertJsonMissingPath('data.details.achievement_items')->json('data.id');
 
         $this->patchJson($entryUrl.'/'.$id, ['data' => ['job_title' => 'Senior developer']])->assertOk()
             ->assertJsonPath('data.details.description_document', $description)
@@ -120,6 +121,42 @@ final class CandidateProfileRichTextTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->getJson('/api/v1/public/candidates/'.$candidate->id)->assertOk()
             ->assertJsonPath('data.history.0.type', 'education')->assertJsonCount(1, 'data.history');
+    }
+
+    public function test_work_achievements_can_be_saved_as_bounded_list_and_use_the_existing_rich_text_projection(): void
+    {
+        $candidate = $this->seeker();
+        Sanctum::actingAs($candidate);
+        $url = self::API.'/profile/entries';
+        $role = ['company_name' => 'North Studio', 'job_title' => 'Developer', 'start_date' => '2024-01-02'];
+        $items = ['Reduced review time.', 'Documented the release process.'];
+        $created = $this->postJson($url, ['type' => 'work', 'data' => $role + ['achievements' => $items]])
+            ->assertCreated()->assertJsonPath('data.details.achievement_items', $items)
+            ->assertJsonPath('data.details.achievements', implode("\n", $items))
+            ->assertJsonPath('data.details.achievements_document.content.0.type', 'bulletList');
+        $entryUrl = $url.'/'.$created->json('data.id');
+
+        $this->patchJson($entryUrl, ['data' => ['end_date' => '2024-02-02']])
+            ->assertOk()->assertJsonPath('data.details.achievement_items', $items);
+        foreach ([
+            [['name' => 'Not a list'], 'achievement_items'],
+            [array_fill(0, 51, 'Item'), 'achievement_items'],
+            [[str_repeat('x', 501)], 'achievement_items.0'],
+            [["Two\nlines"], 'achievement_items.0'],
+            [array_fill(0, 11, str_repeat('x', 500)), 'achievement_items'],
+        ] as [$invalid, $field]) {
+            $this->patchJson($entryUrl, ['data' => ['achievement_items' => $invalid]])
+                ->assertUnprocessable()->assertJsonValidationErrors($field);
+        }
+
+        $this->patchJson(self::API.'/privacy', ['profile_audience' => 'public'])->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/v1/public/candidates/'.$candidate->id)->assertOk()
+            ->assertJsonPath('data.history.0.achievements_document.content.0.content.1.content.0.content.0.text', $items[1]);
+
+        Sanctum::actingAs($candidate);
+        $this->patchJson($entryUrl, ['data' => ['achievement_items' => []]])->assertOk()
+            ->assertJsonPath('data.details.achievements', null)->assertJsonPath('data.details.achievements_document', null);
     }
 
     public function test_portfolio_multipart_keeps_rich_description_and_private_media_permissions(): void

@@ -2,6 +2,7 @@
 
 namespace App\Queries\JobCategories;
 
+use App\Models\Skills\SkillSynonym;
 use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -25,7 +26,9 @@ final readonly class ReferenceEntries
                     ->orWhereRaw('instr(LOWER(reference_options.name), LOWER(?)) > 0', [$search])
                     ->orWhereExists(fn (Builder $translation) => $translation->selectRaw('1')
                         ->fromRaw('json_each(reference_options.labels) AS reference_label')
-                        ->whereRaw('instr(LOWER(reference_label.value), LOWER(?)) > 0', [$search]))))
+                        ->whereRaw('instr(LOWER(reference_label.value), LOWER(?)) > 0', [$search]))
+                    ->when($kind === 'skills', fn (Builder $skills) => $skills
+                        ->orWhereIn('reference_options.id', SkillSynonym::matchingSkills([$search])))))
                 ->orderBy('sort_order')->orderBy('name')->orderBy('id');
         }
 

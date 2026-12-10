@@ -1,6 +1,7 @@
 <script setup>
 import { ApplicationStatus } from '@/generated/enums';
-import { nextTick, ref } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { listCandidateApplications, loadCandidateApplication, withdrawApplication } from '@/modules/applications/api';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -11,14 +12,45 @@ import UiPagination from '@/components/navigation/UiPagination.vue';
 import { useLanguageStore } from '@/stores/language';
 import CandidateOfferPanel from '@/components/applications/CandidateOfferPanel.vue';
 import CandidateApplicationDetails from '@/components/applications/CandidateApplicationDetails.vue';
-import { button, card, link, moment, statusLabel, useCandidateResource, useMutation } from '@/composables/candidateWorkspace';
+import { button, candidateApplicationStatus, card, link, moment, statusLabel, useCandidateResource, useMutation } from '@/composables/candidateWorkspace';
 
 const { text: t } = useLanguageStore();
-const { data, meta, busy, error, refresh } = useCandidateResource((page) => listCandidateApplications({ params: { page } }));
+const route = useRoute();
+const router = useRouter();
+const groups = [
+    { key: '', label: 'candidate.ui.all-applications' },
+    { key: 'active', label: 'candidate.dashboard.activeApplications' },
+    { key: 'in_review', label: 'candidate.status.reviewed' },
+];
+const group = computed(() => groups.find(({ key }) => key === route.query.status_group)?.key ?? '');
+const jobId = computed(() => queryId(route.query.job_id));
+const applicationId = computed(() => queryId(route.query.application_id));
+const { data, meta, busy, error, refresh } = useCandidateResource((page) => listCandidateApplications({
+    params: {
+        page,
+        ...(group.value ? { status_group: group.value } : {}),
+        ...(jobId.value ? { job_id: jobId.value } : {}),
+        ...(applicationId.value ? { application_id: applicationId.value } : {}),
+    },
+}));
 const { saving, issue, notice, mutate } = useMutation();
 const confirming = ref(null);
 const openDetails = ref(new Set());
 const openOffers = ref(null);
+const filters = ref(null);
+const isFiltered = computed(() => Boolean(group.value || jobId.value || applicationId.value));
+
+watch([group, jobId, applicationId], () => loadPage());
+
+function queryId(value) {
+    if (typeof value !== 'string' || !/^\d+$/.test(value)) return null;
+    const id = Number(value);
+    return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+function selectGroup(value) {
+    return router.push({ name: 'candidate.applications', query: value ? { status_group: value } : {} });
+}
 
 function toggleDetails(id, event) {
     if (event.currentTarget.open) openDetails.value.add(id);
@@ -31,8 +63,9 @@ function loadPage(page) {
     return refresh(page);
 }
 
-function displayStatus(application) {
-    return application.status === ApplicationStatus.OfferAccepted ? application.status : (application.public_status ?? application.status);
+function refreshGroup() {
+    const page = meta.value.current_page ?? 1;
+    return loadPage(data.value?.length === 1 ? Math.max(1, page - 1) : page);
 }
 
 function confirmWithdrawal(application) {
@@ -44,6 +77,7 @@ async function offerResponse(application) {
     await mutate(async () => {
         const response = await loadCandidateApplication(application.id);
         Object.assign(application, response.data);
+        if (group.value) await refreshGroup();
     });
 }
 
@@ -56,8 +90,9 @@ async function withdraw() {
     }, t('applications.history.withdrawn'));
     if (done) {
         confirming.value = null;
+        if (group.value) await refreshGroup();
         await nextTick();
-        document.getElementById(`application-${application.id}-heading`)?.focus();
+        (document.getElementById(`application-${application.id}-heading`) ?? filters.value)?.focus();
     }
 }
 </script>
@@ -66,11 +101,19 @@ async function withdraw() {
     <PageHeader :title="t('navigation.candidate.applications')" :description="t('applications.history.intro')">
         <template #actions><RouterLink to="/candidate/jobs" :class="button">{{ t('navigation.candidate.jobs') }}</RouterLink></template>
     </PageHeader>
+    <div ref="filters" role="group" :aria-label="t('applications.history.filters')" tabindex="-1" class="mb-4 flex flex-wrap gap-2">
+        <UiButton v-for="option in groups" :key="option.key"
+            :variant="group === option.key && !applicationId && !jobId ? 'primary' : 'secondary'"
+            :aria-pressed="group === option.key && !applicationId && !jobId" @click="selectGroup(option.key)">
+            {{ t(option.label) }}
+        </UiButton>
+    </div>
     <p v-if="issue && !confirming" role="alert" class="mb-3 text-sm text-danger">{{ issue }}</p>
     <p v-if="notice" role="status" class="mb-3 text-sm text-success">{{ notice }}</p>
     <StateBlock v-if="busy" state="loading" />
     <StateBlock v-else-if="error" state="error" :message="error" :action-label="t('jobs.search.retry')" @action="loadPage()" />
-    <StateBlock v-else-if="!data?.length" :title="t('applications.ui.no-applications-yet')" :message="t('applications.history.emptyHint')" />
+    <StateBlock v-else-if="!data?.length" :title="t(isFiltered ? 'applications.history.noMatches' : 'applications.ui.no-applications-yet')"
+        :message="isFiltered ? undefined : t('applications.history.emptyHint')" />
     <ul v-else class="space-y-3">
         <li v-for="application in data" :key="application.id" :class="card" data-test="candidate-application">
             <div class="flex flex-wrap items-start justify-between gap-3">
@@ -83,7 +126,7 @@ async function withdraw() {
                     </h2>
                     <p v-if="application.job?.company?.name" class="mt-1 text-sm text-secondary">{{ application.job.company.name }}</p>
                 </div>
-                <UiStatusBadge :status="displayStatus(application)" :label="statusLabel(displayStatus(application))" />
+                <UiStatusBadge :status="candidateApplicationStatus(application)" :label="statusLabel(candidateApplicationStatus(application))" />
             </div>
 
             <dl class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-secondary">

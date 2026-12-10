@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { chooseCountry, currentAccount, pdfDocument, sessionHeaders, signIn } from './helpers';
+import { chooseCountry, currentAccount, pdfDocument, registerCandidate, sessionHeaders, signIn } from './helpers';
 import { jsonFrom, responseFor } from './employer-helpers';
 
 async function enterBold(page, label, value) {
@@ -10,6 +10,54 @@ async function enterBold(page, label, value) {
     await page.locator('.form-field').filter({ has: editor }).getByRole('button', { name: 'Bold', exact: true }).click();
     await expect(editor.locator('strong')).toHaveText(value);
 }
+
+test('the mobile profile connects its summary, work preferences, resumes and privacy', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await registerCandidate(page, 'profile-overview@example.test');
+    await page.goto('/candidate/profile');
+    const main = page.getByRole('main');
+    const summary = main.locator('[aria-labelledby="candidate-profile-name"]');
+    const sections = main.getByRole('navigation', { name: 'Profile sections' });
+    const completeness = summary.getByRole('progressbar', { name: 'Profile completeness' });
+    await expect(summary.getByRole('heading', { name: 'Aistė Jonaitė' })).toBeVisible();
+    await expect(summary.getByText('Lithuania', { exact: true })).toBeVisible();
+    await expect(completeness).toHaveAttribute('value', '0');
+    await sections.getByRole('link', { name: 'Professional profile', exact: true }).click();
+    await summary.getByRole('button', { name: 'Edit profile' }).click();
+    await expect(main.getByLabel('First name', { exact: true })).toBeFocused();
+
+    await sections.getByRole('link', { name: 'Professional profile', exact: true }).click();
+    await main.getByLabel('Professional headline', { exact: true }).fill('Accessibility engineer');
+    await main.getByRole('button', { name: 'Save changes', exact: true }).click();
+    await expect(summary.getByText('Accessibility engineer', { exact: true })).toBeVisible();
+    await expect(completeness).toHaveAttribute('value', '11');
+
+    await sections.getByRole('link', { name: 'Work preferences', exact: true }).click();
+    await main.getByLabel('Desired job title').fill('Frontend engineer');
+    await main.getByLabel('Job search status', { exact: true }).selectOption('open_to_offers');
+    await main.getByRole('button', { name: 'Save preferences' }).click();
+    await expect(summary.getByText('Open to offers', { exact: true })).toBeVisible();
+    await expect(completeness).toHaveAttribute('value', '22');
+
+    await sections.getByRole('link', { name: 'My resumes', exact: true }).click();
+    await expect(main.getByRole('heading', { name: 'My resumes', exact: true })).toBeVisible();
+    await main.getByRole('button', { name: 'Add resume', exact: true }).click();
+    const upload = page.getByRole('dialog', { name: 'Add resume' });
+    await upload.locator('#candidate-resume-title').fill('Frontend resume');
+    await upload.locator('#candidate-resume-file').setInputFiles({ name: 'frontend.pdf', mimeType: 'application/pdf', buffer: pdfDocument() });
+    await upload.getByRole('button', { name: 'Save resume', exact: true }).click();
+    await expect(completeness).toHaveAttribute('value', '33');
+
+    await sections.getByRole('link', { name: 'Privacy', exact: true }).click();
+    await main.getByLabel('Profile audience').selectOption('private');
+    await main.getByRole('button', { name: 'Save privacy settings', exact: true }).click();
+    await expect(summary.getByText('Open to offers', { exact: true })).toBeVisible();
+    await expect(sections.getByRole('link', { name: 'Privacy', exact: true })).toHaveAttribute('aria-current', 'page');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    const audit = await new AxeBuilder({ page }).include('main')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(audit.violations).toEqual([]);
+});
 
 test('candidate narrative format survives reload and appears in a public profile', async ({ page, browser, baseURL }) => {
     const summary = 'Developer of accessible hiring tools';
@@ -120,6 +168,7 @@ test('candidate edits personal, contact and regional settings from a mobile prof
     await main.getByRole('button', { name: 'Upload photo', exact: true }).click();
     expect((await jsonFrom(await uploaded)).data.profile.avatar).toBe('/api/v1/candidate/profile/avatar');
     await expect(main.getByRole('img', { name: 'Your profile photo' })).toBeVisible();
+    await expect(main.locator('[aria-labelledby="candidate-profile-name"] img')).toHaveAttribute('src', '/api/v1/candidate/profile/avatar?v=1');
 
     await main.getByRole('link', { name: 'Professional profile', exact: true }).click();
     await expect(main.getByLabel('Professional headline')).toHaveAttribute('maxlength', '150');
@@ -127,7 +176,7 @@ test('candidate edits personal, contact and regional settings from a mobile prof
     await summary.fill('a'.repeat(5001));
     await save.click();
     await expect(errors).toContainText('Use 5000 characters or fewer.');
-    await errors.getByRole('link').click();
+    await errors.getByRole('button', { name: 'Use 5000 characters or fewer.' }).click();
     await expect(summary).toBeFocused();
     await summary.fill('Platform engineer working on hiring software');
     const professional = responseFor(page, 'PATCH', '/api/v1/candidate/profile');
@@ -143,7 +192,7 @@ test('candidate edits personal, contact and regional settings from a mobile prof
     const rejected = responseFor(page, 'PATCH', '/api/v1/candidate/profile');
     await save.click();
     expect((await rejected).status()).toBe(422);
-    await errors.getByRole('link').click();
+    await errors.getByRole('button', { name: /github\.com/i }).click();
     await expect(github).toBeFocused();
     await expect(phone).toHaveValue('+370 600 00000');
     await github.fill('https://github.com/aiste');

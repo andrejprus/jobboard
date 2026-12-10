@@ -1,5 +1,28 @@
 /* Tailwind compiles these selectors against the same breakpoints as responsive utilities. */
 @layer components {
+  .home-job-totals {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ui-space-2);
+
+    @variant md {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+
+  .home-job-total {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2);
+    min-block-size: var(--ui-space-16);
+    padding: var(--ui-space-2) var(--ui-space-3);
+    border: var(--ui-border-width) solid var(--ui-color-border);
+    border-radius: var(--ui-radius-md);
+    background-color: var(--ui-color-surface);
+    overflow-wrap: anywhere;
+  }
+
   .admin-sidebar { inline-size: var(--ui-drawer-nav-width); }
 
   .candidate-workspace {
@@ -214,6 +237,10 @@
 }
 
 @layer components {
+  .job-results-count {
+    min-block-size: 1lh;
+  }
+
   .job-detail-panel {
     display: grid;
     gap: var(--ui-space-3);
@@ -225,17 +252,59 @@
     overflow-wrap: anywhere;
   }
 
+  .job-detail-narrative {
+    min-inline-size: 0;
+    padding-inline: var(--ui-space-5);
+    border: var(--ui-border-width) solid var(--ui-color-border);
+    border-radius: var(--ui-radius-lg);
+    background-color: var(--ui-color-surface);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .job-detail-section {
+    display: grid;
+    gap: var(--ui-space-3);
+    padding-block: var(--ui-space-5);
+    overflow-wrap: anywhere;
+
+    + .job-detail-section {
+      border-block-start: var(--ui-border-width) solid var(--ui-color-border);
+    }
+  }
+
+  .job-detail-section .rich-text {
+    max-inline-size: 72ch;
+  }
+
   .job-detail-columns {
     display: grid;
     gap: var(--ui-space-5);
     align-items: start;
 
     @variant lg {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      grid-template-columns: minmax(0, 2fr) minmax(var(--ui-grid-column-sm), 1fr);
+
+      .job-detail-sidebar {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      .job-detail-sidebar-sticky {
+        position: sticky;
+        inset-block-start: var(--ui-space-4);
+      }
+
+      .job-detail-body {
+        grid-column: 1;
+        grid-row: 1;
+      }
     }
   }
 
-  .job-detail-facts {
+  .ui-description-list {
     display: grid;
     gap: var(--ui-space-3);
     font-size: var(--ui-font-secondary);
@@ -268,6 +337,8 @@
   }
 
   .job-detail-mobile-action {
+    display: flex;
+    gap: var(--ui-space-2);
     position: sticky;
     inset-block-end: 0;
     z-index: var(--ui-layer-sticky);
@@ -283,5 +354,88 @@
 
   .job-detail-page:has(.job-detail-apply:focus-within, .job-detail-report:focus-within) .job-detail-mobile-action {
     visibility: hidden;
+  }
+
+  .job-editor-stepper {
+    @variant xl {
+      display: grid;
+      grid-template-columns: minmax(var(--ui-grid-column-sm), 1fr) minmax(0, 3fr);
+      align-items: start;
+
+      .form-stepper-nav {
+        grid-column: 1;
+        grid-row: 1 / span 3;
+      }
+
+      .form-stepper-nav .form-actions {
+        display: grid;
+      }
+
+      .form-stepper-nav .form-stepper-item {
+        display: grid;
+      }
+
+      .form-stepper-nav .form-action {
+        inline-size: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+
+      .form-stepper-panel,
+      .form-stepper-controls {
+        grid-column: 2;
+      }
+    }
+
+    .form-stepper-status {
+      min-inline-size: 0;
+    }
+  }
+
+  .job-editor-preview {
+    margin-inline: auto;
+  }
+
+  .job-editor-preview[data-preview-size="phone"] {
+    max-inline-size: var(--ui-preview-phone-width);
+  }
+
+  .job-editor-preview[data-preview-size="tablet"] {
+    max-inline-size: var(--ui-preview-tablet-width);
+  }
+}
+
+@layer components {
+  .public-navigation { min-block-size: var(--ui-workspace-topbar-height); }
+
+  .workspace-search .workspace-search-trigger {
+    display: flex;
+    inline-size: 100%;
+    justify-content: flex-start;
+    color: var(--ui-color-text-secondary);
+  }
+
+  .candidate-shell[data-sidebar-collapsed='true'] .workspace-search .workspace-search-trigger {
+    @variant md { justify-content: center; }
+  }
+
+  :is(.admin-shell, .employer-shell)[data-sidebar-collapsed='true'] .workspace-search .workspace-search-trigger {
+    @variant lg { justify-content: center; }
+  }
+
+  :is(.form-save-bar, .job-editor-stepper .form-stepper-controls) {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: var(--ui-layer-sticky);
+    padding: var(--ui-space-2) var(--ui-space-3);
+    padding-block-end: max(var(--ui-space-2), env(safe-area-inset-bottom, 0px));
+    border: var(--ui-border-width) solid var(--ui-color-border);
+    border-radius: var(--ui-card-surface-radius);
+    background-color: var(--ui-color-surface);
+  }
+
+  .candidate-shell .form-save-bar {
+    inset-block-end: calc(var(--ui-candidate-dock-clearance) + env(safe-area-inset-bottom, 0px));
+    @variant md { inset-block-end: 0; }
   }
 }

@@ -236,13 +236,13 @@ export const useLanguageStore = defineStore('language', () => {
         }
     }
 
-    async function prepare(requiredGroups, user = null) {
+    async function prepare(requiredGroups, user = null, routeLocale = undefined) {
         groups = requiredGroups;
         account = user;
         await initialize();
         await inFlight?.catch(() => undefined);
         const preferred = account?.preferred_locale;
-        const target = has(preferred) ? preferred : current.value;
+        const target = has(routeLocale) ? routeLocale : has(preferred) ? preferred : current.value;
         if (!has(target)) {
             await restoreBundled(fallbackLanguage());
         } else if (target !== current.value || missingGroups(target).length) {

@@ -19,7 +19,7 @@ test('display typography uses the local Inter face across writing systems and vi
         .reduce((total, { encodedBodySize }) => total + encodedBodySize, 0));
     expect(initialFontBytes).toBeGreaterThan(0);
     expect(initialFontBytes).toBeLessThan(160_000);
-    for (const [width, minimum, maximum] of [[320, 26, 30], [390, 26, 30], [1024, 36, 40], [1440, 36, 40]]) {
+    for (const [width, minimum, maximum] of [[320, 28, 28], [390, 28, 28], [1024, 30, 31], [1440, 32, 32]]) {
         await page.setViewportSize({ width, height: 900 });
         const size = await heading.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
         expect(size).toBeGreaterThanOrEqual(minimum);
@@ -57,7 +57,7 @@ test('display typography uses the local Inter face across writing systems and vi
     for (const subset of ['latin', 'latin-ext', 'cyrillic', 'cyrillic-ext', 'greek']) {
         expect(fontUrls).toContainEqual({
             origin: new URL(page.url()).origin,
-            pathname: expect.stringMatching(new RegExp(`/inter-${subset}-standard-normal-[^/]+\\.woff2$`)),
+            pathname: expect.stringMatching(new RegExp(`/inter-${subset}-wght-normal-[^/]+\\.woff2$`)),
         });
     }
     expect(fontUrls.every(({ origin }) => origin === new URL(page.url()).origin)).toBe(true);
@@ -132,14 +132,16 @@ test('a sign-in field keeps a visible border and an independent keyboard focus r
     await page.goto('/login');
     await expect(page.locator('main h1')).toHaveCSS('font-weight', '700');
     const email = page.locator('main input[type="email"]');
+    const surface = email.locator('..');
     await expect(email).toBeVisible();
-    await expect(email).toHaveCSS('border-top-color', 'rgb(114, 130, 151)');
-    await page.keyboard.press('Tab');
-    await email.focus();
+    await expect(surface).toHaveCSS('border-top-color', 'rgb(114, 130, 151)');
+    await expect(surface).toHaveCSS('border-top-width', '1px');
+    await page.locator('#password').focus();
+    await page.keyboard.press('Shift+Tab');
     await expect(email).toBeFocused();
-    await expect(email).toHaveCSS('outline-style', 'solid');
-    await expect(email).toHaveCSS('outline-width', '2px');
-    await expect(email).toHaveCSS('outline-color', 'rgb(37, 99, 235)');
+    await expect(surface).toHaveCSS('outline-style', 'solid');
+    await expect(surface).toHaveCSS('outline-width', '2px');
+    await expect(surface).toHaveCSS('outline-color', 'rgb(37, 99, 235)');
 
     const password = page.locator('#password');
     await expect(password).toHaveAccessibleName('Password');
@@ -194,7 +196,7 @@ test('workspaces respect the shared breakpoint and preserve accessible sidebar l
     await signIn(page, 'admin', '/admin');
     const sidebar = page.locator('.admin-sidebar');
     const navigation = sidebar.getByRole('navigation');
-    await expect(sidebar).toHaveCSS('width', '240px');
+    await expect(sidebar).toHaveCSS('width', '260px');
     await page.getByRole('button', { name: /collapse/i }).click();
     await expect(sidebar).toHaveCSS('width', '72px');
     await expect(navigation.getByRole('link', { name: /users/i }).first()).toBeVisible();

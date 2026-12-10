@@ -22,13 +22,16 @@ test('a candidate maintains professional records and picks several pieces of evi
     await button('Add education record').click();
     await expect(field('Institution')).toHaveAttribute('maxlength', '200');
     await field('Institution').fill('Institute of Interface Design');
+    await field('Degree title').fill('Bachelor of Arts');
     await field('Field of study').fill('Interaction design');
+    await chooseCountry(main, 'Country', 'Lithuania');
     await field('Start date').fill('2023-09-01');
     await field('End date').fill('2024-06-30');
     await field('I currently study here').check();
     await expect(field('End date')).toHaveCount(0);
     expect((await save('Save education record')).details).toMatchObject({
-        institution_name: 'Institute of Interface Design', field_of_study: 'Interaction design', end_date: null,
+        institution_name: 'Institute of Interface Design', degree: 'Bachelor of Arts', field_of_study: 'Interaction design',
+        country_code: 'LT', end_date: null,
     });
     await expect(heading('Institute of Interface Design')).toBeVisible();
 
@@ -38,10 +41,17 @@ test('a candidate maintains professional records and picks several pieces of evi
     await field('Certificate name').fill('Accessibility certificate');
     await field('Issuing organization').fill('Design Institute');
     await field('Issue date').fill('2024-05-01');
+    await field('Expiration date').fill('2026-05-01');
     await field('Does not expire').check();
+    await expect(field('Expiration date')).toHaveCount(0);
+    await field('Credential ID').fill('A11Y-103');
+    await field('Credential verification URL').fill('https://example.test/credentials/A11Y-103');
     await field('Certificate document').setInputFiles(pdf);
     const first = await save('Save certificate');
-    expect(first.details.does_not_expire).toBe(true);
+    expect(first.details).toMatchObject({
+        does_not_expire: true, expiration_date: null, credential_id: 'A11Y-103',
+        credential_url: 'https://example.test/credentials/A11Y-103',
+    });
     const download = page.waitForEvent('download');
     await main.getByRole('link', { name: 'Download certificate' }).click();
     expect((await download).suggestedFilename()).toBe('credential.pdf');
@@ -61,9 +71,12 @@ test('a candidate maintains professional records and picks several pieces of evi
     await main.getByRole('link', { name: 'Skills', exact: true }).click();
     await button('Add skill').click();
     const skill = main.getByRole('combobox', { name: /^Professional skills/ });
+    await skill.focus();
+    await expect(main.getByRole('listbox', { name: /^Professional skills/ }).getByRole('option').first()).toBeVisible();
     await skill.fill('Laravel');
     await main.getByRole('option', { name: 'Laravel', exact: true }).click();
     await field('Proficiency').selectOption('advanced');
+    await field('Years of professional experience').fill('3.5');
     const certificates = main.getByRole('combobox', { name: 'Supporting certificates', exact: true });
     await certificates.fill('Accessibility');
     await expect(main.getByRole('option', { name: 'Accessibility certificate', exact: true })).toBeVisible();
@@ -74,13 +87,23 @@ test('a candidate maintains professional records and picks several pieces of evi
     await main.getByRole('option', { name: 'Engineering certificate', exact: true }).click();
     await chooseCountry(main, 'Supporting portfolio projects', 'Accessible hiring portal');
     const stored = await save('Save skill');
+    expect(Number(stored.details.years_of_experience)).toBe(3.5);
     expect(stored.details.related_certifications).toEqual([first.id, second.id]);
     expect(stored.details.related_portfolio_items).toEqual([project.id]);
+    await expect(heading('Advanced')).toBeVisible();
     await button('Edit').click();
     await expect(button('Remove Engineering certificate')).toBeVisible();
     const accessibility = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(accessibility.violations).toEqual([]);
+    await button('Cancel').click();
+    await button('Add skill').click();
+    await skill.fill('Laravel');
+    await main.getByRole('option', { name: 'Laravel', exact: true }).click();
+    const duplicateSkill = responseFor(page, 'POST', entries);
+    await button('Save skill').click();
+    expect((await jsonFrom(await duplicateSkill, 422)).errors.skill_id).toBeDefined();
+    await expect(button('Remove Laravel')).toBeVisible();
     await button('Cancel').click();
 
     await main.getByRole('link', { name: 'Languages', exact: true }).click();
@@ -93,6 +116,19 @@ test('a candidate maintains professional records and picks several pieces of evi
     expect(language.details).toMatchObject({ language_code: 'lt', proficiency_level: 'native', writing_level: 'C1', certificate_id: second.id });
     await page.reload();
     await expect(heading('Lithuanian')).toBeVisible();
+    await expect(main.getByText('Native speaker', { exact: true })).toBeVisible();
     await expect(main.getByText('C1', { exact: true })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    await button('Add language').click();
+    await field('Language').selectOption('lt');
+    await field('Overall language level').selectOption('A1');
+    const duplicateLanguage = responseFor(page, 'POST', entries);
+    await button('Save language').click();
+    expect((await jsonFrom(await duplicateLanguage, 422)).errors.language_code).toBeDefined();
+    await expect(field('Language')).toHaveValue('lt');
+    await page.setViewportSize({ width: 320, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await button('Cancel').click();
+    await page.getByTestId('interface-language').selectOption('lt');
+    await expect(main.getByText('Gimtoji kalba', { exact: true })).toBeVisible();
+    await expect(main.getByText('C1', { exact: true })).toBeVisible();
 });

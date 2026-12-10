@@ -21,7 +21,8 @@ final class UseManagedLanguage
         $supported = $this->languages->activeLanguages()->pluck('code')->all();
         $default = $supported[0] ?? null;
         $previous = app()->getLocale();
-        $locale = $this->preferredLanguage($request, $supported) ?? $previous;
+        $requested = $request->routeIs('web.discovery.*') ? $request->query->all()['lang'] ?? null : null;
+        $locale = in_array($requested, $supported, true) ? $requested : ($this->preferredLanguage($request, $supported) ?? $previous);
         $overrides = $this->languages->publicOverrides($this->languages->fallbacks($locale, $default));
         app()->setLocale($locale);
         $request->attributes->set('api_locale', $locale);

@@ -1,6 +1,6 @@
 <script setup>
 import { validationErrors } from '@/components/forms/validationErrors';
-import { AdminLevel } from '@/generated/enums';
+import { AdminLevel, ReportPriority } from '@/generated/enums';
 import { accessPrivateRecordResource, downloadVerificationFile, executePrivacyDeletion, loadAdminRecord, updateAdminRecord, updatePrivacyRequest } from '@/modules/admin/api';
 import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
@@ -9,11 +9,12 @@ import FormTextarea from '@/components/forms/FormTextarea.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
+import UiDrawer from '@/components/overlays/UiDrawer.vue';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { errorMessage } from '@/localization/apiErrors';
-import { longFields, readableValue } from '../workbench';
+import { recordFields, readableValue } from '../workbench';
 import { useAdminQuery } from '../composables/useAdminQuery';
 import { download } from '../download';
 
@@ -25,13 +26,13 @@ const props = defineProps({
 });
 const emit = defineEmits(['close', 'updated']);
 const auth = useAuthStore();
-const { text: t } = useLanguageStore();
+const language = useLanguageStore();
+const { text: t } = language;
 const endpoint = `${props.path}/${props.row.id}`;
 const isApplication = props.path === '/applications';
 const { data, loading, error: detailError, load } = useAdminQuery((signal) => loadAdminRecord(endpoint, { signal }));
 const record = computed(() => data.value ?? props.row);
-const title = computed(() => record.value.name ?? record.value.title ?? `Record #${props.row.id}`);
-const heading = ref(null);
+const title = computed(() => record.value.name ?? record.value.title ?? t('admin.record.identifier', undefined, { id: props.row.id }));
 const form = reactive({ action: '', note: '', role: 'candidate', admin_level: AdminLevel.Moderator, title: '', message: '', priority: 'normal', assignee_id: '' });
 const justification = ref('');
 const result = ref('');
@@ -47,24 +48,24 @@ const actions = computed(() => {
     switch (props.path) {
     case '/users':
         if (record.value.account_deleted_at) return {};
-        if (auth.user?.id === props.row.id) return { notify: 'Notify' };
+        if (auth.user?.id === props.row.id) return { notify: 'admin.record.actions.sendNotification' };
         if (record.value.role === 'admin' && !auth.can('admin.users.roles')) return {};
         return {
-            ...(record.value.status === 'blocked' ? { unblock: 'Unblock account' } : { block: 'Block account' }),
-            revoke_sessions: 'End sessions and revoke access credentials', notify: 'Send notification',
-            ...(auth.can('admin.users.roles') ? { role: 'Change role' } : {}),
+            ...(record.value.status === 'blocked' ? { unblock: 'admin.record.actions.unblockAccount' } : { block: 'admin.record.actions.blockAccount' }),
+            revoke_sessions: 'admin.record.actions.endSessionsAndRevokeAccessCredentials', notify: 'admin.record.actions.sendNotification',
+            ...(auth.can('admin.users.roles') ? { role: 'admin.record.actions.changeRole' } : {}),
         };
     case '/candidates':
-        return record.value.status === 'hidden' ? { restore_profile: 'Restore profile' } : { hide_profile: 'Hide profile' };
+        return record.value.status === 'hidden' ? { restore_profile: 'admin.record.actions.restoreProfile' } : { hide_profile: 'admin.record.actions.hideProfile' };
     case '/companies':
         return {
-            verify: 'Verify company', reject: 'Reject verification', request_documents: 'Request documents',
-            ...(record.value.publishing_restricted ? { restore: 'Restore publication access' } : { restrict: 'Restrict publishing' }),
+            verify: 'admin.record.actions.verifyCompany', reject: 'admin.record.actions.rejectVerification', request_documents: 'admin.record.actions.requestDocuments',
+            ...(record.value.publishing_restricted ? { restore: 'admin.record.actions.restorePublicationAccess' } : { restrict: 'admin.record.actions.restrictPublishing' }),
         };
     case '/jobs':
-        return { approve: 'Approve publication', reject: 'Reject publication', request_corrections: 'Request corrections', hide: 'Hide vacancy', archive: 'Archive vacancy' };
+        return { approve: 'admin.record.actions.approvePublication', reject: 'admin.record.actions.rejectPublication', request_corrections: 'admin.record.actions.requestCorrections', hide: 'admin.record.actions.hideVacancy', archive: 'admin.record.actions.archiveVacancy' };
     case '/moderation':
-        return { assign: 'Assign and prioritize', open: 'Reopen complaint', resolved: 'Resolve complaint', dismissed: 'Dismiss complaint' };
+        return { assign: 'admin.record.actions.assignAndPrioritize', open: 'admin.record.actions.reopenComplaint', resolved: 'admin.record.actions.resolveComplaint', dismissed: 'admin.record.actions.dismissComplaint' };
     default:
         return {};
     }
@@ -78,11 +79,31 @@ const canReadSensitive = computed(() => {
     return props.path === '/candidates' && auth.can('admin.pii');
 });
 
-const sensitiveAction = computed(() => ({
-    '/moderation': 'Review reported message',
-    '/applications': 'Download submitted resume',
-    '/candidates': 'Review private contacts',
+const sensitiveActionKey = computed(() => ({
+    '/moderation': 'admin.record.actions.reviewReportedMessage',
+    '/applications': 'admin.record.actions.downloadSubmittedResume',
+    '/candidates': 'admin.record.actions.reviewPrivateContacts',
 }[props.path]));
+
+const statusGroups = {
+    '/users': 'account_status',
+    '/candidates': 'candidate_admin_status',
+    '/jobs': 'job_lifecycle',
+    '/applications': 'application_status',
+    '/moderation': 'report_status',
+};
+const fieldGroups = {
+    role: 'cabinet',
+    admin_level: 'admin_level',
+    moderation_status: 'moderation_status',
+    verification_status: 'company_verification_status',
+    target_type: 'report_target',
+    priority: 'report_priority',
+};
+
+function displayValue(field, value, group = field === 'status' ? statusGroups[props.path] : fieldGroups[field]) {
+    return readableValue(field, value, language, group);
+}
 
 function payload() {
     if (props.path === '/candidates') return { hidden: form.action === 'hide_profile', note: form.note };
@@ -120,7 +141,7 @@ async function act(write, success) {
                 ? JSON.parse(await requestError.response.data.text()).message
                 : errorMessage(requestError);
         } catch {
-            failure.value = 'The action could not be completed.';
+            failure.value = t('errors.actionFailed');
         }
     } finally {
         busy.value = false;
@@ -145,7 +166,7 @@ function update() {
         form.message = '';
         await load();
         emit('updated');
-    }, 'Change saved.');
+    }, t('admin.record.feedback.saved'));
 }
 
 function beginDeletion(id) {
@@ -168,7 +189,7 @@ function resolvePrivacy(id, status) {
         await updatePrivacyRequest(id, { status, note: form.note });
         form.note = '';
         await load();
-    }, 'Privacy request reviewed.');
+    }, t('admin.record.feedback.privacyReviewed'));
 }
 
 function readVerificationDocument(file) {
@@ -176,7 +197,7 @@ function readVerificationDocument(file) {
         const blob = await downloadVerificationFile(endpoint, file.id, { justification: justification.value }, { responseType: 'blob' });
         download(blob, file.name);
         justification.value = '';
-    }, 'Document access recorded in the audit log.');
+    }, t('admin.record.feedback.documentAccessRecorded'));
 }
 
 function readSensitive() {
@@ -192,31 +213,26 @@ function readSensitive() {
             sensitive.value = (await accessPrivateRecordResource(endpoint, resource, { justification: justification.value })).data;
         }
         justification.value = '';
-    }, 'Access recorded in the audit log.');
+    }, t('admin.record.feedback.accessRecorded'));
 }
 
 onMounted(() => {
-    heading.value?.focus();
     if (!isApplication) load();
 });
 </script>
 
 <template>
-  <section class="ui-surface space-y-5 border-info-line p-5 shadow-sm" :aria-label="t('admin.ui.record-details')">
-    <div class="flex items-start justify-between gap-4">
-      <h2 ref="heading" tabindex="-1" class="text-section-heading text-strong">{{ title }}</h2>
-      <UiButton type="button" variant="secondary" size="sm" @click="emit('close')">{{ t('common.ui.close') }}</UiButton>
-    </div>
-
+  <UiDrawer open size="lg" :title="title" :close-label="t('common.ui.close')" :busy="busy" @close="emit('close')">
+  <div class="space-y-4">
     <StateBlock v-if="detailError" state="error" :message="detailError" :action-label="t('common.retry')" @action="load" />
     <StateBlock v-else-if="loading && !data" state="loading" />
     <template v-else>
-      <dl class="grid gap-x-5 gap-y-3 rounded-lg bg-canvas p-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div v-for="(label, field) in longFields" v-show="record[field] !== undefined" :key="field">
-          <dt class="text-xs font-medium text-muted">{{ label }}</dt>
+      <dl class="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+        <div v-for="(labelKey, field) in recordFields" v-show="record[field] !== undefined" :key="field">
+          <dt class="text-xs font-medium text-muted">{{ t(labelKey) }}</dt>
           <dd class="mt-1 whitespace-pre-line break-words text-sm text-strong">
             <RichTextContent v-if="field === 'description' && record.description_document" :value="record.description_document" />
-            <template v-else>{{ readableValue(field, record[field]) }}</template>
+            <template v-else>{{ displayValue(field, record[field]) }}</template>
           </dd>
         </div>
       </dl>
@@ -224,7 +240,7 @@ onMounted(() => {
       <section v-if="record.companies || record.team" class="text-sm">
         <h3 class="font-semibold">{{ record.team ? t('admin.ui.hr-team') : t('admin.ui.linked-companies') }}</h3>
         <ul v-if="(record.team ?? record.companies).length" class="mt-2 flex flex-wrap gap-2">
-          <li v-for="member in record.team ?? record.companies" :key="member.id" class="rounded-md bg-surface-muted px-2 py-1">{{ member.name }}{{ member.role ? ` · ${readableValue('role', member.role)}` : '' }}</li>
+          <li v-for="member in record.team ?? record.companies" :key="member.id" class="rounded-md bg-surface-muted px-2 py-1">{{ member.name }}{{ member.role ? ` · ${displayValue('role', member.role, record.team ? 'team_member_role' : 'cabinet')}` : '' }}</li>
         </ul>
         <p v-else class="mt-1 text-muted">{{ t('admin.ui.none-recorded') }}</p>
       </section>
@@ -238,7 +254,7 @@ onMounted(() => {
           </label>
           <ul class="divide-y divide-subtle rounded-md border border-subtle">
             <li v-for="file in record.verification_documents" :key="file.id" class="flex flex-wrap items-center justify-between gap-2 p-2">
-              <span>{{ file.name }} · {{ readableValue('created_at', file.created_at) }}</span>
+              <span>{{ file.name }} · {{ displayValue('created_at', file.created_at) }}</span>
               <UiButton type="button" variant="secondary" size="sm" :disabled="busy || justification.length < 10" @click="readVerificationDocument(file)">{{ t('common.ui.download') }}</UiButton>
             </li>
           </ul>
@@ -247,7 +263,7 @@ onMounted(() => {
       <section v-if="record.active_sessions"  class="text-sm">
         <h3 class="font-semibold">{{ t('navigation.activeSessions') }}</h3>
         <ul v-if="record.active_sessions.sessions.length" class="mt-1 text-secondary">
-          <li v-for="(session, index) in record.active_sessions.sessions" :key="index">{{ readableValue('last_activity_at', session.last_activity_at) }}</li>
+          <li v-for="(session, index) in record.active_sessions.sessions" :key="index">{{ displayValue('last_activity_at', session.last_activity_at) }}</li>
         </ul>
         <p v-else class="mt-1 text-muted">{{ record.active_sessions.available ? t('admin.ui.no-active-browser-sessions') : t('admin.sessions.inventoryUnavailable') }}</p>
       </section>
@@ -258,16 +274,16 @@ onMounted(() => {
           <li v-for="event in record.history" :key="event.id" class="px-3 py-2">
             <div class="flex flex-wrap justify-between gap-3">
               <strong class="font-medium">{{ event.action }}</strong>
-              <span class="text-secondary">{{ t('admin.ui.administrator-value1-value2', undefined, { value1: (event.actor_id), value2: (readableValue('created_at', event.created_at)) }) }}</span>
+              <span class="text-secondary">{{ t('admin.ui.administrator-value1-value2', undefined, { value1: (event.actor_id), value2: (displayValue('created_at', event.created_at)) }) }}</span>
             </div>
             <p v-if="event.meta?.reason" class="mt-1 text-secondary">{{ event.meta.reason }}</p>
             <dl v-if="event.meta?.after && typeof event.meta.after === 'object'" class="mt-2 space-y-1">
               <div v-for="(after, field) in event.meta.after" :key="field" class="flex flex-wrap gap-2 text-xs">
-                <dt class="font-medium">{{ longFields[field] ?? field }}</dt>
+                <dt class="font-medium">{{ recordFields[field] ? t(recordFields[field]) : field }}</dt>
                 <dd>
-                    {{ readableValue(field, event.meta.before?.[field]) }}
+                    {{ displayValue(field, event.meta.before?.[field]) }}
                     <UiIcon name="forward" :label="t('common.ui.transition-to')" />
-                    {{ readableValue(field, after) }}
+                    {{ displayValue(field, after) }}
                 </dd>
               </div>
             </dl>
@@ -278,7 +294,7 @@ onMounted(() => {
       <section v-if="record.privacy_requests?.length" class="space-y-2 text-sm">
         <h3 class="font-semibold">{{ t('admin.ui.privacy-requests') }}</h3>
         <div v-for="request in record.privacy_requests" :key="request.id" class="rounded-md border border-subtle p-3">
-          <p>{{ request.kind }} · {{ request.status }} · {{ readableValue('created_at', request.created_at) }}</p>
+          <p>{{ displayValue('kind', request.kind, 'privacy_request_kind') }} · {{ displayValue('status', request.status, 'privacy_request_status') }} · {{ displayValue('created_at', request.created_at) }}</p>
           <p v-if="request.resolution_note" class="text-secondary">{{ request.resolution_note }}</p>
           <form v-if="request.status === 'pending' && auth.can('admin.users.export')" class="mt-2 flex flex-wrap items-end gap-2" @submit.prevent>
             <label class="min-w-52 flex-1">{{ t('admin.ui.review-note') }}<input v-model.trim="form.note" maxlength="1000" class="form-control mt-1" /></label>
@@ -295,7 +311,7 @@ onMounted(() => {
       <label class="min-w-52 font-medium">{{ t('common.ui.action') }}
         <select v-model="form.action" required class="form-control mt-1">
           <option value="">{{ t('admin.ui.select-an-action') }}</option>
-          <option v-for="(label, key) in actions" :key="key" :value="key">{{ label }}</option>
+          <option v-for="(labelKey, key) in actions" :key="key" :value="key">{{ t(labelKey) }}</option>
         </select>
       </label>
       <label v-if="needsNote" class="min-w-52 flex-1 font-medium">{{ t('common.ui.reason') }}
@@ -308,7 +324,7 @@ onMounted(() => {
       </label>
       <label v-if="form.action === 'role' && form.role === 'admin'" class="font-medium">{{ t('admin.ui.administrator-level') }}
         <select v-model="form.admin_level" class="form-control mt-1">
-          <option v-for="level in Object.values(AdminLevel)" :key="level" :value="level">{{ t(`enums.admin_level.${level}.label`, readableValue('admin_level', level)) }}</option>
+          <option v-for="level in Object.values(AdminLevel)" :key="level" :value="level">{{ t(`enums.admin_level.${level}.label`) }}</option>
         </select>
       </label>
       <template v-if="form.action === 'notify'">
@@ -322,7 +338,7 @@ onMounted(() => {
         <label class="font-medium">{{ t('admin.ui.assignee-id') }}<input v-model="form.assignee_id" type="number" min="1" class="form-control mt-1" /></label>
         <label class="font-medium">{{ t('common.ui.priority') }}
           <select v-model="form.priority" class="form-control mt-1">
-            <option v-for="choice in ['low', 'normal', 'high', 'urgent']" :key="choice" :value="choice">{{ readableValue('priority', choice) }}</option>
+            <option v-for="choice in Object.values(ReportPriority)" :key="choice" :value="choice">{{ t(`enums.report_priority.${choice}.label`) }}</option>
           </select>
         </label>
       </template>
@@ -333,7 +349,7 @@ onMounted(() => {
       <label class="min-w-52 flex-1 font-medium">{{ t('admin.ui.access-justification') }}
         <input v-model.trim="justification" required minlength="10" maxlength="500" class="form-control mt-1" />
       </label>
-      <UiButton :disabled="busy" type="submit" variant="secondary">{{ sensitiveAction }}</UiButton>
+      <UiButton :disabled="busy" type="submit" variant="secondary">{{ t(sensitiveActionKey) }}</UiButton>
       <div v-if="sensitive" class="w-full whitespace-pre-wrap rounded-md bg-surface-muted p-3" role="status">{{ sensitive.content ?? [sensitive.email, sensitive.phone].filter(Boolean).join(' · ') }}</div>
     </form>
 
@@ -348,5 +364,6 @@ onMounted(() => {
 
     <p v-if="failure && deletionId === null" role="alert" class="text-sm text-danger">{{ failure }}</p>
     <p v-if="result" role="status" class="text-sm text-success">{{ result }}</p>
-  </section>
+  </div>
+  </UiDrawer>
 </template>

@@ -17,7 +17,7 @@ test('desktop search restores URL filters and the quick preview through browser 
     const panel = page.getByRole('complementary', { name: 'Quick preview' });
     await expect(panel.getByRole('heading', { name: fixture })).toBeVisible();
     await expect(panel.getByText('Hybrid', { exact: true })).toBeVisible();
-    await expect(panel.getByText(/EUR · Monthly · Gross/)).toBeVisible();
+    await expect(panel.getByText(/EUR.*Monthly · Gross/)).toBeVisible();
     await expect(panel.getByRole('heading', { name: 'Quick preview', exact: true })).toBeFocused();
     const accessibility = await new AxeBuilder({ page }).include('.job-search-center')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();

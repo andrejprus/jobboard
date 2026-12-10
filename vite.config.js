@@ -35,6 +35,9 @@ export default defineConfig(async ({ mode }) => ({
     optimizeDeps: {
         include: ['@tiptap/vue-3', '@tiptap/starter-kit', '@tiptap/extension-link', 'vue-i18n/dist/vue-i18n.runtime.esm-bundler.js'],
     },
+    build: {
+        license: true,
+    },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],

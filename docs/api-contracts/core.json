@@ -1,5 +1,8 @@
 {
   "operations": {
+    "audience.public.settings": {"method": "GET", "uri": "api/v1/public/settings", "schema": "PublicPlatformSettingsResponse", "description": "Возвращает публичное объявление и действующие настройки оформления. Поддерживает If-None-Match."},
+    "audience.admin.settings.show": {"method": "GET", "uri": "api/v1/admin/settings", "schema": "PlatformSettingsResponse", "middleware": ["can:admin.settings"]},
+    "audience.admin.settings.update": {"method": "PATCH", "uri": "api/v1/admin/settings", "request": "PlatformSettingsChanges", "schema": "PlatformSettingsResponse", "middleware": ["can:admin.settings"], "description": "Сохраняет переданные параметры. Неизвестные ключи ui_* и недопустимые значения возвращают 422 без частичной записи."},
     "audience.public.enums.index": {"method": "GET", "uri": "api/v1/public/enums", "schema": "PublicEnumGroupIndex"},
     "audience.public.enums.show": {"method": "GET", "uri": "api/v1/public/enums/{enumGroup}", "schema": "PublicEnumGroupResponse"},
     "audience.public.translations.manifest": {"method": "GET", "uri": "api/v1/public/translations-manifest/{locale}", "schema": "TranslationManifestResponse", "description": "Возвращает версии выбранных групп для активной локали. Учитывает цепочку резервных языков. Поддерживает If-None-Match."},
@@ -11,6 +14,12 @@
     "audience.admin.translation-workspace.exchange.import": {"method": "POST", "uri": "api/v1/admin/translation-workspace/exchange/import", "schema": "TranslationImportResponse", "middleware": ["can:translations.import"]},
     "audience.admin.translation-workspace.exchange.export": {"method": "GET", "uri": "api/v1/admin/translation-workspace/exchange/export", "middleware": ["can:translations.export"]},
     "audience.admin.translation-workspace.audit": {"method": "GET", "uri": "api/v1/admin/translation-workspace/audit", "schema": "TranslationAuditResponse", "middleware": ["can:translations.view"]},
+    "audience.admin.translation-workspace.dictionaries.options": {"method": "GET", "uri": "api/v1/admin/translation-workspace/dictionaries", "schema": "DictionaryTranslationOptionsResponse", "middleware": ["can:translations.view"]},
+    "audience.admin.translation-workspace.dictionaries.index": {"method": "GET", "uri": "api/v1/admin/translation-workspace/dictionaries/{kind}", "schema": "DictionaryTranslationPage", "middleware": ["can:translations.view"]},
+    "audience.admin.translation-workspace.dictionaries.history": {"method": "GET", "uri": "api/v1/admin/translation-workspace/dictionaries/{kind}/{entry}/{field}/history", "schema": "DictionaryTranslationHistoryPage", "middleware": ["can:translations.view"]},
+    "audience.admin.translation-workspace.dictionaries.draft": {"method": "PUT", "uri": "api/v1/admin/translation-workspace/dictionaries/{kind}/{entry}/{field}", "request": "DictionaryTranslationDraftInput", "schema": "DictionaryTranslationResponse", "middleware": ["can:translations.edit"]},
+    "audience.admin.translation-workspace.dictionaries.transition": {"method": "POST", "uri": "api/v1/admin/translation-workspace/dictionaries/{kind}/{entry}/{field}/{transition}", "request": "DictionaryTranslationTransitionInput", "schema": "DictionaryTranslationResponse", "middleware": ["can:translations.view"], "description": "Право зависит от перехода и области языка. Изменённый исходник или прямое опубликованное значение блокирует переход с ответом 409."},
+    "audience.admin.translation-terminology.memory": {"method": "POST", "uri": "api/v1/admin/translation-terminology/memory", "request": "TranslationMemorySearchInput", "schema": "TranslationMemorySearchResponse", "middleware": ["can:translations.view"]},
     "audience.admin.translation-workspace.machine.providers": {"method": "GET", "uri": "api/v1/admin/translation-workspace/machine/providers", "schema": "MachineTranslationProvidersResponse", "middleware": ["can:translations.machine_translate"]},
     "audience.admin.translation-workspace.machine.index": {"method": "GET", "uri": "api/v1/admin/translation-workspace/machine/tasks", "schema": "MachineTranslationTaskPage", "middleware": ["can:translations.machine_translate"]},
     "audience.admin.translation-workspace.machine.preview": {"method": "POST", "uri": "api/v1/admin/translation-workspace/machine/preview", "request": "MachineTranslationPreviewInput", "schema": "MachineTranslationTaskResponse", "status": "201", "middleware": ["can:translations.machine_translate"]},
@@ -51,15 +60,27 @@
     "audience.candidate.jobs.card-states": {"method": "GET", "uri": "api/v1/candidate/jobs/card-states", "schema": "JobCardStatesResponse", "middleware": ["can:applications.own"]},
     "audience.candidate.jobs": {"method": "GET", "uri": "api/v1/candidate/jobs", "schema": "CandidateJobSearchPage"},
     "audience.candidate.saved-searches.store": {"method": "POST", "uri": "api/v1/candidate/saved-searches", "schema": "SavedJobSearchResponse"},
+    "audience.candidate.saved-searches.index": {"method": "GET", "uri": "api/v1/candidate/saved-searches", "schema": "SavedJobSearchPage"},
+    "audience.candidate.saved-matches.index": {"method": "GET", "uri": "api/v1/candidate/saved-matches", "schema": "CandidateJobSearchPage", "description": "Возвращает новые открытые вакансии, подходящие хотя бы одному сохранённому поиску текущего соискателя."},
     "audience.public.contact.store": {"method":"POST","uri":"api/v1/public/contact","request":"ContactMessageRequest","schema":"ContactReceiptResponse","middleware":["throttle:5,60"],"status":"201","description":"Принимает обращение и сохраняет его во входящих администратора. Допускает до пяти попыток в час с одного адреса."},
     "audience.admin.contact-messages.index": {"method":"GET","uri":"api/v1/admin/contact-messages","schema":"ContactMessagePage","middleware":["can:admin.moderation"],"description":"Закрытая постраничная выдача открытых или обработанных обращений. Не кешируется."},
     "audience.admin.contact-messages.resolve": {"method":"PATCH","uri":"api/v1/admin/contact-messages/{contactMessage}/resolve","schema":"ContactMessageResponse","middleware":["can:admin.moderation"],"description":"Отмечает обращение обработанным. При повторе дата обработки сохраняется."},
     "audience.public.jobs.index": {"method": "GET", "uri": "api/v1/public/jobs", "schema": "PublicJobPage"},
+    "audience.public.job-discovery.index": {"method": "GET", "uri": "api/v1/public/job-discovery/{kind}", "schema": "JobDiscoveryResponse", "description": "Возвращает до 24 категорий или стран с открытыми вакансиями."},
+    "audience.public.job-discovery.show": {"method": "GET", "uri": "api/v1/public/job-discovery/{kind}/{entry}", "schema": "JobDiscoveryResponse", "description": "Возвращает действующую ветвь с фильтрами поиска, последними открытыми вакансиями и дочерними страницами."},
     "audience.public.home.show": {"method": "GET", "uri": "api/v1/public/home", "schema": "PublicHomeResponse"},
     "audience.public.jobs.similar": {"method": "GET", "uri": "api/v1/public/jobs/{slug}/similar", "schema": "SimilarJobsResponse"},
     "audience.public.jobs.show": {"method": "GET", "uri": "api/v1/public/jobs/{slug}", "schema": "PublicJobResponse"},
     "audience.public.references.index": {"method": "GET", "uri": "api/v1/public/references/{kind}", "schema": "PublicReferencePage"},
+    "audience.public.companies.index": {"method": "GET", "uri": "api/v1/public/companies", "schema": "PublicCompanyDirectoryResponse", "description": "Возвращает до 15 компаний. Фильтры местоположения используют публичную страну профиля. Число вакансий учитывает только доступные объявления."},
     "audience.public.companies.show": {"method": "GET", "uri": "api/v1/public/companies/{slug}", "schema": "PublicCompanyResponse"},
+    "audience.candidate.notifications.index": {"method": "GET", "uri": "api/v1/candidate/notifications", "schema": "CandidateNotificationPage", "description": "Выдаёт уведомления текущего соискателя. Число непрочитанных относится ко всему его списку."},
+    "audience.candidate.notifications.read-all": {"method": "PATCH", "uri": "api/v1/candidate/notifications/read-all", "schema": "ReadNotificationResponse", "description": "Отмечает все непрочитанные уведомления текущего соискателя. Повтор сохраняет прежние отметки времени."},
+    "audience.candidate.onboarding.show": {"method": "GET", "uri": "api/v1/candidate/onboarding", "schema": "OnboardingResponse", "middleware": ["can:profile.own"]},
+    "audience.candidate.onboarding.update": {"method": "PATCH", "uri": "api/v1/candidate/onboarding", "request": "OnboardingUpdate", "schema": "OnboardingResponse", "middleware": ["can:profile.own"]},
+    "audience.employer.onboarding.show": {"method": "GET", "uri": "api/v1/employer/onboarding", "schema": "OnboardingResponse"},
+    "audience.employer.onboarding.update": {"method": "PATCH", "uri": "api/v1/employer/onboarding", "request": "OnboardingUpdate", "schema": "OnboardingResponse"},
+    "audience.employer.pipeline": {"method": "GET", "uri": "api/v1/employer/pipeline", "schema": "RecruitmentPipelineResponse", "middleware": ["can:applications.inbox"]},
     "audience.candidate.dashboard": {"method": "GET", "uri": "api/v1/candidate/dashboard", "schema": "CandidateDashboardResponse"},
     "audience.candidate.statistics": {"method": "GET", "uri": "api/v1/candidate/statistics", "schema": "CandidateActivityStatsResponse"},
     "audience.candidate.preferences.show": {"method": "GET", "uri": "api/v1/candidate/preferences", "schema": "CandidateWorkPreferencesResponse", "middleware": ["can:profile.own"]},
@@ -68,6 +89,7 @@
     "audience.candidate.privacy.update": {"method": "PATCH", "uri": "api/v1/candidate/privacy", "schema": "CandidatePrivacyResponse", "request": "CandidatePrivacyChanges", "middleware": ["can:settings.own"]},
     "audience.candidate.resumes.index": {"method": "GET", "uri": "api/v1/candidate/resumes", "schema": "CandidateResumePage", "middleware": ["can:resumes.own"]},
     "audience.candidate.resumes.store": {"method": "POST", "uri": "api/v1/candidate/resumes", "schema": "CandidateResumeResponse", "middleware": ["can:resumes.own"]},
+    "audience.candidate.resumes.preview": {"method": "POST", "uri": "api/v1/candidate/resumes/preview", "request": "ResumeDraftPreview", "status": "200", "middleware": ["can:resumes.own"]},
     "audience.candidate.resumes.update": {"method": "PATCH", "uri": "api/v1/candidate/resumes/{id}", "schema": "CandidateResumeResponse", "request": "ResumeMetadata", "middleware": ["can:resumes.own"]},
     "audience.candidate.resumes.copy": {"method": "POST", "uri": "api/v1/candidate/resumes/{id}/copy", "schema": "CandidateResumeResponse", "middleware": ["can:resumes.own"]},
     "audience.candidate.resumes.delete": {"method": "DELETE", "uri": "api/v1/candidate/resumes/{id}", "middleware": ["can:resumes.own"]},
@@ -108,7 +130,7 @@
     "audience.employer.team.assignments": {"method": "GET", "uri": "api/v1/employer/team/{member}/assignments", "schema": "CompanyTeamAssignmentsPage"},
     "audience.employer.team.ownership": {"method": "POST", "uri": "api/v1/employer/team/ownership", "request": "CompanyOwnershipTransfer"},
     "audience.employer.dashboard": {"method": "GET", "uri": "api/v1/employer/dashboard", "schema": "EmployerDashboardResponse"},
-    "audience.employer.candidate-search": {"method":"GET","uri":"api/v1/employer/candidate-search","schema":"EmployerFavoriteCandidatesPage","middleware":["can:candidates.search"]},
+    "audience.employer.candidate-search": {"method":"GET","uri":"api/v1/employer/candidate-search","schema":"EmployerCandidateSearchPage","middleware":["can:candidates.search"]},
     "audience.employer.candidate-lists.index": {"method":"GET","uri":"api/v1/employer/candidate-lists","schema":"EmployerCandidateSearchListPage","middleware":["can:candidates.search"]},
     "audience.employer.candidate-lists.store": {"method":"POST","uri":"api/v1/employer/candidate-lists","schema":"EmployerCandidateSearchListResponse","request":"EmployerCreateCandidateSearchList","middleware":["can:candidates.search"]},
     "audience.employer.candidate-lists.show": {"method":"GET","uri":"api/v1/employer/candidate-lists/{list}","schema":"EmployerFavoriteCandidatesPage","middleware":["can:candidates.search"]},
@@ -116,6 +138,9 @@
     "audience.employer.candidate-lists.members.store": {"method":"PUT","uri":"api/v1/employer/candidate-lists/{list}/candidates","request":"EmployerAddCandidateSearchListMembers","middleware":["can:candidates.search"]},
     "audience.employer.candidate-lists.members.destroy": {"method":"DELETE","uri":"api/v1/employer/candidate-lists/{list}/candidates/{candidate}","middleware":["can:candidates.search"]},
     "audience.employer.candidates.show": {"method": "GET", "uri": "api/v1/employer/candidates/{candidate}", "schema": "EmployerCandidateDetailResponse", "middleware": ["can:candidates.search"]},
+    "audience.employer.candidates.invitation-jobs": {"method":"GET","uri":"api/v1/employer/candidates/{candidate}/invitation-jobs","schema":"EmployerCandidateInvitationJobPage","middleware":["can:candidates.search"]},
+    "audience.employer.candidates.invite": {"method":"POST","uri":"api/v1/employer/candidates/{candidate}/invite","schema":"EmployerCandidateInvitationResponse","request":"EmployerCandidateInvitationRequest","status":"201","middleware":["can:candidates.search"]},
+    "audience.employer.messages.start": {"method":"POST","uri":"api/v1/employer/messages","schema":"EmployerStartCandidateConversationResponse","request":"EmployerStartCandidateConversationRequest","status":"201","middleware":["can:messages.own"]},
     "audience.employer.favorite-candidates.index": {"method":"GET","uri":"api/v1/employer/favorite-candidates","schema":"EmployerFavoriteCandidatesPage","middleware":["can:candidates.search"]},
     "audience.employer.favorite-candidates.store": {"method":"PUT","uri":"api/v1/employer/favorite-candidates/{candidate}","middleware":["can:candidates.search"]},
     "audience.employer.favorite-candidates.destroy": {"method":"DELETE","uri":"api/v1/employer/favorite-candidates/{candidate}","middleware":["can:candidates.search"]},
@@ -129,6 +154,7 @@
     "audience.employer.jobs.recruitment.update": {"method": "PATCH", "uri": "api/v1/employer/jobs/{job}/recruitment", "schema": "JobRecruitmentResponse", "request": "JobRecruitmentChanges"},
     "audience.employer.jobs.action": {"method": "POST", "uri": "api/v1/employer/jobs/{id}/actions", "schema": "EmployerJobResponse", "middleware": ["can:jobs.manage"]},
     "audience.employer.job-form.options": {"method": "GET", "uri": "api/v1/employer/job-form/options", "schema": "JobEditorOptionsResponse"},
+    "audience.employer.job-form.drafts.index": {"method": "GET", "uri": "api/v1/employer/job-form/drafts", "schema": "JobEditorDraftPage", "middleware": ["can:jobs.manage"]},
     "audience.employer.job-form.drafts.store": {"method": "POST", "uri": "api/v1/employer/job-form/drafts", "schema": "JobEditorDraftResponse", "request": "JobEditorCreateRequest"},
     "audience.employer.job-form.drafts.show": {"method": "GET", "uri": "api/v1/employer/job-form/drafts/{draft}", "schema": "JobEditorDraftResponse"},
     "audience.employer.job-form.drafts.update": {"method": "PATCH", "uri": "api/v1/employer/job-form/drafts/{draft}", "schema": "JobEditorDraftResponse", "request": "JobEditorUpdateRequest"},
@@ -150,9 +176,24 @@
   "schemas": {
     "TranslationGroupRevision": {"group": "string", "revision": "string"},
     "TranslationManifestResponse": {"data": {"locale": "string", "version": "integer", "groups": ["@TranslationGroupRevision"]}},
-    "PublicTranslationsResponse": {"data": {"locale": "string", "version": "integer", "entries": "object", "groups?": ["string", 24], "group_revisions?": ["@TranslationGroupRevision", 24]}},
+    "PublicTranslationsResponse": {"data": {"locale": "string", "version": "integer", "entries": "object", "groups?": ["string", 24], "group_revisions?": ["@TranslationGroupRevision", 24], "plural_locales?": "object"}},
     "TranslationEntryPage": {"data": ["@TranslationEntry"], "meta": "object"},
-    "TranslationEntry": {"locale": "string", "key": "string", "group": "string", "domain": "string", "status": "string", "source": "string|null", "source_text": "string", "text": "string|null", "published_text": "string|null", "revision": "integer", "namespace": "string|null", "source_locale": "string", "source_hash": "string", "message_format": "string", "usage_locations": ["@TranslationUsageLocation"], "reference_status": "string"},
+    "TranslationEntry": {"locale": "string", "key": "string", "group": "string", "domain": "string", "status": "string", "source": "string|null", "source_text": "string", "text": "string|null", "published_text": "string|null", "revision": "integer", "namespace": "string|null", "source_locale": "string|null", "source_hash": "string", "message_format": "string", "usage_locations": ["@TranslationUsageLocation"], "reference_status": "string", "comment": "string|null", "updated_at": "string|null", "updated_by": "integer|null", "reviewed_by": "integer|null", "published_at": "string|null"},
+    "DictionaryTranslationOptionsResponse": {"data": {"kinds": ["@DictionaryTranslationKind"], "locales": ["@DictionaryTranslationLocale"]}},
+    "DictionaryTranslationKind": {"id": "string", "fields": ["string", 2]},
+    "DictionaryTranslationLocale": {"code": "string", "name": "string", "is_default": "boolean"},
+    "DictionaryTranslationRow": {"$extends": "TranslationEntry", "domain": "string", "source_locale": "null"},
+    "DictionaryTranslationEntry": {"id": "integer", "code": "string", "name": "string", "parent_id": "integer|null", "parent_kind": "string|null", "fields": {"name": "@DictionaryTranslationRow", "description?": "@DictionaryTranslationRow"}},
+    "DictionaryTranslationPage": {"data": ["@DictionaryTranslationEntry", 20], "meta": "@DictionaryTranslationPageMeta"},
+    "DictionaryTranslationPageMeta": {"current_page": "integer", "last_page": "integer", "total": "integer"},
+    "DictionaryTranslationDraftInput": {"locale": "string", "text": "string", "expected_revision": "integer", "comment?": "string|null"},
+    "DictionaryTranslationTransitionInput": {"locale": "string", "expected_revision": "integer", "restore_revision?": "integer", "comment?": "string|null"},
+    "DictionaryTranslationResponse": {"data": "@DictionaryTranslationRow"},
+    "DictionaryTranslationHistoryPage": {"data": ["@DictionaryTranslationRevision", 20], "meta": "@DictionaryTranslationPageMeta"},
+    "DictionaryTranslationRevision": {"locale": "string", "key": "string", "text": "string|null", "previous_text": "string|null", "status": "string", "previous_status": "string", "source": "string", "source_hash": "string", "revision": "integer", "comment": "string|null", "updated_at": "string|null", "updated_by": "integer|null", "reviewed_by": "integer|null", "published_at": "string|null"},
+    "TranslationMemorySearchInput": {"target_locale": "string", "source_text": "string", "domain?": "string|null", "include_similar?": "boolean"},
+    "TranslationMemorySearchResponse": {"data": ["@TranslationMemoryMatch", 25]},
+    "TranslationMemoryMatch": {"key": "string", "domain": "string", "source_text": "string", "target_text": "string", "match?": "string", "score?": "integer"},
     "TranslationUsageLocation": {"file": "string", "line": "integer", "kind": "string"},
     "TranslationAuditCounts": {"total": "integer", "translated": "integer", "missing": "integer", "outdated": "integer", "published": "integer"},
     "TranslationAuditDomain": {"domain": "string", "total": "integer", "translated": "integer", "missing": "integer", "outdated": "integer", "published": "integer"},
@@ -214,6 +255,17 @@
     "TwoFactorCodeRequest": {"$extends": "ConfirmPasswordRequest", "two_factor_code": "string"},
     "TwoFactorResponse": {"data": {"enabled": "boolean", "secret?": "string", "recovery_codes?": ["string", 8]}},
     "AccountResponse": {"data": {"id": "integer", "name": "string", "email": "string", "first_name": "string|null", "last_name": "string|null", "preferred_locale": "string|null", "email_verified": "boolean", "cabinet": "string", "admin_level": "string|null", "abilities": ["string"]}},
+    "PublicCompanyDirectoryResponse": {"data": ["@PublicCompanyDirectoryEntry", 15], "links": "@PageLinks", "meta": "@PageMeta"},
+    "PublicCompanyDirectoryEntry": {
+      "id": "integer", "name": "string", "slug": "string", "description": "string|null", "website": "string|null",
+      "logo": "string|null", "verified": "boolean", "jobs_count": "integer",
+      "directory?": "@PublicCompanyDirectoryFacts|null"
+    },
+    "PublicCompanyDirectoryFacts": {"short_description": "string|null", "industry": "string|null", "size": "string|null", "country_code": "string|null", "country": "string|null"},
+    "CandidateNotificationPage": {"data": ["@CandidateNotification", 50], "links?": "@PageLinks", "meta": "@CandidateNotificationMeta"},
+    "CandidateNotification": {"id": "integer", "title": "string", "message": "string", "message_document?": "object|null", "read_at": "string|null", "created_at": "string|null"},
+    "CandidateNotificationMeta": {"unread": "integer", "next_cursor?": "string|null", "prev_cursor?": "string|null", "per_page?": "integer", "current_page?": "integer", "last_page?": "integer", "total?": "integer"},
+    "ReadNotificationResponse": {"data": {"read": "boolean"}},
     "PublicCompanyResponse": {
       "data": {
         "id": "integer", "name": "string", "slug": "string", "description": "string|null", "description_document?": "object|null",
@@ -224,8 +276,9 @@
     },
     "PublicCompanyProfile": {
       "short_description": "string|null", "industry": "string|null", "industry_id": "integer|null",
-      "size": "string|null", "employee_count": "integer|null", "founded_year": "integer|null",
+      "size": "string|null", "company_size": "string|null", "employee_count": "integer|null", "founded_year": "integer|null",
       "country_code": "string|null", "public_address": "string|null", "postal_code": "string|null",
+      "location": {"country": "string|null", "region": "string|null", "city": "string|null"},
       "public_email": "string|null", "public_phone": "string|null", "linkedin_url": "string|null", "facebook_url": "string|null",
       "company_languages": ["string", 20], "social_links": ["string", 12], "office_photos": ["string", 32],
       "cover_url": "string|null", "history": "string|null", "company_history": "string|null", "mission": "string|null", "culture": "string|null",
@@ -282,7 +335,7 @@
       "website_url?": "string|null", "website?": "string|null", "logo?": "string|null", "cover_url?": "string|null",
       "legal_name?": "string|null", "registration_number?": "string|null", "vat_number?": "string|null",
       "country?": "string|null", "country_code?": "string|null", "region_id?": "integer|null", "city_id?": "integer|null",
-      "legal_address?": "string|null", "office_address?": "string|null", "public_address?": "string|null", "postal_code?": "string|null",
+      "legal_address?": "string|null", "office_address?": "string|null", "address?": "string|null", "public_address?": "string|null", "postal_code?": "string|null",
       "phone?": "string|null", "email?": "string|null", "public_phone?": "string|null", "public_email?": "string|null",
       "industry_id?": "integer|null", "industry?": "string|null", "size?": "string|null", "company_size?": "string|null",
       "employee_count?": "integer|null", "employees_count?": "integer|null", "founded_year?": "integer|null",
@@ -298,8 +351,28 @@
     },
     "CandidateJobSearchPage": {"data": ["@CandidateJobSearchResult", 12], "links": "@PageLinks", "meta": "@PageMeta"},
     "CandidateJobSearchResult": {"$extends": "PublicJob", "is_favorite": "boolean"},
-    "SavedJobSearchResponse": {"data": {"id": "integer", "title": "string", "filters": "object", "created_at": "string|null"}},
+    "SavedJobSearch": {"id": "integer", "title": "string", "filters": "object", "created_at": "string|null"},
+    "SavedJobSearchResponse": {"data": "@SavedJobSearch"},
+    "SavedJobSearchPage": {"data": ["@SavedJobSearch", 20], "links": "@PageLinks", "meta": "@PageMeta"},
     "PublicJobPage": {"data": ["@PublicJob", 10], "links": "@PageLinks", "meta": "@PageMeta"},
+    "JobDiscoveryNode": {
+      "id": "integer", "kind": "string", "name": "string", "description": "string|null", "jobs_count": "integer|null"
+    },
+    "JobDiscoveryResponse": {"data": {
+      "kind": "string", "root": "string", "hierarchy": ["@JobDiscoveryNode", 3],
+      "filters": {"category_id?": "integer", "subcategory_id?": "integer", "profession_id?": "integer",
+        "country_code?": "string", "region_id?": "integer", "city_id?": "integer"},
+      "children_kind": "string|null", "children": ["@JobDiscoveryNode", 24], "page": "integer", "last_page": "integer",
+      "jobs_count": "integer|null", "latest_jobs": ["@PublicHomeJob", 6], "cities": ["@JobDiscoveryNode", 8],
+      "categories": ["@JobDiscoveryNode", 8],
+      "companies": [{"id": "integer", "name": "string", "slug": "string", "logo": "string|null", "verified": "boolean", "jobs_count": "integer"}, 8],
+      "skills": [{"id": "integer", "name": "string"}, 8]
+    }},
+    "OnboardingResponse": {"data": {
+      "company_id": "integer|null", "version": "integer", "current_step": "string|null", "finished_at": "string|null", "can_finish": "boolean",
+      "steps": [{"id": "string", "status": "string", "required": "boolean"}, 10]
+    }},
+    "OnboardingUpdate": {"operation": "string", "step?": "string", "version": "integer"},
     "PublicHomeResponse": {"data": {
       "total_jobs": "integer", "total_hiring_companies": "integer", "latest_jobs": ["@PublicHomeJob", 6],
       "categories": [{"id": "integer", "name": "string", "jobs_count": "integer"}, 6],
@@ -307,7 +380,7 @@
       "cities": [{"name": "string", "country": "string", "jobs_count": "integer"}, 8]
     }},
     "JobCardFacts": {
-      "work_format": "string|null", "experience": "@JobCardExperience|null", "salary": "@JobCardSalary|null",
+      "work_format": "string|null", "experience": "@JobCardExperience|null", "salary": "@JobCardSalary|null", "salary_negotiable?": "boolean",
       "summary": "string|null", "is_new": "boolean", "application_deadline_passed?": "boolean", "external_application?": "boolean", "primary_skills": [{"id": "integer", "name": "string"}, 5]
     },
     "JobCardExperience": {"code": "string", "label": "string"},
@@ -324,6 +397,7 @@
       "question_types": ["string"]
     }},
     "JobEditorChoice": {"id": "integer", "name": "string"},
+    "JobEditorDraftPage": {"data": [{"id": "integer", "company_id": "integer", "job_id": "integer|null", "title": "string|null", "updated_at": "string|null", "revision": "integer"}, 25], "meta": {"current_page": "integer", "last_page": "integer", "total": "integer"}},
     "JobEditorDraftResponse": {"data": {
       "id": "integer|null", "job_id": "integer|null", "company_id": "integer", "copied_from_id?": "integer|null",
       "revision": "integer|null", "status": "string", "job_status?": "string", "form": "@JobEditorForm|array",
@@ -366,11 +440,16 @@
     "PublicJob": {
       "id": "integer", "title": "string", "slug": "string", "description": "string",
       "country": "string|null", "city": "string|null", "currency": "string|null", "location": "string|null",
-      "salary_range": "string|null", "card?": "@JobCardFacts", "screening_questions": "array", "screening_key": "string|null",
+      "salary_range": "string|null", "card?": "@JobCardFacts", "screening_questions": ["@PublicScreeningQuestion|string"], "screening_key": "string|null",
       "form?": "@PublicJobForm", "is_public?": "boolean", "accepts_applications?": "boolean", "status": "string", "created_at": "string|null", "posted_at": "string|null",
       "company": {"id": "integer", "name": "string", "slug": "string", "logo": "string|null", "verified?": "boolean", "website": "string|null", "description": "string|null", "description_document?": "object|null"},
       "category": "string|null", "category_id": "integer|null", "type": "string|null", "job_type_id": "integer|null",
+      "taxonomy?": ["@JobDiscoveryNode", 2],
       "skills": [{"id": "integer", "name": "string"}]
+    },
+    "PublicScreeningQuestion": {
+      "id?": "integer|string", "label": "string", "type": "string", "required?": "boolean",
+      "max_length?": "integer|null", "min?": "number|string|null", "max?": "number|string|null", "choices?": ["string", 30]
     },
     "PublicJobForm": {
       "language?": "string|null", "work_format?": "string|null", "career_level?": "string|null", "summary?": "string|null",
@@ -416,6 +495,21 @@
       "path": "string", "per_page": "integer", "to": "integer|null", "total": "integer"
     },
     "PageLink": {"url": "string|null", "label": "string", "active": "boolean", "page?": "integer|null"},
+    "PublicPlatformSettingsResponse": {"data": "@PublicPlatformSettings"},
+    "PlatformSettingsResponse": {"data": "@AdminPlatformSettings"},
+    "PlatformUiPreferences": {
+      "ui_density": "string", "ui_card_radius": "string", "ui_motion": "string", "ui_sidebar_default": "string", "ui_brand_icon": "string",
+      "ui_navigation_search": "boolean", "ui_home_categories": "boolean", "ui_home_companies": "boolean",
+      "ui_job_preview": "boolean", "ui_search_salary": "boolean", "ui_company_navigation": "boolean"
+    },
+    "PublicPlatformSettings": {"$extends": "PlatformUiPreferences", "maintenance_banner": "string|null"},
+    "AdminPlatformSettings": {"$extends": "PublicPlatformSettings", "registration_enabled": "boolean", "max_active_jobs_per_employer": "integer"},
+    "PlatformSettingsChanges": {
+      "registration_enabled?": "boolean", "maintenance_banner?": "string|null", "max_active_jobs_per_employer?": "integer",
+      "ui_density?": "string", "ui_card_radius?": "string", "ui_motion?": "string", "ui_sidebar_default?": "string", "ui_brand_icon?": "string",
+      "ui_navigation_search?": "boolean", "ui_home_categories?": "boolean", "ui_home_companies?": "boolean",
+      "ui_job_preview?": "boolean", "ui_search_salary?": "boolean", "ui_company_navigation?": "boolean"
+    },
     "CandidatePrivacyResponse": {"data": "@CandidatePrivacySettings"},
     "CandidatePrivacySettings": {
       "profile_visibility": "boolean", "profile_audience": "string", "hidden_company_ids": ["integer", 200],
@@ -484,6 +578,14 @@
         "closing_reason_code?": "string", "closing_reason_name?": "string", "created_at": "string|null"}, 100],
       "can_manage": "boolean", "can_write_notes": "boolean", "can_score": "boolean", "can_view_offers": "boolean"
     },
+    "RecruitmentPipelineCard": {
+      "$extends": "EmployerApplication",
+      "allowed_stage_keys": ["string", 20]
+    },
+    "RecruitmentPipelineResponse": {
+      "data": [{"key":"string", "name":"string", "public_status":"string|null", "count":"integer", "applications":["@RecruitmentPipelineCard", 60]}, 20],
+      "meta": {"can_manage_stages":"boolean", "can_move_cards":"boolean", "current_page":"integer", "last_page":"integer", "total":"integer"}
+    },
     "CandidateOffer": {
       "id": "integer", "version": "integer", "title": "string", "terms": "string", "terms_document?": "object|null", "status": "string",
       "expires_on": "string", "sent_at": "string|null", "responded_at": "string|null"
@@ -526,8 +628,9 @@
     "ResumeMetadata": {"title?": "string", "language?": "string", "visibility?": "string", "is_default?": "boolean", "is_primary?": "boolean"},
     "ResumeBuilderContent": {
       "name": "string", "headline?": "string|null", "contacts?": "string|null", "summary?": "string|null",
-      "experience?": "string|null", "education?": "string|null", "skills?": "string|null", "formatted?": "object"
+      "experience?": "string|null", "education?": "string|null", "skills?": "string|null", "languages?": "string|null", "certifications?": "string|null", "formatted?": "object"
     },
+    "ResumeDraftPreview": {"language": "string", "template": "string", "content": "@ResumeBuilderContent"},
     "ResumeAccessEvent": {"id": "integer", "company": "string|null", "kind": "string", "created_at": "string"},
     "ResumeAccessSummary": {"company": "string|null", "kind": "string", "created_at": "string"},
     "ResumeAccessHistoryResponse": {"data": ["@ResumeAccessEvent", 20], "next_cursor": "string|null"},
@@ -563,9 +666,9 @@
       "data": "@CandidateWorkPreferencesFields",
       "places": {"countries": "object|array", "regions": "object|array", "cities": "object|array"}
     },
-    "CandidateProfileDetails": {"$extends": "CandidateProfileFields", "avatar?": "string|null"},
+    "CandidateProfileDetails": {"$extends": "CandidateProfileFields", "avatar?": "string|null", "region?": "string|null"},
     "CandidatePrivateProfileResponse": {"data": {
-      "id": "integer", "name": "string", "email": "string", "profile": "@CandidateProfileDetails",
+      "id": "integer", "name": "string", "email": "string", "profile": "@CandidateProfileDetails", "job_search_status": "string|null",
       "completion": {"percent": "integer", "missing": ["string", 9]}, "skills": [{"id": "integer", "name": "string"}]
     }},
     "WorkExperienceDetails": {
@@ -574,10 +677,12 @@
       "country_code?": "string|null", "region_id?": "integer|null", "city_id?": "integer|null",
       "country?": "string|null", "city?": "string|null", "start_date?": "string|null", "end_date?": "string|null",
       "currently_working?": "boolean|null", "description?": "string|null", "responsibilities?": "string|null", "achievements?": "string|null",
+      "achievement_items?": "@WorkAchievementItems",
       "description_document?": "object|null", "responsibilities_document?": "object|null", "achievements_document?": "object|null",
       "skills?": "@WorkExperienceSkillIds|null", "skill_ids?": "@WorkExperienceSkillIds|null"
     },
     "WorkExperienceSkillIds": ["integer", 50],
+    "WorkAchievementItems": ["string", 50],
     "CandidateEducationDetails": {
       "institution_name?": "string", "degree?": "string|null", "field_of_study?": "string|null", "qualification?": "string|null",
       "start_date?": "string|null", "end_date?": "string|null", "currently_studying?": "boolean|null",
@@ -608,6 +713,7 @@
     "CandidateProfileEntry": {
       "id": "integer", "type": "string", "details": "@WorkExperienceDetails|@CandidateEducationDetails|@CandidateCertificationDetails|@CandidateProfessionalSkillDetails|@CandidateProfessionalLanguageDetails|@CandidatePortfolioDetails|object",
       "sort_order": "integer|null", "employment_type_label?": "string|null", "skills": [{"id": "integer", "name": "string"}],
+      "catalog_labels?": {"country_code?": "string", "education_level_code?": "string", "language_code?": "string", "proficiency_level?": "string", "speaking_level?": "string", "writing_level?": "string", "reading_level?": "string", "listening_level?": "string"},
       "evidence?": ["@CandidateProfileEvidence", 40],
       "assets": ["object"], "document_url": "string|null", "created_at": "string|null", "updated_at": "string|null"
     },
@@ -628,6 +734,7 @@
         },
         "latest_applications": ["@CandidateApplication", 5],
         "recommendations": ["@DiscoveryJob", 4], "favorites": ["@DiscoveryJob", 4], "saved_matches": ["@DiscoveryJob", 4],
+        "saved_searches": ["@SavedJobSearch", 4],
         "application_invitations": [{"id": "integer", "slug": "string", "title": "string", "company": "string", "vacancy?": "@DiscoveryJob"}, 5],
         "interview_invitations": [{"id": "integer", "starts_at": "string", "job": "string", "company": "string"}, 5],
         "latest_offers": ["@CandidateOfferSummary", 4],
@@ -646,10 +753,22 @@
     },
     "EmployerVacancyCounts": {"active":"integer","draft":"integer","paused":"integer","closed":"integer"},
     "EmployerHiringCounts": {"new_applications":"integer","reviewing":"integer","shortlisted":"integer","interviews":"integer","offers":"integer|null","hired":"integer"},
-    "EmployerHiringInsights": {"application_conversion_rate":"number|null","trend":[{"month":"string","applications":"integer","hires":"integer"},6],"jobs":[{"id":"integer","title":"string","views":"integer","applications":"integer","hires":"integer"},5]},
+    "EmployerHiringInsights": {"application_conversion_rate":"number|null","trend":[{"month":"string","applications":"integer","hires":"integer","publications":"integer"},6],"jobs":[{"id":"integer","title":"string","views":"integer","applications":"integer","hires":"integer","application_conversion_rate":"number|null"},5]},
     "EmployerTeamActivity": {"kind":"string","id":"integer","subject_type":"string","subject_id":"integer","action":"string|null","actor":"string","job":"string|null","stage":"string|null","status":"string|null","created_at":"string|null"},
     "EmployerFavoriteCandidatesPage": {"current_page":"integer","last_page":"integer","per_page":"integer","total":"integer","data":["@EmployerSavedCandidate",15]},
     "EmployerSavedCandidate": {"id":"integer","name":"string","profile":"object|array","email?":"string|null","skills":[{"id":"integer","name":"string"}]},
+    "EmployerCandidateSearchPage": {"$extends":"EmployerFavoriteCandidatesPage","data":["@EmployerCandidateSearchCard",15],"first_page_url":"string","from":"integer|null","last_page_url":"string","links":["@PageLink"],"next_page_url":"string|null","path":"string","prev_page_url":"string|null","to":"integer|null"},
+    "EmployerCandidateSearchCard": {"$extends":"EmployerSavedCandidate","role":"string","skills_count?":"integer","matched_skill_ids":["integer",50],"preferences":"@EmployerCandidateSearchPreferences","search_actions":{"is_favorite":"boolean","can_message":"boolean","can_invite":"boolean"}},
+    "EmployerCandidateSearchPreferences": {"available_from?":"string|null","minimum_salary?":"string|number|null","desired_salary?":"string|number|null","currency?":"string|null","salary_period?":"string|null"},
+    "EmployerCandidateInvitationJobPage": {"data":[{"id":"integer","title":"string"},25],"links":"@PageLinks","meta":"@PageMeta"},
+    "EmployerCandidateInvitationRequest": {"job_id":"integer","company_id?":"integer"},
+    "EmployerCandidateInvitationResponse": {"data":{"candidate_id":"integer","job_id":"integer"}},
+    "EmployerStartCandidateConversationRequest": {"seeker_id":"integer","company_id?":"integer|null","job_listing_id?":"integer|null","message":"string","client_nonce?":"string|null"},
+    "EmployerStartCandidateConversationResponse": {
+      "conversation":{"id":"integer","employer_id":"integer","seeker_id":"integer","company_id":"integer|null","job_listing_id":"integer|null","created_at":"string|null","updated_at":"string|null","employer":{"id":"integer","name":"string"},"seeker":{"id":"integer","name":"string"},"job_listing":"@EmployerConversationJob|null"},
+      "message":{"id":"integer","conversation_id":"integer","sender_id":"integer","content":"string|null","created_at":"string|null","updated_at":"string|null","read_at":"string|null","sender?":{"id":"integer","name":"string"},"attachments":["object"]}
+    },
+    "EmployerConversationJob":{"id":"integer","title":"string","slug":"string"},
     "EmployerCandidateDetailResponse": {"data":"@EmployerCandidateDetail"},
     "EmployerCandidateDetail": {"$extends":"EmployerSavedCandidate","is_favorite":"boolean","contacts":"object|array","preferences":"object|array","history":["object"],"portfolio":["object"]},
     "EmployerCandidateSearchList": {"id":"integer","name":"string"},

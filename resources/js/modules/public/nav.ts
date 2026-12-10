@@ -1,4 +1,6 @@
+import { discoveryRoots } from '@/modules/jobs/utils/discoveryRoutes';
 import type { IconName } from '@/components/icons/registry';
+import changelogCopy from '@/localization/fixed/changelog.lt.json';
 
 type PublicNavLink = { id: string; to: string; labelKey: string; icon: IconName };
 
@@ -23,10 +25,17 @@ export const legalDocuments = [
 ] as const;
 
 export const publicHelp = [
-    { to: '/#home-faq', labelKey: 'navigation.footer.help' },
-    { to: '/#home-candidate', labelKey: 'navigation.footer.candidates' },
-    { to: '/#home-employer', labelKey: 'navigation.footer.employers' },
+    { to: '/?section=faq', labelKey: 'navigation.footer.help' },
+    { to: '/?section=candidate', labelKey: 'navigation.footer.candidates' },
+    { to: '/?section=employer', labelKey: 'navigation.footer.employers' },
 ] as const;
 
-export const footerNav = [...publicNav.filter(({ id }) => id !== 'home'), ...publicHelp, ...legalDocuments];
-export const homeSectionHashes = publicHelp.map(({ to }) => to.slice(1));
+export const publicDiscoveryLinks = Object.values(discoveryRoots).map(({ path, label }) => ({ to: path, labelKey: label }));
+const changelogLink = { to: '/changelog', label: changelogCopy.title, lang: 'lt' } as const;
+export const footerNav = [
+    ...publicNav.filter(({ id }) => id !== 'home'),
+    ...publicDiscoveryLinks,
+    ...publicHelp,
+    ...legalDocuments,
+    changelogLink,
+];

@@ -15,17 +15,9 @@ final class SkillNameFilter
      */
     public static function apply(Builder $skills, array $terms): void
     {
-        $aliases = array_unique(array_map(SkillSynonym::normalize(...), $terms));
-
-        $skills->where(function (Builder $matches) use ($terms, $aliases): void {
+        $skills->where(function (Builder $matches) use ($terms): void {
             BooleanSearch::whereContainsAny($matches, ['skills.name'], $terms);
-            $matches->orWhereHas('synonyms', function (Builder $query) use ($aliases): void {
-                $query->where(function (Builder $names) use ($aliases): void {
-                    foreach ($aliases as $alias) {
-                        BooleanSearch::whereContains($names, 'skill_synonyms.normalized_name', $alias, 'or');
-                    }
-                });
-            });
+            $matches->orWhereIn('skills.id', SkillSynonym::matchingSkills($terms));
         });
     }
 }

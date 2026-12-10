@@ -79,6 +79,12 @@ return [
         'cover' => ['label' => 'Immagine di copertina'],
         'office' => ['label' => 'Foto dell’ufficio'],
     ],
+    'company_size' => [
+        '0_9' => ['label' => '0–9 dipendenti'],
+        '10_49' => ['label' => '10–49 dipendenti'],
+        '50_249' => ['label' => '50–249 dipendenti'],
+        '250_plus' => ['label' => '250 o più dipendenti'],
+    ],
     'company_permission' => [
         'jobs_view' => ['label' => 'Offerte di lavoro · Visualizzazione'],
         'jobs_manage' => ['label' => 'Offerte di lavoro · Gestione'],
@@ -367,7 +373,7 @@ return [
         'other' => ['label' => 'Altro'],
     ],
     'report_status' => [
-        'open' => ['label' => 'aperto'],
+        'open' => ['label' => 'Aperta'],
         'resolved' => ['label' => 'Risolto'],
         'dismissed' => ['label' => 'Archiviato'],
     ],

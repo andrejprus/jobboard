@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Applications\CandidateApplicationGroup;
 use App\Enums\CandidateProfiles\LanguageProficiency;
 use App\Enums\Candidates\CandidateSearchMode;
 use App\Enums\Candidates\SkillProficiency;
@@ -29,6 +30,7 @@ $backed = static fn (string $class): array => enumSchema($class);
 $enum = static fn (string ...$values): array => ['type' => 'string', 'enum' => $values];
 $country = ['type' => 'string', 'pattern' => '^[A-Za-z]{2}$'];
 $date = ['type' => 'string', 'format' => 'date'];
+$flag = ['type' => 'integer', 'enum' => [0, 1]];
 $page = ['page' => [...$id, 'maximum' => 1000000, 'default' => 1]];
 $boundedPage = [...$page, 'per_page' => [...$id, 'maximum' => 50]];
 $place = ['country_code' => $country, 'region_id' => $id, 'city_id' => $id];
@@ -99,7 +101,7 @@ return [
     'audience.employer.messages.show' => [...$messagePage, 'company_id' => $id],
     'audience.candidate.messages.history' => $messageHistory,
     'audience.employer.messages.history' => [...$messageHistory, 'company_id' => $id],
-    'audience.candidate.notifications.index' => $notificationPage,
+    'audience.candidate.notifications.index' => [...$notificationPage, 'unread' => $flag],
     'audience.employer.notifications' => [...$notificationPage, 'company_id' => $id],
     ...array_fill_keys(['audience.employer.team.index', 'audience.employer.team.departments', 'audience.employer.team.invitations.index',
         'audience.employer.team.history', 'audience.employer.team.assignments'], [...$page, 'company_id' => $id]),
@@ -109,13 +111,18 @@ return [
         'ability' => $enum('applications.manage', 'applications.view', 'tasks.manage')],
     'audience.employer.job-form.options' => [...$page, 'company_id' => $id, 'department_id' => $id, 'recruiter_id' => $id],
     'auth.tokens.index' => [...$boundedPage, 'per_page' => [...$id, 'maximum' => 50, 'default' => 25]],
+    'audience.employer.onboarding.show' => ['company_id' => ['type' => 'integer', 'minimum' => 1]],
+    'audience.employer.onboarding.update' => ['company_id' => ['type' => 'integer', 'minimum' => 1]],
+    'audience.public.job-discovery.index' => $page,
+    'audience.public.job-discovery.show' => $page,
     'audience.public.jobs.index' => [...$page, ...$jobSearch],
     'audience.candidate.jobs.card-states' => [
         'job_ids[]' => ['type' => 'array', 'minItems' => 1, 'maxItems' => 20, 'uniqueItems' => true, 'items' => $id,
             'description' => 'Идентификаторы вакансий текущей страницы. Возвращаются только активные публичные вакансии с состоянием текущего соискателя.'],
     ],
     'audience.candidate.jobs' => [...$page, ...$jobSearch],
-    'audience.public.companies.index' => [...$page, 'q' => $text(100), 'id' => $id],
+    'audience.public.companies.index' => [...$page, 'q' => $text(100), 'id' => $id,
+        'country_code' => $country, 'industry_id' => $id, 'size' => $text(100), 'verified' => $flag, 'has_jobs' => $flag],
     'audience.public.companies.show' => $page,
     'audience.public.languages.index' => $page,
     'audience.public.translations.manifest' => ['groups[]' => ['type' => 'array', 'minItems' => 1, 'maxItems' => 24, 'uniqueItems' => true, 'items' => $text(64)]],
@@ -129,6 +136,8 @@ return [
         'group' => $text(64), ...$page,
     ],
     'audience.admin.translation-workspace.audit' => ['locale' => $text(42), 'domain' => $backed(TranslationDomain::class)],
+    'audience.admin.translation-workspace.dictionaries.index' => [...$page, 'locale' => $text(42), 'q' => $text(100)],
+    'audience.admin.translation-workspace.dictionaries.history' => [...$page, 'locale' => $text(42)],
     'audience.admin.translation-workspace.machine.index' => [...$page, 'locale' => $text(42)],
     'audience.admin.content.revisions' => $page,
     'audience.public.references.index' => [...$boundedPage, 'locale' => $text(42), 'parent_id' => $id,
@@ -152,8 +161,15 @@ return [
     ]],
     'audience.candidate.resumes.versions.download' => ['preview' => ['type' => 'integer', 'enum' => [0, 1]]],
     'audience.employer.candidate-resumes' => [...$page, 'company_id' => $id],
-    'audience.candidate.applications.index' => [...$page, 'job_id' => $id],
+    'audience.candidate.applications.index' => [
+        ...$page, 'job_id' => $id, 'application_id' => $id,
+        'status_group' => $backed(CandidateApplicationGroup::class),
+    ],
+    'audience.candidate.saved-searches.index' => $page,
+    'audience.candidate.saved-matches.index' => $page,
     'audience.employer.applications.index' => [...$boundedPage, 'job_id' => $id, 'search' => $text(150)],
+    'audience.employer.pipeline' => ['page' => $page['page'], 'company_id' => $id, 'job_id' => $id],
+    'audience.employer.job-form.drafts.index' => [...$page, 'company_id' => $id, 'new_only' => $flag, 'search' => ['type' => 'string', 'maxLength' => 150]],
     'audience.employer.jobs.index' => [...$boundedPage, 'company_id' => $id,
         'status' => $backed(JobStatus::class),
         'lifecycle' => $backed(JobLifecycle::class),
@@ -191,6 +207,8 @@ return [
         'salary_period' => [...$backed(SalaryPeriod::class), 'default' => 'monthly'],
     ],
     'audience.employer.candidate-lists.index' => [...$page, 'company_id' => $id],
+    'audience.employer.candidates.invitation-jobs' => [...$page, 'company_id' => $id],
+    'audience.employer.candidates.invite' => ['company_id' => $id],
     'audience.employer.candidate-lists.show' => [...$page, 'company_id' => $id],
     'audience.employer.candidate-lists.store' => ['company_id' => $id],
     'audience.employer.candidate-lists.destroy' => ['company_id' => $id],

@@ -78,14 +78,66 @@ const translation = (row: unknown) => row as TranslationRow;
 const count = (value: number) => formatNumber(value, undefined, language.current);
 const statusLabel = (value: TranslationStatus) => t(`enums.translation_status.${value}.label`, value);
 const domainLabel = (value: string) => t(`admin.translations.domain.${value}`, value);
-const options = computed(() => languages.value.map(({ code, name }) => ({ value: code, label: `${name} (${code})` })));
+const languageNames = computed(() => new Map<string, string>(language.languages.map(({ code, labels, native_name, name }) => [
+    code, labels?.[language.current] || native_name || name,
+])));
+const options = computed(() => languages.value.map(({ code, name }) => ({
+    value: code, label: `${languageNames.value.get(code) ?? name} (${code})`,
+})));
 const domainOptions = computed(() => [
     { value: '', label: t('admin.translations.allDomains') },
     ...Object.keys(current.value?.coverage ?? {}).map((value) => ({ value, label: domainLabel(value) })),
 ]);
+const groupLabelKeys: Readonly<Record<string, string>> = {
+    admin: 'admin.translations.groups.admin',
+    admin_validation: 'admin.translations.domain.validation',
+    api_errors: 'admin.translations.groups.errors',
+    applications: 'navigation.admin.applications',
+    auth: 'admin.translations.groups.auth',
+    candidate: 'common.ui.candidate',
+    candidate_search: 'admin.translations.groups.candidate_search',
+    career_validation: 'admin.translations.domain.validation',
+    common: 'admin.translations.groups.common',
+    company: 'navigation.admin.companies',
+    components: 'admin.translations.groups.components',
+    dashboard: 'navigation.admin.dashboard',
+    documents: 'admin.translations.domain.documents',
+    editor: 'admin.translations.groups.editor',
+    emails: 'admin.translations.domain.emails',
+    employer: 'common.ui.employer',
+    enums: 'admin.translations.domain.enums',
+    errors: 'admin.translations.groups.errors',
+    geography: 'navigation.admin.geography',
+    home: 'navigation.public.home',
+    identity: 'admin.translations.groups.identity',
+    interviews: 'navigation.employer.interviews',
+    jobForm: 'admin.translations.groups.jobForm',
+    jobboard_messages: 'admin.translations.groups.jobboard_messages',
+    jobboard_validation: 'admin.translations.domain.validation',
+    jobs: 'navigation.employer.jobs',
+    messages: 'navigation.candidate.messages',
+    navigation: 'admin.translations.groups.navigation',
+    notifications: 'navigation.notifications',
+    offers: 'navigation.candidate.offers',
+    pagination: 'admin.translations.groups.pagination',
+    passwords: 'admin.translations.groups.passwords',
+    public: 'admin.translations.groups.public',
+    recruitment_offers: 'navigation.candidate.offers',
+    recruitment_validation: 'admin.translations.domain.validation',
+    reports: 'navigation.employer.reports',
+    resumes: 'admin.translations.groups.resumes',
+    seo: 'admin.translations.domain.seo',
+    settings: 'navigation.admin.settings',
+    translations: 'navigation.admin.translations',
+    validation: 'admin.translations.domain.validation',
+    vendor: 'admin.translations.domain.vendor',
+};
 const groupOptions = computed(() => [
     { value: '', label: t('admin.translations.allGroups') },
-    ...(summary.value?.groups ?? []).map((value) => ({ value, label: value })),
+    ...(summary.value?.groups ?? []).map((value) => {
+        const label = Object.hasOwn(groupLabelKeys, value) ? t(groupLabelKeys[value]) : undefined;
+        return { value, label: label ? `${label} (${value})` : value };
+    }),
 ]);
 const statusOptions = computed(() => [
     { value: '', label: t('admin.translations.allStatuses') },
@@ -201,7 +253,7 @@ async function openEnumEditor(key: string) {
 </script>
 
 <template>
-  <section class="mx-auto max-w-screen-2xl min-w-0 space-y-5">
+  <section class="min-w-0 space-y-5">
     <PageHeader :title="t('navigation.admin.translations')" :description="t('admin.translations.description')">
       <template #actions>
         <UiButton v-if="auth.can(TranslationPermission.View)" variant="secondary" :disabled="!locale" @click="audit = true">

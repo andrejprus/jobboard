@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('can:candidates.search')->group(function () {
     Route::get('/candidate-search', [CandidateController::class, 'index'])->name('candidate-search');
     Route::get('/candidates/{candidate}', [CandidateController::class, 'show'])->where(RouteId::constraints('candidate'))->name('candidates.show');
+    Route::get('/candidates/{candidate}/invitation-jobs', [CandidateController::class, 'invitationJobs'])->where(RouteId::constraints('candidate'))->name('candidates.invitation-jobs');
     Route::post('/candidates/{candidate}/invite', [CandidateController::class, 'invite'])->where(RouteId::constraints('candidate'))->name('candidates.invite');
     Route::get('/favorite-candidates', [CandidateWorkspaceController::class, 'favorites'])->name('favorite-candidates.index');
     Route::put('/favorite-candidates/{candidate}', [CandidateWorkspaceController::class, 'saveCandidate'])->where(RouteId::constraints('candidate'))->name('favorite-candidates.store');

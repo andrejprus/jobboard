@@ -98,12 +98,26 @@ watch([() => language.current, open, professionSearch, retry], ([locale, expande
     });
 }, { immediate: true });
 
-watch(() => filters.value.profession_code, (code) => {
+watch([() => filters.value.profession_code, () => language.current, open, retry], async ([code, locale, expanded], [, previousLocale], onCleanup) => {
     if (code == null || code === '') {
         selectedProfessionLabel.value = '';
         professionSearch.value = '';
+        return;
     }
-});
+
+    selectedProfessionLabel.value = locale === previousLocale
+        ? professionOptions.value.find(({ value }) => value === code)?.label ?? '' : '';
+    if (!expanded || selectedProfessionLabel.value) return;
+
+    const request = new AbortController();
+    onCleanup(() => request.abort());
+    try {
+        const choices = await fetchReferenceOptions('professions', { locale, valueKey: 'code', query: code, signal: request.signal });
+        if (!request.signal.aborted) selectedProfessionLabel.value = choices.find(({ value }) => value === code)?.label ?? '';
+    } catch {
+        if (!request.signal.aborted) professionError.value = true;
+    }
+}, { immediate: true });
 
 function options(filter) {
     if (filter.boolean) return booleanOptions.value;
@@ -122,7 +136,7 @@ function reloadCatalogs() {
 </script>
 
 <template>
-  <details :open="open" class="border-t border-subtle pt-4" @toggle="open = $event.target.open">
+  <details :open="open" @toggle="open = $event.target.open">
     <summary class="min-h-11 cursor-pointer wrap-anywhere py-2 font-semibold text-strong">
       <UiIcon name="advanced-search" size="inline" class="me-1 inline" />
       {{ t('candidate.ui.advanced-filters') }}
@@ -138,7 +152,7 @@ function reloadCatalogs() {
       </div>
       <fieldset v-for="group in groups" :key="group.title" class="min-w-0 border-t border-subtle pt-3">
         <legend class="pe-2 text-sm font-semibold text-strong">{{ t(group.title) }}</legend>
-        <div class="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div class="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-1">
           <FormField v-for="(filter, name) in group.fields" :id="String(name)" :key="name" :name="name" :label="t(filter.label)"
             :error="errors[name]" :description="name === 'salary_period' ? t('candidate.search.payPeriodHint') : undefined">
             <FormCombobox v-if="filter.combobox" v-model="filters[name]" :options="professionOptions"

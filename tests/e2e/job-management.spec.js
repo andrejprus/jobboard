@@ -29,6 +29,7 @@ test('employer searches, reviews, assigns and pauses vacancies in the management
     const menu = () => main.getByRole('button', { name: 'Actions for Operations E2E Alpha' }).click();
     const modal = page.getByRole('dialog');
     await menu();
+    await expect(modal.getByRole('button', { name: 'Publish vacancy', exact: true })).toHaveCount(0);
     await modal.getByRole('button', { name: 'Vacancy preview', exact: true }).click();
     await expect(modal.getByRole('heading', { name: 'Vacancy preview', exact: true })).toBeVisible();
     await expect(modal.locator('.rich-text')).toBeVisible();
@@ -85,4 +86,18 @@ test('employer searches, reviews, assigns and pauses vacancies in the management
     await expect(next).toBeDisabled();
     await previous.press('Enter');
     await expect(main.getByTestId('job-management-card')).toContainText('Operations E2E Alpha');
+
+    await menu();
+    await modal.getByText('Close', { exact: true }).click();
+    await modal.getByRole('button', { name: 'Apply action', exact: true }).click();
+    await expect(main.getByTestId('status-badge').filter({ hasText: 'Closed' })).toBeVisible();
+
+    await menu();
+    await modal.getByRole('button', { name: 'Archive', exact: true }).click();
+    await modal.getByRole('button', { name: 'Apply action', exact: true }).click();
+    await expect(main.getByTestId('status-badge').filter({ hasText: 'Archived' })).toBeVisible();
+    await main.getByRole('link', { name: 'Operations E2E Alpha', exact: true }).click();
+    await expect(main.getByRole('heading', { name: 'Operations E2E Alpha', exact: true })).toBeVisible();
+    await expect(main.getByRole('link', { name: 'Edit vacancy', exact: true })).toHaveCount(0);
+    await expect(main.getByRole('combobox', { name: 'Action', exact: true }).locator('option[value="copy"]')).toHaveCount(1);
 });

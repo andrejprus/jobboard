@@ -7,7 +7,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** @property string $name */
+/**
+ * @property string $name
+ * @property string|null $native_name
+ */
 class City extends Model
 {
     /** @use HasFactory<CityFactory> */
@@ -19,6 +22,7 @@ class City extends Model
     {
         return [
             'labels' => 'array',
+            'description_labels' => 'array',
             'alternate_names' => 'array',
             'population' => 'integer',
             'latitude' => 'float',

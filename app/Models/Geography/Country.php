@@ -8,7 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
-/** @property string $name */
+/**
+ * @property string $name
+ * @property string|null $native_name
+ */
 class Country extends Model
 {
     /** @use HasFactory<CountryFactory> */
@@ -20,6 +23,7 @@ class Country extends Model
     {
         return [
             'labels' => 'array',
+            'description_labels' => 'array',
             'alternate_names' => 'array',
             'is_active' => 'boolean',
             'allows_direct_cities' => 'boolean',

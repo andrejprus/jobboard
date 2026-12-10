@@ -2,7 +2,7 @@
 
 return [
     'account_status' => [
-        'active' => ['label' => 'Actividad'],
+        'active' => ['label' => 'Activo'],
         'blocked' => ['label' => 'Bloqueado'],
     ],
     'admin_level' => [
@@ -44,7 +44,7 @@ return [
         'resume_view' => ['label' => 'CV consultado'],
     ],
     'candidate_admin_status' => [
-        'active' => ['label' => 'Actividad'],
+        'active' => ['label' => 'Activo'],
         'blocked' => ['label' => 'Bloqueado'],
         'hidden' => ['label' => 'Oculto'],
     ],
@@ -79,6 +79,12 @@ return [
         'cover' => ['label' => 'Imagen de portada'],
         'office' => ['label' => 'Foto de la oficina'],
     ],
+    'company_size' => [
+        '0_9' => ['label' => '0–9 empleados'],
+        '10_49' => ['label' => '10–49 empleados'],
+        '50_249' => ['label' => '50–249 empleados'],
+        '250_plus' => ['label' => '250 empleados o más'],
+    ],
     'company_permission' => [
         'jobs_view' => ['label' => 'Vacantes · Consulta'],
         'jobs_manage' => ['label' => 'Vacantes · Gestión'],
@@ -112,7 +118,7 @@ return [
         'rejected' => ['label' => 'Rechazado'],
     ],
     'contact_message_status' => [
-        'open' => ['label' => 'abierto'],
+        'open' => ['label' => 'Abierto'],
         'resolved' => ['label' => 'Resuelto'],
     ],
     'dashboard_period' => [
@@ -185,7 +191,7 @@ return [
         'save' => ['label' => 'Guardar'],
     ],
     'job_lifecycle' => [
-        'active' => ['label' => 'Actividad'],
+        'active' => ['label' => 'Activa'],
         'draft' => ['label' => 'Borrador'],
         'paused' => ['label' => 'En pausa'],
         'closed' => ['label' => 'Closado'],
@@ -367,7 +373,7 @@ return [
         'other' => ['label' => 'Otro motivo'],
     ],
     'report_status' => [
-        'open' => ['label' => 'abierto'],
+        'open' => ['label' => 'Abierta'],
         'resolved' => ['label' => 'Resuelto'],
         'dismissed' => ['label' => 'Desestimado'],
     ],

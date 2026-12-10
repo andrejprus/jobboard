@@ -64,10 +64,11 @@ test('advanced search retains the current filters and opens the controls for the
         }
         await form.getByLabel('Work format').selectOption('hybrid');
         await form.getByRole('link', { name: 'Advanced search' }).click();
-        await expect(page).toHaveURL(/\/jobs\?.*#job-search-filters$/);
+        await expect(page).toHaveURL(/\/jobs\?.*\badvanced=1(?:&|$)/);
         const parameters = new URL(page.url()).searchParams;
         expect(parameters.get('q')).toBe('Platform Engineer E2E');
         expect(parameters.get('work_mode')).toBe('hybrid');
+        expect(new URL(page.url()).hash).toBe('');
         const filters = width < 640
             ? page.getByRole('dialog', { name: 'Search filters' })
             : page.locator('#job-search-filters');
@@ -124,4 +125,17 @@ test('a failed home overview leaves the search available and keeps the counters 
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(page.getByText(/Hiring companies · \d/)).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Companies hiring now' })).toBeVisible();
+});
+
+test('opens the FAQ from the footer and from the public URL without a fragment', async ({ page }) => {
+    await page.goto('/jobs');
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Frequently asked questions' }).click();
+    await expect(page).toHaveURL('/?section=faq');
+    const heading = page.getByRole('heading', { name: 'Frequently asked questions' });
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport();
+
+    await page.reload();
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport();
 });

@@ -3,8 +3,10 @@
 namespace Tests\Feature\JobCategories;
 
 use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobType;
 use App\Models\Skills\Skill;
 use App\Models\Skills\SkillSynonym;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
@@ -79,9 +81,16 @@ final class ReferenceCatalogTest extends TestCase
             ->assertJsonPath('data.0.parent_id', $skill->id)->assertJsonPath('data.0.parent_kind', 'skills');
 
         Sanctum::actingAs($this->admin());
+        $this->patchJson('/api/v1/admin/references/skills/'.$skill->id, ['labels' => ['lt' => 'Terminų tvarkymas']])->assertOk();
+        $this->getJson('/api/v1/public/references/skills?locale=lt&q=terminology&per_page=20')
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $skill->id)
+            ->assertJsonPath('data.0.name', 'Terminų tvarkymas');
+        $this->getJson('/api/v1/public/references/language_levels?locale=lt&q=native')
+            ->assertOk()->assertJsonPath('data.0.name', 'Gimtoji kalba');
         $this->postJson('/api/v1/admin/references/skill_synonyms', ['name' => 'Unlinked'])->assertMethodNotAllowed();
         $this->postJson('/api/v1/admin/references/application_statuses', ['name' => 'Unsupported status'])->assertMethodNotAllowed();
         $this->patchJson('/api/v1/admin/references/skills/'.$skill->id, ['active' => false])->assertOk();
+        $this->getJson('/api/v1/public/references/skills?locale=lt&q=terminology')->assertOk()->assertJsonCount(0, 'data');
         $this->getJson('/api/v1/public/references/skill_synonyms?parent_id='.$skill->id)->assertOk()->assertJsonCount(0, 'data');
     }
 
@@ -107,6 +116,90 @@ final class ReferenceCatalogTest extends TestCase
         $this->assertDatabaseHas('reference_entries', ['kind' => 'categories', 'native_id' => $category->id, 'code' => 'hospitality']);
         $this->assertSame(1, Category::query()->count());
         $this->getJson('/api/v1/public/references/currencies?locale=pl')->assertOk()->assertJsonMissing(['code' => 'pln']);
+    }
+
+    public function test_public_reference_search_matches_translated_stock_labels(): void
+    {
+        $examples = [
+            ['work_formats', 'hybrid', 'en', 'Hybrid'],
+            ['work_formats', 'onsite', 'de', 'Vor Ort'],
+            ['currencies', 'usd', 'es', 'Dólar estadounidense'],
+            ['work_formats', 'remote', 'et', 'Kaugtöö'],
+            ['education_levels', 'secondary', 'fr', 'Enseignement secondaire'],
+            ['industries', 'healthcare', 'it', 'Sanità'],
+            ['benefits', 'health_insurance', 'lt', 'Sveikatos draudimas'],
+            ['work_formats', 'remote', 'lv', 'Attālināti'],
+            ['languages', 'fr', 'pl', 'Francuski'],
+            ['contract_types', 'fixed_term', 'pt', 'Contrato a termo'],
+            ['experience_levels', 'executive', 'ru', 'Высшее руководство'],
+            ['work_formats', 'onsite', 'uk', 'В офісі'],
+        ];
+
+        foreach ($examples as [$kind, $code, $locale, $label]) {
+            $parameters = http_build_query(['locale' => $locale, 'q' => $label]);
+            $this->getJson("/api/v1/public/references/{$kind}?{$parameters}")
+                ->assertOk()
+                ->assertJsonPath('data.0.code', $code)
+                ->assertJsonPath('data.0.name', $label);
+        }
+    }
+
+    public function test_stock_translation_replay_preserves_existing_labels_and_metadata(): void
+    {
+        $reference = DB::table('reference_entries')->where(['kind' => 'industries', 'code' => 'technology']);
+        $id = (clone $reference)->value('id');
+        $reference->update([
+            'labels' => json_encode(['fr' => 'Numérique', 'Lt' => 'IT sektorius', 'fr-CA' => 'Technologies'], JSON_THROW_ON_ERROR),
+            'sort_order' => 999,
+            'active' => false,
+            'description' => 'Custom description',
+        ]);
+        $retitled = DB::table('reference_entries')->where(['kind' => 'currencies', 'code' => 'pln']);
+        $retitled->update(['name' => 'Polish currency', 'labels' => '{}']);
+        $manualId = DB::table('reference_entries')->insertGetId([
+            'kind' => 'professions', 'code' => 'technology', 'name' => 'Information technology',
+        ]);
+        $category = Category::factory()->create(['name' => 'Custom Design', 'slug' => 'design']);
+        $staleNativeReference = DB::table('reference_entries')->where(['kind' => 'categories', 'code' => 'design']);
+        DB::table('reference_entries')->insert([
+            'kind' => 'categories', 'native_id' => $category->id, 'code' => 'design', 'name' => 'Design',
+        ]);
+
+        $migration = require database_path('migrations/2026_12_24_020700_localize_search_filter_references.php');
+        $migration->up();
+        $saved = $reference->first();
+        $labels = json_decode($saved->labels, true, flags: JSON_THROW_ON_ERROR);
+
+        $this->assertSame('Numérique', $labels['fr']);
+        $this->assertSame('IT sektorius', $labels['Lt']);
+        $this->assertArrayNotHasKey('lt', $labels);
+        $this->assertSame('Technologies', $labels['fr-CA']);
+        $this->assertSame('Informationstechnologie', $labels['de']);
+        $this->assertSame($id, $saved->id);
+        $this->assertSame(999, $saved->sort_order);
+        $this->assertFalse((bool) $saved->active);
+        $this->assertSame('Custom description', $saved->description);
+        $this->assertSame('{}', $retitled->value('labels'));
+        $this->assertSame('{}', $staleNativeReference->value('labels'));
+        $this->assertDatabaseHas('reference_entries', ['id' => $manualId, 'labels' => '{}']);
+
+        $migration->up();
+        $this->assertEquals($saved, $reference->first());
+        $migration->down();
+        $this->assertEquals($saved, $reference->first());
+    }
+
+    public function test_demo_seeder_registers_localized_native_categories_and_employment_types(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $category = Category::query()->where('slug', 'engineering')->firstOrFail();
+        $employmentType = JobType::query()->where('slug', 'full-time')->firstOrFail();
+
+        $this->getJson('/api/v1/public/references/categories?locale=fr&q=Ingénierie')->assertOk()
+            ->assertJsonPath('data.0.id', $category->id)->assertJsonPath('data.0.name', 'Ingénierie');
+        $this->getJson('/api/v1/public/references/employment_types?locale=de&q=Vollzeit')->assertOk()
+            ->assertJsonPath('data.0.id', $employmentType->id)->assertJsonPath('data.0.name', 'Vollzeit');
     }
 
     public function test_currency_can_be_added_only_with_a_supported_iso_code(): void

@@ -2,16 +2,24 @@
 import { ApplicationMethod, JobContactVisibility } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import { computed, ref, watch } from 'vue';
-import { UiBadge, UiCard, UiHeading } from '@/components/ui';
+import { UiButton, UiCard, UiHeading } from '@/components/ui';
 import { fetchGeography, geographyDetail } from '@/modules/geography/api';
 import { useGeographyLabels } from '@/modules/geography/labels';
 import { formatDate } from '@/localization/format';
 import JobDetailContent from '@/components/jobs/JobDetailContent.vue';
-import { formatJobSalary } from '../../utils/jobPresentation';
+import JobHeader from '@/components/jobs/JobHeader.vue';
+import JobSalary from '@/components/jobs/JobSalary.vue';
+import { jobWorkLabels } from '../../utils/jobPresentation';
 
 const props = defineProps({ form: Object, options: Object, skills: Array });
 const { text: uiText } = useLanguageStore();
 const { locale } = useGeographyLabels();
+const previewSizes = [
+    { value: 'desktop', key: 'jobs.editor.preview.desktop' },
+    { value: 'tablet', key: 'jobs.editor.preview.tablet' },
+    { value: 'phone', key: 'jobs.editor.preview.phone' },
+];
+const previewSize = ref(previewSizes[0].value);
 const cityName = ref('');
 watch(() => [props.form.location.city_id, locale.value], async ([id, language], _, onCleanup) => {
     cityName.value = '';
@@ -35,14 +43,12 @@ const location = computed(() => {
         refs.countries.find((item) => item.code?.toUpperCase() === place.country?.toUpperCase())?.name ?? place.country,
     ].filter(Boolean).join(', ');
 });
-const salary = computed(() => {
-    const value = props.form.salary;
-    if (!value.visible) return '';
-    return [formatJobSalary(value, '', null, locale.value, uiText), value.negotiable ? uiText('jobForm.ui.negotiable-salary') : '']
-        .filter(Boolean).join(' · ');
-});
 const selectedSkills = computed(() => new Set([...props.form.required_skill_ids, ...props.form.preferred_skill_ids]));
-const catalogLabel = (kind, code) => props.options.references[kind]?.find((entry) => entry.code === code)?.name ?? code;
+const labels = computed(() => jobWorkLabels(
+    props.options.references.employment_types?.find((entry) => entry.id === props.form.job_type_id)?.name,
+    props.form.work_format,
+    uiText,
+));
 const preview = computed(() => ({
     form: {
         ...props.form,
@@ -55,19 +61,21 @@ const expiry = computed(() => formatDate(props.form.expires_on, { dateStyle: 'me
 </script>
 
 <template>
-  <UiCard variant="muted" padding="lg" as="article">
+  <div class="space-y-4">
+    <div role="group" :aria-label="uiText('jobs.editor.preview.width')" class="flex flex-wrap gap-2">
+      <UiButton v-for="size in previewSizes" :key="size.value"
+          :variant="size.value === previewSize ? 'primary' : 'secondary'"
+          :aria-pressed="size.value === previewSize" aria-controls="job-editor-preview"
+          @click="previewSize = size.value">{{ uiText(size.key) }}</UiButton>
+    </div>
+    <UiCard id="job-editor-preview" variant="muted" padding="md" as="article" class="job-editor-preview"
+        :data-preview-size="previewSize">
     <div class="grid gap-4">
-      <header class="grid gap-1">
-        <UiHeading as="h2" size="lg">{{ form.title || uiText('jobForm.draft.untitled') }}</UiHeading>
-        <p class="text-sm text-secondary">{{ options.company.name }}</p>
-        <div class="flex flex-wrap gap-2">
-          <UiBadge v-if="form.work_format">{{ catalogLabel('work_formats', form.work_format) }}</UiBadge>
-          <UiBadge v-if="location">{{ location }}</UiBadge>
-          <UiBadge v-if="salary" variant="success">{{ salary }}</UiBadge>
-        </div>
-      </header>
-      <JobDetailContent :job="preview" :salary="salary" :references="options.references" />
-      <dl v-if="expiry" class="job-detail-facts">
+      <JobHeader :title="form.title || uiText('jobForm.draft.untitled')" :company="options.company" :place="location" :labels="labels" preview>
+        <JobSalary :source="form.salary" compact />
+      </JobHeader>
+      <JobDetailContent :job="preview" :references="options.references" />
+      <dl v-if="expiry" class="ui-description-list">
         <div><dt>{{ uiText('jobForm.fields.expiresOn') }}</dt><dd><time :datetime="form.expires_on">{{ expiry }}</time></dd></div>
       </dl>
       <section v-if="form.application.method === ApplicationMethod.Internal" class="grid gap-2">
@@ -79,5 +87,6 @@ const expiry = computed(() => formatDate(props.form.expires_on, { dateStyle: 'me
       </section>
       <p v-else-if="form.application.external_url" class="break-all text-sm text-secondary">{{ uiText('jobForm.ui.apply-on-value1', undefined, { value1: (form.application.external_url) }) }}</p>
     </div>
-  </UiCard>
+    </UiCard>
+  </div>
 </template>

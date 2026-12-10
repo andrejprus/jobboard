@@ -3,6 +3,7 @@ import { useLanguageStore } from '@/stores/language';
 import { computed, ref, watchEffect } from 'vue';
 import { fieldProps, useFormControl } from './formContext';
 import FormError from './FormError.vue';
+import FormClearButton from './FormClearButton.vue';
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps({
@@ -56,6 +57,12 @@ function remove(index) {
     issue.value = '';
 }
 
+function clearDraft() {
+    draft.value = '';
+    issue.value = '';
+    input.value?.focus();
+}
+
 function onKeydown(event) {
     if (locked.value || event.isComposing) return;
     if ((event.key === 'Enter' || event.key === ',') && draft.value.trim()) {
@@ -75,7 +82,8 @@ function onKeydown(event) {
         <div class="form-input-layout">
             <input ref="input" v-model="draft" v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-tag-error` : undefined }) }"
                 :name="undefined" :required="false" :aria-required="required || undefined"
-                type="text" class="form-control" @keydown="onKeydown" @input="error = ''">
+                type="text" class="form-control" @keydown="onKeydown" @input="issue = ''">
+            <FormClearButton v-if="draft && !locked" @click="clearDraft" />
             <button v-if="!locked" type="button" class="form-action" :disabled="!draft.trim()" @click="add">{{ addLabel ?? t('components.tags.add') }}</button>
         </div>
         <FormError v-if="error" :id="`${id}-tag-error`" :messages="error" />

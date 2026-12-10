@@ -6,6 +6,7 @@ use App\Filters\CandidateMatching\PreferenceRanking;
 use App\Filters\Jobs\JobSearchFilters;
 use App\Models\CandidateProfiles\Profile;
 use App\Models\Jobs\JobListing;
+use App\Models\SavedSearches\SavedSearch;
 use App\Models\Users\User;
 use App\Rules\Geography\ValidLocationHierarchy;
 use App\Services\Favorites\FavoriteJobs;
@@ -60,9 +61,10 @@ final class JobDiscovery
             ->orderByRaw('COALESCE(job_listings.published_at, job_listings.created_at) DESC');
     }
 
-    public static function savedMatches(User $user): Builder
+    /** @param  Collection<int, SavedSearch>|null  $searches */
+    public static function savedMatches(User $user, ?Collection $searches = null): Builder
     {
-        $searches = SavedJobSearches::forUser($user)->latest('id')->limit(50)->get(['filters', 'created_at']);
+        $searches ??= SavedJobSearches::forMatching($user);
         $places = ValidLocationHierarchy::checkSearches($searches->pluck('filters')->all());
         $searches = $searches->filter(fn ($search, int $key) => $places[$key]['errors'] === []);
         $query = self::query($user);
@@ -77,6 +79,6 @@ final class JobDiscovery
                     $search->filters, $places[$key],
                 ));
             }
-        });
+        })->orderByRaw('COALESCE(job_listings.published_at, job_listings.created_at) DESC')->orderByDesc('job_listings.id');
     }
 }

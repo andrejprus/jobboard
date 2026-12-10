@@ -6,14 +6,18 @@ use App\Models\CandidateProfiles\Profile;
 use App\Models\CandidateProfiles\ProfileEntry;
 use App\Models\Resumes\Resume;
 use App\Models\Users\User;
+use App\Services\JobCategories\ReferenceCatalog;
+use Illuminate\Database\Query\JoinClause;
 
 final class CareerProfile
 {
     public function describe(User $user, ?bool $hasResume = null): array
     {
         $profile = Profile::query()->where('user_id', $user->id)->value('data') ?? [];
-        $skills = $user->skills()->orderBy('skills.name')->get(['skills.id', 'skills.name'])
-            ->map(fn ($skill) => $skill->only(['id', 'name']));
+        $skills = $user->skills()->leftJoin('reference_entries as registry', fn (JoinClause $join) => $join
+            ->on('registry.native_id', '=', 'skills.id')->where('registry.kind', 'skills'))
+            ->orderBy('skills.name')->get(['skills.id', 'skills.name', 'registry.labels'])
+            ->map(fn ($skill) => ['id' => $skill->id, 'name' => ReferenceCatalog::label($skill, app()->getLocale(), config('app.fallback_locale'))]);
 
         $entryTypes = ProfileEntry::query()->where('user_id', $user->id)->distinct()->pluck('type')->all();
 

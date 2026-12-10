@@ -20,6 +20,29 @@ final class EmployerDashboardTest extends TestCase
 
     private const API = '/api/v1/employer';
 
+    public function test_publication_trend_counts_the_first_recorded_publication_in_each_month(): void
+    {
+        $this->travelTo(now()->setDate(2026, 12, 15));
+        $owner = $this->employer();
+        $other = $this->employer();
+        $company = $owner->company;
+        $published = JobListing::factory()->for($company)->create([
+            'published_at' => now()->subMonth(), 'views_count' => 8,
+        ]);
+        JobListing::factory()->for($company)->create(['published_at' => now()->subMonth(), 'archived_at' => now()]);
+        JobListing::factory()->for($company)->create(['published_at' => now()->subMonths(7)]);
+        JobListing::factory()->for($company)->create(['published_at' => null, 'is_draft' => true]);
+        JobListing::factory()->for($other->company)->create(['published_at' => now()->subMonth()]);
+        Application::factory()->for($published, 'job')->create();
+
+        Sanctum::actingAs($owner);
+        $this->getJson(self::API.'/dashboard')->assertOk()->assertJsonCount(6, 'data.insights.trend')
+            ->assertJsonPath('data.insights.trend.4.month', '2026-11')
+            ->assertJsonPath('data.insights.trend.4.publications', 2)
+            ->assertJsonPath('data.insights.trend.5.publications', 0)
+            ->assertJsonPath('data.insights.jobs.0.application_conversion_rate', 12.5);
+    }
+
     public function test_dashboard_reports_only_active_company_and_current_permissions(): void
     {
         $owner = $this->employer();

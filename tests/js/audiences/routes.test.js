@@ -5,6 +5,7 @@ import { routes } from '@/router';
 import { adminRoutes } from '@/modules/admin/routes';
 import { candidateRoutes } from '@/modules/candidate/routes';
 import { employerRoutes } from '@/modules/employer/routes';
+import { CABINETS, CABINET_LABEL_KEYS } from '@/modules/audiences';
 import { navSections as adminNav } from '@/modules/admin/nav';
 import { navSections as candidateNav } from '@/modules/candidate/nav';
 import { navSections as employerNav } from '@/modules/employer/nav';
@@ -137,6 +138,16 @@ describe.each(Object.entries(MODULES))('%s route tree', (audience, module) => {
 describe('the pages the brief names', () => {
     const tree = (audience) => Object.fromEntries(cabinetPages(MODULES[audience]).map(({ fullPath, record }) => [fullPath, record]));
 
+    it('provides a translated name for every cabinet', () => {
+        const localeDirectory = path.join(JS, 'localization', 'locales');
+        for (const locale of fs.readdirSync(localeDirectory).filter((file) => file.endsWith('.json'))) {
+            const messages = JSON.parse(fs.readFileSync(path.join(localeDirectory, locale), 'utf8'));
+            for (const cabinet of CABINETS) {
+                expect(messages[CABINET_LABEL_KEYS[cabinet]], `${locale}: ${cabinet}`).toBeTruthy();
+            }
+        }
+    });
+
     it('loads the same workflows from their feature modules and shares messaging between cabinets', async () => {
         const viewOf = async (record) => (await record.component()).default;
         const candidate = tree('candidate');
@@ -153,8 +164,8 @@ describe('the pages the brief names', () => {
 
     it('has the route paths of the target model', () => {
         const paths = (audience) => Object.keys(tree(audience)).map((p) => p.replace(`/${audience}`, '') || '').sort();
-        expect(paths('admin')).toEqual(['', '/analytics', '/applications', '/audit-log', '/backup', '/candidates', '/companies', '/contact-messages', '/content', '/geography', '/jobs', '/languages', '/moderation', '/monitoring', '/references', '/settings', '/translation-terminology', '/translations', '/users', '/verification'].sort());
-        expect(paths('candidate')).toEqual(['', '/applications', '/favorites', '/interviews', '/jobs', '/messages', '/notifications', '/offers', '/preferences', '/privacy', '/profile', '/recommendations', '/resumes', '/saved-searches', '/settings', '/statistics'].sort());
+        expect(paths('admin')).toEqual(['', '/analytics', '/applications', '/audit-log', '/backup', '/candidates', '/companies', '/contact-messages', '/content', '/geography', '/jobs', '/languages', '/moderation', '/monitoring', '/references', '/settings', '/translation-dictionaries', '/translation-terminology', '/translations', '/users', '/verification'].sort());
+        expect(paths('candidate')).toEqual(['', '/applications', '/favorites', '/interviews', '/jobs', '/messages', '/notifications', '/offers', '/onboarding', '/preferences', '/privacy', '/profile', '/recommendations', '/resumes', '/saved-searches', '/saved-searches/matches', '/settings', '/statistics'].sort());
         expect(paths('employer')).toEqual(expect.arrayContaining(['', '/alerts', '/analytics', '/calendar', '/candidate-search', '/candidates', '/company', '/jobs', '/jobs/:id/matches', '/jobs/new', '/messages', '/notifications', '/pipeline', '/reports', '/settings', '/tasks', '/talent-pool', '/team']));
     });
 
@@ -173,6 +184,16 @@ describe('the pages the brief names', () => {
         const limited = freshApp({ ...USERS.candidate, abilities: [] }).router;
         await limited.push('/candidate/offers');
         expect(limited.currentRoute.value.fullPath).toBe('/candidate');
+    });
+
+    it('replaces incoming fragments before forwarding protected and legacy routes', async () => {
+        const guest = freshApp(USERS.guest).router;
+        await guest.push('/candidate/settings?section=privacy#old-settings');
+        expect(guest.currentRoute.value.query.redirect).toBe('/candidate/settings?section=privacy');
+
+        const candidate = freshApp(USERS.candidate).router;
+        await candidate.push('/profile?section=skill#old-profile');
+        expect(candidate.currentRoute.value.fullPath).toBe('/candidate/profile?section=skill');
     });
 
     it('the old route names resolve to the old paths, and the public routes are unchanged', () => {

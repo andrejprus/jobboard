@@ -1,0 +1,67 @@
+<script setup lang="ts">
+import { computed, useId } from 'vue';
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
+import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import UiCard from '@/components/ui/UiCard.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import { CompanySize, CompanyVerificationStatus, PublicEnumGroup } from '@/generated/enums';
+import { enumLabel } from '@/components/forms/enumOptions';
+import { formatNumber } from '@/localization/format';
+import { useLanguageStore } from '@/stores/language';
+import type { PublicCompanyDirectoryResponse } from '@/types/openapi.generated';
+
+const props = defineProps<{ company: PublicCompanyDirectoryResponse['data'][number] }>();
+const language = useLanguageStore();
+const { text: t } = language;
+const titleId = useId();
+const profile = computed(() => ({ name: 'company-details', params: { slug: props.company.slug } }));
+const vacancies = computed(() => ({ name: 'jobs', query: { company_id: String(props.company.id) } }));
+const companySize = computed(() => {
+    const stored = props.company.directory?.size;
+    return Object.values(CompanySize).some((size) => size === stored) && stored
+        ? enumLabel(PublicEnumGroup.CompanySize, stored, t)
+        : stored;
+});
+</script>
+
+<template>
+    <UiCard as="article" class="h-full" :aria-labelledby="titleId" data-test="company-directory-card">
+        <header class="flex items-start gap-3">
+            <UiAvatar :src="company.logo ?? ''" :name="company.name" decorative />
+            <div class="min-w-0 space-y-1">
+                <UiHeading as="h2" :id="titleId" size="sm" class="wrap-anywhere">{{ company.name }}</UiHeading>
+                <UiStatusBadge v-if="company.verified" :status="CompanyVerificationStatus.Verified"
+                    :label="t('company.public.verified')" :dot="false" />
+            </div>
+        </header>
+        <div class="mt-4 space-y-3 text-sm text-secondary wrap-anywhere">
+            <p v-if="company.directory?.short_description">{{ company.directory.short_description }}</p>
+            <dl v-if="company.directory?.industry || company.directory?.size || company.directory?.country" class="space-y-2">
+                <div v-if="company.directory.country" class="flex flex-wrap items-center gap-2">
+                    <dt class="sr-only">{{ t('geography.country') }}</dt>
+                    <dd class="flex items-center gap-2"><UiIcon name="location" />{{ company.directory.country }}</dd>
+                </div>
+                <div v-if="company.directory.industry" class="flex flex-wrap gap-x-2">
+                    <dt class="text-muted">{{ t('company.editor.field.industry') }}</dt>
+                    <dd>{{ company.directory.industry }}</dd>
+                </div>
+                <div v-if="company.directory.size" class="flex flex-wrap gap-x-2">
+                    <dt class="text-muted">{{ t('company.editor.field.size') }}</dt>
+                    <dd>{{ companySize }}</dd>
+                </div>
+            </dl>
+            <p>{{ t('company.ui.value1-open-vacancies', undefined, { value1: formatNumber(company.jobs_count, {}, language.current) }) }}</p>
+        </div>
+        <template #footer>
+            <div class="flex flex-wrap items-center gap-2">
+                <UiButton :to="profile" variant="secondary" :aria-label="company.name + ' · ' + t('company.directory.profile')">
+                    {{ t('company.directory.profile') }}
+                </UiButton>
+                <UiButton v-if="company.jobs_count > 0" :to="vacancies" variant="ghost"
+                    :aria-label="company.name + ' · ' + t('company.public.jobs')">{{ t('company.public.jobs') }}</UiButton>
+            </div>
+        </template>
+    </UiCard>
+</template>

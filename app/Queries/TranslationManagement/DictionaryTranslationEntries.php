@@ -6,6 +6,7 @@ use App\Data\TranslationManagement\DictionaryTranslationTarget;
 use App\Enums\TranslationManagement\DictionaryTranslationField;
 use App\Enums\TranslationManagement\TranslationDomain;
 use App\Models\Users\User;
+use App\Queries\Geography\GeographicReferences;
 use App\Queries\JobCategories\ReferenceEntries;
 use App\Services\Localization\ManagedLanguage;
 use App\Services\Localization\TranslationAccess;
@@ -37,7 +38,9 @@ final readonly class DictionaryTranslationEntries
     public function paginate(User $actor, string $kind, string $locale, ?string $search, int $page): LengthAwarePaginator
     {
         $this->authorizeLocale($actor, $locale);
-        $entries = $this->references->paginate($kind, self::PAGE_SIZE, $page, includeInactive: true, search: $search);
+        $entries = isset(GeographicReferences::KINDS[$kind])
+            ? GeographicReferences::dictionaryPage($kind, $search, self::PAGE_SIZE, $page)
+            : $this->references->paginate($kind, self::PAGE_SIZE, $page, includeInactive: true, search: $search);
         $targets = $entries->getCollection()->keyBy('id')->map(fn ($record) => $this->catalog->targets($kind, $record));
         $keys = $targets->flatten(1)->map(static fn (DictionaryTranslationTarget $item): string => $item->key())->all();
         $latest = $this->writes->latestRevisions($locale, $keys);

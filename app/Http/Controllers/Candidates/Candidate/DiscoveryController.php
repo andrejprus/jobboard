@@ -64,6 +64,11 @@ class DiscoveryController
         return SavedSearchResource::collection($discovery->searches($request->user(), $request->pageNumber()));
     }
 
+    public function savedMatches(PageRequest $request, CandidateDiscovery $discovery): AnonymousResourceCollection
+    {
+        return DiscoveryJobResource::collection($discovery->savedMatches($request->user(), $request->pageNumber())->withQueryString());
+    }
+
     public function saveSearch(SaveJobSearchRequest $request): JsonResponse
     {
         $saved = SavedJobSearches::save($request->user(), $request->validated());

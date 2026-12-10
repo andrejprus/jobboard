@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'achievement_length' => 'A lista de realizações pode conter até :max caracteres no total.',
     'invalid_entry_fields' => 'Campos inválidos no registo.',
     'resume_hidden_company' => 'Retire esta empresa da lista de empresas ocultas antes de partilhar o currículo.',
     'resume_not_shareable' => 'Ative primeiro a partilha deste currículo com empresas.',

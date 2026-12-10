@@ -1,7 +1,7 @@
 <script setup>
 import { searchSkills } from '@/api/skills';
 import { useLanguageStore } from '@/stores/language';
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { fieldProps, useFormControl } from './formContext';
 import FormCombobox from './FormCombobox.vue';
@@ -16,6 +16,7 @@ const props = defineProps({
     maxSkills: Number,
     debounce: { type: Number, default: 300 },
     searchPlaceholder: String,
+    suggestOnOpen: Boolean,
 });
 const model = defineModel({ type: Array, default: () => [] });
 const emit = defineEmits(['select', 'remove']);
@@ -25,7 +26,9 @@ const matches = ref([]);
 const pending = ref(false);
 const error = ref('');
 const term = ref('');
-const { text: uiText } = useLanguageStore();
+const open = ref(false);
+const language = useLanguageStore();
+const { text: uiText } = language;
 let timeout;
 let request;
 
@@ -37,28 +40,34 @@ const placeholder = computed(() => limitReached.value
     : props.searchPlaceholder ?? uiText('components.skills.searchPrompt'));
 
 function search(query) {
-    if (props.options || locked.value) return;
     clearTimeout(timeout);
     request?.abort();
     error.value = '';
     matches.value = [];
     const text = query.trim();
     term.value = text;
-    pending.value = Boolean(text);
+    pending.value = !props.options && !locked.value && (Boolean(text) || (props.suggestOnOpen && open.value));
     if (!pending.value) return;
     const controller = new AbortController();
     request = controller;
     timeout = setTimeout(async () => {
         try {
-            const response = await searchSkills({ params: { query: text }, signal: controller.signal });
-            if (!controller.signal.aborted) matches.value = response.data;
+            const skills = await searchSkills(text, language.current, controller.signal);
+            if (!controller.signal.aborted) matches.value = skills;
         } catch (reason) {
             if (!controller.signal.aborted) error.value = errorMessage(reason, uiText('components.ui.could-not-search-skills'));
         } finally {
             if (!controller.signal.aborted) pending.value = false;
         }
-    }, props.debounce);
+    }, text ? props.debounce : 0);
 }
+
+function setOpen(value) {
+    open.value = value;
+    if (props.suggestOnOpen) search('');
+}
+
+watch(() => language.current, () => search(term.value));
 
 function select(choice) {
     if (locked.value || limitReached.value) return;
@@ -81,10 +90,10 @@ onBeforeUnmount(() => {
 <template>
     <div class="form-stack">
         <FormLabel v-if="label" :for="id" :required="required">{{ label }}</FormLabel>
-        <FormCombobox reset-on-select v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-skill-error` : undefined }) }"
+        <FormCombobox reset-on-select clearable v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-skill-error` : undefined }) }"
             :filter="Boolean(options)" :name="undefined" :options="choices" :disabled="unavailable || limitReached"
             :required="required" :satisfied="model.length > 0" :placeholder="placeholder" :aria-busy="pending || undefined"
-            @search="search" @select="select">
+            :aria-autocomplete="options ? undefined : 'list'" @open="setOpen(true)" @close="setOpen(false)" @search="search" @select="select">
             <template #empty>
                 <template v-if="pending">{{ uiText('components.ui.searching-skills') }}</template>
                 <template v-else-if="options">{{ uiText('components.ui.no-matching-options') }}</template>

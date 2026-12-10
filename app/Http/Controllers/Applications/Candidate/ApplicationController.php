@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Applications\Candidate;
 
 use App\Actions\JobOffers\WithdrawApplication;
+use App\Enums\Applications\CandidateApplicationGroup;
 use App\Http\Requests\Applications\ApplicationIndexRequest;
 use App\Http\Resources\Applications\Candidate\ApplicationResource;
 use App\Queries\Applications\CandidateApplications;
@@ -14,8 +15,16 @@ final class ApplicationController
 {
     public function index(ApplicationIndexRequest $request, CandidateApplications $applications): AnonymousResourceCollection
     {
+        $input = $request->validated();
+
         return ApplicationResource::collection(
-            $applications->page($request->user(), $request->validated('job_id'), $request->pageNumber())->withQueryString(),
+            $applications->page(
+                $request->user(),
+                isset($input['job_id']) ? (int) $input['job_id'] : null,
+                $request->pageNumber(),
+                isset($input['status_group']) ? CandidateApplicationGroup::from($input['status_group']) : null,
+                isset($input['application_id']) ? (int) $input['application_id'] : null,
+            )->withQueryString(),
         );
     }
 

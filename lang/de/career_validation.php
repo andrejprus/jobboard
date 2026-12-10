@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'achievement_length' => 'Die Liste der Erfolge darf insgesamt :max Zeichen lang sein.',
     'invalid_entry_fields' => 'Ungültige Felder im Eintrag.',
     'resume_hidden_company' => 'Entfernen Sie das Unternehmen aus der Liste ausgeblendeter Unternehmen, bevor Sie Ihren Lebenslauf teilen.',
     'resume_not_shareable' => 'Geben Sie diesen Lebenslauf zuerst für Unternehmen frei.',

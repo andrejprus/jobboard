@@ -70,6 +70,16 @@ test('job editor keeps location and working conditions through preview, publicat
     await expect(preview.getByText(address, { exact: true })).toBeVisible();
     await expect(preview.getByText('6 Weeks', { exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const previewSizes = page.getByRole('group', { name: 'Preview width' });
+    const desktopWidth = (await preview.boundingBox()).width;
+    await previewSizes.getByRole('button', { name: 'Phone view' }).click();
+    await expect(preview).toHaveAttribute('data-preview-size', 'phone');
+    expect((await preview.boundingBox()).width).toBeLessThan(desktopWidth);
+    await previewSizes.getByRole('button', { name: 'Tablet view' }).click();
+    await expect(preview).toHaveAttribute('data-preview-size', 'tablet');
+    await expect(preview.getByText(address, { exact: true })).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
 
     await page.getByRole('button', { name: 'Working conditions', exact: true }).click();
     const deadlineField = page.getByLabel('Application deadline', { exact: true });
@@ -119,4 +129,63 @@ test('job editor keeps location and working conditions through preview, publicat
     });
     await expect(page.getByRole('heading', { name: 'Duplicate vacancy' })).toBeVisible();
     await expect(page.locator('[data-editor-mode]')).toHaveAttribute('data-editor-mode', 'duplication');
+});
+
+test('job editor keeps section feedback and preserves changes when another tab saves first', async ({ page, context }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await signIn(page, 'employer', '/employer/jobs/new');
+    const navigation = page.getByRole('navigation', { name: 'Progress' });
+    const basics = navigation.getByRole('button', { name: 'Vacancy details', exact: true });
+    const description = navigation.getByRole('button', { name: 'Description', exact: true });
+    const title = page.getByRole('textbox', { name: 'Job title', exact: true });
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect(title).toBeFocused();
+    await expect(basics).toHaveAccessibleDescription(/Fields to review/);
+    await basics.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(description).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(description).toHaveAttribute('aria-current', 'step');
+    await expect(basics).toHaveAccessibleDescription(/Fields to review/);
+    await expect(page.getByRole('region', { name: 'Description', exact: true })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+    await basics.click();
+    await title.fill('Initial draft title');
+    await expect(page.getByTestId('job-draft-status')).toHaveText('Draft saved');
+    const savedTime = page.getByTestId('job-draft-saved-at');
+    await expect(savedTime).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}T/);
+    const draftId = new URL(page.url()).searchParams.get('draft_id');
+    expect(draftId).toBeTruthy();
+
+    const second = await context.newPage();
+    try {
+        await second.goto(page.url());
+        await second.getByRole('textbox', { name: 'Job title', exact: true }).fill('Change saved in the second tab');
+        await expect(second.getByTestId('job-draft-status')).toHaveText('Draft saved');
+
+        await page.setViewportSize({ width: 1440, height: 900 });
+        const staleWrite = responseFor(page, 'PATCH', `${jobFormPath}/drafts/${draftId}`);
+        await title.fill('Unsaved change in this tab');
+        expect((await staleWrite).status()).toBe(409);
+        const reload = page.getByTestId('job-draft-reload');
+        await expect(reload).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Save draft', exact: true })).toBeDisabled();
+        await expect(title).toHaveValue('Unsaved change in this tab');
+
+        page.once('dialog', (dialog) => dialog.dismiss());
+        await reload.click();
+        await expect(title).toHaveValue('Unsaved change in this tab');
+        page.once('dialog', (dialog) => dialog.accept());
+        await reload.click();
+        await expect(title).toHaveValue('Change saved in the second tab');
+        await expect(reload).toHaveCount(0);
+        await expect(basics).toHaveAccessibleDescription('Section saved');
+        const panel = await page.getByRole('region', { name: 'Vacancy details', exact: true }).boundingBox();
+        const rail = await navigation.boundingBox();
+        expect(panel.x).toBeGreaterThan(rail.x + rail.width);
+    } finally {
+        await second.close();
+    }
 });

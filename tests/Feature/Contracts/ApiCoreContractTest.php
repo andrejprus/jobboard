@@ -259,6 +259,9 @@ final class ApiCoreContractTest extends TestCase
         $this->assertDatabaseMissing('recruitment_cases', ['application_id' => $application->id]);
         $this->contractRequest('audience.employer.applications.move', $params, ['stage_key' => 'review'])
             ->assertJsonPath('data.stage_key', 'review')->assertJsonPath('data.status', 'reviewed');
+        $this->contractRequest('audience.employer.pipeline', ['job_id' => $job->id])
+            ->assertJsonPath('data.1.applications.0.allowed_stage_keys.0', 'new')
+            ->assertJsonMissingPath('data.1.applications.0.candidate.email');
         $this->contractRequest('audience.employer.applications.move', $params, ['stage_key' => 'review']);
         $this->assertSame(1, DB::table('recruitment_stage_transitions')->where('application_id', $application->id)->count());
 
@@ -427,6 +430,23 @@ final class ApiCoreContractTest extends TestCase
         $this->contractRequest($seeker.'index', ['application' => $application->id])
             ->assertJsonPath('meta.can_respond', true)->assertJsonMissingPath('data.0.revision');
         $this->contractRequest($seeker.'respond', $params, ['response' => 'decline'])->assertJsonPath('data.status', 'declined');
+    }
+
+    public function test_candidate_search_and_contact_responses_match_their_contracts(): void
+    {
+        $candidate = $this->seeker();
+        $owner = $this->employer();
+        $job = JobListing::factory()->for($owner->company)->create();
+        Sanctum::actingAs($owner);
+        $this->contractRequest('audience.employer.candidate-search')
+            ->assertJsonPath('data.0.id', $candidate->id)->assertJsonMissingPath('data.0.email');
+        $parameters = ['candidate' => $candidate->id];
+        $this->contractRequest('audience.employer.candidates.invitation-jobs', $parameters)->assertJsonPath('data.0.id', $job->id);
+        $this->contractRequest('audience.employer.candidates.invite', $parameters, ['job_id' => $job->id], 201);
+        $this->contractRequest('audience.employer.candidates.invite', $parameters, ['job_id' => $job->id]);
+        $message = ['seeker_id' => $candidate->id, 'message' => 'Contract fixture', 'client_nonce' => '98aff55f-fcea-49a2-8e63-68ea29c535dc'];
+        $conversation = $this->contractRequest('audience.employer.messages.start', body: $message, status: 201)->json('conversation.id');
+        $this->contractRequest('audience.employer.messages.start', body: $message)->assertJsonPath('conversation.id', $conversation);
     }
 
     private function contractRequest(string $operationName, array $routeParameters = [], array $body = [], int $status = 200): TestResponse

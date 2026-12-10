@@ -13,6 +13,7 @@ import { useReferenceOptions } from '@/components/forms/formCatalog';
 import { useFieldValidation, validationErrors } from '@/components/forms/validationErrors';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
+import { usePlatformUiStore } from '@/stores/platformUi';
 import JobFilterLookup from './JobFilterLookup.vue';
 import JobSearchCatalog from '@/components/jobs/JobSearchCatalog.vue';
 import { fieldLabels, flagFilters, isSalarySort, jobSearchFilterFormId, listFilters, payPeriods, scalarFilters, withoutFilter, type FilterKey, type FilterLabels, type FlagFilter, type ScalarFilter, type SearchSelection } from '../utils/searchFilters';
@@ -20,6 +21,7 @@ import { fieldLabels, flagFilters, isSalarySort, jobSearchFilterFormId, listFilt
 const props = defineProps<{ filters: SearchSelection; errors?: ReturnType<typeof validationErrors>; externalSubmit?: boolean }>();
 const emit = defineEmits<{ apply: [filters: SearchSelection]; labels: [labels: FilterLabels] }>();
 const language = useLanguageStore();
+const platform = usePlatformUiStore();
 const { text: t } = language;
 const locale = () => language.current;
 const draft = ref<SearchSelection>({ ...props.filters });
@@ -49,7 +51,7 @@ const catalog = (enabled: () => boolean, kind: string, valueKey: 'code' | 'id' =
     useReferenceOptions(() => enabled() ? kind : null, { locale, valueKey });
 const experience = catalog(() => advanced.value || Boolean(draft.value.experience_level), 'experience_levels');
 const education = catalog(() => advanced.value || Boolean(draft.value.education_level), 'education_levels');
-const currencies = catalog(() => salaryOpen.value || Boolean(draft.value.salary_currency), 'currencies');
+const currencies = catalog(() => platform.settings.ui_search_salary && (salaryOpen.value || Boolean(draft.value.salary_currency)), 'currencies');
 const languages = catalog(() => advanced.value || Boolean(draft.value.languages?.length), 'languages');
 const benefits = catalog(() => advanced.value || Boolean(draft.value.benefits?.length), 'benefits');
 const optionsOf = (source: typeof currencies, uppercase = false) => computed(() => source.options.value
@@ -117,6 +119,7 @@ watchEffect(() => {
 function recordLabel(field: ScalarFilter, label?: string) {
     const value = draft.value[field];
     if (value && label) labels.value[field] = { value, label };
+    else delete labels.value[field];
 }
 
 function setCatalog(selection: { parentId: number | null; category?: string; employment?: string; mode?: string }) {
@@ -192,7 +195,7 @@ function apply() {
             </div>
         </details>
 
-        <details class="job-filter-group" :open="salaryOpen || Boolean(draft.salary_currency || draft.salary_period || draft.has_salary || draft.salary_min || draft.salary_max)"
+        <details v-if="platform.settings.ui_search_salary" class="job-filter-group" :open="salaryOpen || Boolean(draft.salary_currency || draft.salary_period || draft.has_salary || draft.salary_min || draft.salary_max)"
             @toggle="salaryOpen = ($event.target as HTMLDetailsElement).open">
             <summary>{{ t('jobForm.ui.salary') }}</summary>
             <div class="job-filter-group-fields">

@@ -3,6 +3,7 @@ import { computed, provide, reactive, ref, shallowRef, watch } from 'vue';
 import FormCombobox from '@/components/forms/FormCombobox.vue';
 import FormError from '@/components/forms/FormError.vue';
 import { fieldProps, formFieldKey, useFormControl } from '@/components/forms/formContext';
+import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { fetchGeography, geographyDetail, geographyPath } from '@/modules/geography/api';
 import { geographicName, useGeographyLabels } from '@/modules/geography/labels';
@@ -213,8 +214,12 @@ function retry(field) {
                     :required-message="text('choose')" :clear-label="text('clear')"
                     :empty-message="text(sources[field].loading.value ? 'loading' : 'empty')"
                     @search="query[field] = $event" @open="query[field] = ''" @update:model-value="choose(field, $event)">
+                    <template v-if="field === 'country'" #prefix><UiCountryFlag :code="values.country" /></template>
                     <template #option="{ option }">
-                        {{ option.label }}<span v-if="option.secondary" class="ms-2 text-muted">{{ option.secondary }}</span>
+                        <span class="flex items-center gap-2">
+                            <UiCountryFlag v-if="field === 'country'" :code="option.code" />
+                            <span>{{ option.label }}<span v-if="option.secondary" class="ms-2 text-muted">{{ ' ' + option.secondary }}</span></span>
+                        </span>
                     </template>
                 </FormCombobox>
                 <template v-if="detailError[field] || sources[field].error.value">

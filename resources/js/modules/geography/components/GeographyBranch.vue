@@ -1,6 +1,7 @@
 <script setup>
 import { computed, reactive, useId, watch } from 'vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
+import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiEmptyState from '@/components/feedback/UiEmptyState.vue';
 import UiErrorState from '@/components/feedback/UiErrorState.vue';
@@ -30,7 +31,7 @@ const { records, loading, error, page, lastPage, reload } = useGeographyPage({
     path, scope: () => 'admin', locale, query: () => props.query, perPage: props.kind === 'countries' ? 50 : 25,
 });
 const kinds = { countries: 'country', regions: 'region', cities: 'city' };
-const icons = { country: 'website', region: 'map', city: 'location' };
+const icons = { region: 'map', city: 'location' };
 
 function kindOf(row) {
     return kinds[row.kind] ?? row.kind ?? kinds[props.kind];
@@ -86,7 +87,8 @@ watch(() => props.query, () => opened.clear());
                         @click="inspect(row)">
                         <template #leading>
                             <UiIcon v-if="hasBranches(row)" :name="opened.has(row.id) ? 'expand' : 'chevron-right'" />
-                            <UiIcon :name="icons[kindOf(row)]" :size="16" />
+                            <UiCountryFlag v-if="kindOf(row) === 'country'" :code="row.code" />
+                            <UiIcon v-else :name="icons[kindOf(row)]" :size="16" />
                         </template>
                         <span class="wrap-anywhere">{{ geographicName(row) }}<span v-if="row.code" class="text-muted">{{ ' ' + row.code }}</span><span
                             v-else-if="row.type" class="text-muted">{{ ' ' + (text('locationType.' + row.type) ?? row.type) }}</span></span>
@@ -109,6 +111,7 @@ watch(() => props.query, () => opened.clear());
                 <p v-if="props.kind === 'search' && (row.country || row.region)" class="ps-3 text-xs text-muted">
                     <template v-for="(ancestor, index) in [row.country, row.region].filter(Boolean)" :key="index">
                         <UiIcon v-if="index" name="chevron-right" />
+                        <UiCountryFlag v-if="ancestor === row.country" :code="ancestor.code" />
                         {{ geographicName(ancestor) }}
                     </template>
                 </p>

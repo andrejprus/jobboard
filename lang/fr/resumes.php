@@ -11,6 +11,8 @@ return [
         'experience' => 'Expérience',
         'education' => 'Formation',
         'skills' => 'Compétences',
+        'languages' => 'Langues',
+        'certifications' => 'Certifications',
     ],
     'errors' => [
         'store' => 'Impossible d’enregistrer le CV.',

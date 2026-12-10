@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'achievement_length' => 'Saavutuste loend võib kokku sisaldada kuni :max tähemärki.',
     'invalid_entry_fields' => 'Kirje väljad on vigased.',
     'resume_hidden_company' => 'Enne CV jagamist eemaldage ettevõte peidetud ettevõtete loendist.',
     'resume_not_shareable' => 'Esmalt lubage seda CV-d ettevõtetega jagada.',

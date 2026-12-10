@@ -22,7 +22,7 @@ final class PublicReferenceEntryResource extends JsonResource
             'id' => (int) $this->id,
             'registry_id' => $this->registry_id,
             'code' => $this->code,
-            'name' => ReferenceCatalog::label($this->resource, $this->locale, $this->fallbackLocale),
+            'name' => ReferenceCatalog::label($this->resource, $this->locale, $this->fallbackLocale, $request->route('kind')),
             'description' => ReferenceCatalog::description($this->resource, $this->locale, $this->fallbackLocale),
             'parent_id' => $this->parent_id,
             'parent_kind' => $this->parent_kind ?? null,

@@ -28,16 +28,16 @@ function isActive(item) {
 <template>
     <nav :aria-label="t('navigation.employerArea')" class="px-3 py-4">
         <section v-for="section in sections" :key="section.id" class="employer-sidebar__section workspace-nav-section" :data-section="section.id">
-            <h2 v-if="section.label" class="employer-sidebar__heading workspace-nav-heading px-3">{{ t('navigation.employer.section.' + section.id, section.label) }}</h2>
+            <h2 v-if="section.labelKey" class="employer-sidebar__heading workspace-nav-heading px-3">{{ t(section.labelKey) }}</h2>
             <ul role="list" class="space-y-1">
                 <li v-for="item in section.items" :key="item.id">
                     <RouterLink v-slot="{ href, navigate }" :to="companyRoute(item.to)" custom>
                         <a :href="href" :data-item="item.id" :aria-current="isActive(item) ? 'page' : undefined"
-                            :title="collapsed ? t(item.labelKey ?? 'navigation.employer.' + item.id, item.label) : undefined"
+                            :title="collapsed ? t(item.labelKey) : undefined"
                             class="employer-sidebar__link workspace-nav-link flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm"
                             @click="follow($event, navigate)">
                             <UiIcon :name="item.icon" size="navigation" />
-                            <span class="workspace-nav-label min-w-0 flex-1 wrap-anywhere">{{ t(item.labelKey ?? 'navigation.employer.' + item.id, item.label) }}</span>
+                            <span class="workspace-nav-label min-w-0 flex-1 wrap-anywhere">{{ t(item.labelKey) }}</span>
                             <template v-if="item.id === 'inbox' && unreadMessages">
                                 <span aria-hidden="true" class="shrink-0 rounded bg-info-surface px-1 text-meta text-info">{{ unreadMessages > 99 ? '99+' : unreadMessages }}</span>
                                 <span class="sr-only">{{ t('navigation.unreadMessages', undefined, { count: unreadMessages }) }}</span>

@@ -1,8 +1,9 @@
-<script setup>
+<script setup lang="ts">
 import EditorFields from '@/components/candidates/EditorFields.vue';
+import type { CandidateProfessionalSkillDetails } from '@/types/openapi.generated';
 import { skillFields } from './editorFields';
 
-const model = defineModel({ type: Object, required: true });
+const model = defineModel<CandidateProfessionalSkillDetails>({ required: true });
 </script>
 
 <template>

@@ -44,7 +44,7 @@ const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
-  <section class="mx-auto max-w-screen-2xl space-y-4">
+  <section class="space-y-4">
     <PageHeader :title="copy.pages.monitoring.title" :description="copy.pages.monitoring.description" />
     <div v-if="auth.can('admin.security')" class="flex flex-wrap gap-2" :aria-label="uiText('admin.ui.monitoring-views')">
       <UiButton :variant="tab === 'system' ? 'primary' : 'secondary'" :aria-pressed="tab === 'system'" @click="tab = 'system'">{{ uiText('admin.ui.system-health') }}</UiButton>
@@ -79,13 +79,13 @@ const { text: uiText } = useLanguageStore();
         <section class="space-y-2">
           <h2 class="text-section-heading">{{ uiText('admin.ui.api-error-log') }}</h2>
           <UiDataTable :columns="errorColumns" :rows="data.api.errors" :caption="uiText('admin.monitoring.errorsByEndpoint')">
-            <template #cell-hour="{ value }">{{ readableValue('hour', value, language.current) }}</template>
+            <template #cell-hour="{ value }">{{ readableValue('hour', value, language) }}</template>
           </UiDataTable>
         </section>
         <section class="space-y-2">
           <h2 class="text-section-heading">{{ uiText('admin.ui.failed-queue-jobs') }}</h2>
           <UiDataTable :columns="queueColumns" :rows="data.queue_failures" :caption="uiText('admin.ui.failed-queue-jobs')">
-            <template #cell-failed_at="{ value }">{{ readableValue('failed_at', value, language.current) }}</template>
+            <template #cell-failed_at="{ value }">{{ readableValue('failed_at', value, language) }}</template>
           </UiDataTable>
         </section>
       </template>
@@ -95,8 +95,8 @@ const { text: uiText } = useLanguageStore();
       <UiDataTable :columns="eventColumns" :rows="security.data.value ?? []" :caption="uiText('admin.ui.security-events')" :error="security.error.value"
         :loading="security.loading.value" :page="security.meta.value?.current_page ?? 1" :last-page="security.meta.value?.last_page ?? 1"
         :total="security.meta.value?.total ?? null" @retry="security.load" @update:page="showSecurity">
-        <template #cell-type="{ value }">{{ readableValue('status', value) }}</template>
-        <template #cell-created_at="{ value }">{{ readableValue('created_at', value, language.current) }}</template>
+        <template #cell-type="{ value }">{{ readableValue('status', value, language) }}</template>
+        <template #cell-created_at="{ value }">{{ readableValue('created_at', value, language) }}</template>
       </UiDataTable>
     </template>
   </section>

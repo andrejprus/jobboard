@@ -5,6 +5,7 @@ namespace App\Http\Resources\Candidates;
 use App\Http\Resources\Applications\Candidate\ApplicationResource;
 use App\Http\Resources\JobOffers\Candidate\OfferSummaryResource;
 use App\Http\Resources\Jobs\Candidate\DiscoveryJobResource;
+use App\Http\Resources\SavedSearches\Candidate\SavedSearchResource;
 use App\Http\Resources\Support\ApiDate;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -28,6 +29,7 @@ final class CandidateDashboardResource extends JsonResource
             'recommendations' => DiscoveryJobResource::collection($data['recommendations']),
             'favorites' => DiscoveryJobResource::collection($data['favorites']),
             'saved_matches' => DiscoveryJobResource::collection($data['saved_matches']),
+            'saved_searches' => SavedSearchResource::collection($data['saved_searches']),
             'application_invitations' => $data['application_invitations']->map(fn ($entry) => [
                 ...$entry->only(['id', 'slug', 'title']),
                 'company' => $entry->company->name,

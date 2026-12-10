@@ -53,7 +53,7 @@ final class EnumTranslationRegistry
         }
     }
 
-    /** @return array<class-string, string> */
+    /** @return array<class-string, string> Class names mapped to technical translation identifiers. */
     public function technical(): array
     {
         return $this->technical;
@@ -175,11 +175,20 @@ final class EnumTranslationRegistry
     /** @return array<string, list<string>> */
     public function missingInstalledLabels(?string $directory = null): array
     {
-        $keys = array_keys($this->keys());
+        $keys = [
+            ...array_keys($this->keys()),
+            ...array_map(static fn (string $key): string => 'enum_registry.technical.'.$key, array_values($this->technical)),
+        ];
         $missing = [];
         foreach (glob(($directory ?? lang_path()).'/*', GLOB_ONLYDIR) as $localeDirectory) {
-            $file = $localeDirectory.'/enums.php';
-            $entries = is_file($file) ? Arr::dot(['enums' => require $file]) : [];
+            $catalogs = [];
+            foreach (['enums', 'enum_registry'] as $group) {
+                $file = $localeDirectory.'/'.$group.'.php';
+                if (is_file($file)) {
+                    $catalogs[$group] = require $file;
+                }
+            }
+            $entries = Arr::dot($catalogs);
             foreach ($keys as $key) {
                 if (! $this->hasLabel($entries[$key] ?? null)) {
                     $missing[basename($localeDirectory)][] = $key;

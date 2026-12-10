@@ -77,7 +77,7 @@ final class ImportGeographyAction
                 $region = $identity['code'];
                 $key = $this->identity($identity);
                 if (isset($incoming[$region]) || isset($identities[$key])) {
-                    throw new RuntimeException("Duplicate geographic region identity in {$code}: {$region}.");
+                    throw new RuntimeException(__('runtime.geography.duplicate_region', ['country' => $code, 'region' => $region]));
                 }
                 $incoming[$region] = [$row, $identity];
                 $identities[$key] = true;
@@ -90,7 +90,7 @@ final class ImportGeographyAction
             foreach ($incoming as $region => [$row, $identity]) {
                 $sameCode = $byCode->get($region, collect());
                 if ($sameCode->count() > 1) {
-                    throw new RuntimeException("Ambiguous legacy region code {$code}/{$region}.");
+                    throw new RuntimeException(__('runtime.geography.ambiguous_region', ['country' => $code, 'region' => $region]));
                 }
                 $old = $bySource->get($this->identity($identity)) ?? $sameCode->first();
                 if ($old === null) {
@@ -101,7 +101,7 @@ final class ImportGeographyAction
                     }
                 }
                 if ($old !== null && isset($claimedIds[$old->id])) {
-                    throw new RuntimeException("Multiple administrative regions match existing ID {$old->id}.");
+                    throw new RuntimeException(__('runtime.geography.existing_region', ['id' => $old->id]));
                 }
                 if ($old !== null) {
                     $claimedIds[$old->id] = true;
@@ -139,12 +139,12 @@ final class ImportGeographyAction
                     || ($regionCode === null && ! $country->allows_direct_cities)
                     || ($regionCode !== null && (! is_string($regionCode) || ! $available->has($regionCode)))) {
                     $label = is_string($regionCode) ? $regionCode : '(none)';
-                    throw new RuntimeException("Unknown geographic parent {$code}/{$label} for settlement {$identity['external_id']}.");
+                    throw new RuntimeException(__('runtime.geography.unknown_parent', ['country' => $code, 'parent' => $label, 'id' => $identity['external_id']]));
                 }
                 $source = $identity['source'];
                 $externalId = $identity['external_id'];
                 if (isset($seenBySource[$source][$externalId])) {
-                    throw new RuntimeException("Duplicate geographic settlement {$source}:{$externalId} in {$code}.");
+                    throw new RuntimeException(__('runtime.geography.duplicate_settlement', ['source' => $source, 'id' => $externalId, 'country' => $code]));
                 }
                 $seenBySource[$source][$externalId] = true;
                 $chunk[$this->identity($identity)] = [$record, [
@@ -170,7 +170,7 @@ final class ImportGeographyAction
         $codes = array_keys($dataset->countries());
         $countries = DB::table('countries')->whereIn('code', $codes)->get()->keyBy('code');
         if (count($codes) !== $countries->count()) {
-            throw new RuntimeException('Run CountriesSeeder before importing regions or settlements.');
+            throw new RuntimeException(__('runtime.geography.run_country_seeder'));
         }
 
         return $countries;
@@ -179,7 +179,7 @@ final class ImportGeographyAction
     private function checkCountry(string $code, array $row): void
     {
         if (($row['country_code'] ?? null) !== $code) {
-            throw new RuntimeException("Geography record has the wrong country in {$code}.");
+            throw new RuntimeException(__('runtime.geography.wrong_country', ['country' => $code]));
         }
     }
 
@@ -246,7 +246,7 @@ final class ImportGeographyAction
         foreach ($chunk as $key => [$record, $identity]) {
             $old = $existing->get($key) ?? ($legacy[$key] ?? null);
             if ($old !== null && (int) $old->country_id !== (int) $identity['country_id']) {
-                throw new RuntimeException("Geography settlement {$identity['source']}:{$identity['external_id']} is already assigned to another country.");
+                throw new RuntimeException(__('runtime.geography.settlement_country_exists', ['source' => $identity['source'], 'id' => $identity['external_id']]));
             }
 
             $attributes = $identity + ImportGeographyAttributes::names($record, $old, array_filter([$old?->code]));

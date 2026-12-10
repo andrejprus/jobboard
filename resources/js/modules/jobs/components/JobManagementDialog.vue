@@ -5,7 +5,7 @@ import { useRouter } from 'vue-router';
 import { bulkChangeJobLifecycle, changeJobLifecycle, duplicateJob, saveMatchingRequirements } from '@/modules/jobs/api';
 import { useLanguageStore } from '@/stores/language';
 import { formatJobSalary } from '@/modules/jobs/utils/jobPresentation';
-import { formatDate, humanize, useOperation, useWorkspaceData } from '@/composables/employerWorkspace';
+import { formatDate, useOperation, useWorkspaceData } from '@/composables/employerWorkspace';
 import FormDatePicker from '@/components/forms/FormDatePicker.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
@@ -105,7 +105,7 @@ function apply() {
     <WorkspaceStatus v-else-if="action === 'preview'" :loading="preview.loading.value" :error="preview.error.value" @retry="preview.load">
       <div v-if="preview.data.value" class="space-y-3">
         <p class="wrap-anywhere text-secondary">{{ [job.location, salary].filter(Boolean).join(' · ') }}</p>
-        <p class="text-sm text-secondary">{{ humanize(job.lifecycle) }} · {{ formatDate(job.expires_at) }}</p>
+        <p class="text-sm text-secondary">{{ t(`jobs.lifecycle.${job.lifecycle}`) }} · {{ formatDate(job.expires_at) }}</p>
         <RichTextContent :value="preview.data.value.form?.description ?? preview.data.value.description" class="wrap-anywhere text-strong" />
       </div>
     </WorkspaceStatus>

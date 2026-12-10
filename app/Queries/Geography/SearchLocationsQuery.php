@@ -99,6 +99,16 @@ final class SearchLocationsQuery
         return $this->decorate($query, $kind, $admin, context: true)->firstOrFail();
     }
 
+    public function dictionaryCandidates(string $kind, ?string $search): Builder
+    {
+        if ($kind === LocationKind::City->value && preg_match('/\Acity-([1-9][0-9]{0,17})\z/i', $search ?? '', $match) === 1) {
+            return $this->available($kind, admin: true)->whereKey((int) $match[1])
+                ->where(fn (Builder $query) => $query->whereNull('code')->orWhere('code', ''));
+        }
+
+        return $this->scope($kind, ['q' => $search], admin: true);
+    }
+
     public function search(array $filters, bool $admin): LengthAwarePaginator
     {
         $kinds = isset($filters['kind']) ? [$filters['kind']] : array_keys(self::MODELS);

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Companies\Public;
 
+use App\Enums\Companies\CompanySize;
 use App\Http\Resources\Jobs\JobListResource;
 use App\Models\Companies\Company;
 use App\Models\Companies\CompanyProfile;
@@ -59,11 +60,15 @@ class CompanyPublicResource extends CompanyListResource
                 'short_description', 'industry_id', 'country_code', 'public_address', 'public_email', 'public_phone',
                 'linkedin_url', 'facebook_url', 'company_languages',
             ]),
-            'industry' => $profile->getAttribute('industry_name') === null ? $profile->industry : ReferenceCatalog::label(
-                (object) ['name' => $profile->getAttribute('industry_name'), 'labels' => $profile->getAttribute('industry_labels')],
-                app()->getLocale(),
-                config('app.fallback_locale'),
-            ),
+            'industry' => $this->localizedName($profile, 'industry') ?? $profile->industry,
+            ...($this->jobsPage === null ? [] : [
+                'company_size' => CompanySize::code($profile->size),
+                'location' => [
+                    'country' => $this->localizedName($profile, 'country'),
+                    'region' => $this->localizedName($profile, 'region'),
+                    'city' => $this->localizedName($profile, 'city'),
+                ],
+            ]),
             'company_languages' => $profile->company_languages ?? [],
             'social_links' => $profile->social_links ?? [],
             'postal_code' => filled($profile->public_address) ? $profile->postal_code : null,
@@ -71,5 +76,16 @@ class CompanyPublicResource extends CompanyListResource
             'office_photos' => CompanyMedia::officePhotos($profile),
             ...array_filter($profile->only(CompanyProfile::NARRATIVE_DOCUMENTS)),
         ];
+    }
+
+    private function localizedName(CompanyProfile $profile, string $field): ?string
+    {
+        $name = $profile->getAttribute($field.'_name');
+
+        return $name === null ? null : ReferenceCatalog::label(
+            (object) ['name' => $name, 'labels' => $profile->getAttribute($field.'_labels')],
+            app()->getLocale(),
+            config('app.fallback_locale'),
+        );
     }
 }

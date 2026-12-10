@@ -11,20 +11,39 @@ use Illuminate\Console\Command;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\Console\Input\InputArgument;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 final class TranslationImportCommand extends Command
 {
-    protected $signature = 'translations:import
-        {locale : Registered target locale}
-        {file : Local translation file}
-        {--as-user= : Administrator account ID}
-        {--format= : JSON, CSV, XLSX, XLIFF or ZIP; inferred from the file by default}
-        {--key-column= : CSV header for the translation key}
-        {--text-column= : CSV header for the translated text}
-        {--apply : Save validated entries as drafts}';
+    protected $name = 'translations:import';
 
-    protected $description = 'Validate an exchange file and optionally save translations as drafts';
+    protected function configureDefaults(): void
+    {
+        $this->setDescription(__('console.translation_import.description'));
+    }
+
+    /** @return list<InputArgument> */
+    protected function getArguments(): array
+    {
+        return [
+            new InputArgument('locale', InputArgument::REQUIRED, __('console.exchange.locale')),
+            new InputArgument('file', InputArgument::REQUIRED, __('console.translation_import.file')),
+        ];
+    }
+
+    /** @return list<InputOption> */
+    protected function getOptions(): array
+    {
+        return [
+            new InputOption('as-user', null, InputOption::VALUE_OPTIONAL, __('console.exchange.as_user')),
+            new InputOption('format', null, InputOption::VALUE_OPTIONAL, __('console.exchange.format')),
+            new InputOption('key-column', null, InputOption::VALUE_OPTIONAL, __('console.translation_import.key_column')),
+            new InputOption('text-column', null, InputOption::VALUE_OPTIONAL, __('console.translation_import.text_column')),
+            new InputOption('apply', null, InputOption::VALUE_NONE, __('console.translation_import.apply')),
+        ];
+    }
 
     public function handle(TranslationExchange $exchange, Request $request): int
     {

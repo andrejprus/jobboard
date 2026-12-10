@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Cabinets\Candidate;
 
-use App\Models\CandidateProfiles\ProfileEntry;
 use App\Models\CandidateProfiles\Profile;
+use App\Models\CandidateProfiles\ProfileEntry;
 use App\Models\JobCategories\JobType;
 use App\Models\Skills\Skill;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -395,6 +395,33 @@ class ProfessionalEditorsTest extends TestCase
         $this->entry('language', ['language_code' => 'LT'] + $fields)->assertUnprocessable()->assertJsonValidationErrors(['language_code']);
         $this->entry('language', ['language_code' => 'en', 'listening_level' => 'C3'] + $fields)
             ->assertUnprocessable()->assertJsonValidationErrors(['listening_level']);
+    }
+
+    public function test_professional_entry_labels_follow_the_requested_locale_without_changing_codes(): void
+    {
+        $skill = Skill::factory()->create(['name' => 'Testing']);
+        $county = $this->geographicRegion('LT', 'LT-VL', 'Vilniaus apskritis');
+        $county->country()->update(['labels' => json_encode(['lt' => 'Lietuva'])]);
+        Sanctum::actingAs($this->admin());
+        $this->patchJson('/api/v1/admin/references/skills/'.$skill->id, ['labels' => ['lt' => 'Testavimas']])->assertOk();
+        $id = $this->reference('languages', 'en');
+        DB::table('reference_entries')->where('id', $id)->update(['labels' => json_encode(['lt' => 'Anglų kalba'])]);
+
+        Sanctum::actingAs($this->seeker());
+        $this->entry('skill', ['skill_id' => $skill->id, 'proficiency_level' => 'advanced', 'years_of_experience' => 3.5])->assertCreated();
+        $this->entry('education', ['institution_name' => 'Institute', 'country_code' => 'LT'])->assertCreated();
+        $this->entry('language', ['language_code' => 'en', 'proficiency_level' => 'native', 'speaking_level' => 'B2'])->assertCreated();
+        $locale = ['Accept-Language' => 'lt'];
+
+        $this->getJson(self::API.'/profile/entries?type=skill', $locale)->assertOk()
+            ->assertJsonPath('data.0.details.skill_id', $skill->id)->assertJsonPath('data.0.skills.0.name', 'Testavimas');
+        $this->getJson(self::API.'/profile/entries?type=education', $locale)->assertOk()
+            ->assertJsonPath('data.0.details.country_code', 'LT')->assertJsonPath('data.0.catalog_labels.country_code', 'Lietuva');
+        $this->getJson(self::API.'/profile/entries?type=language', $locale)->assertOk()
+            ->assertJsonPath('data.0.details.proficiency_level', 'native')
+            ->assertJsonPath('data.0.catalog_labels.language_code', 'Anglų kalba')
+            ->assertJsonPath('data.0.catalog_labels.proficiency_level', 'Gimtoji kalba')
+            ->assertJsonPath('data.0.catalog_labels.speaking_level', 'B2');
     }
 
     public function test_certificates_and_portfolio_validate_files_urls_and_expiration(): void

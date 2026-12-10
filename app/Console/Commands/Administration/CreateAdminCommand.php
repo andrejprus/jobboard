@@ -2,34 +2,54 @@
 
 namespace App\Console\Commands\Administration;
 
-use App\Models\Users\User;
-use App\Services\Audit\AuditLogger;
 use App\Enums\Identity\AdminLevel;
+use App\Enums\Identity\UserRole;
+use App\Models\Users\User;
 use App\Rules\Fields;
+use App\Services\Audit\AuditLogger;
 use Illuminate\Console\Command;
 use Illuminate\Validation\Rule;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\RuleSet;
+use Symfony\Component\Console\Input\InputArgument;
+use Symfony\Component\Console\Input\InputOption;
 
 /**
  * The only way to create an administrator besides the local/testing AdminSeeder: there is no API for it.
  */
 class CreateAdminCommand extends Command
 {
-    protected $signature = 'admin:create
-        {email : E-mail address of the new administrator}
-        {name? : Display name (default: Administrator)}
-        {--level=owner : Admin level: owner, moderator, technical or analyst}
-        {--password= : Password (prefer the hidden prompt; a value here ends up in the shell history)}';
+    protected $name = 'admin:create';
 
-    protected $description = 'Create an administrator account';
+    protected function configureDefaults(): void
+    {
+        $this->setDescription(__('console.admin.description'));
+    }
+
+    /** @return list<InputArgument> */
+    protected function getArguments(): array
+    {
+        return [
+            new InputArgument('email', InputArgument::REQUIRED, __('console.admin.email')),
+            new InputArgument('name', InputArgument::OPTIONAL, __('console.admin.name', ['name' => __('console.admin.default_name')])),
+        ];
+    }
+
+    /** @return list<InputOption> */
+    protected function getOptions(): array
+    {
+        return [
+            new InputOption('level', null, InputOption::VALUE_OPTIONAL, __('console.admin.level'), 'owner'),
+            new InputOption('password', null, InputOption::VALUE_OPTIONAL, __('console.admin.password_help')),
+        ];
+    }
 
     public function handle(AuditLogger $audit): int
     {
         $password = $this->option('password') ?? $this->askForPassword();
 
         if ($password === null) {
-            $this->error('No password given: pass --password or run the command interactively.');
+            $this->error(__('console.admin.password_required'));
 
             return self::FAILURE;
         }
@@ -56,20 +76,20 @@ class CreateAdminCommand extends Command
         }
 
         $admin = new User([
-            'name' => $this->argument('name') ?? 'Administrator',
+            'name' => $this->argument('name') ?? __('console.admin.default_name'),
             'email' => $this->argument('email'),
             'password' => $password,
         ]);
         // Not mass assignable on purpose. `employer` is only the placeholder of the stored role (see User::cabinet()).
         $admin->forceFill([
-            'role' => \App\Enums\Identity\UserRole::Employer,
+            'role' => UserRole::Employer,
             'is_admin' => true,
             'admin_level' => $this->option('level'),
             'email_verified_at' => now(),
         ])->save();
 
         $audit->record('admin.created', $admin, ['via' => 'artisan', 'level' => $this->option('level')]);
-        $this->info("Administrator {$admin->email} created with level {$this->option('level')}.");
+        $this->info(__('console.admin.created', ['email' => $admin->email, 'level' => $this->option('level')]));
 
         return self::SUCCESS;
     }
@@ -80,11 +100,11 @@ class CreateAdminCommand extends Command
             return null;
         }
 
-        $password = $this->secret('Password');
+        $password = $this->secret(__('console.admin.password'));
 
-        while ($password !== $this->secret('Confirm password')) {
-            $this->error('The passwords do not match.');
-            $password = $this->secret('Password');
+        while ($password !== $this->secret(__('console.admin.confirm_password'))) {
+            $this->error(__('console.admin.password_mismatch'));
+            $password = $this->secret(__('console.admin.password'));
         }
 
         return $password;

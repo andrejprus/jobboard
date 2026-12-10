@@ -31,6 +31,11 @@ final class CandidateDiscovery
         return SavedJobSearches::forUser($user)->latest()->orderByDesc('id')->paginate(20, page: $page);
     }
 
+    public function savedMatches(User $user, int $page): LengthAwarePaginator
+    {
+        return JobDiscovery::savedMatches($user)->paginate(12, page: $page);
+    }
+
     private function jobPage(Builder $jobs, int $page): LengthAwarePaginator
     {
         return $jobs->latest()->orderByDesc('id')->paginate(12, page: $page);

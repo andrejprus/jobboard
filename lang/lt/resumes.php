@@ -11,6 +11,8 @@ return [
         'experience' => 'Darbo patirtis',
         'education' => 'Išsilavinimas',
         'skills' => 'Įgūdžiai',
+        'languages' => 'Kalbos',
+        'certifications' => 'Sertifikatai',
     ],
     'errors' => [
         'store' => 'Nepavyko išsaugoti gyvenimo aprašymo.',

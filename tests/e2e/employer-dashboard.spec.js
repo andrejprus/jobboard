@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { currentAccount, signIn } from './helpers';
-import { audienceGet, jsonFrom, responseFor } from './employer-helpers';
+import { currentAccount, sessionHeaders, signIn } from './helpers';
+import { audienceGet, jobFormPath, jsonFrom, responseFor } from './employer-helpers';
 
 test('employer uses scoped hiring metrics, saves a search and favorites a candidate', { tag: '@employer-dashboard' }, async ({ page, browser, baseURL }) => {
     await signIn(page, 'employer', '/employer');
@@ -15,6 +15,14 @@ test('employer uses scoped hiring metrics, saves a search and favorites a candid
     await expect(active).toHaveAttribute('href', '/employer/jobs?lifecycle=active');
     await expect(active.getByTestId('stat-value')).toHaveText(String(dashboard.vacancies.active));
     await expect(main.getByRole('heading', { name: 'Recent team activity' })).toBeVisible();
+    const publications = main.getByTestId('bar-chart').filter({ hasText: 'Vacancies published by month' });
+    await expect(publications.getByTestId('chart-legend')).toHaveText('Vacancies');
+    await expect(publications.locator('[data-test="chart-bar"] title').last())
+        .toContainText(`Vacancies ${dashboard.insights.trend.at(-1).publications}`);
+    await publications.getByText('Show data table', { exact: true }).press('Enter');
+    const publicationTable = publications.getByRole('table', { name: 'Vacancies published by month: data table' });
+    await expect(publicationTable.getByRole('columnheader', { name: 'Month', exact: true })).toBeVisible();
+    await expect(publicationTable.getByRole('row')).toHaveCount(7);
 
     const seekerContext = await browser.newContext({ baseURL });
     try {
@@ -84,4 +92,28 @@ test('employer uses scoped hiring metrics, saves a search and favorites a candid
     } finally {
         await seekerContext.close();
     }
+});
+
+test('draft counter opens unpublished personal vacancies in the shared register', async ({ page }) => {
+    await signIn(page, 'employer', '/employer');
+    const { value: csrf } = (await page.context().cookies()).find(({ name }) => name === 'XSRF-TOKEN');
+    const title = 'Unpublished operations vacancy';
+    const { data: draft } = await jsonFrom(await page.request.post(jobFormPath + '/drafts', {
+        headers: { ...sessionHeaders(page), 'X-XSRF-TOKEN': decodeURIComponent(csrf) },
+        data: { form: { title } },
+    }), 201);
+    await page.reload();
+
+    const main = page.getByRole('main');
+    await main.getByRole('link', { name: /^Drafts/ }).click();
+    await expect(page).toHaveURL('/employer/jobs?lifecycle=draft');
+    const drafts = main.getByRole('region', { name: 'My vacancy drafts' });
+    await expect(drafts.getByRole('link', { name: title })).toHaveAttribute('href', `/employer/jobs/new?draft_id=${draft.id}`);
+    await main.getByRole('searchbox', { name: 'Search', exact: true }).fill('No such draft');
+    await main.getByRole('button', { name: 'Apply filters' }).click();
+    await expect(drafts.getByRole('link', { name: title })).toHaveCount(0);
+    await main.getByRole('searchbox', { name: 'Search', exact: true }).fill('operations vacancy');
+    await main.getByRole('button', { name: 'Apply filters' }).click();
+    await drafts.getByRole('link', { name: title }).click();
+    await expect(page).toHaveURL(`/employer/jobs/new?draft_id=${draft.id}`);
 });

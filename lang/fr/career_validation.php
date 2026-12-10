@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'achievement_length' => 'La liste des réalisations peut contenir jusqu’à :max caractères au total.',
     'invalid_entry_fields' => 'Certains champs de la fiche sont incorrects.',
     'resume_hidden_company' => 'Retirez cette entreprise de la liste des entreprises masquées avant de partager votre CV.',
     'resume_not_shareable' => 'Autorisez d’abord le partage de ce CV avec les entreprises.',

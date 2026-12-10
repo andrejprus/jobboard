@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Companies\Employer;
 
+use App\Enums\Companies\CompanySize;
 use App\Models\Companies\Company;
 use App\Models\Companies\CompanyProfile;
 use App\Services\Companies\CompanyMedia;
@@ -32,7 +33,9 @@ class CompanyWorkspaceResource extends JsonResource
             'verified' => $this->verified_at !== null,
             'verified_at' => $this->verified_at?->toIso8601String(),
             'media' => $this->profile === null ? [] : CompanyMedia::assets($this->resource, $this->profile),
-            'profile' => array_replace(array_fill_keys($fields, null), $profile),
+            'profile' => [...array_replace(array_fill_keys($fields, null), $profile),
+                'company_size' => CompanySize::code($this->profile?->size),
+            ],
         ];
     }
 }

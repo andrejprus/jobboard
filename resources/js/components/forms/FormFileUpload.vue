@@ -4,6 +4,7 @@ import { formatNumber } from '@/localization/format';
 import { computed, ref, watch, watchEffect } from 'vue';
 import { fieldProps, useFormControl } from './formContext';
 import FormError from './FormError.vue';
+import FormClearButton from './FormClearButton.vue';
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps({
@@ -13,13 +14,15 @@ const props = defineProps({
     maxSize: Number,
     maxFiles: Number,
     clearLabel: String,
+    dropzone: Boolean,
 });
-const model = defineModel({ default: null });
+const model = defineModel({ type: [Object, Array], default: null });
 const emit = defineEmits(['reject']);
 const control = useFormControl(props);
 const { locked, readonly, required, id } = control;
 const input = ref(null);
 const error = ref('');
+const dragging = ref(false);
 const chosen = computed(() => Array.isArray(model.value) ? model.value : model.value ? [model.value] : []);
 const acceptList = computed(() => props.accept.toLowerCase().split(',').map((item) => item.trim()).filter(Boolean));
 const { text: uiText } = useLanguageStore();
@@ -48,9 +51,13 @@ function clear() {
     error.value = '';
 }
 
-function update(event) {
+function clearSelection() {
+    clear();
+    input.value?.focus();
+}
+
+function update(files) {
     if (locked.value) return;
-    const files = Array.from(event.target.files ?? []);
     const invalidType = files.find((file) => !accepted(file));
     const tooLarge = props.maxSize != null ? files.find((file) => file.size > props.maxSize) : null;
     const message = invalidType ? uiText('components.files.wrongType', undefined, { name: invalidType.name })
@@ -68,19 +75,43 @@ function update(event) {
     model.value = props.multiple ? files : (files[0] ?? null);
 }
 
+function drag(event) {
+    if (!props.dropzone || !event.dataTransfer?.types.includes('Files')) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = locked.value ? 'none' : 'copy';
+    dragging.value = !locked.value;
+}
+
+function leave(event) {
+    if (!event.currentTarget.contains(event.relatedTarget)) dragging.value = false;
+}
+
+function drop(event) {
+    if (!props.dropzone || !event.dataTransfer?.files.length) return;
+    event.preventDefault();
+    dragging.value = false;
+    if (locked.value) return;
+    if (input.value) input.value.value = '';
+    update(Array.from(event.dataTransfer.files));
+}
+
 </script>
 
 <template>
-    <div class="form-stack">
-        <input ref="input" v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-file-error` : undefined }) }"
-            type="file" class="form-control form-file" :disabled="locked" :required="required && !chosen.length && !readonly"
-            :accept="accept" :multiple="multiple" @change="update">
+    <div class="form-stack" :class="{ 'form-file-drop': dropzone }" :data-dragging="dragging || undefined"
+        @dragover="drag" @dragleave="leave" @drop="drop">
+        <p v-if="dropzone" :id="`${id}-drop-hint`" class="form-description">{{ uiText('components.files.dropHint') }}</p>
+        <div class="form-input-layout">
+            <input ref="input" v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-file-error` : undefined, describedBy: dropzone ? `${id}-drop-hint` : undefined }) }"
+                type="file" class="form-control form-file" :disabled="locked" :required="required && !chosen.length && !readonly"
+                :accept="accept" :multiple="multiple" @change="update(Array.from($event.target.files ?? []))">
+            <FormClearButton v-if="chosen.length && !locked" :label="clearLabel ?? uiText('components.combobox.clear')" @click="clearSelection" />
+        </div>
         <FormError v-if="error" :id="`${id}-file-error`" :messages="error" />
         <template v-if="chosen.length">
             <ul class="form-stack form-description" :aria-label="uiText('components.ui.selected-files')">
                 <li v-for="(file, index) in chosen" :key="index"><slot name="file" :file="file">{{ file.name }}</slot></li>
             </ul>
-            <button v-if="!locked" type="button" class="form-action justify-self-start" @click="clear">{{ clearLabel ?? uiText('components.combobox.clear') }}</button>
         </template>
     </div>
 </template>

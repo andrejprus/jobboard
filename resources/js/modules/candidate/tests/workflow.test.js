@@ -15,11 +15,12 @@ describe('candidate workspace', () => {
     it('renders only the career dashboard from candidate records', async () => {
         api.get.mockImplementation(async (url) => {
             if (url === `${candidate}/dashboard`) return { data: { data: {
-                stats: { applications: 2, profile_views: 4, resume_downloads: 1, companies_invited: 1 },
+                stats: { applications: 2, active_applications: 1, in_review: 1, profile_views: 4, resume_downloads: 1, companies_invited: 1 },
                 completion: { percent: 40, missing: ['experience'] },
                 latest_applications: [{ id: 1, job, status: 'reviewed', created_at: '2026-12-01T10:00:00Z' }],
                 recommendations_enabled: true,
                 recommendations: [job], favorites: [], saved_matches: [], interview_invitations: [],
+                saved_searches: [{ id: 8, title: 'Find platform roles', filters: { search: 'platform', has_salary: true, skills: [2, 4] }, created_at: '2026-12-01T10:00:00Z' }],
                 application_invitations: [{ ...job, company: job.company.name }],
                 latest_offers: [{ id: 44, application_id: 1, title: 'Engineering offer', status: 'sent', job: job.title, company: job.company.name }],
                 recent_notifications: [{ id: 5, title: 'An interview was updated', read_at: null }],
@@ -35,9 +36,31 @@ describe('candidate workspace', () => {
         expect(wrapper.text()).toContain('Under review');
         expect(wrapper.text()).toContain('Invitations to apply');
         expect(wrapper.find('a[href="/jobs/backend-engineer"]').exists()).toBe(true);
+        expect(wrapper.find('a[href="/candidate/applications?status_group=active"]').text()).toContain('Active applications');
+        expect(wrapper.find('a[href="/candidate/applications?application_id=1"]').text()).toBe(job.title);
+        expect(wrapper.find('a[href="/candidate/saved-searches/matches"]').text()).toBe('View new jobs');
+        expect(wrapper.find('a[href="/candidate/jobs?q=platform&skills=2&skills=4&has_salary=1"]').text()).toBe('Find platform roles');
         expect(wrapper.find('a[href="/candidate/offers?offer_id=44"]').text()).toBe('Engineering offer');
         expect(wrapper.text()).toContain('An interview was updated');
         expect(api.get.mock.calls.some(([url]) => url.startsWith('/v1/admin') || url.startsWith('/v1/employer'))).toBe(false);
+    });
+
+    it('sends dashboard application filters to the existing history endpoint and clears a deep link', async () => {
+        const application = { id: 91, job, status: 'pending', public_status: 'submitted', can_withdraw: true, created_at: '2026-12-01T10:00:00Z' };
+        api.get.mockImplementation(async (url) => ({ data: { data: url === `${candidate}/applications` ? [application] : [] } }));
+        const { wrapper, router } = await mountApp({ path: '/candidate/applications?application_id=91', user: USERS.candidate });
+        const calls = () => api.get.mock.calls.filter(([url]) => url === `${candidate}/applications`).at(-1)?.[1].params;
+        const select = (name) => wrapper.findAll('button').find((button) => button.text() === name);
+
+        expect(calls()).toEqual({ page: 1, application_id: 91 });
+        await select('Active applications').trigger('click');
+        await flushPromises();
+        expect(router.currentRoute.value.query).toEqual({ status_group: 'active' });
+        expect(calls()).toEqual({ page: 1, status_group: 'active' });
+        expect(select('Active applications').attributes('aria-pressed')).toBe('true');
+        await select('All applications').trigger('click');
+        await flushPromises();
+        expect(calls()).toEqual({ page: 1 });
     });
 
     it('submits a confirmed withdrawal and updates the visible application', async () => {

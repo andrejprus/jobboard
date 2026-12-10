@@ -7,12 +7,24 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
+use Symfony\Component\Console\Input\InputOption;
 
 class RelocateApplicationDocuments extends Command
 {
-    protected $signature = 'resumes:privatize {--dry-run : Verify public files and stored references without changing them}';
+    protected $name = 'resumes:privatize';
 
-    protected $description = 'Move legacy resume files to the private disk and verify application and version references';
+    protected function configureDefaults(): void
+    {
+        $this->setDescription(__('console.resumes.description'));
+    }
+
+    /** @return list<InputOption> */
+    protected function getOptions(): array
+    {
+        return [
+            new InputOption('dry-run', null, InputOption::VALUE_NONE, __('console.resumes.dry_run')),
+        ];
+    }
 
     public function handle(): int
     {
@@ -34,11 +46,15 @@ class RelocateApplicationDocuments extends Command
             return self::FAILURE;
         }
 
-        $this->info($dryRun ? "{$processed} public document(s) ready to move." : "Moved {$processed} public document(s).");
+        $this->info($dryRun
+            ? __('console.resumes.documents_ready', ['count' => $processed])
+            : __('console.resumes.documents_moved', ['count' => $processed]));
         $updated = $updatedApplications + $updatedVersions;
-        $this->info($dryRun ? "{$updated} reference(s) ready to rewrite." : "Rewrote {$updated} reference(s).");
+        $this->info($dryRun
+            ? __('console.resumes.references_ready', ['count' => $updated])
+            : __('console.resumes.references_rewritten', ['count' => $updated]));
         if ($missingApplications + $missingVersions > 0) {
-            $this->warn("{$missingApplications} application and {$missingVersions} version reference(s) are unresolved.");
+            $this->warn(__('console.resumes.unresolved', ['applications' => $missingApplications, 'versions' => $missingVersions]));
 
             return self::FAILURE;
         }

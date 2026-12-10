@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch, watchEffect } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import { fieldProps, optionList, useFormControl } from './formContext';
+import FormClearButton from './FormClearButton.vue';
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps({
@@ -17,7 +18,7 @@ const props = defineProps({
     clearLabel: String,
 });
 const model = defineModel({ type: [String, Number, Boolean], default: null });
-const emit = defineEmits(['search', 'select', 'clear', 'open']);
+const emit = defineEmits(['search', 'select', 'clear', 'open', 'close']);
 const control = useFormControl(props);
 const { text: t } = useLanguageStore();
 const { id, name, unavailable, locked, required, readonly } = control;
@@ -63,15 +64,21 @@ function begin() {
 }
 
 function close() {
+    const wasOpen = opened.value;
     opened.value = false;
     filtered.value = false;
     active.value = -1;
     text.value = displayedValue.value;
+    if (wasOpen) emit('close');
 }
 
 function dismiss() {
     if (opened.value && props.resetOnSelect) emit('search', '');
     close();
+}
+
+function leave(event) {
+    if (!event.currentTarget.contains(event.relatedTarget)) dismiss();
 }
 
 function search(event) {
@@ -139,15 +146,17 @@ function keyboard(event) {
 </script>
 
 <template>
-    <div class="form-combobox">
+    <div class="form-combobox" @focusout="leave">
         <div class="form-input-layout">
+            <span v-if="$slots.prefix && model != null && !filtered" class="form-affix"><slot name="prefix" /></span>
             <input ref="searchInput" v-bind="{ ...$attrs, ...control.attributes($attrs) }" :name="undefined"
                 :required="required && !satisfied && !readonly" autocomplete="off" type="text" role="combobox"
                 :aria-expanded="opened" :aria-controls="listId" :aria-activedescendant="activeId"
                 :aria-autocomplete="$attrs['aria-autocomplete'] || (filter ? 'list' : 'none')" class="form-control" :value="text"
-                @focus="begin" @blur="dismiss" @input="search" @keydown="keyboard"
+                @focus="begin" @input="search" @keydown="keyboard"
                 @compositionend="emit('search', text)">
-            <button v-if="clearable && model != null && !locked" type="button" class="form-action" @mousedown.prevent @click="clear">{{ clearLabel ?? t('components.combobox.clear') }}</button>
+            <FormClearButton v-if="clearable && (model != null || text) && !locked"
+                :label="clearLabel ?? t('components.combobox.clear')" @click="clear" />
         </div>
         <div v-show="opened" class="form-option-panel">
             <ul :id="listId" role="listbox" :aria-labelledby="control.labelId?.value" :aria-label="control.labelId?.value ? undefined : ($attrs['aria-label'] || t('components.combobox.options'))">

@@ -14,6 +14,7 @@ import EditorFields from '@/components/candidates/EditorFields.vue';
 const props = defineProps({
     profile: { type: Object, required: true },
     section: { type: String, required: true },
+    avatarSrc: { type: String, default: '' },
 });
 const emit = defineEmits(['saved']);
 const data = ref({});
@@ -63,7 +64,7 @@ async function commit(action, successKey, editingPhoto = false) {
     try {
         const response = await action();
         if (!editingPhoto) data.value = { ...response.data.profile };
-        emit('saved', response.data);
+        emit('saved', response.data, editingPhoto);
         avatar.value = null;
         notice.value = successKey;
         return response.data;
@@ -120,11 +121,11 @@ async function save() {
         <h2 class="text-section-heading text-strong">{{ uiText(identitySections[section]) }}</h2>
         <p v-if="section === 'contact'" class="text-sm text-secondary">
             {{ uiText('candidate.ui.sign-in-email') }} <span class="wrap-anywhere font-medium">{{ profile.email }}</span>.
-            <RouterLink to="/candidate/privacy" :class="link">{{ uiText('candidate.profile.contactVisibility') }}</RouterLink>
+            <RouterLink :to="{ name: 'candidate.profile', query: { section: 'privacy' } }" :class="link">{{ uiText('candidate.profile.contactVisibility') }}</RouterLink>
         </p>
 
         <form v-if="section === 'identity'" class="grid items-start gap-4 rounded-lg border border-subtle bg-canvas p-4 sm:layout-icon-content" @submit.prevent="upload">
-            <img v-if="profile.profile.avatar" :src="profile.profile.avatar" :alt="uiText('candidate.ui.your-profile-photo')" class="size-24 rounded-xl border border-subtle object-cover">
+            <img v-if="avatarSrc" :src="avatarSrc" :alt="uiText('candidate.ui.your-profile-photo')" class="size-24 rounded-xl border border-subtle object-cover">
             <div class="space-y-3">
                 <FormField id="candidate-profile-avatar" :label="uiText('candidate.ui.profile-photo')" name="avatar" :description="uiText('candidate.avatar.fileRequirements')" :error="errors.avatar" :disabled="busy">
                     <FormImageUpload v-model="avatar" accept=".jpg,.jpeg,.png,.webp" :max-size="5242880" :preview-label="uiText('candidate.ui.profile-photo')" />

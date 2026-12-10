@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { nextTick, onScopeDispose, reactive, ref } from 'vue';
-import UiContainer from '@/components/ui/UiContainer.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -59,7 +58,7 @@ async function startAgain() {
 </script>
 
 <template>
-  <UiContainer as="section" size="sm" class="py-8 sm:py-12" aria-labelledby="contact-title">
+  <section class="py-8 sm:py-12" aria-labelledby="contact-title">
     <header class="mb-6 space-y-2">
       <UiHeading as="h1" size="xl" id="contact-title">{{ t('navigation.public.contact') }}</UiHeading>
       <p class="text-secondary">{{ t('public.contact.description') }}</p>
@@ -86,5 +85,5 @@ async function startAgain() {
         </UiButton>
       </form>
     </UiCard>
-  </UiContainer>
+  </section>
 </template>

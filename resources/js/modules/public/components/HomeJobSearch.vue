@@ -4,11 +4,11 @@ import { useRouter } from 'vue-router';
 import FormCombobox from '@/components/forms/FormCombobox.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
+import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import JobSearchCatalog from '@/components/jobs/JobSearchCatalog.vue';
-import { fetchGeography } from '@/modules/geography/api';
-import { jobSearchFiltersHash } from '@/modules/jobs/utils/searchFilters';
+import { fetchGeography, geographyDetail } from '@/modules/geography/api';
 import { useLanguageStore } from '@/stores/language';
 
 type Place = {
@@ -43,6 +43,8 @@ function placeLabel(place: Place) {
     return [...new Set([place.name, place.region?.name, place.country?.name].filter(Boolean))].join(', ');
 }
 
+const countryCode = (place: Place | null) => place?.kind === 'country' ? place.code : place?.country?.code;
+
 watch([term, () => language.current], ([input, locale], _, onCleanup) => {
     const query = input.trim();
     places.value = [];
@@ -61,6 +63,26 @@ watch([term, () => language.current], ([input, locale], _, onCleanup) => {
         }
     }, 250);
     onCleanup(() => { clearTimeout(timer); controller.abort(); });
+});
+
+watch(() => language.current, async (locale, _, onCleanup) => {
+    const selected = place.value;
+    if (!selected) return;
+    const kinds = { country: 'countries', region: 'regions', city: 'cities' };
+    const path = geographyDetail(kinds[selected.kind], selected.kind === 'country' ? selected.code : selected.id);
+    if (!path) return;
+
+    const request = new AbortController();
+    onCleanup(() => request.abort());
+    try {
+        const response = await fetchGeography('public', path, { params: { locale }, signal: request.signal });
+        if (!response || typeof response !== 'object' || !('data' in response)) return;
+        const data = response.data;
+        if (!data || typeof data !== 'object' || !('name' in data) || typeof data.name !== 'string') return;
+        if (!request.signal.aborted && place.value === selected) place.value = { ...selected, ...data, name: data.name };
+    } catch {
+        // The current selection and its canonical name remain usable during a failed lookup.
+    }
 });
 
 function choose(option: { place: Place }) {
@@ -85,7 +107,7 @@ const query = computed(() => {
         category_id: category.value || undefined,
         employment_type: employment.value || undefined,
         work_mode: mode.value || undefined,
-        country_code: selected?.kind === 'country' ? selected.code : selected?.country?.code,
+        country_code: countryCode(selected),
         region_id: selected?.kind === 'region' ? selected.id : selected?.region?.id,
         city_id: selected?.kind === 'city' ? selected.id : undefined,
     };
@@ -106,6 +128,10 @@ function search() {
                 <FormCombobox :model-value="activePlace" :selected-label="label" :options="options" :filter="false" aria-autocomplete="list"
                     :placeholder="t('home.search.locationPrompt')" :aria-busy="loading || undefined" maxlength="120" clearable
                     @search="updateLocation" @select="choose" @clear="clear">
+                    <template #prefix><UiCountryFlag :code="countryCode(place)" /></template>
+                    <template #option="{ option }">
+                        <span class="flex items-center gap-2"><UiCountryFlag :code="countryCode(option.place)" />{{ option.label }}</span>
+                    </template>
                     <template #empty>
                         {{ loading ? t('jobs.search.loading') : !failed && term.trim().length >= 2 ? t('home.search.noLocations') : t('home.search.locationPrompt') }}
                     </template>
@@ -126,7 +152,7 @@ function search() {
                     {{ t('home.search.filters') }}
                 </UiButton>
             </div>
-            <UiButton :to="{ name: 'jobs', query, hash: jobSearchFiltersHash }" variant="ghost" size="sm">
+            <UiButton :to="{ name: 'jobs', query: { ...query, advanced: '1' } }" variant="ghost" size="sm">
                 <template #leading><UiIcon name="advanced-search" size="button" /></template>
                 {{ t('home.search.advanced') }}
             </UiButton>

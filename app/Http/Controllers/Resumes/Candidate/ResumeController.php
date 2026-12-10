@@ -5,12 +5,15 @@ namespace App\Http\Controllers\Resumes\Candidate;
 use App\Actions\Resumes\AddResumeVersion;
 use App\Actions\Resumes\DuplicateResume;
 use App\Actions\Resumes\ExportResumePdf;
+use App\Actions\Resumes\PreviewResumePdf;
 use App\Actions\Resumes\RemoveResume;
 use App\Actions\Resumes\UpdateResume;
 use App\Actions\Resumes\UploadResume;
 use App\Data\Resumes\ResumeUploadData;
+use App\Enums\Resumes\ResumeTemplate;
 use App\Http\Requests\Resumes\ResumeAccessHistoryRequest;
 use App\Http\Requests\Resumes\ResumeDocumentRequest;
+use App\Http\Requests\Resumes\ResumeDraftPreviewRequest;
 use App\Http\Requests\Resumes\ResumePreviewRequest;
 use App\Http\Requests\Resumes\StoreResumeRequest;
 use App\Http\Requests\Resumes\UpdateResumeRequest;
@@ -43,6 +46,13 @@ class ResumeController
         $resume = $upload($request->user(), ResumeUploadData::fromValidated($request->validated()), $request->document(), $request->validated('idempotency_key'));
 
         return (new ResumeResource($this->resumes->withDetails($resume)))->response()->setStatusCode(201);
+    }
+
+    public function preview(ResumeDraftPreviewRequest $request, PreviewResumePdf $preview, ResumeFileResponse $files): Response
+    {
+        $data = $request->validated();
+
+        return $files->exportPdf($preview($data['content'], ResumeTemplate::from($data['template']), $data['language']), inline: true);
     }
 
     public function version(ResumeDocumentRequest $request, int $id, AddResumeVersion $addVersion): JsonResponse

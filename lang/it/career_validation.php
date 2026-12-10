@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'achievement_length' => 'L’elenco dei risultati può contenere fino a :max caratteri in totale.',
     'invalid_entry_fields' => 'I campi della voce non sono validi.',
     'resume_hidden_company' => 'Rimuovi l’azienda dall’elenco delle aziende nascoste prima di condividere il curriculum.',
     'resume_not_shareable' => 'Abilita prima la condivisione di questo curriculum con le aziende.',

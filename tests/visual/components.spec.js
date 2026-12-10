@@ -5,6 +5,10 @@ const cases = [
     { story: 'ui-button--long-label', name: 'button-long-mobile', width: 390 },
     { story: 'forms-forminput--long-localized-label', name: 'input-localized-mobile', width: 390 },
     { story: 'ui-data-table--empty', name: 'table-empty', width: 760 },
+    { story: 'jobs-job-header--default', name: 'job-header', width: 760 },
+    { story: 'jobs-job-header--mobile', name: 'job-header-long-mobile', width: 390 },
+    { story: 'jobs-discovery-branches--regions', name: 'discovery-regions', width: 1200 },
+    { story: 'jobs-discovery-branches--mobile', name: 'discovery-long-mobile', width: 320 },
 ];
 
 for (const { story, name, width } of cases) {
@@ -92,12 +96,12 @@ test('document palette changes reach portaled dialogs and their keyboard focus',
 test('typographic roles keep their size and weight on desktop and mobile', async ({ page }) => {
     await page.goto('/iframe.html?id=ui-heading--hierarchy&viewMode=story');
     const titles = page.locator('#storybook-root');
-    for (const [width, displayMinimum, displayMaximum] of [[320, 26, 30], [1440, 36, 40]]) {
+    for (const width of [320, 1440]) {
         await page.setViewportSize({ width, height: 600 });
         for (const [level, minimum, maximum, weight] of [
-            [1, displayMinimum, displayMaximum, '700'],
+            [1, 28, 32, '700'],
             [2, 28, 32, '700'],
-            [3, 20, 24, '600'],
+            [3, 18, 22, '600'],
             [4, 16, 18, '600'],
         ]) {
             const heading = titles.getByRole('heading', { level });
@@ -136,7 +140,7 @@ test('shared components expose the expected control, font and icon sizes', async
     await story('ui-data-table--default');
     const row = page.locator('#storybook-root tbody tr').first();
     await expect(row).toHaveCSS('font-size', '14px');
-    await expect(row).toHaveCSS('height', '52px');
+    await expect(row).toHaveCSS('height', '44px');
 
     await story('ui-icon--decorative-and-sizes');
     for (const [name, size] of [['inline', 16], ['button', 18], ['navigation', 20], ['primary', 24]]) {
@@ -172,7 +176,10 @@ test('stack and grid use the shared spacing scale and surfaces use named corner 
     }
 
     await page.goto('/iframe.html?id=ui-card--default&viewMode=story');
-    await expect(page.locator('#storybook-root .ui-card')).toHaveCSS('border-radius', '12px');
+    const card = page.locator('#storybook-root .ui-card');
+    await expect(card).toHaveCSS('border-radius', '8px');
+    await page.evaluate(() => { document.documentElement.dataset.uiCardRadius = 'soft'; });
+    await expect(card).toHaveCSS('border-radius', '12px');
     await page.goto('/iframe.html?id=ui-modal--default&viewMode=story');
     await page.getByRole('button', { name: 'View interview details' }).click();
     await expect(page.getByRole('dialog')).toHaveCSS('border-radius', '16px');

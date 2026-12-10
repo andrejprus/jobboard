@@ -4,12 +4,24 @@ namespace App\Console\Commands\Localization;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Process;
+use Symfony\Component\Console\Input\InputOption;
 
 final class EnumSyncCommand extends Command
 {
-    protected $signature = 'enums:sync {--check : Check generated TypeScript without writing it}';
+    protected $name = 'enums:sync';
 
-    protected $description = 'Verify localized enum coverage and synchronize TypeScript with PHP';
+    protected function configureDefaults(): void
+    {
+        $this->setDescription(__('console.enum_sync.description'));
+    }
+
+    /** @return list<InputOption> */
+    protected function getOptions(): array
+    {
+        return [
+            new InputOption('check', null, InputOption::VALUE_NONE, __('console.enum_sync.check')),
+        ];
+    }
 
     public function handle(): int
     {
@@ -18,7 +30,7 @@ final class EnumSyncCommand extends Command
             $command[] = '--check';
         }
 
-        $result = Process::run($command);
+        $result = Process::env(['APP_LOCALE' => app()->getLocale()])->run($command);
         $output = trim($result->output());
         if ($output !== '') {
             $this->line($output);

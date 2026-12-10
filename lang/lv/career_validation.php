@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'achievement_length' => 'Sasniegumu sarakstā kopā drīkst būt līdz :max rakstzīmēm.',
     'invalid_entry_fields' => 'Nederīgi ieraksta lauki.',
     'resume_hidden_company' => 'Pirms CV kopīgošanas noņemiet šo uzņēmumu no slēpto uzņēmumu saraksta.',
     'resume_not_shareable' => 'Vispirms atļaujiet kopīgot šo CV ar uzņēmumiem.',

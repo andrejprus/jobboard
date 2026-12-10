@@ -1,76 +1,43 @@
-<script setup>
-import { listPublicCompanies } from '@/modules/companies/api';
-import { useLanguageStore } from '@/stores/language';
-import { computed, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { errorMessage } from '@/localization/apiErrors';
-import PageHeader from '@/components/layouts/PageHeader.vue';
+<script setup lang="ts">
+import { computed } from 'vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
-import UiHeading from '@/components/ui/UiHeading.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
+import { formatNumber } from '@/localization/format';
+import { useLanguageStore } from '@/stores/language';
+import CompanyDirectoryCard from '../components/CompanyDirectoryCard.vue';
+import CompanyDirectoryFilters from '../components/CompanyDirectoryFilters.vue';
+import { useCompanyDirectory } from '../composables/useCompanyDirectory';
 
-const route = useRoute();
-const router = useRouter();
-const data = ref([]);
-const lastPage = ref(1);
-const loading = ref(true);
-const error = ref('');
-const retry = ref(0);
-const page = computed(() => {
-    const raw = route.query.page;
-    const number = typeof raw === 'string' ? Number(raw) : 1;
-    return Number.isSafeInteger(number) && number > 0 ? number : 1;
-});
-
-watch([page, retry], async ([number, refresh], _, onCleanup) => {
-    const controller = new AbortController();
-    onCleanup(() => controller.abort());
-    loading.value = true;
-    error.value = '';
-    try {
-        const response = await listPublicCompanies({ params: { page: number }, signal: controller.signal, fresh: refresh > 0 });
-        if (!controller.signal.aborted) {
-            data.value = response.data.data;
-            lastPage.value = response.data.meta.last_page;
-        }
-    } catch (failure) {
-        if (!controller.signal.aborted) error.value = errorMessage(failure);
-    } finally {
-        if (!controller.signal.aborted) loading.value = false;
-    }
-}, { immediate: true });
-
-function changePage(number) {
-    router.push({ query: { ...route.query, page: number } });
-}
-
-const { text: uiText } = useLanguageStore();
+const { filters, filtered, page, result, loading, error, fieldErrors, retry, apply, clear, changePage } = useCompanyDirectory();
+const language = useLanguageStore();
+const { text: t } = language;
+const lastPage = computed(() => result.value?.meta.last_page ?? 1);
+const companies = computed(() => result.value?.data ?? []);
+const canRetry = computed(() => Object.keys(fieldErrors.value).length === 0);
 </script>
 
 <template>
-  <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-    <PageHeader :title="uiText('navigation.public.companies')" :description="uiText('company.directory.intro')" />
-    <StateBlock v-if="loading" state="loading" />
-    <StateBlock v-else-if="error" state="error" :message="error" :action-label="uiText('common.retry')" @action="retry++" />
-    <StateBlock v-else-if="page > lastPage" :action-label="uiText('jobs.search.previous')" @action="changePage(lastPage)" />
-    <StateBlock v-else-if="!data.length" :title="uiText('company.ui.no-companies-yet')" />
-    <template v-else>
-      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <li v-for="company in data" :key="company.id" class="min-w-0 rounded-lg border border-subtle bg-surface p-5">
-          <div class="flex items-start gap-3">
-            <UiIcon name="companies" size="primary" class="text-info" />
-            <div class="min-w-0">
-              <UiHeading as="h2" size="sm">
-                <RouterLink :to="{ name: 'company-details', params: { slug: company.slug } }" class="text-info hover:underline">{{ company.name }}</RouterLink>
-              </UiHeading>
-              <p class="mt-1 text-caption text-muted">{{ uiText('company.ui.value1-open-vacancies', undefined, { value1: (company.jobs_count || 0) }) }}</p>
-            </div>
-          </div>
-          <p v-if="company.verified" class="mt-3 flex items-center gap-2 text-caption text-success"><UiIcon name="verification" /> {{ uiText('company.public.verified') }}</p>
-        </li>
-      </ul>
-      <UiPagination class="mt-6" :page="page" :last-page="lastPage" size="md" compact @update:page="changePage" />
-    </template>
-  </div>
+    <div class="space-y-6 py-8">
+        <PageHeader :title="t('navigation.public.companies')" :description="t('company.directory.intro')" />
+        <CompanyDirectoryFilters :filters="filters" :errors="fieldErrors" :busy="loading" @apply="apply" @clear="clear" />
+        <section class="space-y-4" :aria-label="t('navigation.public.companies')" :aria-busy="loading || undefined">
+            <StateBlock v-if="error" state="error" :message="error" :action-label="canRetry ? t('common.retry') : t('jobs.search.reset')"
+                @action="canRetry ? retry() : clear()" />
+            <StateBlock v-else-if="loading && !result" state="loading" />
+            <template v-else>
+                <p v-if="loading" class="text-sm text-secondary" role="status">{{ t('common.ui.loading') }}</p>
+                <p v-else class="text-sm text-secondary" role="status">
+                    {{ t('company.directory.total', undefined, { count: formatNumber(result?.meta.total ?? 0, {}, language.current) }) }}
+                </p>
+                <StateBlock v-if="!loading && page > lastPage" :action-label="t('jobs.search.previous')" @action="changePage(lastPage)" />
+                <StateBlock v-else-if="!loading && !companies.length" :title="t(filtered ? 'company.directory.noMatches' : 'company.ui.no-companies-yet')"
+                    :action-label="filtered ? t('jobs.search.reset') : ''" @action="clear" />
+                <ul v-else-if="companies.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
+                    <li v-for="company in companies" :key="company.id" class="min-w-0"><CompanyDirectoryCard :company="company" /></li>
+                </ul>
+                <UiPagination :page="page" :last-page="lastPage" size="md" compact :loading="loading" @update:page="changePage" />
+            </template>
+        </section>
+    </div>
 </template>

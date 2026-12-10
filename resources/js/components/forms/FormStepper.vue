@@ -1,6 +1,6 @@
 <script setup>
 import { useLanguageStore } from '@/stores/language';
-import { computed, ref, useId } from 'vue';
+import { computed, nextTick, ref, useId } from 'vue';
 import { optionList } from './formContext';
 import FormError from './FormError.vue';
 
@@ -12,13 +12,15 @@ const props = defineProps({
     finishLabel: String,
     disabled: Boolean,
     loading: Boolean,
+    focusOnChange: Boolean,
     beforeChange: Function,
     beforeFinish: Function,
 });
-const model = defineModel({ default: null });
+const model = defineModel({ type: [String, Number, Boolean], default: null });
 const emit = defineEmits(['change', 'finish', 'blocked']);
 const id = useId();
 const list = ref(null);
+const panel = ref(null);
 const { text: t } = useLanguageStore();
 const pending = ref(false);
 const error = ref('');
@@ -46,11 +48,11 @@ async function guarded(action) {
     }
 }
 
-async function change(step) {
+async function change(step, source = 'sequence') {
     const from = active.value?.value;
     if (!step || step.disabled || Object.is(step.value, from)) return;
     await guarded(async () => {
-        if (props.beforeChange && await props.beforeChange(step.value, from) === false) {
+        if (props.beforeChange && await props.beforeChange(step.value, from, source) === false) {
             emit('blocked', from);
             return;
         }
@@ -58,6 +60,10 @@ async function change(step) {
             || !options.value.some((option) => !option.disabled && Object.is(option.value, step.value))) return;
         model.value = step.value;
         emit('change', step.value);
+        if (props.focusOnChange) {
+            await nextTick();
+            if (Object.is(active.value?.value, step.value)) panel.value?.focus();
+        }
     });
 }
 
@@ -75,13 +81,13 @@ async function finish() {
 }
 
 function focusStep(event) {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
     const buttons = [...(list.value?.querySelectorAll('button:not(:disabled)') ?? [])];
     const current = buttons.indexOf(event.target);
     if (current < 0) return;
     event.preventDefault();
     const rtl = list.value.closest('[dir]')?.getAttribute('dir') === 'rtl';
-    const forward = event.key === (rtl ? 'ArrowLeft' : 'ArrowRight');
+    const forward = event.key === 'ArrowDown' || event.key === (rtl ? 'ArrowLeft' : 'ArrowRight');
     let target = event.key === 'Home' ? 0 : (event.key === 'End' ? buttons.length - 1 : current + (forward ? 1 : -1));
     target = Math.max(0, Math.min(buttons.length - 1, target));
     buttons[target]?.focus();
@@ -90,22 +96,27 @@ function focusStep(event) {
 
 <template>
     <div class="form-stack" :aria-busy="loading || pending || undefined">
-        <nav :aria-label="label ?? t('components.progress.label')">
+        <nav class="form-stepper-nav" :aria-label="label ?? t('components.progress.label')">
             <ol ref="list" class="form-actions" @keydown="focusStep">
-                <li v-for="(step, index) in options" :key="index">
+                <li v-for="(step, index) in options" :key="index" class="form-stepper-item flex min-w-0 flex-wrap items-center gap-1">
                     <button :id="`${id}-step-${index}`" type="button" class="form-action"
                         :class="{ 'form-action-primary': index === activeIndex }" :disabled="locked || step.disabled"
-                        :aria-current="index === activeIndex ? 'step' : undefined" @click="change(step)">
+                        :aria-current="index === activeIndex ? 'step' : undefined" :aria-label="step.label"
+                        :aria-describedby="step.status ? `${id}-step-status-${index}` : undefined" @click="change(step, 'list')">
                         <slot name="step" :step="step" :active="index === activeIndex">{{ step.label }}</slot>
                     </button>
+                    <span v-if="step.status" :id="`${id}-step-status-${index}`" class="form-stepper-status">
+                        <slot name="step-status" :step="step">{{ step.status }}</slot>
+                    </span>
                 </li>
             </ol>
         </nav>
-        <section v-if="active" :aria-labelledby="`${id}-step-${activeIndex}`">
+        <section v-if="active" ref="panel" class="form-stepper-panel min-w-0" :aria-labelledby="`${id}-step-${activeIndex}`"
+            :tabindex="focusOnChange ? -1 : undefined">
             <slot :step="active" :index="activeIndex" :next="() => change(next)" :back="() => change(previous)" />
         </section>
-        <FormError v-if="error" :messages="error" />
-        <div v-if="active" class="form-actions">
+        <FormError v-if="error" class="form-stepper-error" :messages="error" />
+        <div v-if="active" class="form-actions form-stepper-controls">
             <slot name="actions" :previous="previous" :next="next" :change="change" :finish="finish" :disabled="locked">
                 <button v-if="previous" type="button" class="form-action" :disabled="locked" @click="change(previous)">{{ previousLabel ?? t('jobForm.ui.back') }}</button>
                 <button v-if="next" type="button" class="form-action form-action-primary" :disabled="locked" @click="change(next)">{{ nextLabel ?? t('jobs.search.next') }}</button>

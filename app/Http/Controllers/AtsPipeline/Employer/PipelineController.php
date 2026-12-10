@@ -21,6 +21,7 @@ use App\Http\Resources\AtsPipeline\PipelineStageResource;
 use App\Http\Resources\Support\EmptyDataResource;
 use App\Http\Resources\Support\IdentifierResource;
 use App\Queries\AtsPipeline\PipelineQuery;
+use App\Queries\JobOffers\PipelineAvailability;
 use App\Services\AtsPipeline\RecruitmentStage;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\CompanyTeams\CompanyContext;
@@ -44,7 +45,7 @@ final class PipelineController
         return new ApplicationDetailsResource($query->details($scope, $application));
     }
 
-    public function pipeline(RecruitmentPipelineRequest $request, PipelineQuery $query): PipelineResource
+    public function pipeline(RecruitmentPipelineRequest $request, PipelineAvailability $query): PipelineResource
     {
         return new PipelineResource($query->board($request->scope(), $request->validated()));
     }

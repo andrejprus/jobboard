@@ -9,7 +9,7 @@
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.6",
+        "php": "^8.5",
         "ext-pdo": "*",
         "ext-pdo_sqlite": "*",
         "ext-zip": "*",
@@ -74,6 +74,10 @@
         ],
         "enums:generate": "@php tools/enums/generate.php",
         "enums:check": "@php tools/enums/generate.php --check",
+        "quality": [
+            "Composer\\Config::disableProcessTimeout",
+            "node tools/execution/quality.mjs"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"

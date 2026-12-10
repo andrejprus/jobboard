@@ -11,6 +11,8 @@ return [
         'experience' => 'Töökogemus',
         'education' => 'Haridus',
         'skills' => 'Oskused',
+        'languages' => 'Keeled',
+        'certifications' => 'Sertifikaadid',
     ],
     'errors' => [
         'store' => 'CV-d ei õnnestunud salvestada.',

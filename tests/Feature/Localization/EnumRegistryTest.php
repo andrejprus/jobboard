@@ -22,10 +22,36 @@ final class EnumRegistryTest extends TestCase
     {
         $registry = app(EnumTranslationRegistry::class);
         $this->assertSame([], $registry->unclassified());
-        $this->assertNotEmpty($registry->technical()[AuthenticationAttempt::class] ?? null);
+        $this->assertSame('authentication_attempt', $registry->technical()[AuthenticationAttempt::class]);
         $this->assertSame('enums.candidate_application_status.rejected.label', $registry->translationKey(CandidateApplicationStatus::Rejected));
         $this->assertSame('enums.work_mode.office.label', $registry->translationKey(JobWorkMode::Office));
         $this->assertSame([], $registry->missingInstalledLabels());
+    }
+
+    public function test_discovery_translates_technical_explanations_for_the_application_locale(): void
+    {
+        app()->setLocale('lt');
+
+        $this->artisan('enums:discover')
+            ->expectsOutputToContain('Vidiniai prisijungimo bandymų dažnio ribojimo raktai.')
+            ->doesntExpectOutputToContain('Internal sign-in attempt rate-limit keys.')
+            ->assertSuccessful();
+    }
+
+    public function test_coverage_reports_a_technical_entry_without_a_catalog_translation(): void
+    {
+        $definition = config('enum-translations');
+        $definition['technical'][AuthenticationAttempt::class] = 'missing_note';
+        $registry = new EnumTranslationRegistry($definition);
+        $missing = $registry->missingInstalledLabels();
+
+        $this->assertContains('enum_registry.technical.missing_note', $missing['en'] ?? []);
+        $this->assertContains('enum_registry.technical.missing_note', $missing['lt'] ?? []);
+
+        app()->instance(EnumTranslationRegistry::class, $registry);
+        $this->artisan('enums:check', ['--active' => true])
+            ->expectsOutputToContain('lt: missing enum_registry.technical.missing_note')
+            ->assertFailed();
     }
 
     public function test_labels_resolve_in_the_requested_language_and_use_semantic_tokens(): void

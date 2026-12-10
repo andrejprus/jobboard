@@ -1,6 +1,7 @@
 import api from '@/api/client';
 import { employerApi } from '@/api/employer';
 import type { RequestOptions } from '@/api/client';
+import type { RecruitmentPipelineResponse } from '@/types/openapi.generated';
 import type { PipelineStageInput, RecruitmentTaskInput, ScorecardInput } from '@/modules/recruitment/types/recruitment';
 
 export const createRecruitmentTask = (input: RecruitmentTaskInput, options?: RequestOptions) =>
@@ -14,6 +15,9 @@ export const matchCandidates = (jobId: string | number, employer: boolean, ...re
 
 export const listScorecardCategories = (...request: [options?: RequestOptions]) =>
     api.get('/v1/public/categories', ...request);
+
+export const loadRecruitmentPipeline = (options?: RequestOptions) =>
+    employerApi.get<RecruitmentPipelineResponse>('/pipeline', options);
 
 export const movePipelineApplication = (applicationId: string | number, ...request: [input: { stage_key: string }, options?: RequestOptions]) =>
     employerApi.patch(`/applications/${applicationId}/stage`, ...request);

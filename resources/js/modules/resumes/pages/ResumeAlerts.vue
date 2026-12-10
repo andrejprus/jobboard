@@ -67,7 +67,7 @@ const createAlert = async () => {
 };
 
 const deleteAlert = async (id) => {
-    if (!window.confirm('Delete this alert?')) return;
+    if (!window.confirm(uiText('resumes.alerts.confirmDelete'))) return;
     error.value = '';
     try {
         await deleteResumeAlert(id);
@@ -83,7 +83,7 @@ const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
-    <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+    <div class="py-6">
         <h1 class="text-page-title text-strong mb-6">{{ uiText('common.ui.resume-alerts') }}</h1>
 
         <!-- Create Alert Form -->

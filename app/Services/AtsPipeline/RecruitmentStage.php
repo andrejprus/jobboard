@@ -10,14 +10,14 @@ use Illuminate\Support\Facades\DB;
 final class RecruitmentStage
 {
     private const DEFAULTS = [
-        ['key' => 'new', 'name' => 'New', 'public_status' => ApplicationStatus::Pending],
-        ['key' => 'review', 'name' => 'Review', 'public_status' => ApplicationStatus::Reviewed],
-        ['key' => 'shortlist', 'name' => 'Shortlist', 'public_status' => null],
-        ['key' => 'interview', 'name' => 'Interview', 'public_status' => ApplicationStatus::Interview],
-        ['key' => 'offer', 'name' => 'Offer', 'public_status' => ApplicationStatus::Offer],
-        ['key' => 'offer-accepted', 'name' => 'Offer accepted', 'public_status' => ApplicationStatus::OfferAccepted],
-        ['key' => 'hired', 'name' => 'Hired', 'public_status' => ApplicationStatus::Hired],
-        ['key' => 'rejected', 'name' => 'Rejected', 'public_status' => ApplicationStatus::Rejected],
+        'new' => ApplicationStatus::Pending,
+        'review' => ApplicationStatus::Reviewed,
+        'shortlist' => null,
+        'interview' => ApplicationStatus::Interview,
+        'offer' => ApplicationStatus::Offer,
+        'offer-accepted' => ApplicationStatus::OfferAccepted,
+        'hired' => ApplicationStatus::Hired,
+        'rejected' => ApplicationStatus::Rejected,
     ];
 
     /** @return Collection<int, array{key: string, name: string, public_status: ?ApplicationStatus}> */
@@ -31,7 +31,11 @@ final class RecruitmentStage
                 'public_status' => $stage->public_status === null ? null : ApplicationStatus::from($stage->public_status),
             ]);
 
-        return $stages->isEmpty() ? collect(self::DEFAULTS) : $stages;
+        return $stages->isEmpty() ? collect(self::DEFAULTS)->map(fn (?ApplicationStatus $status, string $key) => [
+            'key' => $key,
+            'name' => __('runtime.pipeline.'.$key),
+            'public_status' => $status,
+        ])->values() : $stages;
     }
 
     public static function currentKey(Application $application, Collection $stages): string

@@ -79,6 +79,12 @@ return [
         'cover' => ['label' => 'Обложка'],
         'office' => ['label' => 'Фото офиса'],
     ],
+    'company_size' => [
+        '0_9' => ['label' => '0–9 сотрудников'],
+        '10_49' => ['label' => '10–49 сотрудников'],
+        '50_249' => ['label' => '50–249 сотрудников'],
+        '250_plus' => ['label' => '250 сотрудников и более'],
+    ],
     'company_permission' => [
         'jobs_view' => ['label' => 'Вакансии · Просмотр'],
         'jobs_manage' => ['label' => 'Вакансии · Управление'],
@@ -450,8 +456,8 @@ return [
         'urgent' => ['label' => 'Срочный'],
     ],
     'task_status' => [
-        'open' => ['label' => 'Открыто'],
-        'in_progress' => ['label' => 'В прогрессе'],
+        'open' => ['label' => 'Открыта'],
+        'in_progress' => ['label' => 'В работе'],
         'done' => ['label' => 'Завершено'],
     ],
     'team_member_role' => [

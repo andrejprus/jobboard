@@ -12,16 +12,46 @@ use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use App\Services\CandidateMatching\CandidateMatchEvidence;
-use App\Services\Settings\CandidateVisibility;
 use App\Services\CompanyTeams\CompanyAccess;
+use App\Services\Messaging\ChatBlocks;
+use App\Services\Recruitment\RecruitmentScope;
+use App\Services\Settings\CandidateVisibility;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 final class CandidateDirectory
 {
     private const LIST_RELATIONS = ['skills:id,name', 'settings:user_id,data', 'careerProfile:user_id,data'];
+
+    public function __construct(private readonly CandidateInvitationJobs $invitationJobs) {}
+
+    public function search(RecruitmentScope $scope, array $data, array $location, int $page): LengthAwarePaginator
+    {
+        $results = $this->paginate($scope->company, $data, $location, $page);
+        $ids = $results->getCollection()->modelKeys();
+        if ($ids === []) {
+            return $results;
+        }
+
+        $favorites = CandidateWorkspace::favorites($scope)->whereIn('candidate_id', $ids)->pluck('candidate_id')->flip();
+        $blocked = array_fill_keys(ChatBlocks::blockedContacts($scope->actor->id, $ids), true);
+        $canMessage = Gate::forUser($scope->actor)->allows('messages.own');
+        $canInvite = $this->invitationJobs->canInvite($scope);
+        $skillIds = array_fill_keys($data['skills'] ?? [], true);
+
+        return $results->through(function (User $candidate) use ($favorites, $blocked, $canInvite, $canMessage, $skillIds): User {
+            $contactAllowed = ! isset($blocked[$candidate->id]);
+
+            return $candidate->setRelation('searchCard', [
+                'actions' => ['is_favorite' => $favorites->has($candidate->id), 'can_message' => $contactAllowed && $canMessage,
+                    'can_invite' => $contactAllowed && $canInvite],
+                'matched_skill_ids' => array_values(array_filter($candidate->skills->modelKeys(), fn (int $id) => isset($skillIds[$id]))),
+            ]);
+        });
+    }
 
     public function paginate(Company $company, array $data, array $location, int $page, ?QueryBuilder $favoriteIds = null): LengthAwarePaginator
     {

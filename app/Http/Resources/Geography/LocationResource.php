@@ -22,7 +22,9 @@ abstract class LocationResource extends JsonResource
     protected function fields(): array
     {
         $labels = $this->labels ?? [];
-        $name = $labels[$this->locale] ?? $labels[explode('-', $this->locale)[0]] ?? $this->name;
+        $descriptions = $this->description_labels ?? [];
+        $language = explode('-', $this->locale)[0];
+        $name = $labels[$this->locale] ?? $labels[$language] ?? $this->name;
 
         return [
             'id' => $this->id,
@@ -30,6 +32,7 @@ abstract class LocationResource extends JsonResource
             'canonical_name' => $this->name,
             'label' => $name,
             'native_name' => $this->native_name,
+            'description' => $descriptions[$this->locale] ?? $descriptions[$language] ?? $this->description,
             'slug' => $this->slug,
             'is_active' => (bool) $this->is_active,
             'sort_order' => $this->sort_order,

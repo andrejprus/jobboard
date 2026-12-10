@@ -1,11 +1,13 @@
 <script setup>
+import { useLanguageStore } from '@/stores/language';
 import { computed, useId } from 'vue';
 import UiButton from '../ui/UiButton.vue';
 import { useFloatingState } from '../../composables/useFloatingOverlay';
 
+const { text: t } = useLanguageStore();
 const props = defineProps({
     open: { type: Boolean, default: undefined },
-    label: { type: String, default: 'Details' },
+    label: String,
     placement: { type: String, default: 'bottom-start' },
     disabled: Boolean,
     readonly: Boolean,
@@ -19,7 +21,7 @@ const triggerAttrs = computed(() => ({ 'aria-expanded': open.value, 'aria-contro
 <template>
   <div ref="root" class="ui-float-root">
     <span ref="trigger">
-      <slot name="trigger" :attrs="triggerAttrs" :open="open"><UiButton v-bind="triggerAttrs" variant="secondary" :disabled="disabled || readonly">{{ label }}</UiButton></slot>
+      <slot name="trigger" :attrs="triggerAttrs" :open="open"><UiButton v-bind="triggerAttrs" variant="secondary" :disabled="disabled || readonly">{{ label ?? t('common.ui.details') }}</UiButton></slot>
     </span>
     <div v-if="open" :id="id" class="ui-float-panel ui-popover" :data-placement="placement">
       <slot :close="() => set(false, true)" />

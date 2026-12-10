@@ -11,6 +11,9 @@
     @if (!empty($canonicalUrl))
     <link rel="canonical" href="{{ $canonicalUrl }}" />
     @endif
+    @foreach (($alternateLocales ?? []) as $locale => $url)
+    <link rel="alternate" hreflang="{{ $locale }}" href="{{ $url }}" />
+    @endforeach
     @if (!empty($noIndex))
     <meta name="robots" content="noindex, follow" />
     @endif

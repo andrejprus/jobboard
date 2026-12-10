@@ -11,6 +11,8 @@ return [
         'experience' => 'Berufserfahrung',
         'education' => 'Ausbildung',
         'skills' => 'Kenntnisse',
+        'languages' => 'Sprachen',
+        'certifications' => 'Zertifikate',
     ],
     'errors' => [
         'store' => 'Der Lebenslauf konnte nicht gespeichert werden.',

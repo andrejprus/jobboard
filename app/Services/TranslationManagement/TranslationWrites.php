@@ -14,6 +14,7 @@ use App\Services\Localization\ManagedLanguage;
 use App\Services\Localization\TranslationAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -82,7 +83,7 @@ final class TranslationWrites
     }
 
     /** @param list<string> $keys @return \Illuminate\Support\Collection<string, TranslationRevision> */
-    public function latestRevisions(string $locale, array $keys): \Illuminate\Support\Collection
+    public function latestRevisions(string $locale, array $keys): Collection
     {
         if ($keys === []) {
             return collect();

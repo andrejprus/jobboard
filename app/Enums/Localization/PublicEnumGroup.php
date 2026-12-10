@@ -4,6 +4,7 @@ namespace App\Enums\Localization;
 
 use App\Enums\CandidateProfiles\JobSearchStatus;
 use App\Enums\CandidateProfiles\LanguageProficiency;
+use App\Enums\Companies\CompanySize;
 use App\Enums\Jobs\JobSearchSort;
 use App\Enums\Jobs\JobWorkMode;
 use App\Enums\Jobs\SalaryPeriod;
@@ -16,6 +17,7 @@ enum PublicEnumGroup: string
 {
     use Values;
 
+    case CompanySize = 'company_size';
     case JobSearchStatus = 'job_search_status';
     case JobSearchSort = 'job_search_sort';
     case JobWorkMode = 'work_mode';
@@ -28,6 +30,7 @@ enum PublicEnumGroup: string
     public function choices(): array
     {
         return match ($this) {
+            self::CompanySize => CompanySize::cases(),
             self::JobSearchStatus => JobSearchStatus::cases(),
             self::JobSearchSort => JobSearchSort::cases(),
             self::JobWorkMode => JobWorkMode::cases(),

@@ -1,10 +1,12 @@
 <script setup>
+import { useLanguageStore } from '@/stores/language';
 import UiLink from '../ui/UiLink.vue';
-defineProps({ items: { type: Array, required: true }, label: { type: String, default: 'Breadcrumbs' } });
+const { text: t } = useLanguageStore();
+defineProps({ items: { type: Array, required: true }, label: String });
 </script>
 
 <template>
-  <nav class="ui-breadcrumbs" :aria-label="label">
+  <nav class="ui-breadcrumbs" :aria-label="label ?? t('components.breadcrumbs.label')">
     <ol>
       <li v-for="(item, index) in items" :key="item.id ?? index">
         <span v-if="index === items.length - 1" aria-current="page"><slot name="item" :item="item">{{ item.label }}</slot></span>

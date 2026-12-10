@@ -1,16 +1,24 @@
 <script setup>
 import { onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import { useLanguageStore } from '@/stores/language';
 
 defineProps({ footer: Boolean });
 const language = useLanguageStore();
+const router = useRouter();
 const failure = ref(false);
 onMounted(() => language.initialize());
 
 async function change(event) {
     failure.value = false;
+    const locale = event.target.value;
+    const route = router?.currentRoute.value;
     try {
-        await language.change(event.target.value);
+        await language.change(locale);
+        if (route?.meta.discovery && typeof route.query.lang === 'string'
+            && router.currentRoute.value === route && language.current === locale) {
+            await router.replace({ query: { ...route.query, lang: locale } });
+        }
     } catch {
         failure.value = true;
         event.target.value = language.current;

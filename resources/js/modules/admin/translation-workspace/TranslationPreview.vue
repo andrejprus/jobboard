@@ -10,7 +10,7 @@ import UiButton from '@/components/ui/UiButton.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiLink from '@/components/ui/UiLink.vue';
-import { previewMessage } from '@/localization/messages';
+import { previewMessage } from '@/localization/translationPreview';
 import { useLanguageStore } from '@/stores/language';
 import type { TranslationRow } from './api';
 import { statusTone } from './presentation';

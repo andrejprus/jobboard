@@ -16,7 +16,7 @@ final class HomeJobResource extends JsonResource
             'title' => $this->title,
             'slug' => $this->slug,
             'description' => $this->description,
-            'location' => $this->location,
+            'location' => JobCardResource::locationText($this->resource),
             'country' => $this->country,
             'city' => $this->city,
             'currency' => $this->currency,

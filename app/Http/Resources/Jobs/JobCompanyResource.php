@@ -10,6 +10,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /** @mixin Company */
 final class JobCompanyResource extends JsonResource
 {
+    public function __construct(Company $company, private readonly bool $includeUnverified)
+    {
+        parent::__construct($company);
+    }
+
     public function toArray(Request $request): array
     {
         $document = match (true) {
@@ -28,6 +33,7 @@ final class JobCompanyResource extends JsonResource
             'website' => $this->website,
             'description' => $this->description,
             'description_document' => $this->whenNotNull($document),
+            'verified' => $this->when($this->includeUnverified || $this->verified_at !== null, $this->verified_at !== null),
         ];
     }
 }

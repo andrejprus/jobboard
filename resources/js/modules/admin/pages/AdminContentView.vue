@@ -142,7 +142,7 @@ const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
-  <section class="mx-auto max-w-screen-xl space-y-4">
+  <section class="space-y-4">
     <PageHeader :title="copy.pages.content.title" :description="copy.pages.content.description">
       <template #actions><UiButton @click="edit()">{{ uiText('admin.ui.new-content') }}</UiButton></template>
     </PageHeader>

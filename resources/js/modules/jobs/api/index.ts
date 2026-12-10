@@ -1,4 +1,4 @@
-import type { BulkJobActionRequest, BulkJobActionResponse, JobRecruitmentChanges, JobRecruitmentResponse, ApplicationSubmissionResponse, CandidateJobSearchPage, EmployerJobResponse, JobCardStatesResponse, SavedJobSearchResponse } from '@/types/openapi.generated';
+import type { BulkJobActionRequest, BulkJobActionResponse, JobRecruitmentChanges, JobRecruitmentResponse, ApplicationSubmissionResponse, CandidateJobSearchPage, EmployerJobResponse, JobCardStatesResponse, SavedJobSearchPage, SavedJobSearchResponse } from '@/types/openapi.generated';
 import { candidateApi } from '@/api/candidate';
 import api from '@/api/client';
 import { employerApi } from '@/api/employer';
@@ -24,20 +24,19 @@ export const deleteSavedSearch = (searchId: string | number, ...request: [option
 export const duplicateJob = (jobId: string | number, ...request: [input?: unknown, options?: RequestOptions]) =>
     employerApi.post(`/job-form/jobs/${jobId}/duplicate`, ...request);
 
-export const listApplicationResumes = (...request: [options?: RequestOptions]) =>
-    api.get('/v1/candidate/resumes', ...request);
-
 export const listJobCardStates = (jobIds: number[], options?: RequestOptions) =>
     candidateApi.get<JobCardStatesResponse>('/jobs/card-states', { ...options, params: { job_ids: jobIds } });
 
-export const listDiscoveryJobs = (mode: string, ...request: [options?: RequestOptions]) =>
+export type CandidateDiscoveryMode = 'recommendations' | 'favorites' | 'saved-matches';
+
+export const listDiscoveryJobs = (mode: 'jobs' | CandidateDiscoveryMode, ...request: [options?: RequestOptions]) =>
     candidateApi.get<CandidateJobSearchPage>(`/${mode}`, ...request);
 
 export const listJobEditorCompanies = (...request: [options?: RequestOptions]) =>
     api.get('/v1/employer/companies', ...request);
 
 export const listSavedSearches = (...request: [options?: RequestOptions]) =>
-    candidateApi.get('/saved-searches', ...request);
+    candidateApi.get<SavedJobSearchPage>('/saved-searches', ...request);
 
 export const loadApplicationForJob = (...request: [options?: RequestOptions]) =>
     api.get('/v1/candidate/applications', ...request);

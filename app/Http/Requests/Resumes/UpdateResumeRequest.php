@@ -34,7 +34,7 @@ final class UpdateResumeRequest extends FormRequest
     {
         return [
             'title' => ResumeFields::title()->sometimes()->required(),
-            'language' => ResumeFields::catalogLanguage($this->ownedResume->language)->sometimes()->required(),
+            'language' => ResumeFields::catalogLanguage($this->ownedResume->language, requireKnown: true)->sometimes()->required(),
             'visibility' => ResumeFields::visibility()->sometimes()->required(),
             'is_primary' => FluentRule::boolean()->sometimes(),
             'is_default' => FluentRule::boolean()->sometimes(),

@@ -2,10 +2,14 @@
 
 namespace App\Queries\Geography;
 
+use App\Enums\Geography\LocationKind;
 use App\Models\Geography\Country;
 use App\Support\Geography\GeographyNames;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 final class GeographicReferences
 {
@@ -17,21 +21,42 @@ final class GeographicReferences
     public static function entries(string $kind, bool $includeInactive = false): Builder
     {
         $search = app(SearchLocationsQuery::class);
-        $source = $search->available(self::KINDS[$kind], $includeInactive)->toBase();
+        $location = LocationKind::from(self::KINDS[$kind]);
+
+        return self::project($location, $search->available($location->value, $includeInactive))
+            ->orderBy('sort_order')->orderBy('name')->orderBy('id');
+    }
+
+    public static function dictionaryPage(string $kind, ?string $search, int $pageSize, int $page): LengthAwarePaginator
+    {
+        $locations = app(SearchLocationsQuery::class);
+        $location = LocationKind::from(self::KINDS[$kind]);
+
+        return self::project($location, $locations->dictionaryCandidates($location->value, $search))
+            ->orderBy('search_name')->orderBy('id')->paginate($pageSize, page: $page);
+    }
+
+    private static function project(LocationKind $kind, EloquentBuilder $query): Builder
+    {
+        $source = $query->toBase();
         $alias = match ($kind) {
-            'countries' => 'NULL',
-            'regions' => 'country_id',
-            'cities' => 'COALESCE(region_id, country_id)',
+            LocationKind::Country => 'NULL',
+            LocationKind::Region => 'country_id',
+            LocationKind::City => 'COALESCE(region_id, country_id)',
         };
         $parentKind = match ($kind) {
-            'countries' => 'NULL',
-            'regions' => "'countries'",
-            'cities' => "CASE WHEN region_id IS NOT NULL THEN 'regions' ELSE 'countries' END",
+            LocationKind::Country => 'NULL',
+            LocationKind::Region => "'countries'",
+            LocationKind::City => "CASE WHEN region_id IS NOT NULL THEN 'regions' ELSE 'countries' END",
         };
-        $source->select(['id', 'id as registry_id', 'name', 'labels', 'description', 'sort_order', 'is_active as active', 'created_at', 'updated_at'])
-            ->selectRaw("COALESCE(NULLIF(LOWER(code), ''), ? || id) AS code, {$alias} AS parent_id, {$parentKind} AS parent_kind", [self::KINDS[$kind].'-']);
+        $columns = ['id', 'id as registry_id', 'name', 'search_name', 'labels', 'description', 'sort_order', 'is_active as active', 'created_at', 'updated_at'];
+        if (Schema::hasColumn($query->getModel()->getTable(), 'description_labels')) {
+            $columns[] = 'description_labels';
+        }
+        $source->select($columns)
+            ->selectRaw("COALESCE(NULLIF(LOWER(code), ''), ? || id) AS code, {$alias} AS parent_id, {$parentKind} AS parent_kind", [$kind->value.'-']);
 
-        return DB::query()->fromSub($source, 'registry')->orderBy('sort_order')->orderBy('name')->orderBy('id');
+        return DB::query()->fromSub($source, 'registry');
     }
 
     /**

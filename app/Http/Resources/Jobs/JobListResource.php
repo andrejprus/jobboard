@@ -13,6 +13,8 @@ class JobListResource extends JsonResource
 {
     protected bool $includeCard = true;
 
+    protected bool $includeUnverifiedCompany = true;
+
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
@@ -28,7 +30,7 @@ class JobListResource extends JsonResource
             'country' => $this->country,
             'city' => $this->city,
             'currency' => $this->currency,
-            'location' => $this->location,
+            'location' => JobCardResource::locationText($this->resource),
             'salary_range' => JobCardResource::salaryText($this->resource),
             'card' => $this->when($this->includeCard, fn () => new JobCardResource($this->resource)),
             'screening_questions' => $questions,
@@ -36,10 +38,9 @@ class JobListResource extends JsonResource
             'status' => $this->status?->value,
             'created_at' => $createdAt,
             'posted_at' => $postedAt,
-            'company' => $this->whenLoaded('company', fn (Company $company) => [
-                ...(new JobCompanyResource($company))->resolve($request),
-                ...($this->includeCard ? ['verified' => $company->verified_at !== null] : []),
-            ]),
+            'company' => $this->whenLoaded('company', fn (Company $company) => (new JobCompanyResource(
+                $company, $this->includeUnverifiedCompany,
+            ))->resolve($request)),
             'category' => $this->whenLoaded('category', fn ($category) => $category->name, null),
             'category_id' => $this->category_id,
             'type' => $this->whenLoaded('jobType', fn ($type) => $type->name, null),

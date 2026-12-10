@@ -3,11 +3,12 @@ import { useLanguageStore } from '@/stores/language';
 import { computed, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import UiChart from '@/components/charts/UiChart.vue';
+import { FormDatePicker, FormField, FormSelect } from '@/components/forms';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiStatCard from '@/components/charts/UiStatCard.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
-import { field, secondaryButton, useWorkspaceData } from '../../../composables/employerWorkspace';
+import { secondaryButton, useWorkspaceData } from '../../../composables/employerWorkspace';
 
 const filters = ref({});
 const route = useRoute();
@@ -46,11 +47,11 @@ const { text: uiText } = useLanguageStore();
     <template #actions><RouterLink :to="scoped('/employer/reports')" :class="secondaryButton">{{ uiText('employer.ui.build-a-report') }}</RouterLink></template>
   </PageHeader>
   <form class="mb-5 flex flex-wrap items-end gap-3" @submit.prevent="apply">
-    <label class="block space-y-1 text-sm"><span>{{ uiText('employer.ui.applications-from') }}</span><input v-model="draft.from" type="date" :class="field"></label>
-    <label class="block space-y-1 text-sm"><span>{{ uiText('employer.ui.applications-through') }}</span><input v-model="draft.to" type="date" :class="field"></label>
-    <label class="block space-y-1 text-sm"><span>{{ uiText('common.ui.vacancy') }}</span>
-      <select v-model="draft.job_id" :class="field"><option value="">{{ uiText('employer.ui.all-vacancies') }}</option><option v-for="job in vacancyOptions" :key="job.id" :value="job.id">{{ job.title }}</option></select>
-    </label>
+    <FormField :label="uiText('employer.ui.applications-from')"><FormDatePicker v-model="draft.from" /></FormField>
+    <FormField :label="uiText('employer.ui.applications-through')"><FormDatePicker v-model="draft.to" /></FormField>
+    <FormField :label="uiText('common.ui.vacancy')">
+      <FormSelect v-model="draft.job_id" :options="vacancyOptions.map(({ id, title }) => ({ value: id, label: title }))" :placeholder="uiText('employer.ui.all-vacancies')" />
+    </FormField>
     <button type="submit" :class="secondaryButton">{{ uiText('common.ui.apply-filters') }}</button>
   </form>
   <WorkspaceStatus :loading="loading" :error="error" @retry="load">
@@ -59,8 +60,10 @@ const { text: uiText } = useLanguageStore();
         <UiStatCard v-for="(label, name) in data.labels" :key="name" :label="label" :value="data.metrics[name]" />
       </div>
       <div class="grid gap-5 xl:grid-cols-2">
-        <UiChart :title="uiText('employer.ui.applications-by-month')" :data="trend" value-label="Applications" />
-        <UiChart :title="uiText('employer.ui.application-sources')" :data="sources" value-label="Applications" />
+        <UiChart :title="uiText('employer.ui.applications-by-month')" :data="trend"
+          :value-label="uiText('employer.dashboard.applications')" :label-label="uiText('employer.ui.month')" show-table-control />
+        <UiChart :title="uiText('employer.ui.application-sources')" :data="sources"
+          :value-label="uiText('employer.dashboard.applications')" :label-label="uiText('employer.ui.application-sources')" show-table-control />
       </div>
       <UiDataTable :columns="columns" :rows="data.jobs" row-key="label" :caption="uiText('employer.ui.vacancy-results')" :empty-title="uiText('employer.analytics.emptyApplications')" />
       <UiDataTable :columns="recruiterColumns" :rows="data.recruiter_activity" row-key="label" :caption="uiText('employer.ui.recruiter-activity')" :empty-title="uiText('employer.analytics.emptyStageChanges')" />

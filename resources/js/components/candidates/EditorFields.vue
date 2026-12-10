@@ -16,6 +16,7 @@ import FormRichTextEditor from '@/components/forms/FormRichTextEditor.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import FormSkillsSelect from '@/components/forms/FormSkillsSelect.vue';
 import FormTagInput from '@/components/forms/FormTagInput.vue';
+import FormTextList from '@/components/forms/FormTextList.vue';
 import { fetchReferenceOptions } from '@/components/forms/formCatalog';
 import { richTextPlain } from '@/components/forms/richTextContent';
 import { useLanguageStore } from '@/stores/language';
@@ -129,12 +130,14 @@ function issue(field) {
             :label="field.type === 'checkbox' ? undefined : (field.labelKey ? languageStore.text(field.labelKey) : field.label)" :name="field.key"
             :description="field.descriptionKey ? languageStore.text(field.descriptionKey, undefined, { domain: field.domain, limit: field.maxlength }) : field.description"
             :error="issue(field)" :required="field.required && !(field.type === 'language' && model.language && !model.language_code)" :disabled="busy"
-            :class="{ 'md:col-span-2': ['rich-text', 'skills', 'location', 'image', 'file', 'tags'].includes(field.type) }">
+            :class="{ 'md:col-span-2': ['rich-text', 'text-list', 'skills', 'location', 'image', 'file', 'tags'].includes(field.type) }">
             <FormInput v-if="['text', 'url'].includes(field.type)" :model-value="model[field.key]"
                 :type="field.type" :maxlength="field.maxlength" :autocomplete="field.autocomplete" @update:model-value="set(field.key, $event)" />
             <FormRichTextEditor v-else-if="field.type === 'rich-text'" format="json"
                 :model-value="model[`${field.key}_document`] ?? model[field.key] ?? ''"
                 @update:model-value="setNarrative(field.key, $event)" />
+            <FormTextList v-else-if="field.type === 'text-list'" :model-value="model[field.key] ?? []"
+                @update:model-value="set(field.key, $event)" />
             <FormEmailInput v-else-if="field.type === 'email'" :model-value="model[field.key]" :maxlength="field.maxlength" :autocomplete="field.autocomplete"
                 @update:model-value="set(field.key, $event)" />
             <FormPhoneInput v-else-if="field.type === 'phone'" :model-value="model[field.key]"
@@ -159,7 +162,7 @@ function issue(field) {
             <FormLocationSelect v-else-if="field.type === 'location'" :model-value="location" required-level="country"
                 @update:model-value="setLocation" />
             <FormSkillsSelect v-else-if="['skill', 'skills'].includes(field.type)" :model-value="selectedSkills(field)"
-                :max-skills="field.type === 'skill' ? 1 : 50" @update:model-value="setSkills(field, $event)" />
+                :max-skills="field.type === 'skill' ? 1 : 50" :suggest-on-open="field.type === 'skill'" @update:model-value="setSkills(field, $event)" />
             <FormTagInput v-else-if="field.type === 'tags'" :model-value="model[field.key] ?? []"
                 :max-tags="field.maxTags ?? 30" :max-length="field.maxlength ?? 150" @update:model-value="set(field.key, $event)" />
             <FormImageUpload v-else-if="field.type === 'image'" :model-value="model[field.key] ?? null" accept=".jpg,.jpeg,.png,.webp"

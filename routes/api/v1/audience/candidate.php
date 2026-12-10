@@ -2,6 +2,7 @@
 
 use App\Enums\BusinessModule;
 
+BusinessModule::Identity->mount('candidate');
 BusinessModule::Candidates->mount('candidate');
 BusinessModule::CandidateProfiles->mount('candidate');
 BusinessModule::Settings->mount('candidate');

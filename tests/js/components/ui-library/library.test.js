@@ -88,6 +88,19 @@ describe('shared UI library', () => {
         expect(document.activeElement.textContent).toBe('Closed');
     });
 
+    it('follows the reading direction for horizontal tabs inside an RTL region', async () => {
+        const tabs = render(ui.UiTabs, {
+            attrs: { dir: 'rtl' },
+            props: { items: [{ id: 'one', label: 'One' }, { id: 'two', label: 'Two' }, { id: 'three', label: 'Three' }] },
+        });
+
+        await tabs.get('[role="tab"][aria-selected="true"]').trigger('keydown', { key: 'ArrowLeft' });
+        expect(tabs.emitted('update:modelValue').at(-1)).toEqual(['two']);
+        expect(document.activeElement.textContent).toBe('Two');
+        await tabs.get('[role="tab"][aria-selected="true"]').trigger('keydown', { key: 'ArrowRight' });
+        expect(document.activeElement.textContent).toBe('One');
+    });
+
     it('provides keyboard navigation and meaningful selection in a menu', async () => {
         const menu = render(ui.UiDropdown, {
             props: { label: 'Actions', items: [{ id: 'copy', label: 'Copy' }, { id: 'pause', label: 'Pause', disabled: true }, { id: 'close', label: 'Close vacancy' }] },

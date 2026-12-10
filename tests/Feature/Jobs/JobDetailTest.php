@@ -71,4 +71,36 @@ final class JobDetailTest extends TestCase
         $this->getJson($url)->assertOk()->assertJsonPath('data.status', 'active')->assertJsonPath('data.is_public', true)
             ->assertJsonPath('data.accepts_applications', false)->assertJsonPath('data.form.contact', null);
     }
+
+    public function test_detail_exposes_public_verification_without_company_review_metadata(): void
+    {
+        $job = JobListing::factory()->create();
+        $url = '/api/v1/public/jobs/'.$job->slug;
+        $this->getJson($url)->assertOk()->assertJsonPath('data.company.verified', false);
+
+        $job->company->forceFill(['verified_at' => now()])->save();
+        $this->getJson($url)->assertOk()
+            ->assertJsonPath('data.company.verified', true)
+            ->assertJsonMissingPath('data.company.verified_at')
+            ->assertJsonMissingPath('data.company.public_profile');
+    }
+
+    public function test_negotiable_salary_reaches_the_card_only_when_public(): void
+    {
+        $job = JobListing::factory()->create(['title' => 'Negotiable role', 'salary_range' => null]);
+        $details = $job->jobFormDetails()->create(['data' => [
+            'salary' => ['visible' => true, 'negotiable' => true],
+        ]]);
+        $url = '/api/v1/public/jobs?q=Negotiable+role';
+        $this->getJson($url)->assertOk()
+            ->assertJsonPath('data.0.card.salary_negotiable', true)
+            ->assertJsonPath('data.0.card.salary', null);
+
+        $details->update(['data' => ['salary' => ['visible' => false, 'negotiable' => true, 'min' => '1234', 'currency' => 'EUR']]]);
+        $this->getJson($url)->assertOk()
+            ->assertJsonPath('data.0.card.salary_negotiable', false)
+            ->assertJsonPath('data.0.card.salary', null);
+        $this->getJson('/api/v1/public/jobs/'.$job->slug)->assertOk()
+            ->assertJsonPath('data.form.salary', null);
+    }
 }

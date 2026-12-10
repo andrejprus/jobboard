@@ -8,20 +8,27 @@ use App\Enums\CandidateProfiles\LanguageProficiency;
 use App\Enums\CandidateProfiles\ProfileEntryType;
 use App\Enums\CandidateProfiles\RemoteWorkPreference;
 use App\Enums\Companies\CompanyMediaType;
+use App\Enums\Companies\CompanySize;
 use App\Enums\CompanyTeams\CompanyInvitationStatus;
 use App\Enums\CompanyTeams\CompanyPermission;
 use App\Enums\CompanyTeams\TeamMemberRole;
+use App\Enums\Identity\OnboardingOperation;
+use App\Enums\Identity\OnboardingStep;
+use App\Enums\Identity\OnboardingStepState;
 use App\Enums\Identity\DeviceTokenAbility;
 use App\Enums\Jobs\JobCommand;
+use App\Enums\Jobs\JobDiscoveryKind;
 use App\Enums\Jobs\JobPriority;
 use App\Enums\Jobs\JobStatus;
 use App\Enums\Jobs\JobWorkMode;
 use App\Enums\Jobs\SalaryPeriod;
+use App\Enums\Jobs\ScreeningQuestionType;
 use App\Enums\Localization\PublicEnumGroup;
 use App\Enums\Resumes\ResumeFormat;
 use App\Enums\Resumes\ResumeTemplate;
 use App\Enums\Resumes\ResumeVisibility;
 use App\Enums\Settings\ProfileAudience;
+use App\Enums\TranslationManagement\DictionaryTranslationField;
 use App\Enums\TranslationManagement\TranslationDomain;
 use App\Enums\TranslationManagement\TranslationExchangeFormat;
 use App\Enums\TranslationManagement\TranslationProvider;
@@ -36,9 +43,13 @@ use App\Http\Middleware\Identity\RequireDeviceToken;
 use App\Http\Responses\ApiContract;
 use App\Models\Skills\SkillSynonym;
 use App\Rules\CandidateProfiles\ProfileSchema;
+use App\Services\Resumes\ResumeDocument;
 use App\Services\Settings\CandidateVisibility;
+use App\Services\TranslationManagement\DictionaryTranslationCatalog;
 use App\Services\TranslationManagement\Providers\ProviderCredentialStore;
 use App\Services\TranslationManagement\TranslationExchange;
+use App\Support\CandidateProfiles\WorkAchievements;
+use App\Support\Settings\PlatformUiSettings;
 use Dedoc\Scramble\Support\EnumTransformer;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Route as Router;
@@ -139,6 +150,19 @@ $responses['BinaryDownload'] = ['description' => 'Файл или поток д�
 ]];
 
 $schemas = array_map('schema', $core['schemas']);
+$platformUiDefaults = PlatformUiSettings::values();
+foreach ($platformUiDefaults as $key => $default) {
+    $schemas['PlatformUiPreferences']['properties'][$key]['default'] = $default;
+}
+foreach (PlatformUiSettings::OPTIONS as $key => $options) {
+    $schemas['PlatformUiPreferences']['properties'][$key]['enum'] = $options;
+    $schemas['PlatformSettingsChanges']['properties'][$key]['enum'] = $options;
+}
+$schemas['PlatformSettingsChanges']['properties']['maintenance_banner']['anyOf'][0]['maxLength'] = 500;
+$schemas['PlatformSettingsChanges']['properties']['max_active_jobs_per_employer'] += ['minimum' => 0, 'maximum' => 10000];
+$schemas['PlatformSettingsChanges']['propertyNames'] = ['anyOf' => [
+    ['not' => ['pattern' => '^ui_']], ['enum' => array_keys($platformUiDefaults)],
+]];
 $schemas['JobEditorFormInput']['allOf'][1]['properties']['work_mode'] = enumSchema(JobWorkMode::class);
 $schemas['JobEditorConditions']['properties']['application_deadline']['description'] = 'Крайний срок подачи отклика в ISO 8601 со смещением или Z. Прежняя дата YYYY-MM-DD действует до конца дня.';
 $schemas['JobEditorConditions']['properties']['weekly_hours']['description'] = 'Число часов больше 0 и до 168 включительно.';
@@ -150,11 +174,39 @@ $schemas['PublicEnumGroupName']['properties']['group'] = $publicEnumGroup;
 $schemas['PublicEnumGroup']['properties']['group'] = $publicEnumGroup;
 $translationStatus = enumSchema(TranslationStatus::class);
 $translationSource = enumSchema(TranslationSource::class);
+$onboardingStep = enumSchema(OnboardingStep::class);
+$schemas['OnboardingResponse']['properties']['data']['properties']['current_step'] = ['anyOf' => [$onboardingStep, ['type' => 'null']]];
+$schemas['OnboardingResponse']['properties']['data']['properties']['steps']['items']['properties']['id'] = $onboardingStep;
+$schemas['OnboardingResponse']['properties']['data']['properties']['steps']['items']['properties']['status'] = enumSchema(OnboardingStepState::class);
+$schemas['OnboardingUpdate']['properties']['operation'] = enumSchema(OnboardingOperation::class);
+$schemas['OnboardingUpdate']['properties']['step'] = $onboardingStep;
+$schemas['OnboardingUpdate']['properties']['version']['minimum'] = 0;
+$discoveryKind = enumSchema(JobDiscoveryKind::class);
+$discoveryRoot = enumSchema(JobDiscoveryKind::class, [JobDiscoveryKind::Categories, JobDiscoveryKind::Countries]);
+$schemas['JobDiscoveryNode']['properties']['kind'] = $discoveryKind;
+$schemas['JobDiscoveryResponse']['properties']['data']['properties']['kind'] = $discoveryKind;
+$schemas['JobDiscoveryResponse']['properties']['data']['properties']['root'] = $discoveryRoot;
+$schemas['JobDiscoveryResponse']['properties']['data']['properties']['children_kind'] = ['anyOf' => [$discoveryKind, ['type' => 'null']]];
 $schemas['TranslationEntry']['properties']['domain'] = enumSchema(TranslationDomain::class);
 $schemas['TranslationEntry']['properties']['status'] = $translationStatus;
 $schemas['TranslationEntry']['properties']['source'] = ['anyOf' => [$translationSource, ['type' => 'null']]];
 $schemas['TranslationEntry']['properties']['message_format']['enum'] = ['plain_text', 'laravel_message', 'laravel_plural', 'vue_message'];
 $schemas['TranslationEntry']['properties']['reference_status']['enum'] = ['static', 'dynamic', 'unknown'];
+$schemas['PublicTranslationsResponse']['properties']['data']['properties']['plural_locales'] += [
+    'additionalProperties' => ['type' => 'string'],
+    'description' => 'Локаль грамматики для унаследованной строки с формами множественного числа. Ключи совпадают с entries.',
+];
+$schemas['DictionaryTranslationKind']['properties']['id']['enum'] = DictionaryTranslationCatalog::kinds();
+$schemas['DictionaryTranslationKind']['properties']['fields']['items'] = enumSchema(DictionaryTranslationField::class);
+$schemas['DictionaryTranslationRow']['allOf'][1]['properties']['domain'] = enumSchema(TranslationDomain::class, [TranslationDomain::Dictionaries]);
+$schemas['DictionaryTranslationRevision']['properties']['status'] = $translationStatus;
+$schemas['DictionaryTranslationRevision']['properties']['previous_status'] = $translationStatus;
+$schemas['DictionaryTranslationRevision']['properties']['source'] = $translationSource;
+$schemas['DictionaryTranslationDraftInput']['properties']['text']['maxLength'] = DictionaryTranslationField::Description->textLimit();
+$schemas['TranslationMemorySearchInput']['properties']['domain'] = ['anyOf' => [enumSchema(TranslationDomain::class), ['type' => 'null']]];
+$schemas['TranslationMemoryMatch']['properties']['domain'] = enumSchema(TranslationDomain::class);
+$schemas['TranslationMemoryMatch']['properties']['match']['enum'] = ['exact', 'similar'];
+$schemas['TranslationMemoryMatch']['properties']['score'] += ['minimum' => 1, 'maximum' => 100];
 $schemas['TranslationUsageLocation']['properties']['kind']['enum'] = ['static', 'group', 'dynamic'];
 $schemas['TranslationAuditDomain']['properties']['domain'] = enumSchema(TranslationDomain::class);
 $schemas['MachineTranslationProvider']['properties']['id'] = enumSchema(TranslationProvider::class);
@@ -163,7 +215,8 @@ $schemas['MachineTranslationTask']['properties']['selection'] = enumSchema(Trans
 $schemas['MachineTranslationTask']['properties']['status'] = enumSchema(TranslationTaskStatus::class);
 $schemas['MachineTranslationPreviewInput']['properties']['provider'] = enumSchema(TranslationProvider::class);
 $schemas['MachineTranslationPreviewInput']['properties']['selection'] = enumSchema(TranslationTaskSelection::class);
-$schemas['MachineTranslationPreviewInput']['properties']['domain'] = ['anyOf' => [enumSchema(TranslationDomain::class), ['type' => 'null']]];
+$machineDomains = array_values(array_filter(TranslationDomain::cases(), static fn ($domain) => $domain !== TranslationDomain::Dictionaries));
+$schemas['MachineTranslationPreviewInput']['properties']['domain'] = ['anyOf' => [enumSchema(TranslationDomain::class, $machineDomains), ['type' => 'null']]];
 $schemas['MachineTranslationPreviewInput']['properties']['keys'] += ['minItems' => 1, 'uniqueItems' => true];
 $schemas['MachineTranslationPreviewInput']['properties']['keys']['maxItems'] = PlanMachineTranslation::MAX_KEYS;
 $schemas['MachineTranslationPreviewInput']['if'] = ['properties' => ['selection' => ['const' => TranslationTaskSelection::Selected->value]]];
@@ -191,6 +244,9 @@ foreach (['created_at', 'resolved_at'] as $timestamp) {
 }
 $schemas['CompanyInvitationToken']['properties']['token'] += ['pattern' => '^[0-9a-f]{64}$', 'writeOnly' => true];
 $schemas['CompanyInvitation']['properties']['status'] = enumSchema(CompanyInvitationStatus::class);
+$companySize = ['anyOf' => [enumSchema(CompanySize::class), ['type' => 'null']]];
+$schemas['CompanyProfileChanges']['properties']['company_size'] = $companySize;
+$schemas['PublicCompanyProfile']['properties']['company_size'] = $companySize;
 $teamRoles = enumSchema(TeamMemberRole::class);
 $delegableTeamRoles = enumSchema(TeamMemberRole::class, TeamMemberRole::delegable());
 $companyPermission = enumSchema(CompanyPermission::class);
@@ -214,6 +270,7 @@ foreach (['social_links', 'additional_social_links', 'office_photos', 'company_l
     $schemas['CompanyProfileChanges']['properties'][$field] = ['anyOf' => [$list, ['type' => 'null']]];
 }
 $schemas['ResumeMetadata']['properties']['title']['maxLength'] = 150;
+$schemas['PublicScreeningQuestion']['properties']['type'] = enumSchema(ScreeningQuestionType::class);
 $schemas['ResumeMetadata']['properties']['language']['maxLength'] = 42;
 $schemas['ResumeMetadata']['properties']['visibility'] = enumSchema(ResumeVisibility::class);
 $schemas['ResumeAccessEvent']['properties']['kind']['enum'] = ['resume_view', 'resume_download'];
@@ -225,6 +282,12 @@ $schemas['CandidateApplicationTimelineEvent']['properties']['status']['enum'] = 
 $schemas['CandidateResume']['properties']['visibility'] = enumSchema(ResumeVisibility::class, ResumeVisibility::canonicalCases());
 $schemas['CandidateResumeVersion']['properties']['format'] = enumSchema(ResumeFormat::class);
 $schemas['CandidateResumeVersion']['properties']['template'] = ['anyOf' => [enumSchema(ResumeTemplate::class), ['type' => 'null']]];
+$schemas['ResumeDraftPreview']['properties']['template'] = enumSchema(ResumeTemplate::class);
+$schemas['ResumeDraftPreview']['properties']['language']['maxLength'] = 42;
+$schemas['ResumeBuilderContent']['properties']['name']['maxLength'] = 150;
+foreach (['headline' => 150, 'contacts' => 2000, ...ResumeDocument::NARRATIVE_LIMITS] as $field => $limit) {
+    $schemas['ResumeBuilderContent']['properties'][$field]['anyOf'][0]['maxLength'] = $limit;
+}
 foreach (['CandidatePrivacySettings', 'CandidatePrivacyChanges'] as $schema) {
     $schemas[$schema]['properties']['profile_audience'] = enumSchema(
         ProfileAudience::class, ProfileAudience::profileCases(),
@@ -252,6 +315,9 @@ foreach (['expected_salary_period' => array_column(SalaryPeriod::cases(), 'value
 }
 $schemas['CandidatePreferencePoint']['properties']['latitude'] += ['minimum' => -90, 'maximum' => 90];
 $schemas['CandidatePreferencePoint']['properties']['longitude'] += ['minimum' => -180, 'maximum' => 180];
+$schemas['CandidatePrivateProfileResponse']['properties']['data']['properties']['job_search_status'] = [
+    'anyOf' => [enumSchema(JobSearchStatus::class), ['type' => 'null']],
+];
 unset($preferenceFields);
 foreach (['first_name' => 100, 'last_name' => 100, 'headline' => 150, 'professional_summary' => ProfileSchema::PROFILE_NARRATIVE_LIMITS['about']] as $field => $limit) {
     $schemas['CandidateProfileFields']['properties'][$field]['maxLength'] = $limit;
@@ -259,6 +325,17 @@ foreach (['first_name' => 100, 'last_name' => 100, 'headline' => 150, 'professio
 foreach (['company_name' => 150, 'job_title' => 150, 'description' => ProfileSchema::ENTRY_NARRATIVE_LIMITS['work']['description']] as $field => $limit) {
     $schemas['WorkExperienceDetails']['properties'][$field]['maxLength'] = $limit;
 }
+$schemas['WorkAchievementItems']['maxItems'] = WorkAchievements::MAX_ITEMS;
+$schemas['WorkAchievementItems']['items'] += ['minLength' => 1, 'maxLength' => WorkAchievements::MAX_ITEM_LENGTH];
+$schemas['WorkExperienceInput'] = $schemas['WorkExperienceDetails'];
+$schemas['WorkExperienceInput']['properties']['achievement_items'] = [
+    'anyOf' => [reference('schemas', 'WorkAchievementItems'), ['type' => 'null']],
+    'description' => 'Список заменяет прежние достижения. Пустой список или null очищает поле. До 5000 символов в сумме.',
+];
+$schemas['WorkExperienceInput']['properties']['achievements'] = [
+    'anyOf' => [reference('schemas', 'WorkAchievementItems'), ['type' => 'string', 'maxLength' => WorkAchievements::MAX_LENGTH], ['type' => 'null']],
+    'description' => 'Совместимый текст или список достижений. При передаче обоих полей используется achievement_items.',
+];
 $schemas['CandidateEducationDetails']['properties']['institution_name']['maxLength'] = 200;
 $schemas['CandidateEvidenceIds']['uniqueItems'] = true;
 $schemas['CandidateEvidenceIds']['items']['minimum'] = 1;
@@ -371,8 +448,19 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
             if ($name === 'audience.admin.translation-workspace.transition') {
                 $schema = enumSchema(TranslationTransition::class);
             }
+            if ($parameter === 'kind' && str_starts_with($name, 'audience.public.job-discovery.')) {
+                $schema = $name === 'audience.public.job-discovery.index' ? $discoveryRoot : $discoveryKind;
+            }
             if ($name === 'audience.admin.content.transition' && $parameter === 'transition') {
                 $schema = enumSchema(TranslationTransition::class, array_filter(TranslationTransition::cases(), static fn ($transition) => $transition !== TranslationTransition::Reset));
+            }
+            if (str_starts_with($name, 'audience.admin.translation-workspace.dictionaries.')) {
+                $schema = match ($parameter) {
+                    'field' => enumSchema(DictionaryTranslationField::class),
+                    'kind' => ['type' => 'string', 'enum' => DictionaryTranslationCatalog::kinds()],
+                    'transition' => enumSchema(TranslationTransition::class, array_values(array_filter(TranslationTransition::cases(), static fn ($transition) => $transition !== TranslationTransition::Reset))),
+                    default => $schema,
+                };
             }
             if (isset($route->wheres[$parameter])) {
                 $schema['pattern'] = '^(?:'.$route->wheres[$parameter].')$';
@@ -467,6 +555,9 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
         }
         if (in_array($name, ['audience.candidate.profile.entries.store', 'audience.candidate.profile.entries.update'], true)) {
             $creating = $name === 'audience.candidate.profile.entries.store';
+            $workDetails = reference('schemas', 'WorkExperienceDetails');
+            $entryInputTypes = array_map(fn (array $schema) => $schema === $workDetails ? reference('schemas', 'WorkExperienceInput') : $schema,
+                $schemas['CandidateProfileEntry']['properties']['details']['anyOf']);
             $operation['requestBody'] = ['required' => true, 'content' => [
                 'application/json' => jsonMedia([
                     'type' => 'object',
@@ -475,7 +566,7 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
                         'type' => enumSchema(ProfileEntryType::class),
                         'data' => ['type' => 'object',
                             'description' => 'Поля записи соответствующего типа. Объект также принимает совместимые имена полей.',
-                            'anyOf' => $schemas['CandidateProfileEntry']['properties']['details']['anyOf']],
+                            'anyOf' => $entryInputTypes],
                     ],
                 ]),
                 'multipart/form-data' => jsonMedia(['type' => 'object', 'properties' => [
@@ -609,8 +700,8 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
             $successful = ['description' => 'Фотография соискателя.', 'headers' => $headers,
                 'content' => array_fill_keys(['image/jpeg', 'image/png', 'image/webp'], jsonMedia(['type' => 'string', 'format' => 'binary'])),
             ];
-        } elseif ($name === 'audience.candidate.resumes.versions.pdf') {
-            $successful = ['description' => 'PDF созданной в редакторе версии резюме.', 'headers' => $headers,
+        } elseif (in_array($name, ['audience.candidate.resumes.versions.pdf', 'audience.candidate.resumes.preview'], true)) {
+            $successful = ['description' => 'PDF из конструктора резюме.', 'headers' => $headers,
                 'content' => ['application/pdf' => jsonMedia(['type' => 'string', 'format' => 'binary'])]];
         } elseif ($name === 'audience.candidate.resumes.versions.download') {
             $successful = ['description' => 'Файл резюме или его закрытый предпросмотр.', 'headers' => $headers,
@@ -659,7 +750,7 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
             $operation['responses']['410'] = reference('responses', 'Response410');
         }
 
-        if ($name === 'audience.employer.job-form.drafts.store') {
+        if (in_array($name, ['audience.employer.job-form.drafts.store', 'audience.employer.candidates.invite', 'audience.employer.messages.start'], true)) {
             $operation['responses']['200'] = $successful;
         }
         if ($conditional) {

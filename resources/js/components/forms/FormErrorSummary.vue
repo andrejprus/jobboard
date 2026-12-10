@@ -8,6 +8,7 @@ const props = defineProps({
     fieldIds: { type: Object, default: () => ({}) },
     title: String,
     focusOnError: Boolean,
+    onFieldFocus: Function,
 });
 
 const heading = ref(null);
@@ -30,11 +31,12 @@ watch(messages, async () => {
     }
 }, { immediate: true });
 
-function focusField(event, targetId) {
-    const element = document.getElementById(targetId);
-    if (!element) return;
-    event.preventDefault();
-    element.focus();
+function focusField(entry) {
+    if (props.onFieldFocus && entry.field) {
+        props.onFieldFocus(entry.field);
+        return;
+    }
+    document.getElementById(entry.id)?.focus();
 }
 </script>
 
@@ -43,7 +45,7 @@ function focusField(event, targetId) {
         <h2 :id="id" ref="heading" tabindex="-1" class="form-label"><slot name="title">{{ title ?? t('auth.failure.validation') }}</slot></h2>
         <ul>
             <li v-for="(entry, index) in messages" :key="index">
-                <a v-if="entry.id" :href="`#${encodeURIComponent(entry.id)}`" @click="focusField($event, entry.id)">{{ entry.message }}</a>
+                <button v-if="entry.id" type="button" @click="focusField(entry)">{{ entry.message }}</button>
                 <span v-else>{{ entry.message }}</span>
             </li>
         </ul>

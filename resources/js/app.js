@@ -14,7 +14,7 @@ app.use(createPinia())
 const language = useLanguageStore()
 const auth = useAuthStore()
 language.install(app)
-router.beforeResolve((route) => language.prepare(routeLanguageGroups(route), auth.user))
+router.beforeResolve((route) => language.prepare(routeLanguageGroups(route), auth.user, route.meta.discovery ? route.query.lang : undefined))
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') void language.revalidate().catch(() => undefined);
 });

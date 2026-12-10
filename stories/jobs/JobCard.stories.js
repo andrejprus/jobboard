@@ -1,18 +1,7 @@
-import { setup } from '@storybook/vue3-vite';
 import { expect } from 'storybook/test';
 import { h, ref } from 'vue';
-import { createMemoryHistory, createRouter } from 'vue-router';
 import JobCard from '@/components/jobs/JobCard.vue';
 import { narrowViewport } from '../ui/storyExamples';
-
-const Destination = { render: () => null };
-setup((app) => app.use(createRouter({
-    history: createMemoryHistory(),
-    routes: [
-        { path: '/', component: Destination },
-        { path: '/jobs/:slug', name: 'job-details', component: Destination },
-    ],
-})));
 
 const job = {
     id: 1,
@@ -54,7 +43,7 @@ export const Default = {
         favorite.focus();
         await userEvent.keyboard('{Enter}');
         await expect(favorite).toHaveAttribute('aria-pressed', 'true');
-        await expect(canvas.getByRole('link', { name: 'Apply' })).toHaveAttribute('href', '/jobs/platform-engineer#apply');
+        await expect(canvas.getByRole('link', { name: 'Apply' })).toHaveAttribute('href', '/jobs/platform-engineer?action=apply');
     },
 };
 

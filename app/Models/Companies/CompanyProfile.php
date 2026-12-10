@@ -17,6 +17,8 @@ class CompanyProfile extends Model
 
     public $incrementing = false;
 
+    public const int DESCRIPTION_LIMIT = 20000;
+
     public const FIELDS = [
         'legal_name', 'registration_number', 'vat_number', 'country', 'country_code', 'region_id', 'city_id', 'legal_address', 'office_address',
         'industry', 'size', 'employee_count', 'founded_year', 'phone', 'email', 'social_links',

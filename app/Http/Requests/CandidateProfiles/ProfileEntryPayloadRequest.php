@@ -9,6 +9,7 @@ use App\Rules\CandidateProfiles\ProfileTaxonomy;
 use App\Rules\Resumes\ResumeFields;
 use App\Services\ContentManagement\RichTextDocument;
 use App\Support\CandidateProfiles\ProfileInput;
+use App\Support\CandidateProfiles\WorkAchievements;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
@@ -90,9 +91,13 @@ abstract class ProfileEntryPayloadRequest extends FormRequest
                 if ($errors !== []) {
                     throw ValidationException::withMessages($errors);
                 }
-                $changed = RichTextDocument::withPlainFields(
-                    array_intersect_key($fields, $changes), ProfileSchema::ENTRY_NARRATIVE_LIMITS[$type] ?? [],
-                );
+                $changed = array_intersect_key($fields, $changes);
+                if ($type === 'work' && array_key_exists('achievement_items', $changed)) {
+                    $changed['achievements_document'] = WorkAchievements::document($changed['achievement_items'] ?? []);
+                    $changed['achievements'] = null;
+                    unset($changed['achievement_items']);
+                }
+                $changed = RichTextDocument::withPlainFields($changed, ProfileSchema::ENTRY_NARRATIVE_LIMITS[$type] ?? []);
                 $this->changes = new ProfileEntryChanges($changed, array_keys($rules));
             } catch (ValidationException $exception) {
                 throw ProfileInput::entryErrors($type, $exception->errors());

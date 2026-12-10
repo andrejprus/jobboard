@@ -21,6 +21,8 @@ final class ResumeDocument
         'experience' => 10000,
         'education' => 6000,
         'skills' => 4000,
+        'languages' => 4000,
+        'certifications' => 6000,
     ];
 
     public static function persist(ResumeDocumentData $input, ?string $language = null): array
@@ -67,6 +69,11 @@ final class ResumeDocument
         $renderer->render();
 
         return $renderer->output();
+    }
+
+    public static function previewPdf(array $content, ResumeTemplate $template, string $language): string
+    {
+        return self::toPdf(self::withPlainNarrative($content), $template, $language);
     }
 
     public static function docxPreview(string $path, ?string $documentLanguage = null): ?string
@@ -138,6 +145,8 @@ final class ResumeDocument
             'experience' => 'resumes.sections.experience',
             'education' => 'resumes.sections.education',
             'skills' => 'resumes.sections.skills',
+            'languages' => 'resumes.sections.languages',
+            'certifications' => 'resumes.sections.certifications',
         ] as $key => $translationKey) {
             if (filled($content[$key] ?? null)) {
                 $label = e(__($translationKey, [], $labelLocale));
@@ -149,7 +158,7 @@ final class ResumeDocument
         $serif = $template === ResumeTemplate::Classic;
         $font = $pdf ? ($serif ? 'DejaVu Serif, serif' : 'DejaVu Sans, sans-serif') : ($serif ? 'Georgia, serif' : 'system-ui, sans-serif');
         $width = $template === ResumeTemplate::Compact ? '620px' : '760px';
-        $lineHeight = $template === 'compact' ? '1.35' : '1.5';
+        $lineHeight = $template === ResumeTemplate::Compact ? '1.35' : '1.5';
 
         return <<<HTML
 <!doctype html>

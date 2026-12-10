@@ -21,28 +21,22 @@ final readonly class DictionaryTranslationCatalog
     public function groups(): array
     {
         return array_map(static fn (string $kind): array => [
-            'id' => $kind, 'fields' => array_column(self::fields($kind), 'value'),
+            'id' => $kind, 'fields' => array_column(DictionaryTranslationField::cases(), 'value'),
         ], self::kinds());
     }
 
     /** @return list<string> */
     public static function kinds(): array
     {
-        return array_values(array_merge(
+        return array_merge(
             array_diff(ReferenceCatalog::KINDS, ReferenceCatalog::READ_ONLY_KINDS),
             array_keys(GeographicReferences::KINDS),
-        ));
-    }
-
-    /** @return list<DictionaryTranslationField> */
-    private static function fields(string $kind): array
-    {
-        return isset(GeographicReferences::KINDS[$kind]) ? [DictionaryTranslationField::Name] : DictionaryTranslationField::cases();
+        );
     }
 
     public function get(string $kind, int $id, DictionaryTranslationField $field): DictionaryTranslationTarget
     {
-        abort_unless(in_array($kind, self::kinds(), true) && in_array($field, self::fields($kind), true), 404);
+        abort_unless(in_array($kind, self::kinds(), true), 404);
 
         return $this->target($kind, $this->references->find($kind, $id), $field) ?? abort(404);
     }
@@ -51,7 +45,7 @@ final readonly class DictionaryTranslationCatalog
     public function targets(string $kind, object $record): array
     {
         $targets = [];
-        foreach (self::fields($kind) as $field) {
+        foreach (DictionaryTranslationField::cases() as $field) {
             if (($target = $this->target($kind, $record, $field)) !== null) {
                 $targets[$field->value] = $target;
             }
@@ -78,7 +72,10 @@ final readonly class DictionaryTranslationCatalog
         $translations = [$locale => $text] + $target->translations;
         $kind = $target->kind;
         if (isset(GeographicReferences::KINDS[$kind])) {
-            $this->writeGeography->publishNameTranslations(GeographicReferences::KINDS[$kind], $target->id, $translations);
+            $this->writeGeography->publishTranslations(GeographicReferences::KINDS[$kind], $target->id, ...match ($target->field) {
+                DictionaryTranslationField::Name => ['labels' => $translations],
+                DictionaryTranslationField::Description => ['descriptionLabels' => $translations],
+            });
 
             return;
         }

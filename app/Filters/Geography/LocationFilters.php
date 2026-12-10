@@ -3,8 +3,9 @@
 namespace App\Filters\Geography;
 
 use App\Models\Geography\City;
-use App\Rules\Geography\ValidLocationHierarchy;
+use App\Models\Geography\Country;
 use App\Rules\Fields;
+use App\Rules\Geography\ValidLocationHierarchy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;
 
@@ -59,13 +60,17 @@ final class LocationFilters
 
             // Legacy jobs only have display names. An unscoped or ambiguous city text is insufficient for a regional match.
             if ($region === null || $city !== null) {
-                $matches->orWhere(fn (Builder $legacy) => $legacy
-                    ->whereDoesntHave('jobFormDetails', fn (Builder $form) => $form->whereNotNull('data->location->country'))
-                    ->whereIn('job_listings.country', [$country->code, $country->name, $country->native_name])
+                $matches->orWhere(fn (Builder $legacy) => self::legacyJobs($legacy, $country)
                     ->when($region !== null, fn (Builder $location) => $location->whereNotExists(self::duplicateCity($city)))
                     ->when($city !== null, fn (Builder $location) => $location->where('job_listings.city', $city->name)));
             }
         });
+    }
+
+    public static function legacyJobs(Builder $query, Country $country): Builder
+    {
+        return $query->whereDoesntHave('jobFormDetails', fn (Builder $form) => $form->whereNotNull('data->location->country'))
+            ->whereIn('job_listings.country', [$country->code, $country->name, $country->native_name]);
     }
 
     public static function candidates(Builder $query, array $place): Builder

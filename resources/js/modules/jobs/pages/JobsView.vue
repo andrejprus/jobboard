@@ -1,5 +1,5 @@
 <script setup>
-import { JobManagementSort, ModerationStatus, SortDirection } from '@/generated/enums';
+import { JobLifecycle, JobManagementSort, ModerationStatus, SortDirection } from '@/generated/enums';
 import { computed, inject, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useLanguageStore } from '@/stores/language';
@@ -21,6 +21,7 @@ import StateBlock from '@/components/feedback/StateBlock.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import JobManagementDialog from '../components/JobManagementDialog.vue';
 import JobManagementMetrics from '../components/JobManagementMetrics.vue';
+import JobDraftsTable from '../components/JobDraftsTable.vue';
 import { formatJobSalary } from '../utils/jobPresentation';
 import { jobActionLabels, jobBulkActions, jobLifecycleStates, jobManagementSorts, jobPriorities } from '../utils/management';
 
@@ -149,7 +150,7 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
 <template>
   <PageHeader :title="t('employer.ui.vacancies')" :description="t('employer.jobs.intro')">
     <template v-if="canManage" #actions>
-      <UiButton :to="scoped('/employer/jobs/drafts')" variant="secondary">{{ t('employer.ui.my-drafts') }}</UiButton>
+      <UiButton :to="scoped('/employer/jobs', { lifecycle: JobLifecycle.Draft })" variant="secondary">{{ t('employer.ui.my-drafts') }}</UiButton>
       <UiButton v-if="canCreate" :to="scoped('/employer/jobs/new')">
         <template #leading><UiIcon name="add" size="button" /></template>{{ t('common.ui.create-vacancy') }}
       </UiButton>
@@ -160,7 +161,7 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
       <FormInput v-model="current.search" type="search" :maxlength="150" />
     </FormField>
     <FormField id="job-management-status" :label="t('common.ui.status')">
-      <FormSelect v-model="current.lifecycle" :options="[{ value: '', label: t('common.ui.all-statuses') }, ...jobLifecycleStates.map((value) => ({ value, label: humanize(value) }))]" />
+      <FormSelect v-model="current.lifecycle" :options="[{ value: '', label: t('common.ui.all-statuses') }, ...jobLifecycleStates.map((value) => ({ value, label: lifecycleLabel(value) }))]" />
     </FormField>
     <FormField id="job-management-priority" :label="t('common.ui.priority')">
       <FormSelect v-model="current.priority" :options="[{ value: '', label: t('jobs.ui.any') }, ...jobPriorities.map((value) => ({ value, label: humanize(value) }))]" />
@@ -170,6 +171,11 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
       <UiButton variant="secondary" @click="clear">{{ t('employer.jobs.reset') }}</UiButton>
     </div>
   </form>
+
+  <section v-if="state === JobLifecycle.Draft && canManage" aria-labelledby="job-management-personal-drafts" class="mb-6 space-y-3">
+    <h2 id="job-management-personal-drafts" class="text-section-title font-semibold text-strong">{{ t('jobForm.ui.my-vacancy-drafts') }}</h2>
+    <JobDraftsTable new-only :search="search" />
+  </section>
 
   <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
     <div class="flex flex-wrap gap-2">

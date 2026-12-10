@@ -12,6 +12,7 @@ export { default as UiCommandPalette } from '../overlays/UiCommandPalette.vue';
 export { default as UiConfirmDialog } from '../overlays/UiConfirmDialog.vue';
 export { default as UiContainer } from './UiContainer.vue';
 export { default as UiDataTable } from '../tables/UiDataTable.vue';
+export { default as UiDescriptionList } from '../data-display/UiDescriptionList.vue';
 export { default as UiDivider } from './UiDivider.vue';
 export { default as UiDrawer } from '../overlays/UiDrawer.vue';
 export { default as UiDropdown } from '../overlays/UiDropdown.vue';

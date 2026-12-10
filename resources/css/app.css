@@ -1,6 +1,6 @@
 @import 'tailwindcss' source(none);
 /* Shared by the application and Storybook. Sass has a separate entry. */
-@import '@fontsource-variable/inter/standard.css';
+@import '@fontsource-variable/inter';
 @import '@fontsource-variable/noto-sans-arabic';
 @import './themes/light.css';
 @import './tokens.css';
@@ -17,3 +17,7 @@
 @source '../**/*.ts';
 @source '../**/*.vue';
 @source '../**/*.scss';
+
+@layer base {
+  html { scrollbar-gutter: stable; }
+}

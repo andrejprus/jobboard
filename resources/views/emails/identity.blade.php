@@ -1,4 +1,4 @@
-<x-mail::message>
+<x-mail-message :copyright="$mailTranslator->get('runtime.mail.copyright', ['year' => now()->year, 'application' => config('app.name')])">
 # {{ $mailTranslator->get('notifications.account.greeting') }}
 
 @foreach ($introLines as $line)
@@ -20,4 +20,4 @@
 {{ $mailTranslator->get('notifications.account.link_help', ['action' => $actionText]) }}
 <span class="break-all">[{{ $displayableActionUrl }}]({{ $actionUrl }})</span>
 </x-slot:subcopy>
-</x-mail::message>
+</x-mail-message>

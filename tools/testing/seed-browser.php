@@ -3,8 +3,10 @@
 use App\Models\Companies\Company;
 use App\Models\Geography\City;
 use App\Models\Messaging\Conversation;
+use App\Models\SavedSearches\SavedSearch;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
+use App\Services\JobCategories\ReferenceCatalog;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
@@ -62,7 +64,12 @@ $job->update([
     'salary_range' => '2,500.01 – 3,200 EUR monthly', 'currency' => 'EUR', 'published_at' => now(),
 ]);
 $vilnius = City::query()->where('name', 'Vilnius')->firstOrFail();
+$references = $app->make(ReferenceCatalog::class);
+$category = $references->write('categories', $job->category_id, ['active' => true]);
+$subcategory = $references->write('subcategories', null, ['name' => 'Platform infrastructure', 'parent_id' => $category->registry_id]);
+$references->write('professions', null, ['name' => 'Platform Engineer', 'parent_id' => $subcategory->id]);
 $job->jobFormDetails()->create(['data' => [
+    'subcategory_id' => $subcategory->id,
     'work_format' => 'hybrid', 'career_level' => 'senior', 'summary' => 'Build accessible hiring tools.',
     'responsibilities' => ['Design reliable platform services.'],
     'requirements' => ['Commercial PHP experience.'],
@@ -80,7 +87,11 @@ $job->jobFormDetails()->create(['data' => [
     'salary' => ['visible' => true, 'min' => '2500.01', 'max' => '3200', 'currency' => 'EUR', 'period' => 'monthly', 'basis' => 'gross'],
 ]]);
 $related = $employer->company->jobs()->whereKeyNot($job->id)->firstOrFail();
-$related->update(['title' => 'Infrastructure Specialist E2E', 'category_id' => $job->category_id]);
+$related->update(['title' => 'Infrastructure Specialist E2E', 'category_id' => $job->category_id, 'published_at' => now()]);
+SavedSearch::query()->create([
+    'user_id' => $candidate->id, 'title' => 'Infrastructure watch', 'filters' => ['q' => 'Infrastructure Specialist E2E'],
+    'created_at' => now()->subDay(),
+]);
 $job->skills()->syncWithoutDetaching([Skill::query()->where('name', 'Laravel')->value('id')]);
 $thread = Conversation::create([
     'employer_id' => $employer->id,

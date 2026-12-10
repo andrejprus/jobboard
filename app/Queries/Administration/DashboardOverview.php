@@ -18,9 +18,15 @@ final class DashboardOverview
 
     public function filters(): array
     {
+        $locale = app()->getLocale();
+        $fallbackLocale = app('translator')->getFallback();
+
         return [
             'categories' => $this->catalog->entries('categories')->limit(500)->get()
-                ->map(fn ($item) => ['id' => $item->id, 'name' => $item->name]),
+                ->map(fn ($item) => [
+                    'id' => $item->id,
+                    'name' => ReferenceCatalog::label($item, $locale, $fallbackLocale),
+                ]),
             'companies' => DB::table('companies')->orderBy('name')->limit(500)->get(['id', 'name']),
         ];
     }

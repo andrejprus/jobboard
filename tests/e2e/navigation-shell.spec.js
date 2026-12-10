@@ -2,12 +2,45 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { signIn } from './helpers';
 
+for (const [cabinet, account, routes] of [
+    ['candidate', 'seeker', ['/candidate', '/candidate/settings']],
+    ['employer', 'employer', ['/employer', '/employer/alerts']],
+    ['admin', 'admin', ['/admin', '/admin/contact-messages']],
+]) {
+    test(`${cabinet} workspace keeps its page edge aligned with its header`, async ({ page }) => {
+        await signIn(page, account);
+
+        for (const width of [1600, 390]) {
+            await page.setViewportSize({ width, height: 900 });
+            for (const route of routes) {
+                await page.goto(route);
+                await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
+                const sides = await page.evaluate(() => {
+                    const rightEdge = (element) => element.getBoundingClientRect().right - parseFloat(getComputedStyle(element).paddingRight);
+                    const bar = document.querySelector('.candidate-header > .ui-container, .employer-topbar, .admin-topbar');
+                    const main = document.querySelector('main');
+                    return { bar: rightEdge(bar), main: rightEdge(main),
+                        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+                });
+                expect(sides.main).toBeCloseTo(sides.bar, 0);
+                expect(sides.overflow).toBe(false);
+            }
+        }
+    });
+}
+
 test('public footer links reach help and published legal documents on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.route('**/api/v1/public/content/privacy?*', (route) => route.fulfill({ json: { data: {
         title: 'Published privacy fixture', body: 'The current published privacy document.',
     } } }));
     await page.goto('/jobs');
+    await expect(page.getByTestId('skip-link')).toBeAttached();
+    await page.keyboard.press('Tab');
+    await expect(page.getByTestId('skip-link')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('main')).toBeFocused();
+    await expect(page).toHaveURL(/\/jobs$/);
     const footer = page.getByRole('contentinfo');
     const footerLanguage = footer.getByRole('combobox');
     await expect(footerLanguage).toBeVisible();
@@ -21,8 +54,10 @@ test('public footer links reach help and published legal documents on a phone', 
     await expect(page.getByRole('main')).toContainText('The current published privacy document.');
     await expect(footer.getByRole('link', { name: 'Terms of use' })).toHaveAttribute('href', '/terms');
     await footer.getByRole('link', { name: 'Frequently asked questions' }).click();
-    await expect(page).toHaveURL(/#home-faq$/);
+    await expect(page).toHaveURL(/\/\?section=faq$/);
     await expect(page.locator('#home-faq')).toBeInViewport();
+    await expect(page.locator('#home-faq')).toBeFocused();
+    await expect(footer.getByRole('link', { name: 'Frequently asked questions' })).toHaveAttribute('aria-current', 'location');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 

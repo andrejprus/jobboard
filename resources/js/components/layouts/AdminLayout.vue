@@ -1,4 +1,6 @@
 <script setup>
+import WorkspaceNavigationSearch from '@/components/navigation/WorkspaceNavigationSearch.vue';
+import { usePlatformUiStore } from '@/stores/platformUi';
 import LanguageSelect from '@/components/navigation/LanguageSelect.vue';
 import { accountSessions } from '@/components/navigation/workspaceLinks';
 import { useLanguageStore } from '@/stores/language';
@@ -28,7 +30,12 @@ const auth = useAuthStore();
 const flash = useFlashStore();
 const route = useRoute();
 const router = useRouter();
-const collapsed = ref(false);
+const platform = usePlatformUiStore();
+const collapsedOverride = ref(null);
+const collapsed = computed({
+    get: () => collapsedOverride.value ?? platform.settings.ui_sidebar_default === 'collapsed',
+    set: (value) => { collapsedOverride.value = value; },
+});
 
 const sections = computed(() => visibleNav(navSections, { can: auth.can }));
 const shortcuts = computed(() => Object.fromEntries(sections.value.flatMap(({ items }) => items.map((item) => [item.id, item]))));
@@ -87,10 +94,11 @@ async function logout() {
         </button>
       </div>
 
+      <WorkspaceNavigationSearch :sections="sections" class="mx-2 my-2" />
       <nav :aria-label="language.text('navigation.adminArea', copy.layout.navLabel)" class="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
         <section v-for="section in sections" :key="section.id" class="admin-sidebar__section workspace-nav-section" :data-section="section.id">
           <h2 class="admin-sidebar__heading workspace-nav-heading px-2">
-            {{ section.labelKey ? language.text(section.labelKey) : language.text('navigation.admin.section.' + section.id, section.label) }}
+            {{ language.text(section.labelKey) }}
           </h2>
           <ul role="list">
             <li v-for="item in section.items" :key="item.id">
@@ -100,11 +108,11 @@ async function logout() {
                   class="admin-sidebar__link workspace-nav-link flex items-center justify-between gap-2 rounded px-2 py-2"
                   :aria-current="isActive(item) ? 'page' : undefined"
                   :data-item="item.id"
-                  :title="collapsed && !drawerOpen ? language.text(item.labelKey ?? 'navigation.admin.' + item.id, item.label) : undefined"
+                  :title="collapsed && !drawerOpen ? language.text(item.labelKey) : undefined"
                   @click="navigate"
                 >
                   <UiIcon :name="item.icon" size="navigation" />
-                  <span class="workspace-nav-label min-w-0 flex-1 wrap-anywhere">{{ language.text(item.labelKey ?? 'navigation.admin.' + item.id, item.label) }}</span>
+                  <span class="workspace-nav-label min-w-0 flex-1 wrap-anywhere">{{ language.text(item.labelKey) }}</span>
                   <span v-if="item.soon" class="admin-sidebar__soon shrink-0 rounded px-2" data-test="soon-badge">{{ language.text('navigation.soon', copy.layout.soon) }}</span>
                 </a>
               </RouterLink>
@@ -146,7 +154,6 @@ async function logout() {
           <div v-if="$slots.environment" data-slot="environment"><slot name="environment" /></div>
           <div v-if="$slots['system-status']" data-slot="system-status"><slot name="system-status" /></div>
 
-          <RouterLink v-if="shortcuts.users" :to="shortcuts.users.to" class="workspace-action inline-flex min-h-9 items-center rounded-md px-2 text-secondary hover:bg-surface-muted" :aria-label="language.text('navigation.searchUsers')"><UiIcon name="search" size="navigation" /></RouterLink>
           <LanguageSelect />
         <div ref="menuRoot" class="relative">
             <button

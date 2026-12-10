@@ -5,12 +5,13 @@ import UiBadge from '@/components/data-display/UiBadge.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIconButton from '@/components/ui/UiIconButton.vue';
+import JobSalary from '@/components/jobs/JobSalary.vue';
 import { richTextPlain } from '@/components/forms/richTextContent';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
 import type { PublicJob } from '@/types/openapi.generated';
 import { publicJobs } from '../api/publicJobs';
-import { formatJobSalary, jobWorkLabels } from '../utils/jobPresentation';
+import { jobWorkLabels } from '../utils/jobPresentation';
 
 const props = defineProps<{ slug: string }>();
 const emit = defineEmits<{ close: [] }>();
@@ -19,7 +20,6 @@ const { text: t } = language;
 const heading = ref<HTMLElement>();
 defineExpose({ focus: () => heading.value?.focus() });
 const job = shallowRef<PublicJob>();
-const pay = computed(() => formatJobSalary(job.value?.form?.salary, job.value?.salary_range, job.value?.currency, language.current, t));
 const work = computed(() => jobWorkLabels(job.value?.type, job.value?.form?.work_format, t));
 const error = ref('');
 const pending = ref(true);
@@ -54,11 +54,11 @@ watch([() => props.slug, retry], async ([slug], _, onCleanup) => {
                 <h3 class="text-card-title">{{ job.title }}</h3>
                 <p class="text-sm text-secondary">{{ job.company?.name }}</p>
             </div>
-            <ul class="flex flex-wrap gap-2" role="list">
+            <ul v-if="job.location || work.length" class="flex flex-wrap gap-2" role="list">
                 <li v-if="job.location"><UiBadge :label="job.location">{{ job.location }}</UiBadge></li>
                 <li v-for="label in work" :key="label"><UiBadge variant="info">{{ label }}</UiBadge></li>
-                <li v-if="pay"><UiBadge variant="success">{{ pay }}</UiBadge></li>
             </ul>
+            <JobSalary :source="job.form?.salary" :legacy="job.salary_range" :currency="job.currency" compact />
             <p class="whitespace-pre-line text-sm text-secondary">{{ job.form?.summary || richTextPlain(job.form?.description || job.description).slice(0, 1200) }}</p>
             <UiButton :to="{ name: 'job-details', params: { slug: job.slug } }">{{ t('jobs.ui.view-details') }}</UiButton>
         </div>

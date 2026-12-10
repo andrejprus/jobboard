@@ -8,6 +8,7 @@ use App\Exceptions\ApiProblem;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use App\Services\Audit\AuditLogger;
+use App\Services\Notifications\RecruitmentActivity;
 use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -31,7 +32,11 @@ final readonly class JobWrites
             };
             ApiProblem::unless($command->supports($state), 422, $error);
             $change($current);
+            $changed = $current->isDirty();
             $this->save($current, 'job.lifecycle');
+            if ($changed) {
+                RecruitmentActivity::record($current->company_id, $actor->id, 'job.'.$command->value, 'job', $current->id);
+            }
 
             return $current;
         }, attempts: 5);

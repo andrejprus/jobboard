@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources\AtsPipeline;
 
-use App\Http\Resources\Applications\Employer\ApplicationEmployerResource;
 use App\Http\Resources\Support\UnwrappedResource;
 use Illuminate\Http\Request;
 
@@ -16,7 +15,7 @@ final class PipelineResource extends UnwrappedResource
             'data' => $stages->map(fn (array $stage) => [
                 ...(new PipelineStageResource($stage))->resolve($request),
                 'count' => (int) $counts->get($stage['key'], 0),
-                'applications' => ApplicationEmployerResource::collection($cards->get($stage['key'], collect()))->resolve($request),
+                'applications' => PipelineCardResource::collection($cards->get($stage['key'], collect()))->resolve($request),
             ]),
             'meta' => [
                 'can_manage_stages' => $this->resource['can_manage_stages'],

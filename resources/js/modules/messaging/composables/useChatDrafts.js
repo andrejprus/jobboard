@@ -2,7 +2,7 @@ import { computed, reactive } from 'vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
 import { validationErrors } from '@/components/forms/validationErrors';
-import { attachmentError } from '../schemas/chatData';
+import { attachmentError, createMessageNonce } from '../schemas/chatData';
 
 const empty = () => ({
     body: '', files: [], error: '', errors: {}, fileError: '', state: 'idle', progress: null, attempt: null,
@@ -11,15 +11,6 @@ function identical(attempt, body, files) {
     return attempt?.body === body && attempt.files.length === files.length
         && attempt.files.every((file, index) => file === files[index]);
 }
-function nonce() {
-    if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
-    const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
-    bytes[6] = (bytes[6] & 15) | 64;
-    bytes[8] = (bytes[8] & 63) | 128;
-    const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-    return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
-}
-
 export function useChatDrafts(key, client, activeId, canSend, confirmed) {
     const { text: translate } = useLanguageStore();
     const drafts = reactive(new Map());
@@ -80,7 +71,7 @@ export function useChatDrafts(key, client, activeId, canSend, confirmed) {
             return;
         }
         const attempt = identical(current.attempt, text, current.files)
-            ? current.attempt : { nonce: nonce(), body: text, files: [...current.files] };
+            ? current.attempt : { nonce: createMessageNonce(), body: text, files: [...current.files] };
         const controller = new AbortController();
         const activeRequest = { controller, current };
         pending = activeRequest;
@@ -91,7 +82,10 @@ export function useChatDrafts(key, client, activeId, canSend, confirmed) {
                 if (pending === activeRequest && total > 0) current.progress = Math.min(100, Math.round(100 * loaded / total));
             });
             if (pending !== activeRequest) return;
-            if (!message?.id) throw new Error('The server did not confirm delivery.');
+            if (!message?.id) {
+                Object.assign(current, { state: 'failed', error: translate('messages.send.failed'), progress: null });
+                return;
+            }
             Object.assign(current, empty());
             confirmed(id, message);
         } catch (reason) {

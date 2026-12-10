@@ -1,16 +1,18 @@
 <script setup>
+import { useLanguageStore } from '@/stores/language';
 import { ref } from 'vue';
 import UiBadge from './UiBadge.vue';
 
+const { text: t } = useLanguageStore();
 const props = defineProps({
     columns: { type: Array, required: true },
     columnKey: { type: String, default: 'key' },
     labelKey: { type: String, default: 'name' },
     itemsKey: { type: String, default: 'applications' },
     itemKey: { type: String, default: 'id' },
-    label: { type: String, default: 'Hiring stages' },
-    emptyText: { type: String, default: 'No items in this stage' },
-    moveLabel: { type: String, default: 'Move to stage' },
+    label: String,
+    emptyText: String,
+    moveLabel: String,
     movable: { type: Boolean, default: true },
     draggable: { type: Boolean, default: true },
     disabled: Boolean,
@@ -68,7 +70,7 @@ function targets(item, column) {
 </script>
 
 <template>
-  <div class="ui-kanban" role="region" tabindex="0" :aria-label="label" :aria-busy="loading || undefined">
+  <div class="ui-kanban" role="region" tabindex="0" :aria-label="label ?? t('components.kanban.label')" :aria-busy="loading || undefined">
     <section v-for="column in columns" :key="keyOf(column)" class="ui-kanban-column"
       :data-drop-target="moving && permitted(moving.item, moving.from, keyOf(column)) || undefined"
       @dragover="dragOver($event, column)" @drop="drop($event, column)">
@@ -76,13 +78,13 @@ function targets(item, column) {
         <h2><slot name="column-title" :column="column">{{ labelOf(column) }}</slot></h2>
         <UiBadge size="sm">{{ column.count ?? itemsOf(column).length }}</UiBadge>
       </header>
-      <p v-if="!itemsOf(column).length" class="ui-kanban-empty"><slot name="empty" :column="column">{{ emptyText }}</slot></p>
+      <p v-if="!itemsOf(column).length" class="ui-kanban-empty"><slot name="empty" :column="column">{{ emptyText ?? t('components.kanban.empty') }}</slot></p>
       <ul class="ui-kanban-cards">
         <li v-for="item in itemsOf(column)" :key="item[itemKey]" class="ui-kanban-card"
           :draggable="draggable && targets(item, column).length > 0" @dragstart="dragStart($event, item, column)" @dragend="moving = null">
           <slot name="card" :item="item" :column="column">{{ itemName(item) }}</slot>
-          <select v-if="targets(item, column).length" class="ui-kanban-move" :aria-label="`${moveLabel}: ${itemName(item)}`" value="" @change="choose($event, item, column)">
-            <option value="">{{ moveLabel }}</option>
+          <select v-if="targets(item, column).length" class="ui-kanban-move" :aria-label="t('components.kanban.moveItem', undefined, { action: moveLabel ?? t('components.kanban.move'), item: itemName(item) })" value="" @change="choose($event, item, column)">
+            <option value="">{{ moveLabel ?? t('components.kanban.move') }}</option>
             <option v-for="target in targets(item, column)" :key="keyOf(target)" :value="keyOf(target)">{{ labelOf(target) }}</option>
           </select>
         </li>

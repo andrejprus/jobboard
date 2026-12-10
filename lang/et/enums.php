@@ -35,7 +35,7 @@ return [
     'cabinet' => [
         'candidate' => ['label' => 'Kandidaat'],
         'employer' => ['label' => 'Tööandja'],
-        'admin' => ['label' => 'halduri'],
+        'admin' => ['label' => 'Haldur'],
     ],
     'candidate_activity_kind' => [
         'application_invite' => ['label' => 'Kutse kandideerida'],
@@ -78,6 +78,12 @@ return [
         'logo' => ['label' => 'Logo'],
         'cover' => ['label' => 'Kaanepilt'],
         'office' => ['label' => 'Kontori foto'],
+    ],
+    'company_size' => [
+        '0_9' => ['label' => '0–9 töötajat'],
+        '10_49' => ['label' => '10–49 töötajat'],
+        '50_249' => ['label' => '50–249 töötajat'],
+        '250_plus' => ['label' => '250 või rohkem töötajat'],
     ],
     'company_permission' => [
         'jobs_view' => ['label' => 'Vabad töökohad · Vaatamine'],
@@ -474,7 +480,7 @@ return [
         'description' => ['label' => 'Kirjeldus'],
     ],
     'translation_domain' => [
-        'dictionaries' => ['label' => 'Teatmete tõlked'],
+        'dictionaries' => ['label' => 'Teatmike tõlked'],
         'frontend' => ['label' => 'Veebiliides'],
         'backend' => ['label' => 'Serverirakendus'],
         'shared' => ['label' => 'Ühised teated'],

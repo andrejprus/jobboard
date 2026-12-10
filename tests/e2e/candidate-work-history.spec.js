@@ -40,11 +40,11 @@ test('a candidate can manage overlapping roles in the mobile work timeline', asy
     await save.click();
     const errors = main.getByRole('alert', { name: 'Please check the form and try again.' });
     await expect(errors).toContainText('Use 5000 characters or fewer.');
-    await errors.getByRole('link').click();
+    await errors.getByRole('button', { name: 'Use 5000 characters or fewer.' }).click();
     await expect(description).toBeFocused();
     await description.fill('Designed an accessible screening workflow.');
     await main.getByRole('textbox', { name: 'Responsibilities', exact: true }).fill('Facilitated research workshops.');
-    await main.getByRole('textbox', { name: 'Achievements', exact: true }).fill('Reduced application errors.');
+    await main.getByRole('textbox', { name: 'Achievements', exact: true }).fill('Reduced application errors.\n\n  Improved international registration.  ');
     const skills = main.getByRole('combobox', { name: 'Professional skills', exact: true });
     await skills.fill('Laravel');
     await page.getByRole('option', { name: 'Laravel', exact: true }).click();
@@ -52,6 +52,7 @@ test('a candidate can manage overlapping roles in the mobile work timeline', asy
     expect(first.details).toMatchObject({
         currently_working: true, end_date: null, country_code: 'LT', city_id: expect.any(Number),
         employment_type: expect.any(Number), skills: [expect.any(Number)],
+        achievement_items: ['Reduced application errors.', 'Improved international registration.'],
     });
 
     await openRole('Career systems engineer', 'River Studio', '2024-01-03');
@@ -62,6 +63,8 @@ test('a candidate can manage overlapping roles in the mobile work timeline', asy
     await expect(firstCard).toContainText('Part-time');
     await expect(firstCard).toContainText('Vilnius');
     await expect(firstCard).toContainText('Laravel');
+    await expect(firstCard.locator('.rich-text li')).toHaveText(['Reduced application errors.', 'Improved international registration.']);
+    await expect(timeline.locator('.ui-timeline-marker svg.lucide-briefcase-business')).toHaveCount(2);
     await expect(firstCard).toContainText('Present');
     await expect(secondCard).toContainText('Present');
     const title = timeline.locator(`#candidate-work-${first.id}, #candidate-work-${second.id}`).getByRole('heading', { level: 3 });
@@ -76,6 +79,16 @@ test('a candidate can manage overlapping roles in the mobile work timeline', asy
     await page.reload();
     await expect(title).toHaveText(['Research engineer for hiring systems', 'Career systems engineer']);
 
+    await firstCard.getByRole('button', { name: 'Edit', exact: true }).click();
+    const achievements = main.getByRole('textbox', { name: 'Achievements', exact: true });
+    await expect(achievements).toHaveValue('Reduced application errors.\nImproved international registration.');
+    await achievements.fill('Improved international registration.\nReduced duplicate submissions.');
+    const revised = responseFor(page, 'PATCH', `${entryApi}/${first.id}`);
+    await save.click();
+    expect((await jsonFrom(await revised)).data.details.achievement_items).toEqual([
+        'Improved international registration.', 'Reduced duplicate submissions.',
+    ]);
+
     await secondCard.getByRole('button', { name: 'Edit', exact: true }).click();
     await main.getByRole('checkbox', { name: 'I currently work here', exact: true }).uncheck();
     const end = main.getByLabel('End date', { exact: true });
@@ -86,10 +99,11 @@ test('a candidate can manage overlapping roles in the mobile work timeline', asy
     expect((await jsonFrom(await edited)).data.details.end_date).toBe('2025-01-04');
     await expect(secondCard.getByRole('time').last()).toHaveAttribute('datetime', '2025-01-04');
 
+    await page.setViewportSize({ width: 320, height: 844 });
     const audit = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(audit.violations).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 
     await secondCard.getByRole('button', { name: 'Edit', exact: true }).click();
     await expect(main.getByRole('textbox', { name: 'Job title', exact: true })).toBeVisible();

@@ -79,6 +79,12 @@ return [
         'cover' => ['label' => 'Viršelio vaizdas'],
         'office' => ['label' => 'Biuro nuotrauka'],
     ],
+    'company_size' => [
+        '0_9' => ['label' => '0–9 darbuotojai'],
+        '10_49' => ['label' => '10–49 darbuotojai'],
+        '50_249' => ['label' => '50–249 darbuotojai'],
+        '250_plus' => ['label' => '250 ar daugiau darbuotojų'],
+    ],
     'company_permission' => [
         'jobs_view' => ['label' => 'Darbo skelbimai · Peržiūra'],
         'jobs_manage' => ['label' => 'Darbo skelbimai · Valdymas'],
@@ -342,7 +348,7 @@ return [
     ],
     'recruitment_report_group' => [
         'summary' => ['label' => 'Suvestinė'],
-        'month' => ['label' => 'Mėnesio'],
+        'month' => ['label' => 'Mėnuo'],
         'job' => ['label' => 'Darbo skelbimas'],
         'source' => ['label' => 'Paraiškos šaltinis'],
     ],

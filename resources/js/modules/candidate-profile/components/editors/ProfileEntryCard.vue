@@ -18,6 +18,7 @@ const emit = defineEmits(['edit', 'remove', 'confirm', 'cancel', 'move-up', 'mov
 const { text: t } = useLanguageStore();
 const titleId = useId();
 const details = computed(() => props.record.details);
+const catalog = computed(() => props.record.catalog_labels ?? {});
 const isWork = computed(() => props.record.type === 'work');
 
 const title = computed(() => {
@@ -27,7 +28,7 @@ const title = computed(() => {
             ?? props.skills.find((skill) => skill.id === entry.skill_id)?.name ?? t('components.ui.professional-skills');
     }
 
-    return entry.job_title ?? entry.institution_name ?? entry.institution ?? entry.name ?? entry.language ?? entry.title;
+    return entry.job_title ?? entry.institution_name ?? entry.institution ?? entry.name ?? catalog.value.language_code ?? entry.language ?? entry.title;
 });
 
 const portfolioLabels = {
@@ -36,9 +37,9 @@ const portfolioLabels = {
 const subtitle = computed(() => {
     const entry = details.value;
     if (props.record.type === 'portfolio' && portfolioLabels[entry.visibility]) return t(portfolioLabels[entry.visibility]);
-    if (props.record.type === 'education') return [entry.degree, entry.field_of_study, entry.qualification].filter(Boolean).join(' · ');
+    if (props.record.type === 'education') return [entry.degree ?? catalog.value.education_level_code, entry.field_of_study, entry.qualification].filter(Boolean).join(' · ');
     if (props.record.type === 'skill' && skillLevels[entry.proficiency_level]) return t(skillLevels[entry.proficiency_level]);
-    return entry.company_name ?? entry.issuer ?? entry.proficiency_level ?? entry.overall_level ?? entry.level;
+    return entry.company_name ?? entry.issuer ?? catalog.value.proficiency_level ?? entry.proficiency_level ?? entry.overall_level ?? entry.level;
 });
 const skillLevels = {
     beginner: 'candidate.records.fields.beginner', intermediate: 'candidate.records.fields.intermediate',
@@ -48,7 +49,7 @@ const languageSkills = {
     speaking_level: 'candidate.profile.speakingLevel', writing_level: 'candidate.profile.writingLevel',
     reading_level: 'candidate.profile.readingLevel', listening_level: 'candidate.profile.listeningLevel',
 };
-const location = computed(() => [details.value.city, details.value.country].filter(Boolean).join(', '));
+const location = computed(() => [details.value.city, catalog.value.country_code ?? details.value.country].filter(Boolean).join(', '));
 const narrativeFields = {
     work: ['description', 'responsibilities', 'achievements'],
     education: ['description'],
@@ -118,7 +119,7 @@ const urlLabels = {
             <template v-for="(label, field) in languageSkills" :key="field">
                 <div v-if="details[field]">
                     <dt>{{ t(label) }}</dt>
-                    <dd class="font-medium">{{ details[field] }}</dd>
+                    <dd class="font-medium">{{ catalog[field] ?? details[field] }}</dd>
                 </div>
             </template>
         </dl>

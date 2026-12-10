@@ -16,7 +16,7 @@ const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
-  <section class="max-w-3xl space-y-4">
+  <section class="space-y-4">
     <PageHeader :title="copy.pages.backup.title" :description="copy.pages.backup.description" />
     <StateBlock v-if="error" state="error" :message="error" :action-label="uiText('common.retry')" @action="load" />
     <StateBlock v-else-if="loading" state="loading" />

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Jobs;
 
+use App\Enums\Notifications\CandidateActivityKind;
+use App\Enums\Resumes\ResumeTemplate;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
@@ -20,6 +22,37 @@ class ResumeManagerTest extends TestCase
     use RefreshDatabase;
 
     private const API = '/api/v1/candidate/resumes';
+
+    public function test_candidate_can_preview_an_unsaved_pdf_with_languages_and_certifications(): void
+    {
+        Storage::fake('local');
+        $draft = [
+            'language' => 'lt', 'template' => 'classic',
+            'content' => ['name' => 'Aistė Petrauskė', 'languages' => 'English C1', 'certifications' => 'Accessibility certificate'],
+        ];
+        $this->postJson(self::API.'/preview', $draft)->assertUnauthorized();
+        Sanctum::actingAs($this->seeker());
+
+        $preview = $this->postJson(self::API.'/preview', $draft)->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf')->assertHeader('Content-Disposition', 'inline; filename="resume.pdf"');
+        $this->assertStringStartsWith('%PDF-', $preview->getContent());
+        $this->assertStringContainsString('no-store', $preview->headers->get('Cache-Control'));
+        $this->assertDatabaseCount('candidate_resumes', 0);
+        Storage::disk('local')->assertDirectoryEmpty('/');
+        $this->postJson(self::API.'/preview', ['content' => ['name' => 'Aistė', 'languages' => str_repeat('a', 4001)]] + $draft)
+            ->assertUnprocessable()->assertJsonValidationErrors(['content.languages']);
+        $this->postJson(self::API.'/preview', ['language' => 'zzz'] + $draft)
+            ->assertUnprocessable()->assertJsonValidationErrors(['language']);
+        $this->postJson(self::API, ['title' => 'Research CV', 'language' => 'zzz'] + $draft)
+            ->assertUnprocessable()->assertJsonValidationErrors(['language']);
+
+        $saved = $this->postJson(self::API, ['title' => 'Research CV'] + $draft)->assertCreated()
+            ->assertJsonPath('data.versions.0.content.languages', 'English C1')
+            ->assertJsonPath('data.versions.0.content.certifications', 'Accessibility certificate')->json('data');
+        $html = $this->get($saved['versions'][0]['preview_url'])->assertOk()->streamedContent();
+        $this->assertStringContainsString('English C1', $html);
+        $this->assertStringContainsString('Accessibility certificate', $html);
+    }
 
     public function test_owner_can_export_a_builder_version_and_replace_the_default(): void
     {
@@ -81,9 +114,9 @@ class ResumeManagerTest extends TestCase
         ])->assertCreated()->json('data');
         $version = $resume['versions'][0]['id'];
         for ($entry = 0; $entry < 24; $entry++) {
-            CandidateActivity::record($owner, $entry % 2 === 0 ? \App\Enums\Notifications\CandidateActivityKind::ResumeDownload : \App\Enums\Notifications\CandidateActivityKind::ResumeView, $employer, $employer->company, $version);
+            CandidateActivity::record($owner, $entry % 2 === 0 ? CandidateActivityKind::ResumeDownload : CandidateActivityKind::ResumeView, $employer, $employer->company, $version);
         }
-        CandidateActivity::record($owner, \App\Enums\Notifications\CandidateActivityKind::ProfileView, $employer, $employer->company, $version);
+        CandidateActivity::record($owner, CandidateActivityKind::ProfileView, $employer, $employer->company, $version);
         $path = self::API.'/'.$resume['id'].'/versions/'.$version.'/access-history';
         $first = $this->getJson($path)->assertOk()->assertHeader('Cache-Control', 'no-store, private')
             ->assertJsonCount(20, 'data')->assertJsonPath('data.0.company', $employer->company->name)
@@ -110,7 +143,7 @@ class ResumeManagerTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff')->assertSee('PHP & Laravel');
         $this->get($uploaded['versions'][0]['download_url'])->assertDownload('cv.docx');
 
-        $realPdf = ResumeDocument::toPdf(['name' => 'Candidate'], \App\Enums\Resumes\ResumeTemplate::Classic);
+        $realPdf = ResumeDocument::toPdf(['name' => 'Candidate'], ResumeTemplate::Classic);
         $this->post(self::API, [...$metadata, 'file' => UploadedFile::fake()
             ->createWithContent('cv.pdf', ReportFile::pdf([['PHP/JS and SQL']]))], $headers)->assertCreated();
         foreach ([

@@ -1,6 +1,8 @@
 <script setup>
 import { CompanyPermission, TeamMemberRole } from '@/generated/enums';
 import FormError from '@/components/forms/FormError.vue';
+import FormField from '@/components/forms/FormField.vue';
+import FormInput from '@/components/forms/FormInput.vue';
 import FormMultiSelect from '@/components/forms/FormMultiSelect.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import { useFieldValidation } from '@/components/forms/validationErrors';
@@ -30,7 +32,8 @@ const auth = useAuthStore();
 const clipboardAvailable = typeof navigator.clipboard?.writeText === 'function';
 const { text: uiText } = useLanguageStore();
 const editing = ref(null);
-const invitationLink = ref('');
+const invitationCode = ref('');
+const invitationLink = new URL(router.resolve({ name: 'company-invitation' }).href, window.location.origin).href;
 const revision = ref(0);
 const selectedTransfer = ref(null);
 const selectedAssignment = ref(null);
@@ -83,7 +86,7 @@ function edit(member) {
 
 watch(() => route.query.company_id, () => {
     page.value = 1;
-    invitationLink.value = '';
+    invitationCode.value = '';
     departments.value = [];
     departmentPage.value = 1;
     nextDepartmentPage.value = null;
@@ -102,8 +105,7 @@ function save() {
         } else {
             const { data: invitation } = await inviteCompanyMember({ ...values, email }, { params: selection });
             if (selection.company_id !== params.value.company_id) return;
-            const page = router.resolve({ name: 'company-invitation', hash: `#${invitation.token}` }).href;
-            invitationLink.value = new URL(page, window.location.origin).href;
+            invitationCode.value = invitation.token;
         }
         if (selection.company_id !== params.value.company_id) return;
         edit(null);
@@ -113,7 +115,7 @@ function save() {
 }
 
 function copyInvitation() {
-    submit(async () => navigator.clipboard.writeText(invitationLink.value), uiText('employer.team.linkCopied'));
+    submit(async () => navigator.clipboard.writeText(`${invitationLink}\n${invitationCode.value}`), uiText('employer.team.invitationCopied'));
 }
 
 function openAssignments(member) {
@@ -199,17 +201,20 @@ function transfer() {
         <FormError :id="validation.id('active')" :messages="validation.messages('active')" />
         <OperationNotice :notice="notice" :problem="problem" />
         <div class="flex gap-2">
-          <button type="submit" :class="primaryButton" :disabled="saving">{{ uiText(editing ? 'employer.ui.save-membership' : 'employer.team.createLink') }}</button>
+          <button type="submit" :class="primaryButton" :disabled="saving">{{ uiText(editing ? 'employer.ui.save-membership' : 'employer.team.createInvitation') }}</button>
           <button v-if="editing" type="button" :class="secondaryButton" @click="edit(null)">{{ uiText('editor.cancel') }}</button>
         </div>
       </form>
     </div>
-    <section v-if="invitationLink" :class="panel" class="mt-5 space-y-3">
-      <label class="block space-y-1 text-sm">
-        <span>{{ uiText('employer.team.invitationLink') }}</span>
-        <input :value="invitationLink" readonly :class="field">
-      </label>
-      <UiButton v-if="clipboardAvailable" variant="secondary" @click="copyInvitation">{{ uiText('employer.team.copyLink') }}</UiButton>
+    <section v-if="invitationCode" :class="panel" class="mt-5 space-y-3">
+      <p class="text-sm text-secondary">{{ uiText('employer.team.invitationShareHint') }}</p>
+      <FormField :label="uiText('employer.team.invitationLink')" readonly>
+        <FormInput :model-value="invitationLink" type="url" />
+      </FormField>
+      <FormField :label="uiText('employer.team.invitationCode')" readonly>
+        <FormInput :model-value="invitationCode" :spellcheck="false" />
+      </FormField>
+      <UiButton v-if="clipboardAvailable" variant="secondary" @click="copyInvitation">{{ uiText('employer.team.copyInvitation') }}</UiButton>
     </section>
     <TeamActivityPanels v-if="data" :key="String(route.query.company_id ?? '')" class="mt-5" :revision="revision" />
   </WorkspaceStatus>

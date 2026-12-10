@@ -1,14 +1,16 @@
 <script setup>
+import { useLanguageStore } from '@/stores/language';
 import { computed } from 'vue';
 import FormDatePicker from './FormDatePicker.vue';
 import { fieldProps, useFormControl } from './formContext';
 
 defineOptions({ inheritAttrs: false });
+const { text: t } = useLanguageStore();
 const props = defineProps({
     ...fieldProps,
     label: String,
-    startLabel: { type: String, default: 'Start date' },
-    endLabel: { type: String, default: 'End date' },
+    startLabel: String,
+    endLabel: String,
     startName: String,
     endName: String,
     min: String,
@@ -31,13 +33,13 @@ function update(key, value) {
         <legend v-if="label" class="form-legend">{{ label }}</legend>
         <div class="form-grid">
             <label :for="id" class="form-stack form-label">
-                {{ startLabel }}
+                {{ startLabel ?? t('components.dateRange.start') }}
                 <FormDatePicker v-bind="$attrs" :id="id" :name="startName || (name ? `${name}[start]` : undefined)"
                     :model-value="model?.start" :min="min" :max="maxStart" :disabled="unavailable" :loading="loading" :invalid="invalid"
                     :readonly="readonly" :required="required" @update:model-value="update('start', $event)" />
             </label>
             <label :for="endId" class="form-stack form-label">
-                {{ endLabel }}
+                {{ endLabel ?? t('components.dateRange.end') }}
                 <FormDatePicker v-bind="$attrs" :id="endId" :name="endName || (name ? `${name}[end]` : undefined)"
                     :model-value="model?.end" :min="minEnd" :max="max" :disabled="unavailable" :loading="loading" :invalid="invalid"
                     :readonly="readonly" :required="required" @update:model-value="update('end', $event)" />

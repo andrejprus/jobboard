@@ -29,6 +29,7 @@ const texts = (wrapper, selector) => wrapper.findAll(selector).map((el) => el.te
 const itemLabel = (item) => item.labelKey ? messages[item.labelKey] : item.label;
 const labelsOf = (nav) => nav.flatMap((s) => s.items.map(itemLabel));
 const readySectionsOf = (nav) => nav.filter((s) => (s.label || s.labelKey) && s.items.some((i) => i.status === 'ready')).map(itemLabel);
+const withoutEmployerOnboarding = (nav) => nav.map((section) => ({ ...section, items: section.items.filter((item) => item.id !== 'onboarding') }));
 const readyLabelsOf = (nav) => nav.flatMap((s) => s.items.filter((i) => i.status === 'ready').map(itemLabel));
 const keydown = (key, init = {}) => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...init }));
 
@@ -75,8 +76,8 @@ describe('AdminLayout', () => {
     it('shows only the items the admin\'s abilities allow', async () => {
         const limited = { ...admin, abilities: ['admin.users', 'admin.audit'] };
         const { wrapper } = await open('/admin', limited);
-        expect(texts(wrapper, 'nav a[data-item]').map((t) => t.replace('Soon', '').trim())).toEqual(adminNav.flatMap((section) => section.items).filter((item) => !item.ability || limited.abilities.includes(item.ability)).map((item) => item.label));
-        expect(texts(wrapper, '[data-section] h2')).toEqual(adminNav.filter((section) => section.label && section.items.some((item) => !item.ability || limited.abilities.includes(item.ability))).map((section) => section.label));
+        expect(texts(wrapper, 'nav a[data-item]').map((t) => t.replace('Soon', '').trim())).toEqual(adminNav.flatMap((section) => section.items).filter((item) => !item.ability || limited.abilities.includes(item.ability)).map(itemLabel));
+        expect(texts(wrapper, '[data-section] h2')).toEqual(adminNav.filter((section) => section.labelKey && section.items.some((item) => !item.ability || limited.abilities.includes(item.ability))).map(itemLabel));
     });
 
     it('marks exactly the current page with aria-current (the dashboard only on its own path)', async () => {
@@ -96,13 +97,13 @@ describe('AdminLayout', () => {
         const { wrapper } = await open('/admin/users', { ...admin, abilities: ['admin.users', 'translations.view'] });
         const section = wrapper.get('[data-section="localization"]');
         expect(section.get('h2').text()).toBe('Languages and translations');
-        expect(section.findAll('[data-item]').map((item) => item.attributes('data-item'))).toEqual(['translations', 'translation-terminology']);
+        expect(section.findAll('[data-item]').map((item) => item.attributes('data-item'))).toEqual(['translations', 'translation-dictionaries', 'translation-terminology']);
         expect(section.get('[data-item="translations"]').attributes('href')).toBe('/admin/translations');
     });
 
     it('has one skip link, one main#main, no public header or footer, a back-to-site link and a flash area', async () => {
         const { wrapper } = await open('/admin/settings');
-        expect(wrapper.findAll('a[href="#main"]')).toHaveLength(1);
+        expect(wrapper.findAll('button[data-test="skip-link"]')).toHaveLength(1);
         expect(wrapper.findAll('main')).toHaveLength(1);
         expect(wrapper.find('main').attributes('id')).toBe('main');
         expect(wrapper.find('footer').exists()).toBe(false);
@@ -245,7 +246,7 @@ describe('EmployerLayout', () => {
     it('renders the hiring sections of nav.js in a light sidebar (development: everything)', async () => {
         const { wrapper } = await open();
         expect(texts(wrapper, '[data-test="employer-sidebar"] [data-section] h2')).toEqual(['Hiring', 'Messages', 'Company', 'Insights', 'Settings']);
-        expect(texts(wrapper, '[data-test="employer-sidebar"] a[data-item]').map((t) => t.replace('Soon', '').trim())).toEqual(labelsOf(employerNav));
+        expect(texts(wrapper, '[data-test="employer-sidebar"] a[data-item]').map((t) => t.replace('Soon', '').trim())).toEqual(labelsOf(withoutEmployerOnboarding(employerNav)));
         // the hiring group is the one the brief names
         const hiring = wrapper.find('[data-section="hiring"]');
         expect(hiring.findAll('a[data-item]').map((a) => a.text().replace('Soon', '').trim()).slice(0, 3)).toEqual(['Jobs', 'Candidate search', 'Recommended candidates']);
@@ -255,7 +256,7 @@ describe('EmployerLayout', () => {
         vi.stubEnv('DEV', false);
         const { wrapper } = await open();
         expect(texts(wrapper, '[data-section] h2')).toEqual(readySectionsOf(employerNav));
-        expect(texts(wrapper, 'a[data-item]')).toEqual(readyLabelsOf(employerNav));
+        expect(texts(wrapper, 'a[data-item]')).toEqual(readyLabelsOf(withoutEmployerOnboarding(employerNav)));
     });
 
     it('marks the current page with aria-current; the jobs item also covers its forms and detail pages', async () => {
@@ -283,7 +284,7 @@ describe('EmployerLayout', () => {
 
     it('has a skip link, one main#main, no public header or footer, back-to-site, a flash area and a user menu', async () => {
         const { wrapper } = await open('/employer/settings', USERS.employer, { attachTo: document.body });
-        expect(wrapper.findAll('a[href="#main"]')).toHaveLength(1);
+        expect(wrapper.findAll('button[data-test="skip-link"]')).toHaveLength(1);
         expect(wrapper.findAll('main')).toHaveLength(1);
         expect(wrapper.find('footer').exists()).toBe(false);
         expect(wrapper.find('nav[aria-label="Global"]').exists()).toBe(false);
@@ -340,14 +341,14 @@ describe('EmployerLayout', () => {
 
 describe('CandidateLayout', () => {
     const open = (path = '/candidate', user = USERS.candidate, extra = {}) => mountApp({ path, user, ...extra });
-    const mobileLabels = candidateNav.flatMap(({ items }) => items).filter((item) => item.mobileLabel).map((item) => item.mobileLabel);
+    const mobileLabels = candidateNav.flatMap(({ items }) => items).filter((item) => item.mobileLabelKey).map((item) => messages[item.mobileLabelKey]);
 
     it('renders grouped sidebar links and mobile navigation from the same configuration', async () => {
         const { wrapper } = await open();
         const clean = (t) => t.replace('(Soon)', '').replace('Soon', '').trim();
         expect(texts(wrapper, '[data-test="tabs"] a[data-item]').map(clean)).toEqual(labelsOf(candidateNav));
         expect(texts(wrapper, '[data-test="bottom-bar"] a[data-item]').map(clean)).toEqual(mobileLabels);
-        expect(texts(wrapper, 'nav h2')).toEqual(candidateNav.map((section) => section.label));
+        expect(texts(wrapper, 'nav h2')).toEqual(candidateNav.map(itemLabel));
         // no sidebar
         expect(wrapper.find('aside[data-test]').exists()).toBe(false);
     });
@@ -372,10 +373,11 @@ describe('CandidateLayout', () => {
         expect(wrapper.findAll('[data-item][aria-current]').map((a) => a.attributes('data-item'))).toEqual(['dashboard', 'dashboard']);
     });
 
-    it('is a narrow centered column with a skip link, one main#main, no public header or footer, and back-to-site', async () => {
+    it('uses the same page container for its header and workspace and preserves navigation landmarks', async () => {
         const { wrapper } = await open('/candidate/settings');
-        expect(wrapper.find('.max-w-5xl.mx-auto').exists()).toBe(true);
-        expect(wrapper.findAll('a[href="#main"]')).toHaveLength(1);
+        expect(wrapper.get('.candidate-header > .ui-container').attributes('data-size')).toBe('page');
+        expect(wrapper.get('.candidate-workspace.ui-container').attributes('data-size')).toBe('page');
+        expect(wrapper.findAll('button[data-test="skip-link"]')).toHaveLength(1);
         expect(wrapper.findAll('main')).toHaveLength(1);
         expect(wrapper.find('footer').exists()).toBe(false);
         expect(wrapper.find('nav[aria-label="Global"]').exists()).toBe(false);
@@ -445,7 +447,7 @@ describe('the three layouts are different tools, not one shell', () => {
         // the only shared thing is the page language: <main id="main"> and the skip link
         for (const { wrapper } of [a, e, c]) {
             expect(wrapper.findAll('main#main')).toHaveLength(1);
-            expect(wrapper.findAll('a[href="#main"]')).toHaveLength(1);
+            expect(wrapper.findAll('button[data-test="skip-link"]')).toHaveLength(1);
         }
     });
 

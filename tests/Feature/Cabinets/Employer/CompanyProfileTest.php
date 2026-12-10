@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Cabinets\Employer;
 
+use App\Models\Geography\City;
+use App\Models\Geography\Country;
+use App\Models\Geography\Region;
 use App\Models\Users\User;
 use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -15,6 +18,43 @@ class CompanyProfileTest extends TestCase
     use RefreshDatabase;
 
     private const EDIT = '/api/v1/employer/company';
+
+    public function test_profile_uses_a_size_code_and_discloses_only_public_geography(): void
+    {
+        $country = Country::query()->where('code', 'LT')->firstOrFail();
+        $region = Region::factory()->for($country)->create(['name' => 'Vilniaus apskritis', 'labels' => ['en' => 'Vilnius County']]);
+        $city = City::factory()->for($region)->create(['name' => 'Vilnius']);
+        $owner = $this->employer();
+        $owner->company->publicProfile()->create(['size' => 'Historic headcount']);
+        Sanctum::actingAs($owner);
+
+        $this->getJson(self::EDIT)->assertOk()
+            ->assertJsonPath('data.profile.size', 'Historic headcount')->assertJsonPath('data.profile.company_size', null);
+        $this->patchJson(self::EDIT, ['company_size' => 'custom-size'])
+            ->assertUnprocessable()->assertJsonValidationErrors('company_size');
+        $this->patchJson(self::EDIT, [
+            'company_size' => '50-249', 'country_code' => 'LT', 'region_id' => $region->id, 'city_id' => $city->id,
+            'address' => 'Private office address', 'postal_code' => '01234',
+            'verification_status' => 'verified',
+        ])->assertOk()->assertJsonPath('data.profile.company_size', '50-249')
+            ->assertJsonPath('data.profile.office_address', 'Private office address')->assertJsonPath('data.verified', false);
+
+        $this->getJson('/api/v1/public/companies/'.$owner->company->slug.'?locale=en')
+            ->assertOk()->assertJsonPath('data.profile.size', '50-249')->assertJsonPath('data.profile.company_size', '50-249')
+            ->assertJsonPath('data.profile.location', ['country' => 'Lithuania', 'region' => 'Vilnius County', 'city' => 'Vilnius'])
+            ->assertJsonMissingPath('data.profile.office_address')->assertJsonPath('data.profile.postal_code', null);
+    }
+
+    public function test_french_registration_numbers_follow_the_selected_jurisdiction(): void
+    {
+        $owner = $this->employer();
+        Country::factory()->create(['code' => 'FR']);
+        Sanctum::actingAs($owner);
+        $this->patchJson(self::EDIT, ['country_code' => 'FR', 'registration_number' => 'not-a-siren'])
+            ->assertUnprocessable()->assertJsonValidationErrors('registration_number');
+        $this->patchJson(self::EDIT, ['country_code' => 'FR', 'registration_number' => '123 456 789'])
+            ->assertOk()->assertJsonPath('data.profile.registration_number', '123 456 789');
+    }
 
     public function test_creation_and_public_projection_preserve_explicit_contacts_and_keep_private_fields_out(): void
     {
@@ -113,6 +153,23 @@ class CompanyProfileTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('description');
     }
 
+    public function test_creation_and_update_share_the_twenty_thousand_character_rich_description_limit(): void
+    {
+        Sanctum::actingAs($this->employerWithoutCompany());
+        $document = fn (int $length) => ['type' => 'doc', 'content' => [[
+            'type' => 'paragraph', 'content' => [['type' => 'text', 'text' => str_repeat('a', $length)]],
+        ]]];
+
+        $this->postJson('/api/companies', ['name' => 'Long profile', 'description_document' => $document(20001)])
+            ->assertUnprocessable()->assertJsonValidationErrors('description_document');
+        $this->postJson('/api/companies', ['name' => 'Long profile', 'description_document' => $document(20000)])
+            ->assertCreated()->assertJsonPath('description', str_repeat('a', 20000));
+        $this->patchJson(self::EDIT, ['description_document' => $document(20001)])
+            ->assertUnprocessable()->assertJsonValidationErrors('description_document');
+        $this->patchJson(self::EDIT, ['description_document' => $document(20000)])
+            ->assertOk()->assertJsonPath('data.description_document', $document(20000));
+    }
+
     public function test_raster_uploads_are_company_scoped_and_public_only_while_attached(): void
     {
         $disk = Storage::fake('local');
@@ -126,6 +183,8 @@ class CompanyProfileTest extends TestCase
         $this->postJson(self::EDIT.'/media', ['type' => 'logo', 'image' => $upload('office.svg')])
             ->assertUnprocessable()->assertJsonValidationErrors('image');
         $this->postJson(self::EDIT.'/media', ['type' => 'logo', 'image' => $upload()->size(5121)])
+            ->assertUnprocessable()->assertJsonValidationErrors('image');
+        $this->postJson(self::EDIT.'/media', ['type' => 'cover', 'image' => $upload()->size(10241)])
             ->assertUnprocessable()->assertJsonValidationErrors('image');
         $this->postJson(self::EDIT.'/media', [
             'company_id' => $other->company->id, 'type' => 'logo', 'image' => $upload(),

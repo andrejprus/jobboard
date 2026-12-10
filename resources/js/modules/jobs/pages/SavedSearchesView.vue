@@ -1,5 +1,6 @@
 <script setup>
 import { deleteSavedSearch, listSavedSearches } from '@/modules/jobs/api';
+import { savedSearchLocation } from '@/modules/jobs/utils/searchFilters';
 import { useLanguageStore } from '@/stores/language';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
@@ -13,15 +14,18 @@ async function remove(id) {
     await mutate(async () => {
         await deleteSavedSearch(id);
         await refresh(data.value.length === 1 ? Math.max(1, meta.value.current_page - 1) : meta.value.current_page);
-    }, 'Search removed.');
+    }, uiText('employer.workspace.searchRemoved'));
 }
 
 const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
-    <PageHeader :title="uiText('navigation.employer.alerts')" :description="uiText('candidate.discovery.emptyHint')">
-        <template #actions><RouterLink to="/candidate/jobs" :class="button">{{ uiText('navigation.candidate.jobs') }}</RouterLink></template>
+    <PageHeader :title="uiText('navigation.candidate.saved-searches')" :description="uiText('candidate.discovery.emptyHint')">
+        <template #actions>
+            <RouterLink :to="{ name: 'candidate.saved-matches' }" :class="button">{{ uiText('candidate.dashboard.viewSavedSearchMatches') }}</RouterLink>
+            <RouterLink :to="{ name: 'candidate.jobs' }" :class="button">{{ uiText('navigation.candidate.jobs') }}</RouterLink>
+        </template>
     </PageHeader>
     <p v-if="issue" role="alert" class="mb-3 text-sm text-danger">{{ issue }}</p>
     <p v-if="notice" role="status" class="mb-3 text-sm text-success">{{ notice }}</p>
@@ -31,7 +35,7 @@ const { text: uiText } = useLanguageStore();
     <ul v-else class="space-y-3">
         <li v-for="search in data" :key="search.id" :class="card" class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <RouterLink :to="{ name: 'candidate.jobs', query: search.filters }" :class="link">{{ search.title }}</RouterLink>
+                <RouterLink :to="savedSearchLocation(search.filters)" :class="link" class="wrap-anywhere">{{ search.title }}</RouterLink>
                 <p class="mt-1 text-sm text-secondary">{{ [search.filters.q ?? search.filters.search, search.filters.location, day(search.created_at)].filter(Boolean).join(' · ') }}</p>
             </div>
             <button type="button" :class="button" :disabled="saving" @click="remove(search.id)">{{ uiText('common.ui.remove') }}<span class="sr-only"> {{ search.title }}</span></button>

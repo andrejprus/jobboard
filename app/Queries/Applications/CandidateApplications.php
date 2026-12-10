@@ -2,6 +2,7 @@
 
 namespace App\Queries\Applications;
 
+use App\Enums\Applications\CandidateApplicationGroup;
 use App\Models\Applications\Application;
 use App\Models\Messaging\Conversation;
 use App\Models\Resumes\ResumeVersion;
@@ -9,7 +10,9 @@ use App\Models\Users\User;
 use App\Queries\Interviews\InterviewQuery;
 use App\Services\Applications\ApplicationDocuments;
 use App\Services\Applications\Applications;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 final readonly class CandidateApplications
@@ -19,14 +22,73 @@ final readonly class CandidateApplications
     public function __construct(private InterviewQuery $interviews) {}
 
     /** @return LengthAwarePaginator<int, Application> */
-    public function page(User $candidate, ?int $job, int $pageNumber): LengthAwarePaginator
-    {
-        $page = $candidate->applications()->with(self::RELATIONS)
-            ->when($job !== null, fn ($applications) => $applications->where('job_id', $job))
-            ->latest()->orderByDesc('id')->paginate(20, page: $pageNumber);
+    public function page(
+        User $candidate,
+        ?int $job,
+        int $pageNumber,
+        ?CandidateApplicationGroup $group = null,
+        ?int $applicationId = null,
+    ): LengthAwarePaginator {
+        $query = $candidate->applications()->getQuery()->with(self::RELATIONS)
+            ->when($job !== null, fn (Builder $applications) => $applications->where('applications.job_id', $job));
+        if ($applicationId !== null) {
+            $query->whereKey($applicationId);
+        }
+        if ($group !== null) {
+            self::joinStatus($query)->whereRaw(self::statusCondition($group), $group->statuses());
+        }
+        $page = $query->latest('applications.created_at')->orderByDesc('applications.id')
+            ->paginate(20, ['applications.*'], page: $pageNumber);
         self::prepare($page->getCollection());
 
         return $page;
+    }
+
+    /** @return Collection<int, Application> */
+    public static function recent(User $candidate): Collection
+    {
+        $applications = $candidate->applications()->with(self::RELATIONS)->latest()->orderByDesc('id')->limit(5)->get();
+        self::prepare($applications);
+
+        return $applications;
+    }
+
+    /** @return array{applications: int, active_applications: int, in_review: int} */
+    public static function counts(User $candidate): array
+    {
+        $active = CandidateApplicationGroup::Active;
+        $inReview = CandidateApplicationGroup::InReview;
+        $counts = self::joinStatus($candidate->applications()->getQuery())
+            ->selectRaw('COUNT(*) AS applications')
+            ->selectRaw('COUNT(CASE WHEN '.self::statusCondition($active).' THEN 1 END) AS active_applications', $active->statuses())
+            ->selectRaw('COUNT(CASE WHEN '.self::statusCondition($inReview).' THEN 1 END) AS in_review', $inReview->statuses())
+            ->firstOrFail();
+
+        return [
+            'applications' => (int) $counts->applications,
+            'active_applications' => (int) $counts->active_applications,
+            'in_review' => (int) $counts->in_review,
+        ];
+    }
+
+    /**
+     * @param  Builder<Application>  $query
+     * @return Builder<Application>
+     */
+    private static function joinStatus(Builder $query): Builder
+    {
+        return $query->leftJoin('job_listings', 'job_listings.id', '=', 'applications.job_id')
+            ->leftJoin('recruitment_cases', fn (JoinClause $case) => $case
+                ->on('recruitment_cases.application_id', '=', 'applications.id')
+                ->on('recruitment_cases.company_id', '=', 'job_listings.company_id'));
+    }
+
+    private static function statusCondition(CandidateApplicationGroup $group): string
+    {
+        $parameters = implode(', ', array_fill(0, count($group->statuses()), '?'));
+
+        return "applications.withdrawn_at IS NULL AND job_listings.status != 'closed'
+            AND COALESCE(recruitment_cases.public_status, applications.status) IN ($parameters)";
     }
 
     public function detail(User $candidate, int $id): Application

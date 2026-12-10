@@ -21,13 +21,13 @@ final class ImportGeographyDataset
     {
         $resolved = realpath($path ?? config('geography.dataset_path', database_path('data/geography')));
         if ($resolved === false || ! is_dir($resolved)) {
-            throw new RuntimeException('Geography dataset directory does not exist.');
+            throw new RuntimeException(__('runtime.geography.directory_missing'));
         }
 
         $this->path = $resolved;
         $manifest = $this->json($this->read('manifest.json'), 'manifest.json');
         if (! is_array($manifest['files'] ?? null) || ! is_string($manifest['version'] ?? null)) {
-            throw new RuntimeException('Geography manifest must declare its version and file checksums.');
+            throw new RuntimeException(__('runtime.geography.manifest_metadata'));
         }
 
         $this->manifest = $manifest;
@@ -44,12 +44,12 @@ final class ImportGeographyDataset
             $code = $row['code'] ?? null;
             if (! is_string($code) || ! preg_match('/^[A-Z]{2}$/D', $code)
                 || ! ValidCountryCode::allows($code) || isset($countries[$code])) {
-                throw new RuntimeException('Geography dataset contains an invalid or duplicate country code.');
+                throw new RuntimeException(__('runtime.geography.invalid_country'));
             }
             $countries[$code] = $row;
         }
         if ($countries === []) {
-            throw new RuntimeException('Geography dataset contains no countries.');
+            throw new RuntimeException(__('runtime.geography.no_countries'));
         }
 
         return $this->countries = $countries;
@@ -65,7 +65,7 @@ final class ImportGeographyDataset
         $jsonl = $country.'/cities.jsonl';
         $json = $country.'/cities.json';
         if (isset($this->manifest['files'][$jsonl], $this->manifest['files'][$json])) {
-            throw new RuntimeException("Geography manifest specifies two city files for {$country}.");
+            throw new RuntimeException(__('runtime.geography.duplicate_city_files', ['country' => $country]));
         }
 
         yield from $this->rows(isset($this->manifest['files'][$jsonl]) ? $jsonl : $json);
@@ -116,7 +116,7 @@ final class ImportGeographyDataset
         $metadata = $this->manifest['files'][$relative] ?? null;
         if (! is_int($metadata['records'] ?? null) || $metadata['records'] < 0
             || ! is_string($metadata['sha256'] ?? null) || ! preg_match('/^[0-9a-f]{64}$/D', $metadata['sha256'])) {
-            throw new RuntimeException("Geography manifest has missing or invalid metadata for {$relative}.");
+            throw new RuntimeException(__('runtime.geography.invalid_metadata', ['file' => $relative]));
         }
 
         $path = $this->file($relative);
@@ -124,7 +124,7 @@ final class ImportGeographyDataset
         if (str_ends_with($relative, '.jsonl')) {
             $file = fopen($path, 'rb');
             if ($file === false) {
-                throw new RuntimeException("Unable to read geography file {$relative}.");
+                throw new RuntimeException(__('runtime.geography.unreadable_file', ['file' => $relative]));
             }
 
             try {
@@ -144,7 +144,7 @@ final class ImportGeographyDataset
             $checksum = hash('sha256', $raw);
             $rows = $this->json($raw, $relative);
             if (! is_array($rows) || ! array_is_list($rows)) {
-                throw new RuntimeException("Expected a JSON record list in {$relative}.");
+                throw new RuntimeException(__('runtime.geography.invalid_record_list', ['file' => $relative]));
             }
             $count = count($rows);
             foreach ($rows as $row) {
@@ -153,7 +153,7 @@ final class ImportGeographyDataset
         }
 
         if (! hash_equals($metadata['sha256'], $checksum) || $count !== $metadata['records']) {
-            throw new RuntimeException("Geography file checksum or record count mismatch: {$relative}.");
+            throw new RuntimeException(__('runtime.geography.invalid_checksum', ['file' => $relative]));
         }
     }
 
@@ -162,14 +162,14 @@ final class ImportGeographyDataset
         try {
             return json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
         } catch (JsonException $exception) {
-            throw new RuntimeException("Invalid geography JSON or checksum in {$file}: {$exception->getMessage()}", previous: $exception);
+            throw new RuntimeException(__('runtime.geography.invalid_json', ['file' => $file]), previous: $exception);
         }
     }
 
     private function record(mixed $row, string $relative): array
     {
         if (! is_array($row) || array_is_list($row)) {
-            throw new RuntimeException("Expected a geography record object in {$relative}.");
+            throw new RuntimeException(__('runtime.geography.invalid_record', ['file' => $relative]));
         }
 
         return $row;
@@ -179,7 +179,7 @@ final class ImportGeographyDataset
     {
         $content = file_get_contents($this->file($relative));
         if ($content === false) {
-            throw new RuntimeException("Unable to read geography file {$relative}.");
+            throw new RuntimeException(__('runtime.geography.unreadable_file', ['file' => $relative]));
         }
 
         return $content;
@@ -189,7 +189,7 @@ final class ImportGeographyDataset
     {
         $path = realpath($this->path.'/'.$relative);
         if ($path === false || ! str_starts_with($path, $this->path.DIRECTORY_SEPARATOR) || ! is_file($path)) {
-            throw new RuntimeException("Missing geography file {$relative}.");
+            throw new RuntimeException(__('runtime.geography.missing_file', ['file' => $relative]));
         }
 
         return $path;

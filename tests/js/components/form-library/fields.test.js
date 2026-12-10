@@ -3,6 +3,7 @@ import { createPinia } from 'pinia';
 import { defineComponent, h, nextTick, ref } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 import * as forms from '@/components/forms';
+import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 
 const expected = ['LocationSelector', ...[
     'Field', 'Label', 'Description', 'Error', 'ErrorSummary', 'Input', 'Textarea', 'Select',
@@ -37,7 +38,7 @@ describe('shared form controls', () => {
                 modelValue: value.value, 'onUpdate:modelValue': (updated) => { value.value = updated; },
                 'aria-describedby': 'additional-note',
             })),
-        }));
+        }), { global: { plugins: [createPinia()] } });
         const field = wrapper.get('input');
         const id = field.attributes('id');
         expect(wrapper.get('label').attributes('for')).toBe(id);
@@ -47,6 +48,7 @@ describe('shared form controls', () => {
         expect(field.attributes('aria-describedby').split(' ')).toEqual(expect.arrayContaining([`${id}-description`, 'additional-note']));
         await field.setValue('alice@work.test');
         expect(value.value).toBe('alice@work.test');
+        expect(wrapper.get('.form-clear-button').attributes('aria-label')).toBe('Clear field');
         error.value = 'Use a different email.';
         await nextTick();
         expect(field.attributes('aria-invalid')).toBe('true');
@@ -95,6 +97,54 @@ describe('shared form controls', () => {
         await search.trigger('keydown', { key: 'Escape' });
         expect(search.element.value).toBe('Vienna');
         expect(search.attributes('aria-expanded')).toBe('false');
+    });
+
+    it('clears only the populated control with an accessible cross', async () => {
+        const { wrapper, value } = modelView(forms.FormInput, 'Vilnius', { type: 'search', name: 'q' });
+        const field = wrapper.get('input');
+        const button = wrapper.get('button[aria-label="Clear field"]');
+        expect(field.element.nextElementSibling).toBe(button.element);
+        expect(button.text()).toBe('');
+        expect(button.find('svg').exists()).toBe(true);
+        await button.trigger('click');
+        expect(value.value).toBe('');
+        expect(wrapper.find('button').exists()).toBe(false);
+
+        const select = modelView(forms.FormSelect, 7, { options: [{ value: 7, label: 'Editor' }], placeholder: 'Any role', emptyValue: null });
+        await select.wrapper.get('button[aria-label="Clear field"]').trigger('click');
+        expect(select.value.value).toBeNull();
+        expect(select.wrapper.get('select').element.selectedIndex).toBe(0);
+
+        const readonly = modelView(forms.FormInput, 'Vilnius', { readonly: true });
+        expect(readonly.wrapper.find('button').exists()).toBe(false);
+    });
+
+    it('keeps the combobox clear action reachable when focus moves from the search field', async () => {
+        const { wrapper, value } = modelView(forms.FormCombobox, null, { clearable: true });
+        const field = wrapper.get('input');
+        await field.setValue('Vilnius');
+        const clearButton = wrapper.get('button[aria-label="Clear selection"]');
+        await field.trigger('focusout', { relatedTarget: clearButton.element });
+        await clearButton.trigger('click');
+        expect(field.element.value).toBe('');
+        expect(value.value).toBeNull();
+    });
+
+    it('shows rich choices and maintains only stable values in the selected list', async () => {
+        const { wrapper, value } = modelView(forms.FormMultiSelect, ['LT'], {
+            name: 'countries', options: [{ value: 'LT', label: 'Lithuania' }, { value: 'DE', label: 'Germany' }],
+        }, { option: ({ option }) => h('span', [h(UiCountryFlag, { code: option.value }), option.label]) });
+
+        const search = wrapper.get('[role=combobox]');
+        await search.trigger('focus');
+        const option = wrapper.get('[role=option]');
+        expect(option.text()).toBe('Germany');
+        expect(option.get('img').attributes('alt')).toBe('');
+        await option.trigger('click');
+        expect(value.value).toEqual(['LT', 'DE']);
+        expect(wrapper.findAll('input[type=hidden]').map(({ element }) => element.value)).toEqual(['LT', 'DE']);
+        await wrapper.get('button[aria-label="Remove Lithuania"]').trigger('click');
+        expect(value.value).toEqual(['DE']);
     });
 
     it('rejects invalid files, reports why, and sends a selected File', async () => {

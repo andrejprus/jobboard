@@ -23,7 +23,7 @@ final class ManageCompanyMedia
         $companyId = $target->id;
         $extension = array_search($image->getMimeType(), CompanyMedia::MIME_TYPES, true);
         if (! is_string($extension)) {
-            throw ValidationException::withMessages(['image' => __('validation.image', ['attribute' => 'image'])]);
+            throw ValidationException::withMessages(['image' => __('validation.image', ['attribute' => __('runtime.validation.image')])]);
         }
 
         $file = Str::uuid()->toString().'.'.$extension;
@@ -31,7 +31,7 @@ final class ManageCompanyMedia
         $path = CompanyMedia::path($companyId, $file);
         try {
             if ($disk->putFileAs(dirname($path), $image, $file) === false) {
-                throw new RuntimeException('Unable to write the company image.');
+                throw new RuntimeException(__('errors.document_store_failed'));
             }
             $replaced = DB::transaction(function () use ($actor, $companyId, $type, $file): array {
                 $company = Company::query()->lockForUpdate()->findOrFail($companyId);
@@ -39,7 +39,9 @@ final class ManageCompanyMedia
                 $media = $profile->media ?? [];
                 $sameType = array_keys($media, $type->value, true);
                 if ($type === CompanyMediaType::Office && count($sameType) >= CompanyMediaType::OFFICE_PHOTO_LIMIT) {
-                    throw ValidationException::withMessages(['image' => __('validation.max.array', ['attribute' => 'image', 'max' => CompanyMediaType::OFFICE_PHOTO_LIMIT])]);
+                    throw ValidationException::withMessages(['image' => __('validation.max.array', [
+                        'attribute' => __('runtime.validation.image'), 'max' => CompanyMediaType::OFFICE_PHOTO_LIMIT,
+                    ])]);
                 }
 
                 $replaced = $type === CompanyMediaType::Office ? [] : $sameType;

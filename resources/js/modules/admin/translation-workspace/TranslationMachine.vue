@@ -70,7 +70,7 @@ function preview() {
         const domain = Object.values(TranslationDomain).find((value) => value === props.domain);
         const { data } = await machineApi.preview({
             locale: props.locale, provider: choice.value, selection: selection.value,
-            ...(props.group && { group: props.group }), ...(domain && { domain }),
+            ...(props.group && { group: props.group }), ...(domain && domain !== TranslationDomain.Dictionaries && { domain }),
             ...(selection.value === TranslationTaskSelection.Selected && { keys: props.selectedKeys }),
         }, controller.signal);
         showTask(data);

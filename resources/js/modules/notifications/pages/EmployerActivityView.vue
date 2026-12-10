@@ -22,17 +22,7 @@ const { saving, problem, submit } = useOperation();
 const columns = [
     { key: 'action', labelKey: 'employer.ui.update' }, { key: 'actor', labelKey: 'employer.ui.by' }, { key: 'created_at', labelKey: 'employer.ui.when' }, { key: 'read_at', labelKey: 'employer.ui.read-status' },
 ];
-const labels = {
-    'team.added': 'Team member added', 'team.updated': 'Team member updated', 'company.updated': 'Company profile updated',
-    'pipeline.stages_updated': 'Pipeline stages updated', 'application.assigned': 'Applicant assigned',
-    'interview.scheduled': 'Interview scheduled', 'interview.rescheduled': 'Interview rescheduled',
-    'interview.cancelled': 'Interview cancelled', 'interview.completed': 'Interview completed',
-    'interview.responded': 'Candidate answered an interview invitation',
-    'job.recruitment_updated': 'Vacancy recruitment targets updated', 'task.created': 'Task created',
-    'task.updated': 'Task updated', 'scorecard.saved': 'Scorecard saved',
-    'application.received': 'New application received', 'task.due': 'Task due',
-};
-const actionLabel = (action) => language.text(`offers.activity.${action}`, labels[action] ?? action);
+const actionLabel = (action) => language.text(`offers.activity.${action}`, action);
 
 function markRead(id) {
     submit(async () => {

@@ -71,7 +71,7 @@ final class ApplicationDocuments
         $target = $private->path($path);
 
         if (is_link($source) || is_link($target)) {
-            throw new RuntimeException('An existing document is a symbolic link.');
+            throw new RuntimeException(__('runtime.application_documents.symbolic_link'));
         }
         if (! is_file($source)) {
             return is_file($target);
@@ -83,7 +83,7 @@ final class ApplicationDocuments
                 return true;
             }
 
-            throw new RuntimeException('An existing private document conflicts with the public document.');
+            throw new RuntimeException(__('runtime.application_documents.file_conflict'));
         }
 
         if ($dryRun) {
@@ -91,11 +91,11 @@ final class ApplicationDocuments
         }
         $directory = dirname($target);
         if (! is_dir($directory) && ! mkdir($directory, 0700, true) && ! is_dir($directory)) {
-            throw new RuntimeException('Could not create the private document directory.');
+            throw new RuntimeException(__('runtime.application_documents.could_not_create_directory'));
         }
 
         if (! rename($source, $target)) {
-            throw new RuntimeException('Could not relocate the public document.');
+            throw new RuntimeException(__('runtime.application_documents.could_not_relocate'));
         }
 
         return true;

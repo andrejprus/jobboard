@@ -11,6 +11,8 @@ return [
         'experience' => 'Досвід роботи',
         'education' => 'Освіта',
         'skills' => 'Навички',
+        'languages' => 'Мови',
+        'certifications' => 'Сертифікати',
     ],
     'errors' => [
         'store' => 'Не вдалося зберегти резюме.',

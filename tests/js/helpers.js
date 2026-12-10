@@ -2,6 +2,7 @@ import { h } from 'vue';
 import { createRouter, createMemoryHistory, RouterView } from 'vue-router';
 import { createPinia, setActivePinia } from 'pinia';
 import { mount, flushPromises } from '@vue/test-utils';
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
 import { routes } from '@/router';
 import { useAuthStore } from '@/stores/auth';
 
@@ -52,7 +53,8 @@ export async function mountPage(Component, { path = '/', user, props, attachTo, 
     const router = makeRouter();
     await router.push(path);
     await router.isReady();
-    const wrapper = mount(Component, { props, attachTo, global: { plugins: [pinia, router], stubs } });
+    const query = [VueQueryPlugin, { queryClient: new QueryClient({ defaultOptions: { queries: { retry: false } } }) }];
+    const wrapper = mount(Component, { props, attachTo, global: { plugins: [pinia, router, query], stubs } });
     await flushPromises();
     return { wrapper, router, pinia, auth: useAuthStore() };
 }

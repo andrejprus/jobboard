@@ -2,14 +2,17 @@
 
 namespace App\Actions\Candidates;
 
-use App\Enums\Notifications\CandidateActivityKind;
 use App\Actions\Notifications\SendCabinetNotification;
+use App\Enums\Notifications\CandidateActivityKind;
+use App\Exceptions\ApiProblem;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
-use App\Services\Settings\CandidateVisibility;
+use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Localization\ManagedLanguage;
+use App\Services\Messaging\ChatBlocks;
 use App\Services\Notifications\CandidateActivity;
+use App\Services\Settings\CandidateVisibility;
 use Illuminate\Support\Facades\DB;
 
 final readonly class InviteCandidate
@@ -20,10 +23,16 @@ final readonly class InviteCandidate
     {
         return DB::transaction(function () use ($candidate, $actor, $company, $job): bool {
             $profile = CandidateVisibility::query($company)->lockForUpdate()->findOrFail($candidate);
+            abort_if(ChatBlocks::blockedContacts($actor->id, [$candidate]) !== [], 403, __('jobboard_messages.candidate_contact_forbidden'));
+            $job = $company->jobs()->with('jobFormDetails')->lockForUpdate()->findOrFail($job->id);
+            abort_unless(CompanyAccess::allows($actor, $company, CompanyAccess::JOBS_VIEW, $job->id), 403);
             $key = ['user_id' => $profile->id, 'company_id' => $company->id, 'kind' => 'application_invite', 'subject_id' => $job->id];
             if (DB::table('candidate_activity_events')->where($key)->exists()) {
                 return false;
             }
+            $form = $job->jobFormDetails?->data ?? [];
+            ApiProblem::unless($job->acceptsApplications($form['conditions']['application_deadline'] ?? null), 422, 'jobboard_validation.applications_closed');
+            ApiProblem::when(($form['application']['method'] ?? 'internal') === 'external', 422, 'jobboard_validation.applications_external');
             CandidateActivity::record($profile, CandidateActivityKind::ApplicationInvite, $actor, $company, $job->id);
             $translator = $this->languages->translatorFor($profile->preferred_locale ?? app()->getLocale());
             $this->notifications->handle(
