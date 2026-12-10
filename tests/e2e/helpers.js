@@ -8,6 +8,17 @@ export function horizontalOverflow(page) {
     });
 }
 
+export async function openInterfaceLanguages(trigger) {
+    if (await trigger.getAttribute('aria-expanded') !== 'true') await trigger.click();
+    const menuId = await trigger.getAttribute('aria-controls');
+    return trigger.page().locator(`[id="${menuId}"]`).and(trigger.page().getByRole('menu'));
+}
+
+export async function selectInterfaceLanguage(trigger, locale) {
+    const menu = await openInterfaceLanguages(trigger);
+    await menu.getByRole('menuitemradio').filter({ has: trigger.page().locator(`[lang="${locale}"]`) }).click();
+}
+
 export async function checkPublicLocales(page, path, titleKey, checkPage, { localeInUrl = false } = {}) {
     const response = await page.request.get('/api/v1/public/languages');
     expect(response.ok()).toBe(true);
@@ -25,7 +36,7 @@ export async function checkPublicLocales(page, path, titleKey, checkPage, { loca
             expect(document.status()).toBe(200);
             expect(document.headers()['content-language']).toBe(code);
         } else {
-            await switcher.selectOption(code);
+            await selectInterfaceLanguage(switcher, code);
         }
         await expect(page.locator('html')).toHaveAttribute('lang', code);
         await expect(page.getByRole('heading', { level: 1, name: catalog[titleKey], exact: true })).toBeVisible();

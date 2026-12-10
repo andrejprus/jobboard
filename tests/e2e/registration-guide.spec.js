@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { horizontalOverflow } from './helpers';
+import { horizontalOverflow, selectInterfaceLanguage } from './helpers';
 
 const catalogs = new URL('../../resources/js/localization/locales/', import.meta.url);
 const locales = readdirSync(catalogs).filter((file) => file.endsWith('.json')).map((file) => file.slice(0, -5));
@@ -63,7 +63,7 @@ test('registration guide uses every installed interface language', async ({ page
         const copy = messages(locale);
         const t = (key) => copy[`auth.registration.${key}`];
         expect(t('intro')).toBeTruthy();
-        await switcher.selectOption(locale);
+        await selectInterfaceLanguage(switcher, locale);
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
         for (const key of ['intro', 'candidateNeeds', 'employerNeeds', 'emailStep', 'workspaceStep']) {
             await expect(main.getByText(t(key), { exact: true })).toBeVisible();

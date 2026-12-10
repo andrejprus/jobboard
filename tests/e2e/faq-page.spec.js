@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { signIn, horizontalOverflow } from './helpers';
+import { signIn, horizontalOverflow, selectInterfaceLanguage, openInterfaceLanguages } from './helpers';
 
 test('FAQ has a dedicated localized page reached from the footer and old links', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 900 });
@@ -21,15 +21,16 @@ test('FAQ has a dedicated localized page reached from the footer and old links',
     expect(audit.violations).toEqual([]);
     expect(await horizontalOverflow(page)).toBe(0);
     const language = page.getByRole('banner').getByTestId('interface-language');
-    for (const locale of await language.locator('option').evaluateAll((options) => options.map((option) => option.value))) {
+    const menu = await openInterfaceLanguages(language);
+    for (const locale of await menu.getByRole('menuitemradio').evaluateAll((options) => options.map((option) => option.dataset.locale))) {
         const copy = JSON.parse(readFileSync(new URL(`../../resources/js/localization/locales/${locale}.json`, import.meta.url), 'utf8'));
-        await language.selectOption(locale);
+        await selectInterfaceLanguage(language, locale);
         await expect(main.getByRole('heading', { level: 1, name: copy['navigation.footer.help'] })).toBeVisible();
         await expect(main.getByRole('button', { name: copy['home.faq.browseTitle'] })).toBeVisible();
         await expect(main.locator('.ui-accordion-trigger')).toHaveCount(30);
         await expect(main.getByRole('button', { name: copy['faq.entries.password.question'], exact: true })).toBeVisible();
     }
-    await language.selectOption('lt');
+    await selectInterfaceLanguage(language, 'lt');
     await expect(main.getByRole('heading', { level: 1, name: 'Dažniausiai užduodami klausimai' })).toBeVisible();
     await page.goto('/?section=faq');
     await expect(page).toHaveURL('/faq');
@@ -73,7 +74,7 @@ test('admin edits and publishes FAQ questions in one language without exposing d
         await guest.reload();
         await guest.getByRole('button', { name: 'Where can I see my applications?' }).click();
         await expect(guest.getByText(/Open your candidate workspace/)).toBeVisible();
-        await guest.getByRole('banner').getByTestId('interface-language').selectOption('lt');
+        await selectInterfaceLanguage(guest.getByRole('banner').getByTestId('interface-language'), 'lt');
         await expect(guest.getByRole('button', { name: 'Ar galiu naršyti be paskyros?' })).toBeVisible();
         await expect(guest.getByRole('button', { name: 'Where can I see my applications?' })).toHaveCount(0);
         await editor.getByRole('button', { name: 'Close', exact: true }).click();

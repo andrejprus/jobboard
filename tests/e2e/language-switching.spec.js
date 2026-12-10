@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { sessionHeaders, signIn } from './helpers';
+import { sessionHeaders, signIn, selectInterfaceLanguage, openInterfaceLanguages } from './helpers';
 
 const supported = ['en', 'lt', 'lv', 'et', 'ru', 'pl', 'uk', 'de', 'fr', 'es', 'it', 'pt'];
 const dictionary = (locale) => JSON.parse(readFileSync(new URL(`../../resources/js/localization/locales/${locale}.json`, import.meta.url), 'utf8'));
@@ -8,7 +8,7 @@ const selector = (page) => page.getByTestId('interface-language');
 
 async function chooseLanguage(page, locale) {
     await expect(selector(page)).toBeVisible();
-    await selector(page).selectOption(locale);
+    await selectInterfaceLanguage(selector(page), locale);
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
 }
 
@@ -28,9 +28,59 @@ test.afterEach(async ({ page }) => {
     expect(reset.status()).toBe(204);
 });
 
+test('shows flags and native language names in the header and footer menus', async ({ page }) => {
+    const countries = { en: 'gb', lt: 'lt', lv: 'lv', et: 'ee', ru: 'ru', pl: 'pl', uk: 'ua', de: 'de', fr: 'fr', es: 'es', it: 'it', pt: 'pt' };
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto('/');
+
+    const registry = await page.request.get('/api/v1/public/languages');
+    expect(registry.ok()).toBe(true);
+    const { data: languages } = await registry.json();
+
+    for (const id of ['interface-language', 'footer-language']) {
+        const trigger = page.getByTestId(id);
+        await expect(trigger).toContainText('English');
+        await expect(trigger.locator('.ui-country-flag')).toHaveAttribute('src', /\/gb-[^/]+\.svg$/);
+        await trigger.press('ArrowDown');
+        const menu = page.getByRole('menu');
+        await expect(menu.getByRole('menuitemradio')).toHaveCount(supported.length);
+        await expect(menu.getByRole('menuitemradio').first()).toBeFocused();
+        await expect(menu.getByRole('menuitemradio', { name: 'English' })).toHaveAttribute('aria-checked', 'true');
+        for (const { code, native_name, name } of languages) {
+            const option = menu.getByRole('menuitemradio', { name: native_name || name, exact: true });
+            await expect(option.getByText(native_name || name, { exact: true })).toHaveAttribute('lang', code);
+            const flag = option.locator('.ui-country-flag');
+            await expect(flag).toHaveAttribute('src', new RegExp(`/${countries[code]}-[^/]+\\.svg$`));
+            await expect.poll(() => flag.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+        }
+        await menu.press('End');
+        await expect(menu.getByRole('menuitemradio').last()).toBeFocused();
+        await menu.press('Home');
+        await expect(menu.getByRole('menuitemradio').first()).toBeFocused();
+        await expect.poll(async () => {
+            const box = await menu.boundingBox();
+            return !!box && box.x >= 0 && box.x + box.width <= 320 && box.y >= 0 && box.y + box.height <= 568;
+        }).toBe(true);
+        await page.keyboard.press('Escape');
+        await expect(trigger).toBeFocused();
+        await expect(menu).toBeHidden();
+    }
+
+    const trigger = page.getByTestId('interface-language');
+    await trigger.press('ArrowDown');
+    await page.keyboard.press('l');
+    await expect(page.getByRole('menuitemradio', { name: 'Lietuvių' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'lt');
+    await expect(trigger).toContainText('Lietuvių');
+    await expect(trigger).toBeFocused();
+    await expect(page.getByTestId('footer-language')).toContainText('Lietuvių');
+});
+
 test('loads all registered languages and changes the public pages without navigating', { tag: '@public-locale-sweep' }, async ({ page }) => {
     await page.goto('/');
-    await expect(selector(page).locator('option')).toHaveCount(supported.length);
+    const menu = await openInterfaceLanguages(selector(page));
+    await expect(menu.getByRole('menuitemradio')).toHaveCount(supported.length);
     for (const locale of supported) {
         await chooseLanguage(page, locale);
         await expect(page.getByRole('heading', { name: dictionary(locale)['home.title'], exact: true })).toBeVisible();
@@ -41,7 +91,7 @@ test('loads all registered languages and changes the public pages without naviga
     await page.goto('/jobs');
     expect((await request).headers()['accept-language']).toBe('pt');
     await expect(page.getByRole('heading', { name: dictionary('pt')['jobs.search.title'] })).toBeVisible();
-    await expect(selector(page)).toHaveValue('pt');
+    await expect(selector(page)).toHaveAttribute('data-locale', 'pt');
 });
 
 test('registration and error pages share the global switcher on mobile', async ({ page }) => {
@@ -57,7 +107,7 @@ test('registration and error pages share the global switcher on mobile', async (
     await expect(page.getByRole('heading', { name: lt['errors.notFound.title'] })).toBeVisible();
     await chooseLanguage(page, 'et');
     await expect(page.getByRole('heading', { name: dictionary('et')['errors.notFound.title'] })).toBeVisible();
-    await expect(selector(page)).toHaveAccessibleName(dictionary('et')['navigation.language.label']);
+    await expect(selector(page)).toHaveAccessibleName(`${dictionary('et')['navigation.language.label']} Eesti`);
 });
 
 test('translates vacancy filter options and preserves the selected category', async ({ page }) => {
@@ -130,16 +180,16 @@ test('translates company and vacancy editing without clearing the form', async (
     expect(new URL(page.url()).hash).toBe('');
 });
 
-for (const [account, path, locale, area] of [
-    ['seeker', '/candidate', 'pl', 'candidate'],
-    ['employer', '/employer', 'de', 'employer'],
-    ['admin', '/admin', 'fr', 'admin'],
+for (const [account, path, locale, area, name] of [
+    ['seeker', '/candidate', 'pl', 'candidate', 'Polski'],
+    ['employer', '/employer', 'de', 'employer', 'Deutsch'],
+    ['admin', '/admin', 'fr', 'admin', 'Français'],
 ]) {
     test(`switches the language inside the ${area} cabinet`, async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         await signIn(page, account, path);
         await chooseLanguage(page, locale);
-        await expect(selector(page)).toHaveAccessibleName(dictionary(locale)['navigation.language.label']);
+        await expect(selector(page)).toHaveAccessibleName(`${dictionary(locale)['navigation.language.label']} ${name}`);
         await expect(page).toHaveURL(new RegExp(`/${area}(?:/|$)`));
         if (area === 'candidate') {
             const greeting = dictionary(locale)['dashboard.candidate.welcome'].split('{name}')[0].trim();
@@ -166,7 +216,7 @@ for (const [account, path, locale, area] of [
         expect(layout.document, `Overflow in ${area}: ${JSON.stringify(layout)}`).toBeLessThanOrEqual(layout.viewport);
         await page.evaluate(() => localStorage.removeItem('jobboard-locale'));
         await page.reload();
-        await expect(selector(page)).toHaveValue(locale);
+        await expect(selector(page)).toHaveAttribute('data-locale', locale);
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
     });
 }

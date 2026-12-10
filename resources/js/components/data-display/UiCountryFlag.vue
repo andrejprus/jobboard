@@ -13,4 +13,5 @@ const source = computed(() => flags[`/node_modules/flag-icons/flags/4x3/${props.
 
 <template>
     <img v-if="source" :src="source" alt="" aria-hidden="true" width="20" height="15" class="ui-country-flag">
+    <slot v-else />
 </template>

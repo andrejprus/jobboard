@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { sessionHeaders, signIn } from './helpers';
+import { sessionHeaders, signIn, selectInterfaceLanguage } from './helpers';
 
 const workspace = '/admin/translations';
 const key = 'common.ui.search';
@@ -37,7 +37,7 @@ test('publishes and restores a translation in the open public interface', async 
         const jobs = await visitor.newPage();
         await jobs.clock.install();
         await jobs.goto('/jobs');
-        await jobs.getByTestId('interface-language').selectOption(locale);
+        await selectInterfaceLanguage(jobs.getByTestId('interface-language'), locale);
         await expect(jobs.locator('html')).toHaveAttribute('lang', locale);
         const search = jobs.getByRole('search');
         const input = search.getByRole('searchbox');

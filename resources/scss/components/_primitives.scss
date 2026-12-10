@@ -327,6 +327,12 @@
   inset-block: auto calc(100% + var(--ui-space-2));
 }
 .ui-float-panel[data-placement='top-end'] { inset-inline: auto 0; }
+.ui-float-panel[data-fit-viewport] {
+  position: fixed;
+  z-index: calc(var(--ui-layer-menu) + 1);
+  inset: 0 auto auto 0;
+  overflow-y: auto;
+}
 .ui-tooltip {
   position: fixed;
   inset: var(--ui-tooltip-y, 0) auto auto var(--ui-tooltip-x, 0);

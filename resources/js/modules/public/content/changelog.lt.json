@@ -72,6 +72,10 @@
                     "text": "Bendra svetainės viršutinė juosta ir atnaujinta poraštė matomos ir prisijungiant, atidarius įmonės kvietimą ar tvarkant paskyrą. Poraštės nuorodos suskirstytos pagal temas. Kalbą ir pakeitimų istoriją rasite atskiroje eilutėje."
                 },
                 {
+                    "id": "language-menu-flags-and-native-names",
+                    "text": "Svetainės viršuje ir apačioje kalbos rodomos jų pačių pavadinimais, šalia matyti atitinkamos vėliavos. Pasirinktą kalbą žymi varnelė. Kalbą galima pakeisti pele arba klaviatūra."
+                },
+                {
                     "id": "contact-page-guidance",
                     "text": "Kontaktų puslapyje atnaujinta žinutės forma. Dabar matyti, kiek ženklų įrašyta, kokią informaciją pateikti ir kur rasti atsakymus ar atkurti slaptažodį. Prisijungus vardas ir el. paštas užpildomi iš anksto."
                 },

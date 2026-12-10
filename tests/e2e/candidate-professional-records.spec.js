@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { chooseCountry, pdfDocument, registerCandidate, horizontalOverflow } from './helpers';
+import { chooseCountry, pdfDocument, registerCandidate, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 import { jsonFrom, responseFor } from './employer-helpers';
 
 test('a candidate maintains professional records and picks several pieces of evidence on mobile', { tag: '@candidate-professional-records' }, async ({ page }) => {
@@ -129,7 +129,7 @@ test('a candidate maintains professional records and picks several pieces of evi
     await page.setViewportSize({ width: 320, height: 844 });
     expect(await horizontalOverflow(page)).toBe(0);
     await button('Cancel').click();
-    await page.getByTestId('interface-language').selectOption('lt');
+    await selectInterfaceLanguage(page.getByTestId('interface-language'), 'lt');
     await expect(main.getByText('Gimtoji kalba', { exact: true })).toBeVisible();
     await expect(main.getByText('C1', { exact: true })).toBeVisible();
 });

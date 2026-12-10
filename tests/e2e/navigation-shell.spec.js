@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { signIn, horizontalOverflow } from './helpers';
+import { signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 
 async function expectIconBesideText(control, labelSelector) {
     await expect(control).toBeVisible();
@@ -34,7 +34,7 @@ test('icons stay beside the first line of labels in registration and the mobile 
     const dock = page.getByTestId('bottom-bar');
     await expect(dock.locator('a[data-item]')).toHaveCount(4);
     await expectIconBesideText(dock.getByRole('button', { name: 'More', exact: true }));
-    await page.getByTestId('interface-language').selectOption('lt');
+    await selectInterfaceLanguage(page.getByTestId('interface-language'), 'lt');
     await expect(page.locator('html')).toHaveAttribute('lang', 'lt');
 
     for (const width of [320, 680]) {
@@ -97,13 +97,13 @@ test('public footer links reach help and published legal documents on a phone', 
     await expect(page.getByRole('main')).toBeFocused();
     await expect(page).toHaveURL(/\/jobs$/);
     const footer = page.getByRole('contentinfo');
-    const footerLanguage = footer.getByRole('combobox');
+    const footerLanguage = footer.getByTestId('footer-language');
     await expect(footerLanguage).toBeVisible();
-    await footerLanguage.selectOption('ru');
-    await expect(page.getByTestId('interface-language')).toHaveValue('ru');
+    await selectInterfaceLanguage(footerLanguage, 'ru');
+    await expect(page.getByTestId('interface-language')).toHaveAttribute('data-locale', 'ru');
     await expect(footerLanguage).not.toHaveAttribute('aria-busy', 'true');
-    await footerLanguage.selectOption('en');
-    await expect(page.getByTestId('interface-language')).toHaveValue('en');
+    await selectInterfaceLanguage(footerLanguage, 'en');
+    await expect(page.getByTestId('interface-language')).toHaveAttribute('data-locale', 'en');
     await expect(footerLanguage).not.toHaveAttribute('aria-busy', 'true');
     await footer.getByRole('link', { name: 'Privacy policy' }).click();
     await expect(page.getByRole('main').getByRole('heading', { name: 'Published privacy fixture' })).toBeVisible();

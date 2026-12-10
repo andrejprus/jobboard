@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { chooseCountry, currentAccount, sessionHeaders, signIn, horizontalOverflow } from './helpers';
+import { chooseCountry, currentAccount, sessionHeaders, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 
 for (const audience of ['candidate', 'employer']) {
     test(`${audience} registration uses its actual account and company workflow`, async ({ page }) => {
@@ -128,11 +128,11 @@ test('password recovery accepts the request and a candidate is denied platform a
 test('switches the locale and keeps it across a full reload', async ({ page }) => {
     await page.goto('/');
     const language = page.getByTestId('interface-language');
-    await expect(language).toHaveAccessibleName('Interface language');
-    await language.selectOption('ru');
+    await expect(language).toHaveAccessibleName('Interface language English');
+    await selectInterfaceLanguage(language, 'ru');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
     await expect(page.getByRole('navigation', { name: 'Основная навигация' }).getByRole('link', { name: 'Компании', exact: true })).toBeVisible();
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
-    await expect(language).toHaveValue('ru');
+    await expect(language).toHaveAttribute('data-locale', 'ru');
 });

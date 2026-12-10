@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { pdfDocument, sessionHeaders, signIn } from './helpers';
+import { pdfDocument, sessionHeaders, signIn, selectInterfaceLanguage } from './helpers';
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
@@ -36,12 +36,12 @@ test('mobile conversation opens separately and sends a protected attachment', as
     expect(guest.status()).toBe(401);
 
     const language = page.getByTestId('interface-language');
-    await language.selectOption('ru');
+    await selectInterfaceLanguage(language, 'ru');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
     await page.locator('#chat-attachment-input').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('Notes') });
     await expect(page.getByText('Файл «notes.txt» должен быть в формате PDF, DOCX, JPEG, PNG или WebP.', { exact: true })).toBeVisible();
     await expect(file).toBeVisible();
-    await language.selectOption('en');
+    await selectInterfaceLanguage(language, 'en');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
     await page.getByTestId('chat-back').click();

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { sessionHeaders, signIn } from './helpers';
+import { sessionHeaders, signIn, selectInterfaceLanguage } from './helpers';
 import { anonymousJob, audienceGet, jobFormPath, jsonFrom } from './employer-helpers';
 
 test('a catalog change reaches vacancy filters, an open editor and the published detail', async ({ page, browser, baseURL, request }) => {
@@ -42,12 +42,12 @@ test('a catalog change reaches vacancy filters, an open editor and the published
     await page.getByLabel('Work format').selectOption('remote');
     await career.selectOption({ label: careerLabel });
     try {
-        await language.selectOption('lt');
+        await selectInterfaceLanguage(language, 'lt');
         await expect(career.locator('option:checked')).toHaveText(careerTranslation);
         await expect(career).toHaveValue(careerCode);
         await expect(page.locator('#job-form-title')).toHaveValue(title);
     } finally {
-        await language.selectOption('en');
+        await selectInterfaceLanguage(language, 'en');
         await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     }
 

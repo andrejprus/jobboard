@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { chooseCountry, pdfDocument, registerCandidate, signIn, horizontalOverflow } from './helpers';
+import { chooseCountry, pdfDocument, registerCandidate, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 
 const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const widths = [320, 360, 375, 390, 414, 480, 640, 768, 1024, 1280, 1440, 1920, 2560];
@@ -137,7 +137,7 @@ test('both onboarding layouts fit the supported widths and render active locales
             await page.setViewportSize({ width: 320, height: 900 });
             for (const { code } of languages) {
                 const catalog = JSON.parse(await readFile(new URL(`../../resources/js/localization/locales/${code}.json`, import.meta.url), 'utf8'));
-                await page.getByTestId('interface-language').selectOption(code);
+                await selectInterfaceLanguage(page.getByTestId('interface-language'), code);
                 await expect(page.locator('html')).toHaveAttribute('lang', code);
                 await expect(heading).toHaveText(catalog['onboarding.title']);
                 await expect(page.getByRole('progressbar', { name: catalog['onboarding.progress'] })).toBeVisible();

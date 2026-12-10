@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { signIn, horizontalOverflow } from './helpers';
+import { signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
+
+test.use({ serviceWorkers: 'block' });
 
 async function expectSharedNavigation(page) {
     const header = page.getByRole('banner');
@@ -61,10 +63,10 @@ test('the redesigned footer is accessible, changes language and reaches the chan
     await page.goto('/company-invitation');
     await expectSharedNavigation(page);
     const footer = page.getByRole('contentinfo');
-    const language = footer.getByRole('combobox');
+    const language = footer.getByTestId('footer-language');
     const header = page.getByRole('banner');
-    await language.selectOption('lt');
-    await expect(header.getByTestId('interface-language')).toHaveValue('lt');
+    await selectInterfaceLanguage(language, 'lt');
+    await expect(header.getByTestId('interface-language')).toHaveAttribute('data-locale', 'lt');
     await expect(page.locator('html')).toHaveAttribute('lang', 'lt');
     await expect(footer.getByRole('heading', { name: 'Darbo paieška' })).toBeVisible();
     expect(await horizontalOverflow(page)).toBe(0);

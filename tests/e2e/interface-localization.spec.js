@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { selectInterfaceLanguage, openInterfaceLanguages } from './helpers';
+
+test.use({ serviceWorkers: 'block' });
 
 function expand(message) {
     return message.split(' | ').map((form) => {
@@ -37,6 +40,7 @@ test('the language picker loads a managed RTL dictionary and preserves the publi
         const original = await route.fetch();
         const body = await original.json();
         body.data.push({ code: 'ar', name: 'Arabic', native_name: 'العربية', direction: 'rtl' });
+        body.data.push({ code: 'pt-BR', name: 'Brazilian Portuguese', native_name: 'Português do Brasil' });
         await route.fulfill({ json: body, headers: { 'content-language': 'en' } });
     });
     let expandedTitle;
@@ -59,11 +63,16 @@ test('the language picker loads a managed RTL dictionary and preserves the publi
     await page.setViewportSize({ width: 320, height: 720 });
     await page.goto('/');
     const language = page.getByTestId('footer-language');
-    const arabic = language.locator('option[value="ar"]');
+    const menu = await openInterfaceLanguages(language);
+    const arabicOption = menu.getByRole('menuitemradio', { name: 'العربية', exact: true });
+    const arabic = arabicOption.getByText('العربية', { exact: true });
     await expect(arabic).toHaveText('العربية');
     await expect(arabic).toHaveAttribute('lang', 'ar');
     await expect(arabic).toHaveAttribute('dir', 'rtl');
-    await language.selectOption('ar');
+    await expect(arabicOption.locator('.ui-country-flag')).toHaveCount(0);
+    await expect(menu.getByRole('menuitemradio', { name: 'Português do Brasil', exact: true })
+        .locator('.ui-country-flag')).toHaveAttribute('src', /\/br-[^/]+\.svg$/);
+    await selectInterfaceLanguage(language, 'ar');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
     await expect(page.locator('#home-title')).toHaveText(expandedTitle);

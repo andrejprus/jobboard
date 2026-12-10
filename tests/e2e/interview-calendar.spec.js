@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { signIn, horizontalOverflow } from './helpers';
+import { signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 import { anonymousJob, jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
 
 function dayAfter(days) {
@@ -36,12 +36,12 @@ test('recruiter schedules, confirms, reschedules and cancels an interview across
         await expect(main.locator('#interview-zone')).toHaveCount(0);
         await main.getByLabel(/Interview title/).fill(interviewTitle);
         const language = page.getByTestId('interface-language');
-        await language.selectOption('lt');
+        await selectInterfaceLanguage(language, 'lt');
         await expect(page.locator('html')).toHaveAttribute('lang', 'lt');
         await expect(main.locator('#interview-type option[value="onsite"]')).toHaveText('Gyvai');
         await expect(main.locator('#interview-type')).toHaveValue('online');
         await expect(main.locator('#interview-title')).toHaveValue(interviewTitle);
-        await language.selectOption('en');
+        await selectInterfaceLanguage(language, 'en');
         await expect(page.locator('html')).toHaveAttribute('lang', 'en');
         await main.getByLabel(/Start/).fill(dayAfter(4) + 'T09:30');
         await main.getByLabel(/End/).fill(dayAfter(4) + 'T10:30');

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { sessionHeaders, signIn, horizontalOverflow } from './helpers';
+import { sessionHeaders, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 import { jsonFrom } from './employer-helpers';
 
 test('admin geography discloses individual branches and supports keyboard navigation at 390 px', async ({ page }) => {
@@ -39,11 +39,11 @@ test('admin geography discloses individual branches and supports keyboard naviga
     expect(axe.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
 
     const language = page.getByTestId('interface-language');
-    await language.selectOption('pl');
+    await selectInterfaceLanguage(language, 'pl');
     await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
     await expect(page.getByRole('heading', { name: 'Geografia', exact: true })).toBeVisible();
     await expect(page.getByRole('searchbox', { name: /szukaj|wyszukaj/i })).toHaveValue('Siauliai');
-    await language.selectOption('en');
+    await selectInterfaceLanguage(language, 'en');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 

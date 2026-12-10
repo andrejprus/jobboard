@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { currentAccount, signIn, horizontalOverflow } from './helpers';
+import { currentAccount, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 import { anonymousJob, jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
 
 test('hiring views preserve the vacancy and apply the same allowed moves', async ({ page, browser, request, baseURL }, testInfo) => {
@@ -76,7 +76,7 @@ test('hiring views preserve the vacancy and apply the same allowed moves', async
     await region.getByRole('listitem').filter({ hasText: candidateName }).dragTo(interview.getByRole('heading', { name: 'Interview', exact: true }));
     await expect(interview.getByRole('button', { name: candidateName, exact: true })).toBeVisible();
     await main.getByRole('tab', { name: 'List' }).click();
-    await page.getByTestId('interface-language').selectOption('lt');
+    await selectInterfaceLanguage(page.getByTestId('interface-language'), 'lt');
     await expect(main.getByRole('tab', { name: 'Sąrašas' })).toHaveAttribute('aria-selected', 'true');
     await expect(main.getByRole('tabpanel', { name: 'Sąrašas' }).getByText('Pokalbis', { exact: true })).toBeVisible();
     await expect(page.getByRole('combobox', { name: 'Vakansija', exact: true })).toHaveValue(String(job.id));

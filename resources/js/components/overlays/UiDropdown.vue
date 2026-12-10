@@ -1,5 +1,6 @@
 <script setup>
-import { computed, nextTick, ref, useId } from 'vue';
+import { autoUpdate, computePosition, flip, offset, shift, size } from '@floating-ui/dom';
+import { computed, nextTick, ref, useId, watchPostEffect } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import UiButton from '../ui/UiButton.vue';
 import UiDropdownItem from './UiDropdownItem.vue';
@@ -10,6 +11,7 @@ const props = defineProps({
     label: String,
     items: { type: Array, default: () => [] },
     placement: { type: String, default: 'bottom-end' },
+    fitViewport: Boolean,
     disabled: Boolean,
     readonly: Boolean,
 });
@@ -21,15 +23,39 @@ const menu = ref(null);
 const { open, root, trigger, set } = useFloatingState(props, emit);
 const locked = computed(() => props.disabled || props.readonly);
 
-const menuItems = () => [...(menu.value?.querySelectorAll('[role="menuitem"]:not([disabled])') ?? [])]
-    .filter((item) => item.getAttribute('aria-disabled') !== 'true');
+const menuItems = () => [...(menu.value?.querySelectorAll('[role="menuitem"], [role="menuitemradio"]') ?? [])]
+    .filter((item) => !item.hasAttribute('disabled') && item.getAttribute('aria-disabled') !== 'true');
+
+watchPostEffect((onCleanup) => {
+    const anchor = trigger.value?.firstElementChild;
+    const panel = menu.value;
+    if (!props.fitViewport || !anchor || !panel) return;
+
+    const padding = 8;
+    const stop = autoUpdate(anchor, panel, async () => {
+        const { x, y } = await computePosition(anchor, panel, {
+            placement: props.placement,
+            strategy: 'fixed',
+            middleware: [
+                offset(padding),
+                flip({ padding }),
+                shift({ padding, crossAxis: true }),
+                size({ padding, apply({ availableHeight }) {
+                    panel.style.maxHeight = `${Math.max(0, availableHeight)}px`;
+                } }),
+            ],
+        });
+        Object.assign(panel.style, { left: `${x}px`, top: `${y}px` });
+    });
+    onCleanup(stop);
+});
 
 function reveal(last = false) {
     if (locked.value) return;
     set(true);
     nextTick(() => {
         const elements = menuItems();
-        (last ? elements.at(-1) : elements[0])?.focus();
+        (last ? elements.at(-1) : elements[0])?.focus({ preventScroll: props.fitViewport });
     });
 }
 
@@ -84,9 +110,11 @@ function select(item) {
     <span ref="trigger">
       <slot name="trigger" :attrs="triggerAttrs" :open="open"><UiButton v-bind="triggerAttrs" variant="secondary" :disabled="locked">{{ label ?? language.text('common.ui.actions') }}</UiButton></slot>
     </span>
-    <div v-if="open" :id="id" ref="menu" class="ui-float-panel ui-dropdown" :data-placement="placement" role="menu" :aria-labelledby="triggerId" @keydown="keydown">
+    <div v-if="open" :id="id" ref="menu" class="ui-float-panel ui-dropdown" :data-placement="placement"
+      :data-fit-viewport="fitViewport || undefined"
+      role="menu" :aria-labelledby="triggerId" @keydown="keydown">
       <slot :select="select" :close="() => set(false, true)" :disabled="locked">
-        <UiDropdownItem v-for="item in items" :key="item.id ?? item.label" :label="item.label" :disabled="locked || item.disabled" :danger="item.danger"
+        <UiDropdownItem v-for="item in items" :key="item.id ?? item.label" :label="item.label" :disabled="locked || item.disabled" :danger="item.danger" :checked="item.checked"
           @select="select(item)" />
       </slot>
     </div>

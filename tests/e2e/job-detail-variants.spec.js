@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { jsonFrom, publishFixtureVacancy } from './employer-helpers';
-import { horizontalOverflow, sessionHeaders, signIn } from './helpers';
+import { horizontalOverflow, sessionHeaders, signIn, selectInterfaceLanguage } from './helpers';
 
 const salaryContract = { currency: 'EUR', period: 'monthly', basis: 'gross', visible: true };
 const minimumDescription = 'Maintain recruitment tools and support their users';
@@ -53,13 +53,13 @@ test('public vacancy and card render each salary variant without overflow', asyn
                 await expect(qualifications.getByRole('heading', { name: 'Preferred skills', exact: true })).toBeVisible();
                 await expect(qualifications.getByRole('listitem')).toHaveCount(15);
                 await visitor.screenshot({ path: testInfo.outputPath('long-vacancy-320.png'), animations: 'disabled' });
-                await visitor.getByTestId('interface-language').selectOption('lt');
+                await selectInterfaceLanguage(visitor.getByTestId('interface-language'), 'lt');
                 await expect(visitor.locator('html')).toHaveAttribute('lang', 'lt');
                 await expect(amount).toContainText('Nuo');
                 await expect(amount).toContainText('1 500,25');
                 await expect(amount).toContainText('Per mėnesį');
                 await expect(amount).toContainText('Neatskaičius mokesčių');
-                await visitor.getByTestId('interface-language').selectOption('en');
+                await selectInterfaceLanguage(visitor.getByTestId('interface-language'), 'en');
                 await expect(visitor.locator('html')).toHaveAttribute('lang', 'en');
             }
 

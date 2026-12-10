@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { currentAccount, signIn, horizontalOverflow } from './helpers';
+import { currentAccount, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 import { anonymousJob, publishFixtureVacancy, responseFor } from './employer-helpers';
 
 const viewports = [
@@ -43,8 +43,8 @@ test('employer filters and marks hiring updates read without losing company cont
     await expect(entry).toBeVisible();
     await expect(entry).toHaveAttribute('href', new RegExp(`/employer/applications/[0-9]+\\?company_id=${company}$`));
 
-    const language = page.getByRole('combobox', { name: 'Interface language' });
-    await language.selectOption('lt');
+    const language = page.getByTestId('interface-language');
+    await selectInterfaceLanguage(language, 'lt');
     await expect(main.getByRole('link', { name: 'Neperskaityti pranešimai', exact: true })).toHaveAttribute('aria-current', 'page');
     await expect(main.getByRole('button', { name: 'Pažymėti visus kaip perskaitytus', exact: true })).toBeVisible();
     expect(new URL(page.url()).searchParams.get('company_id')).toBe(company);

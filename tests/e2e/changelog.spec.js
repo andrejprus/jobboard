@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signIn, horizontalOverflow } from './helpers';
+import { signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 
 test('public page content and the changelog panels line up with the header', async ({ page }) => {
     for (const width of [1600, 390]) {
@@ -42,7 +42,7 @@ test('the public footer opens the Lithuanian change history without switching th
 
     const footer = page.getByRole('contentinfo');
     const language = footer.getByTestId('footer-language');
-    await expect(language).toHaveValue('en');
+    await expect(language).toHaveAttribute('data-locale', 'en');
 
     const link = footer.getByRole('link', { name: 'Pakeitimų istorija' });
     await expect(link).toHaveAttribute('lang', 'lt');
@@ -74,7 +74,7 @@ test('the public footer opens the Lithuanian change history without switching th
     await expect(link).toHaveAttribute('aria-current', 'page');
 
     for (const locale of ['lt', 'de']) {
-        await language.selectOption(locale);
+        await selectInterfaceLanguage(language, locale);
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
         await expect(history.getByRole('heading', { level: 1 })).toHaveText('Pakeitimų istorija');
         await expect(link).toHaveAttribute('lang', 'lt');

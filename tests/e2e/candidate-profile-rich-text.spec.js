@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { chooseCountry, currentAccount, pdfDocument, registerCandidate, sessionHeaders, signIn, horizontalOverflow } from './helpers';
+import { chooseCountry, currentAccount, pdfDocument, registerCandidate, sessionHeaders, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 import { jsonFrom, responseFor } from './employer-helpers';
 
 async function enterBold(page, label, value) {
@@ -221,7 +221,7 @@ test('candidate edits personal, contact and regional settings from a mobile prof
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(audit.violations).toEqual([]);
     expect(await horizontalOverflow(page)).toBe(0);
-    await page.getByTestId('interface-language').selectOption('en');
+    await selectInterfaceLanguage(page.getByTestId('interface-language'), 'en');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 

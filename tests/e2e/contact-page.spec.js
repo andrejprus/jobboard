@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { currentAccount, signIn, horizontalOverflow } from './helpers';
+import { currentAccount, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 
 const catalogs = new URL('../../resources/js/localization/locales/', import.meta.url);
 
@@ -48,7 +48,7 @@ test('contact uses the selected language without clearing the draft', async ({ p
     for (const file of readdirSync(catalogs).filter((entry) => entry.endsWith('.json'))) {
         const locale = file.slice(0, -5);
         const copy = JSON.parse(readFileSync(new URL(file, catalogs), 'utf8'));
-        await switcher.selectOption(locale);
+        await selectInterfaceLanguage(switcher, locale);
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
         await expect(main.getByRole('heading', { name: copy['public.contact.formTitle'], exact: true })).toBeVisible();
         await expect(main.getByRole('heading', { name: copy['public.contact.quickHelp'], exact: true })).toBeVisible();

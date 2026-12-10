@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { pdfDocument, sessionHeaders, signIn } from './helpers';
+import { pdfDocument, sessionHeaders, signIn, selectInterfaceLanguage } from './helpers';
 
 async function createProfession(browser, baseURL) {
     const context = await browser.newContext({ baseURL });
@@ -47,7 +47,7 @@ test('a candidate keeps the authored profession and the stable catalog value acr
     await category.selectOption(profession.code);
     await expect(category.locator('option:checked')).toHaveText('Browser systems analyst');
 
-    await page.getByTestId('interface-language').selectOption('lt');
+    await selectInterfaceLanguage(page.getByTestId('interface-language'), 'lt');
     await expect(category.locator('option:checked')).toHaveText('Naršyklės sistemų analitikas');
     await expect(category).toHaveValue(profession.code);
     await expect(title).toHaveValue('Systems analyst for distributed teams');
@@ -61,7 +61,7 @@ test('a candidate keeps the authored profession and the stable catalog value acr
     expect(data.profile.profession_code).toBe(profession.code);
     expect(data.profile.profession).toBe('Systems analyst for distributed teams');
 
-    await page.getByTestId('interface-language').selectOption('en');
+    await selectInterfaceLanguage(page.getByTestId('interface-language'), 'en');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 

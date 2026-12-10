@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { checkPublicLocales, horizontalOverflow } from './helpers';
+import { checkPublicLocales, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 
 const widths = [320, 360, 375, 390, 414, 480, 640, 768, 1024, 1280, 1440, 1920, 2560];
 const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -81,7 +81,7 @@ test('geography only opens related branches and explicit locale links work on re
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', city.href);
     await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveCount(1);
 
-    await page.getByTestId('interface-language').selectOption('en');
+    await selectInterfaceLanguage(page.getByTestId('interface-language'), 'en');
     await expect(page).toHaveURL(/\?lang=en$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await page.reload();

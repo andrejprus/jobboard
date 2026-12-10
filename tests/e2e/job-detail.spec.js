@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { registerCandidate, signIn, horizontalOverflow } from './helpers';
+import { registerCandidate, signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
 
 test('a vacancy presents its sections, related vacancies and mobile actions', async ({ context, page }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -130,7 +130,7 @@ test('a vacancy with a legacy work format follows the selected locale', async ({
     await page.goto(path);
     const header = page.getByTestId('job-detail-header');
     await expect(header.getByText('Remote', { exact: true })).toBeVisible();
-    await page.getByTestId('interface-language').selectOption('lt');
+    await selectInterfaceLanguage(page.getByTestId('interface-language'), 'lt');
     await expect(page.locator('html')).toHaveAttribute('lang', 'lt');
     await expect(header.getByText('Nuotolinis darbas', { exact: true })).toBeVisible({ timeout: 5000 });
     await expect(page).toHaveURL(new RegExp(`${path}$`));
