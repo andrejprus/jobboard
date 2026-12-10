@@ -124,6 +124,10 @@
                 {
                     "id": "application-quick-preview",
                     "text": "Atrankos sąraše galima atverti trumpą paraiškos peržiūrą ir tiesiai iš jos pereiti prie išsamios informacijos."
+                },
+                {
+                    "id": "interview-invitations-and-scheduling",
+                    "text": "Darbdaviai gali planuoti ir perkelti pokalbius kalendoriuje. Gavę kvietimą kandidatai gali jį patvirtinti, atmesti arba pasiūlyti kitą laiką."
                 }
             ],
             "administrators": [
@@ -214,6 +218,10 @@
                 {
                     "id": "merge-local-data-on-release",
                     "text": "Į svetainę perkelti darbo skelbimai, įmonės ir susiję duomenys. Atnaujinant svetainę nauji įrašai sujungiami su esamais, o bandytojų pakeitimai išsaugomi."
+                },
+                {
+                    "id": "changelog-review-interview-scheduling",
+                    "text": "Pakeitimų istorija papildyta informacija apie kvietimus į darbo pokalbius ir galimybę susitarti dėl kito laiko."
                 }
             ]
         }
