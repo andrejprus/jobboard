@@ -71,7 +71,8 @@ final class ModuleArchitecture
                 if ($owner === $consumer) {
                     continue;
                 }
-                if ($owner !== null) {
+                // Domain value contracts are shared without invoking the owning module's operations.
+                if ($owner !== null && ! (str_starts_with($target, 'App\\Enums\\') && enum_exists($target))) {
                     $dependencies[$consumer][$owner] = true;
                 }
                 $used[$target][$consumer] = true;

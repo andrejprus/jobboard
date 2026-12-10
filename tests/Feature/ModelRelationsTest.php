@@ -79,7 +79,7 @@ class ModelRelationsTest extends TestCase
         $this->assertSame([$skill->id], $job->skills->modelKeys());
 
         $this->assertTrue($application->job->is($job));
-        $this->assertSame('seeker', $application->user->role);
+        $this->assertSame(\App\Enums\Identity\UserRole::Seeker, $application->user->role);
 
         $this->assertInstanceOf(BelongsToMany::class, $skill->jobs());
         $this->assertSame([$job->id], $skill->jobs->modelKeys());
@@ -95,8 +95,8 @@ class ModelRelationsTest extends TestCase
         $conversation = Conversation::factory()->create(['job_listing_id' => $job->id]);
         $message = Message::factory()->for($conversation)->create();
 
-        $this->assertSame('employer', $conversation->employer->role);
-        $this->assertSame('seeker', $conversation->seeker->role);
+        $this->assertSame(\App\Enums\Identity\UserRole::Employer, $conversation->employer->role);
+        $this->assertSame(\App\Enums\Identity\UserRole::Seeker, $conversation->seeker->role);
         $this->assertTrue($conversation->jobListing->is($job));
         $this->assertInstanceOf(HasMany::class, $conversation->messages());
         $this->assertSame([$message->id], $conversation->messages->modelKeys());
@@ -105,7 +105,7 @@ class ModelRelationsTest extends TestCase
 
         $alert = ResumeAlert::factory()->create(['search_criteria' => ['skills' => [1]]]);
         $this->assertSame(['skills' => [1]], $alert->fresh()->search_criteria);
-        $this->assertSame('employer', $alert->user->role);
+        $this->assertSame(\App\Enums\Identity\UserRole::Employer, $alert->user->role);
     }
 
     public function test_a_new_message_touches_its_conversation(): void

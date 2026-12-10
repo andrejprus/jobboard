@@ -5,7 +5,7 @@ import { FormInput, FormNumberInput, FormSelect } from '@/components/forms';
 import { UiButton, UiHeading } from '@/components/ui';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
-import JobField from './JobField.vue';
+import JobField from '@/components/jobs/JobField.vue';
 import { enumRows, optionRows } from '../../schemas/jobFormFields';
 
 const props = defineProps({
@@ -81,7 +81,7 @@ async function addDepartment() {
       <JobField v-model="form.language" name="language" :label="t('jobForm.ui.vacancy-language')" :errors="errors"
         :control="FormSelect" :options="optionRows(choices.languages, 'code')" required />
       <JobField v-model="form.work_format" name="work_format" :label="t('jobForm.ui.work-format')" :errors="errors"
-        :control="FormSelect" :options="optionRows(choices.work_formats, 'code')" required />
+        :control="FormSelect" :options="optionRows(choices.work_formats, 'code', form.work_format)" required />
       <JobField v-model="form.career_level" name="career_level" :label="t('jobForm.ui.career-level')" :errors="errors"
         :control="FormSelect" :options="optionRows(choices.experience_levels, 'code', form.career_level)" required />
       <JobField v-model="form.openings" name="openings" :label="t('jobForm.ui.open-positions')" :errors="errors"

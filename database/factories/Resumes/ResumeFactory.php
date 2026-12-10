@@ -2,6 +2,7 @@
 
 namespace Database\Factories\Resumes;
 
+use App\Enums\Resumes\ResumeVisibility;
 use App\Models\Resumes\Resume;
 use App\Models\Users\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -16,7 +17,7 @@ final class ResumeFactory extends Factory
             'user_id' => User::factory()->seeker(),
             'title' => fake()->jobTitle(),
             'language' => 'en',
-            'visibility' => 'private',
+            'visibility' => ResumeVisibility::Private,
             'is_primary' => false,
         ];
     }
@@ -28,6 +29,6 @@ final class ResumeFactory extends Factory
 
     public function discoverable(): static
     {
-        return $this->state(['visibility' => 'discoverable']);
+        return $this->state(['visibility' => ResumeVisibility::Discoverable]);
     }
 }

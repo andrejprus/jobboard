@@ -2,6 +2,7 @@
 
 namespace App\Models\Resumes;
 
+use App\Enums\Resumes\ResumeVisibility;
 use App\Models\Companies\Company;
 use App\Models\Users\User;
 use App\Services\Settings\CandidateVisibility;
@@ -43,6 +44,6 @@ class ResumeGrant extends Model
 
         $query->where('company_id', $company->id)->whereHas('version.resume', fn (Builder $resume) => $resume
             ->when($candidate !== null, fn (Builder $resume) => $resume->where('user_id', $candidate))
-            ->whereIn('visibility', Resume::DISCOVERABLE)->whereExists($owners));
+            ->whereIn('visibility', ResumeVisibility::shareableCases())->whereExists($owners));
     }
 }

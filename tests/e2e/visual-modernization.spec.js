@@ -3,14 +3,25 @@ import { signIn } from './helpers';
 
 test('workspace toolbars and account menus fit at 320 pixels', { tag: '@visual-modernization' }, async ({ browser, baseURL }) => {
     for (const [account, path] of [['seeker', '/candidate'], ['employer', '/employer'], ['admin', '/admin']]) {
-        const page = await browser.newPage({ baseURL, viewport: { width: 320, height: 900 } });
+        const page = await browser.newPage({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 320, height: 900 } });
         try {
             await signIn(page, account, path);
             const toggle = page.getByTestId('user-menu-toggle');
             await expect(toggle).toBeVisible();
+            const target = await toggle.boundingBox();
+            expect(target.width).toBeGreaterThanOrEqual(44);
+            expect(target.height).toBeGreaterThanOrEqual(44);
+            if (account === 'seeker') {
+                for (const link of await page.getByTestId('bottom-bar').getByRole('link').all()) {
+                    const area = await link.boundingBox();
+                    expect(area.width).toBeGreaterThanOrEqual(44);
+                    expect(area.height).toBeGreaterThanOrEqual(44);
+                }
+            }
             expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
             await toggle.click();
             await expect(page.getByTestId('user-menu')).toBeVisible();
+            expect((await page.getByTestId('logout').boundingBox()).height).toBeGreaterThanOrEqual(44);
             const menu = await page.getByTestId('user-menu').boundingBox();
             expect(menu.x).toBeGreaterThanOrEqual(0);
             expect(menu.x + menu.width).toBeLessThanOrEqual(320);

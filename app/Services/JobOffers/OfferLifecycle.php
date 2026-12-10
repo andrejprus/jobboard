@@ -5,13 +5,14 @@ namespace App\Services\JobOffers;
 use App\Actions\AtsPipeline\TransitionApplicationStage;
 use App\Actions\Notifications\SendCabinetNotification;
 use App\Data\JobOffers\OfferTerms;
+use App\Enums\Applications\ApplicationStatus;
+use App\Enums\JobOffers\OfferStatus;
 use App\Exceptions\ApiProblem;
 use App\Models\Applications\Application;
 use App\Models\JobOffers\RecruitmentOffer;
 use App\Models\Users\User;
 use App\Queries\Applications\ApplicationQuery;
 use App\Queries\JobOffers\RecruitmentOffers;
-use App\Rules\JobOffers\ValidApplicationStatusTransition;
 use App\Services\AtsPipeline\RecruitmentStage;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\ContentManagement\RichTextDocument;
@@ -32,26 +33,29 @@ final readonly class OfferLifecycle
 
     public static function isOpen(Application $application): bool
     {
-        return $application->withdrawn_at === null
-            && ! in_array($application->public_status ?? $application->status, ['hired', 'rejected', 'closed', 'offer_accepted'], true);
+        $status = $application->recruitmentStatus();
+
+        return $application->withdrawn_at === null && ! $status->isTerminal() && $status !== ApplicationStatus::OfferAccepted;
     }
 
-    public static function assertManualStageAllowed(Application $application, int $company, string $status): void
+    public static function assertManualStageAllowed(Application $application, int $company, ApplicationStatus $status): void
     {
         $latest = RecruitmentOffers::forApplication($application, $company)->orderByDesc('version')->first(['status', 'expires_on']);
-        ApiProblem::unless(
-            ValidApplicationStatusTransition::allows($status, $latest?->displayStatus()),
-            409,
-            'recruitment_offers.stage_conflict',
-        );
+        $allowed = match ($latest?->displayStatus()) {
+            null => true,
+            OfferStatus::Sent => $status === ApplicationStatus::Offer,
+            OfferStatus::Accepted => $status !== ApplicationStatus::Offer,
+            default => ! in_array($status, [ApplicationStatus::Offer, ApplicationStatus::OfferAccepted, ApplicationStatus::Hired], true),
+        };
+        ApiProblem::unless($allowed, 409, 'recruitment_offers.stage_conflict');
     }
 
     public function withdrawWithApplication(Application $application): void
     {
         $offer = RecruitmentOffer::query()->where('application_id', $application->id)
-            ->where('status', 'sent')->first();
+            ->where('status', OfferStatus::Sent)->first();
         if ($offer && ! $offer->expired()) {
-            $this->changeState($offer, 'withdrawn', $application->user_id);
+            $this->changeState($offer, OfferStatus::Withdrawn, $application->user_id);
         }
     }
 
@@ -83,10 +87,11 @@ final readonly class OfferLifecycle
         ApiProblem::unless($offer->revision === $revision, 409, 'recruitment_offers.stale');
     }
 
-    public function changeState(RecruitmentOffer $offer, string $status, int $actor): void
+    public function changeState(RecruitmentOffer $offer, OfferStatus $status, int $actor): void
     {
+        ApiProblem::unless($offer->status->canTransitionTo($status), 409, 'recruitment_offers.invalid_state');
         $offer->forceFill(['status' => $status, 'revision' => $offer->revision + 1])->save();
-        $this->audit($offer, $actor, $status);
+        $this->audit($offer, $actor, $status->value);
     }
 
     public function audit(RecruitmentOffer $offer, int $actor, string $event): void
@@ -98,12 +103,12 @@ final readonly class OfferLifecycle
 
     public function closePublicOffer(RecruitmentOffer $offer, Application $application, int $actor): void
     {
-        if (self::isOpen($application) && ($application->public_status ?? $application->status) === 'offer') {
-            $this->publicStatus($offer, $application, $actor, 'reviewed');
+        if (self::isOpen($application) && $application->recruitmentStatus() === ApplicationStatus::Offer) {
+            $this->publicStatus($offer, $application, $actor, ApplicationStatus::Reviewed);
         }
     }
 
-    public function publicStatus(RecruitmentOffer $offer, Application $application, int $actor, string $status): void
+    public function publicStatus(RecruitmentOffer $offer, Application $application, int $actor, ApplicationStatus $status): void
     {
         $stages = RecruitmentStage::forCompany($offer->company_id);
         $previous = RecruitmentStage::currentKey($application, $stages);
@@ -111,13 +116,14 @@ final readonly class OfferLifecycle
         TransitionApplicationStage::record($application, $offer->company_id, $actor, $previous, $stage, $status);
     }
 
-    public function notify(Application $application, string $event): void
+    public function notify(Application $application, OfferStatus $status): void
     {
         $candidate = User::query()->findOrFail($application->user_id);
         $translator = $this->languages->translatorFor($candidate->preferred_locale ?? app()->getLocale());
-        [$title, $message] = match ($event) {
-            'sent' => ['recruitment_offers.notifications.sent.title', 'recruitment_offers.notifications.sent.message'],
-            'withdrawn' => ['recruitment_offers.notifications.withdrawn.title', 'recruitment_offers.notifications.withdrawn.message'],
+        [$title, $message] = match ($status) {
+            OfferStatus::Sent => ['recruitment_offers.notifications.sent.title', 'recruitment_offers.notifications.sent.message'],
+            OfferStatus::Withdrawn => ['recruitment_offers.notifications.withdrawn.title', 'recruitment_offers.notifications.withdrawn.message'],
+            default => throw new \LogicException('The offer status has no candidate notification.'),
         };
         $this->notifications->handle(
             $candidate,

@@ -10,8 +10,8 @@ class JobEmployerResource extends JobPublicResource
     {
         return [
             ...parent::toArray($request),
-            'lifecycle' => $this->lifecycleStatus(),
-            'moderation_status' => $this->moderation_status,
+            'lifecycle' => $this->lifecycleStatus()->value,
+            'moderation_status' => $this->moderation_status?->value,
             'published_at' => $this->published_at?->toIso8601String() ?? $this->created_at?->toIso8601String(),
             'expires_at' => $this->expires_at?->toIso8601String(),
             'closed_at' => $this->closed_at?->toIso8601String(),

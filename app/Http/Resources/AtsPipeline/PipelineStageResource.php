@@ -12,7 +12,7 @@ final class PipelineStageResource extends JsonResource
         return [
             'key' => $this->resource['key'],
             'name' => $this->resource['name'],
-            'public_status' => $this->resource['public_status'],
+            'public_status' => $this->resource['public_status']?->value,
         ];
     }
 }

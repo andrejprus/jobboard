@@ -18,7 +18,7 @@ final readonly class RevokeTeamInvitation
         DB::transaction(function () use ($actor, $company, $invitationId): void {
             [$actor, $company] = $this->members->authorize($actor, $company);
             $invitation = CompanyInvitation::query()->where('company_id', $company->id)->lockForUpdate()->findOrFail($invitationId);
-            if ($invitation->status() === 'pending') {
+            if (! $invitation->status()->isTerminal()) {
                 $invitation->update(['revoked_at' => now()]);
                 RecruitmentActivity::record($company->id, $actor->id, 'team.invitation_revoked', 'company_invitation', $invitation->id);
             }

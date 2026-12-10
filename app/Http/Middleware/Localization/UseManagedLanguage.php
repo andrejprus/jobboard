@@ -3,6 +3,7 @@
 namespace App\Http\Middleware\Localization;
 
 use App\Services\Localization\ManagedLanguage;
+use App\Services\Localization\PublishedTranslationLoader;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -37,10 +38,8 @@ final class UseManagedLanguage
 
             return $response;
         } finally {
-            if ($overrides->isNotEmpty()) {
-                // Discard the loaded catalog with this request's translation overrides.
-                Lang::setLoaded([]);
-            }
+            Lang::setLoaded([]);
+            app(PublishedTranslationLoader::class)->clear();
             Lang::determineLocalesUsing(static fn (array $locales): array => $locales);
             app()->setLocale($previous);
         }

@@ -1,22 +1,24 @@
 <script setup>
+import { TaskPriority, TaskStatus } from '@/generated/enums';
 import FormError from '@/components/forms/FormError.vue';
 import { useFieldValidation } from '@/components/forms/validationErrors';
 import { createRecruitmentTask, updateRecruitmentTask } from '@/modules/recruitment/api';
-import { reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormRichTextEditor from '@/components/forms/FormRichTextEditor.vue';
+import FormSelect from '@/components/forms/FormSelect.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import { useLanguageStore } from '@/stores/language';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
-import { field, formatDate, humanize, panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
+import { field, formatDate, panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
 
 const page = ref(1);
 const filter = ref('');
 const editing = ref(null);
 const language = useLanguageStore();
-const form = reactive({ title: '', description: '', priority: 'normal', status: 'open', job_id: null, application_id: null, assigned_to: null, due_at: '' });
+const form = reactive({ title: '', description: '', priority: TaskPriority.Normal, status: TaskStatus.Open, job_id: null, application_id: null, assigned_to: null, due_at: '' });
 const { data, meta, loading, error, load, params, scoped } = useWorkspaceData('/tasks', { filters: () => ({ page: page.value, status: filter.value || undefined }) });
 const { data: jobs } = useWorkspaceData('/jobs', { filters: () => ({ per_page: 50 }) });
 const { data: applications } = useWorkspaceData(() => form.job_id ? '/applications' : null, { filters: () => ({ job_id: form.job_id, per_page: 50 }) });
@@ -30,8 +32,8 @@ function edit(row) {
     const date = row?.due_at ? new Date(row.due_at.replace(' ', 'T') + 'Z') : null;
     form.title = row?.title ?? '';
     form.description = row?.description_document ?? row?.description ?? '';
-    form.priority = row?.priority ?? 'normal';
-    form.status = row?.status ?? 'open';
+    form.priority = row?.priority ?? TaskPriority.Normal;
+    form.status = row?.status ?? TaskStatus.Open;
     form.job_id = row?.job_id ?? null;
     form.application_id = row?.application_id ?? null;
     form.assigned_to = row?.assigned_to ?? null;
@@ -53,12 +55,21 @@ function save() {
 
 function complete(id) {
     submit(async () => {
-        await updateRecruitmentTask(id, { status: 'done' }, { params: params.value });
+        await updateRecruitmentTask(id, { status: TaskStatus.Done }, { params: params.value });
         await load();
     }, uiText('employer.ui.task-completed'));
 }
 
 const { text: uiText } = useLanguageStore();
+const statusLabels = {
+    [TaskStatus.Open]: 'common.ui.open',
+    [TaskStatus.InProgress]: 'employer.ui.in-progress',
+    [TaskStatus.Done]: 'employer.ui.done',
+};
+const taskStatusLabel = (status) => uiText(statusLabels[status]);
+const priorityLabel = (priority) => uiText(`common.priority.${priority}`);
+const statusOptions = computed(() => Object.values(TaskStatus).map(value => ({ value, label: taskStatusLabel(value) })));
+const priorityOptions = computed(() => Object.values(TaskPriority).map(value => ({ value, label: priorityLabel(value) })));
 </script>
 
 <template>
@@ -67,9 +78,7 @@ const { text: uiText } = useLanguageStore();
   <div class="grid items-start gap-5 xl:layout-main-side">
     <div>
       <label class="mb-4 block max-w-xs space-y-1 text-sm"><span>{{ uiText('common.ui.status') }}</span>
-        <select v-model="filter" :class="field" @change="page = 1">
-          <option value="">{{ uiText('employer.ui.all-tasks') }}</option><option value="open">{{ uiText('common.ui.open') }}</option><option value="in_progress">{{ uiText('employer.ui.in-progress') }}</option><option value="done">{{ uiText('employer.ui.done') }}</option>
-        </select>
+        <FormSelect v-model="filter" :options="statusOptions" :placeholder="uiText('employer.ui.all-tasks')" @update:model-value="page = 1" />
       </label>
       <UiDataTable :columns="columns" :rows="data ?? []" :caption="uiText('employer.ui.company-tasks')" :loading="loading" :error="error"
         :page="meta.current_page ?? page" :last-page="meta.last_page ?? 1" :total="meta.total ?? null" @retry="load" @update:page="page = $event">
@@ -77,12 +86,12 @@ const { text: uiText } = useLanguageStore();
           <button type="button" class="font-semibold text-info hover:underline" @click="edit(row)">{{ row.title }}</button>
           <RichTextContent v-if="row.description" :value="row.description_document ?? row.description" class="mt-1 text-xs text-secondary" />
         </template>
-        <template #cell-status="{ row }">{{ humanize(row.status) }}</template>
-        <template #cell-priority="{ row }">{{ humanize(row.priority) }}</template>
+        <template #cell-status="{ row }">{{ taskStatusLabel(row.status) }}</template>
+        <template #cell-priority="{ row }">{{ priorityLabel(row.priority) }}</template>
         <template #cell-due_at="{ row }">{{ formatDate(row.due_at) }}</template>
         <template #cell-actions="{ row }">
           <RouterLink v-if="row.application_id" :to="scoped(`/employer/applications/${row.application_id}`)" class="block text-xs text-info">{{ uiText('common.ui.application') }}</RouterLink>
-          <button v-if="row.status !== 'done'" type="button" class="text-xs font-semibold text-info" :disabled="saving" @click="complete(row.id)">{{ uiText('employer.ui.complete') }}</button>
+          <button v-if="row.status !== TaskStatus.Done" type="button" class="text-xs font-semibold text-info" :disabled="saving" @click="complete(row.id)">{{ uiText('employer.ui.complete') }}</button>
         </template>
       </UiDataTable>
     </div>
@@ -98,12 +107,12 @@ const { text: uiText } = useLanguageStore();
       <FormError :id="validation.id('due_at')" :messages="validation.messages('due_at')" />
       <label class="block space-y-1 text-sm">
         <span>{{ uiText('common.ui.priority') }}</span>
-        <select v-model="form.priority" v-bind="validation.attrs('priority')" :class="field"><option v-for="priority in ['low', 'normal', 'high', 'urgent']" :key="priority" :value="priority">{{ humanize(priority) }}</option></select>
+        <FormSelect v-model="form.priority" v-bind="validation.attrs('priority')" :options="priorityOptions" />
       </label>
       <FormError :id="validation.id('priority')" :messages="validation.messages('priority')" />
       <label class="block space-y-1 text-sm">
         <span>{{ uiText('common.ui.status') }}</span>
-        <select v-model="form.status" v-bind="validation.attrs('status')" :class="field"><option v-for="status in ['open', 'in_progress', 'done']" :key="status" :value="status">{{ humanize(status) }}</option></select>
+        <FormSelect v-model="form.status" v-bind="validation.attrs('status')" :options="statusOptions" />
       </label>
       <FormError :id="validation.id('status')" :messages="validation.messages('status')" />
       <label class="block space-y-1 text-sm">

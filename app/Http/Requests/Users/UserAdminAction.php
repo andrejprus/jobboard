@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Users;
 
+use App\Enums\Identity\AdminLevel;
+use App\Enums\Identity\Cabinet;
 use App\Enums\Users\UserAdminOperation;
 use App\Services\ContentManagement\RichTextDocument;
 use Illuminate\Foundation\Http\FormRequest;
@@ -26,28 +28,28 @@ final class UserAdminAction extends FormRequest
         return [
             'action' => FluentRule::field()
                 ->required()
-                ->in(array_column(UserAdminOperation::cases(), 'value')),
+                ->enum(UserAdminOperation::class),
             'reason' => FluentRule::string()
-                ->requiredIf('action', 'block')
+                ->requiredIf('action', UserAdminOperation::Block->value)
                 ->nullable()
                 ->max(500),
             'role' => FluentRule::string()
-                ->requiredIf('action', 'role')
+                ->requiredIf('action', UserAdminOperation::ChangeRole->value)
                 ->nullable()
-                ->in(['candidate', 'employer', 'admin']),
+                ->enum(Cabinet::class),
             'admin_level' => FluentRule::string()
-                ->requiredIf('role', 'admin')
+                ->requiredIf('role', Cabinet::Admin->value)
                 ->nullable()
-                ->in(['owner', 'moderator', 'technical', 'analyst']),
+                ->enum(AdminLevel::class),
             'title' => FluentRule::string()
-                ->requiredIf('action', 'notify')
+                ->requiredIf('action', UserAdminOperation::Notify->value)
                 ->nullable()
                 ->max(120),
             'message' => FluentRule::string()
-                ->when($this->input('message_document') === null, fn ($rule) => $rule->requiredIf('action', 'notify'))
+                ->when($this->input('message_document') === null, fn ($rule) => $rule->requiredIf('action', UserAdminOperation::Notify->value))
                 ->nullable()
                 ->max(self::MESSAGE_LIMIT),
-            'message_document' => FluentRule::array(['type', 'content'])->nullable()->rule('prohibited_unless:action,notify'),
+            'message_document' => FluentRule::array(['type', 'content'])->nullable()->rule('prohibited_unless:action,'.UserAdminOperation::Notify->value),
             'notification_key' => FluentRule::uuid()->nullable()->when($this->usesNotificationKey(), fn ($rule) => $rule->required()),
         ];
     }

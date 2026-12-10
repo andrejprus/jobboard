@@ -203,7 +203,7 @@ onMounted(() => {
 <template>
   <section class="ui-surface space-y-5 border-info-line p-5 shadow-sm" :aria-label="t('admin.ui.record-details')">
     <div class="flex items-start justify-between gap-4">
-      <h2 ref="heading" tabindex="-1" class="text-section-heading font-semibold text-strong">{{ title }}</h2>
+      <h2 ref="heading" tabindex="-1" class="text-section-heading text-strong">{{ title }}</h2>
       <UiButton type="button" variant="secondary" size="sm" @click="emit('close')">{{ t('common.ui.close') }}</UiButton>
     </div>
 

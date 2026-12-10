@@ -2,6 +2,7 @@
 
 namespace App\Actions\Resumes;
 
+use App\Enums\Resumes\ResumeVisibility;
 use App\Models\Resumes\Resume;
 use Illuminate\Support\Facades\DB;
 
@@ -16,7 +17,7 @@ final class DuplicateResume
                 'user_id' => $original->user_id,
                 'title' => mb_substr($original->title, 0, 150 - mb_strlen($suffix)).$suffix,
                 'language' => $original->language,
-                'visibility' => 'private',
+                'visibility' => ResumeVisibility::Private,
             ]);
             $copy->versions()->create([
                 ...$original->versions()->firstOrFail()->only(['path', 'original_name', 'size_bytes', 'format', 'content', 'template', 'language']),

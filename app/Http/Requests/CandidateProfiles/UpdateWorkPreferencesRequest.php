@@ -2,6 +2,10 @@
 
 namespace App\Http\Requests\CandidateProfiles;
 
+use App\Enums\CandidateProfiles\JobSearchStatus;
+use App\Enums\CandidateProfiles\RemoteWorkPreference;
+use App\Enums\Jobs\SalaryPeriod;
+use App\Enums\Jobs\SalaryTaxType;
 use App\Rules\CandidateProfiles\ProfileTaxonomy;
 use App\Rules\Fields;
 use App\Rules\ValidCurrencyAmount;
@@ -85,14 +89,14 @@ final class UpdateWorkPreferencesRequest extends FormRequest
             'expected_salary_min' => Fields::amount()->bail()->nullable()->rule(new ValidCurrencyAmount('expected_salary_currency')),
             'expected_salary_max' => Fields::amount()->bail()->nullable()->rule(new ValidCurrencyAmount('expected_salary_currency')),
             'expected_salary_currency' => FluentRule::string()->nullable()->bail()->rule(new ValidCurrencyCode(allowLowercase: true)),
-            'expected_salary_period' => FluentRule::field()->nullable()->in(WorkPreferences::SALARY_PERIODS),
-            'expected_salary_tax_type' => FluentRule::field()->nullable()->in(['gross', 'net']),
+            'expected_salary_period' => FluentRule::enum(SalaryPeriod::class)->nullable(),
+            'expected_salary_tax_type' => FluentRule::enum(SalaryTaxType::class, fn ($rule) => $rule->except([SalaryTaxType::Unknown]))->nullable(),
             'availability_date' => FluentRule::date()->nullable()->format('Y-m-d'),
             'notice_period' => FluentRule::integer()->nullable()->between(0, 365),
             'willing_to_relocate' => FluentRule::boolean()->nullable(),
             'willing_to_travel' => FluentRule::boolean()->nullable(),
-            'remote_work_preference' => FluentRule::field()->nullable()->in(WorkPreferences::REMOTE_PREFERENCES),
-            'job_search_status' => FluentRule::field()->nullable()->in(WorkPreferences::SEARCH_STATUSES),
+            'remote_work_preference' => FluentRule::enum(RemoteWorkPreference::class)->nullable(),
+            'job_search_status' => FluentRule::enum(JobSearchStatus::class)->nullable(),
         ];
     }
 

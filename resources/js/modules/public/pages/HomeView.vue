@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue';
-import JobList from '@/modules/jobs/components/JobList.vue';
+import JobList from '@/components/jobs/JobList.vue';
 import UiAccordion from '@/components/ui/UiAccordion.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiButton from '@/components/ui/UiButton.vue';

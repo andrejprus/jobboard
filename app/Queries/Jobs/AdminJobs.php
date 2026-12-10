@@ -2,6 +2,10 @@
 
 namespace App\Queries\Jobs;
 
+use App\Enums\Jobs\JobAdminSort;
+use App\Enums\Jobs\JobLifecycle;
+use App\Enums\Moderation\ModerationStatus;
+use App\Enums\System\SortDirection;
 use App\Filters\BooleanSearch;
 use App\Models\Jobs\JobListing;
 use App\Models\Moderation\Report;
@@ -18,30 +22,22 @@ final class AdminJobs
         if ($search = ($filters['search'] ?? null)) {
             BooleanSearch::whereContains($query, 'job_listings.title', $search);
         }
-        foreach (['company' => 'company_id', 'category' => 'category_id', 'country' => 'country', 'city' => 'city', 'moderation_status' => 'moderation_status'] as $filter => $column) {
+        foreach (['company' => 'company_id', 'category' => 'category_id', 'country' => 'country', 'city' => 'city'] as $filter => $column) {
             if ($value = ($filters[$filter] ?? null)) {
                 $query->where($column, $value);
             }
         }
 
-        match (($filters['status'] ?? null)) {
-            'active' => $query->active()->whereNull('archived_at')->where('is_draft', false)->whereNull('paused_at')->where(fn (Builder $q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now())),
-            'closed' => $query->where('status', 'closed')->whereNull('archived_at')->where('is_draft', false)->whereNull('paused_at'),
-            'expired' => $query->active()->whereNull('archived_at')->where('is_draft', false)->whereNull('paused_at')->where('expires_at', '<=', now()),
-            'archived' => $query->whereNotNull('archived_at'),
-            'draft' => $query->whereNull('archived_at')->where('is_draft', true),
-            'paused' => $query->whereNull('archived_at')->where('is_draft', false)->whereNotNull('paused_at'),
-            default => null,
-        };
+        if (isset($filters['moderation_status'])) {
+            $query->where('job_listings.moderation_status', ModerationStatus::from($filters['moderation_status']));
+        }
+        if (isset($filters['status'])) {
+            $query->lifecycle(JobLifecycle::from($filters['status']), requireApproval: false);
+        }
+        $sort = isset($filters['sort']) ? JobAdminSort::from($filters['sort']) : JobAdminSort::CreatedAt;
+        $direction = isset($filters['direction']) ? SortDirection::from($filters['direction']) : SortDirection::Desc;
 
-        $column = match (($filters['sort'] ?? null)) {
-            'id' => 'job_listings.id',
-            'title' => 'job_listings.title',
-            'status' => 'job_listings.status',
-            default => 'job_listings.created_at',
-        };
-
-        return $query->orderBy($column, $filters['direction'] ?? 'desc')
+        return $query->orderBy('job_listings.'.$sort->value, $direction->value)
             ->latest('job_listings.id')->paginate($pageSize, page: (int) ($filters['page'] ?? 1));
     }
 

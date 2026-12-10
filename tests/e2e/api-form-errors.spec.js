@@ -27,6 +27,7 @@ test('a server validation error identifies the setting and preserves the form', 
     await expect(field).toHaveAccessibleDescription(error);
     const message = page.getByText(error, { exact: true });
     await expect(message).toBeVisible();
+    await expect(message).toHaveCSS('font-size', '14px');
     expect(await message.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(320);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     await expect(field).toHaveValue(text);

@@ -79,7 +79,7 @@ final class WorkspaceController
     public function updateJobDetails(UpdateJobRecruitmentRequest $request, UpdateJobRecruitment $update, WorkspaceQuery $workspace, int $job): JobRecruitmentResource
     {
         $scope = $request->scope();
-        $update->handle($scope, $job, $request->validated());
+        $update->handle($scope, $job, $request->recruitmentChanges());
 
         return new JobRecruitmentResource($workspace->jobDetails($scope, $job));
     }

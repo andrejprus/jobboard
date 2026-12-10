@@ -13,6 +13,6 @@ final class RespondRecruitmentOfferRequest extends FormRequest
 
     public function rules(): array
     {
-        return ['response' => FluentRule::string()->required()->in(array_column(OfferResponse::cases(), 'value'))];
+        return ['response' => FluentRule::string()->required()->enum(OfferResponse::class)];
     }
 }

@@ -47,6 +47,19 @@ describe('JobIndex', () => {
         expect(lastSearch()).toEqual({ page: 1, q: 'vue' });
     });
 
+    it('sends date-filter values without translating them and disables salary sorting without comparability', async () => {
+        respondByUrl(api.get, { ...options, '/jobs': page([]) });
+        const { wrapper } = await mountPage(JobIndex, { path: '/jobs' });
+
+        const date = wrapper.get('#job-search-published');
+        expect(date.get('option[value="7"]').text()).toBe('Last 7 days');
+        expect(wrapper.get('#job-search-sort option[value="salary_desc"]').attributes('disabled')).toBeDefined();
+        await date.setValue('7');
+        await wrapper.get('.job-filter-form').trigger('submit');
+        await flushPromises();
+        expect(lastSearch()).toEqual({ page: 1, published_within: '7' });
+    });
+
     it('sends stable category IDs and refreshes the label while a filter is active', async () => {
         respondByUrl(api.get, {
             ...options,

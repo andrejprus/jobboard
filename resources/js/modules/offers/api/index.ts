@@ -2,13 +2,14 @@ import type { CandidateOfferInboxResponse, CandidateOfferPage, CandidateOfferRes
 import { candidateApi } from '@/api/candidate';
 import { employerApi } from '@/api/employer';
 import type { RequestOptions } from '@/api/client';
+import type { OfferAction, OfferResponse } from '@/generated/enums';
 
 export const offerCollection = (applicationId: string | number) => `/applications/${applicationId}/offers` as const;
 
-export const answerOffer = (applicationId: string | number, offerId: string | number, ...request: [input: { response: string }, options?: RequestOptions]) =>
+export const answerOffer = (applicationId: string | number, offerId: string | number, ...request: [input: { response: OfferResponse }, options?: RequestOptions]) =>
     candidateApi.post<CandidateOfferResponse>(`${offerCollection(applicationId)}/${offerId}/response`, ...request);
 
-export const changeOfferStatus = (applicationId: string | number, offerId: string | number, ...request: [input?: unknown, options?: RequestOptions]) =>
+export const changeOfferStatus = (applicationId: string | number, offerId: string | number, ...request: [input: { action: OfferAction; revision: number }, options?: RequestOptions]) =>
     employerApi.post<EmployerOfferResponse>(`${offerCollection(applicationId)}/${offerId}/actions`, ...request);
 
 export const createOffer = (applicationId: string | number, ...request: [input?: unknown, options?: RequestOptions]) =>

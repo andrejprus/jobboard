@@ -1,0 +1,171 @@
+<script setup>
+import { computed, ref, watch } from 'vue';
+import FormCheckbox from '@/components/forms/FormCheckbox.vue';
+import FormDatePicker from '@/components/forms/FormDatePicker.vue';
+import FormEmailInput from '@/components/forms/FormEmailInput.vue';
+import FormField from '@/components/forms/FormField.vue';
+import FormFileUpload from '@/components/forms/FormFileUpload.vue';
+import FormImageUpload from '@/components/forms/FormImageUpload.vue';
+import FormInput from '@/components/forms/FormInput.vue';
+import FormLanguageSelect from '@/components/forms/FormLanguageSelect.vue';
+import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
+import FormMultiSelect from '@/components/forms/FormMultiSelect.vue';
+import FormNumberInput from '@/components/forms/FormNumberInput.vue';
+import FormPhoneInput from '@/components/forms/FormPhoneInput.vue';
+import FormRichTextEditor from '@/components/forms/FormRichTextEditor.vue';
+import FormSelect from '@/components/forms/FormSelect.vue';
+import FormSkillsSelect from '@/components/forms/FormSkillsSelect.vue';
+import FormTagInput from '@/components/forms/FormTagInput.vue';
+import { fetchReferenceOptions } from '@/components/forms/formCatalog';
+import { richTextPlain } from '@/components/forms/richTextContent';
+import { useLanguageStore } from '@/stores/language';
+import ProfileEvidenceSelect from './ProfileEvidenceSelect.vue';
+
+const props = defineProps({
+    fields: { type: Array, required: true },
+    errors: { type: Object, default: () => ({}) },
+    skills: { type: Array, default: () => [] },
+    evidence: { type: Array, default: () => [] },
+    busy: Boolean,
+    identity: Boolean,
+});
+const model = defineModel({ type: Object, default: () => ({}) });
+const languageStore = useLanguageStore();
+const lookups = ref({});
+const fetching = ref(new Set());
+const lookupErrors = ref({});
+const skillCache = ref({});
+
+const shown = computed(() => props.fields.filter((field) => !field.hiddenWhen || !model.value[field.hiddenWhen]));
+const interfaceLanguages = computed(() => (languageStore.languages ?? []).map(({ code, name }) => ({ value: code, label: name })));
+const location = computed(() => ({ country: model.value.country_code ?? null, region: model.value.region_id ?? null, city: model.value.city_id ?? null }));
+
+function set(key, value) {
+    const field = props.fields.find((item) => item.key === key);
+    const next = { ...model.value, [key]: value };
+    if (field?.type === 'checkbox' && value) {
+        const dependent = props.fields.find((item) => item.hiddenWhen === key);
+        if (dependent) next[dependent.key] = null;
+    }
+    model.value = next;
+}
+
+function setLocation(value) {
+    model.value = { ...model.value, country_code: value.country, region_id: value.region, city_id: value.city };
+}
+
+function setNarrative(key, document) {
+    model.value = { ...model.value, [key]: richTextPlain(document), [`${key}_document`]: document };
+}
+
+function referenced(field) {
+    if (field.type === 'managed-language') return interfaceLanguages.value;
+    if (field.catalog) return lookups.value[field.catalog];
+    return field.options;
+}
+
+function choices(field) {
+    const source = referenced(field) ?? [];
+    const options = source.map((option) => ({
+        ...option,
+        value: field.mapValue ? field.mapValue(option.value) : option.value,
+        label: option.labelKey ? languageStore.text(option.labelKey) : option.label,
+    }));
+    const current = model.value[field.key];
+    if (field.allowLegacy || field.type === 'managed-language') {
+        const values = Array.isArray(current) ? current : [current];
+        const legacy = values.filter((value) => value != null && value !== '' && !options.some((item) => String(item.value) === String(value)));
+        return [...options, ...legacy.map((value) => ({ value, label: String(value), disabled: !Array.isArray(current) }))];
+    }
+
+    return options;
+}
+
+function selectedSkills(field) {
+    const ids = field.type === 'skill' ? [model.value[field.key]].filter(Boolean) : model.value[field.key] ?? [];
+    return ids.map((id) => skillCache.value[id] ?? props.skills.find((skill) => skill.id === id) ?? { id, name: String(id) });
+}
+
+function setSkills(field, value) {
+    for (const skill of value) skillCache.value[skill.id] = skill;
+    set(field.key, field.type === 'skill' ? (value[0]?.id ?? null) : value.map((skill) => skill.id));
+}
+
+async function getOptions(key, load, signal) {
+    try {
+        const options = await load();
+        if (!signal.aborted) lookups.value[key] = options;
+    } catch {
+        if (!signal.aborted) lookupErrors.value[key] = true;
+    } finally {
+        if (!signal.aborted) fetching.value.delete(key);
+    }
+}
+
+watch(() => [props.fields, languageStore.current], ([fields, locale], _, onCleanup) => {
+    const sources = new Map(fields.filter((field) => field.catalog).map((field) => [field.catalog, field]));
+    const controller = new AbortController();
+    onCleanup(() => controller.abort());
+    lookupErrors.value = {};
+    fetching.value = new Set(sources.keys());
+    for (const [key, field] of sources) {
+        void getOptions(key, () => fetchReferenceOptions(key, { locale, valueKey: field.valueKey, signal: controller.signal }), controller.signal);
+    }
+}, { immediate: true });
+
+function issue(field) {
+    if (field.type === 'location') return ['country_code', 'region_id', 'city_id'].flatMap((key) => props.errors[key] ?? []);
+    if (field.type === 'rich-text') return props.errors[`${field.key}_document`] ?? props.errors[field.key];
+    const errors = props.errors[field.key] ?? Object.entries(props.errors).filter(([key]) => key.startsWith(`${field.key}.`)).flatMap(([, errors]) => errors);
+    if (errors.length) return errors;
+    if (lookupErrors.value[field.catalog]) return languageStore.text('common.reference.unavailable');
+    return undefined;
+}
+</script>
+
+<template>
+    <div class="grid gap-4 md:grid-cols-2">
+        <FormField v-for="field in shown" :key="field.key" :id="`candidate-${identity ? 'profile' : 'entry'}-${field.key}`"
+            :label="field.type === 'checkbox' ? undefined : (field.labelKey ? languageStore.text(field.labelKey) : field.label)" :name="field.key"
+            :description="field.descriptionKey ? languageStore.text(field.descriptionKey, undefined, { domain: field.domain, limit: field.maxlength }) : field.description"
+            :error="issue(field)" :required="field.required && !(field.type === 'language' && model.language && !model.language_code)" :disabled="busy"
+            :class="{ 'md:col-span-2': ['rich-text', 'skills', 'location', 'image', 'file', 'tags'].includes(field.type) }">
+            <FormInput v-if="['text', 'url'].includes(field.type)" :model-value="model[field.key]"
+                :type="field.type" :maxlength="field.maxlength" :autocomplete="field.autocomplete" @update:model-value="set(field.key, $event)" />
+            <FormRichTextEditor v-else-if="field.type === 'rich-text'" format="json"
+                :model-value="model[`${field.key}_document`] ?? model[field.key] ?? ''"
+                @update:model-value="setNarrative(field.key, $event)" />
+            <FormEmailInput v-else-if="field.type === 'email'" :model-value="model[field.key]" :maxlength="field.maxlength" :autocomplete="field.autocomplete"
+                @update:model-value="set(field.key, $event)" />
+            <FormPhoneInput v-else-if="field.type === 'phone'" :model-value="model[field.key]"
+                maxlength="30" :autocomplete="field.autocomplete" @update:model-value="set(field.key, $event)" />
+            <FormNumberInput v-else-if="field.type === 'number'" :model-value="model[field.key]" :min="field.min" :max="field.max"
+                @update:model-value="set(field.key, $event)" />
+            <FormDatePicker v-else-if="field.type === 'date'" :model-value="model[field.key]" :min="field.minFrom ? model[field.minFrom] : undefined"
+                @update:model-value="set(field.key, $event)" />
+            <FormCheckbox v-else-if="field.type === 'checkbox'" :model-value="Boolean(model[field.key])"
+                :label="field.labelKey ? languageStore.text(field.labelKey) : field.label"
+                @update:model-value="set(field.key, $event)" />
+            <FormSelect v-else-if="['choices', 'reference', 'managed-language'].includes(field.type)"
+                :model-value="model[field.key] ?? ''" :options="choices(field)" :loading="fetching.has(field.catalog)"
+                :placeholder="languageStore.text('candidate.ui.choose')" @update:model-value="set(field.key, $event)" />
+            <ProfileEvidenceSelect v-else-if="field.type === 'evidence'" :id="`candidate-entry-${field.key}`"
+                :kind="field.entryType" :selected="evidence" :model-value="model[field.key]" :multiple="field.multiple"
+                :busy="busy" @update:model-value="set(field.key, $event)" />
+            <FormMultiSelect v-else-if="field.type === 'reference-multi'" :model-value="model[field.key] ?? []"
+                :options="choices(field)" :loading="fetching.has(field.catalog)" @update:model-value="set(field.key, $event)" />
+            <FormLanguageSelect v-else-if="field.type === 'language'" :model-value="model[field.key] ?? ''"
+                @update:model-value="set(field.key, $event)" />
+            <FormLocationSelect v-else-if="field.type === 'location'" :model-value="location" required-level="country"
+                @update:model-value="setLocation" />
+            <FormSkillsSelect v-else-if="['skill', 'skills'].includes(field.type)" :model-value="selectedSkills(field)"
+                :max-skills="field.type === 'skill' ? 1 : 50" @update:model-value="setSkills(field, $event)" />
+            <FormTagInput v-else-if="field.type === 'tags'" :model-value="model[field.key] ?? []"
+                :max-tags="field.maxTags ?? 30" :max-length="field.maxlength ?? 150" @update:model-value="set(field.key, $event)" />
+            <FormImageUpload v-else-if="field.type === 'image'" :model-value="model[field.key] ?? null" accept=".jpg,.jpeg,.png,.webp"
+                :max-size="5242880" @update:model-value="set(field.key, $event)" />
+            <FormFileUpload v-else-if="field.type === 'file'" :model-value="model[field.key] ?? null" :accept="field.accept"
+                :multiple="field.multiple" :max-size="5242880" :max-files="field.multiple ? 8 : undefined" @update:model-value="set(field.key, $event)" />
+        </FormField>
+    </div>
+</template>

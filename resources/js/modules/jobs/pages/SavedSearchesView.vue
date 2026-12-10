@@ -1,9 +1,9 @@
 <script setup>
 import { deleteSavedSearch, listSavedSearches } from '@/modules/jobs/api';
 import { useLanguageStore } from '@/stores/language';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
-import CandidatePagination from '../../../components/navigation/CandidatePagination.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
 import { button, card, day, link, useCandidateResource, useMutation } from '../../../composables/candidateWorkspace';
 
 const { data, meta, busy, error, refresh } = useCandidateResource((page) => listSavedSearches({ params: { page } }));
@@ -37,5 +37,5 @@ const { text: uiText } = useLanguageStore();
             <button type="button" :class="button" :disabled="saving" @click="remove(search.id)">{{ uiText('common.ui.remove') }}<span class="sr-only"> {{ search.title }}</span></button>
         </li>
     </ul>
-    <CandidatePagination :meta="meta" :busy="busy" @page="refresh" />
+    <UiPagination class="mt-5" :page="meta.current_page" :last-page="meta.last_page" :loading="busy" size="md" compact @update:page="refresh" />
 </template>

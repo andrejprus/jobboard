@@ -5,6 +5,9 @@ import { parse } from 'vue/compiler-sfc';
 
 const root = resolve(import.meta.dirname, '../..');
 const source = (file) => readFileSync(file, 'utf8');
+const tokenFile = join(root, 'resources/css/tokens.css');
+const spacingSteps = [...source(tokenFile).matchAll(/--ui-space-(\d+):/g)].map(([, step]) => step);
+const spacingScale = new Set(['0', ...spacingSteps]);
 
 function files(directory) {
     return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -21,6 +24,9 @@ const arbitraryUtility = /\b[a-z][\w-]*-\[[^\]\s]+\]|(?:^|[\s'"`])\[[a-z-]+:[^\]
 const inlineStyle = /(?:\s|^)(?:v-bind:|:)?style(?:\.[a-z-]+)*\s*=/i;
 const styleBinding = /(?:\{|,)\s*(?:style\b|["']style["']|\[\s*["']style["']\s*\])\s*(?=[:},])/;
 const numericLayer = /\bz-index\s*:\s*-?\d+|\bz-\d+(?=[\s'"`]|$)/;
+const spacingUtility = /(?<![\w-])-?(?:[mp][xysetblr]?|(?:gap|space)(?:-[xy])?)-(\d+(?:\.\d+)?|px)(?=[!\s'"`]|$)/g;
+const decorativeUtility = /\b(?:rounded(?:-[setrbl]{1,2})?-(?:[3-9]|\d{2,})xl|shadow-(?:md|lg|xl|\d+xl)|drop-shadow(?:-[\w-]+)?|backdrop-(?:blur|contrast|saturate|brightness)(?:-[\w-]+)?|bg-(?:gradient|linear|conic|radial)(?:-[\w-]+)?)(?=[!\s'"`]|$)/;
+const decorativeStyle = /\b(?:backdrop-filter\s*:|(?:repeating-)?(?:linear|radial|conic)-gradient\(|drop-shadow\()/;
 const tailwindDirective = /@(?:theme|apply|tailwind|source|plugin|variant|utility|custom-variant|reference|config)\b|@import\s+["']tailwindcss\b/;
 const sassImport = /@(?:import|use|forward)\s+["'][^"'\n]+\.s[ac]ss["']/;
 const literalLength = /[{;]\s*[\w-]+:[^{};]*?(?<![\w.])(?:[1-9]\d*(?:\.\d+)?|\d*\.\d*[1-9]\d*)(?:px|rem)\b/;
@@ -68,6 +74,11 @@ assert(sassImport.test('@import "../scss/app.scss";') && !sassImport.test('@impo
 assert(literalLength.test('.panel { min-width: calc(100vw - 12rem); }'));
 assert(literalLength.test('.panel { margin: 0 .25rem; }'));
 assert(!literalLength.test('@container panel (width >= 28rem) { .panel { width: var(--ui-panel-width, 0px); } }'));
+assert.deepEqual([...'"sm:px-3.5 -mt-2 scroll-mt-24 gap-12"'.matchAll(spacingUtility)].map((match) => match[1]), ['3.5', '2', '12']);
+assert(decorativeUtility.test('hover:shadow-xl rounded-md') && !decorativeUtility.test('shadow-ui-overlay rounded-2xl'));
+assert(decorativeStyle.test('background: linear-gradient(to right, currentColor, transparent)'));
+const sassSteps = source(join(root, 'resources/scss/abstracts/_variables.scss')).match(/\$spacing-steps:\s*([^;]+);/)?.[1];
+assert.deepEqual(sassSteps?.split(/\s*,\s*/), spacingSteps, 'Sass spacing variants must use the CSS token scale');
 
 const example = parse(`<template>
     <button class="rounded-md border-control" />
@@ -95,7 +106,11 @@ for (const directory of ['resources/js', 'resources/views', 'stories']) {
             ['palette utility', colorUtilities],
             ['arbitrary utility', arbitraryUtility],
             ['numeric layer', numericLayer],
+            ['decorative utility', decorativeUtility],
         ]);
+        for (const [utility, step] of contents.matchAll(spacingUtility)) {
+            if (!spacingScale.has(step)) problems.push(`${relative(root, file)}: spacing outside the token scale (${utility})`);
+        }
         if (file.endsWith('.vue')) {
             const { script, scriptSetup, styles, template } = parse(contents).descriptor;
             check(file, template?.content ?? '', [['non-semantic heading size', headingSize]]);
@@ -117,7 +132,6 @@ for (const directory of ['resources/js', 'resources/views', 'stories']) {
     }
 }
 
-const tokenFile = join(root, 'resources/css/tokens.css');
 const paletteDirectory = join(root, 'resources/css/themes');
 const paletteFiles = readdirSync(paletteDirectory).filter((file) => file.endsWith('.css'));
 assert(paletteFiles.includes('light.css'));
@@ -127,7 +141,7 @@ for (const directory of ['resources/css', 'resources/scss']) {
         if (!/\.s?css$/.test(file)) continue;
         const contents = source(file);
         if (!paletteFiles.some((palette) => file === join(paletteDirectory, palette))) {
-            check(file, contents, [['raw color', rawColor], ['numeric layer', numericLayer]]);
+            check(file, contents, [['raw color', rawColor], ['numeric layer', numericLayer], ['decorative effect', decorativeStyle]]);
         }
         if (file.endsWith('.scss')) check(file, contents, [['Tailwind in Sass', tailwindDirective]]);
         if (file.endsWith('.css')) check(file, contents, [['Sass in CSS', sassImport]]);

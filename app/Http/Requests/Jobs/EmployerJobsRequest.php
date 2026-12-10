@@ -2,9 +2,13 @@
 
 namespace App\Http\Requests\Jobs;
 
+use App\Enums\Jobs\JobLifecycle;
+use App\Enums\Jobs\JobManagementSort;
+use App\Enums\Jobs\JobPriority;
+use App\Enums\Jobs\JobStatus;
+use App\Enums\System\SortDirection;
 use App\Http\Requests\Support\PageRequest;
 use App\Rules\Fields;
-use App\Rules\Jobs\JobFormValidation;
 use SanderMuller\FluentValidation\FluentRule;
 
 final class EmployerJobsRequest extends PageRequest
@@ -14,15 +18,15 @@ final class EmployerJobsRequest extends PageRequest
         return [
             ...parent::rules(),
             'company_id' => Fields::id()->nullable(),
-            'status' => FluentRule::field()->nullable()->in(['active', 'closed']),
-            'lifecycle' => FluentRule::field()->nullable()->in(['active', 'draft', 'paused', 'closed', 'archived', 'expired']),
+            'status' => FluentRule::enum(JobStatus::class)->nullable(),
+            'lifecycle' => FluentRule::enum(JobLifecycle::class)->nullable(),
             'view' => FluentRule::field()->nullable()->in(['management']),
             'search' => Fields::text(150)->nullable(),
-            'priority' => FluentRule::field()->nullable()->in(JobFormValidation::PRIORITIES),
+            'priority' => FluentRule::enum(JobPriority::class)->nullable(),
             'department_id' => Fields::id()->nullable(),
             'recruiter_id' => Fields::id()->nullable(),
-            'sort' => FluentRule::field()->nullable()->in(['title', 'published_at', 'expires_at', 'views_count', 'applications_count', 'priority']),
-            'direction' => FluentRule::field()->nullable()->in(['asc', 'desc']),
+            'sort' => FluentRule::enum(JobManagementSort::class)->nullable(),
+            'direction' => FluentRule::enum(SortDirection::class)->nullable(),
             'per_page' => Fields::perPage()->nullable(),
         ];
     }

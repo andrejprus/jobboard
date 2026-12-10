@@ -1,19 +1,22 @@
 <script setup>
+import { InterviewFormat, InterviewStatus } from '@/generated/enums';
 import FormError from '@/components/forms/FormError.vue';
 import { useFieldValidation } from '@/components/forms/validationErrors';
 import { scheduleInterview, updateInterview } from '@/modules/interviews/api';
+import { interviewFormatKey } from '@/modules/interviews/labels';
 import { computed, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiCalendar from '@/components/data-display/UiCalendar.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormRichTextEditor from '@/components/forms/FormRichTextEditor.vue';
+import FormSelect from '@/components/forms/FormSelect.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
-import WorkspacePagination from '../../../components/navigation/WorkspacePagination.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import { field, formatDate, humanize, panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
 
@@ -35,7 +38,7 @@ const validation = useFieldValidation(errors);
 const editing = ref(null);
 const form = reactive({
     application_id: route.query.application_id ? Number(route.query.application_id) : '',
-    starts_at: '', ends_at: '', format: 'remote', location: '', contact: '', instructions: '',
+    starts_at: '', ends_at: '', format: InterviewFormat.Remote, location: '', contact: '', instructions: '',
 });
 const targetApplication = computed(() => Number(route.query.application_id) || null);
 const events = computed(() => (data.value ?? []).map((row) => ({
@@ -55,7 +58,7 @@ function edit(row) {
         application_id: row?.application_id ?? targetApplication.value ?? '',
         starts_at: start ? localInput(start) : '',
         ends_at: start ? localInput(new Date(new Date(start).getTime() + duration)) : '',
-        format: row?.format ?? 'remote',
+        format: row?.format ?? InterviewFormat.Remote,
         location: row?.location ?? '',
         contact: row?.contact ?? '',
         instructions: row?.instructions_document ?? row?.instructions ?? '',
@@ -101,10 +104,11 @@ function updateStatus(row, status) {
         await updateInterview(row.id, { status }, { params: params.value });
         if (editing.value === row.id) edit(null);
         await load();
-    }, status === 'completed' ? 'Interview marked completed.' : 'Interview cancelled.');
+    }, status === InterviewStatus.Completed ? 'Interview marked completed.' : 'Interview cancelled.');
 }
 
 const { text: uiText } = useLanguageStore();
+const formatOptions = computed(() => Object.values(InterviewFormat).map(value => ({ value, label: uiText(interviewFormatKey(value)) })));
 </script>
 
 <template>
@@ -129,23 +133,23 @@ const { text: uiText } = useLanguageStore();
           <li v-for="row in data" :key="row.id" class="space-y-2 py-4 text-sm">
             <div class="flex items-start justify-between gap-3">
               <p class="min-w-0 wrap-anywhere font-semibold">{{ row.job.title }}</p>
-              <span class="rounded-full bg-surface-muted px-2 py-1 text-xs">{{ humanize(row.status) }}</span>
+              <span class="rounded-sm bg-surface-muted px-2 py-1 text-xs">{{ humanize(row.status) }}</span>
             </div>
             <p class="text-secondary"><time :datetime="row.starts_at">{{ formatDate(row.starts_at) }}</time> – <time :datetime="row.ends_at">{{ formatDate(row.ends_at) }}</time></p>
             <p v-if="row.proposed_at" class="font-medium text-info">{{ language.text('interviews.proposedTime') }} <time :datetime="row.proposed_at">{{ formatDate(row.proposed_at) }}</time></p>
-            <p class="text-secondary">{{ humanize(row.format) }}<span v-if="row.location"> · {{ row.location }}</span></p>
+            <p class="text-secondary">{{ uiText(interviewFormatKey(row.format)) }}<span v-if="row.location"> · {{ row.location }}</span></p>
             <RichTextContent v-if="row.instructions" :value="row.instructions_document ?? row.instructions" class="text-secondary" />
             <div class="flex flex-wrap gap-2">
               <RouterLink :to="scoped(`/employer/applications/${row.application_id}`)" :class="secondaryButton">{{ uiText('common.ui.application') }}</RouterLink>
-              <template v-if="meta.can_manage && !['cancelled', 'completed'].includes(row.status)">
+              <template v-if="meta.can_manage && ![InterviewStatus.Cancelled, InterviewStatus.Completed].includes(row.status)">
                 <button type="button" :class="secondaryButton" @click="edit(row)">{{ row.proposed_at ? uiText('employer.ui.use-proposed-time') : uiText('employer.ui.reschedule') }}</button>
-                <button v-if="new Date(row.starts_at) <= new Date()" type="button" :class="secondaryButton" :disabled="saving" @click="updateStatus(row, 'completed')">{{ uiText('employer.ui.mark-completed') }}</button>
-                <button type="button" :class="secondaryButton" :disabled="saving" @click="updateStatus(row, 'cancelled')">{{ uiText('employer.ui.cancel-interview') }}</button>
+                <button v-if="new Date(row.starts_at) <= new Date()" type="button" :class="secondaryButton" :disabled="saving" @click="updateStatus(row, InterviewStatus.Completed)">{{ uiText('employer.ui.mark-completed') }}</button>
+                <button type="button" :class="secondaryButton" :disabled="saving" @click="updateStatus(row, InterviewStatus.Cancelled)">{{ uiText('employer.ui.cancel-interview') }}</button>
               </template>
             </div>
           </li>
         </ul>
-        <WorkspacePagination :page="meta.current_page ?? page" :last-page="meta.last_page" @page="page = $event" />
+        <UiPagination class="mt-4" :page="meta.current_page ?? page" :last-page="meta.last_page" size="md" compact @update:page="page = $event" />
       </section>
 
       <form v-if="meta.can_manage" :class="panel" class="space-y-3" @submit.prevent="save">
@@ -167,12 +171,10 @@ const { text: uiText } = useLanguageStore();
         </div>
         <label class="block space-y-1 text-sm">
           <span>{{ uiText('common.ui.format') }}</span>
-          <select v-model="form.format" v-bind="validation.attrs('format')" :class="field">
-            <option value="remote">{{ uiText('employer.ui.remote') }}</option><option value="onsite">{{ uiText('employer.ui.on-site') }}</option><option value="phone">{{ uiText('employer.ui.phone') }}</option>
-          </select>
+          <FormSelect v-model="form.format" v-bind="validation.attrs('format')" :options="formatOptions" />
         </label>
         <FormError :id="validation.id('format')" :messages="validation.messages('format')" />
-        <label class="block space-y-1 text-sm"><span>{{ uiText('employer.ui.address-or-meeting-url') }}</span><input v-model="form.location" v-bind="validation.attrs('location')" :type="form.format === 'remote' ? 'url' : 'text'" maxlength="500" :class="field"></label>
+        <label class="block space-y-1 text-sm"><span>{{ uiText('employer.ui.address-or-meeting-url') }}</span><input v-model="form.location" v-bind="validation.attrs('location')" :type="form.format === InterviewFormat.Remote ? 'url' : 'text'" maxlength="500" :class="field"></label>
         <FormError :id="validation.id('location')" :messages="validation.messages('location')" />
         <label class="block space-y-1 text-sm"><span>{{ uiText('employer.ui.candidate-contact-person') }}</span><input v-model="form.contact" v-bind="validation.attrs('contact')" maxlength="255" :class="field"></label>
         <FormError :id="validation.id('contact')" :messages="validation.messages('contact')" />

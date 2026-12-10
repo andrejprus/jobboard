@@ -11,31 +11,30 @@ enum JobCommand: string
     case Archive = 'archive';
     case Copy = 'copy';
 
-    /** @return list<string> */
-    public static function bulkValues(): array
+    /** @return list<self> */
+    public static function bulkCases(): array
     {
-        return [self::Pause->value, self::Extend->value, self::Close->value, self::Archive->value];
+        return [self::Pause, self::Extend, self::Close, self::Archive];
     }
 
-    public function supports(string $state): bool
+    public function supports(JobLifecycle $state): bool
     {
         return match ($this) {
-            self::Pause => in_array($state, ['active', 'paused'], true),
-            self::Close => in_array($state, ['active', 'paused', 'expired', 'closed'], true),
-            self::Extend => in_array($state, ['active', 'paused', 'expired', 'closed'], true),
-            self::Publish => ! in_array($state, ['archived', 'expired'], true),
+            self::Pause => in_array($state, [JobLifecycle::Active, JobLifecycle::Paused], true),
+            self::Close, self::Extend => in_array($state, [JobLifecycle::Active, JobLifecycle::Paused, JobLifecycle::Expired, JobLifecycle::Closed], true),
+            self::Publish => ! $state->isTerminal() && $state !== JobLifecycle::Expired,
             self::Archive, self::Copy => true,
         };
     }
 
-    public function visibleFor(string $state): bool
+    public function visibleFor(JobLifecycle $state): bool
     {
         return $this->supports($state) && $state !== match ($this) {
-            self::Pause => 'paused',
-            self::Close => 'closed',
-            self::Publish => 'active',
-            self::Archive => 'archived',
-            default => '',
+            self::Pause => JobLifecycle::Paused,
+            self::Close => JobLifecycle::Closed,
+            self::Publish => JobLifecycle::Active,
+            self::Archive => JobLifecycle::Archived,
+            default => null,
         };
     }
 }

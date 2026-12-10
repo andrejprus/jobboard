@@ -2,14 +2,20 @@
 
 namespace App\Queries\Jobs;
 
+use App\Enums\Jobs\JobContactVisibility;
+use App\Enums\Jobs\JobDraftStatus;
+use App\Enums\Jobs\JobPriority;
+use App\Enums\Jobs\JobScheduleType;
+use App\Enums\Jobs\ProbationPeriodUnit;
+use App\Enums\Jobs\SalaryPeriod;
+use App\Enums\Jobs\SalaryTaxType;
+use App\Enums\Jobs\ScreeningQuestionType;
 use App\Models\Companies\Company;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
-use App\Rules\Jobs\JobFormValidation;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\JobCategories\ReferenceCatalog;
 use App\Services\Jobs\JobDrafts;
-use App\Support\Jobs\ScreeningQuestions;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
@@ -53,34 +59,34 @@ final readonly class JobFormQuery
             'selected_department' => $department === null ? null : $departmentOptions->find($department),
             'selected_recruiter' => $recruiter === null ? null : $recruiterOptions->find($recruiter),
             'career_levels' => $reference['experience_levels']->pluck('code')->all(),
-            'priorities' => JobFormValidation::PRIORITIES,
-            'salary_periods' => JobFormValidation::SALARY_PERIODS,
-            'salary_bases' => JobFormValidation::SALARY_BASES,
-            'contact_visibilities' => JobFormValidation::CONTACT_VISIBILITIES,
-            'schedule_types' => JobFormValidation::SCHEDULE_TYPES,
-            'probation_limits' => JobFormValidation::PROBATION_LIMITS,
-            'question_types' => ScreeningQuestions::TYPES,
+            'priorities' => JobPriority::values(),
+            'salary_periods' => SalaryPeriod::values(),
+            'salary_bases' => SalaryTaxType::values(),
+            'contact_visibilities' => JobContactVisibility::values(),
+            'schedule_types' => JobScheduleType::values(),
+            'probation_limits' => ProbationPeriodUnit::limits(),
+            'question_types' => ScreeningQuestionType::values(),
         ];
     }
 
     /** @return LengthAwarePaginator<int, \stdClass> */
     public function drafts(JobDrafts $drafts, int $page): LengthAwarePaginator
     {
-        return $drafts->query()->where('status', 'draft')->latest('updated_at')->orderByDesc('id')->paginate(25, page: $page);
+        return $drafts->query()->where('status', JobDraftStatus::Draft)->latest('updated_at')->orderByDesc('id')->paginate(25, page: $page);
     }
 
     public function editing(JobDrafts $drafts, int $job): array
     {
         $vacancy = $drafts->editableJob($job);
-        $existing = $drafts->query()->where(['job_id' => $job, 'status' => 'draft'])->first();
+        $existing = $drafts->query()->where(['job_id' => $job, 'status' => JobDraftStatus::Draft])->first();
         if ($existing) {
             return JobDrafts::record($existing);
         }
         $form = JobDrafts::fromJob($vacancy);
 
         return [
-            'id' => null, 'company_id' => $vacancy->company_id, 'job_id' => $vacancy->id, 'status' => 'editing',
-            'job_status' => $vacancy->status, 'revision' => null, 'form' => $form,
+            'id' => null, 'company_id' => $vacancy->company_id, 'job_id' => $vacancy->id, 'status' => JobDraftStatus::Editing->value,
+            'job_status' => $vacancy->status?->value, 'revision' => null, 'form' => $form,
         ];
     }
 

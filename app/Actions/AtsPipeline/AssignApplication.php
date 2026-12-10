@@ -32,7 +32,7 @@ final class AssignApplication
             } else {
                 DB::table('recruitment_cases')->insert([
                     'application_id' => $record->id, 'company_id' => $scope->company->id,
-                    'stage_key' => RecruitmentStage::currentKey($record, $stages), 'public_status' => $record->status,
+                    'stage_key' => RecruitmentStage::currentKey($record, $stages), 'public_status' => $record->status->value,
                     'assigned_to' => $assignedTo, 'stage_changed_at' => $record->created_at,
                     'created_at' => $now, 'updated_at' => $now,
                 ]);

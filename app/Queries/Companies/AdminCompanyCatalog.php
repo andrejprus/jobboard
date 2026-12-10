@@ -2,6 +2,9 @@
 
 namespace App\Queries\Companies;
 
+use App\Enums\Companies\CompanyCatalogSort;
+use App\Enums\Companies\CompanyVerificationStatus;
+use App\Enums\System\SortDirection;
 use App\Filters\BooleanSearch;
 use App\Models\Applications\Application;
 use App\Models\Companies\Company;
@@ -20,17 +23,18 @@ final class AdminCompanyCatalog
         if ($search = $filters['search'] ?? null) {
             BooleanSearch::whereContains($companies, 'companies.name', $search);
         }
-        if ($status = $filters['status'] ?? null) {
-            $companies->whereRaw("COALESCE(company_admin_reviews.status, CASE WHEN companies.verified_at IS NULL THEN 'pending' ELSE 'verified' END) = ?", [$status]);
+        if (isset($filters['status'])) {
+            $companies->whereRaw('COALESCE(company_admin_reviews.status, CASE WHEN companies.verified_at IS NULL THEN ? ELSE ? END) = ?', [
+                CompanyVerificationStatus::Pending->value,
+                CompanyVerificationStatus::Verified->value,
+                CompanyVerificationStatus::from($filters['status'])->value,
+            ]);
         }
 
-        $sort = match ($filters['sort'] ?? null) {
-            'name' => 'companies.name',
-            'id' => 'companies.id',
-            default => 'companies.created_at',
-        };
+        $sort = isset($filters['sort']) ? CompanyCatalogSort::from($filters['sort']) : CompanyCatalogSort::CreatedAt;
+        $direction = isset($filters['direction']) ? SortDirection::from($filters['direction']) : SortDirection::Desc;
 
-        return $companies->orderBy($sort, $filters['direction'] ?? 'desc')->latest('companies.id')
+        return $companies->orderBy($sort->column(), $direction->value)->latest('companies.id')
             ->paginate($pageSize, page: (int) ($filters['page'] ?? 1));
     }
 
@@ -56,13 +60,11 @@ final class AdminCompanyCatalog
     {
         $applications = Application::query()->join('job_listings', 'job_listings.id', '=', 'applications.job_id')
             ->whereColumn('job_listings.company_id', 'companies.id')->selectRaw('count(*)');
-        $hires = (clone $applications)->where(fn (Builder $q) => $q
-            ->where('applications.status', 'hired')
-            ->when(Schema::hasTable('recruitment_stage_transitions'), fn (Builder $q) => $q->orWhereIn('applications.id',
-                DB::table('recruitment_stage_transitions')->where('public_status', 'hired')->select('application_id'))));
+        $hires = (clone $applications)->hiredOrPreviouslyHired();
 
         $companies = Company::query()->select('companies.*')->with('user:id,name')
             ->leftJoin('company_admin_reviews', 'company_admin_reviews.company_id', '=', 'companies.id')
+            ->withCasts(['verification_status' => CompanyVerificationStatus::class])
             ->addSelect([
                 'company_admin_reviews.status as verification_status', 'company_admin_reviews.note as verification_note',
                 'company_admin_reviews.publishing_restricted',

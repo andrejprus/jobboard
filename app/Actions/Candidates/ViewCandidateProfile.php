@@ -2,6 +2,7 @@
 
 namespace App\Actions\Candidates;
 
+use App\Enums\Notifications\CandidateActivityKind;
 use App\Models\Companies\Company;
 use App\Models\Users\User;
 use App\Queries\Candidates\CandidateDirectory;
@@ -18,7 +19,7 @@ final class ViewCandidateProfile
         $profile = $this->directory->details($company, $candidate, $actor);
         $profile->setAttribute('is_favorite', CandidateWorkspace::favorites(new RecruitmentScope($company, $actor))
             ->where('candidate_id', $candidate)->exists());
-        CandidateActivity::record($profile, 'profile_view', $actor, $company, $profile->id);
+        CandidateActivity::record($profile, CandidateActivityKind::ProfileView, $actor, $company, $profile->id);
 
         return $profile;
     }

@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import api from '@/api/client';
-import AdminLayout from '@/layouts/AdminLayout.vue';
-import CandidateLayout from '@/layouts/CandidateLayout.vue';
-import EmployerLayout from '@/layouts/EmployerLayout.vue';
+import AdminLayout from '@/components/layouts/AdminLayout.vue';
+import CandidateLayout from '@/components/layouts/CandidateLayout.vue';
+import EmployerLayout from '@/components/layouts/EmployerLayout.vue';
 import { focusableIn } from '@/composables/useDisclosure';
 import english from '@/localization/locales/en.json';
 import { navSections as adminNav } from '@/modules/admin/nav';

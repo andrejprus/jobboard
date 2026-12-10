@@ -3,6 +3,7 @@
 namespace App\Http\Middleware\Identity;
 
 use App\Enums\Identity\Cabinet;
+use App\Enums\Identity\UserRole;
 use App\Http\Resources\Support\MessageResource;
 use Closure;
 use Illuminate\Http\Request;
@@ -17,13 +18,13 @@ class EnsureUserHasRole
 {
     public function handle(Request $request, Closure $next, string $role): Response
     {
-        $cabinet = Cabinet::forRole($role)?->value ?? $role;
+        $cabinet = Cabinet::forRole($role) ?? Cabinet::tryFrom($role);
 
-        if ($request->user()?->cabinet() !== $cabinet) {
+        if ($cabinet === null || $request->user()?->cabinetType() !== $cabinet) {
             $audience = match ($role) {
-                'admin' => __('errors.audiences.admin'),
-                'employer' => __('errors.audiences.employer'),
-                'seeker' => __('errors.audiences.seeker'),
+                Cabinet::Admin->value => __('errors.audiences.admin'),
+                Cabinet::Employer->value => __('errors.audiences.employer'),
+                UserRole::Seeker->value => __('errors.audiences.seeker'),
                 default => __('errors.audiences.candidate'),
             };
 

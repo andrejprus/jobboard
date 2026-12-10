@@ -84,11 +84,11 @@ const { text: uiText } = useLanguageStore();
 
 <template>
     <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <h1 class="text-page-title font-bold text-strong mb-6">{{ uiText('common.ui.resume-alerts') }}</h1>
+        <h1 class="text-page-title text-strong mb-6">{{ uiText('common.ui.resume-alerts') }}</h1>
 
         <!-- Create Alert Form -->
         <div class="bg-surface shadow sm:rounded-lg p-6 mb-6">
-            <h2 class="text-card-title font-medium text-strong mb-4">{{ uiText('employer.ui.create-new-alert') }}</h2>
+            <h2 class="text-card-title text-strong mb-4">{{ uiText('employer.ui.create-new-alert') }}</h2>
             <p v-if="formError" class="mb-4 text-sm text-danger" role="alert" data-test="form-error">{{ formError }}</p>
             <form @submit.prevent="createAlert" class="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-4">
                 <div>
@@ -122,7 +122,7 @@ const { text: uiText } = useLanguageStore();
                 <li v-for="item in alerts" :key="item.id" class="px-4 py-4 sm:px-6" data-test="alert">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h3 class="text-card-title font-medium text-strong">{{ item.name }}</h3>
+                            <h3 class="text-card-title text-strong">{{ item.name }}</h3>
                             <p class="mt-1 max-w-2xl text-sm text-muted">{{ uiText('employer.ui.keywords-value1', undefined, { value1: (item.keywords) }) }}</p>
                         </div>
                         <button type="button" @click="deleteAlert(item.id)" class="text-danger hover:text-danger">{{ uiText('employer.ui.delete') }}</button>

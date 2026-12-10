@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Companies;
 
+use App\Enums\Companies\CompanyMediaType;
 use App\Http\Requests\Recruitment\CompanyRecruitmentRequest;
 use App\Rules\CandidateProfiles\ValidImageFile;
-use App\Services\Companies\CompanyMedia;
 use App\Services\CompanyTeams\CompanyAccess;
 use SanderMuller\FluentValidation\FluentRule;
 
@@ -18,9 +18,12 @@ final class CompanyMediaRequest extends CompanyRecruitmentRequest
             return [];
         }
 
+        $value = $this->input('type');
+        $type = is_string($value) ? CompanyMediaType::tryFrom($value) : null;
+
         return [
-            'type' => FluentRule::string()->required()->in(CompanyMedia::TYPES),
-            'image' => ValidImageFile::rule($this->input('type') === 'cover' ? 10240 : 5120)->required(),
+            'type' => FluentRule::string()->required()->enum(CompanyMediaType::class),
+            'image' => ValidImageFile::rule(($type ?? CompanyMediaType::Logo)->maximumKibibytes())->required(),
         ];
     }
 }

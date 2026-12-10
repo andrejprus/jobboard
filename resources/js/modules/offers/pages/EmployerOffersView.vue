@@ -1,7 +1,7 @@
 <script setup>
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import { formatDate, useWorkspaceData } from '@/composables/employerWorkspace';
 import { useLanguageStore } from '@/stores/language';
 import { ref, watch } from 'vue';

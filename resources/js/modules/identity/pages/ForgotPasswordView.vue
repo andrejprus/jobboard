@@ -5,7 +5,7 @@ import FormEmailInput from '@/components/forms/FormEmailInput.vue';
 import FormField from '@/components/forms/FormField.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useAuthStore } from '@/stores/auth';
-import AuthFeedback from '../components/AuthFeedback.vue';
+import AuthFeedback from '@/components/feedback/AuthFeedback.vue';
 
 const auth = useAuthStore();
 const email = ref('');
@@ -32,7 +32,7 @@ const { text: t } = useLanguageStore();
 <template>
   <section class="mx-auto w-full max-w-md space-y-6 p-6 sm:p-8">
     <div>
-      <h1 class="text-page-title font-semibold text-strong">{{ t('auth.resetTitle') }}</h1>
+      <h1 class="text-page-title text-strong">{{ t('auth.resetTitle') }}</h1>
       <p class="mt-1 text-sm text-muted">{{ t('auth.resetDescription') }}</p>
     </div>
     <p v-if="message" class="rounded-md bg-success-surface p-3 text-sm text-success" role="status">{{ message }}</p>

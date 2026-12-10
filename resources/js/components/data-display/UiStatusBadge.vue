@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import UiBadge from './UiBadge.vue';
 
 const props = defineProps({
@@ -7,6 +8,7 @@ const props = defineProps({
     label: { type: String, default: '' },
     variant: { type: String, default: '' },
     dot: { type: Boolean, default: true },
+    icon: { type: String, default: '' },
 });
 const tones = {
     approved: 'success', active: 'success', accepted: 'success', verified: 'success', hired: 'success', completed: 'success',
@@ -19,5 +21,8 @@ const statusLabel = computed(() => props.label || props.status.replaceAll('_', '
 </script>
 
 <template>
-  <UiBadge :variant="tone" :dot="dot" data-test="status-badge"><slot>{{ statusLabel }}</slot></UiBadge>
+  <UiBadge :variant="tone" :dot="dot && !icon" data-test="status-badge">
+    <UiIcon v-if="icon" :name="icon" />
+    <slot>{{ statusLabel }}</slot>
+  </UiBadge>
 </template>

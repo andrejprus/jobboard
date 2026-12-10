@@ -9,13 +9,16 @@
     color: var(--ui-color-text);
     font-family: var(--ui-font-family);
     font-size: var(--ui-font-body);
+    font-weight: var(--ui-weight-normal);
     line-height: var(--ui-line-body);
   }
 
   h1, h2, h3, h4, h5, h6, [role='alert'], th, td { overflow-wrap: anywhere; }
-  h1 { font-size: var(--ui-font-page); line-height: var(--ui-line-heading); }
-  h2 { font-size: var(--ui-font-section); line-height: var(--ui-line-heading); }
-  h3, h4, h5, h6 { font-size: var(--ui-font-card); line-height: var(--ui-line-heading); }
+  h1, h2, h3, h4, h5, h6 { line-height: var(--ui-line-heading); }
+  h1 { font-size: var(--ui-font-page); font-weight: var(--ui-weight-bold); }
+  h2, h3, h4, h5, h6 { font-weight: var(--ui-weight-semibold); }
+  h2 { font-size: var(--ui-font-section); }
+  h3, h4, h5, h6 { font-size: var(--ui-font-card); }
 
   button:not(:disabled), [role='button']:not(:disabled) { cursor: pointer; }
 
@@ -28,7 +31,7 @@
   textarea, select {
     min-block-size: var(--ui-input-height);
     border-color: var(--ui-color-input-border);
-    border-radius: var(--ui-radius-sm);
+    border-radius: var(--ui-radius-md);
   }
 
   input:where(:not([type]), [type='email'], [type='tel'], [type='password'], [type='number'], [type='text'], [type='search'], [type='date'], [type='time'], [type='url']):focus,

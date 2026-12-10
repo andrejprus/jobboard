@@ -32,11 +32,13 @@ class ApplicationResource extends JsonResource
             'answers' => $this->screening_answers ?? [],
             'resume' => $this->api_has_resume ? $this->resume() : null,
             'created_at' => $this->created_at?->toIso8601String(),
-            'history' => $this->whenLoaded('public_history', default: []),
+            'history' => $this->whenLoaded('public_history', fn ($history) => $history->map(
+                fn (array $entry) => [...$entry, 'status' => $entry['status']->value],
+            ), []),
             'public_timeline' => $this->when($historyView, fn () => $this->whenLoaded('candidate_timeline', default: [])),
             'interviews' => $this->whenLoaded('candidate_interviews', fn ($interviews) => $interviews->map(fn ($interview) => [
                 'id' => $interview->id,
-                'status' => $interview->status,
+                'status' => $interview->status->value,
                 'starts_at' => $interview->starts_at->toIso8601String(),
             ])),
             'conversations' => $this->whenLoaded('participant_conversations', fn ($threads) => $threads->map(fn ($thread) => [

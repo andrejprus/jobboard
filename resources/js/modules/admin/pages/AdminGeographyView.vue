@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import UiBreadcrumbs from '@/components/navigation/UiBreadcrumbs.vue';
 import UiButton from '@/components/ui/UiButton.vue';

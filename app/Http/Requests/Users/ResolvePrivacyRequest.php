@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Users;
 
+use App\Enums\Users\PrivacyRequestStatus;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Enum as EnumRule;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
 
@@ -13,7 +15,7 @@ final class ResolvePrivacyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'status' => FluentRule::field()->required()->in(['approved', 'rejected']),
+            'status' => FluentRule::field()->required()->enum(PrivacyRequestStatus::class, fn (EnumRule $rule) => $rule->only(PrivacyRequestStatus::reviewDecisions())),
             'note' => FluentRule::string()->required()->max(1000),
         ];
     }

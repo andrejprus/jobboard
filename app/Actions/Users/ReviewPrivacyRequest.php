@@ -17,7 +17,7 @@ final readonly class ReviewPrivacyRequest
 
     public function handle(User $actor, int $requestId, PrivacyRequestStatus $status, string $note): stdClass
     {
-        if (! in_array($status, [PrivacyRequestStatus::Approved, PrivacyRequestStatus::Rejected], true)) {
+        if (! PrivacyRequestStatus::Pending->canTransitionTo($status)) {
             throw new InvalidArgumentException('A privacy review must approve or reject the request.');
         }
 

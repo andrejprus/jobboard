@@ -21,6 +21,11 @@ final class InterviewScheduling
     {
         $application = $scope->applications(CompanyAccess::INTERVIEWS_MANAGE)->lockForUpdate()->findOrFail($interview->application_id);
         ApiProblem::when($application->withdrawn_at !== null, 409, 'recruitment_validation.pipeline.withdrawn');
+        ApiProblem::when(
+            $interview->exists && ! $interview->status->canTransitionTo(InterviewStatus::Invited),
+            409,
+            'recruitment_validation.interview.closed',
+        );
         ValidInterviewPeriod::assertSchedule($data->start, $data->end);
 
         $organizerId = $data->organizerId ?? $interview->organizer_id ?? $scope->actor->id;
@@ -35,20 +40,17 @@ final class InterviewScheduling
         $activity = $interview->exists ? 'interview.rescheduled' : 'interview.scheduled';
         $interview->fill([
             'organizer_id' => $organizer->id, 'starts_at' => $data->start, 'ends_at' => $data->end,
-            'proposed_at' => null, 'timezone' => $data->timezone ?? $interview->timezone ?? 'UTC', 'format' => $data->format->value,
+            'proposed_at' => null, 'timezone' => $data->timezone ?? $interview->timezone ?? 'UTC', 'format' => $data->format,
             'location' => $data->location, 'contact' => $data->contact,
             ...$data->preparation,
-            'status' => InterviewStatus::Invited->value,
+            'status' => InterviewStatus::Invited,
         ]);
         if (! $interview->isDirty()) {
             return $interview;
         }
 
-        $overlap = RecruitmentInterview::query()->whereIn('status', [
-            InterviewStatus::Invited->value,
-            InterviewStatus::Accepted->value,
-            InterviewStatus::RescheduleRequested->value,
-        ])->when($interview->exists, fn (Builder $query) => $query->whereKeyNot($interview->id))
+        $overlap = RecruitmentInterview::query()->whereIn('status', InterviewStatus::UPCOMING)
+            ->when($interview->exists, fn (Builder $query) => $query->whereKeyNot($interview->id))
             ->where('starts_at', '<', $data->end)->where('ends_at', '>', $data->start)
             ->where(fn (Builder $query) => $query->where('organizer_id', $organizer->id)
                 ->orWhereHas('application', fn (Builder $applications) => $applications->where('user_id', $application->user_id)->whereNull('withdrawn_at')))

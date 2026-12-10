@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Cabinets;
 
+use App\Enums\Moderation\ModerationStatus;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
 use App\Models\Moderation\Report;
@@ -117,7 +118,7 @@ class CabinetSchemaTest extends TestCase
         $this->assertNull($user->blocked_at);
 
         $job = JobListing::factory()->create()->fresh();
-        $this->assertSame('approved', $job->moderation_status);
+        $this->assertSame(ModerationStatus::Approved, $job->moderation_status);
         $this->assertNull($job->moderated_by);
 
         $this->assertNull(Company::factory()->create()->fresh()->verified_at);

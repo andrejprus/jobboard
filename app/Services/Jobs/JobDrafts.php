@@ -2,6 +2,9 @@
 
 namespace App\Services\Jobs;
 
+use App\Enums\Jobs\JobDraftStatus;
+use App\Enums\Jobs\JobPriority;
+use App\Enums\Jobs\JobWorkMode;
 use App\Exceptions\ApiProblem;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobFormDetails;
@@ -62,7 +65,7 @@ final readonly class JobDrafts
             Gate::forUser($this->actor)->authorize('create', [JobListing::class, $this->company]);
         }
         $query = $this->query();
-        if ($job !== null && ($existing = (clone $query)->where(['job_id' => $job->id, 'status' => 'draft'])->first())) {
+        if ($job !== null && ($existing = (clone $query)->where(['job_id' => $job->id, 'status' => JobDraftStatus::Draft])->first())) {
             self::assertEditorSession($existing, $clientKey);
 
             return [$existing, false];
@@ -92,7 +95,7 @@ final readonly class JobDrafts
 
         $inserted = $table->insertOrIgnore($new);
         $draft = $job !== null
-            ? (clone $query)->where(['job_id' => $job->id, 'status' => 'draft'])->first()
+            ? (clone $query)->where(['job_id' => $job->id, 'status' => JobDraftStatus::Draft])->first()
             : (clone $query)->where('client_key', $clientKey)->first();
 
         abort_if($draft === null, 409, __('jobs.drafts.open_failed'));
@@ -116,7 +119,7 @@ final readonly class JobDrafts
             $new['hiring_process_document'] = null;
         }
         $data = array_replace($previous, $new);
-        $updated = $this->query()->where(['id' => $draft->id, 'status' => 'draft', 'revision' => $revision])->update([
+        $updated = $this->query()->where(['id' => $draft->id, 'status' => JobDraftStatus::Draft, 'revision' => $revision])->update([
             'revision' => $revision + 1,
             ...SalaryAmounts::jobForm($data),
             'data' => json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
@@ -175,7 +178,7 @@ final readonly class JobDrafts
         }
 
         return [
-            'language' => 'en', 'work_format' => $criteria['work_format'] ?? 'remote', 'career_level' => 'mid',
+            'language' => 'en', 'work_format' => $criteria['work_format'] ?? JobWorkMode::Remote->referenceCode(), 'career_level' => 'mid',
             'experience_min' => $criteria['minimum_experience_years'] ?? null,
             'education_level' => $criteria['education_level'] ?? null,
             'languages' => $firstLanguage,
@@ -185,7 +188,7 @@ final readonly class JobDrafts
             'title' => $job->title,
             'category_id' => $job->category_id,
             'job_type_id' => $job->job_type_id,
-            'priority' => $details->priority ?? ($form['priority'] ?? 'normal'),
+            'priority' => $details->priority ?? ($form['priority'] ?? JobPriority::Normal->value),
             'openings' => $details->openings ?? ($form['openings'] ?? 1),
             'recruiter_id' => $details->assigned_to ?? null,
             'description' => $rich,
@@ -208,7 +211,9 @@ final readonly class JobDrafts
             'status' => $draft->status,
             'form' => self::data($draft),
             'updated_at' => $draft->updated_at,
-            'published_job' => $published?->only(['id', 'slug', 'status']),
+            'published_job' => $published === null ? null : [
+                'id' => $published->id, 'slug' => $published->slug, 'status' => $published->status?->value,
+            ],
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Services\CompanyTeams;
 
+use App\Enums\CompanyTeams\CompanyPermission;
 use App\Enums\CompanyTeams\TeamMemberRole;
 use App\Models\Companies\Company;
 use App\Models\CompanyTeams\CompanyMember;
@@ -12,82 +13,67 @@ use Illuminate\Support\Facades\DB;
 
 final class CompanyAccess
 {
-    public const JOBS_VIEW = 'jobs.view';
+    public const JOBS_VIEW = CompanyPermission::JobsView->value;
 
-    public const JOBS_MANAGE = 'jobs.manage';
+    public const JOBS_MANAGE = CompanyPermission::JobsManage->value;
 
-    public const APPLICATIONS_VIEW = 'applications.view';
+    public const APPLICATIONS_VIEW = CompanyPermission::ApplicationsView->value;
 
-    public const APPLICATIONS_MANAGE = 'applications.manage';
+    public const APPLICATIONS_MANAGE = CompanyPermission::ApplicationsManage->value;
 
-    public const CANDIDATES_SEARCH = 'candidates.search';
+    public const CANDIDATES_SEARCH = CompanyPermission::CandidatesSearch->value;
 
-    public const COMPANY_MANAGE = 'company.manage';
+    public const COMPANY_MANAGE = CompanyPermission::CompanyManage->value;
 
-    public const TEAM_MANAGE = 'team.manage';
+    public const TEAM_MANAGE = CompanyPermission::TeamManage->value;
 
-    public const ANALYTICS_VIEW = 'analytics.view';
+    public const ANALYTICS_VIEW = CompanyPermission::AnalyticsView->value;
 
-    public const INTERVIEWS_MANAGE = 'interviews.manage';
+    public const INTERVIEWS_MANAGE = CompanyPermission::InterviewsManage->value;
 
-    public const NOTES_VIEW = 'notes.view';
+    public const NOTES_VIEW = CompanyPermission::NotesView->value;
 
-    public const SCORECARDS_WRITE = 'scorecards.write';
+    public const SCORECARDS_WRITE = CompanyPermission::ScorecardsWrite->value;
 
-    public const TASKS_MANAGE = 'tasks.manage';
+    public const TASKS_MANAGE = CompanyPermission::TasksManage->value;
 
-    public const TALENT_MANAGE = 'talent.manage';
+    public const TALENT_MANAGE = CompanyPermission::TalentManage->value;
 
-    public const STAGES_MANAGE = 'stages.manage';
+    public const STAGES_MANAGE = CompanyPermission::StagesManage->value;
 
-    public const OFFERS_VIEW = 'offers.view';
+    public const OFFERS_VIEW = CompanyPermission::OffersView->value;
 
-    public const OFFERS_MANAGE = 'offers.manage';
+    public const OFFERS_MANAGE = CompanyPermission::OffersManage->value;
 
-    public const OFFERS_APPROVE = 'offers.approve';
-
-    public const ROLES = [
-        TeamMemberRole::CompanyAdministrator->value, TeamMemberRole::HrManager->value, TeamMemberRole::Recruiter->value,
-        TeamMemberRole::HiringManager->value, TeamMemberRole::Interviewer->value, TeamMemberRole::Viewer->value,
-    ];
-
-    public const ABILITIES = [
-        self::JOBS_VIEW, self::JOBS_MANAGE, self::APPLICATIONS_VIEW, self::APPLICATIONS_MANAGE,
-        self::CANDIDATES_SEARCH, self::COMPANY_MANAGE, self::TEAM_MANAGE, self::ANALYTICS_VIEW,
-        self::INTERVIEWS_MANAGE, self::NOTES_VIEW, self::SCORECARDS_WRITE, self::TASKS_MANAGE,
-        self::TALENT_MANAGE, self::STAGES_MANAGE, self::OFFERS_VIEW, self::OFFERS_MANAGE, self::OFFERS_APPROVE,
-    ];
-
-    private const ASSIGNED_ROLES = ['recruiter', 'hiring_manager', 'interviewer', 'viewer'];
+    public const OFFERS_APPROVE = CompanyPermission::OffersApprove->value;
 
     private const ROLE_ABILITIES = [
-        'company_administrator' => self::ABILITIES,
-        'hr_manager' => [
-            self::JOBS_VIEW, self::JOBS_MANAGE, self::APPLICATIONS_VIEW, self::APPLICATIONS_MANAGE,
-            self::CANDIDATES_SEARCH, self::ANALYTICS_VIEW, self::INTERVIEWS_MANAGE, self::NOTES_VIEW,
-            self::SCORECARDS_WRITE, self::TASKS_MANAGE, self::TALENT_MANAGE, self::STAGES_MANAGE,
-            self::OFFERS_VIEW, self::OFFERS_MANAGE,
+        TeamMemberRole::HrManager->value => [
+            CompanyPermission::JobsView, CompanyPermission::JobsManage, CompanyPermission::ApplicationsView, CompanyPermission::ApplicationsManage,
+            CompanyPermission::CandidatesSearch, CompanyPermission::AnalyticsView, CompanyPermission::InterviewsManage, CompanyPermission::NotesView,
+            CompanyPermission::ScorecardsWrite, CompanyPermission::TasksManage, CompanyPermission::TalentManage, CompanyPermission::StagesManage,
+            CompanyPermission::OffersView, CompanyPermission::OffersManage,
         ],
-        'recruiter' => [
-            self::JOBS_VIEW, self::JOBS_MANAGE, self::APPLICATIONS_VIEW, self::APPLICATIONS_MANAGE,
-            self::CANDIDATES_SEARCH, self::INTERVIEWS_MANAGE, self::NOTES_VIEW, self::TASKS_MANAGE,
-            self::OFFERS_VIEW, self::OFFERS_MANAGE,
+        TeamMemberRole::Recruiter->value => [
+            CompanyPermission::JobsView, CompanyPermission::JobsManage, CompanyPermission::ApplicationsView, CompanyPermission::ApplicationsManage,
+            CompanyPermission::CandidatesSearch, CompanyPermission::InterviewsManage, CompanyPermission::NotesView, CompanyPermission::TasksManage,
+            CompanyPermission::OffersView, CompanyPermission::OffersManage,
         ],
-        'hiring_manager' => [
-            self::JOBS_VIEW, self::APPLICATIONS_VIEW, self::APPLICATIONS_MANAGE, self::NOTES_VIEW,
-            self::SCORECARDS_WRITE, self::INTERVIEWS_MANAGE, self::TASKS_MANAGE,
+        TeamMemberRole::HiringManager->value => [
+            CompanyPermission::JobsView, CompanyPermission::ApplicationsView, CompanyPermission::ApplicationsManage, CompanyPermission::NotesView,
+            CompanyPermission::ScorecardsWrite, CompanyPermission::InterviewsManage, CompanyPermission::TasksManage,
         ],
-        'interviewer' => [self::JOBS_VIEW, self::APPLICATIONS_VIEW, self::SCORECARDS_WRITE],
-        'viewer' => [self::JOBS_VIEW],
+        TeamMemberRole::Interviewer->value => [CompanyPermission::JobsView, CompanyPermission::ApplicationsView, CompanyPermission::ScorecardsWrite],
+        TeamMemberRole::Viewer->value => [CompanyPermission::JobsView],
     ];
 
     private const JOB_SCOPED = [
-        self::JOBS_VIEW, self::JOBS_MANAGE, self::APPLICATIONS_VIEW, self::APPLICATIONS_MANAGE,
-        self::ANALYTICS_VIEW, self::INTERVIEWS_MANAGE, self::NOTES_VIEW, self::SCORECARDS_WRITE,
-        self::TASKS_MANAGE, self::OFFERS_VIEW, self::OFFERS_MANAGE, self::OFFERS_APPROVE,
+        CompanyPermission::JobsView, CompanyPermission::JobsManage, CompanyPermission::ApplicationsView, CompanyPermission::ApplicationsManage,
+        CompanyPermission::AnalyticsView, CompanyPermission::InterviewsManage, CompanyPermission::NotesView, CompanyPermission::ScorecardsWrite,
+        CompanyPermission::TasksManage, CompanyPermission::OffersView, CompanyPermission::OffersManage, CompanyPermission::OffersApprove,
     ];
 
-    private const COMPANY_WIDE = [self::COMPANY_MANAGE, self::TEAM_MANAGE, self::STAGES_MANAGE, self::TALENT_MANAGE];
+    private const COMPANY_WIDE = [CompanyPermission::CompanyManage, CompanyPermission::TeamManage, CompanyPermission::StagesManage, CompanyPermission::TalentManage];
 
     public static function companies(User $user): Builder
     {
@@ -100,15 +86,16 @@ final class CompanyAccess
     public static function activeMemberships(User $user): Builder
     {
         return CompanyMember::query()->where('user_id', $user->id)->where('active', true)
-            ->whereIn('role', self::ROLES)
+            ->whereIn('role', TeamMemberRole::delegable())
             ->when(! $user->isEmployer() || $user->isBlocked(), fn (Builder $query) => $query->whereRaw('1 = 0'));
     }
 
     /** The optional job column belongs to the calling query and is chosen by server code. */
-    public static function permittedCompanyIds(User $user, string $ability, ?string $jobIdColumn = null): Builder
+    public static function permittedCompanyIds(User $user, CompanyPermission|string $ability, ?string $jobIdColumn = null): Builder
     {
         $companies = Company::query()->select('companies.id');
-        if (! $user->isEmployer() || $user->isBlocked() || ! in_array($ability, self::ABILITIES, true)) {
+        $ability = self::permission($ability);
+        if (! $user->isEmployer() || $user->isBlocked() || $ability === null) {
             return $companies->whereRaw('1 = 0');
         }
 
@@ -120,10 +107,11 @@ final class CompanyAccess
         return $companies->where(fn (Builder $query) => $query->where('companies.user_id', $user->id)->orWhereExists($members));
     }
 
-    public static function eligibleStaff(Company $company, ?int $jobId, string $ability): Builder
+    public static function eligibleStaff(Company $company, ?int $jobId, CompanyPermission|string $ability): Builder
     {
         $users = User::query()->employers()->whereNull('blocked_at');
-        if (! in_array($ability, self::ABILITIES, true)) {
+        $ability = self::permission($ability);
+        if ($ability === null) {
             return $users->whereRaw('1 = 0');
         }
 
@@ -138,17 +126,20 @@ final class CompanyAccess
             ->where(fn (Builder $allowed) => $allowed->whereKey($company->user_id)->orWhereExists($members));
     }
 
-    private static function forAbility(Builder $members, string $ability, int|string|null $job, bool $restrictAssignments = true): Builder
+    private static function forAbility(Builder $members, CompanyPermission $ability, int|string|null $job, bool $restrictAssignments = true): Builder
     {
-        $roles = array_keys(array_filter(self::ROLE_ABILITIES, fn (array $abilities) => in_array($ability, $abilities, true)));
-        $members->whereIn('role', self::ROLES)
-            ->where(fn (Builder $allowed) => $allowed->whereIn('role', $roles)->orWhereJsonContains('permissions', $ability));
+        $roles = [
+            TeamMemberRole::CompanyAdministrator->value,
+            ...array_keys(array_filter(self::ROLE_ABILITIES, fn (array $abilities) => in_array($ability, $abilities, true))),
+        ];
+        $members->whereIn('role', TeamMemberRole::delegable())
+            ->where(fn (Builder $allowed) => $allowed->whereIn('role', $roles)->orWhereJsonContains('permissions', $ability->value));
         if (in_array($ability, self::COMPANY_WIDE, true)) {
-            $members->whereNotIn('role', self::ASSIGNED_ROLES);
+            $members->whereNotIn('role', TeamMemberRole::assignedOnly());
         }
         if ($restrictAssignments && in_array($ability, self::JOB_SCOPED, true)) {
             $members->where(function (Builder $scope) use ($job): void {
-                $scope->whereNotIn('role', self::ASSIGNED_ROLES);
+                $scope->whereNotIn('role', TeamMemberRole::assignedOnly());
                 if ($job !== null) {
                     $assignments = DB::table('company_member_jobs')->selectRaw('1')
                         ->whereColumn('company_member_id', 'company_members.id');
@@ -189,14 +180,15 @@ final class CompanyAccess
         return $user->isEmployer() && ! $user->isBlocked() && (int) $company->user_id === (int) $user->id;
     }
 
-    public static function role(User $user, Company $company): ?string
+    public static function role(User $user, Company $company): ?TeamMemberRole
     {
-        return self::isOwner($user, $company) ? TeamMemberRole::CompanyOwner->value : self::membership($user, $company)?->role;
+        return self::isOwner($user, $company) ? TeamMemberRole::CompanyOwner : self::membership($user, $company)?->role;
     }
 
-    public static function hasAbility(User $user, Company $company, string $ability): bool
+    public static function hasAbility(User $user, Company $company, CompanyPermission|string $ability): bool
     {
-        if (! in_array($ability, self::ABILITIES, true)) {
+        $ability = self::permission($ability);
+        if ($ability === null) {
             return false;
         }
         if (self::isOwner($user, $company)) {
@@ -208,20 +200,21 @@ final class CompanyAccess
 
     public static function isAssignedOnly(User $user, Company $company): bool
     {
-        return in_array(self::role($user, $company), self::ASSIGNED_ROLES, true);
+        return self::role($user, $company)?->isAssignedOnly() ?? false;
     }
 
-    public static function allows(User $user, Company $company, string $ability, ?int $jobId = null): bool
+    public static function allows(User $user, Company $company, CompanyPermission|string $ability, ?int $jobId = null): bool
     {
         $owner = self::isOwner($user, $company);
         $member = $owner ? null : self::membership($user, $company);
-        if (! in_array($ability, self::ABILITIES, true) || (! $owner && ! self::memberHasAbility($member, $ability))) {
+        $ability = self::permission($ability);
+        if ($ability === null || (! $owner && ! self::memberHasAbility($member, $ability))) {
             return false;
         }
         if ($jobId !== null && ! $company->jobs()->whereKey($jobId)->exists()) {
             return false;
         }
-        if (! in_array($ability, self::JOB_SCOPED, true) || ! in_array($member?->role, self::ASSIGNED_ROLES, true)) {
+        if (! in_array($ability, self::JOB_SCOPED, true) || ! $member?->role->isAssignedOnly()) {
             return true;
         }
 
@@ -233,9 +226,12 @@ final class CompanyAccess
         return self::memberJobs(self::membership($user, $company)?->id);
     }
 
+    /** @return list<TeamMemberRole> */
     public static function rolesAllowedToDelegate(User $actor, Company $company): array
     {
-        return self::isOwner($actor, $company) ? self::ROLES : array_values(array_diff(self::ROLES, ['company_administrator']));
+        return self::isOwner($actor, $company)
+            ? TeamMemberRole::delegable()
+            : array_values(array_filter(TeamMemberRole::delegable(), fn (TeamMemberRole $role) => $role !== TeamMemberRole::CompanyAdministrator));
     }
 
     public static function delegableAbilities(User $actor, Company $company): array
@@ -247,24 +243,33 @@ final class CompanyAccess
     public static function summary(User $actor, Company $company, ?CompanyMember $member): array
     {
         if (self::isOwner($actor, $company)) {
-            return ['role' => TeamMemberRole::CompanyOwner->value, 'abilities' => self::ABILITIES, 'can_create_jobs' => true];
+            return ['role' => TeamMemberRole::CompanyOwner->value, 'abilities' => array_column(CompanyPermission::cases(), 'value'), 'can_create_jobs' => true];
         }
 
         $role = $member?->role;
-        $abilities = array_values(array_filter(self::ABILITIES, fn (string $ability) => self::memberHasAbility($member, $ability)));
+        $abilities = array_column(array_filter(CompanyPermission::cases(), fn (CompanyPermission $ability) => self::memberHasAbility($member, $ability)), 'value');
 
         return [
-            'role' => $role,
+            'role' => $role?->value,
             'abilities' => $abilities,
-            'can_create_jobs' => ! in_array($role, self::ASSIGNED_ROLES, true) && in_array(self::JOBS_MANAGE, $abilities, true),
+            'can_create_jobs' => ! $role?->isAssignedOnly() && in_array(self::JOBS_MANAGE, $abilities, true),
         ];
     }
 
-    private static function memberHasAbility(?CompanyMember $member, string $ability): bool
+    private static function memberHasAbility(?CompanyMember $member, CompanyPermission $ability): bool
     {
-        return $member !== null
-            && (! in_array($member->role, self::ASSIGNED_ROLES, true) || ! in_array($ability, self::COMPANY_WIDE, true))
-            && (in_array($ability, $member->permissions ?? [], true) || in_array($ability, self::ROLE_ABILITIES[$member->role], true));
+        $role = $member?->role;
+
+        return $role !== null
+            && (! $role->isAssignedOnly() || ! in_array($ability, self::COMPANY_WIDE, true))
+            && ($role === TeamMemberRole::CompanyAdministrator
+                || $member->permissions?->containsStrict($ability)
+                || in_array($ability, self::ROLE_ABILITIES[$role->value] ?? [], true));
+    }
+
+    private static function permission(CompanyPermission|string $ability): ?CompanyPermission
+    {
+        return $ability instanceof CompanyPermission ? $ability : CompanyPermission::tryFrom($ability);
     }
 
     private static function memberJobs(?int $memberId): QueryBuilder

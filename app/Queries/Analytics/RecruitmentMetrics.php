@@ -2,6 +2,10 @@
 
 namespace App\Queries\Analytics;
 
+use App\Enums\Notifications\CandidateActivityKind;
+use App\Enums\Applications\ApplicationStatus;
+use App\Enums\Reports\RecruitmentReportGroup;
+
 use App\Queries\Applications\ApplicationQuery;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Recruitment\RecruitmentScope;
@@ -66,26 +70,28 @@ final readonly class RecruitmentMetrics
         ];
     }
 
-    public function grouped(string $group): array
+    public function grouped(RecruitmentReportGroup $group): array
     {
         $apps = $this->cohort(CompanyAccess::ANALYTICS_VIEW);
         $expression = match ($group) {
-            'month' => "strftime('%Y-%m', applications.created_at)",
-            'job' => 'job_listings.title',
-            'source' => "CASE WHEN EXISTS (SELECT 1 FROM candidate_activity_events AS invitation
-                  WHERE invitation.kind = 'application_invite'
+            RecruitmentReportGroup::Month => "strftime('%Y-%m', applications.created_at)",
+            RecruitmentReportGroup::Job => 'job_listings.title',
+            RecruitmentReportGroup::Source => "CASE WHEN EXISTS (SELECT 1 FROM candidate_activity_events AS invitation
+                  WHERE invitation.kind = ?
                   AND invitation.user_id = applications.user_id
                   AND invitation.subject_id = applications.job_id
                   AND invitation.company_id = job_listings.company_id
                   AND invitation.created_at <= applications.created_at) THEN 'Invitation' ELSE 'Unattributed' END",
+            RecruitmentReportGroup::Summary => throw new \LogicException('Summary uses summary()'),
         };
 
         return $apps->select([])->join('job_listings', 'job_listings.id', '=', 'applications.job_id')
-            ->selectRaw($expression.' AS label, COUNT(*) AS applications')
-            ->selectRaw('SUM(CASE WHEN '.self::STATUS." = 'hired' THEN 1 ELSE 0 END) AS hires")
-            ->selectRaw('SUM(CASE WHEN '.self::STATUS." = 'rejected' THEN 1 ELSE 0 END) AS rejections")
-            ->groupBy('label')->when($group === 'job', fn (Builder $query) => $query->groupBy('job_listings.id'))
-            ->orderByDesc($group === 'month' ? 'label' : 'applications')
+            ->selectRaw($expression.' AS label, COUNT(*) AS applications',
+                $group === RecruitmentReportGroup::Source ? [CandidateActivityKind::ApplicationInvite->value] : [])
+            ->selectRaw('SUM(CASE WHEN '.self::STATUS.' = ? THEN 1 ELSE 0 END) AS hires', [ApplicationStatus::Hired->value])
+            ->selectRaw('SUM(CASE WHEN '.self::STATUS.' = ? THEN 1 ELSE 0 END) AS rejections', [ApplicationStatus::Rejected->value])
+            ->groupBy('label')->when($group === RecruitmentReportGroup::Job, fn (Builder $query) => $query->groupBy('job_listings.id'))
+            ->orderByDesc($group === RecruitmentReportGroup::Month ? 'label' : 'applications')
             ->limit(100)->get()->map(fn (object $row) => (array) $row)->all();
     }
 

@@ -19,8 +19,8 @@ final class UpdateTeamMember
         return DB::transaction(function () use ($actor, $company, $memberId, $changes) {
             [$actor, $company] = $this->members->authorize($actor, $company);
             $member = $this->members->editable($actor, $company, $memberId);
-            $role = TeamMemberRole::tryFrom($member->role);
-            abort_unless($role, 403);
+            $role = $member->role;
+            abort_unless($role !== null && $role !== TeamMemberRole::CompanyOwner, 403);
 
             return $this->members->persist($actor, $company, $member, $role, $changes);
         }, attempts: 3);

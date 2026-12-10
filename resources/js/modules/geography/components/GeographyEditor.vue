@@ -11,7 +11,7 @@ import UiButton from '@/components/ui/UiButton.vue';
 import UiDrawer from '@/components/overlays/UiDrawer.vue';
 import { saveGeography } from '../api';
 import { geographicName, geographyLocales, useGeographyLabels } from '../labels';
-import LocationSelector from '@/components/forms/LocationSelector.vue';
+import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import { useLanguageStore } from '@/stores/language';
 
 const props = defineProps({
@@ -134,7 +134,7 @@ async function submit() {
             <UiBreadcrumbs :items="crumbs" :label="text('breadcrumb')" />
             <FormField v-if="!edit && kind !== 'country'" :label="text('location')"
                 :error="[...(errors.country_id ?? []), ...(errors.region_id ?? [])]">
-                <LocationSelector v-model="position"
+                <FormLocationSelect v-model="position"
                     :max-level="kind === 'region' ? 'country' : 'region'" :required-level="kind === 'region' ? 'country' : 'region'"
                     required @selection-change="onSelection" />
             </FormField>

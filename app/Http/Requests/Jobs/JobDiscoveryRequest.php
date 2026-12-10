@@ -2,6 +2,10 @@
 
 namespace App\Http\Requests\Jobs;
 
+use App\Enums\Jobs\JobDateFilter;
+use App\Enums\Jobs\JobSearchSort;
+use App\Enums\Jobs\JobWorkMode;
+use App\Enums\Jobs\SalaryPeriod;
 use App\Filters\Geography\LocationFilters;
 use App\Models\Geography\City;
 use App\Queries\JobCategories\NativeReferences;
@@ -38,7 +42,7 @@ class JobDiscoveryRequest extends FormRequest
             'profession_id' => Fields::id()->nullable()->rule($entry('professions', 'id')),
             'type' => Fields::id()->nullable(),
             'employment_type' => Fields::id()->nullable()->rule(NativeReferences::exists('job_types', 'employment_types')),
-            'work_mode' => FluentRule::field()->nullable()->in(['office', 'hybrid', 'remote']),
+            'work_mode' => FluentRule::enum(JobWorkMode::class)->nullable(),
             'country' => Fields::text(100)->nullable(),
             'city' => Fields::text(100)->nullable(),
             'location' => Fields::text(150)->nullable(),
@@ -47,7 +51,7 @@ class JobDiscoveryRequest extends FormRequest
             'salary_currency' => Fields::text(3)->bail()->nullable()->rule(new ValidCurrencyCode)->rule(fn ($attribute, $value, $fail) => (
                 MinorUnits::scale($value) === null || ! JobFormValidation::referenceCode('currencies', mb_strtolower($value))
             ) ? $fail('validation.exists')->translate() : null),
-            'salary_period' => FluentRule::field()->nullable()->in(JobFormValidation::SALARY_PERIODS),
+            'salary_period' => FluentRule::enum(SalaryPeriod::class)->nullable(),
             'salary_min' => Fields::amount()->bail()->nullable()->rule(new ValidCurrencyAmount('salary_currency')),
             'salary_max' => Fields::amount()->bail()->nullable()->rule(new ValidCurrencyAmount('salary_currency')),
             'experience_level' => Fields::text(80)->nullable()->rule($entry('experience_levels')),
@@ -58,7 +62,7 @@ class JobDiscoveryRequest extends FormRequest
                 ->each(Fields::text(20)->required()->distinct()),
             'benefits' => FluentRule::list()->nullable()->max(20)
                 ->each(Fields::text(80)->required()->distinct()),
-            'published_within' => FluentRule::integer()->nullable()->in([1, 7, 30]),
+            'published_within' => FluentRule::integer()->nullable()->enum(JobDateFilter::class),
             'has_salary' => FluentRule::boolean()->nullable(),
             'verified_company' => FluentRule::boolean()->nullable(),
             'no_experience' => FluentRule::boolean()->nullable(),
@@ -66,7 +70,7 @@ class JobDiscoveryRequest extends FormRequest
             'relocation' => FluentRule::boolean()->nullable(),
             'visa_sponsorship' => FluentRule::boolean()->nullable(),
             'only_new' => FluentRule::boolean()->nullable(),
-            'sort' => FluentRule::field()->nullable()->in(['relevance', 'latest', 'oldest', 'salary_desc', 'salary_asc']),
+            'sort' => FluentRule::enum(JobSearchSort::class)->nullable(),
         ];
     }
 
@@ -96,8 +100,8 @@ class JobDiscoveryRequest extends FormRequest
             }
         }
 
-        $salary = isset($filters['salary_min']) || isset($filters['salary_max'])
-            || in_array($filters['sort'] ?? null, ['salary_asc', 'salary_desc'], true);
+        $sort = isset($filters['sort']) ? JobSearchSort::tryFrom($filters['sort']) : null;
+        $salary = isset($filters['salary_min']) || isset($filters['salary_max']) || $sort?->sortsSalary();
 
         if ($salary) {
             foreach (['salary_currency', 'salary_period'] as $field) {

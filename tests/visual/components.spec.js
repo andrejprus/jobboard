@@ -89,6 +89,37 @@ test('document palette changes reach portaled dialogs and their keyboard focus',
     await expect(action).toHaveCSS('outline-color', 'rgb(29, 78, 216)');
 });
 
+test('typographic roles keep their size and weight on desktop and mobile', async ({ page }) => {
+    await page.goto('/iframe.html?id=ui-heading--hierarchy&viewMode=story');
+    const titles = page.locator('#storybook-root');
+    for (const [width, displayMinimum, displayMaximum] of [[320, 26, 30], [1440, 36, 40]]) {
+        await page.setViewportSize({ width, height: 600 });
+        for (const [level, minimum, maximum, weight] of [
+            [1, displayMinimum, displayMaximum, '700'],
+            [2, 28, 32, '700'],
+            [3, 20, 24, '600'],
+            [4, 16, 18, '600'],
+        ]) {
+            const heading = titles.getByRole('heading', { level });
+            await expect(heading).toHaveCSS('font-weight', weight);
+            const size = await heading.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+            expect(size).toBeGreaterThanOrEqual(minimum);
+            expect(size).toBeLessThanOrEqual(maximum);
+        }
+    }
+
+    await page.goto('/iframe.html?id=ui-text--scales-and-tones&viewMode=story');
+    const story = page.locator('#storybook-root');
+    const paragraph = story.getByText('System design with the backend team', { exact: true });
+    await expect(paragraph).toHaveCSS('font-size', '16px');
+    await expect(paragraph).toHaveCSS('line-height', '24.8px');
+    await expect(paragraph).toHaveCSS('font-weight', '400');
+    const emphasis = story.getByText('Please join via the calendar invitation.', { exact: true });
+    await expect(emphasis).toHaveCSS('font-size', '14px');
+    await expect(emphasis).toHaveCSS('font-weight', '500');
+    await expect(story.getByText('09:00', { exact: true })).toHaveCSS('font-size', '13px');
+});
+
 test('shared components expose the expected control, font and icon sizes', async ({ page }) => {
     const story = (id) => page.goto(`/iframe.html?id=${id}&viewMode=story`);
     await story('ui-button--variants');
@@ -99,7 +130,9 @@ test('shared components expose the expected control, font and icon sizes', async
     }
 
     await story('forms-forminput--default');
-    await expect(page.locator('#storybook-root input')).toHaveCSS('height', '44px');
+    const input = page.locator('#storybook-root input');
+    await expect(input).toHaveCSS('height', '44px');
+    await expect(input).toHaveCSS('border-radius', '8px');
     await story('ui-data-table--default');
     const row = page.locator('#storybook-root tbody tr').first();
     await expect(row).toHaveCSS('font-size', '14px');
@@ -107,16 +140,45 @@ test('shared components expose the expected control, font and icon sizes', async
 
     await story('ui-icon--decorative-and-sizes');
     for (const [name, size] of [['inline', 16], ['button', 18], ['navigation', 20], ['primary', 24]]) {
-        await expect(page.locator(`#storybook-root .ui-icon[data-size="${name}"]`)).toHaveCSS('width', `${size}px`);
+        const icon = page.locator(`#storybook-root .ui-icon[data-size="${name}"]`);
+        await expect(icon).toHaveCSS('width', `${size}px`);
+        await expect(icon).toHaveCSS('height', `${size}px`);
+    }
+
+    await story('ui-icon--workplace-and-keyboard');
+    for (const [label, glyph] of [['Work from home', 'house'], ['Remote work', 'laptop'], ['Keyboard shortcuts', 'keyboard']]) {
+        const icon = page.getByRole('img', { name: label });
+        await expect(icon).toHaveClass(new RegExp(`\\blucide-${glyph}\\b`));
+        await expect(icon).toHaveCSS('stroke-width', '2px');
+        await expect(icon).toHaveCSS('stroke', await icon.evaluate((element) => getComputedStyle(element.parentElement).color));
     }
 
     await story('ui-avatar--sizes');
     for (const [name, size] of [['sm', 32], ['md', 40], ['lg', 64], ['xl', 96], ['2xl', 128]]) {
-        await expect(page.locator(`#storybook-root .ui-avatar[data-size="${name}"]`)).toHaveCSS('width', `${size}px`);
+        const avatar = page.locator(`#storybook-root .ui-avatar[data-size="${name}"]`);
+        await expect(avatar).toHaveCSS('width', `${size}px`);
+        await expect(avatar).toHaveCSS('height', `${size}px`);
     }
 });
 
-test('compact buttons and icons expand their touch area without resizing glyphs', async ({ browser, baseURL }) => {
+test('stack and grid use the shared spacing scale and surfaces use named corner radii', async ({ page }) => {
+    for (const [story, selector] of [['ui-stack--default', '.ui-stack'], ['ui-grid--default', '.ui-grid']]) {
+        await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+        const layout = page.locator(`#storybook-root ${selector}`);
+        for (const [step, pixels] of [[0, 0], [1, 4], [2, 8], [3, 12], [4, 16], [5, 20], [6, 24], [8, 32], [10, 40], [12, 48], [16, 64], [20, 80]]) {
+            await layout.evaluate((element, value) => { element.dataset.gap = String(value); }, step);
+            await expect(layout).toHaveCSS('gap', `${pixels}px`);
+        }
+    }
+
+    await page.goto('/iframe.html?id=ui-card--default&viewMode=story');
+    await expect(page.locator('#storybook-root .ui-card')).toHaveCSS('border-radius', '12px');
+    await page.goto('/iframe.html?id=ui-modal--default&viewMode=story');
+    await page.getByRole('button', { name: 'View interview details' }).click();
+    await expect(page.getByRole('dialog')).toHaveCSS('border-radius', '16px');
+});
+
+test('compact buttons, menu items and table sorting expand their touch area without resizing glyphs', async ({ browser, baseURL }) => {
     const context = await browser.newContext({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
     try {
         const page = await context.newPage();
@@ -126,6 +188,22 @@ test('compact buttons and icons expand their touch area without resizing glyphs'
         await expect(compact).toHaveCSS('height', '44px');
         expect((await compact.boundingBox()).width).toBeGreaterThanOrEqual(44);
         await expect(page.locator('#storybook-root .ui-icon[data-size="button"]')).toHaveCSS('width', '18px');
+
+        await page.goto('/iframe.html?id=ui-dropdown--default&viewMode=story');
+        await page.getByRole('button', { name: 'Vacancy actions' }).tap();
+        const menuItem = page.getByRole('menuitem', { name: 'Edit vacancy' });
+        await expect(menuItem).toHaveCSS('min-block-size', '44px');
+        expect((await menuItem.boundingBox()).width).toBeGreaterThanOrEqual(44);
+
+        await page.goto('/iframe.html?id=ui-data-table--default&viewMode=story');
+        const sort = page.getByRole('button', { name: 'Vacancy', exact: true });
+        await expect(sort).toHaveCSS('min-block-size', '44px');
+        expect((await sort.boundingBox()).width).toBeGreaterThanOrEqual(44);
+        const header = page.getByRole('columnheader', { name: 'Vacancy' });
+        expect((await header.boundingBox()).height).toBeGreaterThanOrEqual(48);
+        expect((await header.boundingBox()).height).toBeLessThanOrEqual(56);
+        await sort.tap();
+        await expect(header).toHaveAttribute('aria-sort', 'ascending');
     } finally {
         await context.close();
     }

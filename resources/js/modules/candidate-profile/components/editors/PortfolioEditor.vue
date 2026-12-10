@@ -1,5 +1,5 @@
 <script setup>
-import EditorFields from './EditorFields.vue';
+import EditorFields from '@/components/candidates/EditorFields.vue';
 import { portfolioFields } from './editorFields';
 
 const model = defineModel({ type: Object, required: true });

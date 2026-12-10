@@ -26,7 +26,7 @@ final class JobPublication
         ApiProblem::when($job->expires_at?->isPast() === true, 422, 'jobboard_validation.job_extend_before_publication');
         self::assertAllowed($job->company, $job->id);
         $job->fill([
-            'status' => JobStatus::Active->value, 'is_draft' => false, 'published_at' => $job->published_at ?? now(),
+            'status' => JobStatus::Active, 'is_draft' => false, 'published_at' => $job->published_at ?? now(),
             'closed_at' => null, 'paused_at' => null,
         ]);
     }

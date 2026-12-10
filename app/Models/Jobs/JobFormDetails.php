@@ -2,6 +2,8 @@
 
 namespace App\Models\Jobs;
 
+use App\Enums\Jobs\ApplicationMethod;
+use App\Enums\Jobs\JobContactVisibility;
 use App\Services\ContentManagement\RichTextDocument;
 use App\Support\SalaryAmounts;
 use Database\Factories\Jobs\JobFormDetailsFactory;
@@ -95,7 +97,7 @@ class JobFormDetails extends Model
                 $application[$setting] = (bool) $application[$setting];
             }
         }
-        if (($application['method'] ?? null) !== 'external') {
+        if (($application['method'] ?? null) !== ApplicationMethod::External->value) {
             unset($application['external_url']);
         }
 
@@ -113,7 +115,7 @@ class JobFormDetails extends Model
                 'probation_months', 'probation_period', 'probation_period_unit', 'business_travel_required', 'travel_percent',
             ]),
             'application' => $application,
-            'contact' => ($data['contact']['visibility'] ?? null) === 'public'
+            'contact' => ($data['contact']['visibility'] ?? null) === JobContactVisibility::Public->value
                 ? Arr::only($data['contact'], ['name', 'email', 'phone'])
                 : null,
         ];

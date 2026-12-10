@@ -2,6 +2,7 @@
 
 namespace App\Services\Settings;
 
+use App\Enums\Settings\ProfileAudience;
 use App\Models\Companies\Company;
 use App\Models\Users\User;
 use App\Models\Settings\UserSetting;
@@ -14,7 +15,7 @@ final class CandidatePrivacy
     public const CONTACTS = ['phone', 'website', 'portfolio', 'github', 'gitlab', 'linkedin', 'behance', 'dribbble', 'other_links'];
 
     private const DEFAULTS = [
-        'profile_audience' => 'employers',
+        'profile_audience' => ProfileAudience::LegacyEmployers->value,
         'hidden_company_ids' => [],
         'visible_contacts' => [],
         'show_work_history' => true,
@@ -28,7 +29,7 @@ final class CandidatePrivacy
         $extended = array_replace(self::DEFAULTS, Arr::only($user->settings?->data ?? [], array_keys(self::DEFAULTS)));
 
         if (! $base['profile_visibility']) {
-            $extended['profile_audience'] = 'private';
+            $extended['profile_audience'] = ProfileAudience::Private->value;
         }
 
         if ($extended['hidden_company_ids'] !== []) {
@@ -36,7 +37,7 @@ final class CandidatePrivacy
         }
 
         $extended['field_visibility'] = array_replace(
-            array_fill_keys(CandidateVisibility::FIELDS, 'inherit'),
+            array_fill_keys(CandidateVisibility::FIELDS, ProfileAudience::Inherit->value),
             Arr::only($extended['field_visibility'], CandidateVisibility::FIELDS),
         );
 
@@ -51,7 +52,7 @@ final class CandidatePrivacy
     public static function rules(): array
     {
         return [
-            'profile_audience' => FluentRule::field()->sometimes()->in([...CandidateVisibility::MODES, ...CandidateVisibility::LEGACY_MODES]),
+            'profile_audience' => FluentRule::enum(ProfileAudience::class, fn ($rule) => $rule->except([ProfileAudience::Inherit]))->sometimes(),
             'hidden_company_ids' => FluentRule::array()->sometimes()->max(200)
                 ->each(FluentRule::integer()->required()->distinct()->exists('companies', 'id')),
             'show_contact_to_employers' => FluentRule::boolean()->sometimes(),
@@ -62,9 +63,8 @@ final class CandidatePrivacy
             'marketing_opt_in' => FluentRule::boolean()->sometimes(),
             'field_visibility' => FluentRule::array(CandidateVisibility::FIELDS)->sometimes()->children(
                 collect(CandidateVisibility::FIELDS)->mapWithKeys(fn (string $field) => [
-                    $field => FluentRule::string()->sometimes()->in($field === 'resume'
-                        ? ['inherit', 'verified_employers', 'applications_only', 'private']
-                        : ['inherit', ...CandidateVisibility::MODES]),
+                    $field => FluentRule::string()->sometimes()->enum(ProfileAudience::class,
+                        fn ($rule) => $rule->only(ProfileAudience::fieldCases($field === 'resume'))),
                 ])->all(),
             ),
         ];
@@ -73,7 +73,7 @@ final class CandidatePrivacy
     public static function update(User $user, array $data): array
     {
         if (isset($data['profile_audience'])) {
-            $data['profile_visibility'] = $data['profile_audience'] !== 'private';
+            $data['profile_visibility'] = ProfileAudience::from($data['profile_audience']) !== ProfileAudience::Private;
         }
 
         if (isset($data['hidden_company_ids'])) {

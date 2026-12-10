@@ -8,7 +8,7 @@ import UiTimeline from '@/components/data-display/UiTimeline.vue';
 import ProfileEntryCard from './ProfileEntryCard.vue';
 import { useLanguageStore } from '@/stores/language';
 import { button, card, failure, primary, useCandidateResource } from '../../../../composables/candidateWorkspace';
-import CandidatePagination from '../../../../components/navigation/CandidatePagination.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
 import CandidateExperienceForm from './CandidateExperienceForm.vue';
 import EducationForm from './EducationForm.vue';
 import CertificationForm from './CertificationForm.vue';
@@ -186,7 +186,7 @@ function fieldId(path) {
 <template>
     <section :class="card" class="space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
-            <h2 class="text-section-heading font-semibold text-strong">{{ category.title }}</h2>
+            <h2 class="text-section-heading text-strong">{{ category.title }}</h2>
             <button type="button" :class="primary" :disabled="busy || pending" @click="start()">{{ t('candidate.ui.add-value1', undefined, { value1: (category.singular) }) }}</button>
         </div>
 
@@ -237,6 +237,6 @@ function fieldId(path) {
                 <button type="button" :class="button" @click="start(null, { skill_id: skill.id })">{{ t('candidate.ui.add-skill-details') }}</button>
             </li>
         </ol>
-        <CandidatePagination :meta="meta" :busy="busy || pending" @page="refresh" />
+        <UiPagination class="mt-5" :page="meta.current_page" :last-page="meta.last_page" :loading="busy || pending" size="md" compact @update:page="refresh" />
     </section>
 </template>

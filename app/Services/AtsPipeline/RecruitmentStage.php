@@ -9,24 +9,27 @@ use Illuminate\Support\Facades\DB;
 
 final class RecruitmentStage
 {
-    public const PUBLIC_STATUSES = ApplicationStatus::PIPELINE;
-
     private const DEFAULTS = [
-        ['key' => 'new', 'name' => 'New', 'public_status' => 'pending'],
-        ['key' => 'review', 'name' => 'Review', 'public_status' => 'reviewed'],
+        ['key' => 'new', 'name' => 'New', 'public_status' => ApplicationStatus::Pending],
+        ['key' => 'review', 'name' => 'Review', 'public_status' => ApplicationStatus::Reviewed],
         ['key' => 'shortlist', 'name' => 'Shortlist', 'public_status' => null],
-        ['key' => 'interview', 'name' => 'Interview', 'public_status' => 'interview'],
-        ['key' => 'offer', 'name' => 'Offer', 'public_status' => 'offer'],
-        ['key' => 'offer-accepted', 'name' => 'Offer accepted', 'public_status' => 'offer_accepted'],
-        ['key' => 'hired', 'name' => 'Hired', 'public_status' => 'hired'],
-        ['key' => 'rejected', 'name' => 'Rejected', 'public_status' => 'rejected'],
+        ['key' => 'interview', 'name' => 'Interview', 'public_status' => ApplicationStatus::Interview],
+        ['key' => 'offer', 'name' => 'Offer', 'public_status' => ApplicationStatus::Offer],
+        ['key' => 'offer-accepted', 'name' => 'Offer accepted', 'public_status' => ApplicationStatus::OfferAccepted],
+        ['key' => 'hired', 'name' => 'Hired', 'public_status' => ApplicationStatus::Hired],
+        ['key' => 'rejected', 'name' => 'Rejected', 'public_status' => ApplicationStatus::Rejected],
     ];
 
+    /** @return Collection<int, array{key: string, name: string, public_status: ?ApplicationStatus}> */
     public static function forCompany(int $companyId): Collection
     {
         $stages = DB::table('recruitment_stages')->where('company_id', $companyId)
             ->orderBy('position')->get(['key', 'name', 'public_status'])
-            ->map(fn (object $stage) => (array) $stage);
+            ->map(fn (object $stage) => [
+                'key' => $stage->key,
+                'name' => $stage->name,
+                'public_status' => $stage->public_status === null ? null : ApplicationStatus::from($stage->public_status),
+            ]);
 
         return $stages->isEmpty() ? collect(self::DEFAULTS) : $stages;
     }

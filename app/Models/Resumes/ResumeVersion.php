@@ -2,6 +2,8 @@
 
 namespace App\Models\Resumes;
 
+use App\Enums\Resumes\ResumeFormat;
+use App\Enums\Resumes\ResumeTemplate;
 use Database\Factories\Resumes\ResumeVersionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -20,7 +22,7 @@ class ResumeVersion extends Model
 
     protected function casts(): array
     {
-        return ['content' => 'array'];
+        return ['content' => 'array', 'template' => ResumeTemplate::class, 'format' => ResumeFormat::class];
     }
 
     /** @return BelongsTo<Resume, $this> */
@@ -33,6 +35,6 @@ class ResumeVersion extends Model
     {
         $name = basename(str_replace('\\', '/', $this->original_name));
 
-        return $name !== '' && ! preg_match('/[\x00-\x1F\x7F]/', $name) ? $name : 'resume.'.$this->format;
+        return $name !== '' && ! preg_match('/[\x00-\x1F\x7F]/', $name) ? $name : 'resume.'.$this->format->value;
     }
 }

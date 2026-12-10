@@ -2,6 +2,8 @@
 
 namespace App\Queries\Jobs;
 
+use App\Enums\Jobs\JobLifecycle;
+use App\Enums\Jobs\JobStatus;
 use App\Filters\Jobs\JobSearchFilters;
 use App\Models\Audit\AuditLog;
 use App\Models\Companies\Company;
@@ -88,8 +90,8 @@ final class JobQuery
         return $company->jobs()->with(self::RELATIONS)
             ->when(CompanyAccess::hasAbility($user, $company, CompanyAccess::APPLICATIONS_VIEW), fn (Builder $jobs) => $jobs->withCount('applications'))
             ->when(CompanyAccess::isAssignedOnly($user, $company), fn ($q) => $q->whereIn('id', CompanyAccess::assignedJobIds($user, $company)))
-            ->when(isset($params['status']), fn ($q) => $q->where('status', $params['status']))
-            ->when(isset($params['lifecycle']), fn ($q) => $q->lifecycle($params['lifecycle']))
+            ->when(isset($params['status']), fn ($q) => $q->where('job_listings.status', JobStatus::from($params['status'])))
+            ->when(isset($params['lifecycle']), fn ($q) => $q->lifecycle(JobLifecycle::from($params['lifecycle'])))
             ->latest()->orderByDesc('id')->paginate((int) ($params['per_page'] ?? 15), page: (int) ($params['page'] ?? 1));
     }
 

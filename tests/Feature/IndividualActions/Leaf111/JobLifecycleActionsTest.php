@@ -29,7 +29,7 @@ final class JobLifecycleActionsTest extends TestCase
         Sanctum::actingAs($owner);
         $this->postJson($this->actions($job), ['action' => 'publish'])->assertUnprocessable();
         $this->assertTrue($archived);
-        $this->assertSame('closed', $job->fresh()->status);
+        $this->assertSame(\App\Enums\Jobs\JobStatus::Closed, $job->fresh()->status);
         $this->assertDatabaseMissing('audit_logs', ['action' => 'job.lifecycle', 'subject_id' => $job->id]);
     }
 

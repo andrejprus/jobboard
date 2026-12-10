@@ -8,6 +8,7 @@ use App\Rules\Fields;
 use App\Services\CompanyTeams\CompanyAccess;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rules\Enum;
 use SanderMuller\FluentValidation\FluentRule;
 
 final class BulkJobActionRequest extends CompanyRecruitmentRequest
@@ -18,7 +19,7 @@ final class BulkJobActionRequest extends CompanyRecruitmentRequest
     {
         return [
             'job_ids' => FluentRule::array()->required()->min(1)->max(25)->each(Fields::id()->distinct()),
-            'action' => FluentRule::field()->required()->in(JobCommand::bulkValues()),
+            'action' => FluentRule::enum(JobCommand::class, fn (Enum $rule) => $rule->only(JobCommand::bulkCases()))->required(),
             'expires_at' => FluentRule::date()->nullable()->requiredIf('action', JobCommand::Extend->value)->after('now'),
         ];
     }

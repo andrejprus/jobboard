@@ -2,12 +2,18 @@
 
 use App\Data\Applications\ApplicationSubmission;
 use App\Enums\Identity\DeviceTokenAbility;
+use App\Enums\Localization\PublicEnumGroup;
+use App\Enums\Resumes\ResumeFormat;
+use App\Enums\Resumes\ResumeTemplate;
+use App\Enums\Resumes\ResumeVisibility;
+use App\Enums\CandidateProfiles\LanguageProficiency;
 use App\Http\Middleware\Api\ConditionalPublicResponse;
 use App\Http\Middleware\Identity\RequireBrowserSession;
 use App\Http\Middleware\Identity\RequireDeviceToken;
 use App\Http\Responses\ApiContract;
 use App\Models\Skills\SkillSynonym;
 use App\Rules\CandidateProfiles\ProfileSchema;
+use Dedoc\Scramble\Support\EnumTransformer;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Route as Router;
 
@@ -21,6 +27,12 @@ $queryFilters = require __DIR__.'/query-parameters.php';
 function reference(string $kind, string $name): array
 {
     return ['$ref' => "#/components/{$kind}/{$name}"];
+}
+
+/** @param class-string<BackedEnum> $class @param list<BackedEnum> $only */
+function enumSchema(string $class, array $only = []): array
+{
+    return (new EnumTransformer($class))->only($only)->transform()->toArray();
 }
 
 function schema(mixed $type): array
@@ -101,6 +113,14 @@ $responses['BinaryDownload'] = ['description' => 'Файл или поток д�
 ]];
 
 $schemas = array_map('schema', $core['schemas']);
+$publicEnumGroup = enumSchema(PublicEnumGroup::class);
+$schemas['PublicEnumGroupName']['properties']['group'] = $publicEnumGroup;
+$schemas['PublicEnumGroup']['properties']['group'] = $publicEnumGroup;
+foreach (['PublicJob', 'EmployerJob'] as $name) {
+    if (isset($schemas[$name]['properties']['status'])) {
+        $schemas[$name]['properties']['status'] = enumSchema(\App\Enums\Jobs\JobStatus::class);
+    }
+}
 $schemas['ContactMessageRequest']['properties']['name']['maxLength'] = 120;
 $schemas['ContactMessageRequest']['properties']['email'] += ['format' => 'email', 'maxLength' => 254];
 $schemas['ContactMessageRequest']['properties']['message']['maxLength'] = 4000;
@@ -109,15 +129,21 @@ foreach (['created_at', 'resolved_at'] as $timestamp) {
     $schemas['ContactMessage']['properties'][$timestamp]['anyOf'][0]['format'] = 'date-time';
 }
 $schemas['CompanyInvitationToken']['properties']['token'] += ['pattern' => '^[0-9a-f]{64}$', 'writeOnly' => true];
-$schemas['CompanyInvitation']['properties']['status']['enum'] = ['pending', 'accepted', 'revoked', 'expired'];
-$schemas['CompanyMemberChanges']['properties']['role']['enum'] = \App\Services\CompanyTeams\CompanyAccess::ROLES;
+$schemas['CompanyInvitation']['properties']['status'] = enumSchema(\App\Enums\CompanyTeams\CompanyInvitationStatus::class);
+$teamRoles = enumSchema(\App\Enums\CompanyTeams\TeamMemberRole::class);
+$delegableTeamRoles = enumSchema(\App\Enums\CompanyTeams\TeamMemberRole::class, \App\Enums\CompanyTeams\TeamMemberRole::delegable());
+$companyPermission = enumSchema(\App\Enums\CompanyTeams\CompanyPermission::class);
+$schemas['CompanyMember']['properties']['role'] = $teamRoles;
+$schemas['CompanyInvitation']['properties']['role'] = $delegableTeamRoles;
+$schemas['CompanyMemberChanges']['properties']['role'] = $delegableTeamRoles;
+$schemas['CompanyMemberChanges']['properties']['permissions']['items'] = $companyPermission;
 $schemas['CompanyOwnershipTransfer']['properties']['confirmed']['const'] = true;
 $schemas['BulkJobActionRequest']['properties']['job_ids'] += ['minItems' => 1, 'uniqueItems' => true];
 $schemas['BulkJobActionRequest']['properties']['job_ids']['items']['minimum'] = 1;
-$schemas['BulkJobActionRequest']['properties']['action']['enum'] = \App\Enums\Jobs\JobCommand::bulkValues();
-$schemas['JobRecruitmentChanges']['properties']['priority']['enum'] = \App\Rules\Jobs\JobFormValidation::PRIORITIES;
+$schemas['BulkJobActionRequest']['properties']['action']['enum'] = array_column(\App\Enums\Jobs\JobCommand::bulkCases(), 'value');
+$schemas['JobRecruitmentChanges']['properties']['priority']['enum'] = array_column(\App\Enums\Jobs\JobPriority::cases(), 'value');
 $schemas['JobRecruitmentChanges']['properties']['openings'] += ['minimum' => 1, 'maximum' => 10000];
-$schemas['CompanyMedia']['properties']['type']['enum'] = \App\Services\Companies\CompanyMedia::TYPES;
+$schemas['CompanyMedia']['properties']['type']['enum'] = array_column(\App\Enums\Companies\CompanyMediaType::cases(), 'value');
 $schemas['CompanyProfileChanges']['properties']['name'] += ['minLength' => 2, 'maxLength' => 200];
 foreach (['description' => 20000, 'short_description' => 500, 'legal_name' => 250] as $field => $limit) {
     $schemas['CompanyProfileChanges']['properties'][$field]['anyOf'][0]['maxLength'] = $limit;
@@ -128,25 +154,26 @@ foreach (['social_links', 'additional_social_links', 'office_photos', 'company_l
 }
 $schemas['ResumeMetadata']['properties']['title']['maxLength'] = 150;
 $schemas['ResumeMetadata']['properties']['language']['maxLength'] = 42;
-$schemas['ResumeMetadata']['properties']['visibility']['enum'] = \App\Models\Resumes\Resume::ACCEPTED_VISIBILITIES;
+$schemas['ResumeMetadata']['properties']['visibility'] = enumSchema(ResumeVisibility::class);
 $schemas['ResumeAccessEvent']['properties']['kind']['enum'] = ['resume_view', 'resume_download'];
-$schemas['CandidateApplication']['properties']['public_status']['enum'] = [
-    'submitted', 'reviewing', 'shortlisted', 'interview', 'offer', 'hired', 'rejected', 'withdrawn', 'closed',
-];
+$schemas['CandidateApplication']['properties']['public_status']['enum'] = array_column(\App\Enums\Applications\CandidateApplicationStatus::cases(), 'value');
 $schemas['CandidateApplicationTimelineEvent']['properties']['kind']['enum'] = ['status', 'event'];
 $schemas['CandidateApplicationTimelineEvent']['properties']['status']['enum'] = [
     ...$schemas['CandidateApplication']['properties']['public_status']['enum'], 'viewed', 'offer_accepted',
 ];
-$schemas['CandidateResume']['properties']['visibility']['enum'] = ['private', 'applications_only', 'discoverable'];
-$audiences = \App\Services\Settings\CandidateVisibility::MODES;
+$schemas['CandidateResume']['properties']['visibility'] = enumSchema(ResumeVisibility::class, ResumeVisibility::canonicalCases());
+$schemas['CandidateResumeVersion']['properties']['format'] = enumSchema(ResumeFormat::class);
+$schemas['CandidateResumeVersion']['properties']['template'] = ['anyOf' => [enumSchema(ResumeTemplate::class), ['type' => 'null']]];
 foreach (['CandidatePrivacySettings', 'CandidatePrivacyChanges'] as $schema) {
-    $schemas[$schema]['properties']['profile_audience']['enum'] = [...$audiences, ...\App\Services\Settings\CandidateVisibility::LEGACY_MODES];
+    $schemas[$schema]['properties']['profile_audience'] = enumSchema(
+        \App\Enums\Settings\ProfileAudience::class, \App\Enums\Settings\ProfileAudience::profileCases(),
+    );
 }
 foreach (['CandidatePrivacyFields', 'CandidatePrivacyFieldChanges'] as $schema) {
     foreach (\App\Services\Settings\CandidateVisibility::FIELDS as $field) {
-        $schemas[$schema]['properties'][$field]['enum'] = $field === 'resume'
-            ? ['inherit', 'verified_employers', 'applications_only', 'private']
-            : ['inherit', ...$audiences];
+        $schemas[$schema]['properties'][$field] = enumSchema(
+            \App\Enums\Settings\ProfileAudience::class, \App\Enums\Settings\ProfileAudience::fieldCases($field === 'resume'),
+        );
     }
 }
 $preferenceFields = &$schemas['CandidateWorkPreferencesFields']['properties'];
@@ -156,10 +183,10 @@ foreach (['desired_job_title', 'preferred_schedule'] as $field) {
 foreach (['search_radius' => 1000, 'notice_period' => 365] as $field => $limit) {
     $preferenceFields[$field]['anyOf'][0] += ['minimum' => 0, 'maximum' => $limit];
 }
-foreach (['expected_salary_period' => \App\Services\CandidateProfiles\WorkPreferences::SALARY_PERIODS,
+foreach (['expected_salary_period' => array_column(\App\Enums\Jobs\SalaryPeriod::cases(), 'value'),
     'expected_salary_tax_type' => ['gross', 'net'],
-    'remote_work_preference' => \App\Services\CandidateProfiles\WorkPreferences::REMOTE_PREFERENCES,
-    'job_search_status' => \App\Services\CandidateProfiles\WorkPreferences::SEARCH_STATUSES] as $field => $values) {
+    'remote_work_preference' => array_column(\App\Enums\CandidateProfiles\RemoteWorkPreference::cases(), 'value'),
+    'job_search_status' => \App\Enums\CandidateProfiles\JobSearchStatus::values()] as $field => $values) {
     $preferenceFields[$field]['enum'] = [...$values, null];
 }
 $schemas['CandidatePreferencePoint']['properties']['latitude'] += ['minimum' => -90, 'maximum' => 90];
@@ -176,7 +203,7 @@ $schemas['CandidateEvidenceIds']['uniqueItems'] = true;
 $schemas['CandidateEvidenceIds']['items']['minimum'] = 1;
 $schemas['CandidateProfileEvidence']['properties']['type']['enum'] = ['certificate', 'portfolio'];
 $schemas['CandidatePortfolioDetails']['properties']['visibility']['enum'] = ['private', 'employers', 'public'];
-$languageLevels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'native'];
+$languageLevels = LanguageProficiency::values();
 $schemas['CandidateProfessionalLanguageDetails']['properties']['proficiency_level']['enum'] = $languageLevels;
 foreach (['speaking_level', 'writing_level', 'reading_level', 'listening_level'] as $field) {
     $schemas['CandidateProfessionalLanguageDetails']['properties'][$field]['enum'] = [...$languageLevels, null];
@@ -279,7 +306,7 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
         }
 
         foreach ($route->parameterNames() as $parameter) {
-            $schema = ['type' => 'string'];
+            $schema = $name === 'audience.public.enums.show' ? $publicEnumGroup : ['type' => 'string'];
             if (isset($route->wheres[$parameter])) {
                 $schema['pattern'] = '^(?:'.$route->wheres[$parameter].')$';
             }
@@ -346,7 +373,7 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
         if ($name === 'audience.employer.company.media.store') {
             $operation['requestBody'] = ['required' => true, 'content' => [
                 'multipart/form-data' => jsonMedia(['type' => 'object', 'required' => ['type', 'image'], 'properties' => [
-                    'type' => ['type' => 'string', 'enum' => \App\Services\Companies\CompanyMedia::TYPES],
+                    'type' => ['type' => 'string', 'enum' => array_column(\App\Enums\Companies\CompanyMediaType::cases(), 'value')],
                     'image' => ['type' => 'string', 'format' => 'binary',
                         'description' => 'JPEG, PNG или WebP. До 10 МиБ для обложки и до 5 МиБ для остальных изображений.'],
                 ]]),
@@ -366,14 +393,14 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
                     'type' => 'object',
                     'required' => $creating ? ['type', 'data'] : ['data'],
                     'properties' => [
-                        'type' => ['type' => 'string', 'enum' => ProfileSchema::ENTRY_TYPES],
+                        'type' => enumSchema(\App\Enums\CandidateProfiles\ProfileEntryType::class),
                         'data' => ['type' => 'object',
                             'description' => 'Поля записи соответствующего типа. Объект также принимает совместимые имена полей.',
                             'anyOf' => $schemas['CandidateProfileEntry']['properties']['details']['anyOf']],
                     ],
                 ]),
                 'multipart/form-data' => jsonMedia(['type' => 'object', 'properties' => [
-                    'type' => ['type' => 'string', 'enum' => ProfileSchema::ENTRY_TYPES],
+                    'type' => enumSchema(\App\Enums\CandidateProfiles\ProfileEntryType::class),
                     'data_json' => ['type' => 'string', 'description' => 'Объект полей в виде JSON для запроса с вложениями.'],
                     'data' => ['type' => 'object', 'description' => 'Файлы до 5 МиБ каждый.', 'properties' => [
                         'certificate_file' => ['type' => 'string', 'format' => 'binary', 'description' => 'PDF, JPEG, PNG или WebP.'],

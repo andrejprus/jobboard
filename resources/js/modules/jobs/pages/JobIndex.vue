@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { JobSearchSort } from '@/generated/enums';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
@@ -16,7 +17,7 @@ import { publicJobs } from '../api/publicJobs';
 import JobFilterChips from '../components/JobFilterChips.vue';
 import JobFilterDrawer from '../components/JobFilterDrawer.vue';
 import JobFilters from '../components/JobFilters.vue';
-import JobList from '../components/JobList.vue';
+import JobList from '@/components/jobs/JobList.vue';
 import JobQuickPreview from '../components/JobQuickPreview.vue';
 import JobResultsHeader from '../components/JobResultsHeader.vue';
 import JobSearchBar from '../components/JobSearchBar.vue';
@@ -45,8 +46,8 @@ const fieldErrors = ref<string[]>([]);
 const retry = ref(0);
 const previewTrigger = shallowRef<HTMLElement>();
 const sort = computed<SearchSort>({
-    get: () => filters.value.sort ?? 'relevance',
-    set: (value) => apply({ ...filters.value, sort: value === 'relevance' ? undefined : value }),
+    get: () => filters.value.sort ?? JobSearchSort.Relevance,
+    set: (value) => apply({ ...filters.value, sort: value === JobSearchSort.Relevance ? undefined : value }),
 });
 const visiblePreview = computed(() => !loading.value && !error.value && jobs.value.some((job) => job.slug === preview.value)
     ? preview.value : undefined);
@@ -120,7 +121,7 @@ async function goToPage(next: number) {
     <div class="job-search-center py-4 sm:py-6" :class="{ 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8': !candidate }">
         <header class="space-y-4">
             <div class="flex flex-wrap items-start justify-between gap-3">
-                <h1 class="text-page-title font-semibold">{{ t('jobs.search.title') }}</h1>
+                <h1 class="text-page-title">{{ t('jobs.search.title') }}</h1>
                 <UiButton v-if="canSave" variant="secondary" @click="saveOpen = true">
                     <UiIcon name="favorites" size="button" />{{ t('candidate.ui.save-search') }}
                 </UiButton>
@@ -140,7 +141,7 @@ async function goToPage(next: number) {
 
         <div class="job-search-columns mt-5" :data-preview="Boolean(visiblePreview)">
             <aside class="job-search-sidebar job-search-panel" :aria-label="t('home.search.filters')">
-                <h2 class="mb-4 text-card-title font-semibold">{{ t('home.search.filters') }}</h2>
+                <h2 class="mb-4 text-card-title">{{ t('home.search.filters') }}</h2>
                 <JobFilters v-if="!drawer" :filters="filters" @apply="apply" @labels="labels = $event" />
             </aside>
 

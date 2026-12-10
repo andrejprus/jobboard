@@ -3,7 +3,6 @@
 namespace App\Actions\Interviews;
 
 use App\Enums\Interviews\InterviewResponse;
-use App\Enums\Interviews\InterviewStatus;
 use App\Exceptions\ApiProblem;
 use App\Models\Interviews\RecruitmentInterview;
 use App\Models\Users\User;
@@ -20,19 +19,20 @@ final readonly class RespondToInterview
     {
         return DB::transaction(function () use ($candidate, $id, $status, $proposedAt) {
             $record = $this->query->candidateInterviews($candidate)->lockForUpdate()->findOrFail($id);
+            $target = $status->targetStatus();
             ApiProblem::when(
-                $record->status === InterviewStatus::Cancelled->value || $record->starts_at->isPast() || $record->application->withdrawn_at !== null,
+                ! $record->status->canTransitionTo($target) || $record->starts_at->isPast() || $record->application->withdrawn_at !== null,
                 409,
                 'recruitment_validation.interview.closed',
             );
 
             $record->fill([
-                'status' => $status->value,
+                'status' => $target,
                 'proposed_at' => $status === InterviewResponse::RescheduleRequested ? $proposedAt : null,
             ]);
             if ($record->isDirty()) {
                 $record->save();
-                RecruitmentActivity::record($record->company_id, $candidate->id, 'interview.responded', 'interview', $record->id, ['status' => $record->status]);
+                RecruitmentActivity::record($record->company_id, $candidate->id, 'interview.responded', 'interview', $record->id, ['status' => $target->value]);
             }
 
             return $record;

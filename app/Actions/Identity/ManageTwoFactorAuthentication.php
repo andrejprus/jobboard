@@ -2,6 +2,7 @@
 
 namespace App\Actions\Identity;
 
+use App\Enums\Identity\AuthenticationAttempt;
 use App\Enums\Security\SecurityEventType;
 use App\Exceptions\ApiProblem;
 use App\Exceptions\Identity\AccountSuspended;
@@ -37,7 +38,7 @@ final readonly class ManageTwoFactorAuthentication
         $session->put(self::SETUP, [
             'user_id' => $actor->id, 'secret' => Crypt::encryptString($secret), 'expires' => now()->addMinutes(10)->timestamp,
         ]);
-        $this->attempts->clearAccount('two-factor-settings', $actor->email);
+        $this->attempts->clearAccount(AuthenticationAttempt::SecondFactorSettings, $actor->email);
 
         return $secret;
     }
@@ -66,7 +67,7 @@ final readonly class ManageTwoFactorAuthentication
             return [$user, $codes];
         }, attempts: 3);
         $session->forget(self::SETUP);
-        $this->attempts->clearAccount('two-factor-settings', $actor->email);
+        $this->attempts->clearAccount(AuthenticationAttempt::SecondFactorSettings, $actor->email);
 
         return $result;
     }
@@ -83,7 +84,7 @@ final readonly class ManageTwoFactorAuthentication
 
             return $codes;
         }, attempts: 3);
-        $this->attempts->clearAccount('two-factor-settings', $actor->email);
+        $this->attempts->clearAccount(AuthenticationAttempt::SecondFactorSettings, $actor->email);
 
         return $codes;
     }
@@ -102,14 +103,14 @@ final readonly class ManageTwoFactorAuthentication
 
             return $user;
         }, attempts: 3);
-        $this->attempts->clearAccount('two-factor-settings', $actor->email);
+        $this->attempts->clearAccount(AuthenticationAttempt::SecondFactorSettings, $actor->email);
 
         return $user;
     }
 
     private function limit(User $user, ?string $ip): void
     {
-        $this->attempts->take('two-factor-settings', $user->email, $ip, perSource: 25, perAccount: 6, decaySeconds: 300);
+        $this->attempts->take(AuthenticationAttempt::SecondFactorSettings, $user->email, $ip);
     }
 
     private function current(User $actor, #[\SensitiveParameter] string $password): User

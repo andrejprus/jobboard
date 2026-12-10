@@ -14,8 +14,8 @@ final class CandidateInterviewResponseRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'status' => FluentRule::field()->required()->in(array_column(InterviewResponse::cases(), 'value')),
-            'proposed_at' => FluentRule::date()->nullable()->requiredIf('status', 'reschedule_requested')->after('now'),
+            'status' => FluentRule::enum(InterviewResponse::class)->required(),
+            'proposed_at' => FluentRule::date()->nullable()->requiredIf('status', InterviewResponse::RescheduleRequested->value)->after('now'),
         ];
     }
 }

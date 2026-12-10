@@ -14,7 +14,9 @@ final class TeamMemberResource extends JsonResource
         $jobs = $this->whenLoaded('jobs', fn ($jobs) => $jobs->map(fn ($job) => $job->only(['id', 'title'])), []);
 
         return [
-            ...$member->only(['id', 'company_id', 'user_id', 'role', 'position', 'department_id', 'active', 'permissions']),
+            ...$member->only(['id', 'company_id', 'user_id', 'position', 'department_id', 'active']),
+            'role' => $member->role->value,
+            'permissions' => $member->permissions?->map(fn ($permission) => $permission->value)->all(),
             'job_title' => $member->position,
             'is_active' => $member->active,
             'department_name' => $member->getAttribute('department_name'),

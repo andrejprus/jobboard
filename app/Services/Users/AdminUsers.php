@@ -2,6 +2,10 @@
 
 namespace App\Services\Users;
 
+use App\Enums\Identity\Cabinet;
+use App\Enums\System\SortDirection;
+use App\Enums\Users\AccountStatus;
+use App\Enums\Users\UserCatalogSort;
 use App\Filters\BooleanSearch;
 use App\Models\Audit\AuditLog;
 use App\Models\Companies\Company;
@@ -47,28 +51,23 @@ final class AdminUsers
             });
         }
 
-        match ($filters['role'] ?? null) {
-            'candidate' => $query->candidates(),
-            'employer' => $query->employers(),
-            'admin' => $query->where('is_admin', true),
+        match (isset($filters['role']) ? Cabinet::from($filters['role']) : null) {
+            Cabinet::Candidate => $query->candidates(),
+            Cabinet::Employer => $query->employers(),
+            Cabinet::Admin => $query->where('is_admin', true),
             default => null,
         };
 
-        match ($filters['status'] ?? null) {
-            'active' => $query->whereNull('blocked_at'),
-            'blocked' => $query->whereNotNull('blocked_at'),
+        match (isset($filters['status']) ? AccountStatus::tryFrom($filters['status']) : null) {
+            AccountStatus::Active => $query->whereNull('blocked_at'),
+            AccountStatus::Blocked => $query->whereNotNull('blocked_at'),
             default => null,
         };
 
-        $column = match ($filters['sort'] ?? 'created_at') {
-            'id' => 'users.id',
-            'name' => 'users.name',
-            'email' => 'users.email',
-            'status' => 'users.blocked_at',
-            default => 'users.created_at',
-        };
+        $sort = isset($filters['sort']) ? UserCatalogSort::from($filters['sort']) : UserCatalogSort::CreatedAt;
+        $direction = isset($filters['direction']) ? SortDirection::from($filters['direction']) : SortDirection::Desc;
 
-        return $query->orderBy($column, $filters['direction'] ?? 'desc')->latest('users.id');
+        return $query->orderBy($sort->column(), $direction->value)->latest('users.id');
     }
 
     public function sessionSummary(User $user): array

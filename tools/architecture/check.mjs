@@ -32,11 +32,11 @@ function visit(key) {
 }
 visit(entryKey);
 const lazy = [
-    'resources/js/layouts/AdminLayout.vue',
-    'resources/js/layouts/CandidateLayout.vue',
-    'resources/js/layouts/EmployerLayout.vue',
+    'resources/js/components/layouts/AdminLayout.vue',
+    'resources/js/components/layouts/CandidateLayout.vue',
+    'resources/js/components/layouts/EmployerLayout.vue',
     'resources/js/modules/jobs/pages/JobFormView.vue',
-    'resources/js/modules/resumes/components/ResumeBuilder.vue',
+    'resources/js/components/resumes/ResumeBuilder.vue',
     'resources/js/modules/messaging/pages/ChatView.vue',
 ];
 for (const key of lazy) {

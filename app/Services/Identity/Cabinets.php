@@ -46,7 +46,7 @@ final class Cabinets
      */
     public static function abilitiesFor(User $user): array
     {
-        $cabinet = Cabinet::tryFrom($user->cabinet());
+        $cabinet = $user->cabinetType();
 
         return match ($cabinet) {
             null => [],

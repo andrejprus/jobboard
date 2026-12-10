@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\CandidateProfiles;
 
+use App\Enums\CandidateProfiles\ProfileEntryType;
 use App\Http\Requests\Support\PageRequest;
-use App\Rules\CandidateProfiles\ProfileSchema;
 use App\Rules\Fields;
 use SanderMuller\FluentValidation\FluentRule;
 
@@ -18,7 +18,7 @@ final class SearchProfileEntriesRequest extends PageRequest
     {
         return [
             ...parent::rules(),
-            'type' => FluentRule::field()->nullable()->in(ProfileSchema::ENTRY_TYPES),
+            'type' => FluentRule::enum(ProfileEntryType::class)->nullable(),
             'q' => Fields::text(150)->nullable(),
         ];
     }

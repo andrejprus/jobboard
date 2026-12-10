@@ -218,9 +218,9 @@ class CareerWorkflowTest extends TestCase
         $closed = JobListing::factory()->create(['title' => 'Backend opportunity', 'status' => 'closed']);
         $closed->skills()->attach($skill);
         foreach ([$candidate, $candidate, $other] as $user) {
-            CandidateActivity::record($user, 'profile_view', $employer, $employer->company);
+            CandidateActivity::record($user, \App\Enums\Notifications\CandidateActivityKind::ProfileView, $employer, $employer->company);
         }
-        CandidateActivity::record($candidate, 'application_invite', $employer, $employer->company, $job->id);
+        CandidateActivity::record($candidate, \App\Enums\Notifications\CandidateActivityKind::ApplicationInvite, $employer, $employer->company, $job->id);
         Sanctum::actingAs($candidate);
         $this->getJson(self::API.'/recommendations')->assertOk()->assertJsonPath('meta.total', 1)
             ->assertJsonPath('data.0.id', $job->id);

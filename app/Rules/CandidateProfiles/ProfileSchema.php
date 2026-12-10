@@ -17,8 +17,6 @@ use SanderMuller\FluentValidation\Rules\StringRule;
 
 final class ProfileSchema
 {
-    public const ENTRY_TYPES = ['work', 'education', 'certificate', 'language', 'skill', 'portfolio'];
-
     public const PROFILE_CATALOGS = [
         'preferences.category_ids' => ['categories', 'categories'],
         'preferences.job_type_ids' => ['job_types', 'employment_types'],

@@ -6,8 +6,8 @@ import FormField from '@/components/forms/FormField.vue';
 import FormEmailInput from '@/components/forms/FormEmailInput.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useAuthStore } from '@/stores/auth';
-import AuthFeedback from '../components/AuthFeedback.vue';
-import AuthPasswordInput from '../components/AuthPasswordInput.vue';
+import AuthFeedback from '@/components/feedback/AuthFeedback.vue';
+import FormPasswordInput from '@/components/forms/FormPasswordInput.vue';
 
 const auth = useAuthStore();
 const route = useRoute();
@@ -42,7 +42,7 @@ const { text: t } = useLanguageStore();
 
 <template>
   <section class="mx-auto w-full max-w-md space-y-6 p-6 sm:p-8">
-    <h1 class="text-page-title font-semibold text-strong">{{ t('auth.newPasswordTitle') }}</h1>
+    <h1 class="text-page-title text-strong">{{ t('auth.newPasswordTitle') }}</h1>
     <p v-if="success" class="rounded-md bg-success-surface p-3 text-sm text-success" role="status">{{ success }}</p>
     <p v-else-if="!validToken" class="rounded-md bg-danger-surface p-3 text-sm text-danger" role="alert">
       {{ t('auth.incompleteReset') }} <RouterLink to="/forgot-password" class="font-semibold underline">{{ t('auth.newResetLink') }}</RouterLink>.
@@ -53,10 +53,10 @@ const { text: t } = useLanguageStore();
         <FormEmailInput v-model.trim="form.email" autocomplete="username" autocapitalize="none" autocorrect="off" :spellcheck="false" maxlength="255" />
       </FormField>
       <FormField id="password" name="password" :label="t('auth.newPassword')" :description="t('auth.passwordMinimum')" :error="auth.errors.password" required>
-        <AuthPasswordInput v-model="form.password" minlength="12" maxlength="72" autocomplete="new-password" />
+        <FormPasswordInput v-model="form.password" minlength="12" maxlength="72" autocomplete="new-password" />
       </FormField>
       <FormField id="password_confirmation" name="password_confirmation" :label="t('auth.confirmNewPassword')" required>
-        <AuthPasswordInput v-model="form.password_confirmation" minlength="12" maxlength="72" autocomplete="new-password" />
+        <FormPasswordInput v-model="form.password_confirmation" minlength="12" maxlength="72" autocomplete="new-password" />
       </FormField>
       <UiButton class="w-full" type="submit" :disabled="submitting">{{ submitting ? t('common.saving') : t('auth.saveNewPassword') }}</UiButton>
     </form>

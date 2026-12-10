@@ -1,4 +1,5 @@
 <script setup>
+import { Cabinet } from '@/generated/enums';
 import { loadRegistrationTerms } from '@/modules/identity/api';
 import { useLanguageStore } from '@/stores/language';
 import { computed, reactive, ref, watch } from 'vue';
@@ -9,21 +10,21 @@ import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormPhoneInput from '@/components/forms/FormPhoneInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
-import LocationSelector from '@/components/forms/LocationSelector.vue';
+import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import { useGeographyLabels } from '@/modules/geography/labels';
 import UiButton from '@/components/ui/UiButton.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import { safeRedirect } from '@/router/redirect';
 import { useAuthStore } from '@/stores/auth';
-import AuthFeedback from '../components/AuthFeedback.vue';
-import AuthPasswordInput from '../components/AuthPasswordInput.vue';
+import AuthFeedback from '@/components/feedback/AuthFeedback.vue';
+import FormPasswordInput from '@/components/forms/FormPasswordInput.vue';
 
 const props = defineProps({ audience: { type: String, default: '' } });
 const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
-const employer = computed(() => props.audience === 'employer');
+const employer = computed(() => props.audience === Cabinet.Employer);
 const loading = ref(false);
 const lookupError = ref('');
 const submitting = ref(false);
@@ -114,7 +115,7 @@ async function register() {
 <template>
   <section class="mx-auto w-full max-w-xl space-y-6 p-6 sm:p-8">
     <template v-if="!audience">
-      <h1 class="text-page-title font-semibold text-strong">{{ t('auth.registerTitle') }}</h1>
+      <h1 class="text-page-title text-strong">{{ t('auth.registerTitle') }}</h1>
       <div class="grid gap-3 sm:grid-cols-2">
         <RouterLink :to="{ path: '/register/candidate', query: route.query }" class="ui-surface p-4 hover:border-primary focus-visible:outline-2 focus-visible:outline-focus">
           <span class="block font-semibold text-strong">{{ t('auth.findJob') }}</span>
@@ -130,7 +131,7 @@ async function register() {
     <template v-else>
       <div>
         <RouterLink :to="{ path: '/register', query: route.query }" class="text-sm font-semibold text-primary hover:underline">{{ t('auth.changeAccountType') }}</RouterLink>
-        <h1 class="mt-2 text-page-title font-semibold text-strong">{{ employer ? t('auth.employerTitle') : t('auth.candidateTitle') }}</h1>
+        <h1 class="mt-2 text-page-title text-strong">{{ employer ? t('auth.employerTitle') : t('auth.candidateTitle') }}</h1>
       </div>
 
       <p v-if="loading" class="text-sm text-muted" role="status">{{ t('auth.loadingOptions') }}</p>
@@ -153,7 +154,7 @@ async function register() {
           <FormEmailInput v-model.trim="form.email" autocomplete="username" autocapitalize="none" autocorrect="off" :spellcheck="false" maxlength="255" />
         </FormField>
         <FormField id="country_code" name="country_code" :error="[auth.errors.country_code, auth.errors.region_id, auth.errors.city_id].flat().filter(Boolean)" required>
-          <LocationSelector v-model="accountLocation" :country-label="text('yourCountry')"
+          <FormLocationSelect v-model="accountLocation" :country-label="text('yourCountry')"
             :max-level="employer ? 'country' : 'city'" region-id="region_id" city-id="city_id" required-level="country" />
         </FormField>
         <FormField id="preferred_locale" name="preferred_locale" :label="t('auth.preferredLanguage')" :error="auth.errors.preferred_locale" required>
@@ -165,7 +166,7 @@ async function register() {
             <FormInput v-model.trim="form.company_name" autocomplete="organization" maxlength="150" />
           </FormField>
           <FormField id="company_country" name="company_country" :error="[auth.errors.company_country, auth.errors.company_region_id, auth.errors.company_city_id].flat().filter(Boolean)" required>
-            <LocationSelector v-model="companyLocation" :country-label="text('companyCountry')" region-id="company_region_id" city-id="company_city_id" required-level="country" />
+            <FormLocationSelect v-model="companyLocation" :country-label="text('companyCountry')" region-id="company_region_id" city-id="company_city_id" required-level="country" />
           </FormField>
           <FormField id="company_registration_number" name="company_registration_number" :label="t('auth.registrationNumber')" :error="auth.errors.company_registration_number">
             <FormInput v-model.trim="form.company_registration_number" maxlength="64" />
@@ -180,10 +181,10 @@ async function register() {
           </div>
         </fieldset>
         <FormField id="password" name="password" :label="t('common.password')" :description="t('auth.passwordHint')" :error="auth.errors.password" required>
-          <AuthPasswordInput v-model="form.password" autocomplete="new-password" minlength="12" maxlength="72" />
+          <FormPasswordInput v-model="form.password" autocomplete="new-password" minlength="12" maxlength="72" />
         </FormField>
         <FormField id="password_confirmation" name="password_confirmation" :label="t('auth.confirmPassword')" required>
-          <AuthPasswordInput v-model="form.password_confirmation" autocomplete="new-password" minlength="12" maxlength="72" />
+          <FormPasswordInput v-model="form.password_confirmation" autocomplete="new-password" minlength="12" maxlength="72" />
         </FormField>
         <div class="space-y-3">
           <details v-if="terms" class="rounded-md border border-subtle p-3 text-sm text-muted">

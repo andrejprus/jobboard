@@ -7,7 +7,7 @@
     :is(ul, ol) { padding-inline-start: var(--ui-space-6); }
     ul { list-style: disc; }
     ol { list-style: decimal; }
-    :is(h2, h3) { font-weight: var(--ui-weight-heading); color: var(--ui-color-text); }
+    :is(h2, h3) { font-weight: var(--ui-weight-semibold); color: var(--ui-color-text); }
     a { color: var(--ui-color-info); text-decoration: underline; }
     blockquote {
       border-inline-start: var(--ui-border-emphasis-width) solid var(--ui-color-border);

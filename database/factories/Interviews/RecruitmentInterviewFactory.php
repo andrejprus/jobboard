@@ -26,8 +26,8 @@ class RecruitmentInterviewFactory extends Factory
             'starts_at' => now()->addWeek()->startOfHour(),
             'ends_at' => fn (array $attributes) => Carbon::parse($attributes['starts_at'])->addHour(),
             'timezone' => 'UTC',
-            'format' => InterviewFormat::Remote->value,
-            'status' => InterviewStatus::Invited->value,
+            'format' => InterviewFormat::Remote,
+            'status' => InterviewStatus::Invited,
         ];
     }
 }

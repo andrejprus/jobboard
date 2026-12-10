@@ -12,6 +12,7 @@ use App\Http\Resources\Localization\AdminLanguageResource;
 use App\Http\Resources\Localization\AdminTranslationsResource;
 use App\Http\Resources\Localization\PublicLanguageResource;
 use App\Http\Resources\Localization\PublicTranslationsResource;
+use App\Http\Resources\Localization\TranslationManifestResource;
 use App\Http\Resources\Support\LinkedPageCollection;
 use App\Services\Localization\ManagedLanguage;
 use Illuminate\Http\JsonResponse;
@@ -51,6 +52,12 @@ final class LanguageController
     public function publicTranslations(PublicTranslationsRequest $request, ManagedLanguage $languages, string $locale): JsonResponse
     {
         return (new PublicTranslationsResource($languages->publishedVersion($locale, $request->groups())))
+            ->response()->header('Content-Language', $locale);
+    }
+
+    public function manifest(PublicTranslationsRequest $request, ManagedLanguage $languages, string $locale): JsonResponse
+    {
+        return (new TranslationManifestResource($languages->manifest($locale, $request->groups())))
             ->response()->header('Content-Language', $locale);
     }
 }

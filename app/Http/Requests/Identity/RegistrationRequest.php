@@ -4,6 +4,7 @@ namespace App\Http\Requests\Identity;
 
 use App\Data\Identity\RegistrationData;
 use App\Enums\Identity\Cabinet;
+use App\Enums\Identity\UserRole;
 use App\Http\Resources\Support\MessageResource;
 use App\Models\Settings\PlatformSetting;
 use App\Rules\Companies\ValidCompanyRegistrationNumber;
@@ -87,7 +88,7 @@ final class RegistrationRequest extends FormRequest
             'marketing_consent' => FluentRule::boolean()->sometimes(),
         ];
         if ($this->route('signup_audience') === null) {
-            $rules['role'] = ['required', Rule::in(['seeker', 'employer'])];
+            $rules['role'] = FluentRule::enum(UserRole::class)->required();
         }
         if ($this->isEmployerRegistration()) {
             $rules += [
@@ -132,7 +133,11 @@ final class RegistrationRequest extends FormRequest
 
     public function isEmployerRegistration(): bool
     {
-        return ($this->route('signup_audience') ?? $this->input('role')) === 'employer';
+        $audience = $this->route('signup_audience');
+
+        return $audience === null
+            ? $this->input('role') === UserRole::Employer->value
+            : $audience === Cabinet::Employer->value;
     }
 
     public function registration(): RegistrationData

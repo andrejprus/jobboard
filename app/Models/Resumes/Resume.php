@@ -2,6 +2,7 @@
 
 namespace App\Models\Resumes;
 
+use App\Enums\Resumes\ResumeVisibility;
 use App\Models\Users\User;
 use Database\Factories\Resumes\ResumeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,17 +17,13 @@ class Resume extends Model
     /** @use HasFactory<ResumeFactory> */
     use HasFactory, SoftDeletes;
 
-    public const ACCEPTED_VISIBILITIES = ['private', 'applications_only', 'discoverable', 'applications', 'shared'];
-
-    public const DISCOVERABLE = ['discoverable', 'shared'];
-
     protected $table = 'candidate_resumes';
 
     protected $fillable = ['user_id', 'title', 'language', 'visibility', 'is_primary'];
 
     protected function casts(): array
     {
-        return ['is_primary' => 'boolean'];
+        return ['is_primary' => 'boolean', 'visibility' => ResumeVisibility::class];
     }
 
     /** @return HasMany<ResumeVersion, $this> */
@@ -47,12 +44,4 @@ class Resume extends Model
         return $this->hasManyThrough(ResumeGrant::class, ResumeVersion::class, 'resume_id', 'resume_version_id');
     }
 
-    public static function canonicalVisibility(string $value): string
-    {
-        return match ($value) {
-            'applications' => 'applications_only',
-            'shared' => 'discoverable',
-            default => $value,
-        };
-    }
 }

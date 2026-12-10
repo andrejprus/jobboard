@@ -23,7 +23,7 @@ class DatabaseSeederTest extends TestCase
         $this->assertSame(21, Company::count());
         $owners = User::whereIn('id', Company::pluck('user_id'))->pluck('role');
         $this->assertCount(21, $owners);
-        $this->assertSame(['employer'], $owners->unique()->values()->all());
+        $this->assertSame([\App\Enums\Identity\UserRole::Employer], $owners->unique()->values()->all());
         $this->assertSame(0, User::where('role', 'seeker')->has('company')->count());
     }
 
@@ -32,13 +32,13 @@ class DatabaseSeederTest extends TestCase
         $this->seed();
 
         $employer = User::where('email', 'employer@example.com')->firstOrFail();
-        $this->assertSame('employer', $employer->role);
+        $this->assertSame(\App\Enums\Identity\UserRole::Employer, $employer->role);
         $this->assertTrue(Hash::check('password', $employer->password));
         $this->assertSame('tech-corp', $employer->company->slug);
         $this->assertSame(5, $employer->company->jobs()->count());
 
         $seeker = User::where('email', 'seeker@example.com')->firstOrFail();
-        $this->assertSame('seeker', $seeker->role);
+        $this->assertSame(\App\Enums\Identity\UserRole::Seeker, $seeker->role);
         $this->assertTrue(Hash::check('password', $seeker->password));
         $this->assertEqualsCanonicalizing(['PHP', 'Laravel', 'Vue.js'], $seeker->skills->pluck('name')->all());
         $this->assertNull($seeker->company);

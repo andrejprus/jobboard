@@ -2,6 +2,7 @@
 
 namespace App\Actions\Recruitment;
 
+use App\Enums\Jobs\JobPriority;
 use App\Exceptions\ApiProblem;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Notifications\RecruitmentActivity;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\Gate;
 
 final class UpdateJobRecruitment
 {
+    /** @param  array{assigned_to?: int|null, priority?: JobPriority, openings?: int}  $data */
     public function handle(RecruitmentScope $scope, int $job, array $data): void
     {
         DB::transaction(function () use ($scope, $job, $data): void {
@@ -29,7 +31,10 @@ final class UpdateJobRecruitment
             }
             $keys = ['job_id' => $job, 'company_id' => $scope->company->id];
             $previous = DB::table('recruitment_job_details')->where($keys)->first(['assigned_to', 'priority', 'openings']);
-            $original = $previous === null ? ['assigned_to' => null, 'priority' => 'normal', 'openings' => 1] : (array) $previous;
+            $original = $previous === null ? ['assigned_to' => null, 'priority' => JobPriority::Normal->value, 'openings' => 1] : (array) $previous;
+            if (isset($data['priority'])) {
+                $data['priority'] = $data['priority']->value;
+            }
             $values = array_replace($original, $data);
             if ($values == $original) {
                 return;

@@ -2,6 +2,7 @@
 
 namespace App\Services\SystemHealth;
 
+use App\Enums\Analytics\DashboardPeriod;
 use FilesystemIterator;
 use Illuminate\Support\Facades\DB;
 use RecursiveDirectoryIterator;
@@ -10,14 +11,14 @@ use Throwable;
 
 final class SystemHealth
 {
-    public function read(string $period = 'today'): array
+    public function read(DashboardPeriod $period = DashboardPeriod::Today): array
     {
         $start = match ($period) {
-            'week' => now()->startOfWeek(),
-            'month' => now()->startOfMonth(),
-            'year' => now()->startOfYear(),
-            'all' => null,
-            default => now()->startOfDay(),
+            DashboardPeriod::Week => now()->startOfWeek(),
+            DashboardPeriod::Month => now()->startOfMonth(),
+            DashboardPeriod::Year => now()->startOfYear(),
+            DashboardPeriod::All => null,
+            DashboardPeriod::Today => now()->startOfDay(),
         };
         $metrics = DB::table('api_request_metrics')->when($start, fn ($q) => $q->where('hour', '>=', $start));
         $totals = (clone $metrics)->selectRaw('SUM(requests) AS requests, SUM(duration_ms) AS duration, SUM(sql_ms) AS sql_ms, SUM(slow_queries) AS slow_queries')->first();

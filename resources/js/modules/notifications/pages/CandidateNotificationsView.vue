@@ -3,7 +3,7 @@ import { listCandidateNotifications, readCandidateNotification } from '@/modules
 import { refreshWorkspaceIndicators } from '@/composables/useWorkspaceIndicators';
 import { useLanguageStore } from '@/stores/language';
 import { ref } from 'vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import CursorControls from '@/components/navigation/CursorControls.vue';

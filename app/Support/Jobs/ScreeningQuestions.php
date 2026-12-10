@@ -2,29 +2,40 @@
 
 namespace App\Support\Jobs;
 
+use App\Enums\Jobs\ScreeningQuestionType;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 
 final class ScreeningQuestions
 {
-    public const TYPES = ['text', 'textarea', 'number', 'boolean', 'single', 'multiple'];
+    public const MAX_QUESTIONS = 10;
+
+    public const MAX_CHOICES = 30;
+
+    public const MAX_ANSWER_LENGTH = 2_000;
+
+    public const MAX_ABSOLUTE_NUMBER = 1_000_000_000;
 
     public static function publicDefinition(array $definitions): array
     {
         $questions = [];
         foreach ($definitions as $index => $question) {
             if (is_string($question)) {
-                $questions[] = ['id' => $index, 'label' => $question, 'type' => 'textarea', 'required' => false, 'max_length' => 2000];
+                $questions[] = [
+                    'id' => $index, 'label' => $question, 'type' => ScreeningQuestionType::Textarea->value,
+                    'required' => false, 'max_length' => self::MAX_ANSWER_LENGTH,
+                ];
             } elseif (is_array($question)) {
+                $type = is_string($question['type'] ?? null) ? ScreeningQuestionType::tryFrom($question['type']) : null;
                 $questions[] = [
                     'id' => $question['id'] ?? $index,
                     'label' => $question['label'],
                     'type' => $question['type'],
                     'required' => (bool) ($question['required'] ?? false),
-                    ...Arr::only($question, match ($question['type']) {
-                        'number' => ['min', 'max'],
-                        'single', 'multiple' => ['choices'],
-                        'text', 'textarea' => ['max_length'],
+                    ...Arr::only($question, match ($type) {
+                        ScreeningQuestionType::Number => ['min', 'max'],
+                        ScreeningQuestionType::Single, ScreeningQuestionType::Multiple => ['choices'],
+                        ScreeningQuestionType::Text, ScreeningQuestionType::Textarea => ['max_length'],
                         default => [],
                     }),
                 ];
@@ -68,17 +79,20 @@ final class ScreeningQuestions
 
     private static function normalizeAnswer(array $definition, mixed $answer): mixed
     {
-        return match ($definition['type']) {
-            'text', 'textarea' => is_string($answer) && mb_strlen(trim($answer)) <= ($definition['max_length'] ?? 2000)
-                && ($definition['type'] !== 'text' || ! preg_match('/[\r\n]/', $answer)) ? trim($answer) : null,
-            'boolean' => match ($answer) {
+        $type = is_string($definition['type']) ? ScreeningQuestionType::tryFrom($definition['type']) : null;
+
+        return match ($type) {
+            ScreeningQuestionType::Text, ScreeningQuestionType::Textarea => is_string($answer)
+                && mb_strlen(trim($answer)) <= ($definition['max_length'] ?? self::MAX_ANSWER_LENGTH)
+                && ($type !== ScreeningQuestionType::Text || ! preg_match('/[\r\n]/', $answer)) ? trim($answer) : null,
+            ScreeningQuestionType::Boolean => match ($answer) {
                 true, 'true', '1', 1 => true,
                 false, 'false', '0', 0 => false,
                 default => null,
             },
-            'number' => self::number($definition, $answer),
-            'single' => is_string($answer) && in_array($answer, $definition['choices'] ?? [], true) ? $answer : null,
-            'multiple' => self::choices($definition, $answer),
+            ScreeningQuestionType::Number => self::number($definition, $answer),
+            ScreeningQuestionType::Single => is_string($answer) && in_array($answer, $definition['choices'] ?? [], true) ? $answer : null,
+            ScreeningQuestionType::Multiple => self::choices($definition, $answer),
             default => null,
         };
     }
@@ -90,13 +104,13 @@ final class ScreeningQuestions
         }
         $number = (float) $answer;
 
-        return is_finite($number) && $number >= ($definition['min'] ?? -1000000000)
-            && $number <= ($definition['max'] ?? 1000000000) ? $number : null;
+        return is_finite($number) && $number >= ($definition['min'] ?? -self::MAX_ABSOLUTE_NUMBER)
+            && $number <= ($definition['max'] ?? self::MAX_ABSOLUTE_NUMBER) ? $number : null;
     }
 
     private static function choices(array $definition, mixed $answer): ?array
     {
-        if (! is_array($answer) || ! array_is_list($answer) || count($answer) > 30) {
+        if (! is_array($answer) || ! array_is_list($answer) || count($answer) > self::MAX_CHOICES) {
             return null;
         }
         $choices = $definition['choices'] ?? [];

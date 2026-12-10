@@ -2,15 +2,14 @@
 
 namespace App\Rules\CandidateProfiles;
 
+use App\Enums\CandidateProfiles\LanguageProficiency;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\Rules\FieldRule;
 
 final class ValidLanguageLevel
 {
-    public const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'native'];
-
     public static function rule(): FieldRule
     {
-        return FluentRule::field()->in(self::LEVELS);
+        return FluentRule::enum(LanguageProficiency::class);
     }
 }

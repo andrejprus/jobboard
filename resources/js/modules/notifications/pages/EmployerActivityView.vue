@@ -4,7 +4,7 @@ import { refreshWorkspaceIndicators } from '@/composables/useWorkspaceIndicators
 import { ref, watch } from 'vue';
 import CursorControls from '@/components/navigation/CursorControls.vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import { useLanguageStore } from '@/stores/language';

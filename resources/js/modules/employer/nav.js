@@ -1,3 +1,5 @@
+import { workspaceLinks } from '../../components/navigation/workspaceLinks.ts';
+
 export const navSections = [
     {
         id: 'workspace',
@@ -11,7 +13,7 @@ export const navSections = [
         label: 'Hiring',
         items: [
             { id: 'jobs', icon: 'jobs', companyAbility: 'jobs.view', label: 'Jobs', to: '/employer/jobs', status: 'ready' },
-            { id: 'candidate-search', icon: 'candidate-search', companyAbility: 'candidates.search', label: 'Candidate search', to: '/employer/candidate-search', status: 'ready' },
+            { id: 'candidate-search', ...workspaceLinks.employer.candidateSearch, label: 'Candidate search', status: 'ready' },
             { id: 'recommended-candidates', icon: 'candidate-search', companyAbility: 'candidates.search', companyAbilities: ['jobs.view'], labelKey: 'navigation.employer.recommended-candidates', to: '/employer/recommended-candidates', status: 'ready' },
             { id: 'favorite-candidates', icon: 'favorites', companyAbility: 'candidates.search', labelKey: 'navigation.employer.favorite-candidates', to: '/employer/favorite-candidates', status: 'ready' },
             { id: 'candidate-lists', icon: 'candidates', companyAbility: 'candidates.search', labelKey: 'candidate.search.lists', to: '/employer/candidate-lists', status: 'ready' },
@@ -29,8 +31,8 @@ export const navSections = [
         id: 'messages',
         label: 'Messages',
         items: [
-            { id: 'inbox', icon: 'messages', label: 'Inbox', to: '/employer/messages', status: 'ready' },
-            { id: 'notifications', icon: 'notifications', label: 'Notifications', to: '/employer/notifications', status: 'ready' },
+            { id: 'inbox', ...workspaceLinks.employer.messages, label: 'Inbox', status: 'ready' },
+            { id: 'notifications', ...workspaceLinks.employer.notifications, label: 'Notifications', status: 'ready' },
         ],
     },
     {
@@ -53,7 +55,7 @@ export const navSections = [
         id: 'settings',
         label: 'Settings',
         items: [
-            { id: 'account', icon: 'settings', label: 'Account settings', to: '/employer/settings', status: 'ready' },
+            { id: 'account', ...workspaceLinks.employer.profile, label: 'Account settings', status: 'ready' },
         ],
     },
 ];

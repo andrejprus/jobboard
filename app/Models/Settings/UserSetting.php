@@ -3,12 +3,15 @@
 namespace App\Models\Settings;
 
 use App\Enums\Identity\Cabinet;
+use App\Enums\Jobs\JobStatus;
+use App\Enums\Notifications\DigestFrequency;
 use App\Models\Users\User;
 use App\Support\Settings\SettingsSchema;
 use Database\Factories\Settings\UserSettingFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -54,8 +57,8 @@ class UserSetting extends Model
             Cabinet::Employer => [
                 'notify_new_applications' => ['type' => 'bool', 'default' => true, 'rules' => ['boolean']],
                 'notify_messages' => ['type' => 'bool', 'default' => true, 'rules' => ['boolean']],
-                'digest' => ['type' => 'string', 'default' => 'off', 'rules' => ['string', 'in:off,daily,weekly']],
-                'default_job_visibility' => ['type' => 'string', 'default' => 'active', 'rules' => ['string', 'in:active,closed']],
+                'digest' => ['type' => 'string', 'default' => DigestFrequency::Off->value, 'rules' => ['string', Rule::enum(DigestFrequency::class)]],
+                'default_job_visibility' => ['type' => 'string', 'default' => JobStatus::Active->value, 'rules' => ['string', Rule::enum(JobStatus::class)]],
             ],
             Cabinet::Admin => [],
         });

@@ -2,9 +2,9 @@
 import OperationNotice from '@/components/feedback/OperationNotice.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
-import WorkspacePagination from '@/components/navigation/WorkspacePagination.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { formatDate, panel, secondaryButton, useOperation, useWorkspaceData } from '@/composables/employerWorkspace';
 import { useLanguageStore } from '@/stores/language';
@@ -50,7 +50,7 @@ function remove() {
       </li>
     </ul>
     <StateBlock v-else :title="t('employer.workspace.noSearches')" />
-    <WorkspacePagination :page="page" :last-page="meta.last_page ?? 1" @page="page = $event" />
+    <UiPagination class="mt-4" :page="page" :last-page="meta.last_page ?? 1" size="md" compact @update:page="page = $event" />
   </WorkspaceStatus>
   <p class="mt-4"><RouterLink :to="scoped('/employer/alerts')" class="text-sm font-semibold text-info hover:underline">{{ t('common.ui.resume-alerts') }}</RouterLink></p>
   <UiConfirmDialog :open="deleting !== null" :title="t('common.actions.removeNamed', undefined, { name: deleting?.name })"

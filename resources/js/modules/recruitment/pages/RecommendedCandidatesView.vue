@@ -1,8 +1,8 @@
 <script setup>
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
-import WorkspacePagination from '@/components/navigation/WorkspacePagination.vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import { panel, secondaryButton, useWorkspaceData } from '@/composables/employerWorkspace';
 import { useLanguageStore } from '@/stores/language';
 import { computed, inject, ref, watch } from 'vue';
@@ -29,6 +29,6 @@ const { text: t } = useLanguageStore();
       </li>
     </ul>
     <StateBlock v-else :title="t('employer.workspace.noActiveJobs')" />
-    <WorkspacePagination :page="page" :last-page="meta.last_page ?? 1" @page="page = $event" />
+    <UiPagination class="mt-4" :page="page" :last-page="meta.last_page ?? 1" size="md" compact @update:page="page = $event" />
   </WorkspaceStatus>
 </template>

@@ -1,9 +1,9 @@
 <script setup>
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { useCandidateResource } from '@/composables/candidateWorkspace';
 import { loadCandidateStatistics } from '@/modules/candidate/api';
-import CandidateActivityMetrics from '@/modules/candidate/components/CandidateActivityMetrics.vue';
+import CandidateActivityMetrics from '@/components/dashboard/CandidateActivityMetrics.vue';
 import { useLanguageStore } from '@/stores/language';
 
 const { text: t } = useLanguageStore();

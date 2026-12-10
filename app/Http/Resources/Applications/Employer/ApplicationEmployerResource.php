@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Applications\Employer;
 
+use App\Enums\Applications\ApplicationStatus;
 use App\Http\Resources\Support\ApiDate;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -17,7 +18,7 @@ class ApplicationEmployerResource extends JsonResource
             'job' => $this->whenLoaded('job', fn ($job) => $job->only(['id', 'title', 'slug']), null),
             'stage_key' => $this->stage_key,
             'stage_changed_at' => ApiDate::iso($this->stage_changed_at),
-            'status' => $this->withdrawn_at !== null ? 'withdrawn' : ($this->public_status ?? $this->status),
+            'status' => $this->withdrawn_at !== null ? ApplicationStatus::Withdrawn->value : $this->recruitmentStatus()->value,
             'assigned_to' => $this->assigned_to,
         ];
     }

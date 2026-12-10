@@ -2,6 +2,7 @@
 
 namespace App\Actions\Identity;
 
+use App\Enums\Identity\AuthenticationAttempt;
 use App\Models\Users\User;
 use App\Services\Identity\AuthenticationAttempts;
 use App\Services\Identity\BrowserSessions;
@@ -20,7 +21,7 @@ final class PasswordRecovery
 
     public function send(string $email, ?string $ip): void
     {
-        $this->attempts->take('forgot', $email, $ip, perSource: 15, perAccount: 3, decaySeconds: 300);
+        $this->attempts->take(AuthenticationAttempt::RequestPasswordReset, $email, $ip);
 
         $email = AccountEmail::query($email)->value('email') ?? AccountEmail::normalize($email);
         try {
@@ -32,7 +33,7 @@ final class PasswordRecovery
 
     public function reset(#[\SensitiveParameter] array $data, ?string $ip): User
     {
-        $this->attempts->take('reset', $data['email'], $ip, perSource: 25, perAccount: 8, decaySeconds: 300);
+        $this->attempts->take(AuthenticationAttempt::ResetPassword, $data['email'], $ip);
         $data['email'] = AccountEmail::query($data['email'])->value('email') ?? AccountEmail::normalize($data['email']);
         $passwordHash = Hash::make($data['password']);
 

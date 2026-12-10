@@ -50,9 +50,10 @@ final class InterviewController
         int $interview,
     ): InterviewResource {
         $scope = $request->scope();
-        $record = match ($request->validated('status')) {
-            InterviewStatus::Cancelled->value => $cancel->handle($scope, $interview),
-            InterviewStatus::Completed->value => $complete->handle($scope, $interview),
+        $status = $request->validated('status');
+        $record = match ($status === null ? null : InterviewStatus::from($status)) {
+            InterviewStatus::Cancelled => $cancel->handle($scope, $interview),
+            InterviewStatus::Completed => $complete->handle($scope, $interview),
             default => $reschedule->handle($scope, $interview, InterviewSchedule::fromValidated($request->validated())),
         };
 

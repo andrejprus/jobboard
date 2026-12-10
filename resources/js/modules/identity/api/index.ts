@@ -1,13 +1,13 @@
 import api from '@/api/client';
 import type { RequestOptions } from '@/api/client';
 import type { TwoFactorResponse } from '@/types/openapi.generated';
+import { loadLegalDocument } from '@/modules/public/api';
 import { sessionApi } from './session';
 
 export const listBrowserSessions = (...request: [options?: RequestOptions]) =>
     api.get('/v1/auth/sessions', ...request);
 
-export const loadRegistrationTerms = (...request: [options?: RequestOptions]) =>
-    api.get('/v1/public/content/terms', ...request);
+export const loadRegistrationTerms = (options?: RequestOptions) => loadLegalDocument('terms', options);
 
 export async function revokeBrowserSession(session: string | null) {
     await sessionApi.csrf();

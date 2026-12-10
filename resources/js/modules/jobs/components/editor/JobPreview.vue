@@ -1,11 +1,12 @@
 <script setup>
+import { ApplicationMethod, JobContactVisibility } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import { computed, ref, watch } from 'vue';
 import { UiBadge, UiCard, UiHeading } from '@/components/ui';
 import { fetchGeography, geographyDetail } from '@/modules/geography/api';
 import { useGeographyLabels } from '@/modules/geography/labels';
 import { formatDate } from '@/localization/format';
-import JobDetailContent from '../JobDetailContent.vue';
+import JobDetailContent from '@/components/jobs/JobDetailContent.vue';
 import { formatJobSalary } from '../../utils/jobPresentation';
 
 const props = defineProps({ form: Object, options: Object, skills: Array });
@@ -46,7 +47,7 @@ const preview = computed(() => ({
     form: {
         ...props.form,
         location: { ...props.form.location, city_name: cityName.value || props.form.location.city_name },
-        contact: props.form.contact.visibility === 'public' ? props.form.contact : null,
+        contact: props.form.contact.visibility === JobContactVisibility.Public ? props.form.contact : null,
     },
     skills: props.skills.filter((skill) => selectedSkills.value.has(skill.id)),
 }));
@@ -69,7 +70,7 @@ const expiry = computed(() => formatDate(props.form.expires_on, { dateStyle: 'me
       <dl v-if="expiry" class="job-detail-facts">
         <div><dt>{{ uiText('jobForm.fields.expiresOn') }}</dt><dd><time :datetime="form.expires_on">{{ expiry }}</time></dd></div>
       </dl>
-      <section v-if="form.application.method === 'internal'" class="grid gap-2">
+      <section v-if="form.application.method === ApplicationMethod.Internal" class="grid gap-2">
         <UiHeading as="h3" size="sm">{{ uiText('common.ui.application') }}</UiHeading>
         <p class="text-sm text-secondary">{{ form.application.resume_required ? uiText('jobForm.ui.r-sum-required') : uiText('jobForm.ui.r-sum-optional') }} · {{ form.application.cover_letter_required ? uiText('jobForm.ui.cover-letter-required') : uiText('jobForm.ui.cover-letter-optional') }}</p>
         <ol v-if="form.screening_questions.length" class="list-decimal space-y-1 pl-5 text-sm">

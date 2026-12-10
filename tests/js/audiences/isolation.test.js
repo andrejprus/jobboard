@@ -37,9 +37,9 @@ function zoneOf(file) {
     const parts = path.relative(JS, file).split(path.sep);
     if (parts[0] === 'modules' && AUDIENCES.includes(parts[1])) return { kind: 'module', audience: parts[1] };
     if (parts[0] === 'modules' && parts[1] === 'audiences') return { kind: 'registry' };
-    if (parts[0] === 'layouts') {
-        const name = (parts[1] ?? '').replace(/\.vue$/, '');
-        return { kind: 'layout', audience: LAYOUT_OF[name] ?? 'unknown' };
+    if (parts[0] === 'components' && parts[1] === 'layouts') {
+        const name = (parts[2] ?? '').replace(/\.vue$/, '');
+        if (Object.hasOwn(LAYOUT_OF, name)) return { kind: 'layout', audience: LAYOUT_OF[name] };
     }
     if (parts[0] === 'components') return { kind: 'components' };
     return { kind: 'other', rel: parts.join('/') };
@@ -89,10 +89,10 @@ describe('audience isolation (the real tree)', () => {
             expect(files).toContain(path.join(directory, 'routes.js'));
             expect(files).toContain(path.join(directory, 'nav.js'));
             expect(count((f) => inside(f, path.join(directory, 'pages')) && f.endsWith('.vue')), `modules/${a}/pages`).toBeGreaterThan(0);
-            expect(fs.existsSync(path.join(JS, 'layouts', `${a[0].toUpperCase()}${a.slice(1)}Layout.vue`)), `${a} layout`).toBe(true);
+            expect(fs.existsSync(path.join(JS, 'components/layouts', `${a[0].toUpperCase()}${a.slice(1)}Layout.vue`)), `${a} layout`).toBe(true);
         }
         expect(count((f) => inside(f, path.join(JS, 'components'))), 'components').toBeGreaterThanOrEqual(10);
-        expect(count((f) => inside(f, path.join(JS, 'layouts'))), 'layouts').toBe(6);
+        expect(count((f) => zoneOf(f).kind === 'layout'), 'route layouts').toBe(6);
         expect(files.length).toBeGreaterThan(50);
     });
 
@@ -133,23 +133,23 @@ describe('the scanner itself (synthetic violations must be caught)', () => {
     });
 
     it('catches a module that imports another audience\'s layout, and layouts that cross over', () => {
-        expect(violationsFor(at('modules/admin/routes.js'), "() => import('@/layouts/CandidateLayout.vue')")).toHaveLength(1);
-        expect(violationsFor(at('layouts/AdminLayout.vue'), "import { navSections } from '@/modules/candidate/nav'")).toHaveLength(1);
-        expect(violationsFor(at('layouts/PublicLayout.vue'), "import { copy } from '@/modules/admin/copy'")).toHaveLength(1);
-        expect(violationsFor(at('layouts/EmployerLayout.vue'), "import X from './AdminLayout.vue'")).toHaveLength(1);
+        expect(violationsFor(at('modules/admin/routes.js'), "() => import('@/components/layouts/CandidateLayout.vue')")).toHaveLength(1);
+        expect(violationsFor(at('components/layouts/AdminLayout.vue'), "import { navSections } from '@/modules/candidate/nav'")).toHaveLength(1);
+        expect(violationsFor(at('components/layouts/PublicLayout.vue'), "import { copy } from '@/modules/admin/copy'")).toHaveLength(1);
+        expect(violationsFor(at('components/layouts/EmployerLayout.vue'), "import X from './AdminLayout.vue'")).toHaveLength(1);
     });
 
     it('catches components that reach into an audience, the registry or a layout', () => {
         expect(violationsFor(at('components/ui/StatCard.vue'), "import { copy } from '@/modules/admin/copy'")).toHaveLength(1);
         expect(violationsFor(at('components/tables/DataTable.vue'), "import { cabinetOf } from '../../modules/audiences'")).toHaveLength(1);
-        expect(violationsFor(at('components/ui/X.vue'), "import L from '@/layouts/AdminLayout.vue'")).toHaveLength(1);
+        expect(violationsFor(at('components/ui/X.vue'), "import L from '@/components/layouts/AdminLayout.vue'")).toHaveLength(1);
     });
 
     it('catches imports of an audience module from stores, views and App, and anything inside the registry', () => {
         expect(violationsFor(at('stores/auth.js'), "import { navSections } from '@/modules/admin/nav'")).toHaveLength(1);
         expect(violationsFor(at('views/HomeView.vue'), "import Admin from '../modules/admin/views/AdminPlaceholderView.vue'")).toHaveLength(1);
         expect(violationsFor(at('modules/audiences/index.js'), "import { x } from './helpers'")).toHaveLength(1);
-        expect(violationsFor(at('views/HomeView.vue'), "import L from '@/layouts/PublicLayout.vue'")).toHaveLength(1);
+        expect(violationsFor(at('views/HomeView.vue'), "import L from '@/components/layouts/PublicLayout.vue'")).toHaveLength(1);
     });
 
     it('refuses an import whose target cannot be read statically', () => {
@@ -159,17 +159,17 @@ describe('the scanner itself (synthetic violations must be caught)', () => {
 
     it('allows what is allowed', () => {
         const ok = [
-            [at('modules/admin/routes.js'), "() => import('@/layouts/AdminLayout.vue')"],
+            [at('modules/admin/routes.js'), "() => import('@/components/layouts/AdminLayout.vue')"],
             [at('modules/admin/routes.js'), "() => import('./views/AdminPlaceholderView.vue')"],
             [at('modules/admin/routes.js'), "() => import('@/views/Employer/EmployerDashboard.vue')"],
-            [at('modules/admin/views/AdminPlaceholderView.vue'), "import PageHeader from '@/components/ui/PageHeader.vue'; import { copy } from '../copy'; import { adminApi } from '../api'"],
+            [at('modules/admin/views/AdminPlaceholderView.vue'), "import PageHeader from '@/components/layouts/PageHeader.vue'; import { copy } from '../copy'; import { adminApi } from '../api'"],
             [at('modules/admin/api.js'), "import api from '@/services/api'"],
             [at('modules/admin/views/X.vue'), "import { useAuthStore } from '@/stores/auth'; import { pathIsActive } from '@/modules/audiences'; import { x } from '@/modules/jobs/api'"],
-            [at('layouts/AdminLayout.vue'), "import { navSections } from '@/modules/admin/nav'; import SkipLink from '@/components/navigation/SkipLink.vue'; import { visibleNav } from '@/modules/audiences'"],
-            [at('layouts/PublicLayout.vue'), "import { CABINET_LABEL_KEYS } from '@/modules/audiences'; import Footer from '@/components/layout/Footer.vue'"],
+            [at('components/layouts/AdminLayout.vue'), "import { navSections } from '@/modules/admin/nav'; import SkipLink from '@/components/navigation/SkipLink.vue'; import { visibleNav } from '@/modules/audiences'"],
+            [at('components/layouts/PublicLayout.vue'), "import { CABINET_LABEL_KEYS } from '@/modules/audiences'; import Footer from '@/components/layout/Footer.vue'"],
             [at('components/ui/StatCard.vue'), "import { defaults } from '../copy'; import StateBlock from '../feedback/StateBlock.vue'"],
             [at('stores/auth.js'), "import { cabinetOf } from '@/modules/audiences'"],
-            [at('router/index.js'), "import { adminRoutes } from '@/modules/admin/routes'; import PublicLayout from '@/layouts/PublicLayout.vue'"],
+            [at('router/index.js'), "import { adminRoutes } from '@/modules/admin/routes'; import PublicLayout from '@/components/layouts/PublicLayout.vue'"],
         ];
         for (const [file, text] of ok) expect(violationsFor(file, text), `${path.relative(JS, file)}: ${text}`).toEqual([]);
     });
@@ -181,7 +181,7 @@ describe('the scanner itself (synthetic violations must be caught)', () => {
     });
 
     it('recognises a static import in a routes file (and not a lazy one)', () => {
-        expect("import AdminLayout from '@/layouts/AdminLayout.vue'\nexport const r = []").toMatch(STATIC_IMPORT);
+        expect("import AdminLayout from '@/components/layouts/AdminLayout.vue'\nexport const r = []").toMatch(STATIC_IMPORT);
         expect("import{a}from'./x'").toMatch(STATIC_IMPORT);
         expect("import './side-effect'").toMatch(STATIC_IMPORT);
         expect("export const r = [{ component: () => import('./x.vue') }]").not.toMatch(STATIC_IMPORT);

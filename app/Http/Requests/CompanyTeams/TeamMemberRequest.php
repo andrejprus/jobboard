@@ -2,9 +2,12 @@
 
 namespace App\Http\Requests\CompanyTeams;
 
+use App\Enums\CompanyTeams\CompanyPermission;
+use App\Enums\CompanyTeams\TeamMemberRole;
 use App\Http\Requests\Recruitment\CompanyRecruitmentRequest;
 use App\Rules\Fields;
 use App\Services\CompanyTeams\CompanyAccess;
+use Illuminate\Validation\Rules\Enum as EnumRule;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\Rules\FieldRule;
 
@@ -26,7 +29,7 @@ abstract class TeamMemberRequest extends CompanyRecruitmentRequest
 
     protected function role(): FieldRule
     {
-        return FluentRule::field()->required()->in(CompanyAccess::ROLES);
+        return FluentRule::field()->required()->enum(TeamMemberRole::class, fn (EnumRule $rule) => $rule->only(TeamMemberRole::delegable()));
     }
 
     public function rules(): array
@@ -34,8 +37,8 @@ abstract class TeamMemberRequest extends CompanyRecruitmentRequest
         return [
             'department_id' => Fields::id()->nullable(),
             'position' => Fields::text(150)->nullable(),
-            'permissions' => FluentRule::array()->sometimes()->max(count(CompanyAccess::ABILITIES))
-                ->each(FluentRule::string()->distinct()->in(CompanyAccess::ABILITIES)),
+            'permissions' => FluentRule::array()->sometimes()->max(count(CompanyPermission::cases()))
+                ->each(FluentRule::string()->distinct()->enum(CompanyPermission::class)),
             'job_ids' => FluentRule::array()->sometimes()->max(250)->each(Fields::id()->distinct()),
             'active' => FluentRule::boolean()->sometimes(),
         ];

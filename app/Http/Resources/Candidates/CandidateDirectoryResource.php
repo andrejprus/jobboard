@@ -31,7 +31,7 @@ abstract class CandidateDirectoryResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'role' => 'seeker',
+            'role' => \App\Enums\Identity\UserRole::Seeker->value,
             'profile' => Arr::only($profile, $includeDocuments ? [...self::PROFESSIONAL_FIELDS, ...self::PROFESSIONAL_DOCUMENTS] : self::PROFESSIONAL_FIELDS),
             'skills' => $this->whenLoaded('skills', fn ($skills) => $skills->map->only(['id', 'name'])->values()->all(), []),
         ];

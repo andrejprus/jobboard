@@ -1,8 +1,9 @@
 <script setup>
+import { CompanyMediaType, CompanyVerificationStatus } from '@/generated/enums';
 import { createCompany, saveCompany } from '@/modules/companies/api';
 import { computed, nextTick, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
@@ -10,13 +11,13 @@ import FormSelect from '@/components/forms/FormSelect.vue';
 import FormMultiSelect from '@/components/forms/FormMultiSelect.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
 import FormRichTextEditor from '@/components/forms/FormRichTextEditor.vue';
-import LocationSelector from '@/components/forms/LocationSelector.vue';
+import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import { useReferenceOptions } from '@/components/forms/formCatalog';
 import { richTextPlain } from '@/components/forms/richTextContent';
 import { useGeographyLabels } from '@/modules/geography/labels';
 import { useLanguageStore } from '@/stores/language';
-import VerificationDocuments from '../components/VerificationDocuments.vue';
-import CompanyMediaEditor from '../components/CompanyMediaEditor.vue';
+import VerificationDocuments from '@/components/companies/VerificationDocuments.vue';
+import CompanyMediaEditor from '@/components/companies/CompanyMediaEditor.vue';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
 import OperationNotice from '@/components/feedback/OperationNotice.vue';
 import { humanize, panel, useWorkspaceData, useOperation } from '@/composables/employerWorkspace';
@@ -28,6 +29,13 @@ const form = reactive({});
 const language = useLanguageStore();
 const { text: t } = language;
 const { text: geoText } = useGeographyLabels();
+const verificationLabels = {
+    [CompanyVerificationStatus.Pending]: 'candidate.status.pending',
+    [CompanyVerificationStatus.DocumentsRequested]: 'employer.verification.documentsRequested',
+    [CompanyVerificationStatus.Verified]: 'common.status.verified',
+    [CompanyVerificationStatus.Rejected]: 'candidate.status.rejected',
+};
+const verificationLabel = (status) => verificationLabels[status] ? t(verificationLabels[status]) : humanize(status);
 const locale = () => language.current;
 const industries = useReferenceOptions('industries', { locale });
 const languages = useReferenceOptions('languages', { locale, valueKey: 'code' });
@@ -76,8 +84,8 @@ const fields = [...Object.keys(identity), ...Object.keys(legal), ...Object.keys(
 const current = (key) => data.value?.[key] ?? data.value?.profile?.[key] ?? null;
 const media = computed(() => data.value?.media ?? []);
 const manageIdentity = computed(() => Object.fromEntries(Object.entries(identity).filter(([key]) =>
-    (key !== 'logo' || !media.value.some((item) => item.type === 'logo')) &&
-    (key !== 'cover_url' || !media.value.some((item) => item.type === 'cover')))));
+    (key !== 'logo' || !media.value.some((item) => item.type === CompanyMediaType.Logo)) &&
+    (key !== 'cover_url' || !media.value.some((item) => item.type === CompanyMediaType.Cover)))));
 const sections = computed(() => [
     { id: 'company-public-profile', label: t('company.editor.descriptions') },
     { id: 'company-details', label: t('company.editor.publicIdentity'), fields: manageIdentity.value },
@@ -163,11 +171,11 @@ async function save() {
 
 function setMedia(item, removing = false) {
     if (!data.value) return;
-    data.value.media = media.value.filter((existing) => existing.id !== item.id && (item.type === 'office' || existing.type !== item.type));
+    data.value.media = media.value.filter((existing) => existing.id !== item.id && (item.type === CompanyMediaType.Office || existing.type !== item.type));
     if (!removing) data.value.media.push(item);
     const value = removing ? null : item.url;
-    if (item.type === 'logo') form.logo = data.value.logo = value;
-    if (item.type === 'cover') form.cover_url = data.value.profile.cover_url = value;
+    if (item.type === CompanyMediaType.Logo) form.logo = data.value.logo = value;
+    if (item.type === CompanyMediaType.Cover) form.cover_url = data.value.profile.cover_url = value;
 }
 
 function numberMin(key, type) {
@@ -190,7 +198,7 @@ function numberMax(key) {
   </PageHeader>
   <WorkspaceStatus :loading="loading" :error="error" @retry="load">
     <div v-if="data?.verification" :class="panel" class="mb-5">
-      <p class="text-sm font-semibold">{{ t('navigation.admin.verification') }} <span class="ml-2 rounded-full bg-surface-muted px-2 py-1 text-xs">{{ humanize(data.verification.status) }}</span></p>
+      <p class="text-sm font-semibold">{{ t('navigation.admin.verification') }} <span class="ml-2 rounded-sm bg-surface-muted px-2 py-1 text-xs">{{ verificationLabel(data.verification.status) }}</span></p>
       <p v-if="data.verification.note" class="mt-2 text-sm text-secondary">{{ data.verification.note }}</p>
       <p v-if="data.verification.publishing_restricted" class="mt-2 text-sm text-danger">{{ t('employer.ui.vacancy-publication-is-restricted') }}</p>
     </div>
@@ -217,7 +225,7 @@ function numberMax(key) {
         </div>
         <template v-else>
           <div v-if="section.id === 'company-legal-details'" class="mb-4 space-y-2">
-            <LocationSelector id="company_location" :label="geoText('registeredCountry')" :model-value="companyLocation" @update:model-value="selectLocation" />
+            <FormLocationSelect id="company_location" :label="geoText('registeredCountry')" :model-value="companyLocation" @update:model-value="selectLocation" />
             <p v-for="key in locationKeys.filter((name) => fieldError(name))" :key="key" role="alert" class="text-sm text-danger">{{ fieldError(key)[0] }}</p>
             <p v-if="!form.country_code && data?.profile?.country" class="text-sm text-secondary">{{ data.profile.country }}</p>
           </div>
@@ -247,7 +255,7 @@ function numberMax(key) {
       </UiButton>
     </form>
     <section v-if="editable" :class="panel" class="mt-5 max-w-4xl">
-      <h2 class="mb-4 text-section-heading font-semibold text-strong">{{ t('company.editor.images') }}</h2>
+      <h2 class="mb-4 text-section-heading text-strong">{{ t('company.editor.images') }}</h2>
       <p v-if="creating" class="text-sm text-secondary">{{ t('company.editor.saveForImages') }}</p>
       <CompanyMediaEditor v-else :key="data.id" :items="media" :company-id="data.id" :disabled="saving" @add="setMedia"
         @remove="setMedia($event, true)" />

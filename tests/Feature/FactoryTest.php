@@ -23,21 +23,21 @@ class FactoryTest extends TestCase
     public function test_user_factory_defaults_and_states(): void
     {
         $user = User::factory()->create();
-        $this->assertSame('seeker', $user->role);
+        $this->assertSame(\App\Enums\Identity\UserRole::Seeker, $user->role);
         $this->assertNotNull($user->email_verified_at);
         $this->assertTrue(Hash::check('password', $user->password));
         $this->assertNotEmpty($user->remember_token);
 
-        $this->assertSame('seeker', User::factory()->seeker()->make()->role);
-        $this->assertSame('employer', User::factory()->employer()->make()->role);
+        $this->assertSame(\App\Enums\Identity\UserRole::Seeker, User::factory()->seeker()->make()->role);
+        $this->assertSame(\App\Enums\Identity\UserRole::Employer, User::factory()->employer()->make()->role);
         $this->assertNull(User::factory()->unverified()->make()->email_verified_at);
-        $this->assertSame('employer', User::factory()->employer()->unverified()->make()->role);
+        $this->assertSame(\App\Enums\Identity\UserRole::Employer, User::factory()->employer()->unverified()->make()->role);
     }
 
     public function test_regression_company_factory_owner_is_an_employer_and_new_factories_exist(): void
     {
         $company = Company::factory()->create();
-        $this->assertSame('employer', $company->user->role);
+        $this->assertSame(\App\Enums\Identity\UserRole::Employer, $company->user->role);
         $this->assertStringStartsWith(\Illuminate\Support\Str::slug($company->name).'-', $company->slug);
 
         $this->assertInstanceOf(Skill::class, Skill::factory()->create());
@@ -50,7 +50,7 @@ class FactoryTest extends TestCase
     public function test_job_listing_category_and_job_type_factories(): void
     {
         $job = JobListing::factory()->create();
-        $this->assertSame('active', $job->status);
+        $this->assertSame(\App\Enums\Jobs\JobStatus::Active, $job->status);
         $this->assertNotNull($job->company);
         $this->assertInstanceOf(Category::class, $job->category);
         $this->assertInstanceOf(JobType::class, $job->jobType);
@@ -66,14 +66,14 @@ class FactoryTest extends TestCase
     public function test_application_conversation_message_and_alert_factories_build_consistent_data(): void
     {
         $application = Application::factory()->create();
-        $this->assertSame('seeker', $application->user->role);
-        $this->assertSame('pending', $application->status);
+        $this->assertSame(\App\Enums\Identity\UserRole::Seeker, $application->user->role);
+        $this->assertSame(\App\Enums\Applications\ApplicationStatus::Pending, $application->status);
         $this->assertStringStartsWith('resumes/', $application->resume_path);
         $this->assertNotNull($application->job);
 
         $conversation = Conversation::factory()->create();
-        $this->assertSame('employer', $conversation->employer->role);
-        $this->assertSame('seeker', $conversation->seeker->role);
+        $this->assertSame(\App\Enums\Identity\UserRole::Employer, $conversation->employer->role);
+        $this->assertSame(\App\Enums\Identity\UserRole::Seeker, $conversation->seeker->role);
         $this->assertNull($conversation->job_listing_id);
 
         $message = Message::factory()->for($conversation)->create();
@@ -81,7 +81,7 @@ class FactoryTest extends TestCase
         $this->assertNotEmpty($message->content);
 
         $alert = ResumeAlert::factory()->create();
-        $this->assertSame('employer', $alert->user->role);
+        $this->assertSame(\App\Enums\Identity\UserRole::Employer, $alert->user->role);
         $this->assertSame('PHP AND Laravel', $alert->keywords);
         $this->assertNull($alert->search_criteria);
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Administration;
 
+use App\Enums\Analytics\DashboardPeriod;
 use App\Filters\Geography\LocationFilters;
 use App\Rules\Fields;
 use Illuminate\Foundation\Http\FormRequest;
@@ -18,7 +19,7 @@ final class DashboardFiltersRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'period' => FluentRule::string()->sometimes()->in(['today', 'week', 'month', 'year', 'all']),
+            'period' => FluentRule::enum(DashboardPeriod::class)->sometimes(),
             ...LocationFilters::rules(),
             'country' => Fields::text(100)->nullable(),
             'city' => Fields::text(100)->nullable(),

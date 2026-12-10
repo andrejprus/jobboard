@@ -2,13 +2,15 @@
 
 namespace App\Rules\Candidates;
 
+use App\Enums\Candidates\SkillProficiency;
+use App\Enums\Candidates\CandidateSearchMode;
+use App\Enums\Jobs\SalaryPeriod;
 use App\Filters\Geography\LocationFilters;
 use App\Queries\JobCategories\NativeReferences;
 use App\Rules\CandidateProfiles\ValidLanguageLevel;
 use App\Rules\Fields;
 use App\Rules\ValidCurrencyAmount;
 use App\Rules\ValidCurrencyCode;
-use App\Services\CandidateProfiles\WorkPreferences;
 use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Validation\Rule;
@@ -26,8 +28,8 @@ final class CandidateSearchFilters
         return [
             ...LocationFilters::rules(),
             'skills' => FluentRule::list()->nullable()->max(50)->each(FluentRule::integer()->min(1)),
-            'skill_level' => FluentRule::field()->nullable()->in(['beginner', 'intermediate', 'advanced', 'expert']),
-            'search_mode' => FluentRule::field()->nullable()->in(['keyword', 'boolean']),
+            'skill_level' => FluentRule::enum(SkillProficiency::class)->nullable(),
+            'search_mode' => FluentRule::enum(CandidateSearchMode::class)->nullable(),
             'search' => FluentRule::string()
                 ->nullable()
                 ->max(255)
@@ -80,7 +82,7 @@ final class CandidateSearchFilters
                 ->nullable()
                 ->rule('date_format:Y-m-d'),
             'salary_max' => FluentRule::field()->nullable()->rule(new ValidCurrencyAmount('currency')),
-            'salary_period' => FluentRule::field()->nullable()->in(WorkPreferences::SALARY_PERIODS),
+            'salary_period' => FluentRule::enum(SalaryPeriod::class)->nullable(),
             'currency' => FluentRule::field()
                 ->requiredWith('salary_max')
                 ->nullable()

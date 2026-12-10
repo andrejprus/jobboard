@@ -2,6 +2,8 @@
 
 namespace App\Queries\Analytics;
 
+use App\Enums\Reports\RecruitmentReportGroup;
+
 use App\Services\Recruitment\RecruitmentScope;
 
 final class RecruitmentAnalyticsQuery
@@ -12,17 +14,17 @@ final class RecruitmentAnalyticsQuery
 
         return [
             'metrics' => $metrics->summary(),
-            'sources' => $metrics->grouped('source'),
-            'trend' => $metrics->grouped('month'),
-            'jobs' => $metrics->grouped('job'),
+            'sources' => $metrics->grouped(RecruitmentReportGroup::Source),
+            'trend' => $metrics->grouped(RecruitmentReportGroup::Month),
+            'jobs' => $metrics->grouped(RecruitmentReportGroup::Job),
             'recruiter_activity' => $metrics->recruiterActivity(),
         ];
     }
 
-    public function report(RecruitmentScope $scope, array $filters, string $group): array
+    public function report(RecruitmentScope $scope, array $filters, RecruitmentReportGroup $group): array
     {
         $metrics = new RecruitmentMetrics($scope, $filters);
 
-        return $group === 'summary' ? $metrics->summary() : $metrics->grouped($group);
+        return $group === RecruitmentReportGroup::Summary ? $metrics->summary() : $metrics->grouped($group);
     }
 }

@@ -4,17 +4,18 @@ namespace App\Http\Controllers\CompanyTeams\Employer;
 
 use App\Actions\CompanyTeams\AcceptTeamInvitation;
 use App\Actions\CompanyTeams\ChangeTeamMemberRole;
+use App\Actions\CompanyTeams\InviteTeamMember;
 use App\Actions\CompanyTeams\RevokeTeamInvitation;
 use App\Actions\CompanyTeams\TransferCompanyOwnership;
-use App\Actions\CompanyTeams\InviteTeamMember;
 use App\Actions\CompanyTeams\UpdateTeamMember;
 use App\Data\CompanyTeams\TeamMemberData;
+use App\Enums\CompanyTeams\CompanyPermission;
 use App\Enums\CompanyTeams\TeamMemberRole;
 use App\Http\Requests\Companies\CompanyPageRequest;
 use App\Http\Requests\CompanyTeams\AcceptTeamInvitationRequest;
 use App\Http\Requests\CompanyTeams\EligibleTeamMembersRequest;
-use App\Http\Requests\CompanyTeams\TransferTeamOwnershipRequest;
 use App\Http\Requests\CompanyTeams\InviteTeamMemberRequest;
+use App\Http\Requests\CompanyTeams\TransferTeamOwnershipRequest;
 use App\Http\Requests\CompanyTeams\UpdateTeamMemberRequest;
 use App\Http\Resources\CompanyTeams\CompanyTeamResource;
 use App\Http\Resources\CompanyTeams\EligibleTeamMemberResource;
@@ -28,8 +29,8 @@ use App\Queries\CompanyTeams\CompanyTeam;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\CompanyTeams\CompanyContext;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 final class TeamController
 {
@@ -47,7 +48,8 @@ final class TeamController
         $jobId = (int) $data['job_id'];
         abort_unless(CompanyAccess::allows($request->user(), $company, CompanyAccess::JOBS_VIEW, $jobId), 404);
 
-        $users = $team->eligible($company, $jobId, $data['ability'] ?? CompanyAccess::APPLICATIONS_MANAGE, (int) ($data['page'] ?? 1))
+        $ability = isset($data['ability']) ? CompanyPermission::from($data['ability']) : CompanyPermission::ApplicationsManage;
+        $users = $team->eligible($company, $jobId, $ability, (int) ($data['page'] ?? 1))
             ->appends(['company_id' => $company->id, ...$data]);
 
         return EligibleTeamMemberResource::collection($users);

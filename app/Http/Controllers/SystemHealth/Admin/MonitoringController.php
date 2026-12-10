@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\SystemHealth\Admin;
 
+use App\Enums\Analytics\DashboardPeriod;
 use App\Http\Requests\Security\SearchSecurityEventsRequest;
 use App\Http\Requests\SystemHealth\ShowSystemHealthRequest;
 use App\Http\Resources\Security\Admin\SecurityEventResource;
@@ -15,7 +16,7 @@ final class MonitoringController
 {
     public function show(ShowSystemHealthRequest $request, SystemHealth $health): MonitoringResource
     {
-        return new MonitoringResource($health->read($request->validated('period', 'today')));
+        return new MonitoringResource($health->read(DashboardPeriod::from($request->validated('period', DashboardPeriod::Today->value))));
     }
 
     public function backup(SystemHealth $health): BackupStatusResource

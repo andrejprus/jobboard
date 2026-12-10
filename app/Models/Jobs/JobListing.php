@@ -2,6 +2,10 @@
 
 namespace App\Models\Jobs;
 
+use App\Enums\Jobs\JobDateFilter;
+use App\Enums\Jobs\JobLifecycle;
+use App\Enums\Jobs\JobPriority;
+use App\Enums\Jobs\JobStatus;
 use App\Enums\Moderation\ModerationStatus;
 use App\Filters\Jobs\JobKeywords;
 use App\Models\Applications\Application;
@@ -21,10 +25,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
-/** @property Carbon|null $expires_at */
+/**
+ * @property Carbon|null $expires_at
+ * @property JobPriority|null $priority
+ * @property JobStatus|null $status
+ * @property ModerationStatus|null $moderation_status
+ */
 class JobListing extends Model
 {
-    public const NEW_DAYS = 7;
+    public const NEW_DAYS = JobDateFilter::Week->value;
 
     /** @use HasFactory<JobListingFactory> */
     use HasFactory;
@@ -45,6 +54,7 @@ class JobListing extends Model
     protected function casts(): array
     {
         return [
+            'status' => JobStatus::class, 'moderation_status' => ModerationStatus::class,
             'moderated_at' => 'datetime', 'published_at' => 'datetime', 'expires_at' => 'datetime',
             'closed_at' => 'datetime', 'archived_at' => 'datetime', 'paused_at' => 'datetime',
             'matching_salary_max_minor' => 'integer', 'matching_requirements' => 'array', 'screening_questions' => 'array', 'is_draft' => 'boolean',
@@ -97,7 +107,7 @@ class JobListing extends Model
 
     public function scopeActive(Builder $query): void
     {
-        $query->where('status', 'active');
+        $query->where('job_listings.status', JobStatus::Active);
     }
 
     /**
@@ -105,7 +115,7 @@ class JobListing extends Model
      */
     public function scopeApproved(Builder $query): void
     {
-        $query->where('job_listings.moderation_status', ModerationStatus::Approved->value);
+        $query->where('job_listings.moderation_status', ModerationStatus::Approved);
     }
 
     public function scopePubliclyVisible(Builder $query): void
@@ -119,37 +129,35 @@ class JobListing extends Model
         $query->publiclyVisible()->active();
     }
 
-    public function scopeLifecycle(Builder $query, string $state): void
+    public function scopeLifecycle(Builder $query, JobLifecycle $state, bool $requireApproval = true): void
     {
-        if ($state === 'active') {
-            $query->available();
-
-            return;
-        }
-        if ($state === 'archived') {
+        if ($state === JobLifecycle::Archived) {
             $query->whereNotNull('job_listings.archived_at');
 
             return;
         }
 
-        $query->whereNull('job_listings.archived_at')->where('job_listings.is_draft', $state === 'draft');
+        $query->whereNull('job_listings.archived_at')->where('job_listings.is_draft', $state === JobLifecycle::Draft);
         match ($state) {
-            'paused' => $query->whereNotNull('job_listings.paused_at'),
-            'closed' => $query->whereNull('job_listings.paused_at')->where('job_listings.status', 'closed'),
-            'expired' => $query->whereNull('job_listings.paused_at')->where('job_listings.status', 'active')->where('job_listings.expires_at', '<=', now()),
-            default => null,
+            JobLifecycle::Active => $query->active()->whereNull('job_listings.paused_at')
+                ->where(fn (Builder $expiry) => $expiry->whereNull('job_listings.expires_at')->orWhere('job_listings.expires_at', '>', now()))
+                ->when($requireApproval, fn (Builder $visible) => $visible->approved()),
+            JobLifecycle::Paused => $query->whereNotNull('job_listings.paused_at'),
+            JobLifecycle::Closed => $query->whereNull('job_listings.paused_at')->where('job_listings.status', JobStatus::Closed),
+            JobLifecycle::Expired => $query->active()->whereNull('job_listings.paused_at')->where('job_listings.expires_at', '<=', now()),
+            JobLifecycle::Draft => null,
         };
     }
 
-    public function lifecycleStatus(): string
+    public function lifecycleStatus(): JobLifecycle
     {
         return match (true) {
-            $this->archived_at !== null => 'archived',
-            $this->is_draft => 'draft',
-            $this->paused_at !== null => 'paused',
-            $this->status === 'closed' => 'closed',
-            $this->expires_at?->lessThanOrEqualTo(now()) === true => 'expired',
-            default => 'active',
+            $this->archived_at !== null => JobLifecycle::Archived,
+            $this->is_draft => JobLifecycle::Draft,
+            $this->paused_at !== null => JobLifecycle::Paused,
+            $this->isClosed() => JobLifecycle::Closed,
+            $this->expires_at?->lessThanOrEqualTo(now()) === true => JobLifecycle::Expired,
+            default => JobLifecycle::Active,
         };
     }
 
@@ -160,13 +168,18 @@ class JobListing extends Model
 
     public function isPubliclyVisible(): bool
     {
-        return $this->moderation_status === ModerationStatus::Approved->value
+        return $this->moderation_status === ModerationStatus::Approved
             && ! $this->is_draft && $this->archived_at === null && $this->paused_at === null && ($this->expires_at === null || $this->expires_at->isFuture());
     }
 
     public function isAvailable(): bool
     {
-        return $this->status === 'active' && $this->isPubliclyVisible();
+        return $this->status === JobStatus::Active && $this->isPubliclyVisible();
+    }
+
+    public function isClosed(): bool
+    {
+        return $this->status === JobStatus::Closed;
     }
 
     public function acceptsApplications(?string $deadline): bool

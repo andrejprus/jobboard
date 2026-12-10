@@ -1,8 +1,9 @@
 <script setup>
+import { ProbationPeriodUnit } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import { FormCheckbox, FormDatePicker, FormNumberInput, FormSelect } from '@/components/forms';
 import { UiHeading } from '@/components/ui';
-import JobField from './JobField.vue';
+import JobField from '@/components/jobs/JobField.vue';
 import { enumRows, optionRows } from '../../schemas/jobFormFields';
 
 const props = defineProps({ form: Object, options: Object, errors: Object });
@@ -13,6 +14,8 @@ function updateTravel(required) {
     props.form.conditions.business_travel_required = required;
     if (!required) props.form.conditions.travel_percent = null;
 }
+
+const probationLimit = () => props.options.probation_limits?.[props.form.conditions.probation_period_unit || ProbationPeriodUnit.Days];
 </script>
 
 <template>
@@ -33,7 +36,7 @@ function updateTravel(required) {
       <JobField v-model="form.expires_on" name="expires_on" :label="uiText('jobForm.fields.expiresOn')"
         :description="uiText('jobForm.fields.expiryHint')" :control="FormDatePicker" :errors="errors" />
       <JobField v-model="form.conditions.probation_period" name="conditions.probation_period" :label="uiText('jobForm.fields.probation')"
-        :control="FormNumberInput" :min="0" :max="options.probation_limits?.[form.conditions.probation_period_unit] ?? 730" :step="1" :errors="errors" />
+        :control="FormNumberInput" :min="0" :max="probationLimit()" :step="1" :errors="errors" />
       <JobField v-model="form.conditions.probation_period_unit" name="conditions.probation_period_unit"
         :label="uiText('jobForm.fields.probationUnit')" :control="FormSelect"
         :options="enumRows(Object.keys(options.probation_limits ?? {}), uiText)" :errors="errors" />

@@ -280,6 +280,19 @@ test('company team invitation and revocation scope assigned vacancies @company-t
         expect(visibleJobs.map(({ title }) => title)).toEqual([assignedTitle]);
         expect((await audienceGet(member, `/api/v1/employer/team?company_id=${companyId}`)).status()).toBe(403);
 
+        await member.getByTestId('back-to-site').click();
+        await expect(member).toHaveURL(/\/$/);
+        const publicHeader = member.getByRole('navigation', { name: 'Global', exact: true });
+        const publicCompany = publicHeader.getByRole('combobox', { name: 'Active company' });
+        await expect(publicCompany).toHaveValue(String(companyId));
+        await expect(publicHeader.getByRole('link', { name: 'Candidate search', exact: true })).toHaveCount(0);
+        await expect(publicHeader.getByRole('link', { name: 'Post a job', exact: true })).toHaveCount(0);
+        await publicCompany.selectOption(String(account.company.id));
+        await expect(publicHeader.getByTestId('cabinet-link')).toHaveAttribute('href', '/employer');
+        await publicCompany.selectOption(String(companyId));
+        await publicHeader.getByTestId('cabinet-link').click();
+        await expect(member).toHaveURL(new RegExp(`/employer\\?company_id=${companyId}$`));
+
         await companies.selectOption(String(account.company.id));
         await member.getByRole('link', { name: 'Jobs', exact: true }).click();
         await expect(member).toHaveURL(new RegExp(`/employer/jobs\\?company_id=${account.company.id}$`));

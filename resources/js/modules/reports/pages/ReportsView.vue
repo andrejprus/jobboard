@@ -1,8 +1,10 @@
 <script setup>
+import { ExportFormat, RecruitmentMetric, RecruitmentReportGroup } from '@/generated/enums';
+import FormSelect from '@/components/forms/FormSelect.vue';
 import { loadRecruitmentReport } from '@/modules/reports/api';
 import { useLanguageStore } from '@/stores/language';
 import { computed, reactive, ref } from 'vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
 import { field, panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
@@ -10,14 +12,23 @@ import { field, panel, primaryButton, secondaryButton, useOperation, useWorkspac
 const { data, loading, error, load, params } = useWorkspaceData('/analytics');
 const { data: jobs } = useWorkspaceData('/jobs', { filters: () => ({ per_page: 50 }) });
 const { saving, notice, problem, submit } = useOperation();
-const draft = reactive({ from: '', to: '', job_id: '', group: 'summary' });
-const chosen = ref(['applications', 'hires', 'rejections']);
+const draft = reactive({ from: '', to: '', job_id: '', group: RecruitmentReportGroup.Summary });
+const groupMetrics = [RecruitmentMetric.Applications, RecruitmentMetric.Hires, RecruitmentMetric.Rejections];
+const chosen = ref([...groupMetrics]);
 const rows = ref([]);
 const headers = ref([]);
-const groupMetrics = ['applications', 'hires', 'rejections'];
-const formats = [{ value: 'csv', label: 'CSV' }, { value: 'xlsx', label: 'Excel' }, { value: 'json', label: 'JSON' }, { value: 'pdf', label: 'PDF' }];
+const formats = [
+    { value: ExportFormat.Csv, label: 'CSV' }, { value: ExportFormat.Xlsx, label: 'Excel' },
+    { value: ExportFormat.Json, label: 'JSON' }, { value: ExportFormat.Pdf, label: 'PDF' },
+];
+const groupLabels = {
+    [RecruitmentReportGroup.Summary]: 'employer.ui.company-summary',
+    [RecruitmentReportGroup.Month]: 'employer.ui.month',
+    [RecruitmentReportGroup.Job]: 'common.ui.vacancy',
+    [RecruitmentReportGroup.Source]: 'employer.ui.application-source',
+};
 const labels = computed(() => data.value?.labels ?? {});
-const allowed = computed(() => Object.entries(labels.value).filter(([key]) => draft.group === 'summary' || groupMetrics.includes(key)));
+const allowed = computed(() => Object.entries(labels.value).filter(([key]) => draft.group === RecruitmentReportGroup.Summary || groupMetrics.includes(key)));
 const selected = computed(() => chosen.value.filter((key) => allowed.value.some(([allowedKey]) => key === allowedKey)));
 
 function query(format) {
@@ -37,8 +48,8 @@ function preview() {
     submit(async () => {
         const group = draft.group;
         const metrics = [...selected.value];
-        const response = await loadRecruitmentReport({ params: query('json') });
-        if (group === 'summary') {
+        const response = await loadRecruitmentReport({ params: query(ExportFormat.Json) });
+        if (group === RecruitmentReportGroup.Summary) {
             headers.value = ['Metric', 'Value'];
             rows.value = Object.entries(response.data).map(([key, value]) => [labels.value[key], value]);
         } else {
@@ -64,14 +75,12 @@ const { text: uiText } = useLanguageStore();
           <select v-model="draft.job_id" :class="field"><option value="">{{ uiText('employer.ui.all-vacancies') }}</option><option v-for="job in jobs ?? []" :key="job.id" :value="job.id">{{ job.title }}</option></select>
         </label>
         <label class="block space-y-1 text-sm"><span>{{ uiText('employer.ui.group-by') }}</span>
-          <select v-model="draft.group" :class="field">
-            <option value="summary">{{ uiText('employer.ui.company-summary') }}</option><option value="month">{{ uiText('employer.ui.month') }}</option><option value="job">{{ uiText('common.ui.vacancy') }}</option><option value="source">{{ uiText('employer.ui.application-source') }}</option>
-          </select>
+          <FormSelect v-model="draft.group" :options="Object.values(RecruitmentReportGroup).map(value => ({ value, label: uiText(groupLabels[value]) }))" />
         </label>
         <fieldset class="grid gap-2 sm:grid-cols-2">
           <legend class="mb-2 text-sm font-semibold">{{ uiText('employer.ui.metrics') }}</legend>
           <label v-for="[key, label] in allowed" :key="key" class="flex items-start gap-2 text-sm">
-            <input v-model="chosen" type="checkbox" class="mt-0.5" :value="key">{{ label }}
+            <input v-model="chosen" type="checkbox" class="mt-1" :value="key">{{ label }}
           </label>
         </fieldset>
         <OperationNotice :notice="notice" :problem="problem" />

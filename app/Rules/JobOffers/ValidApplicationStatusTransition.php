@@ -15,14 +15,4 @@ final class ValidApplicationStatusTransition implements ValidationRule
             $fail('recruitment_validation.pipeline.unknown_stage')->translate();
         }
     }
-
-    public static function allows(string $publicStatus, ?string $latestOfferStatus): bool
-    {
-        return match ($latestOfferStatus) {
-            null => true,
-            'sent' => $publicStatus === 'offer',
-            'accepted' => $publicStatus !== 'offer',
-            default => ! in_array($publicStatus, ['offer', 'offer_accepted', 'hired'], true),
-        };
-    }
 }

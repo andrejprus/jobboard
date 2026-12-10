@@ -4,6 +4,7 @@ namespace App\Actions\Users;
 
 use App\Enums\Identity\AdminLevel;
 use App\Enums\Identity\Cabinet;
+use App\Enums\Identity\UserRole;
 use App\Models\Users\User;
 use App\Services\Audit\AuditLogger;
 use App\Services\Identity\BrowserSessions;
@@ -23,13 +24,14 @@ final readonly class ChangeUserRole
     public function handle(User $actor, User $target, Cabinet $role, ?AdminLevel $level): void
     {
         $this->administration->withTarget($actor, $target, function (User $account) use ($role, $level): void {
-            $before = ['role' => $account->cabinet(), 'level' => $account->admin_level?->value];
-            $after = ['role' => $role->value, 'level' => $role === Cabinet::Admin ? $level?->value : null];
-            if ($before === $after) {
+            $previousRole = $account->cabinetType();
+            $previousLevel = $account->admin_level;
+            $nextLevel = $role === Cabinet::Admin ? $level : null;
+            if ($previousRole === $role && $previousLevel === $nextLevel) {
                 return;
             }
 
-            if ($after['level'] !== AdminLevel::Owner->value) {
+            if ($nextLevel !== AdminLevel::Owner) {
                 $this->administration->requireAnotherActiveOwner($account);
             }
             if ($role !== Cabinet::Employer && $account->company()->exists()) {
@@ -41,14 +43,18 @@ final readonly class ChangeUserRole
 
             $account->forceFill([
                 'is_admin' => $role === Cabinet::Admin,
-                'admin_level' => $after['level'],
+                'admin_level' => $nextLevel,
                 'role' => match ($role) {
                     Cabinet::Admin => $account->role,
-                    Cabinet::Candidate => 'seeker',
-                    Cabinet::Employer => 'employer',
+                    Cabinet::Candidate => UserRole::Seeker,
+                    Cabinet::Employer => UserRole::Employer,
                 },
             ])->save();
-            $this->audit->record('user.role', $account, ['before' => $before, 'after' => $after, ...$this->sessions->revokeAll($account)]);
+            $this->audit->record('user.role', $account, [
+                'before' => ['role' => $previousRole?->value ?? '', 'level' => $previousLevel?->value],
+                'after' => ['role' => $role->value, 'level' => $nextLevel?->value],
+                ...$this->sessions->revokeAll($account),
+            ]);
         }, changesRole: true);
     }
 }

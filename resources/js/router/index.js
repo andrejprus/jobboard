@@ -6,6 +6,7 @@ import { adminRoutes } from '@/modules/admin/routes'
 import { candidateRoutes } from '@/modules/candidate/routes'
 import { employerRoutes } from '@/modules/employer/routes'
 import { LEGACY_REDIRECTS, homePath, legacyTarget } from '@/modules/audiences'
+import { homeSectionHashes, legalDocuments } from '@/modules/public/nav'
 
 // meta.requiresAuth: any logged-in user; meta.cabinet: only users of that cabinet ('admin' |
 // 'employer' | 'candidate', implies auth, set once on the cabinet's root route and inherited by
@@ -27,7 +28,7 @@ const legacyRoutes = LEGACY_REDIRECTS.map((entry) => ({
 export const routes = [
     {
         path: '/',
-        component: () => import('@/layouts/PublicLayout.vue'),
+        component: () => import('@/components/layouts/PublicLayout.vue'),
         children: [
             { path: '', name: 'home', component: () => import('@/modules/public/pages/HomeView.vue') },
             { path: 'jobs', name: 'jobs', component: () => import('../modules/jobs/pages/JobIndex.vue') },
@@ -37,12 +38,16 @@ export const routes = [
             { path: 'candidates/:id', name: 'candidate-public', component: () => import('../modules/candidate-profile/pages/CandidateDetail.vue') },
             { path: 'about', name: 'about', component: () => import('../modules/public/pages/AboutView.vue') },
             { path: 'contact', name: 'contact', component: () => import('../modules/public/pages/ContactView.vue') },
+            ...legalDocuments.map(({ slug, labelKey }) => ({
+                path: slug, name: slug, props: { slug, labelKey },
+                component: () => import('@/modules/public/pages/LegalDocumentView.vue'),
+            })),
             ...legacyRoutes,
         ],
     },
     {
         path: '/',
-        component: () => import('@/layouts/AuthLayout.vue'),
+        component: () => import('@/components/layouts/AuthLayout.vue'),
         children: [
             { path: 'company-invitation', name: 'company-invitation', component: () => import('../modules/companies/pages/CompanyInvitationView.vue') },
             { path: 'login', name: 'login', component: () => import('../modules/identity/pages/LoginView.vue'), meta: { guestOnly: true } },
@@ -59,7 +64,7 @@ export const routes = [
     },
     {
         path: '/:pathMatch(.*)*',
-        component: () => import('@/layouts/ErrorLayout.vue'),
+        component: () => import('@/components/layouts/ErrorLayout.vue'),
         children: [
             { path: '', name: 'not-found', component: () => import('../modules/public/pages/NotFoundView.vue') },
         ],
@@ -112,6 +117,7 @@ export async function authGuard(to) {
 
 export function scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition;
+    if (to.name === 'home' && homeSectionHashes.includes(to.hash)) return { el: to.hash };
     // The vacancy page focuses and scrolls to these sections after its data loads.
     if (to.name === 'job-details' && ['#apply', '#report'].includes(to.hash)) return false;
     return { top: 0 };

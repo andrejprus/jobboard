@@ -1,11 +1,11 @@
 <script setup>
 import { loadCandidateDashboard } from '@/modules/candidate/api';
 import { computed } from 'vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiStatCard from '@/components/charts/UiStatCard.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { formatNumber } from '@/localization/format';
-import CandidateActivityMetrics from '@/modules/candidate/components/CandidateActivityMetrics.vue';
+import CandidateActivityMetrics from '@/components/dashboard/CandidateActivityMetrics.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { card, day, link, moment, primary, statusLabel, useCandidateResource } from '../../../composables/candidateWorkspace';
@@ -66,7 +66,7 @@ const lists = computed(() => [
         <section class="grid gap-4 lg:layout-candidate-dashboard">
             <div class="ui-surface p-6 text-strong">
                 <div class="flex items-start justify-between gap-4">
-                    <h2 class="text-card-title font-semibold">{{ t('candidate.ui.profile-completeness') }}</h2>
+                    <h2 class="text-card-title">{{ t('candidate.ui.profile-completeness') }}</h2>
                     <span class="text-3xl font-semibold">{{ completionPercent }}</span>
                 </div>
                 <progress :value="data.completion.percent" max="100" :aria-label="t('candidate.ui.profile-completeness')" class="mt-4 h-3 w-full accent-primary">{{ completionPercent }}</progress>

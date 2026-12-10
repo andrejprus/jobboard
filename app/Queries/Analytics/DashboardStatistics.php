@@ -2,6 +2,7 @@
 
 namespace App\Queries\Analytics;
 
+use App\Enums\Analytics\DashboardPeriod;
 use App\Filters\Geography\LocationFilters;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
@@ -16,7 +17,8 @@ final class DashboardStatistics
     public function read(array $filters, array $location): array
     {
         $now = now();
-        $start = $this->start($filters['period'] ?? 'all', $now);
+        $period = isset($filters['period']) ? DashboardPeriod::from($filters['period']) : DashboardPeriod::All;
+        $start = $this->start($period, $now);
         $hasCanonicalLocation = isset($filters['country_code']) || isset($filters['region_id']) || isset($filters['city_id']);
         $hasLocation = $hasCanonicalLocation || isset($filters['country']) || isset($filters['city']);
         $jobs = $hasCanonicalLocation ? LocationFilters::jobsAt(JobListing::query(), $location)->toBase() : DB::table('job_listings');
@@ -88,13 +90,13 @@ final class DashboardStatistics
         $submitted = (clone $applications)->whereNotNull('resume_path')->count();
 
         $hireIds = Schema::hasTable('recruitment_stage_transitions')
-            ? DB::table('recruitment_stage_transitions')->where('public_status', 'hired')
+            ? DB::table('recruitment_stage_transitions')->where('public_status', \App\Enums\Applications\ApplicationStatus::Hired)
                 ->when($start, fn (Builder $q) => $q->where('created_at', '>=', $start))
                 ->select('application_id')
             : null;
 
         $totalHires = (clone $applications)->where(fn (Builder $q) => $q
-            ->where('status', 'hired')
+            ->where('status', \App\Enums\Applications\ApplicationStatus::Hired)
             ->when($hireIds, fn (Builder $withRecordedHires) => $withRecordedHires->orWhereIn('applications.id', $hireIds)))->count();
 
         return [
@@ -103,7 +105,7 @@ final class DashboardStatistics
                 'companies' => (clone $companies)->count(),
                 'companies_pending' => (clone $companies)->leftJoin('company_admin_reviews', 'company_admin_reviews.company_id', '=', 'companies.id')
                     ->whereNull('verified_at')
-                    ->where(fn (Builder $q) => $q->whereNull('company_admin_reviews.status')->orWhereIn('company_admin_reviews.status', ['pending', 'documents_requested']))->count(),
+                    ->where(fn (Builder $q) => $q->whereNull('company_admin_reviews.status')->orWhereIn('company_admin_reviews.status', [\App\Enums\Companies\CompanyVerificationStatus::Pending, \App\Enums\Companies\CompanyVerificationStatus::DocumentsRequested]))->count(),
                 ...$jobTotals,
                 'applications' => (clone $applications)->count(),
                 'submitted_resumes' => $submitted,
@@ -112,7 +114,7 @@ final class DashboardStatistics
                         ->when($start, fn (Builder $q) => $q->where('created_at', '>=', $start))->count()
                     : null,
                 'hires' => $totalHires,
-                'reports_open' => $reports->where('status', 'open')->count(),
+                'reports_open' => $reports->where('status', \App\Enums\Moderation\ReportStatus::Open)->count(),
             ],
             'registrations' => $registrations,
             'registration_trend' => $months,
@@ -133,13 +135,13 @@ final class DashboardStatistics
             COUNT(CASE WHEN users.blocked_at IS NULL THEN 1 END) AS users_active,
             COUNT(users.blocked_at) AS users_blocked
         ");
-        $periods = ['today', 'week', 'month', 'year'];
+        $periods = [DashboardPeriod::Today, DashboardPeriod::Week, DashboardPeriod::Month, DashboardPeriod::Year];
         foreach ($periods as $period) {
-            $summary->selectRaw("COUNT(CASE WHEN users.created_at >= ? THEN 1 END) AS {$period}", [$this->start($period, $now)]);
+            $summary->selectRaw("COUNT(CASE WHEN users.created_at >= ? THEN 1 END) AS {$period->value}", [$this->start($period, $now)]);
         }
 
         $totals = array_map('intval', (array) $summary->first());
-        $registrations = array_intersect_key($totals, array_flip($periods));
+        $registrations = array_intersect_key($totals, array_flip(array_column($periods, 'value')));
 
         return [array_diff_key($totals, $registrations), $registrations];
     }
@@ -167,14 +169,14 @@ final class DashboardStatistics
         ];
     }
 
-    private function start(string $period, Carbon $now): ?Carbon
+    private function start(DashboardPeriod $period, Carbon $now): ?Carbon
     {
         return match ($period) {
-            'today' => $now->copy()->startOfDay(),
-            'week' => $now->copy()->startOfWeek(),
-            'month' => $now->copy()->startOfMonth(),
-            'year' => $now->copy()->startOfYear(),
-            default => null,
+            DashboardPeriod::Today => $now->copy()->startOfDay(),
+            DashboardPeriod::Week => $now->copy()->startOfWeek(),
+            DashboardPeriod::Month => $now->copy()->startOfMonth(),
+            DashboardPeriod::Year => $now->copy()->startOfYear(),
+            DashboardPeriod::All => null,
         };
     }
 

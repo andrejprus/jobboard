@@ -24,7 +24,7 @@ final class EmployerDashboardResource extends JsonResource
         return [
             'company' => ['id' => $company->id, 'name' => $company->name, 'verified' => $company->verified_at !== null],
             'role' => $dashboard['role'],
-            'metrics' => $dashboard['metrics'] === null ? null : Arr::only($dashboard['metrics'], array_keys(RecruitmentReportDefinition::METRICS)),
+            'metrics' => $dashboard['metrics'] === null ? null : Arr::only($dashboard['metrics'], RecruitmentReportDefinition::values()),
             'latest_applications' => ApplicationEmployerResource::collection($dashboard['latest_applications']),
             'can_manage_jobs' => $dashboard['can_manage_jobs'],
             'vacancies' => $dashboard['vacancies'],

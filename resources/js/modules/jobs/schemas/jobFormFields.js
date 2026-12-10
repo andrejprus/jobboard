@@ -1,3 +1,5 @@
+import { ApplicationMethod, JobContactVisibility, JobPriority, JobWorkMode, SalaryTaxType } from '@/generated/enums';
+import { onSiteWorkFormatCode } from '../utils/jobPresentation';
 import { richTextPlain, safeRichTextUrl } from '@/components/forms/richTextContent';
 
 export const steps = [
@@ -19,18 +21,18 @@ export const taskLists = {
 
 export function defaults() {
     return {
-        title: '', category_id: null, subcategory_id: null, job_type_id: null, language: 'en', work_format: 'onsite', expires_on: null,
-        career_level: null, department_id: null, recruiter_id: null, priority: 'normal', openings: 1,
+        title: '', category_id: null, subcategory_id: null, job_type_id: null, language: 'en', work_format: onSiteWorkFormatCode, expires_on: null,
+        career_level: null, department_id: null, recruiter_id: null, priority: JobPriority.Normal, openings: 1,
         summary: '', description: { type: 'doc', content: [{ type: 'paragraph' }] }, responsibilities: [],
         requirements: [], preferred_qualifications: [], benefits: [], benefit_codes: [], hiring_process: '', hiring_process_document: null, education_level: null,
-        salary: { min: null, max: null, currency: null, period: null, basis: 'unknown', negotiable: false, visible: true },
+        salary: { min: null, max: null, currency: null, period: null, basis: SalaryTaxType.Unknown, negotiable: false, visible: true },
         location: { country: null, region_id: null, city_id: null, city_name: '', address: '', postal_code: '', latitude: null, longitude: null,
             remote_countries: [], relocation: false, visa_sponsorship: false },
         required_skill_ids: [], preferred_skill_ids: [], languages: [], experience_min: null, experience_max: null, certificates: [],
         conditions: { weekly_hours: null, schedule: '', schedule_type: null, contract_type: null, starts_on: null, application_deadline: null,
             probation_months: null, probation_period: null, probation_period_unit: null, business_travel_required: null, travel_percent: null },
-        application: { method: 'internal', external_url: '', resume_required: true, resume_upload_allowed: true, cover_letter_required: false },
-        contact: { visibility: 'hidden', name: '', email: '', phone: '' },
+        application: { method: ApplicationMethod.Internal, external_url: '', resume_required: true, resume_upload_allowed: true, cover_letter_required: false },
+        contact: { visibility: JobContactVisibility.Hidden, name: '', email: '', phone: '' },
         screening_questions: [],
     };
 }
@@ -120,7 +122,7 @@ export function validateStep(step, form, text) {
         }
     }
     if (step === 'location') {
-        if (form.work_format !== 'remote' && !form.location.country) {
+        if (form.work_format !== JobWorkMode.Remote && !form.location.country) {
             messages['location.country'] = [text('jobs.editor.validation.country')];
         }
         const minimum = comparableSalary(form.salary.min);
@@ -149,7 +151,7 @@ export function validateStep(step, form, text) {
             messages['conditions.probation_period_unit'] = [text('jobForm.errors.probationUnit')];
         }
     }
-    if (step === 'application' && form.application.method === 'external' && !safeRichTextUrl(form.application.external_url)) {
+    if (step === 'application' && form.application.method === ApplicationMethod.External && !safeRichTextUrl(form.application.external_url)) {
         messages['application.external_url'] = [text('editor.invalidUrl')];
     }
     return messages;

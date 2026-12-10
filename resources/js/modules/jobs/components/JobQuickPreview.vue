@@ -38,14 +38,14 @@ watch([() => props.slug, retry], async ([slug], _, onCleanup) => {
 <template>
     <aside class="job-quick-preview job-search-panel" aria-labelledby="job-preview-heading">
         <div class="flex items-start justify-between gap-2">
-            <h2 id="job-preview-heading" class="text-card-title font-semibold">{{ t('jobs.search.preview') }}</h2>
+            <h2 id="job-preview-heading" class="text-card-title">{{ t('jobs.search.preview') }}</h2>
             <UiIconButton variant="ghost" size="sm" :label="t('common.ui.close')" @click="emit('close')"><UiIcon name="close" /></UiIconButton>
         </div>
         <StateBlock v-if="pending" state="loading" />
         <StateBlock v-else-if="error" state="error" :message="error" :action-label="t('jobs.search.retry')" @action="retry += 1" />
         <div v-else-if="job" class="space-y-4 wrap-anywhere" aria-live="polite">
             <div>
-                <h3 class="text-card-title font-semibold">{{ job.title }}</h3>
+                <h3 class="text-card-title">{{ job.title }}</h3>
                 <p class="text-sm text-secondary">{{ job.company?.name }}</p>
             </div>
             <ul class="flex flex-wrap gap-2" role="list">

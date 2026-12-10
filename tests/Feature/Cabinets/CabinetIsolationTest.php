@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Cabinets;
 
+use App\Enums\Resumes\ResumeTemplate;
 use App\Models\Applications\Application;
 use App\Models\Jobs\JobListing;
 use App\Models\Settings\UserSetting;
@@ -29,7 +30,7 @@ class CabinetIsolationTest extends TestCase
 
         Sanctum::actingAs($candidate);
         $id = $this->postJson("/api/v1/candidate/jobs/{$job->id}/apply", [
-            'resume' => UploadedFile::fake()->createWithContent('cv.pdf', ResumeDocument::toPdf(['name' => 'Candidate'], 'classic')),
+            'resume' => UploadedFile::fake()->createWithContent('cv.pdf', ResumeDocument::toPdf(['name' => 'Candidate'], ResumeTemplate::Classic)),
         ])->assertCreated()->assertJsonMissingPath('application.resume_path')->json('application.id');
 
         $application = Application::findOrFail($id);

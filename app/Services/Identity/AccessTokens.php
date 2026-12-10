@@ -20,28 +20,35 @@ final class AccessTokens
 
     public function legacy(User $user): string
     {
-        return $this->issue($user, fn (User $current) => $current->createToken('auth_token', $this->availableAbilities($current)))->plainTextToken;
+        return $this->issue($user, fn (User $current) => $current->createToken(
+            'auth_token', array_column($this->availableAbilities($current), 'value'),
+        ))->plainTextToken;
     }
 
     /**
-     * @param  list<string>|null  $requestedAbilities
+     * @param  list<DeviceTokenAbility>|null  $requestedAbilities
      * @return array{token: string, token_type: string, expires_at: string, abilities: list<string>}
      */
     public function forDevice(User $user, string $device, ?array $requestedAbilities = null, bool $readOnlyByDefault = false): array
     {
-        $available = $this->availableAbilities($user);
-        $abilities = $requestedAbilities ?? ($readOnlyByDefault ? $this->availableAbilities($user, writes: false) : $available);
-        if (array_diff($abilities, $available) !== []) {
-            throw ApiProblem::translated(403, 'identity.invalid_token_abilities', code: 'token_abilities_invalid');
-        }
-
         $expiresAt = now()->addDays(30)->startOfSecond();
+        $token = $this->issue($user, function (User $current) use ($device, $requestedAbilities, $readOnlyByDefault, $expiresAt) {
+            $available = $this->availableAbilities($current);
+            $abilities = $requestedAbilities ?? ($readOnlyByDefault ? $this->availableAbilities($current, writes: false) : $available);
+            foreach ($abilities as $ability) {
+                if (! in_array($ability, $available, true)) {
+                    throw ApiProblem::translated(403, 'identity.invalid_token_abilities', code: 'token_abilities_invalid');
+                }
+            }
+
+            return $current->createToken($device, array_column($abilities, 'value'), $expiresAt);
+        });
 
         return [
-            'token' => $this->issue($user, fn (User $current) => $current->createToken($device, $abilities, $expiresAt))->plainTextToken,
+            'token' => $token->plainTextToken,
             'token_type' => 'Bearer',
             'expires_at' => $expiresAt->toISOString(),
-            'abilities' => $abilities,
+            'abilities' => $token->accessToken->abilities,
         ];
     }
 
@@ -87,13 +94,13 @@ final class AccessTokens
         }, attempts: 3);
     }
 
-    /** @return list<string> */
+    /** @return list<DeviceTokenAbility> */
     private function availableAbilities(User $user, bool $writes = true): array
     {
-        $cabinet = $user->cabinet();
+        $cabinet = $user->cabinetType();
         $read = DeviceTokenAbility::forCabinet($cabinet, writes: false);
         $write = $writes ? DeviceTokenAbility::forCabinet($cabinet, writes: true) : null;
 
-        return array_values(array_filter([DeviceTokenAbility::AccountRead->value, $read?->value, $write?->value]));
+        return array_values(array_filter([DeviceTokenAbility::AccountRead, $read, $write]));
     }
 }

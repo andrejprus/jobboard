@@ -9,7 +9,7 @@ import FormField from '@/components/forms/FormField.vue';
 import FormImageUpload from '@/components/forms/FormImageUpload.vue';
 import { button, card, failure, link, primary } from '../../../../composables/candidateWorkspace';
 import { identityFields, identitySections, narrativeLengthErrors } from './editorFields';
-import EditorFields from './EditorFields.vue';
+import EditorFields from '@/components/candidates/EditorFields.vue';
 
 const props = defineProps({
     profile: { type: Object, required: true },
@@ -117,7 +117,7 @@ async function save() {
 
 <template>
     <section :class="card" class="space-y-4">
-        <h2 class="text-section-heading font-semibold text-strong">{{ uiText(identitySections[section]) }}</h2>
+        <h2 class="text-section-heading text-strong">{{ uiText(identitySections[section]) }}</h2>
         <p v-if="section === 'contact'" class="text-sm text-secondary">
             {{ uiText('candidate.ui.sign-in-email') }} <span class="wrap-anywhere font-medium">{{ profile.email }}</span>.
             <RouterLink to="/candidate/privacy" :class="link">{{ uiText('candidate.profile.contactVisibility') }}</RouterLink>

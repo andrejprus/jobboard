@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Jobs;
 
+use App\Enums\Jobs\JobStatus;
 use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Geography\Country;
 use App\Models\JobCategories\Category;
@@ -52,6 +53,27 @@ class JobFormWorkflowTest extends TestCase
         $new = $this->postJson(self::API.'/drafts', ['form' => $form])->assertCreated()->json('data.id');
         $this->postJson(self::API.'/drafts/'.$new.'/publish', ['revision' => 1])->assertUnprocessable()
             ->assertJsonValidationErrors(['form.career_level', 'form.benefit_codes.0']);
+    }
+
+    public function test_editor_publishes_dynamic_work_formats_and_keeps_existing_inactive_codes(): void
+    {
+        Sanctum::actingAs($this->employer());
+        $catalog = DB::table('reference_entries');
+        $catalog->insert(['kind' => 'work_formats', 'code' => 'field_based', 'name' => 'Field based', 'active' => true]);
+        $form = [...$this->complete(), 'work_format' => 'field_based', 'location' => ['country' => 'LT', 'city_name' => 'Vilnius']];
+
+        $draft = $this->postJson(self::API.'/drafts', ['form' => $form])->assertCreated()->json('data.id');
+        $job = $this->postJson(self::API.'/drafts/'.$draft.'/publish', ['revision' => 1])->assertOk()->json('data.published_job');
+        $this->getJson('/api/v1/public/jobs/'.$job['slug'])->assertOk()->assertJsonPath('data.form.work_format', 'field_based');
+
+        $catalog->where(['kind' => 'work_formats', 'code' => 'field_based'])->update(['active' => false]);
+        $editing = $this->postJson(self::API.'/drafts', ['job_id' => $job['id'], 'form' => ['title' => 'Revised position']])
+            ->assertCreated()->json('data.id');
+        $this->postJson(self::API.'/drafts/'.$editing.'/publish', ['revision' => 1, 'intent' => 'save'])->assertOk();
+
+        $new = $this->postJson(self::API.'/drafts', ['form' => $form])->assertCreated()->json('data.id');
+        $this->postJson(self::API.'/drafts/'.$new.'/publish', ['revision' => 1])->assertUnprocessable()
+            ->assertJsonValidationErrors('form.work_format');
     }
 
     public function test_editor_pages_company_departments_and_eligible_recruiters_and_resolves_current_choices(): void
@@ -257,7 +279,7 @@ class JobFormWorkflowTest extends TestCase
             ->assertCreated()->json('data.id');
         $this->postJson(self::API.'/drafts/'.$original.'/publish', ['revision' => 1, 'intent' => 'save'])->assertOk()
             ->assertJsonPath('data.published_job.id', $job->id);
-        $this->assertSame('closed', $job->fresh()->status);
+        $this->assertSame(JobStatus::Closed, $job->fresh()->status);
 
         $duplicate = $this->postJson(self::API.'/jobs/'.$job->id.'/duplicate')->assertCreated()->json('data');
         $this->assertNull($duplicate['job_id']);

@@ -1,9 +1,10 @@
 <script setup>
+import { JobWorkMode } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import { computed, shallowRef } from 'vue';
-import { FormCheckbox, FormField, LocationSelector, FormMultiSelect, FormNumberInput, FormSelect } from '@/components/forms';
+import { FormCheckbox, FormField, FormLocationSelect, FormMultiSelect, FormNumberInput, FormSelect } from '@/components/forms';
 import { UiHeading } from '@/components/ui';
-import JobField from './JobField.vue';
+import JobField from '@/components/jobs/JobField.vue';
 import { useGeographyLabels } from '@/modules/geography/labels';
 import { enumRows, fieldId, optionRows } from '../../schemas/jobFormFields';
 
@@ -42,14 +43,14 @@ const { text: uiText } = useLanguageStore();
   <div class="grid gap-6">
     <section class="grid gap-4">
       <UiHeading as="h2" size="md">{{ text('workLocation') }}</UiHeading>
-      <FormField :id="fieldId('location.country')" :error="locationErrors" :required="form.work_format !== 'remote'">
-        <LocationSelector :model-value="location" :country-label="text('workCountry')" required-level="country"
+      <FormField :id="fieldId('location.country')" :error="locationErrors" :required="form.work_format !== JobWorkMode.Remote">
+        <FormLocationSelect :model-value="location" :country-label="text('workCountry')" required-level="country"
           :region-id="fieldId('location.region_id')" :city-id="fieldId('location.city_id')"
           @update:model-value="updateLocation" @selection-change="updateSelection" />
       </FormField>
       <div class="grid gap-4 sm:grid-cols-2">
         <JobField v-if="acceptsLegacyName" v-model="form.location.city_name" name="location.city_name" :label="text('legacyCity')"
-          :errors="errors" :maxlength="120" :required="form.work_format !== 'remote'" />
+          :errors="errors" :maxlength="120" :required="form.work_format !== JobWorkMode.Remote" />
         <JobField v-model="form.location.address" name="location.address" :label="uiText('jobForm.fields.address')" :errors="errors" :maxlength="255" />
         <JobField v-model="form.location.postal_code" name="location.postal_code" :label="uiText('jobForm.ui.postal-code')" :errors="errors" :maxlength="20" />
         <JobField v-model="form.location.latitude" name="location.latitude" :label="uiText('jobForm.ui.latitude')"

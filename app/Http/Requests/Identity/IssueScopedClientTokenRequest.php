@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Identity;
 
 use App\Enums\Identity\DeviceTokenAbility;
-use Illuminate\Validation\Rule;
 use SanderMuller\FluentValidation\FluentRule;
 
 final class IssueScopedClientTokenRequest extends IssueClientTokenRequest
@@ -13,7 +12,7 @@ final class IssueScopedClientTokenRequest extends IssueClientTokenRequest
         return [
             ...parent::rules(),
             'abilities' => FluentRule::array()->sometimes()->rule('list')->between(1, 3)
-                ->each(FluentRule::string()->required()->distinct()->rule(Rule::in(DeviceTokenAbility::values()))),
+                ->each(FluentRule::string()->required()->distinct()->enum(DeviceTokenAbility::class)),
         ];
     }
 }

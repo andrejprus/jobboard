@@ -2,6 +2,7 @@
 
 namespace App\Queries\Moderation;
 
+use App\Enums\Moderation\ReportStatus;
 use App\Models\Moderation\Report;
 use App\Queries\Audit\AdminHistory;
 use Illuminate\Database\Eloquent\Builder;
@@ -9,7 +10,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 final class ReportedContent
 {
-    public function paginate(?string $status, int $pageSize, int $page): LengthAwarePaginator
+    public function paginate(?ReportStatus $status, int $pageSize, int $page): LengthAwarePaginator
     {
         return $this->query()->when($status, fn (Builder $query) => $query->where('reports.status', $status))
             ->latest('reports.created_at')->latest('reports.id')->paginate($pageSize, page: $page);

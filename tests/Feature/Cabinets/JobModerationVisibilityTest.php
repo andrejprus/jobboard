@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Cabinets;
 
+use App\Enums\Moderation\ModerationStatus;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
-use App\Enums\Moderation\ModerationStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
@@ -49,8 +49,8 @@ class JobModerationVisibilityTest extends TestCase
         $this->assertSame([$this->visible->id], JobListing::visibleTo($noCompany)->pluck('id')->all());
         $this->assertSame([$this->visible->id], JobListing::visibleTo($this->admin())->pluck('id')->all());
         $this->assertEqualsCanonicalizing([$this->visible->id, $this->hidden->id], JobListing::visibleTo($this->owner)->pluck('id')->all());
-        $this->assertSame(ModerationStatus::Hidden->value, $this->hidden->fresh()->moderation_status);
-        $this->assertSame(ModerationStatus::Approved->value, JobListing::factory()->create()->fresh()->moderation_status, 'new jobs default to approved');
+        $this->assertSame(ModerationStatus::Hidden, $this->hidden->fresh()->moderation_status);
+        $this->assertSame(ModerationStatus::Approved, JobListing::factory()->create()->fresh()->moderation_status, 'new jobs default to approved');
     }
 
     public function test_the_public_list_excludes_hidden_jobs(): void
@@ -134,7 +134,7 @@ class JobModerationVisibilityTest extends TestCase
         }
 
         $this->putJson("/api/jobs/{$this->hidden->id}", ['title' => 'Better title'])->assertOk()->assertJsonPath('data.title', 'Better title');
-        $this->assertSame('hidden', $this->hidden->fresh()->moderation_status);
+        $this->assertSame(ModerationStatus::Hidden, $this->hidden->fresh()->moderation_status);
     }
 
     public function test_an_employer_cannot_unhide_a_job_or_set_moderation_fields(): void
@@ -143,7 +143,7 @@ class JobModerationVisibilityTest extends TestCase
 
         $this->putJson("/api/jobs/{$this->hidden->id}", ['moderation_status' => 'approved', 'moderation_note' => '', 'moderated_by' => $this->owner->id])->assertOk();
         $fresh = $this->hidden->fresh();
-        $this->assertSame('hidden', $fresh->moderation_status);
+        $this->assertSame(ModerationStatus::Hidden, $fresh->moderation_status);
         $this->assertSame('internal: fake salary', $fresh->moderation_note);
 
         $payload = [
@@ -153,14 +153,14 @@ class JobModerationVisibilityTest extends TestCase
         ];
         $id = $this->postJson('/api/jobs', $payload)->assertCreated()->json('data.id');
         $created = JobListing::findOrFail($id);
-        $this->assertSame('approved', $created->moderation_status);
+        $this->assertSame(ModerationStatus::Approved, $created->moderation_status);
         $this->assertNull($created->moderation_note);
         $this->assertNull($created->moderated_by);
 
         // Mass assignment ignores the guarded columns; administrators set them with forceFill().
         $job = JobListing::create([...$payload, 'slug' => 'new-job-x', 'company_id' => $this->owner->company->id, 'status' => 'active']
             + ['salary_range' => null]);
-        $this->assertSame('approved', $job->fresh()->moderation_status);
+        $this->assertSame(ModerationStatus::Approved, $job->fresh()->moderation_status);
     }
 
     public function test_verification_columns_of_a_company_are_guarded_and_hidden(): void

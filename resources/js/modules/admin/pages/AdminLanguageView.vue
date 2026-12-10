@@ -3,7 +3,7 @@ import UiButton from '@/components/ui/UiButton.vue';
 import { listManagedLanguages, loadTranslation, publishTranslation, saveManagedLanguage } from '@/modules/admin/api';
 import { onMounted, reactive, ref } from 'vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';

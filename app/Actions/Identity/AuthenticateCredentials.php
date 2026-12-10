@@ -2,9 +2,10 @@
 
 namespace App\Actions\Identity;
 
+use App\Enums\Identity\AuthenticationAttempt;
 use App\Enums\Security\SecurityEventType;
-use App\Exceptions\Identity\AccountSuspended;
 use App\Exceptions\ApiProblem;
+use App\Exceptions\Identity\AccountSuspended;
 use App\Models\Users\User;
 use App\Services\Identity\AuthenticationAttempts;
 use App\Services\Identity\TwoFactorAuthentication;
@@ -25,7 +26,7 @@ final class AuthenticateCredentials
 
     public function handle(string $email, #[\SensitiveParameter] string $password, ?string $ip, #[\SensitiveParameter] ?string $code = null): User
     {
-        $this->attempts->take('login', $email, $ip, perSource: 30, perAccount: 5);
+        $this->attempts->take(AuthenticationAttempt::SignIn, $email, $ip);
         $user = AccountEmail::query($email)->first();
         $passwordMatches = $user
             ? Hash::check($password, $user->password)
@@ -35,7 +36,7 @@ final class AuthenticateCredentials
             $this->security->record(SecurityEventType::LoginFailed, $user, $email, [
                 'reason' => $user ? 'bad_password' : 'unknown_email',
             ]);
-            if ($this->attempts->atAccountLimit('login', $email, 5)) {
+            if ($this->attempts->atAccountLimit(AuthenticationAttempt::SignIn, $email)) {
                 $this->security->record(SecurityEventType::Lockout, $user, $email);
             }
 
@@ -51,7 +52,7 @@ final class AuthenticateCredentials
             $user = $this->verifySecondFactor($user, $code, $ip);
         }
 
-        $this->attempts->clearAccount('login', $email);
+        $this->attempts->clearAccount(AuthenticationAttempt::SignIn, $email);
         User::withoutTimestamps(fn () => $user->forceFill(['last_login_at' => now()])->save());
         $this->security->record(SecurityEventType::LoginSucceeded, $user, $email);
 
@@ -63,7 +64,7 @@ final class AuthenticateCredentials
         if ($code === null) {
             throw ValidationException::withMessages(['two_factor_code' => __('identity.two_factor_required')]);
         }
-        $this->attempts->take('two-factor', $user->email, $ip, perSource: 25, perAccount: 5, decaySeconds: 120);
+        $this->attempts->take(AuthenticationAttempt::SecondFactor, $user->email, $ip);
 
         try {
             $current = DB::transaction(function () use ($user, $code): User {
@@ -83,7 +84,7 @@ final class AuthenticateCredentials
 
             throw $failure;
         }
-        $this->attempts->clearAccount('two-factor', $user->email);
+        $this->attempts->clearAccount(AuthenticationAttempt::SecondFactor, $user->email);
 
         return $current;
     }

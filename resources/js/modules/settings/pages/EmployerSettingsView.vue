@@ -1,10 +1,11 @@
 <script setup>
+import { DigestFrequency, JobStatus } from '@/generated/enums';
 import FormError from '@/components/forms/FormError.vue';
 import { useFieldValidation } from '@/components/forms/validationErrors';
 import { saveEmployerSettings } from '@/modules/settings/api';
 import { useLanguageStore } from '@/stores/language';
 import { reactive, watch } from 'vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import { field, panel, primaryButton, useWorkspaceData, useOperation } from '../../../composables/employerWorkspace';
@@ -33,14 +34,14 @@ const { text: uiText } = useLanguageStore();
       <label class="block space-y-1 text-sm font-medium">
         <span>{{ uiText('employer.ui.digest-frequency') }}</span>
         <select v-model="form.digest" v-bind="validation.attrs('digest')" :class="field">
-          <option value="off">{{ uiText('employer.ui.off') }}</option><option value="daily">{{ uiText('employer.ui.daily') }}</option><option value="weekly">{{ uiText('employer.ui.weekly') }}</option>
+          <option :value="DigestFrequency.Off">{{ uiText('employer.ui.off') }}</option><option :value="DigestFrequency.Daily">{{ uiText('employer.ui.daily') }}</option><option :value="DigestFrequency.Weekly">{{ uiText('employer.ui.weekly') }}</option>
         </select>
       </label>
       <FormError :id="validation.id('digest')" :messages="validation.messages('digest')" />
       <label class="block space-y-1 text-sm font-medium">
         <span>{{ uiText('employer.ui.default-vacancy-visibility') }}</span>
         <select v-model="form.default_job_visibility" v-bind="validation.attrs('default_job_visibility')" :class="field">
-          <option value="active">{{ uiText('common.ui.active') }}</option><option value="closed">{{ uiText('common.ui.closed') }}</option>
+          <option :value="JobStatus.Active">{{ uiText('common.ui.active') }}</option><option :value="JobStatus.Closed">{{ uiText('common.ui.closed') }}</option>
         </select>
       </label>
       <FormError :id="validation.id('default_job_visibility')" :messages="validation.messages('default_job_visibility')" />

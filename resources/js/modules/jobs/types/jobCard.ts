@@ -1,3 +1,4 @@
+import type { JobStatus } from '@/generated/enums';
 import type { JobCardFacts } from '@/types/openapi.generated';
 
 export interface JobCardListing {
@@ -11,7 +12,7 @@ export interface JobCardListing {
     salary_range?: string | null;
     currency?: string | null;
     type?: string | null;
-    status?: string;
+    status?: JobStatus;
     company?: { name: string; logo?: string | null; verified?: boolean } | null;
     skills?: { id: number; name: string }[];
     posted_at?: string | null;

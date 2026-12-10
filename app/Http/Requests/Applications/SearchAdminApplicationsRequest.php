@@ -2,9 +2,10 @@
 
 namespace App\Http\Requests\Applications;
 
+use App\Enums\Applications\ApplicationStatus;
 use App\Http\Requests\Administration\AdminPageRequest;
 use App\Rules\Fields;
-use App\Services\AtsPipeline\RecruitmentStage;
+use Illuminate\Validation\Rules\Enum;
 
 final class SearchAdminApplicationsRequest extends AdminPageRequest
 {
@@ -13,7 +14,10 @@ final class SearchAdminApplicationsRequest extends AdminPageRequest
         return [
             ...parent::rules(),
             'company' => Fields::id()->nullable(),
-            'status' => Fields::text(32)->nullable()->in(RecruitmentStage::PUBLIC_STATUSES),
+            'status' => Fields::text(32)->nullable()->enum(
+                ApplicationStatus::class,
+                static fn (Enum $rule) => $rule->only(ApplicationStatus::PIPELINE),
+            ),
         ];
     }
 }

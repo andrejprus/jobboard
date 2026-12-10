@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Moderation;
 
+use App\Enums\Moderation\ReportPriority;
+use App\Enums\Moderation\ReportStatus;
 use App\Models\Users\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -15,10 +17,10 @@ final class UpdateReportRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'status' => FluentRule::field()->sometimes()->in(['open', 'resolved', 'dismissed']),
-            'resolution_note' => FluentRule::string()->requiredIf('status', 'resolved', 'dismissed')->nullable()->max(1000),
+            'status' => FluentRule::enum(ReportStatus::class)->sometimes(),
+            'resolution_note' => FluentRule::string()->requiredIf('status', ReportStatus::Resolved->value, ReportStatus::Dismissed->value)->nullable()->max(1000),
             'assignee_id' => FluentRule::integer()->sometimes()->nullable()->min(1),
-            'priority' => FluentRule::field()->sometimes()->in(['low', 'normal', 'high', 'urgent']),
+            'priority' => FluentRule::enum(ReportPriority::class)->sometimes(),
         ];
     }
 

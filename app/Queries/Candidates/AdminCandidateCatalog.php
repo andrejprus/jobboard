@@ -2,6 +2,7 @@
 
 namespace App\Queries\Candidates;
 
+use App\Enums\Candidates\CandidateAdminStatus;
 use App\Filters\BooleanSearch;
 use App\Models\Users\User;
 use App\Queries\Audit\AdminHistory;
@@ -45,7 +46,7 @@ final class AdminCandidateCatalog
     {
         $search = $filters['search'] ?? null;
         unset($filters['search']);
-        $candidates = $this->users->catalog([...$filters, 'role' => 'candidate'])
+        $candidates = $this->users->catalog([...$filters, 'role' => \App\Enums\Identity\Cabinet::Candidate->value])
             ->with('settings:user_id,data')->withExists('skills')->leftJoin('candidate_profile_reviews', 'candidate_profile_reviews.user_id', '=', 'users.id')
             ->addSelect('candidate_profile_reviews.hidden as profile_hidden');
 
@@ -69,10 +70,11 @@ final class AdminCandidateCatalog
             ]);
         }
 
-        if (($filters['status'] ?? null) === 'hidden') {
+        $status = isset($filters['status']) ? CandidateAdminStatus::from($filters['status']) : null;
+        if ($status === CandidateAdminStatus::Hidden) {
             $candidates->where('candidate_profile_reviews.hidden', true);
         }
-        if (($filters['status'] ?? null) === 'active') {
+        if ($status === CandidateAdminStatus::Active) {
             $candidates->where(fn (Builder $q) => $q
                 ->whereNull('candidate_profile_reviews.hidden')->orWhere('candidate_profile_reviews.hidden', false));
         }

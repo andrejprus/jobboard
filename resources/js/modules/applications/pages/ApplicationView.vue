@@ -1,4 +1,5 @@
 <script setup>
+import { ApplicationStatus } from '@/generated/enums';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { addApplicationNote, assignApplication, markApplicationViewed, moveApplication } from '@/modules/applications/api';
 import { formatScreeningAnswer } from '@/modules/applications/schemas/screening';
@@ -7,11 +8,11 @@ import { useRoute } from 'vue-router';
 import FormField from '@/components/forms/FormField.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import { useReferenceOptions } from '@/components/forms/formCatalog';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
-import OfferPanel from '../../offers/components/OfferPanel.vue';
+import OfferPanel from '@/components/applications/OfferPanel.vue';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import ScorecardPanel from '../../recruitment/components/ScorecardPanel.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
@@ -35,7 +36,7 @@ const closingReason = ref('');
 const reasonCode = ref(null);
 const viewed = ref(null);
 const selectedStage = computed(() => stages.value?.find((item) => item.key === stage.value));
-const closingStage = computed(() => ['closed', 'rejected'].includes(selectedStage.value?.public_status));
+const closingStage = computed(() => [ApplicationStatus.Closed, ApplicationStatus.Rejected].includes(selectedStage.value?.public_status));
 const reasons = useReferenceOptions(() => closingStage.value ? 'rejection_reasons' : null, { locale: () => language.current, valueKey: 'code' });
 const reasonOptions = computed(() => reasons.options.value.map(({ value, label }) => ({ value, label })));
 const reasonName = (code, fallback) => reasonOptions.value.find(({ value }) => value === code)?.label ?? fallback;
@@ -51,7 +52,7 @@ watch(data, (application) => {
     stage.value = application.stage_key ?? '';
     closingReason.value = '';
     reasonCode.value = null;
-    if (application.can_manage && application.status === 'pending' && viewed.value !== application.id) {
+    if (application.can_manage && application.status === ApplicationStatus.Pending && viewed.value !== application.id) {
         viewed.value = application.id;
         submit(() => markApplicationViewed(application.id, {}, { params: params.value }));
     }
@@ -117,7 +118,7 @@ function addNote() {
             <RouterLink :to="scoped(`/employer/candidates/${data.candidate.id}`)" class="mt-4 inline-block text-sm font-semibold text-info">{{ t('employer.ui.professional-profile') }}</RouterLink>
           </section>
 
-          <section v-if="data.can_manage && data.status !== 'withdrawn'" :class="panel" class="space-y-5">
+          <section v-if="data.can_manage && data.status !== ApplicationStatus.Withdrawn" :class="panel" class="space-y-5">
             <form class="space-y-2" @submit.prevent="move">
               <h2 class="font-semibold">{{ t('employer.ui.hiring-stage') }}</h2>
               <label class="block space-y-1 text-sm">

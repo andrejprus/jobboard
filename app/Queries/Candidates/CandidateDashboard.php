@@ -2,6 +2,7 @@
 
 namespace App\Queries\Candidates;
 
+use App\Enums\Notifications\CandidateActivityKind;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use App\Queries\Applications\CandidateApplications;
@@ -58,7 +59,7 @@ final class CandidateDashboard
         $invitedJobs = JobListing::query()->available()
             ->join('candidate_activity_events as event', 'event.subject_id', '=', 'job_listings.id')
             ->join('companies', 'companies.id', '=', 'job_listings.company_id')
-            ->where('event.user_id', $user->id)->where('event.kind', 'application_invite')
+            ->where('event.user_id', $user->id)->where('event.kind', CandidateActivityKind::ApplicationInvite)
             ->groupBy('job_listings.id', 'job_listings.slug', 'job_listings.title', 'companies.name')
             ->orderByRaw('MAX(event.id) DESC')->limit(5)
             ->get(['job_listings.id', 'job_listings.slug', 'job_listings.title', 'companies.name as company']);

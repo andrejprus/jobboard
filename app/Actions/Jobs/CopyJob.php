@@ -24,7 +24,7 @@ final readonly class CopyJob
                 'moderated_by', 'moderated_at', 'moderation_note', 'moderation_status', 'views_count',
             ]);
             $copy->fill([
-                'status' => JobStatus::Closed->value,
+                'status' => JobStatus::Closed,
                 'is_draft' => true,
                 'slug' => Str::slug($current->title).'-'.Str::lower(Str::random(6)),
             ])->save();

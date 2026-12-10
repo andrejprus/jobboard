@@ -1,5 +1,6 @@
 import { computed, nextTick, onScopeDispose, reactive, ref, watch } from 'vue';
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
+import { JobDraftStatus, JobFormIntent } from '@/generated/enums';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
 import { jobEditorApi } from '../api/editor';
@@ -114,7 +115,7 @@ export function useJobForm() {
             optionsLocale = locale;
             options.value = catalog.data;
             accept(record.data);
-            if (activeJob.value && route.query.intent === 'publish') stage.value = 'preview';
+            if (activeJob.value && route.query.intent === JobFormIntent.Publish) stage.value = 'preview';
             editorScope = scope;
             startNewSession();
             initialized.value = true;
@@ -127,7 +128,7 @@ export function useJobForm() {
 
     function schedule() {
         clearTimeout(timer);
-        if (!dirty.value || !editable.value || publishing.value || draftStatus.value === 'published') return;
+        if (!dirty.value || !editable.value || publishing.value || draftStatus.value === JobDraftStatus.Published) return;
         timer = setTimeout(() => persist().catch(() => undefined), AUTOSAVE_MS);
     }
 
@@ -186,7 +187,7 @@ export function useJobForm() {
 
     async function persist({ report = false } = {}) {
         clearTimeout(timer);
-        if (!editable.value || draftStatus.value === 'published') return null;
+        if (!editable.value || draftStatus.value === JobDraftStatus.Published) return null;
         const editor = controller;
         if (inFlight) {
             await inFlight;
@@ -220,7 +221,7 @@ export function useJobForm() {
                 : jobEditorApi.create(data, activeJob.value, clientKey, context);
             let { data: record } = await request;
             if (!current()) return null;
-            if (record.reused && record.status === 'draft') {
+            if (record.reused && record.status === JobDraftStatus.Draft) {
                 const response = await jobEditorApi.update(record.id, record.revision, data, context);
                 record = response.data;
                 if (!current()) return null;
@@ -271,7 +272,7 @@ export function useJobForm() {
                 id = await persist({ report: true });
             } while (id && dirty.value);
             if (!id || editor.signal.aborted) return;
-            const response = await jobEditorApi.publish(id, revision.value, activeJob.value && !reopen ? 'save' : 'publish', { params: params.value });
+            const response = await jobEditorApi.publish(id, revision.value, activeJob.value && !reopen ? JobFormIntent.Save : JobFormIntent.Publish, { params: params.value });
             if (editor.signal.aborted) return;
             accept(response.data);
             if (response.data.published_job?.id) {

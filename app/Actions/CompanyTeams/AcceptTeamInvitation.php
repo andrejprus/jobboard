@@ -3,7 +3,6 @@
 namespace App\Actions\CompanyTeams;
 
 use App\Data\CompanyTeams\TeamMemberData;
-use App\Enums\CompanyTeams\TeamMemberRole;
 use App\Exceptions\ApiProblem;
 use App\Models\Companies\Company;
 use App\Models\CompanyTeams\CompanyInvitation;
@@ -30,7 +29,7 @@ final readonly class AcceptTeamInvitation
             $account = User::query()->findOrFail($recipient->id);
             abort_unless($account->isEmployer() && ! $account->isBlocked() && $account->hasVerifiedEmail(), 403);
             abort_unless($invitation->email === mb_strtolower($account->email), 404);
-            ApiProblem::when($invitation->status() !== 'pending', 410, 'recruitment_validation.team.invitation_unavailable');
+            ApiProblem::when($invitation->status()->isTerminal(), 410, 'recruitment_validation.team.invitation_unavailable');
 
             $inviter = User::find($invitation->invited_by);
             ApiProblem::when(! $inviter || ! CompanyAccess::hasAbility($inviter, $company, CompanyAccess::TEAM_MANAGE),
@@ -39,7 +38,7 @@ final readonly class AcceptTeamInvitation
             ApiProblem::when($member->exists || CompanyAccess::isOwner($account, $company), 409, 'recruitment_validation.team.duplicate_member');
             $member->forceFill(['active' => true, 'permissions' => [], 'joined_at' => now()]);
             $changes = TeamMemberData::fromValidated(array_replace($invitation->member_data, ['active' => true]));
-            $member = $this->members->persist($inviter, $company, $member, TeamMemberRole::from($invitation->role), $changes, $account);
+            $member = $this->members->persist($inviter, $company, $member, $invitation->role, $changes, $account);
             $invitation->update(['accepted_at' => now()]);
 
             return $member;

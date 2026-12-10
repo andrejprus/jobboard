@@ -12,13 +12,14 @@ enum DeviceTokenAbility: string
     case AdminRead = 'admin:read';
     case AdminWrite = 'admin:write';
 
-    public static function forCabinet(string $cabinet, bool $writes): ?self
+    public static function forCabinet(?Cabinet $cabinet, bool $writes): ?self
     {
-        if (Cabinet::tryFrom($cabinet) === null) {
-            return null;
-        }
-
-        return self::from($cabinet.($writes ? ':write' : ':read'));
+        return match ($cabinet) {
+            Cabinet::Candidate => $writes ? self::CandidateWrite : self::CandidateRead,
+            Cabinet::Employer => $writes ? self::EmployerWrite : self::EmployerRead,
+            Cabinet::Admin => $writes ? self::AdminWrite : self::AdminRead,
+            null => null,
+        };
     }
 
     /** @return list<string> */

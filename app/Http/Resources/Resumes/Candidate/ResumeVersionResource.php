@@ -20,7 +20,7 @@ final class ResumeVersionResource extends JsonResource
             'id' => $this->id,
             'version' => $this->version,
             'name' => $this->original_name,
-            'format' => $this->format,
+            'format' => $this->format->value,
             'language' => $this->language,
             'size_bytes' => $this->size_bytes,
             'created_at' => $this->created_at?->toIso8601String(),
@@ -28,11 +28,9 @@ final class ResumeVersionResource extends JsonResource
             'downloads' => $this->whenAggregated('accessHistory', 'downloads', 'sum', default: 0),
             'views' => $this->whenAggregated('accessHistory', 'views', 'sum', default: 0),
             'access_history' => $this->access_history ?? [],
-            'template' => $this->template,
+            'template' => $this->template?->value,
             'download_url' => route('audience.candidate.resumes.versions.download', $parameters, false),
-            'preview_url' => in_array($this->format, ['html', 'pdf', 'docx'], true)
-                ? route('audience.candidate.resumes.versions.download', $parameters + ['preview' => 1], false)
-                : null,
+            'preview_url' => route('audience.candidate.resumes.versions.download', $parameters + ['preview' => 1], false),
             'pdf_url' => $this->content && $this->template
                 ? route('audience.candidate.resumes.versions.pdf', $parameters, false)
                 : null,

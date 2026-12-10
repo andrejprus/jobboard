@@ -2,7 +2,7 @@ import { setup } from '@storybook/vue3-vite';
 import { expect } from 'storybook/test';
 import { h, ref } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
-import JobCard from '@/modules/jobs/components/JobCard.vue';
+import JobCard from '@/components/jobs/JobCard.vue';
 import { narrowViewport } from '../ui/storyExamples';
 
 const Destination = { render: () => null };

@@ -14,7 +14,7 @@ final class ModerateCompanyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'action' => FluentRule::field()->required()->in(array_column(CompanyReviewAction::cases(), 'value')),
+            'action' => FluentRule::field()->required()->enum(CompanyReviewAction::class),
             'note' => FluentRule::string()->requiredIf('action', 'reject', 'request_documents', 'restrict')->nullable()->max(1000),
         ];
     }

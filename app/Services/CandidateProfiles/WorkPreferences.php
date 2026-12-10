@@ -40,13 +40,7 @@ final class WorkPreferences
         'job_search_status' => null,
     ];
 
-    public const SALARY_PERIODS = ['hourly', 'daily', 'weekly', 'monthly', 'yearly'];
-
     public const LEGACY_PERIODS = ['hour' => 'hourly', 'day' => 'daily', 'week' => 'weekly', 'month' => 'monthly', 'year' => 'yearly'];
-
-    public const SEARCH_STATUSES = ['active_search', 'open_to_offers', 'temporarily_unavailable', 'not_interested'];
-
-    public const REMOTE_PREFERENCES = ['preferred', 'required', 'not_preferred'];
 
     public function read(User $user): array
     {

@@ -4,7 +4,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import UiChart from '@/components/charts/UiChart.vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiStatCard from '@/components/charts/UiStatCard.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
 import { field, secondaryButton, useWorkspaceData } from '../../../composables/employerWorkspace';

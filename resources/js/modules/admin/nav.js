@@ -1,3 +1,5 @@
+import { workspaceLinks } from '../../components/navigation/workspaceLinks.ts';
+
 export const navSections = [
     {
         id: 'overview',
@@ -44,7 +46,7 @@ export const navSections = [
         label: 'Platform',
         items: [
             { id: 'backup', icon: 'backup', label: 'Backup', to: '/admin/backup', status: 'ready', ability: 'admin.technical' },
-            { id: 'settings', icon: 'settings', label: 'Settings', to: '/admin/settings', status: 'ready', ability: 'admin.settings' },
+            { id: 'settings', ...workspaceLinks.admin.profile, label: 'Settings', status: 'ready' },
         ],
     },
 ];

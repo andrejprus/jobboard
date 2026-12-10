@@ -2,7 +2,7 @@
 
 namespace App\Rules\Resumes;
 
-use App\Models\Resumes\Resume;
+use App\Enums\Resumes\ResumeVisibility;
 use App\Rules\Fields;
 use App\Services\Localization\ManagedLanguage;
 use Closure;
@@ -45,6 +45,6 @@ final class ResumeFields
 
     public static function visibility(): FieldRule
     {
-        return FluentRule::field()->in(Resume::ACCEPTED_VISIBILITIES);
+        return FluentRule::enum(ResumeVisibility::class);
     }
 }

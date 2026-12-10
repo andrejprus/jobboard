@@ -7,20 +7,22 @@ import FormDatePicker from '@/components/forms/FormDatePicker.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
-import LocationSelector from '@/components/forms/LocationSelector.vue';
+import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import { useGeographyLabels } from '@/modules/geography/labels';
 import FormMultiSelect from '@/components/forms/FormMultiSelect.vue';
 import FormNumberInput from '@/components/forms/FormNumberInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import { fetchReferenceOptions } from '@/components/forms/formCatalog';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import SettingsSection from '@/modules/settings/components/SettingsSection.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
+import SettingsSection from '@/components/layouts/SettingsSection.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
-import { fieldDefaults, references, remotePreferences, salaryPeriods, salaryTaxTypes, searchStatuses, willingness } from '../schemas/workPreferences';
+import EnumSelect from '@/components/forms/EnumSelect.vue';
+import { PublicEnumGroup } from '@/generated/enums';
+import { fieldDefaults, references, remotePreferences, salaryPeriodKeys, salaryTaxTypes, searchStatusKeys, willingness } from '../schemas/workPreferences';
 
 const language = useLanguageStore();
 const { text: uiText } = language;
@@ -241,7 +243,7 @@ onUnmounted(() => catalogRequest?.abort());
 
         <SettingsSection :title="geoText('location')">
           <FormField id="preferred_countries" :error="locationFields.flatMap(({ kind }) => matches(`preferred_${kind}`))">
-            <LocationSelector v-model="locationChoice" @selection-change="locationDetails = $event" />
+            <FormLocationSelect v-model="locationChoice" @selection-change="locationDetails = $event" />
           </FormField>
           <UiButton variant="secondary" :disabled="!canAddLocation" @click="addLocation">{{ geoText('addPreference') }}</UiButton>
           <div v-for="{ kind } in locationFields" :key="kind">
@@ -324,7 +326,7 @@ onUnmounted(() => catalogRequest?.abort());
               <FormSelect v-model="form.expected_salary_currency" :empty-value="null" :placeholder="uiText('candidate.ui.select-currency')" :options="catalogOptions('expected_salary_currency')" :loading="catalogsLoading" />
             </FormField>
             <FormField id="expected_salary_period" name="expected_salary_period" :label="uiText('common.ui.pay-period')" :error="matches('expected_salary_period')">
-              <FormSelect v-model="form.expected_salary_period" :empty-value="null" :placeholder="uiText('candidate.ui.select-period')" :options="localizedOptions(salaryPeriods)" />
+              <EnumSelect v-model="form.expected_salary_period" :group="PublicEnumGroup.SalaryPeriod" :fallback-keys="salaryPeriodKeys" :empty-value="null" :placeholder="uiText('candidate.ui.select-period')" />
             </FormField>
             <FormField id="expected_salary_tax_type" name="expected_salary_tax_type" :label="uiText('candidate.ui.tax-basis')" :error="matches('expected_salary_tax_type')">
               <FormSelect v-model="form.expected_salary_tax_type" :empty-value="null" :placeholder="uiText('candidate.ui.no-preference')" :options="localizedOptions(salaryTaxTypes)" />
@@ -335,7 +337,7 @@ onUnmounted(() => catalogRequest?.abort());
         <SettingsSection :title="uiText('candidate.ui.availability')">
           <div class="grid gap-4 sm:grid-cols-3">
             <FormField id="job_search_status" name="job_search_status" :label="uiText('candidate.ui.job-search-status')" :description="uiText('candidate.preferences.statusHint')" :error="matches('job_search_status')">
-              <FormSelect v-model="form.job_search_status" :empty-value="null" :placeholder="uiText('candidate.ui.choose-a-status')" :options="localizedOptions(searchStatuses)" />
+              <EnumSelect v-model="form.job_search_status" :group="PublicEnumGroup.JobSearchStatus" :fallback-keys="searchStatusKeys" :empty-value="null" :placeholder="uiText('candidate.ui.choose-a-status')" />
             </FormField>
             <FormField id="availability_date" name="availability_date" :label="uiText('candidate.ui.available-from')" :error="matches('availability_date')">
               <FormDatePicker v-model="form.availability_date" />

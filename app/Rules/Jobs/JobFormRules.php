@@ -2,6 +2,15 @@
 
 namespace App\Rules\Jobs;
 
+use App\Enums\CandidateProfiles\LanguageProficiency;
+use App\Enums\Jobs\ApplicationMethod;
+use App\Enums\Jobs\JobContactVisibility;
+use App\Enums\Jobs\JobPriority;
+use App\Enums\Jobs\JobScheduleType;
+use App\Enums\Jobs\ProbationPeriodUnit;
+use App\Enums\Jobs\SalaryPeriod;
+use App\Enums\Jobs\SalaryTaxType;
+use App\Enums\Jobs\ScreeningQuestionType;
 use App\Queries\JobCategories\NativeReferences;
 use App\Rules\Fields;
 use App\Rules\ValidCurrencyAmount;
@@ -36,11 +45,11 @@ final class JobFormRules
                 fn ($rule) => $rule->rule(Rule::exists('reference_entries', 'id')->where('kind', 'subcategories')->where('active', true))),
             'job_type_id' => $presence(Fields::id())->when($complete, fn ($rule) => $rule->rule(NativeReferences::exists('job_types', 'employment_types'))),
             'language' => $presence($locale()),
-            'work_format' => $presence(FluentRule::field()->in(JobFormValidation::WORK_FORMATS)),
+            'work_format' => $presence($referenceCode()),
             'career_level' => $presence($referenceCode()),
             'department_id' => Fields::id()->nullable(),
             'recruiter_id' => Fields::id()->nullable(),
-            'priority' => $presence(FluentRule::field()->in(JobFormValidation::PRIORITIES)),
+            'priority' => $presence(FluentRule::enum(JobPriority::class)),
             'openings' => $presence(FluentRule::integer()->between(1, 1000)),
             'summary' => Fields::text(500)->nullable(),
             'description' => $presence(FluentRule::array(['type', 'content'])),
@@ -53,8 +62,8 @@ final class JobFormRules
                 'min' => $amount(),
                 'max' => $amount(),
                 'currency' => FluentRule::field()->nullable()->rule(new ValidCurrencyCode),
-                'period' => FluentRule::field()->nullable()->in(JobFormValidation::SALARY_PERIODS),
-                'basis' => FluentRule::field()->nullable()->in(JobFormValidation::SALARY_BASES),
+                'period' => FluentRule::enum(SalaryPeriod::class)->nullable(),
+                'basis' => FluentRule::enum(SalaryTaxType::class)->nullable(),
                 'negotiable' => $bool(),
                 'visible' => $bool(),
             ]),
@@ -78,7 +87,7 @@ final class JobFormRules
             'preferred_skill_ids' => $skills(),
             'languages' => FluentRule::list()->nullable()->max(20)->each(FluentRule::array(['language', 'level', 'required'])->children([
                 'language' => $presence($locale())->rule('distinct'),
-                'level' => $presence(FluentRule::field()->in(['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'native'])),
+                'level' => $presence(FluentRule::enum(LanguageProficiency::class)),
                 'required' => $bool(),
             ])),
             'experience_min' => $bounds(0, 60),
@@ -89,39 +98,39 @@ final class JobFormRules
             ])->nullable()->children([
                 'weekly_hours' => $bounds(1, 168),
                 'schedule' => Fields::text(150)->nullable(),
-                'schedule_type' => FluentRule::field()->nullable()->in(JobFormValidation::SCHEDULE_TYPES),
+                'schedule_type' => FluentRule::enum(JobScheduleType::class)->nullable(),
                 'contract_type' => Fields::text(80)->nullable(),
                 'starts_on' => $date('conditions.starts_on'),
                 'application_deadline' => $date('conditions.application_deadline'),
                 'probation_months' => FluentRule::integer()->between(0, 24)->nullable(),
-                'probation_period' => FluentRule::integer()->between(0, 730)->nullable(),
-                'probation_period_unit' => FluentRule::field()->nullable()->in(array_keys(JobFormValidation::PROBATION_LIMITS)),
+                'probation_period' => FluentRule::integer()->between(0, ProbationPeriodUnit::Days->maximum())->nullable(),
+                'probation_period_unit' => FluentRule::enum(ProbationPeriodUnit::class)->nullable(),
                 'business_travel_required' => FluentRule::boolean()->nullable(),
                 'travel_percent' => FluentRule::integer()->between(0, 100)->nullable(),
             ]),
             'application' => FluentRule::array(['method', 'external_url', 'resume_required', 'resume_upload_allowed', 'cover_letter_required'])->nullable()->children([
-                'method' => FluentRule::field()->nullable()->in(['internal', 'external']),
+                'method' => FluentRule::enum(ApplicationMethod::class)->nullable(),
                 'external_url' => Fields::safeUrl()->nullable(),
                 'resume_required' => $bool(),
                 'resume_upload_allowed' => $bool(),
                 'cover_letter_required' => $bool(),
             ]),
             'contact' => FluentRule::array(['visibility', 'name', 'email', 'phone'])->nullable()->children([
-                'visibility' => FluentRule::field()->nullable()->in(JobFormValidation::CONTACT_VISIBILITIES),
+                'visibility' => FluentRule::enum(JobContactVisibility::class)->nullable(),
                 'name' => Fields::text(150)->nullable(),
                 'email' => Fields::email(254)->nullable(),
                 'phone' => Fields::text(35)->nullable()->rule(new ValidPhoneNumber),
             ]),
-            'screening_questions' => FluentRule::list()->nullable()->max(10)->each(
+            'screening_questions' => FluentRule::list()->nullable()->max(ScreeningQuestions::MAX_QUESTIONS)->each(
                 FluentRule::array(['id', 'label', 'type', 'required', 'choices', 'min', 'max', 'max_length'])->children([
                     'id' => FluentRule::field()->nullable()->rule('distinct')->rule('regex:/^[A-Za-z0-9_-]{1,48}$/D'),
                     'label' => $presence($minTitle(500))->rule('distinct'),
-                    'type' => $presence(FluentRule::field()->in(ScreeningQuestions::TYPES)),
+                    'type' => $presence(FluentRule::enum(ScreeningQuestionType::class)),
                     'required' => $bool(),
-                    'choices' => FluentRule::list()->nullable()->max(30)->each($presence(Fields::text(150))),
-                    'min' => $bounds(-1000000000, 1000000000),
-                    'max' => $bounds(-1000000000, 1000000000),
-                    'max_length' => FluentRule::integer()->between(1, 2000)->nullable(),
+                    'choices' => FluentRule::list()->nullable()->max(ScreeningQuestions::MAX_CHOICES)->each($presence(Fields::text(150))),
+                    'min' => $bounds(-ScreeningQuestions::MAX_ABSOLUTE_NUMBER, ScreeningQuestions::MAX_ABSOLUTE_NUMBER),
+                    'max' => $bounds(-ScreeningQuestions::MAX_ABSOLUTE_NUMBER, ScreeningQuestions::MAX_ABSOLUTE_NUMBER),
+                    'max_length' => FluentRule::integer()->between(1, ScreeningQuestions::MAX_ANSWER_LENGTH)->nullable(),
                 ])
             ),
         ];

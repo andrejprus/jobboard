@@ -35,6 +35,7 @@ jobs:
       - run: npm run lint
       - run: npm run check:format
       - run: npm run audit:dependencies
+      - run: composer enums:check
       - run: npm run check:types
       - run: composer validation:check
       - run: python3 -m unittest discover -s tools/geography -p 'test_*.py'

@@ -1,4 +1,5 @@
 <script setup>
+import { JobCommand, JobFormIntent } from '@/generated/enums';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { bulkChangeJobLifecycle, changeJobLifecycle, duplicateJob, saveMatchingRequirements } from '@/modules/jobs/api';
@@ -13,7 +14,7 @@ import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
 import UiModal from '@/components/overlays/UiModal.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
-import { jobActionLabels } from '../utils/management';
+import { jobActionLabels, jobBulkActions } from '../utils/management';
 
 const props = defineProps({
     job: { type: Object, default: null },
@@ -43,7 +44,7 @@ const recruiterOptions = computed(() => {
 });
 const title = computed(() => action.value ? t(jobActionLabels[action.value]) : t('common.ui.actions'));
 const isBulk = computed(() => props.ids.length > 0);
-const needsConfirmation = computed(() => ['pause', 'close', 'archive', 'extend'].includes(action.value));
+const needsConfirmation = computed(() => jobBulkActions.includes(action.value));
 const salary = computed(() => formatJobSalary(
     props.job?.salary, props.job?.salary_range, props.job?.currency, language.current, t,
 ));
@@ -57,7 +58,7 @@ function choose(next) {
     const id = props.job.id;
     const target = {
         edit: () => scoped(`/employer/jobs/${id}/edit`),
-        publish: () => scoped(`/employer/jobs/${id}/edit`, { intent: 'publish' }),
+        [JobCommand.Publish]: () => scoped(`/employer/jobs/${id}/edit`, { intent: JobFormIntent.Publish }),
         applications: () => scoped('/employer/candidates', { job_id: String(id) }),
         statistics: () => scoped('/employer/analytics', { job_id: String(id) }),
     }[next];
@@ -66,7 +67,7 @@ function choose(next) {
         return router.push(target());
     }
     action.value = next;
-    if (next === 'copy') {
+    if (next === JobCommand.Copy) {
         return submit(async () => {
             const result = await duplicateJob(id, {}, { params: query });
             emit('close');
@@ -81,7 +82,7 @@ function apply() {
             await saveMatchingRequirements(props.job.id, { assigned_to: assignee.value }, { params: query });
         } else {
             const values = { action: action.value };
-            if (action.value === 'extend') {
+            if (action.value === JobCommand.Extend) {
                 const end = new Date(`${expires.value}T23:59:59`);
                 values.expires_at = end.toISOString();
             }
@@ -120,22 +121,22 @@ function apply() {
           {{ t('jobs.search.next') }}
         </UiButton>
       </template>
-      <FormField v-if="action === 'extend'" id="job-manage-expiration" :label="t('employer.ui.new-expiration')" :error="errors.expires_at" required>
+      <FormField v-if="action === JobCommand.Extend" id="job-manage-expiration" :label="t('employer.ui.new-expiration')" :error="errors.expires_at" required>
         <FormDatePicker v-model="expires" :disabled="saving" />
       </FormField>
       <OperationNotice :notice="''" :problem="problem" />
       <div class="flex flex-wrap gap-2">
         <UiButton variant="secondary" :disabled="saving" @click="emit('close')">{{ t('editor.cancel') }}</UiButton>
         <UiButton type="submit" :loading="saving" :loading-label="t('common.ui.loading')"
-          :disabled="action === 'assign' && (recruiters.loading.value || Boolean(recruiters.error.value)) || action === 'extend' && !expires">
+          :disabled="action === 'assign' && (recruiters.loading.value || Boolean(recruiters.error.value)) || action === JobCommand.Extend && !expires">
           {{ action === 'assign' ? t('employer.ui.assign-recruiter') : t('common.ui.apply-action') }}
         </UiButton>
       </div>
     </form>
-    <template v-else-if="action === 'copy'">
+    <template v-else-if="action === JobCommand.Copy">
       <p v-if="saving" role="status">{{ t('common.ui.loading') }}</p>
       <OperationNotice :notice="''" :problem="problem" />
-      <UiButton v-if="problem" variant="secondary" @click="choose('copy')">{{ t('jobs.search.retry') }}</UiButton>
+      <UiButton v-if="problem" variant="secondary" @click="choose(JobCommand.Copy)">{{ t('jobs.search.retry') }}</UiButton>
     </template>
   </UiModal>
 </template>

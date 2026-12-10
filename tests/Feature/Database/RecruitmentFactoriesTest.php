@@ -79,7 +79,7 @@ final class RecruitmentFactoriesTest extends TestCase
 
         $this->assertTrue($offer->application->is($application));
         $this->assertTrue($offer->company->is($application->job->company));
-        $this->assertSame('draft', $offer->displayStatus());
+        $this->assertSame(\App\Enums\JobOffers\OfferStatus::Draft, $offer->displayStatus());
 
         $this->expectException(UniqueConstraintViolationException::class);
 

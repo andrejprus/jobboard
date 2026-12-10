@@ -31,11 +31,13 @@ final readonly class DeleteCandidateAccount
                 'id' => $requestId, 'kind' => PrivacyRequestKind::Deletion->value,
             ]);
             $review = $request->lockForUpdate()->firstOrFail();
+            $currentStatus = PrivacyRequestStatus::tryFrom($review->status);
             $receipt = new PrivacyRequestReceipt($requestId, PrivacyRequestKind::Deletion, PrivacyRequestStatus::Completed);
-            if ($review->status === PrivacyRequestStatus::Completed->value) {
+            if ($currentStatus === PrivacyRequestStatus::Completed) {
                 return $receipt;
             }
-            ApiProblem::unless($review->status === PrivacyRequestStatus::Approved->value, 409, 'admin_validation.deletion_requires_approval');
+            ApiProblem::unless($currentStatus?->canTransitionTo(PrivacyRequestStatus::Completed) === true,
+                409, 'admin_validation.deletion_requires_approval');
 
             $account = User::query()->lockForUpdate()->findOrFail($review->user_id);
             ApiProblem::unless($account->isSeeker(), 409, 'admin_validation.deletion_requires_candidate');

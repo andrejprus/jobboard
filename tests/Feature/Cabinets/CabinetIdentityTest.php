@@ -2,10 +2,11 @@
 
 namespace Tests\Feature\Cabinets;
 
+use App\Enums\Identity\UserRole;
 use App\Models\Jobs\JobListing;
+use App\Models\Settings\UserSetting;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
-use App\Models\Settings\UserSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -21,7 +22,7 @@ class CabinetIdentityTest extends TestCase
 
         $admin = $this->admin();
         $this->assertSame('admin', $admin->cabinet());
-        $this->assertSame('employer', $admin->role, 'the stored role of an admin is only a placeholder');
+        $this->assertSame(UserRole::Employer, $admin->role, 'the stored role of an admin is only a placeholder');
         $this->assertTrue($admin->fresh()->isAdmin());
         $this->assertSame('owner', $admin->fresh()->admin_level->value);
 
@@ -45,7 +46,7 @@ class CabinetIdentityTest extends TestCase
 
         $user->update(['is_admin' => true, 'admin_level' => 'owner']);
         $this->assertFalse($user->fresh()->isAdmin());
-        $this->assertSame('seeker', $user->fresh()->role);
+        $this->assertSame(UserRole::Seeker, $user->fresh()->role);
     }
 
     public function test_registration_accepts_only_seeker_and_employer_and_ignores_admin_fields(): void

@@ -41,7 +41,7 @@ const defaults = useComponentCopy();
 <template>
   <div role="group" :aria-labelledby="labelId" :aria-busy="loading || undefined" class="ui-stat-card rounded-lg bg-surface p-4 shadow-sm ring-1 ring-subtle" data-test="stat-card">
     <p :id="labelId" class="flex items-start gap-2 text-sm font-medium text-secondary">
-      <UiIcon v-if="icon" :name="icon" size="inline" class="mt-0.5 shrink-0" />
+      <UiIcon v-if="icon" :name="icon" size="inline" class="mt-1 shrink-0" />
       <span class="min-w-0 wrap-anywhere"><slot name="label">{{ label }}</slot></span>
     </p>
     <slot v-if="loading" name="loading">

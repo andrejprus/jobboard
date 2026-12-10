@@ -1,5 +1,7 @@
 {
   "operations": {
+    "audience.public.enums.index": {"method": "GET", "uri": "api/v1/public/enums", "schema": "PublicEnumGroupIndex"},
+    "audience.public.enums.show": {"method": "GET", "uri": "api/v1/public/enums/{enumGroup}", "schema": "PublicEnumGroupResponse"},
     "account.register.candidate": {"method": "POST", "uri": "api/v1/account/register/candidate"},
     "account.register.employer": {"method": "POST", "uri": "api/v1/account/register/employer"},
     "account.login": {"method": "POST", "uri": "api/v1/account/login", "request": "CredentialLoginRequest"},
@@ -118,6 +120,11 @@
     "audience.admin.privacy-requests.execute": {"method": "POST", "uri": "api/v1/admin/privacy-requests/{privacyRequest}/execute", "schema": "AccountDeletionResponse", "middleware": ["can:admin.users.delete"]}
   },
   "schemas": {
+    "PublicEnumGroupIndex": {"data": ["@PublicEnumGroupName"]},
+    "PublicEnumGroupName": {"group": "string"},
+    "PublicEnumGroupResponse": {"data": "@PublicEnumGroup"},
+    "PublicEnumGroup": {"group": "string", "options": ["@PublicEnumOption"]},
+    "PublicEnumOption": {"value": "string", "label": "string"},
     "ContactMessageRequest": {"name":"string","email":"string","message":"string"},
     "ContactReceiptResponse": {"data":{"received":"boolean"}},
     "ContactMessage": {"id":"integer","name":"string","email":"string","message":"string","created_at":"string|null","resolved_at":"string|null"},

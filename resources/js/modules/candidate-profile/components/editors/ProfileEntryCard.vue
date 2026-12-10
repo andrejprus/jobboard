@@ -105,11 +105,11 @@ const urlLabels = {
         </div>
 
         <div v-for="key in textSections" :key="key" class="wrap-anywhere text-sm text-secondary">
-            <h4 v-if="isWork" class="mb-1 text-card-title font-medium text-strong">{{ t(narrativeLabels[key]) }}</h4>
+            <h4 v-if="isWork" class="mb-1 text-card-title text-strong">{{ t(narrativeLabels[key]) }}</h4>
             <RichTextContent :value="narrative(key)" />
         </div>
         <div v-if="(isWork || record.type === 'portfolio') && record.skills?.length">
-            <h4 class="mb-1 text-card-title font-medium text-strong">{{ t('components.ui.professional-skills') }}</h4>
+            <h4 class="mb-1 text-card-title text-strong">{{ t('components.ui.professional-skills') }}</h4>
             <ul class="flex flex-wrap gap-2">
                 <li v-for="skill in record.skills" :key="skill.id" class="wrap-anywhere rounded-md bg-info-surface px-2 py-1 text-sm text-info">{{ skill.name }}</li>
             </ul>
@@ -123,13 +123,13 @@ const urlLabels = {
             </template>
         </dl>
         <div v-if="record.evidence?.length" class="text-sm text-secondary">
-            <h4 class="mb-1 text-card-title font-medium text-strong">{{ t('candidate.records.supportingEvidence') }}</h4>
+            <h4 class="mb-1 text-card-title text-strong">{{ t('candidate.records.supportingEvidence') }}</h4>
             <ul class="flex flex-wrap gap-2">
                 <li v-for="item in record.evidence" :key="item.id" class="wrap-anywhere">{{ item.title }}</li>
             </ul>
         </div>
         <div v-if="isWork && details.technologies?.length">
-            <h4 class="mb-1 text-card-title font-medium text-strong">{{ t('candidate.profile.technologies') }}</h4>
+            <h4 class="mb-1 text-card-title text-strong">{{ t('candidate.profile.technologies') }}</h4>
             <p class="wrap-anywhere text-sm text-secondary">{{ details.technologies.join(', ') }}</p>
         </div>
         <div v-if="record.assets?.length" class="space-y-2">

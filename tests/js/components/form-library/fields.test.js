@@ -24,6 +24,7 @@ function modelView(Component, initial, props = {}, slots = {}) {
 describe('shared form controls', () => {
     it('exports the complete requested form library', () => {
         expect(Object.keys(forms).sort()).toEqual(expected.sort());
+        expect(forms.LocationSelector).toBe(forms.FormLocationSelect);
     });
 
     it('wires a native input to its label, description, required flag and error', async () => {

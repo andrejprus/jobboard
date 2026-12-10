@@ -2,13 +2,14 @@ import type { BulkJobActionRequest, BulkJobActionResponse, JobRecruitmentChanges
 import { candidateApi } from '@/api/candidate';
 import api from '@/api/client';
 import { employerApi } from '@/api/employer';
+import type { JobCommand } from '@/generated/enums';
 import type { ApiEnvelope } from '@/types/api';
 import type { RequestOptions } from '@/api/client';
 
 export const addFavorite = (jobId: string | number, ...request: [input?: unknown, options?: RequestOptions]) =>
     candidateApi.put<ApiEnvelope<{ is_favorite: boolean }>>(`/favorites/${jobId}`, ...request);
 
-export const changeJobLifecycle = (jobId: string | number, ...request: [input?: unknown, options?: RequestOptions]) =>
+export const changeJobLifecycle = (jobId: string | number, ...request: [input: { action: JobCommand; expires_at?: string }, options?: RequestOptions]) =>
     employerApi.post<EmployerJobResponse>(`/jobs/${jobId}/actions`, ...request);
 
 export const createJobDepartment = (...request: [input: { name: string }, options?: RequestOptions]) =>

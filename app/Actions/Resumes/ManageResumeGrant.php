@@ -2,9 +2,9 @@
 
 namespace App\Actions\Resumes;
 
+use App\Enums\Notifications\CandidateActivityKind;
 use App\Exceptions\ApiProblem;
 use App\Models\Companies\Company;
-use App\Models\Resumes\Resume;
 use App\Models\Resumes\ResumeGrant;
 use App\Models\Resumes\ResumeVersion;
 use App\Models\Users\User;
@@ -29,7 +29,7 @@ final class ManageResumeGrant
             $company = Company::findOrFail($companyId);
             $candidate = CandidateVisibility::withoutHiddenCompany(User::query()->whereKey($userId), $company);
             ApiProblem::unless(CandidateVisibility::whereField($candidate, 'resume', $company)->exists(), 409, 'career_validation.resume_not_shareable');
-            ApiProblem::unless(in_array($resume->visibility, Resume::DISCOVERABLE, true), 409, 'career_validation.resume_not_shareable');
+            ApiProblem::unless($resume->visibility->isShareable(), 409, 'career_validation.resume_not_shareable');
             $version = $resume->versions()->findOrFail($versionId);
 
             return ResumeGrant::query()->firstOrCreate([
@@ -45,6 +45,6 @@ final class ManageResumeGrant
 
     public function recordAccess(User $actor, Company $company, ResumeVersion $version, bool $preview): void
     {
-        CandidateActivity::record($version->resume->owner, $preview ? 'resume_view' : 'resume_download', $actor, $company, $version->id);
+        CandidateActivity::record($version->resume->owner, $preview ? CandidateActivityKind::ResumeView : CandidateActivityKind::ResumeDownload, $actor, $company, $version->id);
     }
 }

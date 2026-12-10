@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Resumes\Candidate;
 
+use App\Enums\Resumes\ResumeFormat;
 use App\Http\Responses\PrivateFileResponse;
 use App\Models\Resumes\ResumeVersion;
 use App\Services\Applications\ApplicationDocuments;
@@ -19,19 +20,17 @@ final class ResumeFileResponse
         $headers = ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff'];
         if ($preview) {
             $previewHeaders = $headers + [
-                'Content-Type' => $document->format === 'pdf' ? 'application/pdf' : 'text/html; charset=UTF-8',
+                'Content-Type' => $document->format === ResumeFormat::Pdf ? 'application/pdf' : 'text/html; charset=UTF-8',
                 'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; sandbox",
                 'Referrer-Policy' => 'no-referrer',
             ];
-            if ($document->format === 'docx') {
+            if ($document->format === ResumeFormat::Docx) {
                 $html = ResumeDocument::docxPreview($disk->path($document->path), $document->language);
                 abort_if($html === null, 422, __('career_validation.resume_preview_unavailable'));
 
                 return response($html, 200, $previewHeaders);
             }
-            if (in_array($document->format, ['html', 'pdf'], true)) {
-                return $disk->response($document->path, $document->safeFilename(), $previewHeaders);
-            }
+            return $disk->response($document->path, $document->safeFilename(), $previewHeaders);
         }
 
         return PrivateFileResponse::download($document->path, $document->safeFilename());

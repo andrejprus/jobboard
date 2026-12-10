@@ -81,9 +81,9 @@ class ResumeManagerTest extends TestCase
         ])->assertCreated()->json('data');
         $version = $resume['versions'][0]['id'];
         for ($entry = 0; $entry < 24; $entry++) {
-            CandidateActivity::record($owner, $entry % 2 === 0 ? 'resume_download' : 'resume_view', $employer, $employer->company, $version);
+            CandidateActivity::record($owner, $entry % 2 === 0 ? \App\Enums\Notifications\CandidateActivityKind::ResumeDownload : \App\Enums\Notifications\CandidateActivityKind::ResumeView, $employer, $employer->company, $version);
         }
-        CandidateActivity::record($owner, 'profile_view', $employer, $employer->company, $version);
+        CandidateActivity::record($owner, \App\Enums\Notifications\CandidateActivityKind::ProfileView, $employer, $employer->company, $version);
         $path = self::API.'/'.$resume['id'].'/versions/'.$version.'/access-history';
         $first = $this->getJson($path)->assertOk()->assertHeader('Cache-Control', 'no-store, private')
             ->assertJsonCount(20, 'data')->assertJsonPath('data.0.company', $employer->company->name)
@@ -110,7 +110,7 @@ class ResumeManagerTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff')->assertSee('PHP & Laravel');
         $this->get($uploaded['versions'][0]['download_url'])->assertDownload('cv.docx');
 
-        $realPdf = ResumeDocument::toPdf(['name' => 'Candidate'], 'classic');
+        $realPdf = ResumeDocument::toPdf(['name' => 'Candidate'], \App\Enums\Resumes\ResumeTemplate::Classic);
         $this->post(self::API, [...$metadata, 'file' => UploadedFile::fake()
             ->createWithContent('cv.pdf', ReportFile::pdf([['PHP/JS and SQL']]))], $headers)->assertCreated();
         foreach ([

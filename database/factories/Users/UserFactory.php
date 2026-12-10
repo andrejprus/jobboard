@@ -2,8 +2,9 @@
 
 namespace Database\Factories\Users;
 
-use App\Models\Users\User;
 use App\Enums\Identity\AdminLevel;
+use App\Enums\Identity\UserRole;
+use App\Models\Users\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -30,7 +31,7 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
-            'role' => 'seeker',
+            'role' => UserRole::Seeker,
             'remember_token' => Str::random(10),
         ];
     }
@@ -40,7 +41,7 @@ class UserFactory extends Factory
      */
     public function seeker(): static
     {
-        return $this->state(fn (array $attributes) => ['role' => 'seeker']);
+        return $this->state(fn (array $attributes) => ['role' => UserRole::Seeker]);
     }
 
     /**
@@ -48,7 +49,7 @@ class UserFactory extends Factory
      */
     public function employer(): static
     {
-        return $this->state(fn (array $attributes) => ['role' => 'employer']);
+        return $this->state(fn (array $attributes) => ['role' => UserRole::Employer]);
     }
 
     /**
@@ -58,9 +59,9 @@ class UserFactory extends Factory
     public function admin(AdminLevel|string $level = AdminLevel::Owner): static
     {
         return $this->state(fn (array $attributes) => [
-            'role' => 'employer',
+            'role' => UserRole::Employer,
             'is_admin' => true,
-            'admin_level' => $level instanceof AdminLevel ? $level->value : $level,
+            'admin_level' => $level instanceof AdminLevel ? $level : AdminLevel::from($level),
         ]);
     }
 

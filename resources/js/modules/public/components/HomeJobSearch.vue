@@ -6,7 +6,7 @@ import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
-import JobSearchCatalog from '@/modules/jobs/components/JobSearchCatalog.vue';
+import JobSearchCatalog from '@/components/jobs/JobSearchCatalog.vue';
 import { fetchGeography } from '@/modules/geography/api';
 import { useLanguageStore } from '@/stores/language';
 

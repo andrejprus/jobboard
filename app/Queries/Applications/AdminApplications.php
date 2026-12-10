@@ -2,6 +2,7 @@
 
 namespace App\Queries\Applications;
 
+use App\Enums\Applications\ApplicationStatus;
 use App\Models\Applications\Application;
 use App\Services\Applications\ApplicationDocuments;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\Schema;
 final class AdminApplications
 {
     /** @return LengthAwarePaginator<int, Application> */
-    public function page(array $filters, int $pageSize): LengthAwarePaginator
+    public function page(array $filters, int $pageSize, ?ApplicationStatus $status): LengthAwarePaginator
     {
         $query = Application::query()->select('applications.*')->with(['job:id,title,company_id', 'job.company:id,name']);
 
@@ -25,7 +26,7 @@ final class AdminApplications
             $query->whereHas('job', fn (Builder $q) => $q->where('company_id', $company));
         }
 
-        if ($status = ($filters['status'] ?? null)) {
+        if ($status !== null) {
             $query->whereRaw($hasCases
                 ? 'COALESCE(recruitment_cases.public_status, applications.status) = ?'
                 : 'applications.status = ?', [$status]);

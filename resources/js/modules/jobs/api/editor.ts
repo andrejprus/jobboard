@@ -1,4 +1,5 @@
 import { employerApi } from '@/api/employer';
+import type { JobFormIntent } from '@/generated/enums';
 import type { ApiEnvelope } from '@/types/api';
 import type { JobEditorDraft, JobEditorOptions, JobEditorQuery } from '../types/editor';
 
@@ -16,7 +17,7 @@ export const jobEditorApi = {
         employerApi.post<DraftResponse>(`${base}/drafts`, { form, job_id: jobId, client_key: clientKey }, context),
     update: (id: number, revision: number | null, form: EditData, context: Request) =>
         employerApi.patch<DraftResponse>(`${base}/drafts/${id}`, { revision, form }, context),
-    publish: (id: number, revision: number | null, intent: 'save' | 'publish', context: Request) =>
+    publish: (id: number, revision: number | null, intent: JobFormIntent, context: Request) =>
         employerApi.post<DraftResponse>(`${base}/drafts/${id}/publish`, { revision, intent }, context),
     deleteDraft: (id: number, revision: number, context: Request) =>
         employerApi.delete(`${base}/drafts/${id}`, { ...context, data: { revision } }),

@@ -2,7 +2,9 @@
 
 namespace App\Actions\JobOffers;
 
+use App\Enums\Applications\ApplicationStatus;
 use App\Enums\JobOffers\OfferAction;
+use App\Enums\JobOffers\OfferStatus;
 use App\Exceptions\ApiProblem;
 use App\Models\JobOffers\RecruitmentOffer;
 use App\Queries\JobOffers\RecruitmentOffers;
@@ -24,11 +26,11 @@ final readonly class ChangeRecruitmentOfferState
             $offer = RecruitmentOffers::forApplication($application, $scope->company->id)->findOrFail($offerId);
             $this->offers->assertRevision($offer, $revision);
             if ($action === OfferAction::Withdraw) {
-                ApiProblem::unless(in_array($offer->displayStatus(), ['draft', 'pending', 'approved', 'sent'], true), 409, 'recruitment_offers.invalid_state');
-                $this->offers->changeState($offer, 'withdrawn', $scope->actor->id);
+                ApiProblem::unless($offer->displayStatus()->canTransitionTo(OfferStatus::Withdrawn), 409, 'recruitment_offers.invalid_state');
+                $this->offers->changeState($offer, OfferStatus::Withdrawn, $scope->actor->id);
                 if ($offer->sent_at) {
                     $this->offers->closePublicOffer($offer, $application, $scope->actor->id);
-                    $this->offers->notify($application, 'withdrawn');
+                    $this->offers->notify($application, OfferStatus::Withdrawn);
                 }
 
                 return $offer;
@@ -43,8 +45,8 @@ final readonly class ChangeRecruitmentOfferState
             }
             $this->offers->changeState($offer, $to, $scope->actor->id);
             if ($action === OfferAction::Send) {
-                $this->offers->publicStatus($offer, $application, $scope->actor->id, 'offer');
-                $this->offers->notify($application, 'sent');
+                $this->offers->publicStatus($offer, $application, $scope->actor->id, ApplicationStatus::Offer);
+                $this->offers->notify($application, OfferStatus::Sent);
             }
 
             return $offer;

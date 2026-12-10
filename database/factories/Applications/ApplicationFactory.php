@@ -2,6 +2,7 @@
 
 namespace Database\Factories\Applications;
 
+use App\Enums\Applications\ApplicationStatus;
 use App\Models\Applications\Application;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
@@ -24,7 +25,7 @@ class ApplicationFactory extends Factory
             'user_id' => User::factory()->seeker(),
             'resume_path' => 'resumes/'.$this->faker->uuid().'.pdf',
             'cover_letter' => $this->faker->paragraph(),
-            'status' => 'pending',
+            'status' => ApplicationStatus::Pending,
         ];
     }
 }

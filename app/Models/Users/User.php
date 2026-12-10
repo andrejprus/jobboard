@@ -4,6 +4,8 @@ namespace App\Models\Users;
 
 use App\Enums\Identity\AdminLevel;
 use App\Enums\Identity\Cabinet;
+use App\Enums\Identity\UserRole;
+use App\Enums\Users\AccountStatus;
 use App\Models\Applications\Application;
 use App\Models\CandidateProfiles\Profile;
 use App\Models\CandidateProfiles\ProfileEntry;
@@ -76,6 +78,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => UserRole::class,
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'array',
             'two_factor_last_step' => 'integer',
@@ -98,7 +101,12 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function cabinet(): string
     {
-        return $this->isAdmin() ? Cabinet::Admin->value : (Cabinet::forRole($this->role)?->value ?? '');
+        return $this->cabinetType()?->value ?? '';
+    }
+
+    public function cabinetType(): ?Cabinet
+    {
+        return $this->isAdmin() ? Cabinet::Admin : $this->role?->cabinet();
     }
 
     public function sendEmailVerificationNotification(): void
@@ -118,17 +126,22 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function isEmployer(): bool
     {
-        return $this->cabinet() === Cabinet::Employer->value;
+        return $this->cabinetType() === Cabinet::Employer;
     }
 
     public function isSeeker(): bool
     {
-        return $this->cabinet() === Cabinet::Candidate->value;
+        return $this->cabinetType() === Cabinet::Candidate;
     }
 
     public function isBlocked(): bool
     {
         return $this->blocked_at !== null || $this->account_deleted_at !== null;
+    }
+
+    public function accountStatus(): AccountStatus
+    {
+        return $this->isBlocked() ? AccountStatus::Blocked : AccountStatus::Active;
     }
 
     public function twoFactorEnabled(): bool
@@ -141,7 +154,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function scopeCandidates(Builder $query): void
     {
-        $query->where('role', 'seeker')->where('is_admin', false);
+        $query->where('role', UserRole::Seeker)->where('is_admin', false);
     }
 
     /**
@@ -149,7 +162,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function scopeEmployers(Builder $query): void
     {
-        $query->where('role', 'employer')->where('is_admin', false);
+        $query->where('role', UserRole::Employer)->where('is_admin', false);
     }
 
     /**

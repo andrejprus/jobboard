@@ -3,6 +3,7 @@
 namespace App\Actions\Interviews;
 
 use App\Enums\Interviews\InterviewStatus;
+use App\Exceptions\ApiProblem;
 use App\Models\Interviews\RecruitmentInterview;
 use App\Queries\Interviews\InterviewQuery;
 use App\Services\CompanyTeams\CompanyAccess;
@@ -18,8 +19,9 @@ final readonly class CancelInterview
     {
         return DB::transaction(function () use ($scope, $id) {
             $record = $this->query->companyInterviews($scope, CompanyAccess::INTERVIEWS_MANAGE)->lockForUpdate()->findOrFail($id);
-            if ($record->status !== InterviewStatus::Cancelled->value) {
-                $record->update(['status' => InterviewStatus::Cancelled->value, 'proposed_at' => null]);
+            if ($record->status !== InterviewStatus::Cancelled) {
+                ApiProblem::unless($record->status->canTransitionTo(InterviewStatus::Cancelled), 409, 'recruitment_validation.interview.closed');
+                $record->update(['status' => InterviewStatus::Cancelled, 'proposed_at' => null]);
                 RecruitmentActivity::record($scope->company->id, $scope->actor->id, 'interview.cancelled', 'interview', $record->id);
             }
 

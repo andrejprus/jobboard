@@ -71,4 +71,18 @@ test('employer searches, reviews, assigns and pauses vacancies in the management
     await expect(page).toHaveURL(new RegExp(`/employer/jobs/${first.id}$`));
     await expect(page.getByRole('heading', { name: 'Operations E2E Alpha', exact: true })).toBeVisible();
 
+    await page.goto('/employer/jobs?search=Operations%20E2E&per_page=1&sort=title&direction=asc');
+    await main.getByRole('button', { name: 'Cards', exact: true }).click();
+    const pagination = main.getByRole('navigation', { name: 'Pagination' });
+    const previous = pagination.getByRole('button', { name: 'Previous', exact: true });
+    const next = pagination.getByRole('button', { name: 'Next', exact: true });
+    await expect(main.getByTestId('job-management-card')).toContainText('Operations E2E Alpha');
+    await expect(previous).toBeDisabled();
+    await expect(next).toHaveCSS('min-height', '44px');
+    await next.press('Enter');
+    await expect(page).toHaveURL(/[?&]page=2(?:&|$)/);
+    await expect(main.getByTestId('job-management-card')).toContainText('Operations E2E Beta');
+    await expect(next).toBeDisabled();
+    await previous.press('Enter');
+    await expect(main.getByTestId('job-management-card')).toContainText('Operations E2E Alpha');
 });

@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import LocationSelector from '@/components/forms/LocationSelector.vue';
+import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import AdminGeographyView from '@/modules/admin/pages/AdminGeographyView.vue';
 import GeographyEditor from '@/modules/geography/components/GeographyEditor.vue';
 import api from '@/api/client';
@@ -47,7 +47,7 @@ function respond(url, { params } = {}) {
 
 function selected(modelValue = { country: null, region: null, city: null }, props = {}, pinia = createPinia()) {
     let wrapper;
-    wrapper = mount(LocationSelector, {
+    wrapper = mount(FormLocationSelect, {
         props: { modelValue, id: 'my-location', 'onUpdate:modelValue': (value) => wrapper.setProps({ modelValue: value }), ...props },
         global: { plugins: [pinia] },
     });
@@ -68,7 +68,22 @@ beforeEach(() => {
     api.get.mockImplementation(async (...args) => respond(...args));
 });
 
-describe('LocationSelector', () => {
+describe('FormLocationSelect', () => {
+    it('labels the location group and disables it only while unavailable', async () => {
+        const wrapper = selected(undefined, { label: 'Work location', loading: true });
+        const group = wrapper.get('fieldset');
+        expect(group.get('legend').text()).toBe('Work location');
+        expect(group.element.disabled).toBe(true);
+        expect(group.attributes('aria-busy')).toBe('true');
+
+        await wrapper.setProps({ loading: false, readonly: true });
+        expect(group.element.disabled).toBe(false);
+        expect(group.attributes('aria-busy')).toBeUndefined();
+        expect(wrapper.get('[role="combobox"]').element.readOnly).toBe(true);
+        await flushPromises();
+        wrapper.unmount();
+    });
+
     it('uses the interface language for labels and the requested locale for location names', async () => {
         const pinia = createPinia();
         const language = useLanguageStore(pinia);

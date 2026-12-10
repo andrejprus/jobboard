@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Jobs;
 
+use App\Enums\Interviews\InterviewStatus;
+use App\Enums\Jobs\JobLifecycle;
 use App\Models\Applications\Application;
 use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Interviews\RecruitmentInterview;
@@ -33,8 +35,8 @@ final class JobManagementTest extends TestCase
         ]);
         $application = Application::factory()->for($role, 'job')->create(['status' => 'hired']);
         DB::table('candidate_favorites')->insert(['job_id' => $role->id, 'user_id' => $application->user_id, 'created_at' => now()]);
-        RecruitmentInterview::factory()->for($application)->for($company)->create(['status' => 'confirmed']);
-        RecruitmentInterview::factory()->for($application)->for($company)->create(['status' => 'cancelled']);
+        RecruitmentInterview::factory()->for($application)->for($company)->create(['status' => InterviewStatus::Accepted]);
+        RecruitmentInterview::factory()->for($application)->for($company)->create(['status' => InterviewStatus::Cancelled]);
         DB::table('recruitment_stage_transitions')->insert([
             'application_id' => $application->id, 'company_id' => $company->id, 'from_stage' => 'interview',
             'to_stage' => 'offer', 'public_status' => 'offer', 'created_at' => now(),
@@ -92,11 +94,11 @@ final class JobManagementTest extends TestCase
 
         $this->postJson(self::API.'/bulk-actions', ['job_ids' => [$one->id, $foreign->id], 'action' => 'pause'])->assertNotFound();
         $this->postJson(self::API.'/bulk-actions', ['job_ids' => [$one->id, $two->id], 'action' => 'pause'])->assertUnprocessable();
-        self::assertSame('active', $one->refresh()->lifecycleStatus());
+        self::assertSame(JobLifecycle::Active, $one->refresh()->lifecycleStatus());
         $this->postJson(self::API.'/bulk-actions', ['job_ids' => [$one->id, $two->id], 'action' => 'archive'])
             ->assertOk()->assertJsonPath('data.updated_count', 2);
-        self::assertSame('archived', $one->refresh()->lifecycleStatus());
-        self::assertSame('active', $foreign->refresh()->lifecycleStatus());
+        self::assertSame(JobLifecycle::Archived, $one->refresh()->lifecycleStatus());
+        self::assertSame(JobLifecycle::Active, $foreign->refresh()->lifecycleStatus());
         $this->postJson(self::API.'/'.$one->id.'/actions', ['action' => 'pause'])->assertUnprocessable();
     }
 

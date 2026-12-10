@@ -2,6 +2,7 @@
 
 namespace App\Actions\Candidates;
 
+use App\Enums\Notifications\CandidateActivityKind;
 use App\Actions\Notifications\SendCabinetNotification;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
@@ -23,7 +24,7 @@ final readonly class InviteCandidate
             if (DB::table('candidate_activity_events')->where($key)->exists()) {
                 return false;
             }
-            CandidateActivity::record($profile, 'application_invite', $actor, $company, $job->id);
+            CandidateActivity::record($profile, CandidateActivityKind::ApplicationInvite, $actor, $company, $job->id);
             $translator = $this->languages->translatorFor($profile->preferred_locale ?? app()->getLocale());
             $this->notifications->handle(
                 $profile,

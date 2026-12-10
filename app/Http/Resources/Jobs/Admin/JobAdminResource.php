@@ -2,9 +2,11 @@
 
 namespace App\Http\Resources\Jobs\Admin;
 
+use App\Models\Jobs\JobListing;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin JobListing */
 final class JobAdminResource extends JsonResource
 {
     public function toArray(Request $request): array
@@ -24,8 +26,8 @@ final class JobAdminResource extends JsonResource
             'currency' => $this->currency,
             'published_at' => ($this->published_at ?? $this->created_at)?->toISOString(),
             'expires_at' => $this->expires_at?->toISOString(),
-            'status' => $this->lifecycleStatus(),
-            'moderation_status' => $this->moderation_status,
+            'status' => $this->lifecycleStatus()->value,
+            'moderation_status' => $this->moderation_status?->value,
             'moderation_note' => $this->moderation_note,
             'views_count' => (int) $this->views_count,
             'applications_count' => $this->whenCounted('applications', fn ($count) => (int) $count),

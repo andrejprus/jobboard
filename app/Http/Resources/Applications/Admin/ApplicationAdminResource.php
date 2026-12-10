@@ -15,7 +15,7 @@ final class ApplicationAdminResource extends JsonResource
             'job_id' => $this->job_id,
             'job' => $this->whenLoaded('job', fn ($job) => $job->title, null),
             'company' => $this->whenLoaded('job', fn ($job) => $job->relationLoaded('company') ? $job->company?->name : null, null),
-            'status' => $this->public_status ?? $this->status,
+            'status' => $this->recruitmentStatus()->value,
             'has_resume' => $this->api_has_resume,
             'created_at' => $this->created_at?->toISOString(),
         ];

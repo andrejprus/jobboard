@@ -57,7 +57,7 @@ class ResumeGrantController
     ): Response|StreamedResponse {
         $company = $this->authorizedCompany($request);
         $version = $grants->find($company, $grant)->version;
-        $preview = $request->preview() && in_array($version->format, ['html', 'pdf', 'docx'], true);
+        $preview = $request->preview();
         $response = $files->download($version, $preview);
         $manage->recordAccess($request->user(), $company, $version, $preview);
 

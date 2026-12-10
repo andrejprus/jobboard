@@ -5,9 +5,9 @@ import { useFieldValidation, validationErrors } from '@/components/forms/validat
 import { loadPlatformSettings, savePlatformSettings } from '@/modules/settings/api';
 import { useLanguageStore } from '@/stores/language';
 import { onMounted, reactive, ref } from 'vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
-import SettingsSection from '@/modules/settings/components/SettingsSection.vue';
+import SettingsSection from '@/components/layouts/SettingsSection.vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { useCopy } from '../../../localization/cabinets/admin';
 

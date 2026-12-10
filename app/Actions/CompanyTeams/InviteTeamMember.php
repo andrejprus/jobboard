@@ -33,11 +33,11 @@ final class InviteTeamMember
             ApiProblem::when($company->members()->where('user_id', $user->id)->exists(), 409, 'recruitment_validation.team.duplicate_member');
             $this->members->validate($actor, $company, $role, $changes);
             $invitation = CompanyInvitation::query()->firstOrNew(['company_id' => $company->id, 'user_id' => $user->id]);
-            ApiProblem::when($invitation->exists && $invitation->status() === 'pending', 409, 'recruitment_validation.team.pending_invitation');
+            ApiProblem::when($invitation->exists && ! $invitation->status()->isTerminal(), 409, 'recruitment_validation.team.pending_invitation');
             $invitation->fill([
                 'invited_by' => $actor->id,
                 'email' => mb_strtolower($user->email),
-                'role' => $role->value,
+                'role' => $role,
                 'token_hash' => hash('sha256', $token),
                 'member_data' => [...$changes->attributes, 'job_ids' => $changes->jobIds],
                 'expires_at' => now()->addDays(3),

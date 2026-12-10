@@ -23,7 +23,7 @@ final readonly class UpdateJob
             $current = $this->writes->lock($job, $actor);
             ApiProblem::when($current->archived_at !== null, 422, 'jobboard_validation.job_archive_copy');
             $current->fill($data->fields);
-            if ($data->status !== null && $data->status->value !== $current->status) {
+            if ($data->status !== null && $data->status !== $current->status) {
                 match ($data->status) {
                     JobStatus::Active => JobPublication::publish($current),
                     JobStatus::Closed => JobWrites::fillClosedState($current),

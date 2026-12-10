@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch, watchEffect } from 'vue';
 import { loadReferencePage } from '@/api/references';
+import { JobDateFilter } from '@/generated/enums';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
-import LocationSelector from '@/components/forms/LocationSelector.vue';
+import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import FormMultiSelect from '@/components/forms/FormMultiSelect.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import FormSkillsSelect from '@/components/forms/FormSkillsSelect.vue';
@@ -12,8 +13,8 @@ import { useReferenceOptions } from '@/components/forms/formCatalog';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
 import JobFilterLookup from './JobFilterLookup.vue';
-import JobSearchCatalog from './JobSearchCatalog.vue';
-import { fieldLabels, flagFilters, listFilters, payPeriods, scalarFilters, withoutFilter, type FilterLabels, type FlagFilter, type SearchSelection } from '../utils/searchFilters';
+import JobSearchCatalog from '@/components/jobs/JobSearchCatalog.vue';
+import { fieldLabels, flagFilters, isSalarySort, listFilters, payPeriods, scalarFilters, withoutFilter, type FilterLabels, type FlagFilter, type SearchSelection } from '../utils/searchFilters';
 
 const props = defineProps<{ filters: SearchSelection }>();
 const emit = defineEmits<{ apply: [filters: SearchSelection]; labels: [labels: FilterLabels] }>();
@@ -54,7 +55,7 @@ const educationOptions = optionsOf(education);
 const languageOptions = optionsOf(languages);
 const benefitOptions = optionsOf(benefits);
 const periods = computed(() => payPeriods.map((value) => ({ value, label: t('jobs.search.salary_period.' + value) })));
-const dates = computed(() => ['1', '7', '30'].map((value) => ({ value, label: t('jobs.search.published_within.' + value) })));
+const dates = computed(() => Object.values(JobDateFilter).map((value) => ({ value: String(value), label: t('jobs.search.published_within.' + value) })));
 const skills = ref<{ id: number; name: string }[]>([]);
 const storedSkills = computed(() => draft.value.skills?.join(',') ?? '');
 const skillsModel = computed({
@@ -67,7 +68,7 @@ const skillsModel = computed({
 
 watch(() => props.filters, (next) => {
     draft.value = { ...next };
-    if (!next.salary_currency || !next.salary_period) salaryOpen.value ||= Boolean(next.salary_min || next.salary_max || next.sort?.startsWith('salary_'));
+    if (!next.salary_currency || !next.salary_period) salaryOpen.value ||= Boolean(next.salary_min || next.salary_max || isSalarySort(next.sort));
 }, { immediate: true });
 
 watch([storedSkills, locale], async ([serialized], _, onCleanup) => {
@@ -150,7 +151,7 @@ function apply() {
         <details class="job-filter-group" :open="Boolean(draft.country_code || draft.radius_km)">
             <summary>{{ t('geography.location') }}</summary>
             <div class="job-filter-group-fields">
-                <LocationSelector :model-value="location" :label="t('geography.location')" @update:model-value="updateLocation"
+                <FormLocationSelect :model-value="location" :label="t('geography.location')" @update:model-value="updateLocation"
                     @selection-change="labels.country_code = $event.country?.name; labels.region_id = $event.region?.name; labels.city_id = $event.city?.name" />
                 <FormField id="job-search-radius" :label="t(fieldLabels.radius_km)" :description="t('jobs.search.radiusHint')">
                     <FormInput v-model="draft.radius_km" :disabled="!draft.city_id" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" />

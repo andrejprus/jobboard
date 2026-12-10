@@ -1,5 +1,10 @@
 <?php
 
+use App\Enums\Localization\TranslationPermission;
+use App\Enums\Identity\AdminLevel;
+use App\Enums\Identity\Cabinet;
+use App\Enums\Identity\UserRole;
+
 /*
 |--------------------------------------------------------------------------
 | Cabinets: the three audiences of the platform
@@ -18,9 +23,9 @@
 */
 
 return [
-    'candidate' => [
+    Cabinet::Candidate->value => [
         'label' => 'Job seeker',
-        'legacy_role' => 'seeker',
+        'legacy_role' => UserRole::Seeker->value,
         'abilities' => [
             'profile.own',
             'resumes.own',
@@ -30,9 +35,9 @@ return [
         ],
     ],
 
-    'employer' => [
+    Cabinet::Employer->value => [
         'label' => 'Employer',
-        'legacy_role' => 'employer',
+        'legacy_role' => UserRole::Employer->value,
         'abilities' => [
             'company.manage',
             'jobs.manage',
@@ -44,7 +49,7 @@ return [
         ],
     ],
 
-    'admin' => [
+    Cabinet::Admin->value => [
         'label' => 'Administrator',
         'abilities' => [
             'admin.overview',
@@ -58,6 +63,7 @@ return [
             'admin.moderation',
             'admin.references',
             'admin.languages',
+            ...TranslationPermission::values(),
             'admin.quality',
             'admin.security',
             'admin.audit',
@@ -72,7 +78,7 @@ return [
             'admin.users.delete',
         ],
         'levels' => [
-            'owner' => [
+            AdminLevel::Owner->value => [
                 'admin.overview',
                 'admin.users',
                 'admin.users.roles',
@@ -84,6 +90,7 @@ return [
                 'admin.moderation',
                 'admin.references',
                 'admin.languages',
+                ...TranslationPermission::values(),
                 'admin.quality',
                 'admin.security',
                 'admin.audit',
@@ -92,7 +99,23 @@ return [
                 'admin.pii',
                 'admin.messages.review',
             ],
-            'moderator' => [
+            AdminLevel::Translator->value => [
+                TranslationPermission::View->value,
+                TranslationPermission::Create->value,
+                TranslationPermission::Edit->value,
+            ],
+            AdminLevel::TranslationReviewer->value => [
+                TranslationPermission::View->value,
+                TranslationPermission::Review->value,
+                TranslationPermission::Approve->value,
+            ],
+            AdminLevel::TranslationManager->value => [
+                ...array_values(array_diff(TranslationPermission::values(), [
+                    TranslationPermission::ManageProviders->value,
+                    TranslationPermission::ManageSettings->value,
+                ])),
+            ],
+            AdminLevel::Moderator->value => [
                 'admin.overview',
                 'admin.users',
                 'admin.candidates',
@@ -102,14 +125,14 @@ return [
                 'admin.references',
                 'admin.quality',
             ],
-            'technical' => [
+            AdminLevel::Technical->value => [
                 'admin.overview',
                 'admin.quality',
                 'admin.security',
                 'admin.audit',
                 'admin.technical',
             ],
-            'analyst' => [
+            AdminLevel::Analyst->value => [
                 'admin.overview',
                 'admin.quality',
             ],

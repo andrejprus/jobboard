@@ -1,0 +1,59 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { signIn } from './helpers';
+
+test('public footer links reach help and published legal documents on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.route('**/api/v1/public/content/privacy?*', (route) => route.fulfill({ json: { data: {
+        title: 'Published privacy fixture', body: 'The current published privacy document.',
+    } } }));
+    await page.goto('/jobs');
+    const footer = page.getByRole('contentinfo');
+    const footerLanguage = footer.getByRole('combobox');
+    await expect(footerLanguage).toBeVisible();
+    await footerLanguage.selectOption('ru');
+    await expect(page.getByTestId('interface-language')).toHaveValue('ru');
+    await expect(footerLanguage).toHaveAttribute('aria-busy', 'false');
+    await footerLanguage.selectOption('en');
+    await expect(footerLanguage).toHaveAttribute('aria-busy', 'false');
+    await footer.getByRole('link', { name: 'Privacy policy' }).click();
+    await expect(page.getByRole('main').getByRole('heading', { name: 'Published privacy fixture' })).toBeVisible();
+    await expect(page.getByRole('main')).toContainText('The current published privacy document.');
+    await expect(footer.getByRole('link', { name: 'Terms of use' })).toHaveAttribute('href', '/terms');
+    await footer.getByRole('link', { name: 'Frequently asked questions' }).click();
+    await expect(page).toHaveURL(/#home-faq$/);
+    await expect(page.locator('#home-faq')).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test('employer can use the public account menu and open the company candidate search', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await signIn(page, 'employer', '/jobs');
+    const header = page.getByRole('banner');
+    await expect(header.getByRole('link', { name: /unread messages/i })).toBeVisible();
+    await expect(header.getByRole('link', { name: /unread notifications/i })).toBeVisible();
+    const account = header.getByRole('button', { name: /Account menu$/ });
+    await account.press('ArrowDown');
+    const menu = header.getByRole('menu');
+    await expect(menu.getByRole('menuitem', { name: 'Profile settings' })).toBeFocused();
+    const audit = await new AxeBuilder({ page }).include('header')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(audit.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(account).toBeFocused();
+    await header.getByRole('link', { name: 'Candidate search', exact: true }).click();
+    await expect(page).toHaveURL(/\/employer\/candidate-search/);
+    await page.getByRole('button', { name: /collapse/i }).click();
+    const search = page.getByTestId('employer-sidebar').getByRole('link', { name: 'Candidate search', exact: true });
+    await expect(search).toHaveAttribute('title', 'Candidate search');
+    await expect(search).toHaveAttribute('aria-current', 'page');
+
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto('/jobs');
+    await page.getByRole('button', { name: 'Open main menu' }).click();
+    const drawer = page.getByRole('dialog', { name: 'Main menu' });
+    await expect(drawer.getByRole('link', { name: 'Candidate search', exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Open main menu' })).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});

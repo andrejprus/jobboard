@@ -3,14 +3,14 @@ import FormError from '@/components/forms/FormError.vue';
 import { useFieldValidation } from '@/components/forms/validationErrors';
 import { createTalentPool, removeTalentPoolMember, saveTalentPoolMember } from '@/modules/talent-pool/api';
 import { reactive, ref } from 'vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormRichTextEditor from '@/components/forms/FormRichTextEditor.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import { useLanguageStore } from '@/stores/language';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
-import WorkspacePagination from '../../../components/navigation/WorkspacePagination.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
 import { field, formatDate, panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
 
@@ -81,16 +81,16 @@ const { text: uiText } = useLanguageStore();
         <h2 class="font-semibold">{{ uiText('employer.ui.candidate-lists') }}</h2>
         <ul class="space-y-1">
           <li v-for="item in lists" :key="item.id">
-            <button type="button" class="w-full rounded-md px-2.5 py-2 text-left text-sm hover:bg-canvas"
+            <button type="button" class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-canvas"
               :class="list === item.id ? 'bg-info-surface font-semibold text-info' : 'text-secondary'" :aria-pressed="list === item.id"
               @click="selectList(item.id)">
               {{ item.name }} <span v-if="item.category" class="block text-xs text-muted">{{ item.category }}</span>
             </button>
           </li>
         </ul>
-        <WorkspacePagination :page="meta.current_page ?? page" :last-page="meta.last_page" @page="page = $event" />
+        <UiPagination class="mt-4" :page="meta.current_page ?? page" :last-page="meta.last_page" size="md" compact @update:page="page = $event" />
         <form class="space-y-2 border-t border-subtle pt-4" @submit.prevent="create">
-          <h3 class="text-card-title font-semibold">{{ uiText('employer.ui.create-a-list') }}</h3>
+          <h3 class="text-card-title">{{ uiText('employer.ui.create-a-list') }}</h3>
           <label class="block space-y-1 text-sm"><span>{{ uiText('common.ui.name') }}</span><input v-model="listDraft.name" v-bind="validation.attrs('name')" required maxlength="150" :class="field"></label>
           <FormError :id="validation.id('name')" :messages="validation.messages('name')" />
           <label class="block space-y-1 text-sm"><span>{{ uiText('common.ui.professional-category') }}</span><input v-model="listDraft.category" v-bind="validation.attrs('category')" maxlength="150" :class="field"></label>
@@ -116,7 +116,7 @@ const { text: uiText } = useLanguageStore();
                 <button type="button" :class="secondaryButton" :disabled="saving" @click="remove(entry.application_id)">{{ uiText('common.ui.remove') }}</button>
               </li>
             </ul>
-            <WorkspacePagination :page="entryMeta.current_page ?? entryPage" :last-page="entryMeta.last_page" @page="entryPage = $event" />
+            <UiPagination class="mt-4" :page="entryMeta.current_page ?? entryPage" :last-page="entryMeta.last_page" size="md" compact @update:page="entryPage = $event" />
           </section>
         </WorkspaceStatus>
 

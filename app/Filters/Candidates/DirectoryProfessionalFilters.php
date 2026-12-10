@@ -5,7 +5,7 @@ namespace App\Filters\Candidates;
 use App\Filters\BooleanSearch;
 use App\Models\Companies\Company;
 use App\Models\Resumes\ResumeGrant;
-use App\Rules\CandidateProfiles\ValidLanguageLevel;
+use App\Enums\CandidateProfiles\LanguageProficiency;
 use App\Services\Settings\CandidateVisibility;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -52,7 +52,7 @@ final class DirectoryProfessionalFilters
     public static function languageLevel(Builder $entry, ?string $level): void
     {
         if ($level !== null) {
-            $levels = array_slice(ValidLanguageLevel::LEVELS, (int) array_search($level, ValidLanguageLevel::LEVELS, true));
+            $levels = array_column(LanguageProficiency::from($level)->atLeast(), 'value');
             $entry->whereIn('data->proficiency', array_unique([...$levels, ...array_map(strtolower(...), $levels)]));
         }
     }

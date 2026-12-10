@@ -19,7 +19,7 @@ final class CompanyTeamResource extends JsonResource
             'owner' => ['user' => $this->resource['owner']->only(['id', 'name', 'email']), 'role' => TeamMemberRole::CompanyOwner->value],
             'can_transfer' => $this->resource['can_transfer'],
             'can_view_assignments' => $this->resource['can_view_assignments'],
-            'roles' => $this->resource['roles'],
+            'roles' => array_column($this->resource['roles'], 'value'),
             'permissions' => $this->resource['permissions'],
             'meta' => ['current_page' => $members->currentPage(), 'last_page' => $members->lastPage(), 'total' => $members->total()],
         ];

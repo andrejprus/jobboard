@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { FormCombobox, FormField, FormInput, FormSelect } from '@/components/forms';
-import LocationSelector from '@/components/forms/LocationSelector.vue';
+import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { fetchReferenceOptions, useReferenceOptions } from '@/components/forms/formCatalog';
@@ -124,7 +124,7 @@ function reloadCatalogs() {
 <template>
   <details :open="open" class="border-t border-subtle pt-4" @toggle="open = $event.target.open">
     <summary class="min-h-11 cursor-pointer wrap-anywhere py-2 font-semibold text-strong">
-      <UiIcon name="filters" size="text" class="me-1 inline" />
+      <UiIcon name="advanced-search" size="inline" class="me-1 inline" />
       {{ t('candidate.ui.advanced-filters') }}
     </summary>
     <div v-if="open" class="mt-4 grid min-w-0 gap-6">
@@ -133,7 +133,7 @@ function reloadCatalogs() {
         <UiButton variant="secondary" size="sm" @click="reloadCatalogs">{{ t('jobs.search.retry') }}</UiButton>
       </div>
       <div>
-        <LocationSelector v-model="location" id="candidate-search-location" :label="geography('location')" />
+        <FormLocationSelect v-model="location" id="candidate-search-location" :label="geography('location')" />
         <p v-for="field in ['country_code', 'region_id', 'city_id'].filter((key) => errors[key])" :key="field" class="text-sm text-danger">{{ errors[field][0] }}</p>
       </div>
       <fieldset v-for="group in groups" :key="group.title" class="min-w-0 border-t border-subtle pt-3">

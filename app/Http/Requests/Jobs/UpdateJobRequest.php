@@ -69,10 +69,9 @@ class UpdateJobRequest extends FormRequest
                 ->sometimes()
                 ->required()
                 ->rule(NativeReferences::exists('job_types', 'employment_types')),
-            'status' => FluentRule::field()
+            'status' => FluentRule::enum(JobStatus::class)
                 ->sometimes()
-                ->required()
-                ->in(array_column(JobStatus::cases(), 'value')),
+                ->required(),
             'skills' => FluentRule::array()->nullable()->max(50)->each(FluentRule::integer()->distinct()),
         ];
     }

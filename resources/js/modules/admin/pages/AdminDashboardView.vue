@@ -2,12 +2,12 @@
 import { loadAdminDashboard, loadDashboardFilters } from '@/modules/admin/api';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { RouterLink } from 'vue-router';
-import LocationSelector from '@/components/forms/LocationSelector.vue';
+import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import { useGeographyLabels } from '@/modules/geography/labels';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import UiStatCard from '@/components/charts/UiStatCard.vue';
@@ -17,7 +17,7 @@ import { formatDate, formatNumber } from '@/localization/format';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { useAdminQuery } from '../composables/useAdminQuery';
-import MetricBreakdown from '../components/MetricBreakdown.vue';
+import MetricBreakdown from '@/components/dashboard/MetricBreakdown.vue';
 import { useCopy } from '../../../localization/cabinets/admin';
 
 const copy = useCopy();
@@ -120,7 +120,7 @@ const health = (status) => Object.hasOwn(healthLabels, status) ? t(healthLabels[
           <template #actions><UiButton variant="secondary" size="sm" @click="loadFilters">{{ uiText('common.retry') }}</UiButton></template>
         </UiAlert>
         <div class="sm:col-span-3 2xl:col-span-7">
-          <LocationSelector v-model="location" :label="text('location')" />
+          <FormLocationSelect v-model="location" :label="text('location')" />
         </div>
         <UiButton type="submit" :loading="loading" :loading-label="uiText('components.loading')">{{ uiText('common.ui.apply-filters') }}</UiButton>
       </form>
@@ -143,7 +143,7 @@ const health = (status) => Object.hasOwn(healthLabels, status) ? t(healthLabels[
               { label: t('admin.ui.this-month'), value: data.registrations.month }, { label: t('admin.ui.this-year'), value: data.registrations.year },
             ]" />
             <section class="ui-surface p-4">
-              <h2 class="text-card-title font-semibold text-strong">{{ uiText('admin.ui.verification-queue') }}</h2>
+              <h2 class="text-card-title text-strong">{{ uiText('admin.ui.verification-queue') }}</h2>
               <p class="mt-1 text-2xl font-semibold tabular-nums text-strong">{{ formatNumber(data.metrics.companies_pending, undefined, language.current) }}</p>
               <RouterLink v-if="auth.can('admin.companies')" to="/admin/verification" class="text-sm font-medium text-info hover:underline">{{ uiText('admin.ui.review-companies') }}</RouterLink>
             </section>

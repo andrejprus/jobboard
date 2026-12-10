@@ -3,6 +3,7 @@
 namespace App\Services\CompanyTeams;
 
 use App\Data\CompanyTeams\TeamMemberData;
+use App\Enums\CompanyTeams\CompanyPermission;
 use App\Enums\CompanyTeams\TeamMemberRole;
 use App\Models\Companies\Company;
 use App\Models\CompanyTeams\CompanyMember;
@@ -30,14 +31,14 @@ final class TeamMemberWrites
     {
         $record = CompanyMember::query()->where('company_id', $company->id)->lockForUpdate()->findOrFail($memberId);
         abort_if($record->user_id === $actor->id || $record->user_id === $company->user_id, 403);
-        abort_if($record->role === TeamMemberRole::CompanyAdministrator->value && ! CompanyAccess::isOwner($actor, $company), 403);
+        abort_if($record->role === TeamMemberRole::CompanyAdministrator && ! CompanyAccess::isOwner($actor, $company), 403);
 
         return $record;
     }
 
     public function validate(User $actor, Company $company, TeamMemberRole $role, TeamMemberData $changes): void
     {
-        abort_unless(in_array($role->value, CompanyAccess::rolesAllowedToDelegate($actor, $company), true), 403);
+        abort_unless(in_array($role, CompanyAccess::rolesAllowedToDelegate($actor, $company), true), 403);
         if (array_diff($changes->attributes['permissions'] ?? [], CompanyAccess::delegableAbilities($actor, $company))) {
             throw ValidationException::withMessages(['permissions' => __('recruitment_validation.team.permissions')]);
         }
@@ -56,8 +57,12 @@ final class TeamMemberWrites
     {
         $this->validate($actor, $company, $role, $changes);
         $created = ! $member->exists;
-        $before = $member->only(self::FIELDS);
-        $member->fill(['role' => $role->value, ...Arr::only($changes->attributes, ['position', 'department_id', 'permissions', 'active'])]);
+        $before = $this->auditValues($member);
+        $attributes = Arr::only($changes->attributes, ['position', 'department_id', 'permissions', 'active']);
+        if (isset($attributes['permissions'])) {
+            $attributes['permissions'] = array_map(CompanyPermission::from(...), $attributes['permissions']);
+        }
+        $member->fill(['role' => $role, ...$attributes]);
         $memberChanged = $created || $member->isDirty();
         if ($memberChanged) {
             $member->save();
@@ -65,7 +70,7 @@ final class TeamMemberWrites
 
         $jobChanges = $changes->jobIds === null ? [] : array_filter($member->jobs()->sync($changes->jobIds));
         if ($memberChanged || $jobChanges !== []) {
-            $details = ['before' => $before, 'after' => $member->only(self::FIELDS)];
+            $details = ['before' => $before, 'after' => $this->auditValues($member)];
             if ($changes->jobIds !== null) {
                 $details['job_ids'] = $changes->jobIds;
             }
@@ -73,5 +78,14 @@ final class TeamMemberWrites
         }
 
         return $member->load(['user:id,name,email', 'jobs:id,title']);
+    }
+
+    private function auditValues(CompanyMember $member): array
+    {
+        return [
+            ...$member->only(self::FIELDS),
+            'role' => $member->role?->value,
+            'permissions' => $member->permissions?->map(fn (CompanyPermission $permission) => $permission->value)->all(),
+        ];
     }
 }

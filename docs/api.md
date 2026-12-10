@@ -503,3 +503,9 @@ php vendor/bin/phpunit tests/Feature/VersionedApi tests/Feature/Contracts
 | `PATCH /api/v1/admin/contact-messages/{contactMessage}/resolve` | Требует `admin.moderation`. Возвращает запись с `resolved_at` в ISO 8601. Повторная операция сохраняет исходный момент обработки. |
 
 Закрытые ответы содержат имя, контактный адрес и текст обращения и передаются с `Cache-Control: private, no-store`. Имя, адрес и текст зашифрованы в SQLite ключом приложения. [Схемы OpenAPI](api-contracts/openapi.json) · [Кабинет администратора](modules/administrator.md#материалы-и-обращения)
+
+## Публичные перечисления
+
+`GET /api/v1/public/enums` возвращает `data` со списком доступных ключей `group`. `GET /api/v1/public/enums/{enumGroup}` возвращает `data.group` и `data.options`. Каждый вариант содержит стабильный `value` и локализованный `label`. Имя группы выбирается из явного реестра, неизвестное имя возвращает 404. Отдельные операции продолжают проверять уместность значения и права вызывающего пользователя.
+
+Язык берётся из действующего согласования `Accept-Language` и указывается в `Content-Language`. Анонимные ответы с условным чтением используют `Vary: Accept, Accept-Language` и ETag с повторной проверкой. Совпадающее представление возвращает 304. Изменение перевода или набора меняет ETag. Для действующих полей, например `status`, `role` и `visibility`, в ответах сохраняются скалярные значения. [Машиночитаемые схемы](api-contracts/openapi.json)

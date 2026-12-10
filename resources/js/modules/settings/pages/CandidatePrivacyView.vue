@@ -1,12 +1,13 @@
 <script setup>
+import { ProfileAudience } from '@/generated/enums';
 import { createPrivacyRequest, listPrivacyRequests, loadPrivacySettings, savePrivacySettings, searchPrivacyCompanies } from '@/modules/settings/api';
 import { useLanguageStore } from '@/stores/language';
 import { computed, ref } from 'vue';
 import { FormCheckbox, FormField, FormSelect } from '@/components/forms';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
-import CandidatePagination from '../../../components/navigation/CandidatePagination.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
 import { button, card, day, input, link, primary, statusLabel, useCandidateResource, useMutation } from '../../../composables/candidateWorkspace';
 import { contacts } from '../../candidate-profile/schemas/profileFields';
 
@@ -17,10 +18,10 @@ const results = ref([]);
 const hasSearched = ref(false);
 const confirmDeletion = ref(false);
 const audienceLabels = {
-    public: 'settings.privacy.audience.public',
-    verified_employers: 'settings.privacy.audience.verified',
-    applications_only: 'settings.privacy.audience.applications',
-    private: 'settings.privacy.audience.private',
+    [ProfileAudience.Public]: 'settings.privacy.audience.public',
+    [ProfileAudience.VerifiedEmployers]: 'settings.privacy.audience.verified',
+    [ProfileAudience.ApplicationsOnly]: 'settings.privacy.audience.applications',
+    [ProfileAudience.Private]: 'settings.privacy.audience.private',
 };
 const fieldLabels = {
     avatar: 'candidate.ui.profile-photo',
@@ -35,23 +36,23 @@ const fieldLabels = {
 };
 const { text: uiText } = useLanguageStore();
 const audiences = computed(() => [
-    ...(form.value.profile_audience === 'employers' ? [{ value: 'employers', label: uiText('settings.privacy.audience.legacy') }] : []),
+    ...(form.value.profile_audience === ProfileAudience.LegacyEmployers ? [{ value: ProfileAudience.LegacyEmployers, label: uiText('settings.privacy.audience.legacy') }] : []),
     ...Object.entries(audienceLabels).map(([value, key]) => ({ value, label: uiText(key) })),
 ]);
 const fieldAudiences = (field) => [
-    { value: 'inherit', label: uiText('settings.privacy.audience.inherit') },
-    ...Object.entries(audienceLabels).filter(([value]) => field !== 'resume' || value !== 'public')
+    { value: ProfileAudience.Inherit, label: uiText('settings.privacy.audience.inherit') },
+    ...Object.entries(audienceLabels).filter(([value]) => field !== 'resume' || value !== ProfileAudience.Public)
         .map(([value, key]) => ({ value, label: uiText(key) })),
 ];
 const profileLinks = contacts.filter((contact) => contact.key !== 'phone');
 
 function installSettings(settings) {
-    const formerAudiences = { verified: 'verified_employers', applied: 'applications_only' };
+    const formerAudiences = { [ProfileAudience.LegacyVerified]: ProfileAudience.VerifiedEmployers, [ProfileAudience.LegacyApplied]: ProfileAudience.ApplicationsOnly };
     form.value = {
         ...settings,
         profile_audience: formerAudiences[settings.profile_audience] ?? settings.profile_audience,
         field_visibility: {
-            ...Object.fromEntries(Object.keys(fieldLabels).map((field) => [field, 'inherit'])),
+            ...Object.fromEntries(Object.keys(fieldLabels).map((field) => [field, ProfileAudience.Inherit])),
             ...settings.field_visibility,
         },
     };
@@ -196,6 +197,6 @@ async function request(kind) {
                 <a v-if="entry.kind === 'export' && entry.status === 'approved'" :href="`/api/v1/candidate/privacy/requests/${entry.id}/export`" :class="link" class="mt-1 block">{{ uiText('settings.ui.download-approved-export') }}</a>
             </li>
         </ul>
-        <CandidatePagination :meta="requests.meta.value" :busy="requests.busy.value" @page="requests.refresh" />
+        <UiPagination class="mt-5" :page="requests.meta.value.current_page" :last-page="requests.meta.value.last_page" :loading="requests.busy.value" size="md" compact @update:page="requests.refresh" />
     </section>
 </template>

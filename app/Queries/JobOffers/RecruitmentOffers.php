@@ -2,6 +2,8 @@
 
 namespace App\Queries\JobOffers;
 
+use App\Enums\Applications\ApplicationStatus;
+use App\Enums\JobOffers\OfferStatus;
 use App\Models\Applications\Application;
 use App\Models\JobOffers\RecruitmentOffer;
 use App\Models\Users\User;
@@ -23,7 +25,7 @@ final class RecruitmentOffers
             ->where('applications.user_id', $candidate->id)
             ->whereColumn('recruitment_offers.company_id', 'job_listings.company_id')
             ->whereNotNull('recruitment_offers.sent_at')
-            ->whereIn('recruitment_offers.status', ['sent', 'accepted', 'declined', 'withdrawn', 'expired'])
+            ->whereIn('recruitment_offers.status', OfferStatus::CANDIDATE_VISIBLE)
             ->select([
                 'recruitment_offers.id', 'recruitment_offers.application_id', 'recruitment_offers.title',
                 'recruitment_offers.status', 'recruitment_offers.expires_on', 'recruitment_offers.sent_at',
@@ -48,7 +50,7 @@ final class RecruitmentOffers
                 ->paginate(10, page: $page)->appends($offerId === null ? [] : ['offer_id' => $offerId])
                 ->through(self::prepareForDisplay(...)),
             'meta' => ['can_respond' => OfferLifecycle::isOpen($record)
-                && ($record->public_status ?? $record->status) === 'offer'],
+                && $record->recruitmentStatus() === ApplicationStatus::Offer],
         ];
     }
 
@@ -65,8 +67,8 @@ final class RecruitmentOffers
                 'can_manage' => $canManage,
                 'can_approve' => $scope->can(CompanyAccess::OFFERS_APPROVE),
                 'application_open' => $open,
-                'can_create' => $open && $canManage && ! $offers->whereIn('status', RecruitmentOffer::ACTIVE)
-                    ->where(fn ($query) => $query->where('status', '!=', 'sent')->orWhere('expires_on', '>=', now()->toDateString()))
+                'can_create' => $open && $canManage && ! $offers->whereIn('status', OfferStatus::CURRENT)
+                    ->where(fn ($query) => $query->where('status', '!=', OfferStatus::Sent)->orWhere('expires_on', '>=', now()->toDateString()))
                     ->exists(),
             ],
         ];

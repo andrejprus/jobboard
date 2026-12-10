@@ -3,9 +3,9 @@ import { loadNotificationSettings, saveNotificationSettings } from '@/modules/se
 import { loadCandidateProfile, saveCandidateProfile } from '@/modules/candidate-profile/api';
 import { computed, ref } from 'vue';
 import { useLanguageStore } from '@/stores/language';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
-import CandidateFields from '../../candidate-profile/components/CandidateFields.vue';
+import CandidateFields from '@/components/candidates/CandidateFields.vue';
 import { card, primary, useCandidateResource, useMutation } from '../../../composables/candidateWorkspace';
 import { fieldPayload, formValues, localization } from '../../candidate-profile/schemas/profileFields';
 

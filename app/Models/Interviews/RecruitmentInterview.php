@@ -2,10 +2,13 @@
 
 namespace App\Models\Interviews;
 
+use App\Enums\Interviews\InterviewFormat;
+use App\Enums\Interviews\InterviewStatus;
 use App\Models\Applications\Application;
 use App\Models\Companies\Company;
 use App\Models\Users\User;
 use Database\Factories\Interviews\RecruitmentInterviewFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,7 +28,13 @@ class RecruitmentInterview extends Model
         return [
             'starts_at' => 'datetime', 'ends_at' => 'datetime', 'proposed_at' => 'datetime',
             'instructions_document' => 'array',
+            'status' => InterviewStatus::class, 'format' => InterviewFormat::class,
         ];
+    }
+
+    public function scopeForHiringMetrics(Builder $query): void
+    {
+        $query->whereNotIn('recruitment_interviews.status', [InterviewStatus::Cancelled, InterviewStatus::Declined]);
     }
 
     /** @return BelongsTo<Application, $this> */

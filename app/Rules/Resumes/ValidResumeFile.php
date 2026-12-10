@@ -2,6 +2,7 @@
 
 namespace App\Rules\Resumes;
 
+use App\Enums\Resumes\ResumeFormat;
 use App\Rules\SafeUrl;
 use Closure;
 use DOMDocument;
@@ -28,9 +29,9 @@ final class ValidResumeFile implements ValidationRule
 
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($value->path());
         $extension = strtolower($value->getClientOriginalExtension());
-        $valid = match ($extension) {
-            'pdf' => $mime === 'application/pdf' && self::validPdf((string) file_get_contents($value->path())),
-            'docx' => in_array($mime, ['application/zip', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'], true)
+        $valid = match (ResumeFormat::tryFrom($extension)) {
+            ResumeFormat::Pdf => $mime === 'application/pdf' && self::validPdf((string) file_get_contents($value->path())),
+            ResumeFormat::Docx => in_array($mime, ['application/zip', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'], true)
                 && self::document($value->path()) !== null,
             default => false,
         };

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Users;
 
+use App\Enums\Users\PrivacyRequestKind;
 use Illuminate\Foundation\Http\FormRequest;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
@@ -18,7 +19,7 @@ final class StorePrivacyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'kind' => FluentRule::field()->required()->in(['export', 'deletion']),
+            'kind' => FluentRule::field()->required()->enum(PrivacyRequestKind::class),
         ];
     }
 }

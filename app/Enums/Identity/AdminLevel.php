@@ -12,4 +12,7 @@ enum AdminLevel: string
     case Moderator = 'moderator';
     case Technical = 'technical';
     case Analyst = 'analyst';
+    case Translator = 'translator';
+    case TranslationReviewer = 'translation_reviewer';
+    case TranslationManager = 'translation_manager';
 }

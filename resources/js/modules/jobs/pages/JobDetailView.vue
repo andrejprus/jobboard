@@ -1,8 +1,11 @@
 <script setup>
+import FormSelect from '@/components/forms/FormSelect.vue';
+import { JobCommand, JobPriority } from '@/generated/enums';
+import { jobActionLabels, jobPriorities } from '../utils/management';
 import { changeJobLifecycle, duplicateJob, saveMatchingRequirements } from '@/modules/jobs/api';
 import { computed, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import UiStatCard from '@/components/charts/UiStatCard.vue';
 import { useLanguageStore } from '@/stores/language';
@@ -18,7 +21,7 @@ const { data: job, loading, error, load, params, scoped } = useWorkspaceData(() 
 const { data: details, load: loadDetails } = useWorkspaceData(() => `/jobs/${id.value}/recruitment`);
 const { data: recruiters, hasNext: moreRecruiters, loadNext: loadRecruiters, loading: recruitersBusy, error: recruiterError } = useWorkspaceData('/team/eligible', { filters: () => ({ job_id: id.value }) });
 const { saving, notice, problem, submit } = useOperation();
-const form = reactive({ assigned_to: null, priority: 'normal', openings: 1 });
+const form = reactive({ assigned_to: null, priority: JobPriority.Normal, openings: 1 });
 const expiresAt = ref('');
 const selectedAction = ref('');
 
@@ -27,22 +30,22 @@ watch(details, (value) => {
 });
 
 const actions = computed(() => (job.value?.actions ?? []).filter((name) =>
-    ['pause', 'extend', 'close', 'archive', 'copy', 'publish'].includes(name)));
+    Object.values(JobCommand).includes(name)));
 
 function lifecycle() {
     submit(async () => {
         const action = selectedAction.value;
-        if (action === 'copy') {
+        if (action === JobCommand.Copy) {
             const result = await duplicateJob(id.value, {}, { params: params.value });
             await router.push(scoped('/employer/jobs/new', { draft_id: result.data.id }));
             return;
         }
-        if (action === 'publish') {
+        if (action === JobCommand.Publish) {
             await router.push(scoped(`/employer/jobs/${id.value}/edit`));
             return;
         }
         const values = { action };
-        if (action === 'extend') values.expires_at = new Date(expiresAt.value).toISOString();
+        if (action === JobCommand.Extend) values.expires_at = new Date(expiresAt.value).toISOString();
         await changeJobLifecycle(id.value, values, { params: params.value });
         selectedAction.value = '';
         await load();
@@ -79,7 +82,7 @@ function saveDetails() {
           <p class="text-sm text-secondary">{{ t('employer.ui.published-value1-expires-value2', undefined, { value1: (formatDate(job.published_at)), value2: (formatDate(job.expires_at)) }) }}</p>
           <RichTextContent :value="job.form?.description ?? job.description" class="text-sm text-strong" />
           <div v-if="job.form?.hiring_process_document || job.form?.hiring_process" class="space-y-2">
-            <h3 class="text-card-title font-semibold">{{ t('editor.hiringProcess') }}</h3>
+            <h3 class="text-card-title">{{ t('editor.hiringProcess') }}</h3>
             <RichTextContent :value="job.form.hiring_process_document ?? job.form.hiring_process" class="text-sm text-strong" />
           </div>
         </section>
@@ -89,11 +92,10 @@ function saveDetails() {
                 <h2 class="font-semibold">{{ t('jobs.lifecycle.title') }}</h2>
             <label class="block space-y-1 text-sm">
               <span>{{ t('common.ui.action') }}</span>
-              <select v-model="selectedAction" required :class="field">
-                <option value="">{{ t('employer.ui.choose-an-action') }}</option><option v-for="action in actions" :key="action" :value="action">{{ humanize(action) }}</option>
-              </select>
+              <FormSelect v-model="selectedAction" required :placeholder="t('employer.ui.choose-an-action')"
+                :options="actions.map((value) => ({ value, label: t(jobActionLabels[value]) }))" />
             </label>
-            <label v-if="selectedAction === 'extend'" class="block space-y-1 text-sm">
+            <label v-if="selectedAction === JobCommand.Extend" class="block space-y-1 text-sm">
               <span>{{ t('employer.ui.new-expiration') }}</span><input v-model="expiresAt" type="datetime-local" required :class="field">
             </label>
             <button type="submit" :class="primaryButton" :disabled="saving || !selectedAction">{{ t('common.ui.apply-action') }}</button>
@@ -104,9 +106,7 @@ function saveDetails() {
             <p v-if="details.remaining !== null" class="text-sm text-secondary">{{ t('employer.ui.value1-open-positions', undefined, { value1: (details.remaining) }) }}</p>
             <fieldset :disabled="!details.can_manage" class="grid gap-3 sm:grid-cols-2">
               <label class="block space-y-1 text-sm"><span>{{ t('common.ui.priority') }}</span>
-                <select v-model="form.priority" :class="field">
-                  <option v-for="priority in ['low', 'normal', 'high', 'urgent']" :key="priority" :value="priority">{{ humanize(priority) }}</option>
-                </select>
+                <FormSelect v-model="form.priority" :options="jobPriorities.map((value) => ({ value, label: t('common.priority.' + value) }))" />
               </label>
               <label class="block space-y-1 text-sm"><span>{{ t('employer.ui.number-of-openings') }}</span><input v-model.number="form.openings" type="number" min="1" max="10000" :class="field" required></label>
               <label class="block space-y-1 text-sm sm:col-span-2"><span>{{ t('common.ui.responsible-recruiter') }}</span>

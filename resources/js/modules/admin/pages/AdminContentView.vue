@@ -2,7 +2,7 @@
 import { validationErrors } from '@/components/forms/validationErrors';
 import { listContent, saveContent } from '@/modules/admin/api';
 import { onMounted, reactive, ref } from 'vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiModal from '@/components/overlays/UiModal.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';

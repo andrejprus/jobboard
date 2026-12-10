@@ -15,7 +15,7 @@ final class RecruitmentAnalyticsResource extends JsonResource
         $sources = $this->groups($dashboard['sources']);
 
         return [
-            'metrics' => Arr::only($dashboard['metrics'], array_keys(RecruitmentReportDefinition::METRICS)),
+            'metrics' => Arr::only($dashboard['metrics'], RecruitmentReportDefinition::values()),
             'sources' => array_map(static fn (array $row): array => [
                 ...$row,
                 'label' => RecruitmentReportDefinition::sourceLabel($row['label']),

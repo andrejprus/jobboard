@@ -10,7 +10,7 @@ import UiDataTable from '@/components/tables/UiDataTable.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useGeographyLabels } from '@/modules/geography/labels';
 import { useLanguageStore } from '@/stores/language';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { useCopy } from '../../../localization/cabinets/admin';
 import { useAdminQuery } from '../composables/useAdminQuery';
@@ -149,7 +149,7 @@ onMounted(() => { filters.load(); entries.load(); });
     </UiDataTable>
 
     <form v-if="editing" class="ui-surface grid gap-4 p-5 text-sm sm:grid-cols-2" @submit.prevent="save">
-      <h2 class="text-section-heading font-semibold sm:col-span-2">{{ record.id ? t('admin.ui.edit-reference-entry') : t('admin.ui.new-reference-entry') }}</h2>
+      <h2 class="text-section-heading sm:col-span-2">{{ record.id ? t('admin.ui.edit-reference-entry') : t('admin.ui.new-reference-entry') }}</h2>
       <label class="font-medium">{{ t('common.ui.name') }}<input v-model.trim="form.name" required maxlength="150" class="form-control mt-1" /></label>
       <label class="font-medium">{{ t('admin.ui.stable-code') }}<input v-model.trim="form.code" :disabled="!!record.id" maxlength="80" pattern="[a-z0-9][a-z0-9_\-]*" :placeholder="t('admin.ui.generated-from-the-name')" class="form-control mt-1" /></label>
       <label class="font-medium">{{ t('admin.ui.sort-order') }}<input v-model.number="form.sort_order" type="number" min="0" max="100000" required class="form-control mt-1" /></label>

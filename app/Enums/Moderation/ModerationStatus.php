@@ -9,4 +9,6 @@ enum ModerationStatus: string
 {
     case Approved = 'approved';
     case Hidden = 'hidden';
+    case Rejected = 'rejected';
+    case CorrectionsRequested = 'corrections_requested';
 }

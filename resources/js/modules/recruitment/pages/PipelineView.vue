@@ -1,15 +1,16 @@
 <script setup>
+import { ApplicationStatusPipeline } from '@/generated/enums';
 import { movePipelineApplication, replacePipelineStages } from '@/modules/recruitment/api';
 import { useLanguageStore } from '@/stores/language';
-import { reactive, ref } from 'vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import { computed, reactive, ref } from 'vue';
+import FormSelect from '@/components/forms/FormSelect.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiKanbanBoard from '@/components/data-display/UiKanbanBoard.vue';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
-import WorkspacePagination from '../../../components/navigation/WorkspacePagination.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
 import { field, humanize, panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
 
-const statuses = ['pending', 'viewed', 'reviewed', 'shortlisted', 'interview', 'offer', 'offer_accepted', 'hired', 'rejected', 'closed'];
 const page = ref(1);
 const job = ref('');
 const { data, meta, loading, error, load, params, scoped } = useWorkspaceData('/pipeline', { filters: () => ({ page: page.value, job_id: job.value || undefined }) });
@@ -56,6 +57,7 @@ function move(application, stage) {
 
 
 const { text: uiText } = useLanguageStore();
+const statusOptions = computed(() => ApplicationStatusPipeline.map(value => ({ value, label: humanize(value) })));
 </script>
 
 <template>
@@ -74,10 +76,7 @@ const { text: uiText } = useLanguageStore();
           <label class="block space-y-1 text-sm"><span>{{ uiText('employer.ui.display-name') }}</span><input v-model="stage.name" :class="field" maxlength="60" required></label>
           <label class="block space-y-1 text-sm">
             <span>{{ uiText('employer.ui.candidate-status') }}</span>
-            <select v-model="stage.public_status" :class="field">
-              <option :value="null">{{ uiText('employer.ui.keep-previous-status') }}</option>
-              <option v-for="status in statuses" :key="status" :value="status">{{ humanize(status) }}</option>
-            </select>
+            <FormSelect v-model="stage.public_status" :options="statusOptions" :placeholder="uiText('employer.ui.keep-previous-status')" :empty-value="null" />
           </label>
           <div class="self-end flex flex-wrap gap-1">
             <button type="button" :class="secondaryButton" :disabled="index === 0" @click="reorder(index, -1)">{{ uiText('employer.ui.up') }}</button>
@@ -107,6 +106,6 @@ const { text: uiText } = useLanguageStore();
         <p class="mt-1 wrap-anywhere text-secondary">{{ item.job.title }}</p>
       </template>
     </UiKanbanBoard>
-    <WorkspacePagination :page="meta.current_page ?? page" :last-page="meta.last_page" @page="page = $event" />
+    <UiPagination class="mt-4" :page="meta.current_page ?? page" :last-page="meta.last_page" size="md" compact @update:page="page = $event" />
   </WorkspaceStatus>
 </template>

@@ -2,10 +2,10 @@
 import { listDiscoveryJobs } from '@/modules/jobs/api';
 import { useLanguageStore } from '@/stores/language';
 import { watch } from 'vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
-import JobList from '@/modules/jobs/components/JobList.vue';
-import CandidatePagination from '../../../components/navigation/CandidatePagination.vue';
+import JobList from '@/components/jobs/JobList.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
 import { useCandidateResource } from '../../../composables/candidateWorkspace';
 
 const props = defineProps({ mode: { type: String, required: true } });
@@ -30,5 +30,5 @@ const { text: uiText } = useLanguageStore();
     <StateBlock v-else-if="!data?.length" :title="uiText('candidate.ui.no-jobs-to-show')"
         :message="mode === 'recommendations' ? uiText('candidate.discovery.recommendationsHint') : uiText('candidate.discovery.favoritesHint')" />
     <JobList v-else :jobs="data" :columns="3" @favorite-change="updateFavorites" />
-    <CandidatePagination :meta="meta" :busy="busy" @page="refresh" />
+    <UiPagination class="mt-5" :page="meta.current_page" :last-page="meta.last_page" :loading="busy" size="md" compact @update:page="refresh" />
 </template>

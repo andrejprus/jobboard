@@ -4,6 +4,7 @@ namespace App\Actions\Applications;
 
 use App\Data\Applications\ApplicationSubmission;
 use App\Data\Applications\ApplicationSubmissionFailure;
+use App\Enums\Applications\ApplicationStatus;
 use App\Models\Applications\Application;
 use App\Models\Jobs\JobListing;
 use App\Models\Resumes\ResumeVersion;
@@ -89,7 +90,7 @@ final readonly class SubmitApplication
                 $application = $candidate->applications()->create([
                     'job_id' => $job->id, 'resume_path' => $stagedPath ?? $version?->path ?? '', 'resume_version_id' => $version?->id,
                     'cover_letter' => $data->coverLetter, 'cover_letter_document' => $data->coverLetterDocument,
-                    'screening_answers' => $screening, 'status' => 'pending',
+                    'screening_answers' => $screening, 'status' => ApplicationStatus::Pending,
                 ]);
                 if ($keyHash !== null) {
                     $this->writeRequests->record($application, $keyHash, $data->fingerprint($screening, $uploadFingerprint), $questions);

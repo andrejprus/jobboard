@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware\Identity;
 
+use App\Enums\Identity\Cabinet;
 use App\Enums\Identity\DeviceTokenAbility;
 use App\Exceptions\ApiProblem;
 use Closure;
@@ -29,7 +30,7 @@ final class RequireApiAbility
             return $next($request);
         }
 
-        $ability = $this->requiredAbility($request, $path, $user->cabinet());
+        $ability = $this->requiredAbility($request, $path, $user->cabinetType());
         if ($ability === null || ! in_array($ability->value, $abilities, true)) {
             throw ApiProblem::translated(403, 'identity.api_ability_required', code: 'token_ability_denied');
         }
@@ -37,7 +38,7 @@ final class RequireApiAbility
         return $next($request);
     }
 
-    private function requiredAbility(Request $request, string $path, string $cabinet): ?DeviceTokenAbility
+    private function requiredAbility(Request $request, string $path, ?Cabinet $cabinet): ?DeviceTokenAbility
     {
         if (in_array($path, ['api/user', 'api/v1/account/me', 'api/v1/auth/me'], true)) {
             return DeviceTokenAbility::AccountRead;
@@ -48,7 +49,7 @@ final class RequireApiAbility
         }
 
         $segments = explode('/', $path, 4);
-        $audience = ($segments[1] ?? null) === 'v1' ? ($segments[2] ?? '') : $cabinet;
+        $audience = ($segments[1] ?? null) === 'v1' ? Cabinet::tryFrom($segments[2] ?? '') : $cabinet;
 
         return DeviceTokenAbility::forCabinet($audience, ! $request->isMethodSafe());
     }

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import api from '@/api/client';
-import JobCard from '../components/JobCard.vue';
-import JobList from '../components/JobList.vue';
+import JobCard from '@/components/jobs/JobCard.vue';
+import JobList from '@/components/jobs/JobList.vue';
 import { flushPromises, makeJob, mountPage, respondByUrl, seeker } from '../../../../../tests/js/helpers';
 
 vi.mock('@/api/client', async (importOriginal) => ({

@@ -2,6 +2,7 @@
 
 namespace Database\Factories\Resumes;
 
+use App\Enums\Resumes\ResumeFormat;
 use App\Models\Resumes\Resume;
 use App\Models\Resumes\ResumeVersion;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -18,7 +19,7 @@ final class ResumeVersionFactory extends Factory
             'version' => 1,
             'path' => 'resumes/'.Str::uuid().'.pdf',
             'original_name' => 'resume.pdf',
-            'format' => 'pdf',
+            'format' => ResumeFormat::Pdf,
             'size_bytes' => 1024,
         ];
     }

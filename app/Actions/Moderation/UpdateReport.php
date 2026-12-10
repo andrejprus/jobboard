@@ -2,6 +2,7 @@
 
 namespace App\Actions\Moderation;
 
+use App\Enums\Moderation\ReportStatus;
 use App\Models\Moderation\Report;
 use App\Models\Users\User;
 use App\Services\Audit\AuditLogger;
@@ -14,12 +15,13 @@ final readonly class UpdateReport
     public function run(User $actor, Report $report, array $data): void
     {
         DB::transaction(function () use ($actor, $data, $report): void {
-            $report->refresh();
+            $report = Report::query()->lockForUpdate()->findOrFail($report->id);
 
             if (isset($data['status'])) {
-                $closed = $data['status'] !== 'open';
+                $status = ReportStatus::from($data['status']);
+                $closed = $status->isResolved();
                 $report->forceFill([
-                    'status' => $data['status'],
+                    'status' => $status,
                     'resolution_note' => $closed ? $data['resolution_note'] : null,
                     'resolved_at' => $closed ? now() : null,
                     'resolved_by' => $closed ? $actor->id : null,

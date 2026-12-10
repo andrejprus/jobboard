@@ -5,11 +5,11 @@ import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiModal from '@/components/overlays/UiModal.vue';
-import ReportContent from '@/modules/reports/components/ReportContent.vue';
-import ChatInbox from '@/modules/messaging/components/ChatInbox.vue';
-import ChatComposer from '@/modules/messaging/components/ChatComposer.vue';
-import ChatContext from '@/modules/messaging/components/ChatContext.vue';
-import ChatThreadPane from '@/modules/messaging/components/ChatThreadPane.vue';
+import ReportContent from '@/components/feedback/ReportContent.vue';
+import ChatInbox from '@/components/messages/ChatInbox.vue';
+import ChatComposer from '@/components/messages/ChatComposer.vue';
+import ChatContext from '@/components/messages/ChatContext.vue';
+import ChatThreadPane from '@/components/messages/ChatThreadPane.vue';
 import { useChatWorkspace } from '@/modules/messaging/composables/useChatWorkspace';
 import { useChatDrafts } from '@/modules/messaging/composables/useChatDrafts';
 
@@ -78,7 +78,7 @@ const { text: uiText } = useLanguageStore();
         </div>
 
         <aside v-if="desktop" class="min-h-0 min-w-0 overflow-y-auto" aria-labelledby="chat-context-heading">
-            <h2 id="chat-context-heading" class="border-b border-subtle px-4 py-4 text-section-heading font-semibold text-strong">{{ uiText('messages.ui.conversation-details') }}</h2>
+            <h2 id="chat-context-heading" class="border-b border-subtle px-4 py-4 text-section-heading text-strong">{{ uiText('messages.ui.conversation-details') }}</h2>
             <ChatContext v-if="selected && (context || thread)" v-bind="contextProps" @block="block" />
         </aside>
 

@@ -3,8 +3,11 @@
   .admin-sidebar { inline-size: var(--ui-drawer-nav-width); }
 
   .candidate-workspace {
+    padding-block-end: calc(var(--ui-candidate-dock-clearance) + env(safe-area-inset-bottom, 0px));
+
     @variant md {
       grid-template-columns: minmax(0, var(--workspace-sidebar-width)) minmax(0, 1fr);
+      padding-block-end: var(--ui-space-10);
     }
   }
 
@@ -36,7 +39,7 @@
 
   :is(.admin-shell, .employer-shell)[data-sidebar-collapsed='true'] {
     @variant lg {
-      :is(.workspace-nav-label, .workspace-nav-heading, .admin-sidebar__brand-link) {
+      :is(.workspace-nav-label, .workspace-nav-heading) {
         position: absolute;
         inline-size: var(--ui-size-visually-hidden);
         block-size: var(--ui-size-visually-hidden);

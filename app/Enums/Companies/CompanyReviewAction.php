@@ -12,9 +12,16 @@ enum CompanyReviewAction: string
 
     public function changesVerification(): bool
     {
+        return $this->verificationStatus() !== null;
+    }
+
+    public function verificationStatus(): ?CompanyVerificationStatus
+    {
         return match ($this) {
-            self::Verify, self::Reject, self::RequestDocuments => true,
-            self::Restrict, self::Restore => false,
+            self::Verify => CompanyVerificationStatus::Verified,
+            self::Reject => CompanyVerificationStatus::Rejected,
+            self::RequestDocuments => CompanyVerificationStatus::DocumentsRequested,
+            self::Restrict, self::Restore => null,
         };
     }
 }

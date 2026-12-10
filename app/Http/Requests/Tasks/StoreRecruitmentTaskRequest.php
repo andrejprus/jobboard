@@ -2,10 +2,11 @@
 
 namespace App\Http\Requests\Tasks;
 
+use App\Enums\Tasks\TaskPriority;
+use App\Enums\Tasks\TaskStatus;
 use App\Http\Requests\Recruitment\CompanyRecruitmentRequest;
-
-use App\Services\CompanyTeams\CompanyAccess;
 use App\Rules\Tasks\TaskInput;
+use App\Services\CompanyTeams\CompanyAccess;
 
 final class StoreRecruitmentTaskRequest extends CompanyRecruitmentRequest
 {
@@ -13,7 +14,7 @@ final class StoreRecruitmentTaskRequest extends CompanyRecruitmentRequest
 
     protected function prepareForValidation(): void
     {
-        $this->mergeIfMissing(['priority' => 'normal', 'status' => 'open']);
+        $this->mergeIfMissing(['priority' => TaskPriority::Normal->value, 'status' => TaskStatus::Open->value]);
     }
 
     public function rules(): array

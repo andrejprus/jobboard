@@ -2,7 +2,7 @@
 import { useLanguageStore } from '@/stores/language';
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
 import { field, panel, secondaryButton, useWorkspaceData } from '../../../composables/employerWorkspace';
 

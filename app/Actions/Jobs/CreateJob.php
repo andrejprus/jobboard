@@ -51,11 +51,11 @@ final readonly class CreateJob
             }
             $job = $currentCompany->jobs()->create([
                 ...$data->fields, 'slug' => Str::slug($data->fields['title']).'-'.Str::lower(Str::random(6)),
-                'status' => ($closed ? JobStatus::Closed : JobStatus::Active)->value,
+                'status' => $closed ? JobStatus::Closed : JobStatus::Active,
                 'is_draft' => $closed, 'published_at' => $closed ? null : now(),
             ]);
             $job->skills()->sync($data->skills);
-            $this->audit->record('job.created', $job, ['company_id' => $currentCompany->id, 'status' => $job->status]);
+            $this->audit->record('job.created', $job, ['company_id' => $currentCompany->id, 'status' => $job->status?->value]);
 
             return $job;
         }, attempts: 5);

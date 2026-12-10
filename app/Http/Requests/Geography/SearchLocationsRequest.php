@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Geography;
 
+use App\Enums\Geography\LocationKind;
+use App\Enums\Geography\LocationSort;
 use App\Rules\Fields;
 use Illuminate\Foundation\Http\FormRequest;
 use SanderMuller\FluentValidation\FluentRule;
@@ -18,8 +20,8 @@ class SearchLocationsRequest extends FormRequest
             'locale' => FluentRule::string()->nullable()->regex(Fields::LOCALE_PATTERN),
             'id' => Fields::id()->nullable(),
             'code' => Fields::countryCode()->nullable(),
-            'kind' => FluentRule::field()->nullable()->in(['country', 'region', 'city']),
-            'sort' => FluentRule::field()->nullable()->in(['default', 'name']),
+            'kind' => FluentRule::enum(LocationKind::class)->nullable(),
+            'sort' => FluentRule::enum(LocationSort::class)->nullable(),
             'page' => Fields::perPage(10000)->nullable(),
             'per_page' => Fields::perPage()->nullable(),
             'include' => FluentRule::field()->missing(),

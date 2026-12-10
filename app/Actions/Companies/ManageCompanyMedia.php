@@ -2,6 +2,7 @@
 
 namespace App\Actions\Companies;
 
+use App\Enums\Companies\CompanyMediaType;
 use App\Models\Companies\Company;
 use App\Models\Companies\CompanyProfile;
 use App\Models\Users\User;
@@ -17,7 +18,7 @@ use Throwable;
 
 final class ManageCompanyMedia
 {
-    public function upload(Company $target, User $actor, string $type, UploadedFile $image): array
+    public function upload(Company $target, User $actor, CompanyMediaType $type, UploadedFile $image): array
     {
         $companyId = $target->id;
         $extension = array_search($image->getMimeType(), CompanyMedia::MIME_TYPES, true);
@@ -36,22 +37,22 @@ final class ManageCompanyMedia
                 $company = Company::query()->lockForUpdate()->findOrFail($companyId);
                 $profile = CompanyProfile::query()->firstOrNew(['company_id' => $companyId]);
                 $media = $profile->media ?? [];
-                $sameType = array_keys($media, $type, true);
-                if ($type === 'office' && count($sameType) >= 16) {
-                    throw ValidationException::withMessages(['image' => __('validation.max.array', ['attribute' => 'image', 'max' => 16])]);
+                $sameType = array_keys($media, $type->value, true);
+                if ($type === CompanyMediaType::Office && count($sameType) >= CompanyMediaType::OFFICE_PHOTO_LIMIT) {
+                    throw ValidationException::withMessages(['image' => __('validation.max.array', ['attribute' => 'image', 'max' => CompanyMediaType::OFFICE_PHOTO_LIMIT])]);
                 }
 
-                $replaced = $type === 'office' ? [] : $sameType;
+                $replaced = $type === CompanyMediaType::Office ? [] : $sameType;
                 foreach ($replaced as $existing) {
                     unset($media[$existing]);
                 }
 
                 $url = CompanyMedia::url($companyId, $file);
                 $this->setFeatured($company, $profile, $type, $url);
-                $media[$file] = $type;
+                $media[$file] = $type->value;
                 $profile->media = $media;
                 $profile->save();
-                RecruitmentActivity::record($companyId, $actor->id, 'company.media_uploaded', 'company', $companyId, ['type' => $type]);
+                RecruitmentActivity::record($companyId, $actor->id, 'company.media_uploaded', 'company', $companyId, ['type' => $type->value]);
 
                 return $replaced;
             }, attempts: 3);
@@ -78,7 +79,7 @@ final class ManageCompanyMedia
 
             $type = $media[$file];
             if (CompanyMedia::isAttached($company, $profile, $file)) {
-                $this->setFeatured($company, $profile, $type, null);
+                $this->setFeatured($company, $profile, CompanyMediaType::from($type), null);
             }
             unset($media[$file]);
             $profile->media = $media;
@@ -89,12 +90,12 @@ final class ManageCompanyMedia
         Storage::disk('local')->delete(CompanyMedia::path($companyId, $file));
     }
 
-    private function setFeatured(Company $company, CompanyProfile $profile, string $type, ?string $url): void
+    private function setFeatured(Company $company, CompanyProfile $profile, CompanyMediaType $type, ?string $url): void
     {
-        if ($type === 'logo') {
+        if ($type === CompanyMediaType::Logo) {
             $company->update(['logo' => $url]);
         }
-        if ($type === 'cover') {
+        if ($type === CompanyMediaType::Cover) {
             $profile->cover_url = $url;
         }
     }

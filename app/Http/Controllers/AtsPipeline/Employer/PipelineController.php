@@ -58,7 +58,7 @@ final class PipelineController
 
     public function updateStages(UpdatePipelineStagesRequest $request, UpdatePipelineStages $update): AnonymousResourceCollection
     {
-        return PipelineStageResource::collection($update->handle($request->scope(), $request->validated('stages')));
+        return PipelineStageResource::collection($update->handle($request->scope(), $request->stages()));
     }
 
     public function move(MoveApplicationRequest $request, MoveApplicationStage $move, int $application): ApplicationEmployerResource

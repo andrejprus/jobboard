@@ -18,7 +18,7 @@ final class JobActionRequest extends FormRequest
     {
         return [
             'company_id' => Fields::id()->nullable(),
-            'action' => FluentRule::field()->required()->in(array_column(JobCommand::cases(), 'value')),
+            'action' => FluentRule::enum(JobCommand::class)->required(),
             'expires_at' => FluentRule::date()->nullable()->requiredIf('action', JobCommand::Extend->value)->after('now'),
             'include' => FluentRule::field()->missing(),
         ];

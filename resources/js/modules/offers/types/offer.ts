@@ -1,3 +1,4 @@
+import type { OfferStatus } from '@/generated/enums';
 import type { PageMeta } from '@/types/api';
 
 export interface OfferVersion {
@@ -5,7 +6,7 @@ export interface OfferVersion {
     version: number;
     revision?: number;
     title: string;
-    status: string;
+    status: OfferStatus;
     terms: string;
     terms_document?: Record<string, unknown> | null;
     expires_on: string;

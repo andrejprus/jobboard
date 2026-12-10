@@ -2,6 +2,7 @@
 
 namespace App\Services\Localization;
 
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 final class UiLanguageCatalog
@@ -21,11 +22,11 @@ final class UiLanguageCatalog
             }
 
             $path = resource_path("js/localization/locales/{$locale}.json");
-            if (! is_file($path)) {
-                return [];
-            }
+            $frontend = is_file($path) ? json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR) : [];
+            $loader = app('translator')->getLoader();
+            $enums = ($loader instanceof PublishedTranslationManager ? $loader->filesOnly() : $loader)->load($locale, 'enums');
 
-            return array_filter(json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR), self::translated(...));
+            return array_filter([...$frontend, ...Arr::dot(['enums' => $enums])], self::translated(...));
         });
     }
 

@@ -1,4 +1,5 @@
 import type { ReferenceEntry } from '@/components/forms/formCatalog';
+import type { JobContactVisibility, JobPriority, JobScheduleType, ProbationPeriodUnit, SalaryPeriod, SalaryTaxType, ScreeningQuestionType } from '@/generated/enums';
 import type { JobEditorDraftResponse } from '@/types/openapi.generated';
 
 interface EditorChoice {
@@ -14,8 +15,13 @@ export interface JobEditorOptions {
     selected_department?: EditorChoice | null;
     selected_recruiter?: EditorChoice | null;
     next_page?: number | null;
-    schedule_types: string[];
-    probation_limits: Record<string, number>;
+    priorities: JobPriority[];
+    salary_periods: SalaryPeriod[];
+    salary_bases: SalaryTaxType[];
+    contact_visibilities: JobContactVisibility[];
+    question_types: ScreeningQuestionType[];
+    schedule_types: JobScheduleType[];
+    probation_limits: Record<ProbationPeriodUnit, number>;
     references: Record<string, ReferenceEntry[]>;
 }
 

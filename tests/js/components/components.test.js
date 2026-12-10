@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { h } from 'vue';
-import JobCard from '@/modules/jobs/components/JobCard.vue';
+import JobCard from '@/components/jobs/JobCard.vue';
 import JobFilters from '@/modules/jobs/components/JobFilters.vue';
 import Footer from '@/components/navigation/Footer.vue';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
@@ -128,5 +128,16 @@ describe('UiStatusBadge', () => {
         const badge = wrapper.find('[data-test="status-badge"]');
         expect(badge.attributes('data-tone')).toBe('info');
         expect(badge.text()).toBe('Reviewed');
+    });
+
+    it('shows a decorative glyph alongside a localized status label', async () => {
+        const { wrapper } = await mountPage({
+            render: () => h(UiStatusBadge, { status: 'paused', label: 'Приостановлена', icon: 'pause', variant: 'warning' }),
+        });
+        const badge = wrapper.get('[data-test="status-badge"]');
+        expect(badge.text()).toBe('Приостановлена');
+        expect(badge.attributes('data-tone')).toBe('warning');
+        expect(badge.get('svg').attributes('aria-hidden')).toBe('true');
+        expect(badge.find('.ui-badge-dot').exists()).toBe(false);
     });
 });

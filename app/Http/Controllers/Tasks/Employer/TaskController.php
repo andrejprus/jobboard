@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Tasks\Employer;
 
 use App\Actions\Tasks\ManageRecruitmentTask;
+use App\Enums\Tasks\TaskStatus;
 use App\Http\Requests\Tasks\RecruitmentTaskIndexRequest;
 use App\Http\Requests\Tasks\StoreRecruitmentTaskRequest;
 use App\Http\Requests\Tasks\UpdateRecruitmentTaskRequest;
@@ -16,7 +17,10 @@ final class TaskController
 {
     public function index(RecruitmentTaskIndexRequest $request, RecruitmentTasks $tasks): CompactPageCollection
     {
-        return new CompactPageCollection($tasks->page($request->scope(), $request->validated()), RecruitmentTaskResource::class);
+        $filters = $request->validated();
+        $status = isset($filters['status']) ? TaskStatus::from($filters['status']) : null;
+
+        return new CompactPageCollection($tasks->page($request->scope(), $status, $filters['assigned_to'] ?? null, (int) ($filters['page'] ?? 1)), RecruitmentTaskResource::class);
     }
 
     public function store(StoreRecruitmentTaskRequest $request, ManageRecruitmentTask $tasks): JsonResponse

@@ -5,11 +5,11 @@ import { FormField, FormInput } from '@/components/forms';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import CandidateSummary from '@/components/data-display/CandidateSummary.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
+import CandidateSummary from '@/components/candidates/CandidateSummary.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
-import WorkspacePagination from '@/components/navigation/WorkspacePagination.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
 import OperationNotice from '@/components/feedback/OperationNotice.vue';
 import { panel, useOperation, useWorkspaceData } from '@/composables/employerWorkspace';
 import { useLanguageStore } from '@/stores/language';
@@ -109,7 +109,7 @@ function removeMember(candidate) {
             </li>
           </ul>
           <StateBlock v-else :title="t('candidate.search.noLists')" />
-          <WorkspacePagination :page="listPage" :last-page="meta.last_page ?? 1" @page="listPage = $event" />
+          <UiPagination class="mt-4" :page="listPage" :last-page="meta.last_page ?? 1" size="md" compact @update:page="listPage = $event" />
         </WorkspaceStatus>
       </div>
     </section>
@@ -124,7 +124,7 @@ function removeMember(candidate) {
           </li>
         </ul>
         <StateBlock v-else :title="t('candidate.search.emptyList')" />
-        <WorkspacePagination :page="memberPage" :last-page="members.response.value?.last_page ?? 1" @page="memberPage = $event" />
+        <UiPagination class="mt-4" :page="memberPage" :last-page="members.response.value?.last_page ?? 1" size="md" compact @update:page="memberPage = $event" />
       </WorkspaceStatus>
     </section>
   </div>

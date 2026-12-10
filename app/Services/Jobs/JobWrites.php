@@ -25,8 +25,8 @@ final readonly class JobWrites
             $current = $this->lock($job, $actor);
             $state = $current->lifecycleStatus();
             $error = match ($command) {
-                JobCommand::Publish => $state === 'archived' ? 'jobboard_validation.job_archive_copy' : 'jobboard_validation.job_extend_before_publication',
-                JobCommand::Extend => $state === 'archived' ? 'jobboard_validation.job_extend_archived' : 'jobs.lifecycle.invalidTransition',
+                JobCommand::Publish => $state->isTerminal() ? 'jobboard_validation.job_archive_copy' : 'jobboard_validation.job_extend_before_publication',
+                JobCommand::Extend => $state->isTerminal() ? 'jobboard_validation.job_extend_archived' : 'jobs.lifecycle.invalidTransition',
                 default => 'jobs.lifecycle.invalidTransition',
             };
             ApiProblem::unless($command->supports($state), 422, $error);
@@ -63,6 +63,6 @@ final readonly class JobWrites
 
     public static function fillClosedState(JobListing $job): void
     {
-        $job->fill(['status' => JobStatus::Closed->value, 'closed_at' => $job->closed_at ?? now(), 'paused_at' => null]);
+        $job->fill(['status' => JobStatus::Closed, 'closed_at' => $job->closed_at ?? now(), 'paused_at' => null]);
     }
 }

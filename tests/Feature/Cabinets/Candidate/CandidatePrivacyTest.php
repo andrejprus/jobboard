@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Cabinets\Candidate;
 
+use App\Enums\Resumes\ResumeTemplate;
 use App\Models\Applications\Application;
 use App\Models\Jobs\JobListing;
 use App\Services\Resumes\ResumeDocument;
@@ -105,7 +106,7 @@ final class CandidatePrivacyTest extends TestCase
         Sanctum::actingAs($candidate);
         $resume = $this->postJson('/api/v1/candidate/resumes', [
             'title' => 'Design résumé', 'language' => 'en', 'visibility' => 'discoverable',
-            'file' => UploadedFile::fake()->createWithContent('applied.pdf', ResumeDocument::toPdf(['name' => 'Candidate'], 'classic')),
+            'file' => UploadedFile::fake()->createWithContent('applied.pdf', ResumeDocument::toPdf(['name' => 'Candidate'], ResumeTemplate::Classic)),
         ])->assertCreated()->json('data');
         $version = $resume['versions'][0]['id'];
         $grantRoute = '/api/v1/candidate/resumes/'.$resume['id'].'/grants';

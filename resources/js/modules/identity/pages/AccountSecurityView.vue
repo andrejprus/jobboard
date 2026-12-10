@@ -10,7 +10,7 @@ import { errorMessage } from '@/localization/apiErrors';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { changeTwoFactor, readTwoFactor } from '../api';
-import AuthPasswordInput from '../components/AuthPasswordInput.vue';
+import FormPasswordInput from '@/components/forms/FormPasswordInput.vue';
 
 const auth = useAuthStore();
 const { text: t } = useLanguageStore();
@@ -129,7 +129,7 @@ onMounted(load);
         <form class="grid gap-4" :aria-busy="busy" @submit.prevent="change">
           <input type="hidden" name="username" autocomplete="username" :value="auth.user?.email">
           <FormField id="password" :label="t('common.password')" :error="errors.password" required>
-            <AuthPasswordInput v-model="form.password" autocomplete="current-password" maxlength="1024" />
+            <FormPasswordInput v-model="form.password" autocomplete="current-password" maxlength="1024" />
           </FormField>
           <FormField v-if="codeNeeded" id="two_factor_code" :label="t('auth.factor.code')" :error="errors.two_factor_code"
             :description="t(enabled ? 'auth.factor.loginHint' : 'auth.factor.confirmHint')" required>

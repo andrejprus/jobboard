@@ -2,6 +2,7 @@
 
 namespace App\Queries\CompanyTeams;
 
+use App\Enums\CompanyTeams\CompanyPermission;
 use App\Exceptions\ApiProblem;
 use App\Models\Companies\Company;
 use App\Models\CompanyTeams\CompanyInvitation;
@@ -53,7 +54,7 @@ final class CompanyTeam
         abort_unless($recipient->hasVerifiedEmail(), 403);
         $company = Company::query()->findOrFail($invitation->company_id, ['id', 'name', 'user_id']);
         $inviter = User::find($invitation->invited_by);
-        ApiProblem::when($invitation->status() !== 'pending' || ! $inviter
+        ApiProblem::when($invitation->status()->isTerminal() || ! $inviter
             || ! CompanyAccess::hasAbility($inviter, $company, CompanyAccess::TEAM_MANAGE), 410, 'recruitment_validation.team.invitation_unavailable');
 
         return [
@@ -107,7 +108,7 @@ final class CompanyTeam
             ->orderByDesc('cases.id')->paginate(25, page: $page);
     }
 
-    public function eligible(Company $company, int $jobId, string $ability, int $page): Paginator
+    public function eligible(Company $company, int $jobId, CompanyPermission $ability, int $page): Paginator
     {
         return CompanyAccess::eligibleStaff($company, $jobId, $ability)->orderBy('name')->orderBy('id')
             ->simplePaginate(50, ['id', 'name'], page: $page);

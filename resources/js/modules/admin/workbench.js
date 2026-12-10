@@ -1,22 +1,25 @@
+import { AccountStatus, Cabinet, CandidateAdminStatus,
+    CompanyVerificationStatus, JobLifecycle, ReportStatus } from '@/generated/enums';
+
 const column = (key, label, sortable = false) => ({ key, label, sortable });
 
 export const catalogs = {
     users: {
         columns: [column('id', 'ID', true), column('name', 'Name', true), column('email', 'Email', true), column('role', 'Role'), column('status', 'Status', true), column('created_at', 'Registered', true), column('last_activity_at', 'Last activity')],
-        statuses: ['active', 'blocked'], roles: ['candidate', 'employer', 'admin'], search: true, detail: '/users',
+        statuses: Object.values(AccountStatus), roles: Object.values(Cabinet), search: true, detail: '/users',
     },
     candidates: {
         columns: [column('id', 'ID', true), column('name', 'Candidate', true), column('category', 'Profession'), column('status', 'Status'), column('visibility', 'Visibility'), column('completion_percent', 'Completeness'), column('resume_count', 'Resumes'), column('applications_count', 'Applications'), column('profile_updated_at', 'Updated')],
-        statuses: ['active', 'blocked', 'hidden'], search: true, detail: '/candidates',
+        statuses: Object.values(CandidateAdminStatus), search: true, detail: '/candidates',
     },
     companies: {
         columns: [column('id', 'ID', true), column('name', 'Company', true), column('country', 'Country'), column('verification_status', 'Verification'), column('active_jobs_count', 'Active jobs'), column('applications_count', 'Applications'), column('reports_count', 'Complaints')],
-        statuses: ['pending', 'documents_requested', 'verified', 'rejected'], search: true, detail: '/companies',
+        statuses: Object.values(CompanyVerificationStatus), search: true, detail: '/companies',
     },
-    verification: { detail: '/companies', preset: 'pending' },
+    verification: { detail: '/companies', preset: CompanyVerificationStatus.Pending },
     jobs: {
         columns: [column('id', 'ID', true), column('title', 'Job', true), column('company', 'Company'), column('location', 'Location'), column('status', 'Status', true), column('moderation_status', 'Moderation'), column('applications_count', 'Applications'), column('views_count', 'Views')],
-        statuses: ['active', 'closed', 'archived', 'expired', 'draft', 'paused'], search: true, detail: '/jobs',
+        statuses: Object.values(JobLifecycle), search: true, detail: '/jobs',
     },
     applications: {
         columns: [column('id', 'ID'), column('job', 'Job'), column('company', 'Company'), column('candidate_id', 'Candidate ID'), column('status', 'Status'), column('created_at', 'Submitted')],
@@ -24,7 +27,7 @@ export const catalogs = {
     },
     moderation: {
         columns: [column('id', 'ID'), column('target_type', 'Target'), column('reason', 'Reason'), column('priority', 'Priority'), column('status', 'Status'), column('assignee_id', 'Assignee ID'), column('created_at', 'Filed')],
-        statuses: ['open', 'resolved', 'dismissed'], preset: 'open', detail: '/moderation',
+        statuses: Object.values(ReportStatus), preset: ReportStatus.Open, detail: '/moderation',
     },
     'audit-log': {
         columns: [column('id', 'ID'), column('action', 'Action'), column('actor_id', 'Actor ID'), column('subject_type', 'Subject'), column('subject_id', 'Subject ID'), column('created_at', 'Time')],

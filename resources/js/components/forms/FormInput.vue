@@ -27,10 +27,10 @@ function finishComposition(event) {
 
 <template>
     <div class="form-input-layout">
-        <span v-if="slots.prefix" :id="`${id}-prefix`" class="form-hint"><slot name="prefix" /></span>
+        <span v-if="slots.prefix" :id="`${id}-prefix`" class="form-affix"><slot name="prefix" /></span>
         <input v-bind="{ ...$attrs, ...control.attributes($attrs, { describedBy: descriptionIds(slots.prefix && `${id}-prefix`, slots.suffix && `${id}-suffix`) }) }"
             :type="type" :value="model ?? ''" class="form-control" @input="update"
             @compositionstart="$event.target.composing = true" @compositionend="finishComposition">
-        <span v-if="slots.suffix" :id="`${id}-suffix`" class="form-hint"><slot name="suffix" /></span>
+        <span v-if="slots.suffix" :id="`${id}-suffix`" class="form-affix"><slot name="suffix" /></span>
     </div>
 </template>

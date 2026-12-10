@@ -7,7 +7,7 @@
 export const candidateRoutes = [
     {
         path: '/candidate',
-        component: () => import('@/layouts/CandidateLayout.vue'),
+        component: () => import('@/components/layouts/CandidateLayout.vue'),
         meta: { cabinet: 'candidate', requiresAuth: true },
         children: [
             { path: '', name: 'candidate.dashboard', component: () => import('./pages/CandidateDashboardView.vue') },

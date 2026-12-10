@@ -2,9 +2,9 @@
 import { loadBackupStatus } from '@/modules/admin/api';
 import { useLanguageStore } from '@/stores/language';
 import { onMounted } from 'vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
-import SettingsSection from '@/modules/settings/components/SettingsSection.vue';
+import SettingsSection from '@/components/layouts/SettingsSection.vue';
 import { useCopy } from '../../../localization/cabinets/admin';
 import { useAdminQuery } from '../composables/useAdminQuery';
 

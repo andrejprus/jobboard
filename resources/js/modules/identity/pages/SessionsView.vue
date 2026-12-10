@@ -59,7 +59,7 @@ const { text: uiText } = useLanguageStore();
   <section class="mx-auto w-full max-w-3xl space-y-5 p-6 sm:p-8">
     <div>
       <RouterLink :to="auth.homePath" class="text-sm font-semibold text-primary hover:underline">{{ t('auth.backToWorkspace') }}</RouterLink>
-      <h1 class="mt-2 text-page-title font-semibold text-strong">{{ t('auth.browserSessions') }}</h1>
+      <h1 class="mt-2 text-page-title text-strong">{{ t('auth.browserSessions') }}</h1>
       <RouterLink to="/account/security" class="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">{{ t('auth.factor.security') }}</RouterLink>
     </div>
     <p v-if="error" class="rounded-md bg-danger-surface p-3 text-sm text-danger" role="alert">{{ error }}</p>

@@ -6,7 +6,7 @@ import { useRoute } from 'vue-router';
 import UiModal from '@/components/overlays/UiModal.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
-import WorkspacePagination from '@/components/navigation/WorkspacePagination.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
 import OperationNotice from '@/components/feedback/OperationNotice.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { errorMessage } from '@/localization/apiErrors';
@@ -120,7 +120,7 @@ onScopeDispose(() => lookup?.abort());
         </li>
       </ul>
       <StateBlock v-else :title="t('candidate.search.noLists')" />
-      <WorkspacePagination :page="listPage" :last-page="meta.last_page ?? 1" @page="listPage = $event" />
+      <UiPagination class="mt-4" :page="listPage" :last-page="meta.last_page ?? 1" size="md" compact @update:page="listPage = $event" />
     </WorkspaceStatus>
     <template #footer>
       <RouterLink :to="scoped('/employer/candidate-lists')" class="text-info hover:underline">{{ t('candidate.search.lists') }}</RouterLink>

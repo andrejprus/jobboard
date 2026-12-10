@@ -2,6 +2,7 @@
 
 namespace App\Queries\Administration;
 
+use App\Enums\Analytics\DashboardPeriod;
 use App\Queries\Analytics\DashboardStatistics;
 use App\Services\JobCategories\ReferenceCatalog;
 use App\Services\SystemHealth\SystemHealth;
@@ -29,7 +30,7 @@ final class DashboardOverview
         $data = $this->statistics->read($filters, $location);
 
         if ($includeTechnical) {
-            $technical = $this->health->read($filters['period'] ?? 'all');
+            $technical = $this->health->read(DashboardPeriod::from($filters['period'] ?? DashboardPeriod::All->value));
             $data['technical'] = [
                 'database' => $technical['database'],
                 'storage' => $technical['storage'],

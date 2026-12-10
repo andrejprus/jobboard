@@ -20,13 +20,13 @@ final readonly class CompleteInterview
         return DB::transaction(function () use ($scope, $id) {
             $record = $this->query->companyInterviews($scope, CompanyAccess::INTERVIEWS_MANAGE)->lockForUpdate()->findOrFail($id);
             ApiProblem::when(
-                $record->starts_at->isFuture() || $record->status === InterviewStatus::Cancelled->value,
+                $record->starts_at->isFuture() || $record->status === InterviewStatus::Cancelled,
                 409,
                 'recruitment_validation.interview.completion_date',
             );
 
-            if ($record->status !== InterviewStatus::Completed->value) {
-                $record->update(['status' => InterviewStatus::Completed->value, 'proposed_at' => null]);
+            if ($record->status !== InterviewStatus::Completed) {
+                $record->update(['status' => InterviewStatus::Completed, 'proposed_at' => null]);
                 RecruitmentActivity::record($scope->company->id, $scope->actor->id, 'interview.completed', 'interview', $record->id);
             }
 

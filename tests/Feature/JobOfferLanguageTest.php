@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\JobOffers\OfferStatus;
 use App\Models\Applications\Application;
 use App\Services\JobOffers\OfferLifecycle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -19,8 +20,8 @@ final class JobOfferLanguageTest extends TestCase
         $offers = $this->app->make(OfferLifecycle::class);
         $this->app->setLocale('en');
 
-        $offers->notify($application, 'sent');
-        $offers->notify($application, 'withdrawn');
+        $offers->notify($application, OfferStatus::Sent);
+        $offers->notify($application, OfferStatus::Withdrawn);
 
         $this->assertSame(
             ['Naujas darbo pasiūlymas', 'Darbo pasiūlymas atšauktas'],

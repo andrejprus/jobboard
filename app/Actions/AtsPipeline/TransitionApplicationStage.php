@@ -2,6 +2,7 @@
 
 namespace App\Actions\AtsPipeline;
 
+use App\Enums\Applications\ApplicationStatus;
 use App\Models\Applications\Application;
 use Illuminate\Support\Facades\DB;
 
@@ -13,11 +14,11 @@ final class TransitionApplicationStage
         int $actorId,
         string $previousStage,
         string $stage,
-        string $status,
+        ApplicationStatus $status,
         ?string $closingReason = null,
         ?int $closingReasonReferenceId = null,
     ): void {
-        $previousStatus = $application->public_status ?? $application->status;
+        $previousStatus = $application->recruitmentStatus();
         if ($previousStage === $stage && $previousStatus === $status) {
             return;
         }
@@ -28,7 +29,7 @@ final class TransitionApplicationStage
         $values = [
             'company_id' => $companyId,
             'stage_key' => $stage,
-            'public_status' => $status,
+            'public_status' => $status->value,
             'closing_reason' => $closingReason,
             'closing_reason_reference_id' => $closingReasonReferenceId,
             'stage_changed_at' => $changed,
@@ -46,7 +47,7 @@ final class TransitionApplicationStage
             'actor_id' => $actorId,
             'from_stage' => $previousStage,
             'to_stage' => $stage,
-            'public_status' => $previousStatus === $status ? null : $status,
+            'public_status' => $previousStatus === $status ? null : $status->value,
             'closing_reason_reference_id' => $closingReasonReferenceId,
             'created_at' => $changed,
         ]);

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Identity;
 
 use App\Actions\Identity\AuthenticateCredentials;
+use App\Enums\Identity\DeviceTokenAbility;
 use App\Http\Requests\Identity\IssueClientTokenRequest;
 use App\Http\Requests\Identity\IssueScopedClientTokenRequest;
 use App\Http\Requests\Identity\ListClientTokensRequest;
@@ -63,7 +64,8 @@ final class ClientTokenController
     {
         $data = $request->validated();
         $user = $authenticate->handle($data['email'], $data['password'], $request->ip(), $data['two_factor_code'] ?? null);
-        $issued = $tokens->forDevice($user, $data['device_name'], $data['abilities'] ?? null, readOnlyByDefault: $scoped);
+        $abilities = isset($data['abilities']) ? array_map(DeviceTokenAbility::from(...), $data['abilities']) : null;
+        $issued = $tokens->forDevice($user, $data['device_name'], $abilities, readOnlyByDefault: $scoped);
 
         return (new AccessTokenResource($issued, includeAbilities: $scoped))->response()
             ->setStatusCode(201)->header('Cache-Control', 'no-store');

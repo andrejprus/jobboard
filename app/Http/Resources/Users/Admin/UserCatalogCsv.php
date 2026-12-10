@@ -11,7 +11,7 @@ final class UserCatalogCsv
         foreach ($users as $user) {
             fputcsv($stream, [
                 $user->id, $this->spreadsheetSafe($user->name), $this->spreadsheetSafe($user->email), $user->cabinet(),
-                $user->isBlocked() ? 'blocked' : 'active', $user->created_at?->toISOString(),
+                $user->accountStatus()->value, $user->created_at?->toISOString(),
             ], escape: '');
         }
         fclose($stream);

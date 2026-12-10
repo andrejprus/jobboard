@@ -1,16 +1,17 @@
 <script setup>
+import { ApplicationMethod, ScreeningQuestionType } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import { FormCheckbox, FormEmailInput, FormNumberInput, FormSelect } from '@/components/forms';
 import { UiButton, UiHeading } from '@/components/ui';
-import JobField from './JobField.vue';
-import JobTextList from './JobTextList.vue';
+import JobField from '@/components/jobs/JobField.vue';
+import JobTextList from '@/components/jobs/JobTextList.vue';
 import { enumRows } from '../../schemas/jobFormFields';
 
 const props = defineProps({ form: Object, options: Object, errors: Object });
 
 function addQuestion() {
     const id = globalThis.crypto?.randomUUID?.() ?? 'q-' + Date.now();
-    props.form.screening_questions.push({ id, label: '', type: 'text', required: false, choices: [], min: null, max: null, max_length: null });
+    props.form.screening_questions.push({ id, label: '', type: ScreeningQuestionType.Text, required: false, choices: [], min: null, max: null, max_length: null });
 }
 
 const { text: uiText } = useLanguageStore();
@@ -21,8 +22,8 @@ const { text: uiText } = useLanguageStore();
     <section class="grid gap-4">
       <UiHeading as="h2" size="md">{{ uiText('jobForm.ui.application-method') }}</UiHeading>
       <JobField v-model="form.application.method" name="application.method" :label="uiText('jobForm.ui.how-candidates-apply')" :errors="errors"
-        :control="FormSelect" :options="enumRows(['internal', 'external'], uiText, 'jobForm.method.')" required />
-      <JobField v-if="form.application.method === 'external'" v-model="form.application.external_url" name="application.external_url"
+        :control="FormSelect" :options="enumRows(Object.values(ApplicationMethod), uiText, 'jobForm.method.')" required />
+      <JobField v-if="form.application.method === ApplicationMethod.External" v-model="form.application.external_url" name="application.external_url"
         :label="uiText('jobForm.ui.application-page-url')" :errors="errors" type="url" required />
       <div v-else class="flex flex-wrap gap-4">
         <FormCheckbox v-model="form.application.resume_required" :label="uiText('jobForm.ui.require-a-r-sum')" />
@@ -42,9 +43,9 @@ const { text: uiText } = useLanguageStore();
       </div>
     </section>
 
-    <fieldset v-if="form.application.method !== 'external' || form.screening_questions.length" class="grid gap-3">
+    <fieldset v-if="form.application.method !== ApplicationMethod.External || form.screening_questions.length" class="grid gap-3">
       <legend class="mb-2 font-semibold">{{ uiText('common.ui.screening-questions') }}</legend>
-      <p v-if="form.application.method === 'external'" class="text-sm text-secondary">{{ uiText('jobForm.application.internalScreeningHint') }}</p>
+      <p v-if="form.application.method === ApplicationMethod.External" class="text-sm text-secondary">{{ uiText('jobForm.application.internalScreeningHint') }}</p>
       <div v-for="(item, index) in form.screening_questions" :key="item.id ?? index" class="grid gap-3 rounded-md border border-subtle p-4">
         <div class="flex items-center justify-between gap-3">
           <h3 class="font-semibold">{{ uiText('common.ui.question-value1', undefined, { value1: (index + 1) }) }}</h3>
@@ -53,17 +54,17 @@ const { text: uiText } = useLanguageStore();
         <JobField v-model="item.label" :name="`screening_questions.${index}.label`" :label="uiText('jobForm.ui.question-text')" :errors="errors" :maxlength="500" required />
         <JobField v-model="item.type" :name="`screening_questions.${index}.type`" :label="uiText('jobForm.ui.answer-type')" :errors="errors" :control="FormSelect"
           :options="enumRows(options.question_types, uiText)" />
-        <JobField v-if="['single', 'multiple'].includes(item.type)" :name="`screening_questions.${index}.choices`" :label="uiText('jobForm.ui.answer-choices')"
+        <JobField v-if="[ScreeningQuestionType.Single, ScreeningQuestionType.Multiple].includes(item.type)" :name="`screening_questions.${index}.choices`" :label="uiText('jobForm.ui.answer-choices')"
           :description="uiText('jobForm.application.choiceRequirements')" :errors="errors"><JobTextList v-model="item.choices" /></JobField>
-        <div v-if="item.type === 'number'" class="grid gap-4 sm:grid-cols-2">
+        <div v-if="item.type === ScreeningQuestionType.Number" class="grid gap-4 sm:grid-cols-2">
           <JobField v-model="item.min" :name="`screening_questions.${index}.min`" :label="uiText('jobForm.ui.minimum-answer')" :errors="errors" :control="FormNumberInput" step="any" />
           <JobField v-model="item.max" :name="`screening_questions.${index}.max`" :label="uiText('jobForm.ui.maximum-answer')" :errors="errors" :control="FormNumberInput" step="any" />
         </div>
-        <JobField v-if="['text', 'textarea'].includes(item.type)" v-model="item.max_length" :name="`screening_questions.${index}.max_length`"
+        <JobField v-if="[ScreeningQuestionType.Text, ScreeningQuestionType.Textarea].includes(item.type)" v-model="item.max_length" :name="`screening_questions.${index}.max_length`"
           :label="uiText('jobForm.ui.maximum-answer-length')" :errors="errors" :control="FormNumberInput" :min="1" :max="2000" :step="1" />
         <FormCheckbox v-model="item.required" :label="uiText('jobForm.ui.require-an-answer')" />
       </div>
-      <UiButton v-if="form.application.method !== 'external'" variant="secondary" class="justify-self-start" :disabled="form.screening_questions.length >= 10" @click="addQuestion">{{ uiText('jobForm.ui.add-screening-question') }}</UiButton>
+      <UiButton v-if="form.application.method !== ApplicationMethod.External" variant="secondary" class="justify-self-start" :disabled="form.screening_questions.length >= 10" @click="addQuestion">{{ uiText('jobForm.ui.add-screening-question') }}</UiButton>
     </fieldset>
   </div>
 </template>

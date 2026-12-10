@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Recruitment;
 
 use App\Actions\Recruitment\ManageScorecards;
+use App\Enums\Recruitment\ScorecardRating;
 use App\Models\Applications\Application;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\CompanyTeams\CompanyContext;
@@ -35,7 +36,7 @@ final class SaveScorecardRequest extends CompanyRecruitmentRequest
             'ratings' => FluentRule::array()->required()->between(1, 15)
                 ->each(FluentRule::array(['criterion', 'score', 'comment', 'comment_document'])->required()->children([
                     'criterion' => FluentRule::string()->required()->distinct()->max(100),
-                    'score' => FluentRule::integer()->required()->between(1, 5),
+                    'score' => FluentRule::integer()->required()->enum(ScorecardRating::class),
                     'comment' => FluentRule::string()->nullable()->max(ManageScorecards::COMMENT_LIMIT),
                     'comment_document' => FluentRule::array(['type', 'content'])->nullable(),
                 ])),

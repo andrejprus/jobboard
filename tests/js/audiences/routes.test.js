@@ -68,7 +68,7 @@ describe.each(Object.entries(MODULES))('%s route tree', (audience, module) => {
             expect(fs.existsSync(target), `${specifier} -> ${path.relative(ROOT, target)}`).toBe(true);
         }
         // and the layout is this audience's own
-        expect(specifiers).toContain(`@/layouts/${module.layout}`);
+        expect(specifiers).toContain(`@/components/layouts/${module.layout}`);
 
         // the imports really resolve to components
         for (const record of withComponent) {

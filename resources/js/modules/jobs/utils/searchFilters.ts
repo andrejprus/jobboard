@@ -1,3 +1,4 @@
+import { JobSearchSort, SalaryPeriod } from '@/generated/enums';
 import type { LocationQuery, LocationQueryRaw } from 'vue-router';
 
 export const scalarFilters = [
@@ -8,14 +9,14 @@ export const scalarFilters = [
 ] as const;
 export const listFilters = ['skills', 'languages', 'benefits'] as const;
 export const flagFilters = ['has_salary', 'verified_company', 'no_experience', 'internship', 'relocation', 'visa_sponsorship', 'only_new'] as const;
-export const sortOptions = ['relevance', 'latest', 'oldest', 'salary_asc', 'salary_desc'] as const;
-export const payPeriods = ['hourly', 'daily', 'weekly', 'monthly', 'yearly'] as const;
+export const sortOptions = Object.values(JobSearchSort);
+export const payPeriods = Object.values(SalaryPeriod);
 
 export type ScalarFilter = typeof scalarFilters[number];
 export type ListFilter = typeof listFilters[number];
 export type FlagFilter = typeof flagFilters[number];
 export type FilterKey = ScalarFilter | ListFilter | FlagFilter;
-export type SearchSort = typeof sortOptions[number];
+export type SearchSort = JobSearchSort;
 export type SearchFilters = Partial<Record<ScalarFilter, string> & Record<ListFilter, string[]> & Record<FlagFilter, '1'>>;
 export type SearchSelection = SearchFilters & { sort?: SearchSort };
 export type SearchParams = SearchSelection & { page: number };
@@ -56,7 +57,7 @@ export function searchSelection(query: LocationQuery): SearchSelection {
         if (['1', 'true'].includes(first(query, field))) filters[field] = '1';
     }
     const sort = sortOptions.find((option) => option === first(query, 'sort'));
-    if (sort && sort !== 'relevance') filters.sort = sort;
+    if (sort && sort !== JobSearchSort.Relevance) filters.sort = sort;
     return filters;
 }
 
@@ -79,7 +80,11 @@ export function withoutFilter(selection: SearchSelection, key: FilterKey): Searc
     if (key === 'salary_currency' || key === 'salary_period') {
         delete next.salary_min;
         delete next.salary_max;
-        if (next.sort === 'salary_asc' || next.sort === 'salary_desc') delete next.sort;
+        if (isSalarySort(next.sort)) delete next.sort;
     }
     return next;
+}
+
+export function isSalarySort(sort?: SearchSort): boolean {
+    return sort === JobSearchSort.SalaryAsc || sort === JobSearchSort.SalaryDesc;
 }

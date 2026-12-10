@@ -22,7 +22,7 @@ final class UserAdminResource extends JsonResource
             'two_factor_enabled' => isset($this->two_factor_confirmed_at),
             'role' => $this->cabinet(),
             'admin_level' => $this->admin_level?->value,
-            'status' => $this->isBlocked() ? 'blocked' : 'active',
+            'status' => $this->accountStatus()->value,
             'country' => $profile['country'] ?? null,
             'locale' => $profile['locale'] ?? null,
             'created_at' => $this->created_at?->toISOString(),

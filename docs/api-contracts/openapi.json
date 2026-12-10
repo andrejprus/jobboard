@@ -3051,13 +3051,14 @@
                         "required": false,
                         "schema": {
                             "type": "string",
+                            "description": "Derived from the persisted status and the vacancy lifecycle timestamps.\n",
                             "enum": [
                                 "active",
+                                "draft",
+                                "paused",
                                 "closed",
                                 "archived",
-                                "expired",
-                                "draft",
-                                "paused"
+                                "expired"
                             ]
                         }
                     },
@@ -3067,6 +3068,7 @@
                         "required": false,
                         "schema": {
                             "type": "string",
+                            "description": "`job_listings.moderation_status`: only approved jobs are public; hidden jobs stay visible to their owner.\n",
                             "enum": [
                                 "approved",
                                 "hidden",
@@ -7288,6 +7290,7 @@
                         "required": false,
                         "schema": {
                             "type": "string",
+                            "description": "Established discovery API work-mode shortcuts backed by codes in the editable catalog.\n",
                             "enum": [
                                 "office",
                                 "hybrid",
@@ -12115,6 +12118,7 @@
                                     },
                                     "work_mode": {
                                         "type": "string",
+                                        "description": "Established discovery API work-mode shortcuts backed by codes in the editable catalog.\n",
                                         "enum": [
                                             "office",
                                             "hybrid",
@@ -17909,6 +17913,7 @@
                         "required": false,
                         "schema": {
                             "type": "string",
+                            "description": "Derived from the persisted status and the vacancy lifecycle timestamps.\n",
                             "enum": [
                                 "active",
                                 "draft",
@@ -17978,9 +17983,9 @@
                         "schema": {
                             "type": "string",
                             "enum": [
-                                "title",
                                 "published_at",
                                 "expires_at",
+                                "title",
                                 "views_count",
                                 "applications_count",
                                 "priority"
@@ -23673,6 +23678,328 @@
                 }
             }
         },
+        "/api/v1/public/enums": {
+            "get": {
+                "operationId": "audience_public_enums_index",
+                "summary": "audience.public.enums.index",
+                "tags": [
+                    "public"
+                ],
+                "x-jobboard-module": "localization",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "$ref": "#/components/parameters/IfNoneMatch"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "ETag": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicEnumGroupIndex"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/Response304"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            },
+            "head": {
+                "operationId": "audience_public_enums_index_head",
+                "summary": "audience.public.enums.index",
+                "tags": [
+                    "public"
+                ],
+                "x-jobboard-module": "localization",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "$ref": "#/components/parameters/IfNoneMatch"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Заголовки выбранного представления.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "ETag": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/Response304"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/public/enums/{enumGroup}": {
+            "get": {
+                "operationId": "audience_public_enums_show",
+                "summary": "audience.public.enums.show",
+                "tags": [
+                    "public"
+                ],
+                "x-jobboard-module": "localization",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "enumGroup",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "job_search_status",
+                                "job_search_sort",
+                                "work_mode",
+                                "language_proficiency",
+                                "resume_template",
+                                "resume_visibility",
+                                "salary_period"
+                            ]
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/IfNoneMatch"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "ETag": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicEnumGroupResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/Response304"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            },
+            "head": {
+                "operationId": "audience_public_enums_show_head",
+                "summary": "audience.public.enums.show",
+                "tags": [
+                    "public"
+                ],
+                "x-jobboard-module": "localization",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "enumGroup",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "job_search_status",
+                                "job_search_sort",
+                                "work_mode",
+                                "language_proficiency",
+                                "resume_template",
+                                "resume_visibility",
+                                "salary_period"
+                            ]
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/IfNoneMatch"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Заголовки выбранного представления.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "ETag": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/Response304"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
         "/api/v1/public/home": {
             "get": {
                 "operationId": "audience_public_home_show",
@@ -24040,6 +24367,7 @@
                         "required": false,
                         "schema": {
                             "type": "string",
+                            "description": "Established discovery API work-mode shortcuts backed by codes in the editable catalog.\n",
                             "enum": [
                                 "office",
                                 "hybrid",
@@ -26532,6 +26860,93 @@
             }
         },
         "schemas": {
+            "PublicEnumGroupIndex": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicEnumGroupName"
+                        }
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "PublicEnumGroupName": {
+                "type": "object",
+                "properties": {
+                    "group": {
+                        "type": "string",
+                        "enum": [
+                            "job_search_status",
+                            "job_search_sort",
+                            "work_mode",
+                            "language_proficiency",
+                            "resume_template",
+                            "resume_visibility",
+                            "salary_period"
+                        ]
+                    }
+                },
+                "required": [
+                    "group"
+                ]
+            },
+            "PublicEnumGroupResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/PublicEnumGroup"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "PublicEnumGroup": {
+                "type": "object",
+                "properties": {
+                    "group": {
+                        "type": "string",
+                        "enum": [
+                            "job_search_status",
+                            "job_search_sort",
+                            "work_mode",
+                            "language_proficiency",
+                            "resume_template",
+                            "resume_visibility",
+                            "salary_period"
+                        ]
+                    },
+                    "options": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicEnumOption"
+                        }
+                    }
+                },
+                "required": [
+                    "group",
+                    "options"
+                ]
+            },
+            "PublicEnumOption": {
+                "type": "object",
+                "properties": {
+                    "value": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "value",
+                    "label"
+                ]
+            },
             "ContactMessageRequest": {
                 "type": "object",
                 "properties": {
@@ -27650,7 +28065,16 @@
                         "type": "integer"
                     },
                     "role": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "company_owner",
+                            "company_administrator",
+                            "hr_manager",
+                            "recruiter",
+                            "hiring_manager",
+                            "interviewer",
+                            "viewer"
+                        ]
                     },
                     "position": {
                         "anyOf": [
@@ -27801,7 +28225,26 @@
                     "permissions": {
                         "type": "array",
                         "items": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                                "jobs.view",
+                                "jobs.manage",
+                                "applications.view",
+                                "applications.manage",
+                                "candidates.search",
+                                "company.manage",
+                                "team.manage",
+                                "analytics.view",
+                                "interviews.manage",
+                                "notes.view",
+                                "scorecards.write",
+                                "tasks.manage",
+                                "talent.manage",
+                                "stages.manage",
+                                "offers.view",
+                                "offers.manage",
+                                "offers.approve"
+                            ]
                         }
                     },
                     "job_ids": {
@@ -27959,15 +28402,23 @@
                         "type": "string"
                     },
                     "role": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "company_administrator",
+                            "hr_manager",
+                            "recruiter",
+                            "hiring_manager",
+                            "interviewer",
+                            "viewer"
+                        ]
                     },
                     "status": {
                         "type": "string",
                         "enum": [
                             "pending",
                             "accepted",
-                            "revoked",
-                            "expired"
+                            "expired",
+                            "revoked"
                         ]
                     },
                     "expires_at": {
@@ -30462,7 +30913,11 @@
                         "type": "boolean"
                     },
                     "status": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "closed"
+                        ]
                     },
                     "created_at": {
                         "anyOf": [
@@ -31662,90 +32117,90 @@
                     "avatar": {
                         "type": "string",
                         "enum": [
-                            "inherit",
                             "public",
                             "verified_employers",
                             "applications_only",
-                            "private"
+                            "private",
+                            "inherit"
                         ]
                     },
                     "phone": {
                         "type": "string",
                         "enum": [
-                            "inherit",
                             "public",
                             "verified_employers",
                             "applications_only",
-                            "private"
+                            "private",
+                            "inherit"
                         ]
                     },
                     "email": {
                         "type": "string",
                         "enum": [
-                            "inherit",
                             "public",
                             "verified_employers",
                             "applications_only",
-                            "private"
+                            "private",
+                            "inherit"
                         ]
                     },
                     "resume": {
                         "type": "string",
                         "enum": [
-                            "inherit",
                             "verified_employers",
                             "applications_only",
-                            "private"
+                            "private",
+                            "inherit"
                         ]
                     },
                     "work_history": {
                         "type": "string",
                         "enum": [
-                            "inherit",
                             "public",
                             "verified_employers",
                             "applications_only",
-                            "private"
+                            "private",
+                            "inherit"
                         ]
                     },
                     "education": {
                         "type": "string",
                         "enum": [
-                            "inherit",
                             "public",
                             "verified_employers",
                             "applications_only",
-                            "private"
+                            "private",
+                            "inherit"
                         ]
                     },
                     "portfolio": {
                         "type": "string",
                         "enum": [
-                            "inherit",
                             "public",
                             "verified_employers",
                             "applications_only",
-                            "private"
+                            "private",
+                            "inherit"
                         ]
                     },
                     "salary_expectations": {
                         "type": "string",
                         "enum": [
-                            "inherit",
                             "public",
                             "verified_employers",
                             "applications_only",
-                            "private"
+                            "private",
+                            "inherit"
                         ]
                     },
                     "job_search_status": {
                         "type": "string",
                         "enum": [
-                            "inherit",
                             "public",
                             "verified_employers",
                             "applications_only",
-                            "private"
+                            "private",
+                            "inherit"
                         ]
                     }
                 },
@@ -31767,90 +32222,90 @@
                     "avatar": {
                         "type": "string",
                         "enum": [
-                            "inherit",
                             "public",
                             "verified_employers",
                             "applications_only",
-                            "private"
+                            "private",
+                            "inherit"
                         ]
                     },
                     "phone": {
                         "type": "string",
                         "enum": [
-                            "inherit",
                             "public",
                             "verified_employers",
                             "applications_only",
-                            "private"
+                            "private",
+                            "inherit"
                         ]
                     },
                     "email": {
                         "type": "string",
                         "enum": [
-                            "inherit",
                             "public",
                             "verified_employers",
                             "applications_only",
-                            "private"
+                            "private",
+                            "inherit"
                         ]
                     },
                     "resume": {
                         "type": "string",
                         "enum": [
-                            "inherit",
                             "verified_employers",
                             "applications_only",
-                            "private"
+                            "private",
+                            "inherit"
                         ]
                     },
                     "work_history": {
                         "type": "string",
                         "enum": [
-                            "inherit",
                             "public",
                             "verified_employers",
                             "applications_only",
-                            "private"
+                            "private",
+                            "inherit"
                         ]
                     },
                     "education": {
                         "type": "string",
                         "enum": [
-                            "inherit",
                             "public",
                             "verified_employers",
                             "applications_only",
-                            "private"
+                            "private",
+                            "inherit"
                         ]
                     },
                     "portfolio": {
                         "type": "string",
                         "enum": [
-                            "inherit",
                             "public",
                             "verified_employers",
                             "applications_only",
-                            "private"
+                            "private",
+                            "inherit"
                         ]
                     },
                     "salary_expectations": {
                         "type": "string",
                         "enum": [
-                            "inherit",
                             "public",
                             "verified_employers",
                             "applications_only",
-                            "private"
+                            "private",
+                            "inherit"
                         ]
                     },
                     "job_search_status": {
                         "type": "string",
                         "enum": [
-                            "inherit",
                             "public",
                             "verified_employers",
                             "applications_only",
-                            "private"
+                            "private",
+                            "inherit"
                         ]
                     }
                 },
@@ -33746,7 +34201,12 @@
                         "type": "string"
                     },
                     "format": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "pdf",
+                            "docx",
+                            "html"
+                        ]
                     },
                     "language": {
                         "anyOf": [
@@ -33797,7 +34257,12 @@
                     "template": {
                         "anyOf": [
                             {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "classic",
+                                    "modern",
+                                    "compact"
+                                ]
                             },
                             {
                                 "type": "null"

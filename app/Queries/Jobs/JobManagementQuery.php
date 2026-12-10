@@ -2,7 +2,14 @@
 
 namespace App\Queries\Jobs;
 
+use App\Enums\Applications\ApplicationStatus;
+use App\Enums\Interviews\InterviewStatus;
 use App\Enums\Jobs\JobCommand;
+use App\Enums\Jobs\JobLifecycle;
+use App\Enums\Jobs\JobManagementSort;
+use App\Enums\Jobs\JobPriority;
+use App\Enums\Jobs\JobStatus;
+use App\Enums\System\SortDirection;
 use App\Filters\BooleanSearch;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
@@ -15,7 +22,7 @@ use Illuminate\Support\Facades\DB;
 
 final class JobManagementQuery
 {
-    private const PRIORITY = "COALESCE(recruitment.priority, 'normal')";
+    private const PRIORITY = "COALESCE(recruitment.priority, '".JobPriority::Normal->value."')";
 
     /** @return LengthAwarePaginator<int, JobListing> */
     public function page(User $actor, Company $company, array $filters): LengthAwarePaginator
@@ -31,16 +38,16 @@ final class JobManagementQuery
             $jobs->withCount('applications');
         }
 
-        $sort = $filters['sort'] ?? 'published_at';
-        abort_if($sort === 'applications_count' && ! $readApplications, 403);
-        $direction = $filters['direction'] ?? 'desc';
+        $sort = isset($filters['sort']) ? JobManagementSort::from($filters['sort']) : JobManagementSort::PublishedAt;
+        abort_if($sort === JobManagementSort::ApplicationsCount && ! $readApplications, 403);
+        $direction = isset($filters['direction']) ? SortDirection::from($filters['direction']) : SortDirection::Desc;
         match ($sort) {
-            'title' => $jobs->orderByRaw('job_listings.title COLLATE NOCASE '.$direction),
-            'expires_at' => $jobs->orderByRaw('job_listings.expires_at IS NULL')->orderBy('job_listings.expires_at', $direction),
-            'views_count' => $jobs->orderBy('job_listings.views_count', $direction),
-            'applications_count' => $jobs->orderBy('applications_count', $direction),
-            'priority' => $jobs->orderByRaw("CASE ".self::PRIORITY." WHEN 'urgent' THEN 4 WHEN 'high' THEN 3 WHEN 'normal' THEN 2 ELSE 1 END ".$direction),
-            default => $jobs->orderByRaw('COALESCE(job_listings.published_at, job_listings.created_at) '.$direction),
+            JobManagementSort::Title => $jobs->orderByRaw('job_listings.title COLLATE NOCASE '.$direction->value),
+            JobManagementSort::ExpiresAt => $jobs->orderByRaw('job_listings.expires_at IS NULL')->orderBy('job_listings.expires_at', $direction->value),
+            JobManagementSort::ViewsCount => $jobs->orderBy('job_listings.views_count', $direction->value),
+            JobManagementSort::ApplicationsCount => $jobs->orderBy('applications_count', $direction->value),
+            JobManagementSort::Priority => $this->orderByPriority($jobs, $direction),
+            JobManagementSort::PublishedAt => $jobs->orderByRaw('COALESCE(job_listings.published_at, job_listings.created_at) '.$direction->value),
         };
         $page = $jobs->orderByDesc('job_listings.id')->paginate((int) ($filters['per_page'] ?? 15), page: (int) ($filters['page'] ?? 1));
         $ids = $page->getCollection()->modelKeys();
@@ -96,25 +103,31 @@ final class JobManagementQuery
             ])->selectRaw(self::PRIORITY.' as priority')
             ->selectRaw('COALESCE(recruitment.openings, 1) as openings')
             ->selectRaw("json_extract(form.data, '$.salary') as editor_salary")
-            ->withCasts(['editor_salary' => 'array'])
-            ->when(isset($filters['status']), fn (Builder $query) => $query->where('job_listings.status', $filters['status']))
-            ->when(isset($filters['priority']), fn (Builder $query) => $query->whereRaw(self::PRIORITY.' = ?', [$filters['priority']]))
+            ->withCasts(['editor_salary' => 'array', 'priority' => JobPriority::class])
+            ->when(isset($filters['status']), fn (Builder $query) => $query->where('job_listings.status', JobStatus::from($filters['status'])))
+            ->when(isset($filters['priority']), fn (Builder $query) => $query->whereRaw(self::PRIORITY.' = ?', [JobPriority::from($filters['priority'])->value]))
             ->when(isset($filters['department_id']), fn (Builder $query) => $query->where('department.id', $filters['department_id']))
             ->when(isset($filters['recruiter_id']), fn (Builder $query) => $query->where('recruitment.assigned_to', $filters['recruiter_id']));
 
-        $state = $filters['lifecycle'] ?? null;
-        if ($state === 'active') {
-            $jobs->where('job_listings.status', 'active')->where('job_listings.is_draft', false)
-                ->whereNull('job_listings.paused_at')->whereNull('job_listings.archived_at')
-                ->where(fn (Builder $expiry) => $expiry->whereNull('job_listings.expires_at')->orWhere('job_listings.expires_at', '>', now()));
-        } elseif ($state !== null) {
-            $jobs->lifecycle($state);
+        if (isset($filters['lifecycle'])) {
+            $jobs->lifecycle(JobLifecycle::from($filters['lifecycle']), requireApproval: false);
         }
         if (filled($filters['search'] ?? null)) {
             BooleanSearch::whereContainsAny($jobs, ['job_listings.title', 'job_listings.location'], [$filters['search']]);
         }
 
         return $jobs;
+    }
+
+    private function orderByPriority(Builder $jobs, SortDirection $direction): void
+    {
+        $priorities = JobPriority::cases();
+        $order = 'CASE '.self::PRIORITY.' '.str_repeat('WHEN ? THEN ? ', count($priorities)).'ELSE ? END '.$direction->value;
+        $bindings = [];
+        foreach ($priorities as $priority) {
+            array_push($bindings, $priority->value, $priority->rank());
+        }
+        $jobs->orderByRaw($order, [...$bindings, JobPriority::Low->rank()]);
     }
 
     public function actionsFor(User $actor, JobListing $job): array
@@ -137,7 +150,7 @@ final class JobManagementQuery
         return DB::table('applications as applications')->whereIn('applications.job_id', $ids)
             ->leftJoin('recruitment_cases as cases', fn (JoinClause $join) => $join
                 ->on('cases.application_id', 'applications.id')->where('cases.company_id', $company))
-            ->whereNull('applications.withdrawn_at')->whereRaw("COALESCE(cases.public_status, applications.status) = 'hired'")
+            ->whereNull('applications.withdrawn_at')->whereRaw('COALESCE(cases.public_status, applications.status) = ?', [ApplicationStatus::Hired->value])
             ->groupBy('applications.job_id')->selectRaw('applications.job_id, count(*) as total')->pluck('total', 'job_id')->all();
     }
 
@@ -146,7 +159,7 @@ final class JobManagementQuery
         return DB::table('recruitment_interviews as interviews')
             ->join('applications', 'applications.id', '=', 'interviews.application_id')
             ->where('interviews.company_id', $company)->whereIn('applications.job_id', $ids)
-            ->whereNotIn('interviews.status', ['cancelled', 'declined'])
+            ->whereNotIn('interviews.status', [InterviewStatus::Cancelled, InterviewStatus::Declined])
             ->groupBy('applications.job_id')->selectRaw('applications.job_id, count(*) as total')->pluck('total', 'job_id')->all();
     }
 
@@ -154,7 +167,7 @@ final class JobManagementQuery
     {
         return DB::table('recruitment_stage_transitions as stages')
             ->join('applications', 'applications.id', '=', 'stages.application_id')
-            ->where('stages.company_id', $company)->whereIn('applications.job_id', $ids)->where('stages.public_status', 'offer')
+            ->where('stages.company_id', $company)->whereIn('applications.job_id', $ids)->where('stages.public_status', ApplicationStatus::Offer)
             ->groupBy('applications.job_id')->selectRaw('applications.job_id, count(distinct stages.application_id) as total')
             ->pluck('total', 'job_id')->all();
     }
@@ -163,7 +176,7 @@ final class JobManagementQuery
     {
         $state = $job->lifecycleStatus();
         $actions = ['preview'];
-        if ($manage && $state !== 'archived') {
+        if ($manage && ! $state->isTerminal()) {
             $actions[] = 'edit';
             $actions[] = 'assign';
             foreach ([JobCommand::Publish, JobCommand::Pause, JobCommand::Extend, JobCommand::Close, JobCommand::Archive] as $command) {
@@ -173,7 +186,7 @@ final class JobManagementQuery
             }
         }
         if ($manage && $canCopy) {
-            $actions[] = 'copy';
+            $actions[] = JobCommand::Copy->value;
         }
         if ($applications) {
             $actions[] = 'applications';

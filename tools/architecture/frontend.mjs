@@ -19,9 +19,11 @@ const imports = new Map();
 const graph = new Map();
 const iconPackage = 'lucide-vue-next';
 const registryPath = 'resources/js/components/icons/registry.ts';
+const chartPath = 'resources/js/components/charts/UiChart.vue';
 const requiredDirectories = [
-    'api', 'composables', 'layouts', 'modules', 'router', 'stores', 'types', 'utils', 'localization',
-    ...['ui', 'forms', 'navigation', 'feedback', 'data-display', 'overlays', 'icons', 'charts', 'tables'].map((name) => `components/${name}`),
+    'api', 'composables', 'modules', 'router', 'stores', 'types', 'utils', 'localization',
+    ...['ui', 'forms', 'layouts', 'navigation', 'feedback', 'data-display', 'overlays', 'icons', 'charts', 'tables',
+        'jobs', 'candidates', 'companies', 'applications', 'resumes', 'messages', 'dashboard'].map((name) => `components/${name}`),
     ...['admin', 'candidate', 'employer', 'jobs', 'companies', 'resumes', 'applications', 'recruitment', 'interviews',
         'talent-pool', 'offers', 'messaging', 'notifications', 'analytics', 'reports', 'settings'].map((name) => `modules/${name}`),
 ];
@@ -133,12 +135,30 @@ function importsIn(file, content, template = '') {
 }
 
 const textAttributes = new Set(['alt', 'aria-label', 'aria-description', 'caption', 'description', 'empty-text', 'empty-title', 'error-message', 'label', 'placeholder', 'title']);
+const compositeRoles = new Map([
+    ['alertdialog', 'UiConfirmDialog'],
+    ['dialog', 'UiModal, UiDrawer or UiSheet'],
+    ['menu', 'UiDropdown'],
+    ['tablist', 'UiTabs'],
+    ['combobox', 'FormCombobox'],
+    ['listbox', 'FormSelect, FormCombobox or FormMultiSelect'],
+]);
 const english = JSON.parse(read(path.join(frontend, 'localization/locales/en.json')));
 const russian = JSON.parse(read(path.join(frontend, 'localization/locales/ru.json')));
 
 function templateIn(file, rootNode) {
+    const sourcePath = relative(file);
+    const moduleComponent = sourcePath.startsWith('resources/js/modules/');
     function walk(node, ignored = false) {
         const skip = ignored || ['style', 'script', 'code', 'pre'].includes(node.tag);
+        if (!skip && node.tag === 'svg' && sourcePath !== chartPath) {
+            invalid.push(`Use UiIcon for inline pictograms in ${sourcePath}:${node.loc.start.line}`);
+        }
+        if (!skip && moduleComponent && node.type === 1 && node.tagType === 0) {
+            const role = node.props.find((prop) => prop.type === 6 && prop.name === 'role')?.value?.content;
+            const shared = compositeRoles.get(node.tag === 'dialog' ? 'dialog' : role);
+            if (shared) invalid.push(`Use ${shared} from the component library in ${relative(file)}:${node.loc.start.line}`);
+        }
         if (!skip && node.type === 2 && /\p{L}{2}/u.test(node.content)) report('literal-display-text', file, node.content);
         if (!skip && node.type === 2 && /\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F/u.test(node.content)) {
             invalid.push(`Use UiIcon for template pictograms in ${relative(file)}`);
@@ -165,6 +185,20 @@ function localeKeys(text, file) {
 for (const file of files(frontend).filter((file) => /\.(?:vue|js|ts)$/.test(file) && !file.split(path.sep).includes('tests'))) {
     knownFiles.add(file);
     graph.set(file, new Set());
+}
+
+const sharedComponents = new Map();
+for (const file of knownFiles) {
+    if (!file.endsWith('.vue') || !relative(file).startsWith('resources/js/components/')) continue;
+    const name = path.basename(file).toLowerCase();
+    const shared = sharedComponents.get(name);
+    if (shared) invalid.push(`Duplicate shared component name: ${relative(shared)} and ${relative(file)}`);
+    sharedComponents.set(name, file);
+}
+for (const file of knownFiles) {
+    if (!relative(file).startsWith('resources/js/modules/')) continue;
+    const shared = sharedComponents.get(path.basename(file).toLowerCase());
+    if (shared) invalid.push(`Reuse ${relative(shared)} in place of ${relative(file)}`);
 }
 
 const storyFiles = files(path.join(root, 'stories')).filter((file) => /\.(?:vue|js|ts)$/.test(file));
@@ -228,6 +262,12 @@ for (const cycle of cycles) invalid.push(`Static import cycle: ${cycle}`);
 
 const dependencies = JSON.parse(read(path.join(root, 'package.json'))).dependencies;
 const installed = JSON.parse(read(path.join(root, 'package-lock.json'))).packages;
+for (const file of files(path.join(root, 'resources/css')).filter((source) => source.endsWith('.css'))) {
+    const css = read(file).replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const [, , specifier] of css.matchAll(/@import\s+(?:url\(\s*)?(["'])([^"']+)\1/g)) {
+        if (!/^(?:[a-z][\w+.-]*:|\/|#)/i.test(specifier)) reference(file, specifier, false);
+    }
+}
 if (Object.keys(installed).some((entry) => /(?:^|\/)node_modules\/(?:@heroicons\/|heroicons$|@lucide\/vue$)/.test(entry))) {
     invalid.push(`The lock file must use only ${iconPackage} for Lucide and contain no Heroicons`);
 }

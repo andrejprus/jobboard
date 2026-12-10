@@ -1,6 +1,6 @@
 <script setup>
 import { useLanguageStore } from '@/stores/language';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import CareerProfileEditor from '../components/CareerProfileEditor.vue';
 
 const { text: uiText } = useLanguageStore();

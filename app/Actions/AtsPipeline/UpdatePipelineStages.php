@@ -2,6 +2,7 @@
 
 namespace App\Actions\AtsPipeline;
 
+use App\Enums\Applications\ApplicationStatus;
 use App\Services\AtsPipeline\RecruitmentStage;
 use App\Services\Notifications\RecruitmentActivity;
 use App\Services\Recruitment\RecruitmentScope;
@@ -11,10 +12,10 @@ use Illuminate\Validation\ValidationException;
 
 final class UpdatePipelineStages
 {
+    /** @param  list<array{key: string, name: string, public_status: ?ApplicationStatus}>  $stages */
     public function handle(RecruitmentScope $scope, array $stages): Collection
     {
         $company = $scope->company;
-        $stages = array_values($stages);
 
         DB::transaction(function () use ($company, $stages, $scope) {
             $keys = array_column($stages, 'key');
@@ -23,7 +24,7 @@ final class UpdatePipelineStages
             }
             $rows = [];
             foreach ($stages as $position => $stage) {
-                $rows[] = [...$stage, 'public_status' => $stage['public_status'] ?? null, 'company_id' => $company->id, 'position' => $position];
+                $rows[] = [...$stage, 'public_status' => $stage['public_status']?->value, 'company_id' => $company->id, 'position' => $position];
             }
             DB::table('recruitment_stages')->where('company_id', $company->id)->whereNotIn('key', $keys)->delete();
             DB::table('recruitment_stages')->upsert($rows, ['company_id', 'key'], ['name', 'public_status', 'position']);

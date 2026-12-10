@@ -26,7 +26,7 @@ final class LegacyAccountResource extends UnwrappedResource
                 'id', 'name', 'email', 'email_verified_at', 'first_name', 'last_name', 'preferred_locale',
                 'country_code', 'created_at', 'updated_at',
             ]),
-            'role' => $user->isAdmin() ? Cabinet::Admin->value : $user->role,
+            'role' => $user->isAdmin() ? Cabinet::Admin->value : $user->role?->value,
             'company' => $this->whenLoaded('company', fn ($company) => Arr::only($company->attributesToArray(), [
                 'id', 'user_id', 'name', 'slug', 'description', 'logo', 'website', 'created_at', 'updated_at', 'verified_at',
             ]), null),

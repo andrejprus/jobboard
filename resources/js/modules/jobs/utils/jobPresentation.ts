@@ -1,9 +1,12 @@
+import { JobWorkMode, SalaryTaxType } from '@/generated/enums';
 import { formatNumber } from '@/localization/format';
 import { payPeriods } from './searchFilters';
 
+export const onSiteWorkFormatCode = 'onsite';
+
 const workFormats = {
-    office: 'jobs.card.onsite', onsite: 'jobs.card.onsite',
-    hybrid: 'jobs.card.hybrid', remote: 'jobs.card.remote',
+    [JobWorkMode.Office]: 'jobs.card.onsite', [onSiteWorkFormatCode]: 'jobs.card.onsite',
+    [JobWorkMode.Hybrid]: 'jobs.card.hybrid', [JobWorkMode.Remote]: 'jobs.card.remote',
 } as const;
 
 export function workFormatKey(code: string | null | undefined) {
@@ -41,6 +44,6 @@ export function formatJobSalary(
     const range = min && max ? (min === max ? min : min + ' – ' + max)
         : t(min ? 'jobs.card.salaryFrom' : 'jobs.card.salaryUpTo', undefined, { amount: min || max });
     const period = payPeriods.find((option) => option === salary.period);
-    const basis = salary.basis === 'gross' ? t('jobs.card.gross') : salary.basis === 'net' ? t('jobs.card.net') : '';
+    const basis = salary.basis === SalaryTaxType.Gross ? t('jobs.card.gross') : salary.basis === SalaryTaxType.Net ? t('jobs.card.net') : '';
     return [range + ' ' + salary.currency, period ? t('jobs.search.salary_period.' + period) : '', basis].filter(Boolean).join(' · ');
 }

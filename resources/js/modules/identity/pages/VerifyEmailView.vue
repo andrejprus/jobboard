@@ -5,7 +5,7 @@ import { useRoute } from 'vue-router';
 import UiButton from '@/components/ui/UiButton.vue';
 import { safeRedirect } from '@/router/redirect';
 import { useAuthStore } from '@/stores/auth';
-import AuthFeedback from '../components/AuthFeedback.vue';
+import AuthFeedback from '@/components/feedback/AuthFeedback.vue';
 
 const props = defineProps({ verified: Boolean });
 const route = useRoute();
@@ -38,11 +38,11 @@ const { text: t } = useLanguageStore();
 <template>
   <section class="mx-auto w-full max-w-md space-y-5 p-6 sm:p-8">
     <template v-if="verified || auth.user?.email_verified_at">
-      <h1 class="text-page-title font-semibold text-strong">{{ t('auth.emailVerified') }}</h1>
+      <h1 class="text-page-title text-strong">{{ t('auth.emailVerified') }}</h1>
       <p class="text-sm text-muted">{{ t('auth.verificationComplete') }}</p>
     </template>
     <template v-else>
-      <h1 class="text-page-title font-semibold text-strong">{{ t('auth.verifyEmail') }}</h1>
+      <h1 class="text-page-title text-strong">{{ t('auth.verifyEmail') }}</h1>
       <p class="text-sm text-muted">{{ t('auth.checkEmail', undefined, { email: auth.user?.email ?? '' }) }}</p>
       <AuthFeedback />
       <p v-if="message" class="rounded-md bg-success-surface p-3 text-sm text-success" role="status">{{ message }}</p>

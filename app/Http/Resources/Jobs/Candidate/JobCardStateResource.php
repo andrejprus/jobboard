@@ -16,7 +16,10 @@ final class JobCardStateResource extends JsonResource
         return [
             'id' => $this->id,
             'is_favorite' => (bool) $this->is_favorite,
-            'application' => $application?->only(['id', 'status']),
+            'application' => $application === null ? null : [
+                'id' => $application->id,
+                'status' => $application->status->value,
+            ],
         ];
     }
 }

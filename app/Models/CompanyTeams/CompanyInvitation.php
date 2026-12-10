@@ -2,6 +2,8 @@
 
 namespace App\Models\CompanyTeams;
 
+use App\Enums\CompanyTeams\CompanyInvitationStatus;
+use App\Enums\CompanyTeams\TeamMemberRole;
 use Illuminate\Database\Eloquent\Model;
 
 final class CompanyInvitation extends Model
@@ -15,6 +17,7 @@ final class CompanyInvitation extends Model
     protected function casts(): array
     {
         return [
+            'role' => TeamMemberRole::class,
             'member_data' => 'array',
             'expires_at' => 'datetime',
             'accepted_at' => 'datetime',
@@ -22,13 +25,13 @@ final class CompanyInvitation extends Model
         ];
     }
 
-    public function status(): string
+    public function status(): CompanyInvitationStatus
     {
         return match (true) {
-            $this->accepted_at !== null => 'accepted',
-            $this->revoked_at !== null => 'revoked',
-            $this->expires_at->lessThanOrEqualTo(now()) => 'expired',
-            default => 'pending',
+            $this->accepted_at !== null => CompanyInvitationStatus::Accepted,
+            $this->revoked_at !== null => CompanyInvitationStatus::Revoked,
+            $this->expires_at->lessThanOrEqualTo(now()) => CompanyInvitationStatus::Expired,
+            default => CompanyInvitationStatus::Pending,
         };
     }
 }

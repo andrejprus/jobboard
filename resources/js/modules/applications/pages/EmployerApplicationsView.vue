@@ -3,7 +3,7 @@ import { useLanguageStore } from '@/stores/language';
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import { field, formatDate, humanize, secondaryButton, useWorkspaceData } from '../../../composables/employerWorkspace';
 
 const page = ref(1);

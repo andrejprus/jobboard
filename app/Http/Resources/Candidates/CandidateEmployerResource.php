@@ -25,7 +25,7 @@ final class CandidateEmployerResource extends CandidateDetailResource
                     'id' => $application->id,
                     'job_id' => $application->job_id,
                     'job_title' => $application->relationLoaded('job') ? $application->job?->title : null,
-                    'status' => $application->withdrawn_at ? 'withdrawn' : $application->status,
+                    'status' => ($application->withdrawn_at ? \App\Enums\Applications\ApplicationStatus::Withdrawn : $application->status)->value,
                     'created_at' => $application->created_at?->toIso8601String(),
                 ])->all()),
             'preferences' => $this->preferences($profile),

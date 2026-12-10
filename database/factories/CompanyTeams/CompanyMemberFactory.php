@@ -17,7 +17,7 @@ class CompanyMemberFactory extends Factory
         return [
             'company_id' => Company::factory(),
             'user_id' => User::factory()->employer(),
-            'role' => TeamMemberRole::Recruiter->value,
+            'role' => TeamMemberRole::Recruiter,
             'permissions' => [],
             'active' => true,
             'joined_at' => now(),

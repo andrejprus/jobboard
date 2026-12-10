@@ -8,8 +8,8 @@ import FormInput from '@/components/forms/FormInput.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { safeRedirect } from '@/router/redirect';
 import { useAuthStore } from '@/stores/auth';
-import AuthFeedback from '../components/AuthFeedback.vue';
-import AuthPasswordInput from '../components/AuthPasswordInput.vue';
+import AuthFeedback from '@/components/feedback/AuthFeedback.vue';
+import FormPasswordInput from '@/components/forms/FormPasswordInput.vue';
 
 const auth = useAuthStore();
 const route = useRoute();
@@ -51,7 +51,7 @@ const { text: t } = useLanguageStore();
 <template>
   <section class="mx-auto w-full max-w-md space-y-6 p-6 sm:p-8">
     <div>
-      <h1 class="text-page-title font-semibold text-strong">{{ t('auth.signInTitle') }}</h1>
+      <h1 class="text-page-title text-strong">{{ t('auth.signInTitle') }}</h1>
       <p class="mt-1 text-sm text-muted">{{ t('auth.signInDescription') }}</p>
     </div>
 
@@ -61,7 +61,7 @@ const { text: t } = useLanguageStore();
         <FormEmailInput v-model.trim="form.email" autocomplete="username" autocapitalize="none" autocorrect="off" :spellcheck="false" maxlength="255" />
       </FormField>
       <FormField id="password" name="password" :label="t('common.password')" :error="auth.errors.password" required>
-        <AuthPasswordInput v-model="form.password" autocomplete="current-password" maxlength="1024" />
+        <FormPasswordInput v-model="form.password" autocomplete="current-password" maxlength="1024" />
       </FormField>
       <FormField v-if="secondFactorRequired" id="two_factor_code" name="two_factor_code" :label="t('auth.factor.code')"
         :description="t('auth.factor.loginHint')" :error="auth.errors.two_factor_code" required>

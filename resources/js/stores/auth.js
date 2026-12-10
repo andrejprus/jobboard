@@ -10,6 +10,7 @@ import { validationErrors } from '@/components/forms/validationErrors';
 export const useAuthStore = defineStore('auth', {
     state: () => ({
         user: null,
+        navigationCompanyId: null,
         isAuthenticated: false,
         // true once /api/user has been asked (whether or not someone is logged in)
         loaded: false,
@@ -43,6 +44,7 @@ export const useAuthStore = defineStore('auth', {
         },
 
         setUser(user) {
+            if (user?.id !== this.user?.id || cabinetOf(user) !== this.cabinet) this.navigationCompanyId = null;
             setApiSession(user?.id ?? null);
             this.user = user ?? null;
             this.isAuthenticated = !!user;

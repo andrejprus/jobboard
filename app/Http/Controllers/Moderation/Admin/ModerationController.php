@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Moderation\Admin;
 
+use App\Enums\Moderation\ReportStatus;
 use App\Actions\Moderation\FileReport;
 use App\Actions\Moderation\ReviewReportedMessage;
 use App\Actions\Moderation\UpdateReport;
@@ -22,7 +23,11 @@ final class ModerationController
     public function index(SearchReportsRequest $request, ReportedContent $reports): AnonymousResourceCollection
     {
         return ReportAdminResource::collection(
-            $reports->paginate($request->validated('status'), $request->pageSize(), $request->pageNumber())->appends($request->validated()),
+            $reports->paginate(
+                ($status = $request->validated('status')) === null ? null : ReportStatus::from($status),
+                $request->pageSize(),
+                $request->pageNumber(),
+            )->appends($request->validated()),
         );
     }
 

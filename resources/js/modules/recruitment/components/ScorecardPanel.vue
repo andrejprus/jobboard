@@ -1,4 +1,5 @@
 <script setup>
+import { ScorecardRating } from '@/generated/enums';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { createScorecardTemplate, listScorecardCategories, saveScorecard } from '@/modules/recruitment/api';
 import { computed, defineAsyncComponent, reactive, ref, watch } from 'vue';
@@ -25,7 +26,7 @@ const draft = reactive({ name: '', criteria: '', category_id: null });
 const categories = ref([]);
 
 watch(template, (value) => {
-    ratings.value = (value?.criteria ?? []).map((criterion) => ({ criterion, score: 3, comment_document: null }));
+    ratings.value = (value?.criteria ?? []).map((criterion) => ({ criterion, score: ScorecardRating.Three, comment_document: null }));
     ratingErrors.value = {};
 });
 
@@ -96,7 +97,7 @@ function addTemplate() {
       </label>
       <fieldset v-for="(rating, index) in ratings" :key="rating.criterion" class="space-y-2 rounded-lg border border-subtle p-3">
         <legend class="px-1 text-sm font-semibold">{{ rating.criterion }}</legend>
-        <label class="block space-y-1 text-sm"><span>{{ t('employer.ui.score-1-to-5') }}</span><input v-model.number="rating.score" type="number" min="1" max="5" required :class="field"></label>
+        <label class="block space-y-1 text-sm"><span>{{ t('employer.ui.score-1-to-5') }}</span><input v-model.number="rating.score" type="number" :min="ScorecardRating.One" :max="ScorecardRating.Five" required :class="field"></label>
         <FormField :label="t('editor.scorecardComment')" :error="ratingErrors[`ratings.${index}.comment_document`]" :disabled="saving">
           <FormRichTextEditor v-model="rating.comment_document" format="json" />
         </FormField>
@@ -112,7 +113,7 @@ function addTemplate() {
           <p class="text-xs text-muted">{{ formatDate(score.created_at) }}</p>
           <dl class="mt-2 space-y-1">
             <div v-for="rating in score.ratings" :key="rating.criterion">
-              <dt class="font-medium">{{ rating.criterion }} · {{ rating.score }}/5</dt>
+              <dt class="font-medium">{{ rating.criterion }} · {{ rating.score }}/{{ ScorecardRating.Five }}</dt>
               <dd v-if="rating.comment_document || rating.comment" class="text-secondary">
                 <RichTextContent :value="rating.comment_document ?? rating.comment" />
               </dd>

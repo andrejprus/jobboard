@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Applications;
 
+use App\Enums\Applications\ApplicationStatus;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -15,7 +16,7 @@ class ApplicationSummaryResource extends JsonResource
             'user_id' => $this->user_id,
             'cover_letter' => $this->cover_letter,
             'answers' => $this->screening_answers ?? [],
-            'status' => $this->withdrawn_at ? 'withdrawn' : $this->status,
+            'status' => $this->withdrawn_at ? ApplicationStatus::Withdrawn->value : $this->status->value,
             'created_at' => $this->created_at?->toIso8601String(),
             'resume_version_id' => $this->resume_version_id,
             'job' => $this->whenLoaded('job', fn ($job) => [

@@ -2,6 +2,7 @@
 
 namespace App\Services\Settings;
 
+use App\Enums\Settings\ProfileAudience;
 use App\Models\Companies\Company;
 use App\Models\Users\User;
 use App\Services\CompanyTeams\CompanyAccess;
@@ -10,10 +11,6 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 
 final class CandidateVisibility
 {
-    public const MODES = ['public', 'verified_employers', 'applications_only', 'private'];
-
-    public const LEGACY_MODES = ['employers', 'verified', 'applied'];
-
     public const FIELDS = [
         'avatar', 'phone', 'email', 'resume', 'work_history', 'education', 'portfolio', 'salary_expectations', 'job_search_status',
     ];
@@ -29,7 +26,7 @@ final class CandidateVisibility
             ->whereDoesntHave('settings', fn (Builder $settings) => $settings->where('data->profile_visibility', false));
 
         if ($company === null) {
-            $query->whereHas('settings', fn (Builder $settings) => $settings->where('data->profile_audience', 'public'));
+            $query->whereHas('settings', fn (Builder $settings) => $settings->where('data->profile_audience', ProfileAudience::Public->value));
             if ($viewer?->isEmployer()) {
                 $query->whereDoesntHave('settings',
                     fn (Builder $settings) => $settings->whereExists(fn (QueryBuilder $hidden) => $hidden
@@ -42,9 +39,9 @@ final class CandidateVisibility
 
         return self::withoutHiddenCompany($query, $company)
             ->whereDoesntHave('settings', fn (Builder $settings) => $settings
-                ->whereIn('data->profile_audience', $company->verified_at === null ? ['private', 'verified', 'verified_employers'] : ['private']))
+                ->whereIn('data->profile_audience', $company->verified_at === null ? [ProfileAudience::Private->value, ProfileAudience::LegacyVerified->value, ProfileAudience::VerifiedEmployers->value] : [ProfileAudience::Private->value]))
             ->where(fn (Builder $audience) => $audience
-                ->whereDoesntHave('settings', fn (Builder $settings) => $settings->whereIn('data->profile_audience', ['applied', 'applications_only']))
+                ->whereDoesntHave('settings', fn (Builder $settings) => $settings->whereIn('data->profile_audience', [ProfileAudience::LegacyApplied->value, ProfileAudience::ApplicationsOnly->value]))
                 ->orWhereHas('applications', fn (Builder $applications) => self::relevantApplications($applications, $company)));
     }
 
@@ -71,12 +68,12 @@ final class CandidateVisibility
         $settings = $candidate->settings?->data ?? [];
         $allowed = self::audienceModes($company);
         if ($company !== null && $candidate->getAttribute('privacy_applied')) {
-            $allowed[] = 'applications_only';
+            $allowed[] = ProfileAudience::ApplicationsOnly->value;
         }
 
         return array_values(array_filter(self::FIELDS, static function (string $field) use ($settings, $allowed, $company): bool {
-            $mode = $settings['field_visibility'][$field] ?? 'inherit';
-            if ($mode !== 'inherit') {
+            $mode = $settings['field_visibility'][$field] ?? ProfileAudience::Inherit->value;
+            if ($mode !== ProfileAudience::Inherit->value) {
                 return in_array($mode, $allowed, true);
             }
 
@@ -99,14 +96,14 @@ final class CandidateVisibility
             $visible->whereHas('settings', fn (Builder $settings) => $settings->whereIn($key, self::audienceModes($company)));
             if ($company !== null) {
                 $visible->orWhere(fn (Builder $applied) => $applied
-                    ->whereHas('settings', fn (Builder $settings) => $settings->where($key, 'applications_only'))
+                    ->whereHas('settings', fn (Builder $settings) => $settings->where($key, ProfileAudience::ApplicationsOnly->value))
                     ->whereHas('applications', fn (Builder $applications) => self::relevantApplications($applications, $company)));
             }
 
             if (in_array($field, self::DEFAULT_PUBLIC_FIELDS, true)
                 || ($company !== null && in_array($field, ['phone', 'email', 'salary_expectations', 'resume'], true))) {
                 $visible->orWhere(function (Builder $legacy) use ($key, $field): void {
-                    $legacy->whereDoesntHave('settings', fn (Builder $settings) => $settings->whereNotNull($key)->where($key, '!=', 'inherit'));
+                    $legacy->whereDoesntHave('settings', fn (Builder $settings) => $settings->whereNotNull($key)->where($key, '!=', ProfileAudience::Inherit->value));
                     match ($field) {
                         'phone' => $legacy->whereHas('settings', fn (Builder $settings) => $settings->whereJsonContains('data->visible_contacts', 'phone')),
                         'email' => $legacy->whereHas('settings', fn (Builder $settings) => $settings->where('data->show_contact_to_employers', true)),
@@ -121,7 +118,7 @@ final class CandidateVisibility
     /** @return list<string> */
     private static function audienceModes(?Company $company): array
     {
-        return $company?->verified_at !== null ? ['public', 'verified_employers'] : ['public'];
+        return $company?->verified_at !== null ? [ProfileAudience::Public->value, ProfileAudience::VerifiedEmployers->value] : [ProfileAudience::Public->value];
     }
 
     public static function allows(User $candidate, Company $company, ?string $field = null): bool

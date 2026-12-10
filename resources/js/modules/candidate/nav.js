@@ -1,3 +1,5 @@
+import { workspaceLinks } from '../../components/navigation/workspaceLinks.ts';
+
 export const navSections = [
     {
         id: 'career',
@@ -12,7 +14,7 @@ export const navSections = [
         id: 'profile',
         label: 'Profile and applications',
         items: [
-            { id: 'profile', label: 'My profile', mobileLabel: 'Profile', to: '/candidate/profile', status: 'ready', icon: 'candidate' },
+            { id: 'profile', ...workspaceLinks.candidate.profile, label: 'My profile', mobileLabel: 'Profile', status: 'ready' },
             { id: 'preferences', labelKey: 'navigation.candidate.preferences', to: '/candidate/preferences', ability: 'profile.own', status: 'ready', icon: 'advanced-search' },
             { id: 'resumes', label: 'My resumes', to: '/candidate/resumes', status: 'ready', icon: 'resume' },
             { id: 'applications', label: 'My applications', to: '/candidate/applications', status: 'ready', icon: 'documents' },
@@ -26,8 +28,8 @@ export const navSections = [
         id: 'activity',
         label: 'Activity and settings',
         items: [
-            { id: 'messages', label: 'Messages', mobileLabel: 'Messages', to: '/candidate/messages', status: 'ready', icon: 'messages' },
-            { id: 'notifications', label: 'Notifications', to: '/candidate/notifications', status: 'ready', icon: 'notifications' },
+            { id: 'messages', ...workspaceLinks.candidate.messages, label: 'Messages', mobileLabel: 'Messages', status: 'ready' },
+            { id: 'notifications', ...workspaceLinks.candidate.notifications, label: 'Notifications', status: 'ready' },
             { id: 'statistics', label: 'Statistics', to: '/candidate/statistics', status: 'ready', icon: 'statistics' },
             { id: 'privacy', label: 'Privacy', to: '/candidate/privacy', status: 'ready', icon: 'security' },
             { id: 'settings', label: 'Settings', to: '/candidate/settings', status: 'ready', icon: 'settings' },

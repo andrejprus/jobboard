@@ -1,6 +1,6 @@
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import App from '@/App.vue';
-import PublicLayout from '@/layouts/PublicLayout.vue';
+import PublicLayout from '@/components/layouts/PublicLayout.vue';
 import api from '@/api/client';
 import { mountPage, httpError, seeker, employer, flushPromises } from './helpers';
 
@@ -16,9 +16,12 @@ const menuOpen = (wrapper) => menu(wrapper).exists();
 const openMenu = (wrapper) => wrapper.get('button[aria-haspopup="dialog"]').trigger('click');
 const mountPublic = (options) => mountPage(PublicLayout, { ...options, stubs: { teleport: true } });
 const desktopLinks = (wrapper) => wrapper.findAll('nav a').map((a) => a.text());
-// the desktop group on the right of the header that holds the account actions
-const desktopActions = (wrapper) => wrapper.findAll('nav > div').find((d) => d.text().includes('Log out')).findAll('a, button').map((el) => el.text());
-const mobileActions = (wrapper) => menu(wrapper).findAll('a, button').map((el) => el.text()).slice(-2);
+const openAccount = (wrapper) => wrapper.get('[data-test="public-account-toggle"]').trigger('click');
+const accountItems = (wrapper) => wrapper.findAll('[role="menuitem"]').map((item) => item.text().trim());
+
+beforeEach(() => {
+    api.get.mockRejectedValue(new Error('No response fixture'));
+});
 
 // The public shell moved out of App.vue into layouts/PublicLayout.vue: App is only the host of
 // whichever layout the current route uses. These tests keep the shell's behaviour pinned.
@@ -46,12 +49,11 @@ describe('PublicLayout shell', () => {
         expect(api.get).toHaveBeenCalledWith('/v1/public/settings');
     });
 
-    it('shows an employer their name and ONE link into their cabinet', async () => {
+    it('shows an employer their account and cabinet, with company actions gated until membership is confirmed', async () => {
         const { wrapper } = await mountPage(PublicLayout, { path: '/', user: employer });
         const links = desktopLinks(wrapper);
         expect(links).toEqual(expect.arrayContaining(['Employer cabinet']));
-        // intentional change: the role-conditional Profile / Messages / Dashboard / Post a Job links are gone
-        for (const gone of ['Profile', 'Messages', 'Dashboard', 'Post a Job']) expect(links).not.toContain(gone);
+        for (const gated of ['Candidate search', 'Post a job']) expect(links).not.toContain(gated);
         expect(links).not.toContain('Log in');
         expect(wrapper.find('nav').text()).toContain('Erin Employer');
     });
@@ -82,6 +84,31 @@ describe('PublicLayout shell', () => {
         expect(menu(wrapper).get(`a[href="${path}"]`).text()).toBe('Post a job');
     });
 
+    it('updates links according to the explicitly selected membership and clears it when the session changes', async () => {
+        api.get.mockImplementation(async (path) => {
+            if (path === '/v1/employer/companies') return { data: { default_company_id: 11, data: [
+                { id: 11, name: 'Acme Corp', abilities: ['candidates.search'], can_create_jobs: true },
+                { id: 12, name: 'Viewer company', abilities: ['jobs.view'], can_create_jobs: false },
+            ] } };
+            if (path === '/v1/public/settings') return { data: { data: {} } };
+            throw new Error(`Unexpected GET ${path}`);
+        });
+        const { wrapper, auth } = await mountPublic({ user: employer });
+        expect(wrapper.find('header a[href="/employer/candidate-search"]').exists()).toBe(true);
+        const selector = wrapper.get('header select[aria-label="Active company"]');
+        await selector.setValue('12');
+        expect(wrapper.get('[data-test="cabinet-link"]').attributes('href')).toBe('/employer?company_id=12');
+        expect(wrapper.find('header a[href="/employer/messages?company_id=12"]').exists()).toBe(true);
+        expect(wrapper.find('header a[href^="/employer/candidate-search"]').exists()).toBe(false);
+        expect(wrapper.find('header a[href^="/employer/jobs/new"]').exists()).toBe(false);
+
+        auth.setUser(seeker);
+        await flushPromises();
+        expect(auth.navigationCompanyId).toBe(null);
+        expect(wrapper.find('header select[aria-label="Active company"]').exists()).toBe(false);
+        expect(wrapper.find('header a[href="/candidate/messages"]').exists()).toBe(true);
+    });
+
     // jsdom has no layout, so these check the DOM the layout depends on.
     it('regression: every desktop header item stays on one line for guests, seekers and employers', async () => {
         for (const user of [null, seeker, employer]) {
@@ -105,14 +132,18 @@ describe('PublicLayout shell', () => {
         expect(name.element.parentElement.getAttribute('title')).toBe('Erin Employer');
     });
 
-    it('regression: the header actions are the cabinet link, then Log out last (desktop and mobile)', async () => {
+    it('exposes matching profile, security and logout actions in the account menu and mobile drawer', async () => {
         const { wrapper } = await mountPublic({ path: '/', user: employer });
-        expect(desktopActions(wrapper)).toEqual(['Employer cabinet', 'Log out']);
+        await openAccount(wrapper);
+        expect(accountItems(wrapper)).toEqual(['Profile settings', 'Active sessions', 'Log out']);
         await openMenu(wrapper);
-        expect(mobileActions(wrapper)).toEqual(['Employer cabinet', 'Log out']);
+        expect(menu(wrapper).findAll('a, button').map((item) => item.text().trim()).slice(-4))
+            .toEqual(['Employer cabinet', 'Profile settings', 'Active sessions', 'Log out']);
 
         const asSeeker = await mountPage(PublicLayout, { path: '/', user: seeker });
-        expect(desktopActions(asSeeker.wrapper)).toEqual(['My cabinet', 'Log out']);
+        await openAccount(asSeeker.wrapper);
+        expect(accountItems(asSeeker.wrapper)).toEqual(['Profile settings', 'Active sessions', 'Log out']);
+        expect(asSeeker.wrapper.findAll('a').some((item) => item.attributes('href')?.startsWith('/employer'))).toBe(false);
     });
 
     it('regression: the page shell is a full-height flex column whose main area grows, so the footer sits at the bottom', async () => {
@@ -136,7 +167,8 @@ describe('PublicLayout shell', () => {
     it('logs out from the header and returns home', async () => {
         api.post.mockResolvedValue({ data: {} });
         const { wrapper, router, auth } = await mountPage(PublicLayout, { path: '/profile', user: seeker });
-        await wrapper.findAll('nav button').find((b) => b.text() === 'Log out').trigger('click');
+        await openAccount(wrapper);
+        await wrapper.findAll('[role="menuitem"]').find((b) => b.text().trim() === 'Log out').trigger('click');
         await flushPromises();
         expect(api.post).toHaveBeenCalledWith('/v1/auth/logout');
         expect(auth.isAuthenticated).toBe(false);

@@ -147,9 +147,14 @@ final class ManagedLanguage
     public function translatorFor(string $locale): Translator
     {
         $default = DB::table('managed_languages')->where('is_default', true)->value('code');
-        $translator = new Translator(Lang::getLoader(), $locale);
+        $fallbacks = $this->fallbacks($locale, $default);
+        $loader = Lang::getLoader();
+        $publications = $this->publicOverrides($fallbacks);
+        $translator = new Translator($loader instanceof PublishedTranslationManager
+            ? $loader->isolated($fallbacks, $publications)
+            : $loader, $locale);
         $translator->setFallback(config('app.fallback_locale', 'en'));
-        $this->configureTranslator($translator, $locale, $default, $this->publicOverrides($this->fallbacks($locale, $default)));
+        $translator->determineLocalesUsing(fn (array $locales): array => array_reverse($this->fallbacks($locales[0] ?? $locale, $default)));
 
         return $translator;
     }
@@ -161,13 +166,7 @@ final class ManagedLanguage
             $this->fallbacks($locales[0] ?? $locale, $default),
         ));
 
-        foreach ($overrides as $code => $entries) {
-            $groups = array_unique(array_map(static fn (string $key): string => Str::before($key, '.'), array_keys($entries)));
-            foreach ($groups as $group) {
-                $translator->load('*', $group, $code);
-            }
-            $translator->addLines($entries, $code);
-        }
+        app(PublishedTranslationLoader::class)->prime($this->fallbacks($locale, $default), $overrides);
     }
 
     private function translationPayload(string $locale, ?int $number = null): array
@@ -192,7 +191,30 @@ final class ManagedLanguage
 
     public function baseline(): array
     {
-        return $this->ui->entries('en') + $this->installedEntries('en');
+        return $this->shippedEntries('en');
+    }
+
+    public function shippedEntries(string $locale): array
+    {
+        return $this->ui->entries($locale) + $this->installedEntries($locale);
+    }
+
+    /** @param list<string>|null $groups */
+    public function manifest(string $locale, ?array $groups): array
+    {
+        $this->requireAvailable($locale, public: true);
+        $groups ??= $this->ui->groups();
+        $payload = $this->groupedPayload($locale, $groups);
+        $entries = (array) $payload['entries'];
+        $versions = [];
+        foreach ($groups as $group) {
+            $prefix = $group.'.';
+            $lines = array_filter($entries, static fn (string $key): bool => str_starts_with($key, $prefix), ARRAY_FILTER_USE_KEY);
+            ksort($lines);
+            $versions[] = ['group' => $group, 'revision' => hash('sha256', json_encode($lines, JSON_THROW_ON_ERROR))];
+        }
+
+        return ['locale' => $locale, 'version' => $payload['version'], 'groups' => $versions];
     }
 
     public function coverage(stdClass $language): array
@@ -232,15 +254,17 @@ final class ManagedLanguage
             ->get(['revisions.locale', 'revisions.version', 'revisions.entries'])->keyBy('locale');
     }
 
-    private function installedEntries(string $locale): array
+    public function installedEntries(string $locale): array
     {
         $groups = once(static fn (): array => array_unique([
             'validation', 'auth', 'pagination', 'passwords',
             ...array_map(static fn (string $path): string => pathinfo($path, PATHINFO_FILENAME), glob(lang_path('en/*.php')) ?: []),
         ]));
         $catalog = [];
+        $loader = Lang::getLoader();
+        $files = $loader instanceof PublishedTranslationManager ? $loader->filesOnly() : $loader;
         foreach ($groups as $group) {
-            $catalog[$group] = Lang::getLoader()->load($locale, $group);
+            $catalog[$group] = $files->load($locale, $group);
         }
 
         return array_filter(Arr::dot($catalog), 'is_string');

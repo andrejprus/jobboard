@@ -21,7 +21,7 @@ final class TransferCompanyOwnership
 
             $member = $company->members()->with('user')->lockForUpdate()->findOrFail($memberId);
             $nextOwner = $member->user;
-            if (! $member->active || $member->role !== TeamMemberRole::CompanyAdministrator->value
+            if (! $member->active || $member->role !== TeamMemberRole::CompanyAdministrator
                 || $nextOwner->id === $owner->id || ! $nextOwner->isEmployer() || $nextOwner->isBlocked() || ! $nextOwner->hasVerifiedEmail()) {
                 throw ValidationException::withMessages(['member_id' => __('recruitment_validation.team.transfer_target')]);
             }

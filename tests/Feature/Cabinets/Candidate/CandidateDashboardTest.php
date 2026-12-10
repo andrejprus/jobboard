@@ -43,10 +43,10 @@ final class CandidateDashboardTest extends TestCase
             ['user_id' => $other->id, 'title' => 'Other account notice', 'message' => 'Other body', 'created_at' => now()],
         ]);
         foreach ([$candidate, $candidate, $other] as $account) {
-            CandidateActivity::record($account, 'profile_view', $employer, $company);
-            CandidateActivity::record($account, 'resume_view', $employer, $company);
+            CandidateActivity::record($account, \App\Enums\Notifications\CandidateActivityKind::ProfileView, $employer, $company);
+            CandidateActivity::record($account, \App\Enums\Notifications\CandidateActivityKind::ResumeView, $employer, $company);
         }
-        CandidateActivity::record($candidate, 'resume_download', $employer, $company);
+        CandidateActivity::record($candidate, \App\Enums\Notifications\CandidateActivityKind::ResumeDownload, $employer, $company);
 
         Sanctum::actingAs($candidate);
         $this->getJson(self::API.'/dashboard')->assertOk()

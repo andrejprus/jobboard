@@ -336,27 +336,27 @@ export type CandidatePrivacyChanges = {
 };
 
 export type CandidatePrivacyFieldChanges = {
-    "avatar"?: "inherit" | "public" | "verified_employers" | "applications_only" | "private";
-    "phone"?: "inherit" | "public" | "verified_employers" | "applications_only" | "private";
-    "email"?: "inherit" | "public" | "verified_employers" | "applications_only" | "private";
-    "resume"?: "inherit" | "verified_employers" | "applications_only" | "private";
-    "work_history"?: "inherit" | "public" | "verified_employers" | "applications_only" | "private";
-    "education"?: "inherit" | "public" | "verified_employers" | "applications_only" | "private";
-    "portfolio"?: "inherit" | "public" | "verified_employers" | "applications_only" | "private";
-    "salary_expectations"?: "inherit" | "public" | "verified_employers" | "applications_only" | "private";
-    "job_search_status"?: "inherit" | "public" | "verified_employers" | "applications_only" | "private";
+    "avatar"?: "public" | "verified_employers" | "applications_only" | "private" | "inherit";
+    "phone"?: "public" | "verified_employers" | "applications_only" | "private" | "inherit";
+    "email"?: "public" | "verified_employers" | "applications_only" | "private" | "inherit";
+    "resume"?: "verified_employers" | "applications_only" | "private" | "inherit";
+    "work_history"?: "public" | "verified_employers" | "applications_only" | "private" | "inherit";
+    "education"?: "public" | "verified_employers" | "applications_only" | "private" | "inherit";
+    "portfolio"?: "public" | "verified_employers" | "applications_only" | "private" | "inherit";
+    "salary_expectations"?: "public" | "verified_employers" | "applications_only" | "private" | "inherit";
+    "job_search_status"?: "public" | "verified_employers" | "applications_only" | "private" | "inherit";
 };
 
 export type CandidatePrivacyFields = {
-    "avatar": "inherit" | "public" | "verified_employers" | "applications_only" | "private";
-    "phone": "inherit" | "public" | "verified_employers" | "applications_only" | "private";
-    "email": "inherit" | "public" | "verified_employers" | "applications_only" | "private";
-    "resume": "inherit" | "verified_employers" | "applications_only" | "private";
-    "work_history": "inherit" | "public" | "verified_employers" | "applications_only" | "private";
-    "education": "inherit" | "public" | "verified_employers" | "applications_only" | "private";
-    "portfolio": "inherit" | "public" | "verified_employers" | "applications_only" | "private";
-    "salary_expectations": "inherit" | "public" | "verified_employers" | "applications_only" | "private";
-    "job_search_status": "inherit" | "public" | "verified_employers" | "applications_only" | "private";
+    "avatar": "public" | "verified_employers" | "applications_only" | "private" | "inherit";
+    "phone": "public" | "verified_employers" | "applications_only" | "private" | "inherit";
+    "email": "public" | "verified_employers" | "applications_only" | "private" | "inherit";
+    "resume": "verified_employers" | "applications_only" | "private" | "inherit";
+    "work_history": "public" | "verified_employers" | "applications_only" | "private" | "inherit";
+    "education": "public" | "verified_employers" | "applications_only" | "private" | "inherit";
+    "portfolio": "public" | "verified_employers" | "applications_only" | "private" | "inherit";
+    "salary_expectations": "public" | "verified_employers" | "applications_only" | "private" | "inherit";
+    "job_search_status": "public" | "verified_employers" | "applications_only" | "private" | "inherit";
 };
 
 export type CandidatePrivacyResponse = {
@@ -539,7 +539,7 @@ export type CandidateResumeVersion = {
     "id": number;
     "version": number;
     "name": string;
-    "format": string;
+    "format": "pdf" | "docx" | "html";
     "language": string | null;
     "size_bytes": number;
     "created_at": string | null;
@@ -547,7 +547,7 @@ export type CandidateResumeVersion = {
     "downloads": number;
     "views": number;
     "access_history": Array<ResumeAccessSummary>;
-    "template": string | null;
+    "template": "classic" | "modern" | "compact" | null;
     "download_url": string;
     "preview_url": string | null;
     "pdf_url": string | null;
@@ -592,8 +592,8 @@ export type CompanyInvitation = {
     "id": number;
     "company_id": number;
     "email": string;
-    "role": string;
-    "status": "pending" | "accepted" | "revoked" | "expired";
+    "role": "company_administrator" | "hr_manager" | "recruiter" | "hiring_manager" | "interviewer" | "viewer";
+    "status": "pending" | "accepted" | "expired" | "revoked";
     "expires_at": string;
 };
 
@@ -635,7 +635,7 @@ export type CompanyMember = {
     "id": number;
     "company_id": number;
     "user_id": number;
-    "role": string;
+    "role": "company_owner" | "company_administrator" | "hr_manager" | "recruiter" | "hiring_manager" | "interviewer" | "viewer";
     "position": string | null;
     "job_title": string | null;
     "department_id": number | null;
@@ -655,7 +655,7 @@ export type CompanyMemberChanges = {
     "position"?: string | null;
     "job_title"?: string | null;
     "department_id"?: number | null;
-    "permissions"?: Array<string>;
+    "permissions"?: Array<"jobs.view" | "jobs.manage" | "applications.view" | "applications.manage" | "candidates.search" | "company.manage" | "team.manage" | "analytics.view" | "interviews.manage" | "notes.view" | "scorecards.write" | "tasks.manage" | "talent.manage" | "stages.manage" | "offers.view" | "offers.manage" | "offers.approve">;
     "job_ids"?: Array<number>;
     "assigned_jobs"?: Array<number>;
     "active"?: boolean;
@@ -1286,7 +1286,7 @@ export type PublicJob = {
     "form"?: PublicJobForm;
     "is_public"?: boolean;
     "accepts_applications"?: boolean;
-    "status": string;
+    "status": "active" | "closed";
     "created_at": string | null;
     "posted_at": string | null;
     "company": {

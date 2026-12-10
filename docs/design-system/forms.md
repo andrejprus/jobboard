@@ -11,12 +11,14 @@
 | Потребность | Компонент и интерфейс |
 | --- | --- |
 | Текст и типовые поля | `FormInput`, `FormTextarea`, `FormEmailInput`, `FormPasswordInput`, `FormPhoneInput`, `FormNumberInput` принимают `v-model` и типовые HTML-атрибуты. `FormInput` поддерживает слоты `prefix` и `suffix`. |
-| Выбор из каталога | `FormSelect`, `FormMultiSelect`, `FormCombobox`, `FormSkillsSelect`, `LocationSelector`, `FormLanguageSelect`. Передавайте доступные варианты с устойчивыми значениями. Combobox публикует `search`, `select`, `clear` и `open` и имеет слоты `option`, `empty`. |
+| Выбор из каталога | `FormSelect`, `FormMultiSelect`, `FormCombobox`, `FormSkillsSelect`, `FormLocationSelect`, `FormLanguageSelect`. Передавайте доступные варианты с устойчивыми значениями. Combobox публикует `search`, `select`, `clear` и `open` и имеет слоты `option`, `empty`. |
 | Переключение, даты и суммы | `FormCheckbox`, `FormRadioGroup`, `FormSwitch`, `FormDatePicker`, `FormDateRangePicker`, `FormTimePicker`, `FormCurrencyInput`, `FormSalaryRange`. Задайте ожидаемый тип данных и допустимый диапазон. |
 | Файлы и rich text | `FormFileUpload` и `FormImageUpload` показывают выбор и отказ. `FormFileUpload` предоставляет событие `reject` и слот `file`. `FormRichTextEditor` предоставляет `v-model`, `format`, `content-error` и слот `toolbar`. |
 | Пошаговая форма и ошибки | `FormStepper` принимает `steps`, `v-model`, `beforeChange` и слоты шага и действий. `FormErrorSummary` собирает отклонённые поля, а `FormError` показывает локальную ошибку. |
 
 `FormLabel`, `FormDescription` и `FormError` задают связанные подписи, пояснения и ошибки поля. `FormTagInput` редактирует набор значений с клавиатуры. Состояния поля передаются через общий контекст формы, когда элемент ввода поддерживает соответствующее действие или ARIA-состояние.
+
+`FormPasswordInput` используется при входе, регистрации, восстановлении и смене пароля. Передавайте `autocomplete="current-password"` для действующего пароля и `autocomplete="new-password"` для нового. Кнопка переключает видимость клавиатурой, сохраняет значение и ссылается на поле через `aria-controls`.
 
 `FormCombobox` с `reset-on-select` публикует выбранный объект через `select` и очищает строку поиска. Это подходит для подбора нескольких элементов, когда их набор хранит родительский компонент. `FormStepper` публикует `change`, `finish` и `blocked`. После асинхронного `beforeChange` он проверяет, что исходный шаг и возможность перехода ещё актуальны. Стрелки следуют направлению документа.
 
@@ -64,7 +66,7 @@
 
 ## Выбор местоположения
 
-`LocationSelector` принимает `v-model` с полями `country` (код), `region` и `city` (числовые ID). Событие `selection-change` передаёт объекты выбранных записей с подписями. `maxLevel` ограничивает показываемую глубину, `requiredLevel` совместно с `required` определяет обязательность, `locale` задаёт язык подписей, `scope` выбирает доступный пользователю API. Компонент отдельно восстанавливает выбранные записи и очищает потомков при смене родителя. Совместимый именованный экспорт `FormLocationSelect` ссылается на тот же компонент. [Исходник](../../resources/js/components/forms/LocationSelector.vue)
+`FormLocationSelect` принимает `v-model` с полями `country` (код), `region` и `city` (числовые ID). Событие `selection-change` передаёт объекты выбранных записей с подписями. `maxLevel` ограничивает показываемую глубину, `requiredLevel` совместно с `required` определяет обязательность, `locale` задаёт язык подписей, `scope` выбирает доступный пользователю API. Компонент отдельно восстанавливает выбранные записи и очищает потомков при смене родителя. Свойство `label` задаёт доступное имя группы. При `loading` группа объявляет занятость и блокирует выбор. Именованный экспорт `LocationSelector` остаётся доступен как совместимое имя. [Исходник](../../resources/js/components/forms/FormLocationSelect.vue)
 
 Ошибки Laravel сохраняют точные пути вложенных полей. Используйте `validationErrors` для ответа 422 и передавайте в `FormErrorSummary` соответствие путей ID полей. Если для отдельного элемента ID отсутствует, сводка использует заданный ID родительской группы. [Серверные правила и локализация](../validation.md)
 
@@ -73,3 +75,7 @@
 [FormSkillsSelect](../../resources/js/components/forms/FormSkillsSelect.vue) принимает через `v-model` массив объектов навыков с `id` и `name`. `options` передаёт локальные варианты. Без этого свойства компонент обращается к общему справочнику, учитывает `debounce`, отменяет предыдущий поиск и игнорирует поздние ответы. `maxSkills` ограничивает число выбранных элементов. Для поля вне `FormField` используйте `label`.
 
 События `select` и `remove` передают объект навыка. Слот `skill` задаёт представление чипа, а `empty-selection` виден, пока список выбора пуст. При вводе сохраняется прежний выбор. После подтверждения элемента строка поиска очищается. Поле связывает сообщения об ошибке с доступным описанием ввода. [Истории форм](../../stories/forms)
+
+## Выбор из фиксированного набора
+
+`EnumSelect` использует общую обёртку `FormSelect`, варианты опубликованной группы и локализованные подписи. Набор можно сократить разрешёнными или исключёнными значениями, отдельный вариант можно отключить. Для других типов полей применяйте `enumOptions` вместе с соответствующим Form-компонентом. Серверный Form Request сохраняет независимую проверку допустимости и доступа. [Типы клиента](../frontend.md#перечисления-в-клиенте)

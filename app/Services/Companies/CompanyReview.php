@@ -3,6 +3,7 @@
 namespace App\Services\Companies;
 
 use App\Enums\Companies\CompanyReviewAction;
+use App\Enums\Companies\CompanyVerificationStatus;
 use App\Models\Companies\Company;
 use App\Models\Users\User;
 use App\Services\Audit\AuditLogger;
@@ -19,20 +20,17 @@ final readonly class CompanyReview
             Gate::forUser($actor)->authorize('admin.companies');
             $currentCompany = Company::query()->lockForUpdate()->findOrFail($company->id);
             $current = DB::table('company_admin_reviews')->where('company_id', $currentCompany->id)->first();
-            $status = $current->status ?? ($currentCompany->verified_at ? 'verified' : 'pending');
+            $status = $current === null
+                ? CompanyVerificationStatus::fromVerifiedFlag($currentCompany->verified_at !== null)
+                : CompanyVerificationStatus::from($current->status);
             $restricted = (bool) ($current->publishing_restricted ?? false);
-            $nextStatus = match ($action) {
-                CompanyReviewAction::Verify => 'verified',
-                CompanyReviewAction::Reject => 'rejected',
-                CompanyReviewAction::RequestDocuments => 'documents_requested',
-                default => $status,
-            };
+            $nextStatus = $action->verificationStatus() ?? $status;
             $nextRestriction = match ($action) {
                 CompanyReviewAction::Restrict => true,
                 CompanyReviewAction::Restore => false,
                 default => $restricted,
             };
-            $verified = $nextStatus === 'verified';
+            $verified = $nextStatus === CompanyVerificationStatus::Verified;
             $verificationCurrent = $verified === ($currentCompany->verified_at !== null);
 
             if ($current !== null && $status === $nextStatus && $restricted === $nextRestriction
@@ -42,7 +40,7 @@ final readonly class CompanyReview
 
             $now = now();
             DB::table('company_admin_reviews')->upsert([[
-                'company_id' => $currentCompany->id, 'status' => $nextStatus, 'publishing_restricted' => $nextRestriction,
+                'company_id' => $currentCompany->id, 'status' => $nextStatus->value, 'publishing_restricted' => $nextRestriction,
                 'note' => $note, 'updated_by' => $actor->id, 'created_at' => $now, 'updated_at' => $now,
             ]], ['company_id'], ['status', 'publishing_restricted', 'note', 'updated_by', 'updated_at']);
 
@@ -53,8 +51,8 @@ final readonly class CompanyReview
             }
 
             $this->audit->record("company.{$action->value}", $currentCompany, [
-                'before' => ['status' => $status, 'publishing_restricted' => $restricted],
-                'after' => ['status' => $nextStatus, 'publishing_restricted' => $nextRestriction],
+                'before' => ['status' => $status->value, 'publishing_restricted' => $restricted],
+                'after' => ['status' => $nextStatus->value, 'publishing_restricted' => $nextRestriction],
                 'reason' => $note,
             ]);
         }, attempts: 5);

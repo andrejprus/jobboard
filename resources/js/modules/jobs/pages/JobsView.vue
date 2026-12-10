@@ -1,4 +1,5 @@
 <script setup>
+import { JobManagementSort, ModerationStatus, SortDirection } from '@/generated/enums';
 import { computed, inject, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useLanguageStore } from '@/stores/language';
@@ -6,6 +7,7 @@ import { formatNumber } from '@/localization/format';
 import { formatDate, humanize, useWorkspaceData } from '@/composables/employerWorkspace';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
+import { jobLifecyclePresentation } from '@/components/data-display/enumStatus';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -13,10 +15,10 @@ import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
-import WorkspacePagination from '@/components/navigation/WorkspacePagination.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import JobManagementDialog from '../components/JobManagementDialog.vue';
 import JobManagementMetrics from '../components/JobManagementMetrics.vue';
 import { formatJobSalary } from '../utils/jobPresentation';
@@ -26,6 +28,7 @@ const route = useRoute();
 const router = useRouter();
 const language = useLanguageStore();
 const { text: t } = language;
+const lifecycleLabel = (status) => t(jobLifecyclePresentation[status]?.label, humanize(status));
 const company = inject('selectedEmployerCompany', ref(null));
 const canManage = computed(() => company.value?.abilities?.includes('jobs.manage') === true);
 const canCreate = computed(() => company.value?.can_create_jobs === true);
@@ -43,8 +46,8 @@ if (compactMedia?.matches) layout.value = 'cards';
 const search = computed(() => typeof route.query.search === 'string' ? route.query.search.slice(0, 150) : '');
 const state = computed(() => jobLifecycleStates.includes(route.query.lifecycle) ? route.query.lifecycle : '');
 const priority = computed(() => jobPriorities.includes(route.query.priority) ? route.query.priority : '');
-const sort = computed(() => jobManagementSorts.includes(route.query.sort) ? route.query.sort : 'published_at');
-const direction = computed(() => route.query.direction === 'asc' ? 'asc' : 'desc');
+const sort = computed(() => jobManagementSorts.includes(route.query.sort) ? route.query.sort : JobManagementSort.PublishedAt);
+const direction = computed(() => route.query.direction === SortDirection.Asc ? SortDirection.Asc : SortDirection.Desc);
 const page = computed(() => {
     const n = Number(route.query.page);
     return Number.isInteger(n) && n > 0 && n <= 1_000_000 ? n : 1;
@@ -53,10 +56,10 @@ const perPage = computed(() => {
     const n = Number(route.query.per_page);
     return Number.isInteger(n) && n > 0 && n <= 50 ? n : 15;
 });
-const orderLabel = computed(() => t(direction.value === 'asc' ? 'employer.jobs.ascending' : 'employer.jobs.descending'));
+const orderLabel = computed(() => t(direction.value === SortDirection.Asc ? 'employer.jobs.ascending' : 'employer.jobs.descending'));
 const { data, meta, loading, error, load, scoped } = useWorkspaceData('/jobs', { filters: () => ({
     view: 'management', search: search.value || undefined, lifecycle: state.value || undefined, priority: priority.value || undefined,
-    sort: sort.value === 'applications_count' && company.value && !canSeeApplications.value ? undefined : sort.value,
+    sort: sort.value === JobManagementSort.ApplicationsCount && company.value && !canSeeApplications.value ? undefined : sort.value,
     direction: direction.value, page: page.value, per_page: perPage.value,
 }) });
 const columns = computed(() => [
@@ -69,12 +72,12 @@ const columns = computed(() => [
     { key: 'actions', labelKey: 'common.ui.actions' },
 ]);
 const sortChoices = computed(() => [
-    { value: 'published_at', label: t('common.ui.published') },
-    { value: 'expires_at', label: t('jobForm.fields.expiresOn') },
-    { value: 'title', label: t('common.ui.vacancy') },
-    { value: 'priority', label: t('common.ui.priority') },
-    { value: 'views_count', label: t('employer.ui.views') },
-    ...(canSeeApplications.value ? [{ value: 'applications_count', label: t('navigation.admin.applications') }] : []),
+    { value: JobManagementSort.PublishedAt, label: t('common.ui.published') },
+    { value: JobManagementSort.ExpiresAt, label: t('jobForm.fields.expiresOn') },
+    { value: JobManagementSort.Title, label: t('common.ui.vacancy') },
+    { value: JobManagementSort.Priority, label: t('common.ui.priority') },
+    { value: JobManagementSort.ViewsCount, label: t('employer.ui.views') },
+    ...(canSeeApplications.value ? [{ value: JobManagementSort.ApplicationsCount, label: t('navigation.admin.applications') }] : []),
 ]);
 const availableRows = computed(() => (data.value ?? []).filter((row) => jobBulkActions.some((name) => row.actions.includes(name))));
 const selectedRows = computed(() => availableRows.value.filter((row) => selected.value.includes(row.id)));
@@ -178,7 +181,7 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
       <FormField id="job-management-sort" :label="t('employer.jobs.sort')">
         <FormSelect :model-value="sort" :options="sortChoices" @update:model-value="pickSort($event)" />
       </FormField>
-      <UiButton variant="secondary" :aria-label="orderLabel + '. ' + t('employer.jobs.reverseOrder')" @click="pickSort(sort, direction === 'asc' ? 'desc' : 'asc')">
+      <UiButton variant="secondary" :aria-label="orderLabel + '. ' + t('employer.jobs.reverseOrder')" @click="pickSort(sort, direction === SortDirection.Asc ? SortDirection.Desc : SortDirection.Asc)">
         <template #leading><UiIcon name="sort" size="button" /></template>{{ orderLabel }}
       </UiButton>
     </div>
@@ -204,8 +207,9 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
     <template #cell-title="{ row }">
       <div class="min-w-40 space-y-1">
         <RouterLink :to="scoped(`/employer/jobs/${row.id}`)" class="wrap-anywhere font-semibold text-info underline">{{ row.title }}</RouterLink>
-        <div><UiStatusBadge :status="row.lifecycle" :label="humanize(row.lifecycle)" /></div>
-        <p v-if="row.moderation_status === 'hidden'" class="text-secondary">{{ t('employer.jobs.moderationHidden') }}</p>
+        <div><UiStatusBadge :status="row.lifecycle" :label="lifecycleLabel(row.lifecycle)"
+          :variant="jobLifecyclePresentation[row.lifecycle]?.variant" :icon="jobLifecyclePresentation[row.lifecycle]?.icon" /></div>
+        <p v-if="row.moderation_status === ModerationStatus.Hidden" class="text-secondary">{{ t('employer.jobs.moderationHidden') }}</p>
         <p v-if="row.location" class="wrap-anywhere text-secondary">{{ row.location }}</p>
         <p v-if="salary(row)" class="wrap-anywhere text-strong">{{ salary(row) }}</p>
       </div>
@@ -232,12 +236,13 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
       <UiCard v-for="row in data" :key="row.id" as="article" data-test="job-management-card">
         <div class="space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
-            <h2 class="min-w-0 flex-1 wrap-anywhere text-card-title font-semibold">
+            <h2 class="min-w-0 flex-1 wrap-anywhere text-card-title">
               <RouterLink :to="scoped(`/employer/jobs/${row.id}`)" class="text-info underline">{{ row.title }}</RouterLink>
             </h2>
-            <UiStatusBadge :status="row.lifecycle" :label="humanize(row.lifecycle)" />
+            <UiStatusBadge :status="row.lifecycle" :label="lifecycleLabel(row.lifecycle)"
+              :variant="jobLifecyclePresentation[row.lifecycle]?.variant" :icon="jobLifecyclePresentation[row.lifecycle]?.icon" />
           </div>
-          <p v-if="row.moderation_status === 'hidden'" class="text-sm text-secondary">{{ t('employer.jobs.moderationHidden') }}</p>
+          <p v-if="row.moderation_status === ModerationStatus.Hidden" class="text-sm text-secondary">{{ t('employer.jobs.moderationHidden') }}</p>
           <p v-if="row.location || salary(row)" class="wrap-anywhere text-sm text-secondary">{{ [row.location, salary(row)].filter(Boolean).join(' · ') }}</p>
           <dl class="grid grid-cols-2 gap-3 text-sm">
             <div><dt class="text-secondary">{{ t('common.ui.published') }}</dt><dd>{{ formatDate(row.published_at) }}</dd></div>
@@ -257,7 +262,7 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
         </div>
       </UiCard>
     </div>
-    <WorkspacePagination :page="meta.current_page ?? page" :last-page="meta.last_page ?? 1" @page="changePage" />
+    <UiPagination class="mt-4" :page="meta.current_page ?? page" :last-page="meta.last_page ?? 1" size="md" compact @update:page="changePage" />
   </WorkspaceStatus>
   <JobManagementDialog v-if="dialog" v-bind="dialog" @close="dialog = null" @updated="updated" />
 </template>

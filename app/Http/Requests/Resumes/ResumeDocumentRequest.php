@@ -57,7 +57,7 @@ class ResumeDocumentRequest extends FormRequest
             'file' => FluentRule::file()->bail()->requiredWithout('content')->prohibits('content')
                 ->max(10240)->rule(new ValidResumeFile),
             'content' => FluentRule::array(array_keys($content))->requiredWithout('file')->children($content),
-            'template' => FluentRule::field()->requiredWith('content')->in(array_column(ResumeTemplate::cases(), 'value')),
+            'template' => FluentRule::enum(ResumeTemplate::class)->requiredWith('content'),
             'idempotency_key' => Fields::text(128)->nullable()
                 ->when($this->headers->has('Idempotency-Key'), fn ($rule) => $rule->required())
                 ->rule('regex:/\A[A-Za-z0-9._:-]+\z/'),

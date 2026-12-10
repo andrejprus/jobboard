@@ -10,12 +10,14 @@ import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import FormFileUpload from '@/components/forms/FormFileUpload.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormLanguageSelect from '@/components/forms/FormLanguageSelect.vue';
-import FormSelect from '@/components/forms/FormSelect.vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import EnumSelect from '@/components/forms/EnumSelect.vue';
+import { enumLabel } from '@/components/forms/enumOptions';
+import { PublicEnumGroup, ResumeTemplate, ResumeVisibility } from '@/generated/enums';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { formatNumber } from '@/localization/format';
-import ResumeAccessHistory from '../components/ResumeAccessHistory.vue';
-import CandidatePagination from '../../../components/navigation/CandidatePagination.vue';
+import ResumeAccessHistory from '@/components/resumes/ResumeAccessHistory.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
 import { button, card, day, input, link, primary, useCandidateResource, useMutation } from '../../../composables/candidateWorkspace';
 
 const router = useRouter();
@@ -23,7 +25,7 @@ const auth = useAuthStore();
 const { data, meta, busy, error, refresh } = useCandidateResource(page => listResumes({ params: { page } }));
 const { saving, issue, notice, errors, mutate } = useMutation();
 const { text: uiText } = useLanguageStore();
-const ResumeBuilder = defineAsyncComponent(() => import('../components/ResumeBuilder.vue'));
+const ResumeBuilder = defineAsyncComponent(() => import('@/components/resumes/ResumeBuilder.vue'));
 const editor = ref(null);
 const mode = ref('upload');
 const details = ref({});
@@ -37,15 +39,17 @@ const selectedCompany = ref(null);
 const selectedVersion = ref('');
 const shareLink = ref(null);
 const visibilityKeys = {
-    private: 'resumes.visibility.private',
-    applications_only: 'resumes.visibility.applicationsOnly',
-    discoverable: 'resumes.visibility.discoverable',
-    applications: 'resumes.visibility.applicationsOnly',
-    shared: 'resumes.visibility.discoverable',
+    [ResumeVisibility.Private]: 'resumes.visibility.private',
+    [ResumeVisibility.ApplicationsOnly]: 'resumes.visibility.applicationsOnly',
+    [ResumeVisibility.Discoverable]: 'resumes.visibility.discoverable',
 };
-const visibilityOptions = computed(() => ['private', 'applications_only', 'discoverable']
-    .map((value) => ({ value, label: uiText(visibilityKeys[value]) })));
-const allowsSharing = (resume) => ['discoverable', 'shared'].includes(resume.visibility);
+const canonicalVisibility = (value) => ({
+    [ResumeVisibility.LegacyApplications]: ResumeVisibility.ApplicationsOnly,
+    [ResumeVisibility.LegacyShared]: ResumeVisibility.Discoverable,
+}[value] ?? value ?? ResumeVisibility.Private);
+const visibilityLabel = (visibility) => enumLabel(PublicEnumGroup.ResumeVisibility, canonicalVisibility(visibility),
+    (key, value) => uiText(key, uiText(visibilityKeys[value])));
+const allowsSharing = (resume) => canonicalVisibility(resume.visibility) === ResumeVisibility.Discoverable;
 const editingTitle = computed(() => ({
     create: 'resumes.ui.add-resume',
     metadata: 'resumes.ui.edit-details',
@@ -66,8 +70,8 @@ function edit(type, resume = null) {
     details.value = {
         title: resume?.title ?? '',
         language: resume?.language ?? 'en',
-        visibility: { shared: 'discoverable', applications: 'applications_only' }[resume?.visibility] ?? resume?.visibility ?? 'private',
-        template: resume?.versions?.[0]?.template ?? 'classic',
+        visibility: canonicalVisibility(resume?.visibility),
+        template: resume?.versions?.[0]?.template ?? ResumeTemplate.Classic,
     };
 }
 
@@ -172,7 +176,7 @@ const size = (bytes) => formatNumber(bytes / 1000, { style: 'unit', unit: 'kilob
                     <FormInput v-model.trim="details.title" maxlength="150" />
                 </FormField>
                 <FormField id="candidate-resume-visibility" name="visibility" :label="uiText('resumes.library.visibility')" :error="errors.visibility" required :disabled="saving">
-                    <FormSelect v-model="details.visibility" :options="visibilityOptions" />
+                    <EnumSelect v-model="details.visibility" :group="PublicEnumGroup.ResumeVisibility" :fallback-keys="visibilityKeys" />
                 </FormField>
             </div>
             <FormField id="candidate-resume-language" name="language" :label="uiText('resumes.language')" :error="errors.language" required :disabled="saving">
@@ -204,9 +208,9 @@ const size = (bytes) => formatNumber(bytes / 1000, { style: 'unit', unit: 'kilob
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div class="min-w-0 wrap-anywhere">
                     <h2 class="font-semibold text-strong">{{ resume.title }}</h2>
-                    <p class="mt-1 text-sm text-secondary">{{ uiText('resumes.ui.value1-value2-updated-value3', undefined, { value1: (resume.language.toUpperCase()), value2: uiText(visibilityKeys[resume.visibility]), value3: (day(resume.updated_at)) }) }}</p>
+                    <p class="mt-1 text-sm text-secondary">{{ uiText('resumes.ui.value1-value2-updated-value3', undefined, { value1: (resume.language.toUpperCase()), value2: visibilityLabel(resume.visibility), value3: (day(resume.updated_at)) }) }}</p>
                 </div>
-                <span v-if="resume.is_primary" class="rounded-full bg-info-surface px-3 py-1 text-xs font-semibold text-info">{{ uiText('resumes.ui.primary-resume') }}</span>
+                <span v-if="resume.is_primary" class="rounded-sm bg-info-surface px-3 py-1 text-xs font-semibold text-info">{{ uiText('resumes.ui.primary-resume') }}</span>
             </div>
             <div class="mt-4 flex flex-wrap gap-2">
                 <button type="button" :class="button" :disabled="saving" @click="edit('metadata', resume)">{{ uiText('resumes.ui.edit-details') }}</button>
@@ -282,5 +286,5 @@ const size = (bytes) => formatNumber(bytes / 1000, { style: 'unit', unit: 'kilob
             </details>
         </li>
     </ul>
-    <CandidatePagination :meta="meta" :busy="busy" @page="refresh" />
+    <UiPagination class="mt-5" :page="meta.current_page" :last-page="meta.last_page" :loading="busy" size="md" compact @update:page="refresh" />
 </template>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\SystemHealth;
 
+use App\Enums\Analytics\DashboardPeriod;
 use Illuminate\Foundation\Http\FormRequest;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
@@ -13,7 +14,7 @@ final class ShowSystemHealthRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'period' => FluentRule::string()->sometimes()->in(['today', 'week', 'month', 'year', 'all']),
+            'period' => FluentRule::enum(DashboardPeriod::class)->sometimes(),
             'include' => FluentRule::field()->missing(),
         ];
     }

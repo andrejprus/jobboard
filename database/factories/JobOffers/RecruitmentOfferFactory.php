@@ -2,6 +2,7 @@
 
 namespace Database\Factories\JobOffers;
 
+use App\Enums\JobOffers\OfferStatus;
 use App\Models\Applications\Application;
 use App\Models\JobOffers\RecruitmentOffer;
 use App\Models\Jobs\JobListing;
@@ -20,7 +21,7 @@ class RecruitmentOfferFactory extends Factory
                 ->firstOrFail(['company_id'])->company_id,
             'version' => 1,
             'revision' => 1,
-            'status' => 'draft',
+            'status' => OfferStatus::Draft,
             'title' => $this->faker->sentence(3),
             'terms' => $this->faker->paragraph(),
             'expires_on' => now()->addWeeks(2)->toDateString(),

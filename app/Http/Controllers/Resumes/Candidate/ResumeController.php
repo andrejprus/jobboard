@@ -54,7 +54,7 @@ class ResumeController
 
     public function update(UpdateResumeRequest $request, UpdateResume $update): ResumeResource
     {
-        $resume = $update($request->resume(), $request->validated());
+        $resume = $update($request->resume(), $request->changes());
 
         return new ResumeResource($this->resumes->withDetails($resume));
     }

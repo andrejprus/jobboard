@@ -14,7 +14,9 @@ class InterviewResource extends JsonResource
         $job = $application?->relationLoaded('job') ? $application->job : null;
 
         return [
-            ...$interview->only(['id', 'application_id', 'timezone', 'format', 'location', 'contact', 'instructions', 'status']),
+            ...$interview->only(['id', 'application_id', 'timezone', 'location', 'contact', 'instructions']),
+            'format' => $interview->format->value,
+            'status' => $interview->status->value,
             'instructions_document' => $this->whenNotNull($interview->instructions_document),
             'job' => $job?->only(['id', 'title']),
             'company' => $job?->relationLoaded('company') ? $job->company?->only(['id', 'name']) : null,

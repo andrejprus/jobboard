@@ -26,6 +26,8 @@
     border-block-end: var(--ui-border-width) solid var(--ui-color-border);
   }
 
+  .employer-topbar { grid-template-columns: auto minmax(0, 1fr); }
+
   .workspace-sidebar { border-inline-end: var(--ui-border-width) solid var(--ui-color-border); }
 
   .workspace-sidebar-brand {
@@ -40,10 +42,10 @@
     margin-block: var(--ui-space-1);
     color: var(--ui-color-text-muted);
     font-size: var(--ui-font-meta);
-    font-weight: var(--ui-weight-heading);
+    font-weight: var(--ui-weight-semibold);
   }
 
-  .workspace-brand { color: var(--ui-color-text); font-weight: var(--ui-weight-heading); }
+  .workspace-brand { color: var(--ui-color-text); font-weight: var(--ui-weight-semibold); }
   .candidate-header .workspace-brand { color: var(--ui-color-selected); }
   .workspace-nav-link:hover, .workspace-menu-action:hover { background: var(--ui-color-hover); }
 
@@ -60,7 +62,7 @@
   .workspace-nav-link[aria-current='page'] {
     background: var(--ui-color-selected-bg);
     color: var(--ui-color-selected);
-    font-weight: var(--ui-weight-heading);
+    font-weight: var(--ui-weight-semibold);
     box-shadow: inset var(--ui-selection-indicator-width) 0 var(--ui-color-focus);
   }
 

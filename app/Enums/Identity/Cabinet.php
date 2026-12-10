@@ -3,8 +3,8 @@
 namespace App\Enums\Identity;
 
 /**
- * The three audiences ("cabinets") of the platform. `User::cabinet()` returns one of these values and is
- * the single source of truth for authorization; never decide access from `users.role` alone.
+ * The three audiences ("cabinets") of the platform. Authorization uses `User::cabinetType()`,
+ * and `User::cabinet()` exposes its backed value to existing clients.
  */
 enum Cabinet: string
 {
@@ -18,10 +18,6 @@ enum Cabinet: string
      */
     public static function forRole(?string $role): ?self
     {
-        return match ($role) {
-            'seeker' => self::Candidate,
-            'employer' => self::Employer,
-            default => null,
-        };
+        return $role === null ? null : UserRole::tryFrom($role)?->cabinet();
     }
 }

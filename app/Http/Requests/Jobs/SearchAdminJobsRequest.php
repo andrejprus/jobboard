@@ -2,6 +2,10 @@
 
 namespace App\Http\Requests\Jobs;
 
+use App\Enums\Jobs\JobAdminSort;
+use App\Enums\Jobs\JobLifecycle;
+use App\Enums\Moderation\ModerationStatus;
+use App\Enums\System\SortDirection;
 use App\Http\Requests\Administration\AdminPageRequest;
 use App\Rules\Fields;
 
@@ -16,10 +20,10 @@ final class SearchAdminJobsRequest extends AdminPageRequest
             'category' => Fields::id()->nullable(),
             'country' => Fields::text(100)->nullable(),
             'city' => Fields::text(100)->nullable(),
-            'status' => Fields::text(32)->nullable()->in(['active', 'closed', 'archived', 'expired', 'draft', 'paused']),
-            'moderation_status' => Fields::text(32)->nullable()->in(['approved', 'hidden', 'rejected', 'corrections_requested']),
-            'sort' => Fields::text(32)->sometimes()->in(['id', 'title', 'created_at', 'status']),
-            'direction' => Fields::text(4)->sometimes()->in(['asc', 'desc']),
+            'status' => Fields::text(32)->nullable()->enum(JobLifecycle::class),
+            'moderation_status' => Fields::text(32)->nullable()->enum(ModerationStatus::class),
+            'sort' => Fields::text(32)->sometimes()->enum(JobAdminSort::class),
+            'direction' => Fields::text(4)->sometimes()->enum(SortDirection::class),
         ];
     }
 }

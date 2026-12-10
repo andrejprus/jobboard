@@ -1,5 +1,8 @@
 <script setup>
+import { CompanyPermission, TeamMemberRole } from '@/generated/enums';
 import FormError from '@/components/forms/FormError.vue';
+import FormMultiSelect from '@/components/forms/FormMultiSelect.vue';
+import FormSelect from '@/components/forms/FormSelect.vue';
 import { useFieldValidation } from '@/components/forms/validationErrors';
 import { inviteCompanyMember, loadTeamDepartments, transferCompanyOwnership, updateCompanyMember } from '@/modules/companies/api';
 import { useAuthStore } from '@/stores/auth';
@@ -10,9 +13,9 @@ import UiButton from '@/components/ui/UiButton.vue';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiModal from '@/components/overlays/UiModal.vue';
 import TeamActivityPanels from '../components/TeamActivityPanels.vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
-import WorkspacePagination from '../../../components/navigation/WorkspacePagination.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
 import { field, humanize, panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
 
@@ -39,7 +42,13 @@ const departments = ref([]);
 const departmentPage = ref(1);
 const nextDepartmentPage = ref(null);
 const loadingDepartments = ref(false);
-const form = reactive({ email: '', role: 'recruiter', position: '', department_id: null, job_ids: [], permissions: [], active: true });
+const form = reactive({ email: '', role: TeamMemberRole.Recruiter, position: '', department_id: null, job_ids: [], permissions: [], active: true });
+const roleOptions = computed(() => Object.values(TeamMemberRole)
+    .filter((value) => response.value?.roles?.includes(value))
+    .map((value) => ({ value, label: humanize(value) })));
+const permissionOptions = computed(() => Object.values(CompanyPermission)
+    .filter((value) => response.value?.permissions?.includes(value))
+    .map((value) => ({ value, label: value.replace('.', ' · ') })));
 const availableDepartments = computed(() => {
     const current = data.value?.find((member) => member.id === editing.value);
     return current?.department_id && !departments.value.some(({ id }) => id === current.department_id)
@@ -69,7 +78,7 @@ function edit(member) {
     Object.assign(form, member
         ? { email: member.user.email, role: member.role, position: member.position, department_id: member.department_id,
             job_ids: member.jobs.map((job) => job.id), permissions: [...member.permissions], active: member.active }
-        : { email: '', role: 'recruiter', position: '', department_id: null, job_ids: [], permissions: [], active: true });
+        : { email: '', role: TeamMemberRole.Recruiter, position: '', department_id: null, job_ids: [], permissions: [], active: true });
 }
 
 watch(() => route.query.company_id, () => {
@@ -141,14 +150,14 @@ function transfer() {
               <UiButton v-if="member.assigned_candidates_count" variant="secondary" @click="openAssignments(member)">
                 {{ uiText('employer.team.assignments') }} ({{ member.assigned_candidates_count }})
               </UiButton>
-              <button v-if="member.user_id !== auth.user?.id && (response.can_transfer || member.role !== 'company_administrator')"
+              <button v-if="member.user_id !== auth.user?.id && (response.can_transfer || member.role !== TeamMemberRole.CompanyAdministrator)"
                 type="button" :class="secondaryButton" @click="edit(member)">{{ uiText('employer.ui.edit-access') }}</button>
-              <UiButton v-if="response.can_transfer && member.active && member.role === 'company_administrator'" variant="secondary"
+              <UiButton v-if="response.can_transfer && member.active && member.role === TeamMemberRole.CompanyAdministrator" variant="secondary"
                 @click="selectedTransfer = member">{{ uiText('employer.team.transfer') }}</UiButton>
             </div>
           </li>
         </ul>
-        <WorkspacePagination :page="meta.current_page ?? page" :last-page="meta.last_page" @page="page = $event" />
+        <UiPagination class="mt-4" :page="meta.current_page ?? page" :last-page="meta.last_page" size="md" compact @update:page="page = $event" />
       </section>
 
       <form :class="panel" class="space-y-4" @submit.prevent="save">
@@ -157,9 +166,7 @@ function transfer() {
         <FormError :id="validation.id('email')" :messages="validation.messages('email')" />
         <label class="block space-y-1 text-sm">
           <span>{{ uiText('common.ui.role') }}</span>
-          <select v-model="form.role" v-bind="validation.attrs('role')" :class="field" required>
-            <option v-for="role in response.roles" :key="role" :value="role">{{ humanize(role) }}</option>
-          </select>
+          <FormSelect v-model="form.role" v-bind="validation.attrs('role')" :options="roleOptions" required />
         </label>
         <FormError :id="validation.id('role')" :messages="validation.messages('role')" />
         <label class="block space-y-1 text-sm"><span>{{ uiText('employer.ui.position') }}</span><input v-model="form.position" v-bind="validation.attrs('position')" type="text" maxlength="150" :class="field"></label>
@@ -185,9 +192,7 @@ function transfer() {
         <UiButton v-if="moreJobs" variant="secondary" @click="loadJobs">{{ uiText('employer.team.moreJobs') }}</UiButton>
         <label class="block space-y-1 text-sm">
           <span>{{ uiText('employer.ui.additional-permissions') }}</span>
-          <select v-model="form.permissions" v-bind="validation.attrs('permissions')" multiple :class="field" size="4">
-            <option v-for="permission in response.permissions" :key="permission" :value="permission">{{ permission.replace('.', ' · ') }}</option>
-          </select>
+          <FormMultiSelect v-model="form.permissions" v-bind="validation.attrs('permissions')" :options="permissionOptions" :size="4" />
         </label>
         <FormError :id="validation.id('permissions')" :messages="validation.messages('permissions')" />
         <label v-if="editing" class="flex items-center gap-2 text-sm"><input v-model="form.active" v-bind="validation.attrs('active')" type="checkbox"> {{ uiText('employer.ui.active-membership') }}</label>
@@ -218,7 +223,7 @@ function transfer() {
           </RouterLink>
         </li>
       </ul>
-      <WorkspacePagination :page="assignment.meta.value.current_page ?? assignmentPage" :last-page="assignment.meta.value.last_page" @page="assignmentPage = $event" />
+      <UiPagination class="mt-4" :page="assignment.meta.value.current_page ?? assignmentPage" :last-page="assignment.meta.value.last_page" size="md" compact @update:page="assignmentPage = $event" />
     </WorkspaceStatus>
   </UiModal>
   <UiConfirmDialog :open="Boolean(selectedTransfer)" :title="uiText('employer.team.transfer')"

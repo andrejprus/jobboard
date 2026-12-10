@@ -1,3 +1,5 @@
+import { JobSearchStatus, RemoteWorkPreference, SalaryPeriod, SalaryTaxType } from '@/generated/enums';
+
 export const fieldDefaults = {
     desired_job_title: null,
     desired_categories: [],
@@ -33,29 +35,23 @@ export const references = {
     expected_salary_currency: { kind: 'currencies', valueKey: 'code', upper: true },
 };
 
-export const salaryPeriods = [
-    { value: 'hourly', labelKey: 'jobs.search.salary_period.hourly' },
-    { value: 'daily', labelKey: 'jobs.search.salary_period.daily' },
-    { value: 'weekly', labelKey: 'jobs.search.salary_period.weekly' },
-    { value: 'monthly', labelKey: 'jobs.search.salary_period.monthly' },
-    { value: 'yearly', labelKey: 'jobs.search.salary_period.yearly' },
-];
-
 export const salaryTaxTypes = [
-    { value: 'gross', labelKey: 'candidate.preferences.gross' },
-    { value: 'net', labelKey: 'candidate.preferences.net' },
+    { value: SalaryTaxType.Gross, labelKey: 'candidate.preferences.gross' },
+    { value: SalaryTaxType.Net, labelKey: 'candidate.preferences.net' },
 ];
 export const willingness = [{ value: true, labelKey: 'jobs.ui.yes' }, { value: false, labelKey: 'jobs.ui.no' }];
 
 export const remotePreferences = [
-    { value: 'preferred', labelKey: 'candidate.preferences.preferRemote' },
-    { value: 'required', labelKey: 'candidate.preferences.stronglyPreferRemote' },
-    { value: 'not_preferred', labelKey: 'candidate.preferences.preferOnsite' },
+    { value: RemoteWorkPreference.Preferred, labelKey: 'candidate.preferences.preferRemote' },
+    { value: RemoteWorkPreference.Required, labelKey: 'candidate.preferences.stronglyPreferRemote' },
+    { value: RemoteWorkPreference.NotPreferred, labelKey: 'candidate.preferences.preferOnsite' },
 ];
 
-export const searchStatuses = [
-    { value: 'active_search', labelKey: 'candidate.preferences.activelyLooking' },
-    { value: 'open_to_offers', labelKey: 'candidate.preferences.openToOffers' },
-    { value: 'temporarily_unavailable', labelKey: 'candidate.preferences.temporarilyUnavailable' },
-    { value: 'not_interested', labelKey: 'candidate.preferences.notLooking' },
-];
+export const searchStatusKeys = {
+    [JobSearchStatus.ActiveSearch]: 'candidate.preferences.activelyLooking',
+    [JobSearchStatus.OpenToOffers]: 'candidate.preferences.openToOffers',
+    [JobSearchStatus.TemporarilyUnavailable]: 'candidate.preferences.temporarilyUnavailable',
+    [JobSearchStatus.NotInterested]: 'candidate.preferences.notLooking',
+};
+export const salaryPeriodKeys = Object.fromEntries(Object.values(SalaryPeriod)
+    .map(value => [value, `jobs.search.salary_period.${value}`]));

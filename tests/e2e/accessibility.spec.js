@@ -9,7 +9,9 @@ test('display typography uses the local Inter face across writing systems and vi
     await page.goto('/');
     const heading = page.locator('main h1');
     await expect(heading).toBeVisible();
+    await expect(heading).toHaveCSS('font-weight', '700');
     await expect(page.locator('body')).toHaveCSS('font-size', '16px');
+    await expect(page.locator('body')).toHaveCSS('font-weight', '400');
     await expect(page.locator('body')).toHaveCSS('line-height', '24.8px');
     await page.evaluate(() => document.fonts.ready);
     const initialFontBytes = await page.evaluate(() => performance.getEntriesByType('resource')
@@ -24,8 +26,8 @@ test('display typography uses the local Inter face across writing systems and vi
         expect(size).toBeLessThanOrEqual(maximum);
     }
 
-    await page.evaluate(async () => {
-        const samples = ['JobBoard hiring', 'ĄČĘĖĮŁŚŲŽ ășț āģīķļņ õäöü', 'Робота українською та русский язык', 'Δοκιμή ελληνικών'];
+    const samples = ['JobBoard hiring', 'ĄČĘĖĮŁŚŲŽ ășț āģīķļņ õäöü', 'Робота українською та русский язык', 'Ә Ө Ү', 'Δοκιμή ελληνικών'];
+    await page.evaluate(async (samples) => {
         for (const [index, text] of samples.entries()) {
             const sample = document.createElement('p');
             sample.id = `known-glyphs-${index}`;
@@ -33,13 +35,13 @@ test('display typography uses the local Inter face across writing systems and vi
             document.body.append(sample);
         }
         await document.fonts.load('400 16px "Inter Variable"', samples.join(' '));
-    });
+    }, samples);
     const session = await page.context().newCDPSession(page);
     try {
         await session.send('DOM.enable');
         await session.send('CSS.enable');
         const { root } = await session.send('DOM.getDocument');
-        for (let index = 0; index < 4; index += 1) {
+        for (let index = 0; index < samples.length; index += 1) {
             const { nodeId } = await session.send('DOM.querySelector', { nodeId: root.nodeId, selector: `#known-glyphs-${index}` });
             const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
             expect(fonts.length).toBeGreaterThan(0);
@@ -52,12 +54,14 @@ test('display typography uses the local Inter face across writing systems and vi
     const fontUrls = await page.evaluate(() => performance.getEntriesByType('resource')
         .map(({ name }) => new URL(name)).filter(({ pathname }) => pathname.endsWith('.woff2'))
         .map(({ origin, pathname }) => ({ origin, pathname })));
-    for (const subset of ['latin', 'latin-ext', 'cyrillic', 'greek']) {
+    for (const subset of ['latin', 'latin-ext', 'cyrillic', 'cyrillic-ext', 'greek']) {
         expect(fontUrls).toContainEqual({
             origin: new URL(page.url()).origin,
             pathname: expect.stringMatching(new RegExp(`/inter-${subset}-standard-normal-[^/]+\\.woff2$`)),
         });
     }
+    expect(fontUrls.every(({ origin }) => origin === new URL(page.url()).origin)).toBe(true);
+    expect(fontUrls.some(({ pathname }) => pathname.includes('noto-sans-arabic'))).toBe(false);
 });
 
 test('long job titles, salary ranges and contacts fit at 320 pixels', async ({ page }) => {
@@ -65,6 +69,8 @@ test('long job titles, salary ranges and contacts fit at 320 pixels', async ({ p
     const title = 'DaugiadalykiųSistemųInžinieriusIrTechnologinėsArchitektūrosKoordinatorius'.repeat(2);
     const salary = '12 345 678 901 234 567,89 €–98 765 432 109 876 543,21 €';
     const website = `https://example.com/${'professional-contact-directory'.repeat(5)}`;
+    const email = `${'recruitment-contact'.repeat(3)}@example.com`;
+    const phone = '+370 612 34567';
     const response = await page.request.get('/api/v1/public/jobs?search=Platform%20Engineer%20E2E');
     expect(response.ok()).toBe(true);
     const { data: [job] } = await response.json();
@@ -77,7 +83,7 @@ test('long job titles, salary ranges and contacts fit at 320 pixels', async ({ p
     await page.route(`**/api/jobs/${job.slug}`, async (route) => {
         const result = await route.fetch();
         const detail = await result.json();
-        await route.fulfill({ response: result, json: { data: { ...detail.data, title, salary_range: salary, form: { ...detail.data.form, salary: null }, company: { ...detail.data.company, website } } } });
+        await route.fulfill({ response: result, json: { data: { ...detail.data, title, salary_range: salary, form: { ...detail.data.form, salary: null, contact: { email, phone } }, company: { ...detail.data.company, website } } } });
     });
 
     async function expectWrapped(locator) {
@@ -93,7 +99,9 @@ test('long job titles, salary ranges and contacts fit at 320 pixels', async ({ p
 
     await page.goto('/jobs');
     await expectWrapped(page.getByRole('heading', { name: title, exact: true }));
-    await expectWrapped(page.locator('[data-test="job-salary"]').filter({ hasText: salary }));
+    const cardSalary = page.locator('[data-test="job-salary"]').filter({ hasText: salary });
+    await expectWrapped(cardSalary);
+    await expect(cardSalary).toHaveCSS('font-size', '14px');
     const details = page.getByRole('link', { name: 'View Details', exact: true });
     await expect(details.locator('svg.lucide-arrow-right')).toHaveAttribute('aria-hidden', 'true');
     await details.focus();
@@ -103,6 +111,8 @@ test('long job titles, salary ranges and contacts fit at 320 pixels', async ({ p
     await expectWrapped(page.locator('.ui-breadcrumbs [aria-current="page"]'));
     await expectWrapped(page.locator('[data-test="job-salary"]').filter({ hasText: salary }));
     await expectWrapped(page.getByRole('link', { name: website, exact: true }));
+    await expectWrapped(page.getByRole('link', { name: email, exact: true }));
+    await expect(page.getByRole('link', { name: '+370 612 34567', exact: true })).toHaveAttribute('href', 'tel:+37061234567');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
@@ -120,6 +130,7 @@ async function check(page) {
 
 test('a sign-in field keeps a visible border and an independent keyboard focus ring', async ({ page }) => {
     await page.goto('/login');
+    await expect(page.locator('main h1')).toHaveCSS('font-weight', '700');
     const email = page.locator('main input[type="email"]');
     await expect(email).toBeVisible();
     await expect(email).toHaveCSS('border-top-color', 'rgb(114, 130, 151)');
@@ -129,6 +140,21 @@ test('a sign-in field keeps a visible border and an independent keyboard focus r
     await expect(email).toHaveCSS('outline-style', 'solid');
     await expect(email).toHaveCSS('outline-width', '2px');
     await expect(email).toHaveCSS('outline-color', 'rgb(37, 99, 235)');
+
+    const password = page.locator('#password');
+    await expect(password).toHaveAccessibleName('Password');
+    const reveal = page.getByRole('button', { name: 'Show password' });
+    await expect(reveal).toHaveAttribute('aria-controls', 'password');
+    await expect(reveal.locator('svg.lucide-eye')).toHaveAttribute('aria-hidden', 'true');
+    await password.fill('a synthetic value for the visibility check');
+    await reveal.press('Enter');
+    await expect(password).toHaveAttribute('type', 'text');
+    const conceal = page.getByRole('button', { name: 'Hide password' });
+    await expect(conceal.locator('svg.lucide-eye-off')).toHaveAttribute('aria-hidden', 'true');
+    await conceal.press('Enter');
+    await expect(password).toHaveAttribute('type', 'password');
+    await expect(password).toHaveValue('a synthetic value for the visibility check');
+    await expect(password).toHaveAttribute('autocomplete', 'current-password');
 });
 
 for (const path of ['/', '/login', '/register/candidate']) {

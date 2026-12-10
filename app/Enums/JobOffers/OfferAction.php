@@ -10,14 +10,14 @@ enum OfferAction: string
     case Send = 'send';
     case Withdraw = 'withdraw';
 
-    /** @return array{string, string} */
+    /** @return array{OfferStatus, OfferStatus} */
     public function transition(): array
     {
         return match ($this) {
-            self::Submit => ['draft', 'pending'],
-            self::Approve => ['pending', 'approved'],
-            self::ReturnToDraft => ['pending', 'draft'],
-            self::Send => ['approved', 'sent'],
+            self::Submit => [OfferStatus::Draft, OfferStatus::Pending],
+            self::Approve => [OfferStatus::Pending, OfferStatus::Approved],
+            self::ReturnToDraft => [OfferStatus::Pending, OfferStatus::Draft],
+            self::Send => [OfferStatus::Approved, OfferStatus::Sent],
             self::Withdraw => throw new \LogicException('Withdraw has multiple source states.'),
         };
     }

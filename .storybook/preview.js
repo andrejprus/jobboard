@@ -1,4 +1,3 @@
-import '@fontsource-variable/inter/standard.css';
 import { setup } from '@storybook/vue3-vite';
 import { createPinia } from 'pinia';
 import { seedInterfaceMessages } from '../resources/js/localization/messages';

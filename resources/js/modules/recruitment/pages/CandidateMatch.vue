@@ -3,7 +3,7 @@ import { matchCandidates } from '@/modules/recruitment/api';
 import { computed, onScopeDispose, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { errorMessage } from '@/localization/apiErrors';
-import CandidateSummary from '@/components/data-display/CandidateSummary.vue';
+import CandidateSummary from '@/components/candidates/CandidateSummary.vue';
 import UiErrorState from '@/components/feedback/UiErrorState.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import { useLanguageStore } from '@/stores/language';
@@ -60,7 +60,7 @@ const { text: uiText } = useLanguageStore();
 
 <template>
     <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <h1 class="text-page-title font-bold text-strong mb-2">{{ uiText('candidate.ui.candidate-matches-for-value1', undefined, { value1: (job?.title ?? `Job #${jobId}`) }) }}</h1>
+        <h1 class="text-page-title text-strong mb-2">{{ uiText('candidate.ui.candidate-matches-for-value1', undefined, { value1: (job?.title ?? `Job #${jobId}`) }) }}</h1>
         <p class="mb-6 text-sm text-muted">
             {{ uiText('candidate.matching.rankingHint') }}
             <router-link v-if="job?.slug" :to="{ name: 'job-details', params: { slug: job.slug } }" class="font-medium text-primary hover:text-info">{{ uiText('candidate.ui.view-job') }}</router-link>

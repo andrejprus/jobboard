@@ -2,6 +2,7 @@
 import { computed, onMounted, onScopeDispose, ref } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import StateBlock from '../feedback/StateBlock.vue';
+import UiIcon from '../icons/UiIcon.vue';
 import UiButton from '../ui/UiButton.vue';
 import { useComponentCopy } from '../copy';
 
@@ -81,7 +82,7 @@ onScopeDispose(() => observer?.disconnect());
 </script>
 
 <template>
-  <div class="ui-table overflow-hidden rounded-lg bg-surface shadow-sm ring-1 ring-subtle" :aria-busy="loading || undefined" data-test="data-table">
+  <div class="ui-table overflow-hidden rounded-xl bg-surface shadow-sm ring-1 ring-subtle" :aria-busy="loading || undefined" data-test="data-table">
     <div ref="scrollRegion" class="overflow-x-auto focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-focus"
       :role="overflow ? 'region' : undefined" :aria-label="overflow ? caption : undefined" :tabindex="overflow ? 0 : undefined">
       <table ref="table" class="min-w-full divide-y divide-subtle text-sm">
@@ -93,12 +94,13 @@ onScopeDispose(() => observer?.disconnect());
               :key="column.key"
               scope="col"
               :aria-sort="ariaSort(column)"
-              class="px-4 py-2.5 font-semibold text-secondary"
+              class="ui-table-heading font-semibold text-secondary"
               :class="alignClass(column)"
             >
-              <button v-if="column.sortable" type="button" class="group inline-flex items-center gap-1 rounded font-semibold hover:text-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" :disabled="locked" data-test="sort-button" @click="requestSort(column)">
+              <button v-if="column.sortable" type="button" class="ui-table-sort font-semibold" :disabled="locked" data-test="sort-button" @click="requestSort(column)">
                 {{ column.labelKey ? t(column.labelKey) : column.label }}
-                <span aria-hidden="true" class="text-xs text-muted" :class="{ 'text-strong': sort?.key === column.key }">{{ sort?.key === column.key ? (sort.dir === 'desc' ? '▼' : '▲') : '⇅' }}</span>
+                <UiIcon :name="sort?.key === column.key ? 'expand' : 'sort'" size="button"
+                  :class="sort?.key === column.key ? ['text-strong', { 'rotate-180': sort.dir === 'asc' }] : 'text-muted'" />
                 <span v-if="sort?.key === column.key" class="sr-only">({{ sort.dir === 'desc' ? tableLabels.sortedDescending : tableLabels.sortedAscending }})</span>
               </button>
               <template v-else>{{ column.labelKey ? t(column.labelKey) : column.label }}</template>
@@ -107,7 +109,7 @@ onScopeDispose(() => observer?.disconnect());
         </thead>
         <tbody v-if="showRows" class="divide-y divide-subtle">
           <tr v-for="(row, index) in rows" :key="cellKey(row, index)" class="hover:bg-canvas" data-test="data-row">
-            <td v-for="column in columns" :key="column.key" class="px-4 py-2.5 text-strong" :class="alignClass(column)">
+            <td v-for="column in columns" :key="column.key" class="ui-table-cell text-strong" :class="alignClass(column)">
               <slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]">{{ row[column.key] }}</slot>
             </td>
           </tr>
@@ -127,7 +129,7 @@ onScopeDispose(() => observer?.disconnect());
       </table>
     </div>
 
-    <nav v-if="showPagination" :aria-label="tableLabels.pagination" class="flex flex-wrap items-center justify-between gap-3 border-t border-subtle px-4 py-2.5 text-sm" data-test="pagination">
+    <nav v-if="showPagination" :aria-label="tableLabels.pagination" class="flex flex-wrap items-center justify-between gap-3 border-t border-subtle px-4 py-2 text-sm" data-test="pagination">
       <p class="text-secondary">
         <span data-test="page-status">{{ tableLabels.page(page, lastPage) }}</span>
         <span v-if="total !== null" class="ml-2 text-muted" data-test="page-total">{{ tableLabels.total(total) }}</span>

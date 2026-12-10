@@ -62,7 +62,7 @@ class CreateAdminCommand extends Command
         ]);
         // Not mass assignable on purpose. `employer` is only the placeholder of the stored role (see User::cabinet()).
         $admin->forceFill([
-            'role' => 'employer',
+            'role' => \App\Enums\Identity\UserRole::Employer,
             'is_admin' => true,
             'admin_level' => $this->option('level'),
             'email_verified_at' => now(),

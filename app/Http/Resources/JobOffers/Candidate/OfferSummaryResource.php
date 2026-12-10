@@ -15,7 +15,7 @@ final class OfferSummaryResource extends JsonResource
             'id' => $this->id,
             'application_id' => $this->application_id,
             'title' => $this->title,
-            'status' => $this->displayStatus(),
+            'status' => $this->displayStatus()->value,
             'expires_on' => $this->expires_on,
             'sent_at' => $this->sent_at->toIso8601String(),
             'job' => $this->job,

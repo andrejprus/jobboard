@@ -6,15 +6,15 @@ import { errorMessage } from '@/localization/apiErrors';
 import { FormCheckbox, FormErrorSummary, FormField, FormInput, FormSelect } from '@/components/forms';
 import FormSkillsSelect from '@/components/forms/FormSkillsSelect.vue';
 import { useFieldValidation, validationErrors } from '@/components/forms/validationErrors';
-import CandidateSummary from '@/components/data-display/CandidateSummary.vue';
+import CandidateSummary from '@/components/candidates/CandidateSummary.vue';
 import OperationNotice from '@/components/feedback/OperationNotice.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
-import WorkspacePagination from '@/components/navigation/WorkspacePagination.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import { panel, useCompanyContext, useOperation } from '@/composables/employerWorkspace';
 import CandidateSearchFilters from '../components/CandidateSearchFilters.vue';
 import CandidateSearchSelection from '../components/CandidateSearchSelection.vue';
@@ -251,7 +251,7 @@ onScopeDispose(() => lookup?.abort());
               :aria-label="t('candidate.search.selectNamed', undefined, { name: candidate.name })">{{ t('candidate.search.select') }}</FormCheckbox>
           </li>
         </ul>
-        <WorkspacePagination :page="page" :last-page="lastPage" @page="search($event, appliedFilters)" />
+        <UiPagination class="mt-4" :page="page" :last-page="lastPage" size="md" compact @update:page="search($event, appliedFilters)" />
       </template>
       <StateBlock v-else-if="!Object.keys(fieldErrors).length" :title="t('candidate.ui.no-candidates-found')" />
     </WorkspaceStatus>

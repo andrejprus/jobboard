@@ -1,4 +1,5 @@
 <script setup>
+import { ApplicationMethod, JobStatus } from '@/generated/enums';
 import { loadApplicationForJob } from '@/modules/jobs/api';
 import { computed, defineAsyncComponent, nextTick, onScopeDispose, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -11,20 +12,20 @@ import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiBreadcrumbs from '@/components/navigation/UiBreadcrumbs.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import JobDetailActions from '../components/JobDetailActions.vue';
-import JobDetailContent from '../components/JobDetailContent.vue';
-import JobList from '../components/JobList.vue';
+import JobDetailContent from '@/components/jobs/JobDetailContent.vue';
+import JobList from '@/components/jobs/JobList.vue';
 import { publicJobs } from '../api/publicJobs';
 import { formatJobSalary } from '../utils/jobPresentation';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
 import { statusLabel } from '@/composables/candidateWorkspace';
-import ReportContent from '@/modules/reports/components/ReportContent.vue';
+import ReportContent from '@/components/feedback/ReportContent.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 
-const JobApplicationDialog = defineAsyncComponent(() => import('../components/JobApplicationDialog.vue'));
+const JobApplicationDialog = defineAsyncComponent(() => import('@/components/applications/JobApplicationDialog.vue'));
 
 const route = useRoute();
 const router = useRouter();
@@ -37,7 +38,7 @@ const job = computed(() => jobResults.job);
 const postedAt = computed(() => job.value?.posted_at ?? job.value?.created_at);
 const notFound = computed(() => jobResults.errorStatus === 404);
 const isPublic = computed(() => job.value?.is_public !== false);
-const acceptsApplications = computed(() => job.value?.accepts_applications ?? job.value?.status === 'active');
+const acceptsApplications = computed(() => job.value?.accepts_applications ?? job.value?.status === JobStatus.Active);
 const isClosed = computed(() => !acceptsApplications.value);
 const salary = computed(() => {
     const info = job.value?.form?.salary;
@@ -51,7 +52,7 @@ const breadcrumbs = computed(() => [
     ...(job.value ? [{ id: 'detail', label: job.value.title }] : []),
 ]);
 const applicationOptions = computed(() => job.value?.form?.application ?? {});
-const externalApplication = computed(() => applicationOptions.value.method === 'external'
+const externalApplication = computed(() => applicationOptions.value.method === ApplicationMethod.External
     && /^https?:\/\//i.test(applicationOptions.value.external_url ?? '') ? applicationOptions.value.external_url : null);
 const ownsJob = computed(() => authStore.isEmployer && authStore.user.company?.id === job.value?.company?.id);
 const redirectQuery = computed(() => ({ redirect: route.fullPath }));
@@ -221,7 +222,7 @@ const { text: uiText } = useLanguageStore();
       </div>
 
       <div v-else-if="notFound" class="mt-6 bg-surface rounded-lg shadow-sm border border-subtle p-8 text-center" data-test="not-found">
-        <h1 class="text-page-title font-bold text-strong">{{ uiText('jobs.ui.job-not-found') }}</h1>
+        <h1 class="text-page-title text-strong">{{ uiText('jobs.ui.job-not-found') }}</h1>
         <p class="mt-2 text-muted">{{ uiText('jobs.detail.missingHint') }}</p>
         <router-link :to="{ name: 'jobs' }" class="mt-4 inline-block text-sm font-semibold text-primary hover:text-primary">{{ uiText('jobs.ui.browse-all-jobs') }}</router-link>
       </div>

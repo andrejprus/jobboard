@@ -1,12 +1,12 @@
 <script setup>
 import { computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
-import CandidatePagination from '@/components/navigation/CandidatePagination.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
 import { card, day, link, useCandidateResource } from '@/composables/candidateWorkspace';
 import { listOfferInbox } from '@/modules/offers/api';
-import CandidateOfferPanel from '@/modules/offers/components/CandidateOfferPanel.vue';
+import CandidateOfferPanel from '@/components/applications/CandidateOfferPanel.vue';
 import { useLanguageStore } from '@/stores/language';
 
 const route = useRoute();
@@ -37,7 +37,7 @@ function updateOffer(updated) {
             <li v-for="offer in data" :key="offer.id" :class="card">
                 <div class="flex flex-wrap items-start justify-between gap-2">
                     <div class="min-w-0 wrap-anywhere">
-                        <h2 class="text-card-title font-semibold">
+                        <h2 class="text-card-title">
                             <RouterLink v-if="filter === undefined" :to="{ name: 'candidate.offers', query: { offer_id: offer.id } }" :class="link">
                                 {{ offer.title }}
                             </RouterLink>
@@ -54,6 +54,6 @@ function updateOffer(updated) {
                     :offer-id="offer.id" @responded="updateOffer" />
             </li>
         </ul>
-        <CandidatePagination :meta="meta" :busy="busy" @page="refresh" />
+        <UiPagination class="mt-5" :page="meta.current_page" :last-page="meta.last_page" :loading="busy" size="md" compact @update:page="refresh" />
     </template>
 </template>

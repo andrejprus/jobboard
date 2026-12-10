@@ -3,6 +3,8 @@
 namespace App\Services\Resumes;
 
 use App\Data\Resumes\ResumeDocumentData;
+use App\Enums\Resumes\ResumeFormat;
+use App\Enums\Resumes\ResumeTemplate;
 use App\Rules\Resumes\ValidResumeFile;
 use App\Services\ContentManagement\RichTextDocument;
 use App\Services\Localization\ManagedLanguage;
@@ -24,8 +26,8 @@ final class ResumeDocument
     public static function persist(ResumeDocumentData $input, ?string $language = null): array
     {
         if ($file = $input->file) {
-            $format = strtolower($file->getClientOriginalExtension());
-            $path = $file->storeAs('resumes', Str::uuid().'.'.$format, 'local');
+            $format = ResumeFormat::from(strtolower($file->getClientOriginalExtension()));
+            $path = $file->storeAs('resumes', Str::uuid().'.'.$format->value, 'local');
             abort_unless($path, 500, __('resumes.errors.store'));
 
             return [
@@ -37,7 +39,7 @@ final class ResumeDocument
         }
 
         $content = self::withPlainNarrative($input->content);
-        $template = $input->template->value;
+        $template = $input->template;
         $html = self::render($content, $template, $language);
         $path = 'resumes/'.Str::uuid().'.html';
         abort_unless(Storage::disk('local')->put($path, $html), 500, __('resumes.errors.store'));
@@ -45,14 +47,14 @@ final class ResumeDocument
         return [
             'path' => $path,
             'original_name' => 'resume.html',
-            'format' => 'html',
+            'format' => ResumeFormat::Html,
             'size_bytes' => strlen($html),
             'content' => $content,
             'template' => $template,
         ];
     }
 
-    public static function toPdf(array $content, string $template, ?string $language = null): string
+    public static function toPdf(array $content, ResumeTemplate $template, ?string $language = null): string
     {
         $renderer = new Dompdf(new Options([
             'defaultFont' => 'DejaVu Sans',
@@ -119,7 +121,7 @@ final class ResumeDocument
         return explode('-', $tag, 2)[0];
     }
 
-    private static function render(array $content, string $template, ?string $documentLanguage, bool $pdf = false): string
+    private static function render(array $content, ResumeTemplate $template, ?string $documentLanguage, bool $pdf = false): string
     {
         $locale = $documentLanguage ?? app()->getLocale();
         $language = e(str_replace('_', '-', $locale));
@@ -143,10 +145,10 @@ final class ResumeDocument
             }
         }
 
-        $accent = $template === 'modern' ? '#164e63' : '#1f2937';
-        $serif = $template === 'classic';
+        $accent = $template === ResumeTemplate::Modern ? '#164e63' : '#1f2937';
+        $serif = $template === ResumeTemplate::Classic;
         $font = $pdf ? ($serif ? 'DejaVu Serif, serif' : 'DejaVu Sans, sans-serif') : ($serif ? 'Georgia, serif' : 'system-ui, sans-serif');
-        $width = $template === 'compact' ? '620px' : '760px';
+        $width = $template === ResumeTemplate::Compact ? '620px' : '760px';
         $lineHeight = $template === 'compact' ? '1.35' : '1.5';
 
         return <<<HTML

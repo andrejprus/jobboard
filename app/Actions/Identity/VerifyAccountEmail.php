@@ -2,6 +2,7 @@
 
 namespace App\Actions\Identity;
 
+use App\Enums\Identity\AuthenticationAttempt;
 use App\Models\Users\User;
 use App\Services\Identity\AuthenticationAttempts;
 use Illuminate\Auth\Events\Verified;
@@ -17,7 +18,7 @@ final class VerifyAccountEmail
             return false;
         }
 
-        $this->attempts->take('verify-email', $user->email, $ip, perSource: 15, perAccount: 3, decaySeconds: 300);
+        $this->attempts->take(AuthenticationAttempt::VerifyEmail, $user->email, $ip);
         try {
             $user->sendEmailVerificationNotification();
         } catch (Throwable $failure) {

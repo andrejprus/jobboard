@@ -23,8 +23,9 @@ final class TeamInvitationResource extends JsonResource
         $invitation = $this->resource;
 
         return [
-            ...$invitation->only(['id', 'company_id', 'email', 'role']),
-            'status' => $invitation->status(),
+            ...$invitation->only(['id', 'company_id', 'email']),
+            'role' => $invitation->role->value,
+            'status' => $invitation->status()->value,
             'expires_at' => $invitation->expires_at->toIso8601String(),
             'token' => $this->whenNotNull($this->token),
         ];

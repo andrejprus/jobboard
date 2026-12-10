@@ -5,7 +5,7 @@ import UiStatCard from '@/components/charts/UiStatCard.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import { formatDate as localizedDate, formatNumber } from '@/localization/format';
 import { useLanguageStore } from '@/stores/language';
 import { formatDate, humanize, panel, primaryButton, useWorkspaceData } from '@/composables/employerWorkspace';
@@ -149,7 +149,7 @@ function trend(field) {
                 <RouterLink :to="scoped(`/employer/applications/${application.id}`)" class="font-semibold text-info hover:underline">{{ application.candidate?.name ?? application.job?.title }}</RouterLink>
                 <p v-if="application.candidate" class="text-secondary">{{ application.job?.title }}</p>
               </div>
-              <span class="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium text-secondary">{{ humanize(application.status) }}</span>
+              <span class="rounded-sm bg-surface-muted px-3 py-1 text-xs font-medium text-secondary">{{ humanize(application.status) }}</span>
             </li>
           </ul>
           <p v-else class="py-3 text-sm text-secondary">{{ t('employer.dashboard.applicationsEmpty') }}</p>

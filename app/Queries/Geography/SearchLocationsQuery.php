@@ -2,6 +2,8 @@
 
 namespace App\Queries\Geography;
 
+use App\Enums\Geography\LocationKind;
+use App\Enums\Geography\LocationSort;
 use App\Models\Geography\City;
 use App\Models\Geography\Country;
 use App\Models\Geography\Region;
@@ -14,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 
 final class SearchLocationsQuery
 {
-    public const MODELS = ['country' => Country::class, 'region' => Region::class, 'city' => City::class];
+    public const MODELS = [LocationKind::Country->value => Country::class, LocationKind::Region->value => Region::class, LocationKind::City->value => City::class];
 
     private ?bool $indexedCitySearch = null;
 
@@ -55,7 +57,7 @@ final class SearchLocationsQuery
         $query = $this->scope($kind, $filters, $admin, $parent);
         $this->decorate($query, $kind, $admin);
 
-        if (($filters['sort'] ?? 'default') === 'default') {
+        if (($filters['sort'] ?? LocationSort::Default->value) === LocationSort::Default->value) {
             $query->orderBy('sort_order');
         }
         $query->orderBy('search_name')->orderBy('id');

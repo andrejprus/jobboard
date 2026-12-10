@@ -4,7 +4,7 @@ import { exportUsers as downloadUsers, listCatalog } from '@/modules/admin/api';
 import { useLanguageStore } from '@/stores/language';
 import { computed, reactive, ref, watch } from 'vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import AdminRecordDetail from '../components/AdminRecordDetail.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCopy } from '../../../localization/cabinets/admin';

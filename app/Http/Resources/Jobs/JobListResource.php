@@ -33,7 +33,7 @@ class JobListResource extends JsonResource
             'card' => $this->when($this->includeCard, fn () => new JobCardResource($this->resource)),
             'screening_questions' => $questions,
             'screening_key' => $questions ? $this->screeningKey() : null,
-            'status' => $this->status,
+            'status' => $this->status?->value,
             'created_at' => $createdAt,
             'posted_at' => $postedAt,
             'company' => $this->whenLoaded('company', fn (Company $company) => [

@@ -37,11 +37,15 @@
   --color-overlay: var(--ui-color-overlay);
 
   --font-sans: var(--ui-font-family);
+  --font-weight-normal: var(--ui-weight-normal);
+  --font-weight-medium: var(--ui-weight-medium);
+  --font-weight-semibold: var(--ui-weight-semibold);
+  --font-weight-bold: var(--ui-weight-bold);
   --spacing: var(--ui-space-unit);
   --aspect-video: var(--ui-image-ratio-video);
   --radius: var(--ui-radius-sm);
   --radius-sm: var(--ui-radius-sm);
-  --radius-md: var(--ui-radius-sm);
+  --radius-md: var(--ui-radius-md);
   --radius-lg: var(--ui-radius-md);
   --radius-xl: var(--ui-radius-lg);
   --radius-2xl: var(--ui-radius-xl);
@@ -56,14 +60,21 @@
 
   --text-display: var(--ui-font-display);
   --text-display--line-height: var(--ui-line-heading);
+  --text-display--font-weight: var(--ui-weight-bold);
   --text-page-title: var(--ui-font-page);
   --text-page-title--line-height: var(--ui-line-heading);
+  --text-page-title--font-weight: var(--ui-weight-bold);
   --text-section-heading: var(--ui-font-section);
   --text-section-heading--line-height: var(--ui-line-heading);
+  --text-section-heading--font-weight: var(--ui-weight-semibold);
   --text-card-title: var(--ui-font-card);
   --text-card-title--line-height: var(--ui-line-heading);
+  --text-card-title--font-weight: var(--ui-weight-semibold);
   --text-body: var(--ui-font-body);
   --text-body--line-height: var(--ui-line-body);
+  --text-base: var(--ui-font-body);
+  --text-base--line-height: var(--ui-line-body);
+  --text-sm: var(--ui-font-secondary);
   --text-table: var(--ui-font-table);
   --text-xs: var(--ui-font-small);
   --text-caption: var(--ui-font-secondary);

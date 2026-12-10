@@ -1,19 +1,21 @@
-export const jobLifecycleStates = ['active', 'draft', 'paused', 'closed', 'archived', 'expired'] as const;
-export const jobPriorities = ['low', 'normal', 'high', 'urgent'] as const;
-export const jobManagementSorts = ['published_at', 'expires_at', 'title', 'views_count', 'applications_count', 'priority'] as const;
+import { JobCommand, JobLifecycle, JobManagementSort, JobPriority } from '@/generated/enums';
+
+export const jobLifecycleStates = Object.values(JobLifecycle);
+export const jobPriorities = Object.values(JobPriority);
+export const jobManagementSorts = Object.values(JobManagementSort);
 
 export const jobActionLabels = {
     preview: 'employer.ui.vacancy-preview',
     edit: 'common.ui.edit-vacancy',
-    copy: 'resumes.ui.copy',
-    publish: 'jobForm.ui.publish-vacancy',
-    pause: 'jobs.lifecycle.pause',
-    extend: 'jobs.lifecycle.extend',
-    close: 'common.ui.close',
-    archive: 'jobs.lifecycle.archive',
+    [JobCommand.Copy]: 'resumes.ui.copy',
+    [JobCommand.Publish]: 'jobForm.ui.publish-vacancy',
+    [JobCommand.Pause]: 'jobs.lifecycle.pause',
+    [JobCommand.Extend]: 'jobs.lifecycle.extend',
+    [JobCommand.Close]: 'common.ui.close',
+    [JobCommand.Archive]: 'jobs.lifecycle.archive',
     applications: 'navigation.admin.applications',
     statistics: 'navigation.employer.analytics',
     assign: 'employer.ui.assign-recruiter',
 } as const;
 
-export const jobBulkActions = ['pause', 'extend', 'close', 'archive'] as const;
+export const jobBulkActions = [JobCommand.Pause, JobCommand.Extend, JobCommand.Close, JobCommand.Archive];

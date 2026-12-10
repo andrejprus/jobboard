@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Resumes;
 
+use App\Enums\Resumes\ResumeVisibility;
 use App\Models\Resumes\Resume;
 use App\Rules\Resumes\ResumeFields;
 use Illuminate\Foundation\Http\FormRequest;
@@ -43,5 +44,16 @@ final class UpdateResumeRequest extends FormRequest
     public function resume(): Resume
     {
         return $this->ownedResume;
+    }
+
+    /** @return array{title?: string, language?: string, visibility?: ResumeVisibility, is_primary?: bool, is_default?: bool} */
+    public function changes(): array
+    {
+        $changes = $this->validated();
+        if (isset($changes['visibility'])) {
+            $changes['visibility'] = ResumeVisibility::from($changes['visibility'])->canonical();
+        }
+
+        return $changes;
     }
 }

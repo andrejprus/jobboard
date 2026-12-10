@@ -14,10 +14,9 @@ final class PublishJobFormRequest extends CompanyFilterRequest
         return [
             ...parent::rules(),
             'revision' => Fields::id()->required(),
-            'intent' => FluentRule::field()
+            'intent' => FluentRule::enum(JobFormIntent::class)
                 ->sometimes()
-                ->required()
-                ->in(array_column(JobFormIntent::cases(), 'value')),
+                ->required(),
         ];
     }
 

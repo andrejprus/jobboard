@@ -13,7 +13,7 @@ import UiCard from '@/components/ui/UiCard.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import type { AccountResponse } from '@/types/openapi.generated';
 import { listContactMessages, resolveContactMessage } from '../api';
 

@@ -2,8 +2,11 @@
 
 namespace App\Queries\Recruitment;
 
+use App\Enums\Applications\ApplicationStatus;
+use App\Enums\Jobs\JobPriority;
 use App\Models\Companies\Company;
 use App\Models\Companies\CompanyProfile;
+use App\Models\Interviews\RecruitmentInterview;
 use App\Models\Users\User;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Recruitment\RecruitmentScope;
@@ -40,20 +43,21 @@ final class WorkspaceQuery
         $canViewApplications = $scope->can(CompanyAccess::APPLICATIONS_VIEW);
         $hires = $canViewApplications
             ? $scope->applicationsWithCases()->where('applications.job_id', $job)->whereNull('applications.withdrawn_at')
-                ->whereRaw("COALESCE(cases.public_status, applications.status) = 'hired'")->count()
+                ->whereRaw('COALESCE(cases.public_status, applications.status) = ?', [ApplicationStatus::Hired])->count()
             : null;
         $applications = DB::table('applications')->where('job_id', $job)->select('id');
         $canViewOffers = $scope->can(CompanyAccess::OFFERS_VIEW);
 
         return [
             'assigned_to' => $details->assigned_to ?? null,
-            'priority' => $details->priority ?? 'normal',
+            'priority' => $details->priority ?? JobPriority::Normal->value,
             'openings' => $details->openings ?? 1,
             'hired' => $hires,
             'remaining' => $hires === null ? null : max(($details->openings ?? 1) - $hires, 0),
             'saves' => DB::table('candidate_favorites')->where('job_id', $job)->count(),
-            'interviews' => ! $canViewApplications ? null : DB::table('recruitment_interviews')->where('company_id', $scope->company->id)->whereIn('application_id', $applications)->whereNotIn('status', ['cancelled', 'declined'])->count(),
-            'offers' => ! $canViewOffers ? null : DB::table('recruitment_stage_transitions')->where('company_id', $scope->company->id)->whereIn('application_id', $applications)->where('public_status', 'offer')->distinct()->count('application_id'),
+            'interviews' => ! $canViewApplications ? null : RecruitmentInterview::query()->forHiringMetrics()
+                ->where('company_id', $scope->company->id)->whereIn('application_id', $applications)->count(),
+            'offers' => ! $canViewOffers ? null : DB::table('recruitment_stage_transitions')->where('company_id', $scope->company->id)->whereIn('application_id', $applications)->where('public_status', ApplicationStatus::Offer)->distinct()->count('application_id'),
             'can_manage' => $jobRecord->archived_at === null && CompanyAccess::allows($scope->actor, $scope->company, CompanyAccess::JOBS_MANAGE, $jobRecord->id),
         ];
     }

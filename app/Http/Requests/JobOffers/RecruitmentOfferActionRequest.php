@@ -11,7 +11,7 @@ final class RecruitmentOfferActionRequest extends CompanyRecruitmentRequest
     public function rules(): array
     {
         return [
-            'action' => FluentRule::string()->required()->in(array_column(OfferAction::cases(), 'value')),
+            'action' => FluentRule::string()->required()->enum(OfferAction::class),
             'revision' => FluentRule::integer()->required()->min(1),
         ];
     }

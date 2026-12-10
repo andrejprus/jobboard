@@ -1,4 +1,5 @@
 <script setup>
+import { Cabinet } from '@/generated/enums';
 import { onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { acceptCompanyInvitation, previewCompanyInvitation } from '@/modules/companies/api';
@@ -35,7 +36,7 @@ onMounted(async () => {
 });
 
 watch([ready, () => auth.cabinet], async ([loaded, cabinet], _, onCleanup) => {
-    if (!loaded || cabinet !== 'employer' || !token.value) return;
+    if (!loaded || cabinet !== Cabinet.Employer || !token.value) return;
     const controller = new AbortController();
     onCleanup(() => controller.abort());
     loading.value = true;
@@ -71,19 +72,19 @@ async function accept() {
 
 <template>
   <UiCard class="mx-auto max-w-lg space-y-4">
-    <h1 class="text-page-title font-semibold text-strong">{{ t('employer.team.invitationTitle') }}</h1>
+    <h1 class="text-page-title text-strong">{{ t('employer.team.invitationTitle') }}</h1>
     <template v-if="ready">
       <p v-if="!token" class="text-secondary">{{ t('employer.team.invitationMissing') }}</p>
       <template v-else-if="!auth.isAuthenticated">
         <p class="text-secondary">{{ t('employer.team.invitationSignIn') }}</p>
         <UiButton :to="{ name: 'login', query: { redirect: '/company-invitation' } }">{{ t('auth.signIn') }}</UiButton>
       </template>
-      <p v-else-if="auth.cabinet !== 'employer'" class="text-secondary">{{ t('employer.team.invitationSignIn') }}</p>
+      <p v-else-if="auth.cabinet !== Cabinet.Employer" class="text-secondary">{{ t('employer.team.invitationSignIn') }}</p>
       <template v-else>
         <UiAlert v-if="error" variant="danger">{{ error }}</UiAlert>
         <p v-if="loading" role="status" class="text-secondary">{{ t('common.ui.loading') }}</p>
         <template v-if="invitation">
-          <h2 class="wrap-anywhere text-section-heading font-semibold text-strong">{{ invitation.company.name }}</h2>
+          <h2 class="wrap-anywhere text-section-heading text-strong">{{ invitation.company.name }}</h2>
           <p class="text-secondary">{{ humanize(invitation.role) }} · {{ formatDate(invitation.expires_at) }}</p>
           <UiButton :loading="saving" :loading-label="t('common.ui.loading')" @click="accept">{{ t('employer.team.acceptInvitation') }}</UiButton>
         </template>

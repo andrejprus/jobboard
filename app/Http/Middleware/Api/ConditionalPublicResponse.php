@@ -11,11 +11,14 @@ final class ConditionalPublicResponse
 {
     public const ROUTES = [
         'audience.public.categories.index',
+        'audience.public.enums.index',
+        'audience.public.enums.show',
         'audience.public.job-types.index',
         'audience.public.languages.index',
         'audience.public.references.index',
         'audience.public.settings',
         'audience.public.translations.show',
+        'audience.public.translations.manifest',
     ];
 
     public function handle(Request $request, Closure $next): Response
@@ -32,6 +35,10 @@ final class ConditionalPublicResponse
         }
 
         $this->varyByRepresentation($response);
+
+        if ($request->routeIs('audience.public.enums.*')) {
+            $response->setCache(['public' => true, 'max_age' => 0, 'must_revalidate' => true]);
+        }
 
         if ($response->getEtag() === null) {
             // Router preparation clears the HEAD body but retains the original JSON in JsonResponse.

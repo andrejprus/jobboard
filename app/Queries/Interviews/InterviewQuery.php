@@ -57,7 +57,7 @@ final class InterviewQuery
     public function upcomingCount(RecruitmentScope $scope): int
     {
         return $this->companyInterviews($scope, CompanyAccess::APPLICATIONS_VIEW)
-            ->whereIn('status', [InterviewStatus::Invited->value, InterviewStatus::Accepted->value, InterviewStatus::RescheduleRequested->value])
+            ->whereIn('status', InterviewStatus::UPCOMING)
             ->where('starts_at', '>=', now())->count();
     }
 

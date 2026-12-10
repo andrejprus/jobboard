@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Jobs\JobStatus;
 use App\Models\Companies\Company;
 use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
@@ -305,7 +306,7 @@ class JobTest extends TestCase
         $job->refresh();
         $this->assertSame('New title', $job->title);
         $this->assertSame('old-title-abc123', $job->slug);
-        $this->assertSame('closed', $job->status);
+        $this->assertSame(JobStatus::Closed, $job->status);
         $this->assertSame([$new->id], $job->skills->modelKeys());
         $this->assertNotSame('Ignored Name', $employer->company->fresh()->name);
     }

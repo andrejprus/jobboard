@@ -3,8 +3,8 @@ import { useLanguageStore } from '@/stores/language';
 import { computed } from 'vue';
 import { FormCheckbox, FormNumberInput, FormSelect, FormSkillsSelect } from '@/components/forms';
 import { UiButton, UiHeading } from '@/components/ui';
-import JobField from './JobField.vue';
-import JobTextList from './JobTextList.vue';
+import JobField from '@/components/jobs/JobField.vue';
+import JobTextList from '@/components/jobs/JobTextList.vue';
 import { optionRows } from '../../schemas/jobFormFields';
 
 const props = defineProps({ form: Object, options: Object, errors: Object, selectedSkills: Array });

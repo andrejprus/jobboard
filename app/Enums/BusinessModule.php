@@ -37,11 +37,13 @@ enum BusinessModule: string
     case Moderation = 'moderation';
     case Verification = 'verification';
     case Localization = 'localization';
+    case TranslationManagement = 'translation-management';
     case Settings = 'settings';
     case Security = 'security';
     case Audit = 'audit';
     case Integrations = 'integrations';
     case SystemHealth = 'system-health';
+    case System = 'system';
     case ContentManagement = 'content-management';
     case Geography = 'geography';
 

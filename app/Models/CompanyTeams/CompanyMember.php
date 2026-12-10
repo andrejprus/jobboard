@@ -2,10 +2,13 @@
 
 namespace App\Models\CompanyTeams;
 
+use App\Enums\CompanyTeams\CompanyPermission;
+use App\Enums\CompanyTeams\TeamMemberRole;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use Database\Factories\CompanyTeams\CompanyMemberFactory;
+use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,7 +23,12 @@ class CompanyMember extends Model
 
     protected function casts(): array
     {
-        return ['permissions' => 'array', 'active' => 'boolean', 'joined_at' => 'datetime'];
+        return [
+            'role' => TeamMemberRole::class,
+            'permissions' => AsEnumCollection::of(CompanyPermission::class),
+            'active' => 'boolean',
+            'joined_at' => 'datetime',
+        ];
     }
 
     /** @return BelongsTo<Company, $this> */

@@ -25,15 +25,17 @@
         overflow-wrap: anywhere;
     }
 
-    .form-description, .form-error, .form-hint {
+    .form-description, .form-error, .form-hint, .form-affix {
         font-size: var(--ui-font-secondary);
         line-height: var(--ui-line-form);
         overflow-wrap: anywhere;
     }
 
-    .form-description, .form-hint {
+    .form-description, .form-hint, .form-affix {
         color: var(--ui-color-text-secondary);
     }
+
+    .form-hint { font-size: var(--ui-font-meta); }
 
     .form-error, .form-required {
         color: var(--ui-color-danger);
@@ -180,6 +182,7 @@
         display: flex;
         align-items: center;
         gap: var(--ui-space-2);
+        min-inline-size: var(--ui-hit-area-min, 0px);
         min-block-size: var(--ui-input-height);
         overflow-wrap: anywhere;
     }

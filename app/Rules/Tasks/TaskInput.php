@@ -2,6 +2,8 @@
 
 namespace App\Rules\Tasks;
 
+use App\Enums\Tasks\TaskPriority;
+use App\Enums\Tasks\TaskStatus;
 use App\Models\Users\User;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\ContentManagement\RichTextDocument;
@@ -15,10 +17,6 @@ use SanderMuller\FluentValidation\FluentRule;
 
 final class TaskInput
 {
-    public const array STATUSES = ['open', 'in_progress', 'done'];
-
-    public const array PRIORITIES = ['low', 'normal', 'high', 'urgent'];
-
     private const array FIELDS = ['title', 'description', 'priority', 'status', 'due_at', 'job_id', 'application_id', 'assigned_to'];
 
     private const int DESCRIPTION_LIMIT = 4000;
@@ -26,8 +24,8 @@ final class TaskInput
     public static function rules(bool $partial): array
     {
         $title = FluentRule::string()->required()->max(150);
-        $priority = FluentRule::field()->required()->in(self::PRIORITIES);
-        $status = FluentRule::field()->required()->in(self::STATUSES);
+        $priority = FluentRule::enum(TaskPriority::class)->required();
+        $status = FluentRule::enum(TaskStatus::class)->required();
 
         return [
             'title' => $partial ? $title->sometimes() : $title,
@@ -63,7 +61,7 @@ final class TaskInput
             $changes['description_document'] = json_encode($changes['description_document'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
         }
 
-        $data = ['priority' => 'normal', 'status' => 'open', ...Arr::only($original, self::FIELDS), ...$changes];
+        $data = ['priority' => TaskPriority::Normal->value, 'status' => TaskStatus::Open->value, ...Arr::only($original, self::FIELDS), ...$changes];
         $job = $data['job_id'] ?? null;
 
         if (isset($data['application_id'])) {

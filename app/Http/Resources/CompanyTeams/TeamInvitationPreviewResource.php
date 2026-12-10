@@ -11,7 +11,7 @@ final class TeamInvitationPreviewResource extends JsonResource
     {
         return [
             'company' => $this->resource['company']->only(['id', 'name']),
-            'role' => $this->resource['role'],
+            'role' => $this->resource['role']->value,
             'expires_at' => $this->resource['expires_at'],
         ];
     }

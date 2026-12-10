@@ -4,12 +4,12 @@ import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { errorMessage } from '@/localization/apiErrors';
 import StateBlock from '@/components/feedback/StateBlock.vue';
-import ReportContent from '@/modules/reports/components/ReportContent.vue';
+import ReportContent from '@/components/feedback/ReportContent.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { useLanguageStore } from '@/stores/language';
 import { formatCurrency, formatNumber } from '@/localization/format';
-import { searchStatuses } from '@/modules/candidate-preferences/schemas/workPreferences';
+import { searchStatusKeys } from '@/modules/candidate-preferences/schemas/workPreferences';
 import { removeCandidateFavorite, saveCandidateFavorite } from '@/modules/recruitment/api/workspace';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -32,7 +32,10 @@ const isEmployer = computed(() => route.meta.cabinet === 'employer');
 const params = computed(() => route.query.company_id ? { company_id: route.query.company_id } : {});
 const profile = computed(() => candidate.value?.profile ?? {});
 const preferences = computed(() => candidate.value?.preferences ?? {});
-const searchStatus = computed(() => searchStatuses.find(({ value }) => value === candidate.value?.job_search_status)?.labelKey);
+const searchStatus = computed(() => {
+    const status = candidate.value?.job_search_status;
+    return Object.hasOwn(searchStatusKeys, status) ? searchStatusKeys[status] : undefined;
+});
 const salaryRange = computed(() => {
     const { minimum_salary, desired_salary, currency } = preferences.value;
     return [minimum_salary, desired_salary].filter((value) => value != null)
@@ -131,7 +134,7 @@ function safeUrl(value) {
           <UiAvatar :src="profile.avatar ?? ''" :name="candidate.name" size="xl" />
           <div class="min-w-0 flex-1">
             <p v-if="profile.headline" class="text-sm font-semibold text-info">{{ profile.headline }}</p>
-            <h1 class="mt-1 text-page-title font-bold text-strong">{{ candidate.name }}</h1>
+            <h1 class="mt-1 text-page-title text-strong">{{ candidate.name }}</h1>
           </div>
           <UiButton v-if="isEmployer" variant="secondary" :loading="savingFavorite" :aria-pressed="candidate.is_favorite" @click="toggleFavorite">
             <UiIcon name="favorites" size="button" />

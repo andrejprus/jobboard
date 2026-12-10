@@ -3,6 +3,7 @@
 namespace App\Actions\JobOffers;
 
 use App\Data\JobOffers\OfferTerms;
+use App\Enums\JobOffers\OfferStatus;
 use App\Exceptions\ApiProblem;
 use App\Models\JobOffers\RecruitmentOffer;
 use App\Queries\JobOffers\RecruitmentOffers;
@@ -23,10 +24,10 @@ final readonly class CreateRecruitmentOffer
                 OfferLifecycle::assertOpen($application);
                 $fields = $this->offers->normalizeTerms($terms);
                 $offers = RecruitmentOffers::forApplication($application, $scope->company->id);
-                $current = (clone $offers)->whereIn('status', RecruitmentOffer::ACTIVE)->first();
+                $current = (clone $offers)->whereIn('status', OfferStatus::CURRENT)->first();
                 if ($current) {
-                    ApiProblem::unless($current->status === 'sent' && $current->expired(), 409, 'recruitment_offers.active_offer');
-                    $this->offers->changeState($current, 'expired', $scope->actor->id);
+                    ApiProblem::unless($current->status === OfferStatus::Sent && $current->expired(), 409, 'recruitment_offers.active_offer');
+                    $this->offers->changeState($current, OfferStatus::Expired, $scope->actor->id);
                     $this->offers->closePublicOffer($current, $application, $scope->actor->id);
                 }
 
@@ -36,7 +37,7 @@ final readonly class CreateRecruitmentOffer
                     'company_id' => $scope->company->id,
                     'version' => ((int) $offers->max('version')) + 1,
                     'revision' => 1,
-                    'status' => 'draft',
+                    'status' => OfferStatus::Draft,
                 ])->save();
                 $this->offers->audit($offer, $scope->actor->id, 'draft_created');
 

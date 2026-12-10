@@ -2,12 +2,16 @@
 
 namespace App\Http\Requests\Candidates;
 
+use App\Enums\Candidates\CandidateAdminStatus;
 use App\Http\Requests\Users\AdminUserCatalogRequest;
+
+use SanderMuller\FluentValidation\FluentRule;
+use SanderMuller\FluentValidation\Rules\StringRule;
 
 final class AdminCandidateCatalogRequest extends AdminUserCatalogRequest
 {
-    protected function statuses(): array
+    protected function statusRule(): StringRule
     {
-        return [...parent::statuses(), 'hidden'];
+        return FluentRule::string()->nullable()->enum(CandidateAdminStatus::class);
     }
 }

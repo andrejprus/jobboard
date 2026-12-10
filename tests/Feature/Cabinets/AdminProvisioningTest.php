@@ -135,6 +135,18 @@ class AdminProvisioningTest extends TestCase
         $this->assertSame(0, User::where('is_admin', true)->has('company')->count());
     }
 
+    public function test_the_development_admin_seeder_preserves_a_matching_existing_account(): void
+    {
+        $candidate = $this->seeker(['email' => 'admin@example.com', 'password' => self::PASSWORD]);
+        $this->seed(AdminSeeder::class);
+        $this->seed(AdminSeeder::class);
+
+        $candidate->refresh();
+        $this->assertDatabaseCount('users', 1);
+        $this->assertTrue($candidate->isSeeker());
+        $this->assertTrue(Hash::check(self::PASSWORD, $candidate->password));
+    }
+
     public function test_the_database_seeder_keeps_non_development_databases_free_of_demo_data(): void
     {
         foreach (['production', 'staging'] as $environment) {

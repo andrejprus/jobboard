@@ -3,7 +3,7 @@ import UiButton from '@/components/ui/UiButton.vue';
 import { listSecurityEvents, loadMonitoring } from '@/modules/admin/api';
 import { onMounted, ref } from 'vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiStatCard from '@/components/charts/UiStatCard.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -75,15 +75,15 @@ const { text: uiText } = useLanguageStore();
           <UiStatCard :label="uiText('admin.ui.failed-queue-jobs')" :value="data.failed_queue_jobs" />
         </div>
 
-        <section class="space-y-2"><h2 class="text-section-heading font-semibold">{{ uiText('admin.ui.api-monitoring') }}</h2><UiDataTable :columns="routeColumns" :rows="data.api.routes" :caption="uiText('admin.ui.request-volume-by-endpoint')" row-key="route" /></section>
+        <section class="space-y-2"><h2 class="text-section-heading">{{ uiText('admin.ui.api-monitoring') }}</h2><UiDataTable :columns="routeColumns" :rows="data.api.routes" :caption="uiText('admin.ui.request-volume-by-endpoint')" row-key="route" /></section>
         <section class="space-y-2">
-          <h2 class="text-section-heading font-semibold">{{ uiText('admin.ui.api-error-log') }}</h2>
+          <h2 class="text-section-heading">{{ uiText('admin.ui.api-error-log') }}</h2>
           <UiDataTable :columns="errorColumns" :rows="data.api.errors" :caption="uiText('admin.monitoring.errorsByEndpoint')">
             <template #cell-hour="{ value }">{{ readableValue('hour', value, language.current) }}</template>
           </UiDataTable>
         </section>
         <section class="space-y-2">
-          <h2 class="text-section-heading font-semibold">{{ uiText('admin.ui.failed-queue-jobs') }}</h2>
+          <h2 class="text-section-heading">{{ uiText('admin.ui.failed-queue-jobs') }}</h2>
           <UiDataTable :columns="queueColumns" :rows="data.queue_failures" :caption="uiText('admin.ui.failed-queue-jobs')">
             <template #cell-failed_at="{ value }">{{ readableValue('failed_at', value, language.current) }}</template>
           </UiDataTable>
@@ -91,7 +91,7 @@ const { text: uiText } = useLanguageStore();
       </template>
     </template>
     <template v-else>
-      <h2 class="text-section-heading font-semibold">{{ uiText('admin.ui.account-activity') }}</h2>
+      <h2 class="text-section-heading">{{ uiText('admin.ui.account-activity') }}</h2>
       <UiDataTable :columns="eventColumns" :rows="security.data.value ?? []" :caption="uiText('admin.ui.security-events')" :error="security.error.value"
         :loading="security.loading.value" :page="security.meta.value?.current_page ?? 1" :last-page="security.meta.value?.last_page ?? 1"
         :total="security.meta.value?.total ?? null" @retry="security.load" @update:page="showSecurity">

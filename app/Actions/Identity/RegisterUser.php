@@ -5,6 +5,8 @@ namespace App\Actions\Identity;
 use App\Actions\CandidateProfiles\CreateCandidateProfile;
 use App\Actions\Companies\CreateCompany;
 use App\Data\Identity\RegistrationData;
+use App\Enums\Identity\AuthenticationAttempt;
+use App\Enums\Identity\UserRole;
 use App\Exceptions\ApiProblem;
 use App\Models\Settings\PlatformSetting;
 use App\Models\Users\User;
@@ -28,7 +30,7 @@ final class RegisterUser
     public function __invoke(#[\SensitiveParameter] RegistrationData $data, ?string $ip): User
     {
         ApiProblem::unless(PlatformSetting::get('registration_enabled'), 403, 'jobboard_validation.registration_closed');
-        $this->attempts->take('register', $data->email, $ip, perSource: 12, perAccount: 3);
+        $this->attempts->take(AuthenticationAttempt::Register, $data->email, $ip);
         $email = AccountEmail::normalize($data->email);
         $passwordHash = Hash::make($data->password);
 
@@ -42,7 +44,7 @@ final class RegisterUser
                     'name' => $data->firstName.' '.$data->lastName,
                     'email' => $email,
                     'password' => $passwordHash,
-                    'role' => $data->company === null ? 'seeker' : 'employer',
+                    'role' => $data->company === null ? UserRole::Seeker : UserRole::Employer,
                 ]);
                 $user->forceFill([
                     'first_name' => $data->firstName,

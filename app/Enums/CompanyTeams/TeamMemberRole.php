@@ -11,4 +11,21 @@ enum TeamMemberRole: string
     case HiringManager = 'hiring_manager';
     case Interviewer = 'interviewer';
     case Viewer = 'viewer';
+
+    /** @return list<self> */
+    public static function delegable(): array
+    {
+        return [self::CompanyAdministrator, self::HrManager, self::Recruiter, self::HiringManager, self::Interviewer, self::Viewer];
+    }
+
+    /** @return list<self> */
+    public static function assignedOnly(): array
+    {
+        return [self::Recruiter, self::HiringManager, self::Interviewer, self::Viewer];
+    }
+
+    public function isAssignedOnly(): bool
+    {
+        return in_array($this, self::assignedOnly(), true);
+    }
 }

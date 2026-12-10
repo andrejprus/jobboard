@@ -26,7 +26,7 @@ final class ApplicationUploadContractTest extends TestCase
         Sanctum::actingAs($this->seeker());
 
         $apply = route('audience.candidate.apply', ['id' => $job->id], false);
-        $bytes = ResumeDocument::toPdf(['name' => 'Candidate'], 'classic');
+        $bytes = ResumeDocument::toPdf(['name' => 'Candidate'], \App\Enums\Resumes\ResumeTemplate::Classic);
         $applicationId = $this->postJson($apply, [
             'resume' => UploadedFile::fake()->createWithContent('cv.PDF', $bytes),
         ])->assertCreated()->json('application.id');
@@ -34,7 +34,7 @@ final class ApplicationUploadContractTest extends TestCase
         $application = Application::findOrFail($applicationId);
         $this->assertMatchesRegularExpression('~^resumes/[a-f0-9-]{36}\.pdf$~', $application->resume_path);
         $this->postJson($apply, [
-            'resume' => UploadedFile::fake()->createWithContent('duplicate.pdf', ResumeDocument::toPdf(['name' => 'Duplicate'], 'classic')),
+            'resume' => UploadedFile::fake()->createWithContent('duplicate.pdf', ResumeDocument::toPdf(['name' => 'Duplicate'], \App\Enums\Resumes\ResumeTemplate::Classic)),
         ])->assertConflict();
 
         $this->assertSame([$application->resume_path], $disk->allFiles('resumes'));

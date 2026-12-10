@@ -13,6 +13,21 @@ export const Default = {
         await expect(canvas.getByRole('img', { name: 'Interview calendar' })).toBeVisible();
     },
 };
+export const WorkplaceAndKeyboard = {
+    render: slotStory({ UiIcon, UiStack }, `
+        <UiStack direction="row" gap="5" align="center" wrap>
+            <UiIcon name="work-from-home" label="Work from home" />
+            <UiIcon name="remote" label="Remote work" />
+            <UiIcon name="keyboard-help" label="Keyboard shortcuts" />
+        </UiStack>
+    `),
+    play: async ({ canvas }) => {
+        await expect(canvas.getByRole('img', { name: 'Work from home' })).toHaveClass('lucide-house');
+        await expect(canvas.getByRole('img', { name: 'Remote work' })).toHaveClass('lucide-laptop');
+        await expect(canvas.getByRole('img', { name: 'Keyboard shortcuts' })).toHaveClass('lucide-keyboard');
+    },
+};
+
 export const DecorativeAndSizes = {
     render: slotStory({ UiIcon, UiStack }, `
         <UiStack direction="row" gap="5" align="center" wrap>

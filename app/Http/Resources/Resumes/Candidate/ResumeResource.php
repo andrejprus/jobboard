@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources\Resumes\Candidate;
 
-use App\Models\Resumes\Resume;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,7 +13,7 @@ class ResumeResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'language' => $this->language,
-            'visibility' => Resume::canonicalVisibility($this->visibility),
+            'visibility' => $this->visibility->canonical()->value,
             'is_primary' => $this->is_primary,
             'is_default' => $this->is_primary,
             'created_at' => $this->created_at?->toIso8601String(),

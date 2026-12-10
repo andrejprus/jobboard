@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Companies\Admin;
 
+use App\Enums\Companies\CompanyVerificationStatus;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -21,7 +22,7 @@ final class CompanyAdminResource extends JsonResource
             'legal_address' => $this->legal_address,
             'industry' => $this->industry,
             'size' => $this->size,
-            'verification_status' => $this->verification_status ?? ($this->verified_at ? 'verified' : 'pending'),
+            'verification_status' => ($this->verification_status ?? CompanyVerificationStatus::fromVerifiedFlag($this->verified_at !== null))->value,
             'verification_note' => $this->verification_note,
             'verified_at' => $this->verified_at?->toISOString(),
             'publishing_restricted' => (bool) $this->publishing_restricted,

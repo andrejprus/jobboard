@@ -1,9 +1,10 @@
 <script setup>
+import { CompanyInvitationStatus } from '@/generated/enums';
 import { ref, watch } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import { revokeCompanyInvitation } from '@/modules/companies/api';
 import { formatDate, panel, useOperation, useWorkspaceData } from '@/composables/employerWorkspace';
-import WorkspacePagination from '@/components/navigation/WorkspacePagination.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
 import OperationNotice from '@/components/feedback/OperationNotice.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -16,7 +17,10 @@ const invitations = useWorkspaceData('/team/invitations', { filters: () => ({ pa
 const history = useWorkspaceData('/team/history', { filters: () => ({ page: historyPage.value }) });
 const { saving, notice, problem, submit } = useOperation();
 const statuses = {
-    pending: 'employer.team.pending', accepted: 'employer.team.accepted', revoked: 'employer.team.revoked', expired: 'employer.team.expired',
+    [CompanyInvitationStatus.Pending]: 'employer.team.pending',
+    [CompanyInvitationStatus.Accepted]: 'employer.team.accepted',
+    [CompanyInvitationStatus.Revoked]: 'employer.team.revoked',
+    [CompanyInvitationStatus.Expired]: 'employer.team.expired',
 };
 const actions = {
     'team.added': 'employer.ui.team-membership-saved', 'team.invited': 'employer.team.invitedEvent',
@@ -40,7 +44,7 @@ function revoke(invitation) {
 <template>
   <div class="grid gap-5 lg:grid-cols-2">
     <section :class="panel" class="space-y-3">
-      <h2 class="text-section-heading font-semibold">{{ t('employer.team.invitations') }}</h2>
+      <h2 class="text-section-heading">{{ t('employer.team.invitations') }}</h2>
       <WorkspaceStatus :loading="invitations.loading.value" :error="invitations.error.value" @retry="invitations.load">
         <p v-if="!invitations.data.value?.length" class="text-secondary">{{ t('employer.team.noInvitations') }}</p>
         <ul v-else class="divide-y divide-subtle">
@@ -49,15 +53,15 @@ function revoke(invitation) {
               <p class="font-medium">{{ invitation.email }}</p>
               <p class="text-sm text-secondary">{{ t(statuses[invitation.status]) }} · {{ formatDate(invitation.expires_at) }}</p>
             </div>
-            <UiButton v-if="invitation.status === 'pending'" variant="secondary" :disabled="saving" @click="revoke(invitation)">{{ t('employer.team.revoke') }}</UiButton>
+            <UiButton v-if="invitation.status === CompanyInvitationStatus.Pending" variant="secondary" :disabled="saving" @click="revoke(invitation)">{{ t('employer.team.revoke') }}</UiButton>
           </li>
         </ul>
-        <WorkspacePagination :page="invitations.meta.value.current_page ?? invitationPage" :last-page="invitations.meta.value.last_page" @page="invitationPage = $event" />
+        <UiPagination class="mt-4" :page="invitations.meta.value.current_page ?? invitationPage" :last-page="invitations.meta.value.last_page" size="md" compact @update:page="invitationPage = $event" />
         <OperationNotice :notice="notice" :problem="problem" />
       </WorkspaceStatus>
     </section>
     <section :class="panel" class="space-y-3">
-      <h2 class="text-section-heading font-semibold">{{ t('employer.team.history') }}</h2>
+      <h2 class="text-section-heading">{{ t('employer.team.history') }}</h2>
       <WorkspaceStatus :loading="history.loading.value" :error="history.error.value" @retry="history.load">
         <p v-if="!history.data.value?.length" class="text-secondary">{{ t('employer.team.noHistory') }}</p>
         <ol v-else class="divide-y divide-subtle">
@@ -67,7 +71,7 @@ function revoke(invitation) {
             <p class="text-sm text-secondary">{{ [entry.actor, formatDate(entry.created_at)].filter(Boolean).join(' · ') }}</p>
           </li>
         </ol>
-        <WorkspacePagination :page="history.meta.value.current_page ?? historyPage" :last-page="history.meta.value.last_page" @page="historyPage = $event" />
+        <UiPagination class="mt-4" :page="history.meta.value.current_page ?? historyPage" :last-page="history.meta.value.last_page" size="md" compact @update:page="historyPage = $event" />
       </WorkspaceStatus>
     </section>
   </div>

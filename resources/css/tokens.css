@@ -12,7 +12,7 @@
 [data-theme] {
   --ui-opacity-disabled: 0.65;
 
-  --ui-font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ui-font-family: 'Inter Variable', 'Noto Sans Arabic Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --ui-font-display-mobile: clamp(1.625rem, 1.4rem + 1vw, 1.875rem);
   --ui-font-display-desktop: clamp(2.25rem, 1.75rem + 0.8vw, 2.5rem);
   --ui-font-display: var(--ui-font-display-mobile);
@@ -28,9 +28,9 @@
   --ui-line-control: 1.25;
   --ui-line-form: 1.5;
   --ui-font-small: 0.75rem;
+  --ui-weight-normal: 400;
   --ui-weight-medium: 500;
   --ui-weight-semibold: 600;
-  --ui-weight-heading: 650;
   --ui-weight-bold: 700;
   --ui-tracking-heading: -0.024em;
 
@@ -116,6 +116,7 @@
   --ui-workspace-nav-collapsed: 4.5rem;
   --ui-candidate-nav-width: 12.5rem;
   --ui-candidate-nav-collapsed: 4rem;
+  --ui-candidate-dock-clearance: calc(var(--ui-space-20) + var(--ui-space-4));
   --ui-workspace-topbar-height: 3.5rem;
   --ui-kanban-column-width: 17rem;
   --ui-kanban-column-height: 14rem;

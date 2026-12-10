@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Analytics\Employer;
 
+use App\Enums\Reports\ExportFormat;
+use App\Enums\Reports\RecruitmentMetric;
+use App\Enums\Reports\RecruitmentReportGroup;
+
 use App\Http\Requests\Analytics\RecruitmentAnalyticsRequest;
 use App\Http\Requests\Reports\RecruitmentExportRequest;
 use App\Http\Resources\Analytics\RecruitmentAnalyticsResource;
@@ -24,13 +28,15 @@ final class AnalyticsController
         RecruitmentReportResponse $report,
     ): Response|StreamedResponse|JsonResponse {
         $filters = $request->validated();
-        $group = $filters['group'] ?? 'summary';
+        $group = isset($filters['group']) ? RecruitmentReportGroup::from($filters['group']) : RecruitmentReportGroup::Summary;
+        $format = isset($filters['format']) ? ExportFormat::from($filters['format']) : ExportFormat::Json;
+        $metrics = isset($filters['metrics']) ? array_map(RecruitmentMetric::from(...), $filters['metrics']) : null;
 
         return $report->render(
             $analytics->report($request->scope(), $filters, $group),
             $group,
-            $filters['metrics'] ?? null,
-            $filters['format'] ?? 'json',
+            $metrics,
+            $format,
         );
     }
 }

@@ -144,7 +144,7 @@ final class ChatContext
             ])->all();
 
         return [
-            'id' => $record->id, 'status' => Applications::publicStatus($record),
+            'id' => $record->id, 'status' => Applications::publicStatus($record)->value,
             'created_at' => $record->created_at?->toIso8601String(),
             'history' => $record->getRelation('public_history')->values()->all(),
             'interviews' => $interviews,

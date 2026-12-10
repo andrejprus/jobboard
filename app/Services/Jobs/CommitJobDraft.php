@@ -2,8 +2,12 @@
 
 namespace App\Services\Jobs;
 
+use App\Enums\Jobs\JobDraftStatus;
 use App\Enums\Jobs\JobFormIntent;
+use App\Enums\Jobs\JobPriority;
 use App\Enums\Jobs\JobStatus;
+use App\Enums\Jobs\JobWorkMode;
+use App\Enums\Jobs\SalaryPeriod;
 use App\Exceptions\ApiProblem;
 use App\Models\Companies\Company;
 use App\Models\CompanyTeams\CompanyMember;
@@ -35,7 +39,7 @@ final readonly class CommitJobDraft
             $drafts = new JobDrafts($company, $actor);
             $draft = $drafts->find($id, lock: true);
             ApiProblem::when((int) $draft->revision !== $revision, 409, 'jobboard_messages.draft_edit_conflict');
-            if ($draft->status === 'published') {
+            if (JobDraftStatus::from($draft->status) === JobDraftStatus::Published) {
                 return JobDrafts::record($draft);
             }
 
@@ -55,7 +59,7 @@ final readonly class CommitJobDraft
             $new = $job === null;
             $job ??= $company->jobs()->make([
                 'slug' => Str::slug($data['title']).'-'.Str::lower(Str::random(10)),
-                'status' => JobStatus::Closed->value, 'is_draft' => true,
+                'status' => JobStatus::Closed, 'is_draft' => true,
             ]);
             $existingDetails = $new ? [] : JobFormDetails::forJob($job)?->data ?? [];
             $legacy = $new && $draft->copied_from_id !== null
@@ -69,7 +73,7 @@ final readonly class CommitJobDraft
                 $fields['currency'] = $legacy->currency;
             }
             if ($legacy !== null && $existingDetails === [] && empty($data['location']['country'])
-                && empty($data['location']['city_name']) && $data['work_format'] === 'remote' && $legacy->country === null
+                && empty($data['location']['city_name']) && $data['work_format'] === JobWorkMode::Remote->referenceCode() && $legacy->country === null
                 && $legacy->city === null && $legacy->location !== null) {
                 $fields['location'] = $legacy->location;
             }
@@ -79,7 +83,7 @@ final readonly class CommitJobDraft
             $job->fill($fields);
             if ($publish) {
                 $job->fill([
-                    'status' => JobStatus::Active->value, 'published_at' => $job->published_at ?? now(),
+                    'status' => JobStatus::Active, 'published_at' => $job->published_at ?? now(),
                     'is_draft' => false, 'closed_at' => null, 'paused_at' => null,
                 ]);
             }
@@ -88,7 +92,7 @@ final readonly class CommitJobDraft
             $skills = array_values(array_unique(array_merge($data['required_skill_ids'] ?? [], $data['preferred_skill_ids'] ?? [])));
             $job->skills()->sync($skills);
             JobFormDetails::query()->updateOrCreate(['job_id' => $job->id], ['data' => $data]);
-            $this->updateRecruitment($company, $job, $data);
+            $this->updateRecruitment($company, $job, JobPriority::from($data['priority']), (int) $data['openings'], isset($data['recruiter_id']) ? (int) $data['recruiter_id'] : null);
 
             $this->audit->record($new ? 'job.created' : 'job.updated', $job, [
                 'draft_id' => $draft->id,
@@ -100,8 +104,8 @@ final readonly class CommitJobDraft
                 'published' => $publish,
             ]);
 
-            $committed = $drafts->query()->where(['id' => $id, 'status' => 'draft', 'revision' => $revision])->update([
-                'status' => 'published',
+            $committed = $drafts->query()->where(['id' => $id, 'status' => JobDraftStatus::Draft, 'revision' => $revision])->update([
+                'status' => JobDraftStatus::Published->value,
                 'published_job_id' => $job->id,
                 'data' => json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
                 'updated_at' => now(),
@@ -122,10 +126,10 @@ final readonly class CommitJobDraft
         $place = array_filter([$city, $country]);
         $salary = $data['salary'] ?? [];
         $publishedSalary = ! empty($salary['visible']) && (isset($salary['min']) || isset($salary['max']));
-        $format = $data['work_format'] === 'onsite' ? 'onsite' : $data['work_format'];
+        $format = $data['work_format'];
         $firstLanguage = collect($data['languages'] ?? [])->first(fn ($language) => ($language['required'] ?? true));
         $expires = array_key_exists('expires_on', $data) ? $data['expires_on'] : ($data['conditions']['application_deadline'] ?? null);
-        $salaryPeriod = ['hourly' => 'hour', 'daily' => 'day', 'weekly' => 'week', 'monthly' => 'month', 'yearly' => 'year'];
+        $salaryPeriod = isset($salary['period']) ? SalaryPeriod::from($salary['period']) : null;
 
         return [
             'title' => $data['title'],
@@ -145,7 +149,7 @@ final readonly class CommitJobDraft
                 'language_level' => $firstLanguage['level'] ?? null,
                 'maximum_salary' => $salary['max'] ?? null,
                 'salary_currency' => $salary['currency'] ?? null,
-                'salary_period' => $salaryPeriod[$salary['period'] ?? ''] ?? null,
+                'salary_period' => $salaryPeriod?->matchingUnit()->value,
             ], fn ($value) => $value !== null),
         ];
     }
@@ -161,12 +165,11 @@ final readonly class CommitJobDraft
         return $amount.' '.$salary['currency'].' / '.$salary['period'];
     }
 
-    private function updateRecruitment(Company $company, JobListing $job, array $data): void
+    private function updateRecruitment(Company $company, JobListing $job, JobPriority $priority, int $openings, ?int $recruiter): void
     {
-        $recruiter = $data['recruiter_id'] ?? null;
         DB::table('recruitment_job_details')->upsert([[
             'company_id' => $company->id, 'job_id' => $job->id,
-            'assigned_to' => $recruiter, 'priority' => $data['priority'], 'openings' => $data['openings'],
+            'assigned_to' => $recruiter, 'priority' => $priority->value, 'openings' => $openings,
             'created_at' => now(), 'updated_at' => now(),
         ]], ['job_id'], ['assigned_to', 'priority', 'openings', 'updated_at']);
 

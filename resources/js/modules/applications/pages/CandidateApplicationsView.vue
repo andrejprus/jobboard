@@ -1,15 +1,16 @@
 <script setup>
+import { ApplicationStatus } from '@/generated/enums';
 import { nextTick, ref } from 'vue';
 import { listCandidateApplications, loadCandidateApplication, withdrawApplication } from '@/modules/applications/api';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
-import CandidatePagination from '@/components/navigation/CandidatePagination.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
 import { useLanguageStore } from '@/stores/language';
-import CandidateOfferPanel from '../../offers/components/CandidateOfferPanel.vue';
-import CandidateApplicationDetails from '../components/CandidateApplicationDetails.vue';
+import CandidateOfferPanel from '@/components/applications/CandidateOfferPanel.vue';
+import CandidateApplicationDetails from '@/components/applications/CandidateApplicationDetails.vue';
 import { button, card, link, moment, statusLabel, useCandidateResource, useMutation } from '@/composables/candidateWorkspace';
 
 const { text: t } = useLanguageStore();
@@ -31,7 +32,7 @@ function loadPage(page) {
 }
 
 function displayStatus(application) {
-    return application.status === 'offer_accepted' ? application.status : (application.public_status ?? application.status);
+    return application.status === ApplicationStatus.OfferAccepted ? application.status : (application.public_status ?? application.status);
 }
 
 function confirmWithdrawal(application) {
@@ -110,12 +111,12 @@ async function withdraw() {
                 </UiButton>
             </div>
             <div :id="`offers-${application.id}`">
-                <CandidateOfferPanel v-if="openOffers === application.id" :key="application.status === 'withdrawn' ? 'withdrawn' : application.id"
+                <CandidateOfferPanel v-if="openOffers === application.id" :key="application.status === ApplicationStatus.Withdrawn ? ApplicationStatus.Withdrawn : application.id"
                     :application-id="application.id" @responded="offerResponse(application)" />
             </div>
         </li>
     </ul>
-    <CandidatePagination :meta="meta" :busy="busy" @page="loadPage" />
+    <UiPagination class="mt-5" :page="meta.current_page" :last-page="meta.last_page" :loading="busy" size="md" compact @update:page="loadPage" />
     <UiConfirmDialog :open="!!confirming" :title="t('applications.ui.withdraw-application')"
         :description="t('applications.ui.withdraw-this-application')" :confirm-label="t('applications.ui.confirm-withdrawal')"
         :cancel-label="t('editor.cancel')" :loading="saving && !!confirming" :close-on-confirm="false"

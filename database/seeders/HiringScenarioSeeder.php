@@ -56,7 +56,7 @@ final class HiringScenarioSeeder extends Seeder
             ProfileEntry::factory()->for($candidate)->skill($skill)->create();
             ProfileEntry::factory()->for($candidate)->create();
 
-            $resume = $uploadResume($candidate, new ResumeUploadData('Engineering resume', 'en', 'applications_only', true),
+            $resume = $uploadResume($candidate, new ResumeUploadData('Engineering resume', 'en', \App\Enums\Resumes\ResumeVisibility::ApplicationsOnly, true),
                 ResumeDocumentData::fromValidated(['template' => 'classic', 'content' => ['name' => $candidate->name, 'headline' => 'Platform engineer']]));
             $application = $submit->handle($candidate, (string) $job->id, new ApplicationSubmission(
                 resumeVersionId: $resume->versions()->firstOrFail()->id,

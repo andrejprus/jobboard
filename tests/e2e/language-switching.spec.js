@@ -146,7 +146,26 @@ test('negotiates a new RTL language without bundling it and fetches only the log
         expect(data.entries['admin.ui.managed-languages']).toBeUndefined();
         await expect(visitor.locator('html')).toHaveAttribute('lang', 'ar');
         await expect(visitor.locator('html')).toHaveAttribute('dir', 'rtl');
-        await expect(visitor.getByRole('heading', { name: 'تسجيل الدخول إلى JobBoard' })).toBeVisible();
+        const heading = visitor.getByRole('heading', { name: 'تسجيل الدخول إلى JobBoard' });
+        await expect(heading).toBeVisible();
+        await visitor.evaluate(() => document.fonts.ready);
+        const session = await context.newCDPSession(visitor);
+        try {
+            await session.send('DOM.enable');
+            await session.send('CSS.enable');
+            const { root } = await session.send('DOM.getDocument');
+            const { nodeId } = await session.send('DOM.querySelector', { nodeId: root.nodeId, selector: 'main h1' });
+            const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
+            expect(fonts).toEqual(expect.arrayContaining([
+                expect.objectContaining({ familyName: expect.stringMatching(/^Inter/), isCustomFont: true }),
+                expect.objectContaining({ familyName: expect.stringMatching(/^Noto Sans Arabic/), isCustomFont: true }),
+            ]));
+        } finally {
+            await session.detach();
+        }
+        const arabicFont = await visitor.evaluate(() => performance.getEntriesByType('resource').map(({ name }) => new URL(name))
+            .some(({ origin, pathname }) => origin === location.origin && /\/noto-sans-arabic-arabic-[^/]+\.woff2$/.test(pathname)));
+        expect(arabicFont).toBe(true);
         await chooseLanguage(visitor, 'en');
         await expect(visitor.locator('html')).toHaveAttribute('dir', 'ltr');
     } finally {

@@ -2,6 +2,11 @@
 
 namespace App\Rules\Jobs;
 
+use App\Enums\CandidateProfiles\LanguageProficiency;
+use App\Enums\Jobs\ApplicationMethod;
+use App\Enums\Jobs\JobWorkMode;
+use App\Enums\Jobs\ProbationPeriodUnit;
+use App\Enums\Jobs\ScreeningQuestionType;
 use App\Models\Companies\Company;
 use App\Models\Geography\Country;
 use App\Models\Jobs\JobFormDetails;
@@ -23,20 +28,6 @@ use SanderMuller\FluentValidation\RuleSet;
 final class JobFormValidation
 {
     public const DESCRIPTION_MAX_LENGTH = 30_000;
-
-    public const PRIORITIES = ['low', 'normal', 'high', 'urgent'];
-
-    public const SALARY_PERIODS = ['hourly', 'daily', 'weekly', 'monthly', 'yearly'];
-
-    public const SALARY_BASES = ['gross', 'net', 'unknown'];
-
-    public const WORK_FORMATS = ['onsite', 'hybrid', 'remote'];
-
-    public const CONTACT_VISIBILITIES = ['hidden', 'internal', 'public'];
-
-    public const SCHEDULE_TYPES = ['fixed', 'flexible', 'shift', 'rotating', 'on_call'];
-
-    public const PROBATION_LIMITS = ['days' => 730, 'weeks' => 104, 'months' => 24];
 
     private const FIELDS = [
         'title', 'category_id', 'subcategory_id', 'job_type_id', 'language', 'work_format', 'career_level',
@@ -119,8 +110,8 @@ final class JobFormValidation
 
     public static function normalize(array $form): array
     {
-        if (($form['work_format'] ?? null) === 'office') {
-            $form['work_format'] = 'onsite';
+        if (($form['work_format'] ?? null) === JobWorkMode::Office->value) {
+            $form['work_format'] = JobWorkMode::Office->referenceCode();
         }
 
         foreach (['language', 'education_level', 'career_level', 'conditions.contract_type'] as $key) {
@@ -148,7 +139,7 @@ final class JobFormValidation
                 }
                 if (is_string($language['level'] ?? null)) {
                     $value = trim($language['level']);
-                    $language['level'] = strtolower($value) === 'native' ? 'native' : strtoupper($value);
+                    $language['level'] = strtolower($value) === LanguageProficiency::Native->value ? LanguageProficiency::Native->value : strtoupper($value);
                 }
             }
         }
@@ -179,7 +170,11 @@ final class JobFormValidation
                 }
             }
         }
-        foreach (['language' => 'languages', 'work_format' => 'work_formats', 'education_level' => 'education_levels'] as $field => $kind) {
+        if (isset($form['work_format']) && $form['work_format'] !== ($previous['work_format'] ?? null)
+            && ! self::referenceCode('work_formats', $form['work_format'])) {
+            $errors['form.work_format'] = __('jobboard_validation.active_option');
+        }
+        foreach (['language' => 'languages', 'education_level' => 'education_levels'] as $field => $kind) {
             if (isset($form[$field]) && ! self::referenceCode($kind, $form[$field])) {
                 $errors['form.'.$field] = __('jobboard_validation.active_option');
             }
@@ -245,7 +240,7 @@ final class JobFormValidation
             $errors['form.location.'.$field] = $message;
         }
 
-        if ($complete && $form['work_format'] !== 'remote' && $hierarchy === []) {
+        if ($complete && $form['work_format'] !== JobWorkMode::Remote->referenceCode() && $hierarchy === []) {
             if ($country === null) {
                 $errors['form.location.country'] = __('geography.invalid_country');
             } elseif ($region === null && $country->regions()->where('is_active', true)->exists()) {
@@ -311,19 +306,19 @@ final class JobFormValidation
         if (isset($form['expires_on'], $conditions['application_deadline']) && $form['expires_on'] < $conditions['application_deadline']) {
             $errors['form.expires_on'] = __('jobboard_validation.expiry_after_deadline');
         }
-        $unit = $conditions['probation_period_unit'] ?? null;
+        $unit = isset($conditions['probation_period_unit']) ? ProbationPeriodUnit::from($conditions['probation_period_unit']) : null;
         $period = $conditions['probation_period'] ?? null;
         if ($period !== null && $unit === null) {
             $errors['form.conditions.probation_period_unit'] = __('jobboard_validation.probation_unit');
         } elseif ($unit !== null && $period === null) {
             $errors['form.conditions.probation_period'] = __('jobboard_validation.probation_duration');
-        } elseif ($unit !== null && $period > self::PROBATION_LIMITS[$unit]) {
+        } elseif ($unit !== null && $period > $unit->maximum()) {
             $errors['form.conditions.probation_period'] = __('jobboard_validation.probation_limit');
         }
         if (isset($conditions['business_travel_required']) && ! $conditions['business_travel_required'] && ($conditions['travel_percent'] ?? 0) > 0) {
             $errors['form.conditions.travel_percent'] = __('jobboard_validation.travel_disabled');
         }
-        if (($form['application']['method'] ?? 'internal') === 'external' && empty($form['application']['external_url'])) {
+        if (($form['application']['method'] ?? null) === ApplicationMethod::External->value && empty($form['application']['external_url'])) {
             $errors['form.application.external_url'] = __('jobboard_validation.external_application');
         }
         $skills = array_merge($form['required_skill_ids'] ?? [], $form['preferred_skill_ids'] ?? []);
@@ -336,13 +331,14 @@ final class JobFormValidation
     {
         foreach ($questions as $index => $question) {
             $key = 'form.screening_questions.'.$index;
-            if (in_array($question['type'], ['single', 'multiple'], true)) {
+            $type = ScreeningQuestionType::from($question['type']);
+            if ($type->hasChoices()) {
                 $choices = array_map(fn ($choice) => mb_strtolower(trim($choice)), $question['choices'] ?? []);
                 if (count($choices) < 2 || count(array_unique($choices)) !== count($choices)) {
                     $errors[$key.'.choices'] = __('jobboard_validation.screening_choices');
                 }
             }
-            if ($question['type'] === 'number' && isset($question['min'], $question['max']) && (float) $question['min'] > (float) $question['max']) {
+            if ($type === ScreeningQuestionType::Number && isset($question['min'], $question['max']) && (float) $question['min'] > (float) $question['max']) {
                 $errors[$key.'.max'] = __('jobboard_validation.screening_max');
             }
         }

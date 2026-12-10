@@ -13,7 +13,7 @@ final class RecruitmentOfferSummaryResource extends JsonResource
             'id' => $this->id,
             'application_id' => $this->application_id,
             'title' => $this->title,
-            'status' => $this->display_status,
+            'status' => $this->display_status->value,
             'candidate' => $this->whenLoaded('application', fn ($application) => $application->user?->name),
             'job' => $this->whenLoaded('application', fn ($application) => $application->job?->title),
             'updated_at' => $this->updated_at->toIso8601String(),

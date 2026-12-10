@@ -60,8 +60,8 @@ final readonly class CandidateApplications
         foreach ($applications as $application) {
             $status = Applications::publicStatus($application);
             $timeline = Applications::candidateTimeline($application, $status);
-            $application->setAttribute('api_status', $status);
-            $application->setAttribute('api_public_status', Applications::candidateStatus($application, $status));
+            $application->setAttribute('api_status', $status->value);
+            $application->setAttribute('api_public_status', Applications::candidateStatus($application, $status)->value);
             $application->setAttribute('api_updated_at', end($timeline)['created_at'] ?? null);
             $application->setAttribute('api_job_available', $application->job?->isPubliclyVisible() ?? false);
             $application->setAttribute('api_can_withdraw', Applications::canWithdraw($application, $status));

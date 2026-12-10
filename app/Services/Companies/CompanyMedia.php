@@ -2,14 +2,13 @@
 
 namespace App\Services\Companies;
 
+use App\Enums\Companies\CompanyMediaType;
 use App\Models\Companies\Company;
 use App\Models\Companies\CompanyProfile;
 
 final class CompanyMedia
 {
     public const FILE_PATTERN = '[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\.(?:jpg|png|webp)';
-
-    public const TYPES = ['logo', 'cover', 'office'];
 
     public const MIME_TYPES = ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'];
 
@@ -26,16 +25,16 @@ final class CompanyMedia
     public static function isAttached(Company $company, CompanyProfile $profile, string $file): bool
     {
         return match ($profile->media[$file] ?? null) {
-            'logo' => $company->logo === self::url($company->id, $file),
-            'cover' => $profile->cover_url === self::url($company->id, $file),
-            'office' => true,
+            CompanyMediaType::Logo->value => $company->logo === self::url($company->id, $file),
+            CompanyMediaType::Cover->value => $profile->cover_url === self::url($company->id, $file),
+            CompanyMediaType::Office->value => true,
             default => false,
         };
     }
 
-    public static function asset(int $company, string $file, string $type): array
+    public static function asset(int $company, string $file, CompanyMediaType $type): array
     {
-        return ['id' => $file, 'type' => $type, 'url' => self::url($company, $file)];
+        return ['id' => $file, 'type' => $type->value, 'url' => self::url($company, $file)];
     }
 
     public static function assets(Company $company, CompanyProfile $profile): array
@@ -43,7 +42,7 @@ final class CompanyMedia
         $assets = [];
         foreach ($profile->media ?? [] as $file => $type) {
             if (self::isAttached($company, $profile, $file)) {
-                $assets[] = self::asset($company->id, $file, $type);
+                $assets[] = self::asset($company->id, $file, CompanyMediaType::from($type));
             }
         }
 
@@ -54,7 +53,7 @@ final class CompanyMedia
     {
         $photos = $profile->office_photos ?? [];
         foreach ($profile->media ?? [] as $file => $type) {
-            if ($type === 'office') {
+            if ($type === CompanyMediaType::Office->value) {
                 $photos[] = self::url($profile->company_id, $file);
             }
         }

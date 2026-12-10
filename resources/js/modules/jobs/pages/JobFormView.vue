@@ -1,4 +1,5 @@
 <script setup>
+import { JobDraftStatus } from '@/generated/enums';
 import { computed } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import { FormMultiSelect, FormRichTextEditor, FormStepper, FormTextarea } from '@/components/forms';
@@ -7,10 +8,10 @@ import JobApplication from '../components/editor/JobApplication.vue';
 import JobBasics from '../components/editor/JobBasics.vue';
 import JobCompensation from '../components/editor/JobCompensation.vue';
 import JobConditions from '../components/editor/JobConditions.vue';
-import JobField from '../components/editor/JobField.vue';
+import JobField from '@/components/jobs/JobField.vue';
 import JobPreview from '../components/editor/JobPreview.vue';
 import JobQualifications from '../components/editor/JobQualifications.vue';
-import JobTextList from '../components/editor/JobTextList.vue';
+import JobTextList from '@/components/jobs/JobTextList.vue';
 import { fieldId, optionRows, steps, taskLists } from '../schemas/jobFormFields';
 import { useJobForm } from '../composables/useJobForm';
 
@@ -45,7 +46,7 @@ function saveDraft() {
     <p v-else-if="options && !editable" role="status" class="text-sm text-secondary">{{ t('jobForm.permissions.assignedVacanciesOnly') }}</p>
 
     <template v-else-if="editable">
-      <p v-if="draftStatus === 'published'" class="mb-4 text-sm text-success" role="status">{{ t('jobForm.draft.published') }}</p>
+      <p v-if="draftStatus === JobDraftStatus.Published" class="mb-4 text-sm text-success" role="status">{{ t('jobForm.draft.published') }}</p>
       <p v-if="error" class="mb-4 rounded-md border border-danger bg-danger-surface p-3 text-sm text-danger" role="alert">{{ error }}</p>
       <div v-if="firstError" id="job-form-error-summary" tabindex="-1" class="mb-4 rounded-md border border-danger bg-danger-surface p-3 text-sm text-danger">
         <p class="font-semibold">{{ t('jobForm.ui.review-the-highlighted-fields') }}</p>
@@ -56,7 +57,7 @@ function saveDraft() {
         </ul>
       </div>
       <p v-if="catalogError" class="text-sm text-danger" role="alert">{{ t('common.reference.unavailable') }}</p>
-      <FormStepper v-model="stage" :steps="localizedSteps" :before-change="nextStep" :disabled="publishing || draftStatus === 'published'">
+      <FormStepper v-model="stage" :steps="localizedSteps" :before-change="nextStep" :disabled="publishing || draftStatus === JobDraftStatus.Published">
         <template #default="{ step }">
           <div class="ui-surface p-4 sm:p-6" :inert="publishing || undefined">
             <JobBasics v-if="step.value === 'basics'" :form="form" :options="options" :params="params" :errors="errors" />

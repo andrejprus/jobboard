@@ -3,7 +3,6 @@
 namespace App\Actions\JobOffers;
 
 use App\Actions\AtsPipeline\TransitionApplicationStage;
-use App\Enums\Applications\ApplicationStatus;
 use App\Exceptions\ApiProblem;
 use App\Models\Applications\Application;
 use App\Queries\Applications\ApplicationQuery;
@@ -30,8 +29,8 @@ final readonly class MoveApplicationStage
                 throw ValidationException::withMessages(['stage_key' => __('recruitment_validation.pipeline.unknown_stage')]);
             }
 
-            $status = $stage['public_status'] ?? $record->public_status ?? $record->status;
-            $canRecordReason = ApplicationStatus::tryFrom($status)?->acceptsClosingReason() ?? false;
+            $status = $stage['public_status'] ?? $record->recruitmentStatus();
+            $canRecordReason = $status->acceptsClosingReason();
             $reasonId = null;
             if ($reasonCode !== null) {
                 $reasonId = $canRecordReason

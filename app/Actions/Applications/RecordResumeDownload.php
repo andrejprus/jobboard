@@ -2,6 +2,7 @@
 
 namespace App\Actions\Applications;
 
+use App\Enums\Notifications\CandidateActivityKind;
 use App\Models\Applications\Application;
 use App\Models\Companies\Company;
 use App\Models\Users\User;
@@ -14,7 +15,7 @@ final readonly class RecordResumeDownload
 
     public function forEmployer(Application $application, User $actor, Company $company): void
     {
-        CandidateActivity::record($application->user, 'resume_download', $actor, $company, $application->resume_version_id);
+        CandidateActivity::record($application->user, CandidateActivityKind::ResumeDownload, $actor, $company, $application->resume_version_id);
     }
 
     public function forAdmin(Application $application, string $justification): void

@@ -2,6 +2,10 @@
 
 namespace App\Filters\Jobs;
 
+use App\Enums\Jobs\JobDateFilter;
+use App\Enums\Jobs\JobSearchSort;
+use App\Enums\Jobs\JobWorkMode;
+use App\Enums\Jobs\SalaryPeriod;
 use App\Filters\BooleanSearch;
 use App\Filters\Geography\LocationFilters;
 use App\Models\Jobs\JobListing;
@@ -40,8 +44,13 @@ final class JobSearchFilters
             self::profession($query, (int) $filters['profession_id']);
         }
 
-        $days = min($filters['published_within'] ?? 30, ($filters['only_new'] ?? false) ? JobListing::NEW_DAYS : 30);
-        if (isset($filters['published_within']) || ($filters['only_new'] ?? false)) {
+        $publicationWindow = $filters['published_within'] ?? null;
+        $publishedWithin = is_numeric($publicationWindow) ? JobDateFilter::tryFrom((int) $publicationWindow) : null;
+        if ($publishedWithin !== null || ($filters['only_new'] ?? false)) {
+            $days = min(
+                $publishedWithin->value ?? JobDateFilter::Month->value,
+                ($filters['only_new'] ?? false) ? JobListing::NEW_DAYS : JobDateFilter::Month->value,
+            );
             $query->whereRaw(self::PUBLISHED.' >= ?', [now()->subDays($days)]);
         }
 
@@ -61,19 +70,17 @@ final class JobSearchFilters
             $query->whereHas('skills', fn (Builder $skills) => $skills->whereKey($filters['skills']), '=', count($filters['skills']));
         }
 
+        $workMode = $filters['work_mode'] ?? null;
         $details = array_filter([
             'subcategory_id' => isset($filters['subcategory_id']) ? (int) $filters['subcategory_id'] : null,
-            'work_format' => match ($filters['work_mode'] ?? null) {
-                'office' => 'onsite',
-                default => $filters['work_mode'] ?? null,
-            },
+            'work_format' => is_string($workMode) ? (JobWorkMode::tryFrom($workMode)?->referenceCode() ?? $workMode) : null,
             'career_level' => $filters['experience_level'] ?? null,
             'education_level' => $filters['education_level'] ?? null,
             'experience_min' => ($filters['no_experience'] ?? false) ? 0 : null,
             'location->relocation' => ($filters['relocation'] ?? false) ? true : null,
             'location->visa_sponsorship' => ($filters['visa_sponsorship'] ?? false) ? true : null,
         ], fn ($value) => $value !== null);
-        $salary = self::sortableSalary($filters) || ($filters['has_salary'] ?? false)
+        $salary = self::sort($filters)->sortsSalary() || ($filters['has_salary'] ?? false)
             || isset($filters['salary_currency']) || isset($filters['salary_period']);
 
         if ($details !== [] || $salary || ! empty($filters['languages']) || ! empty($filters['benefits'])) {
@@ -103,34 +110,38 @@ final class JobSearchFilters
 
     public static function order(Builder $query, array $filters): Builder
     {
-        $sort = $filters['sort'] ?? 'relevance';
+        $sort = self::sort($filters);
         $term = trim($filters['q'] ?? $filters['search'] ?? '');
-        if ($sort === 'relevance' && $term !== '') {
+        if ($sort === JobSearchSort::Relevance && $term !== '') {
             $query->orderByRaw("CASE WHEN LOWER(job_listings.title) = LOWER(?) THEN 0
                 WHEN job_listings.title LIKE ? ESCAPE '\\' THEN 1 ELSE 2 END",
                 [$term, '%'.addcslashes($term, '%_\\').'%']);
         }
-        if (self::sortableSalary($filters)) {
-            $descending = $sort === 'salary_desc';
+        if ($sort->sortsSalary()) {
+            $descending = $sort === JobSearchSort::SalaryDesc;
             $amount = $descending ? 'COALESCE(salary_max_minor, salary_min_minor)' : 'COALESCE(salary_min_minor, salary_max_minor)';
             $query->orderBy(DB::table('job_form_details')->selectRaw($amount)->whereColumn('job_id', 'job_listings.id'), $descending ? 'desc' : 'asc');
         }
 
-        return $query->orderByRaw(self::PUBLISHED.($sort === 'oldest' ? ' ASC' : ' DESC'))->orderByDesc('job_listings.id');
+        return $query->orderByRaw(self::PUBLISHED.($sort === JobSearchSort::Oldest ? ' ASC' : ' DESC'))->orderByDesc('job_listings.id');
     }
 
-    private static function sortableSalary(array $filters): bool
+    private static function sort(array $filters): JobSearchSort
     {
-        return in_array($filters['sort'] ?? null, ['salary_asc', 'salary_desc'], true);
+        $sort = $filters['sort'] ?? null;
+
+        return (is_string($sort) ? JobSearchSort::tryFrom($sort) : null) ?? JobSearchSort::Relevance;
     }
 
     private static function salary(Builder $query, array $filters): void
     {
         $currency = $filters['salary_currency'] ?? null;
+        $period = $filters['salary_period'] ?? null;
+        $period = is_string($period) ? (SalaryPeriod::tryFrom($period) ?? $period) : null;
         $query->whereIn('data->salary->visible', [1, '1'])
             ->where(fn (Builder $available) => $available->whereNotNull('salary_min_minor')->orWhereNotNull('salary_max_minor'))
             ->when($currency !== null, fn (Builder $salary) => $salary->where('data->salary->currency', $currency))
-            ->when(isset($filters['salary_period']), fn (Builder $salary) => $salary->where('data->salary->period', $filters['salary_period']));
+            ->when($period !== null, fn (Builder $salary) => $salary->where('data->salary->period', $period));
 
         $minimum = MinorUnits::of($filters['salary_min'] ?? null, $currency);
         $maximum = MinorUnits::of($filters['salary_max'] ?? null, $currency);

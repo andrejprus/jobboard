@@ -1,7 +1,7 @@
 export const employerRoutes = [
     {
         path: '/employer',
-        component: () => import('@/layouts/EmployerLayout.vue'),
+        component: () => import('@/components/layouts/EmployerLayout.vue'),
         meta: { cabinet: 'employer', requiresAuth: true },
         children: [
             { path: '', name: 'employer.dashboard', component: () => import('./pages/DashboardView.vue') },

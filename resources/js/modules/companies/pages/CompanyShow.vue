@@ -3,9 +3,9 @@ import { loadPublicCompany } from '@/modules/companies/api';
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { errorMessage } from '@/localization/apiErrors';
-import JobList from '@/modules/jobs/components/JobList.vue';
+import JobList from '@/components/jobs/JobList.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
-import ReportContent from '@/modules/reports/components/ReportContent.vue';
+import ReportContent from '@/components/feedback/ReportContent.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { formatNumber } from '@/localization/format';
@@ -91,7 +91,7 @@ function go(page) {
         <div class="space-y-3 p-6">
           <img v-if="company.logo" :src="company.logo" alt="" class="size-16 rounded-lg border border-subtle object-contain">
           <UiIcon v-else name="companies" size="primary" class="text-secondary" />
-          <h1 class="wrap-anywhere text-page-title font-bold text-strong">{{ company.name }}</h1>
+          <h1 class="wrap-anywhere text-page-title text-strong">{{ company.name }}</h1>
           <p v-if="company.verified" class="text-sm font-medium text-success">
             <UiIcon name="verification" /> {{ label('verified') }}
           </p>
@@ -118,7 +118,7 @@ function go(page) {
           class="inline-flex min-h-11 items-center rounded-md border border-subtle bg-surface px-3 text-sm font-medium text-info hover:underline">{{ label(key) }}</a>
       </nav>
       <section v-if="sections.includes('jobs')" :id="sectionId('jobs')" class="scroll-mt-24 space-y-3" :aria-busy="loading || undefined">
-        <h2 class="text-section-heading font-semibold text-strong">{{ label('jobs') }}</h2>
+        <h2 class="text-section-heading text-strong">{{ label('jobs') }}</h2>
         <StateBlock v-if="loading" state="loading" :title="language.text('jobs.search.loading')" />
         <StateBlock v-else-if="error" state="error" :title="label('loadError')" :message="error"
           :action-label="language.text('jobs.search.retry')" @action="retry++" />
@@ -129,7 +129,7 @@ function go(page) {
           :page-label="(page) => label('page') + ' ' + page" size="md" @change="go" />
       </section>
       <section v-if="hasAbout" :id="sectionId('about')" class="ui-surface scroll-mt-24 space-y-4 p-5">
-        <h2 class="text-section-heading font-semibold text-strong">{{ label('about') }}</h2>
+        <h2 class="text-section-heading text-strong">{{ label('about') }}</h2>
         <RichTextContent v-if="company.description" :value="company.description_document ?? company.description" class="wrap-anywhere text-secondary" />
         <div v-for="key in aboutFields" :key="key">
           <h3 class="font-semibold text-strong">{{ label(`field.${key}`) }}</h3>
@@ -146,14 +146,14 @@ function go(page) {
         </div>
       </section>
       <section v-if="benefitFields.length" :id="sectionId('field.benefits')" class="ui-surface scroll-mt-24 space-y-4 p-5">
-        <h2 class="text-section-heading font-semibold text-strong">{{ label('field.benefits') }}</h2>
+        <h2 class="text-section-heading text-strong">{{ label('field.benefits') }}</h2>
         <div v-for="key in benefitFields" :key="key">
           <h3 v-if="key !== 'benefits'" class="font-semibold text-strong">{{ label(`field.${key}`) }}</h3>
           <RichTextContent :value="profile[`${key}_document`] ?? profile[key]" class="wrap-anywhere text-secondary" />
         </div>
       </section>
       <section v-if="hasContact" :id="sectionId('contact')" class="ui-surface scroll-mt-24 space-y-3 p-5">
-        <h2 class="text-section-heading font-semibold text-strong">{{ label('contact') }}</h2>
+        <h2 class="text-section-heading text-strong">{{ label('contact') }}</h2>
         <address v-if="profile.public_address" class="wrap-anywhere text-secondary not-italic">
           {{ [profile.public_address, profile.postal_code].filter(Boolean).join(', ') }}
         </address>
