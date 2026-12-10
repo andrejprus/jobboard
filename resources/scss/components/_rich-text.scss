@@ -2,9 +2,11 @@
   .rich-text {
     overflow-wrap: anywhere;
 
+    > div { line-height: var(--ui-line-body); }
     p { white-space: pre-wrap; }
-    :is(p, ul, ol, h2, h3, blockquote) + * { margin-block-start: var(--ui-space-3); }
+    :where(p, ul, ol, h2, h3, blockquote) + * { margin-block-start: var(--ui-prose-block-gap); }
     :is(ul, ol) { padding-inline-start: var(--ui-space-6); }
+    :where(li + li, li > :is(ul, ol)) { margin-block-start: var(--ui-prose-list-gap); }
     ul { list-style: disc; }
     ol { list-style: decimal; }
     :is(h2, h3) { font-weight: var(--ui-weight-semibold); color: var(--ui-color-text); }

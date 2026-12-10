@@ -75,10 +75,15 @@
   --text-base: var(--ui-font-body);
   --text-base--line-height: var(--ui-line-body);
   --text-sm: var(--ui-font-secondary);
+  --text-sm--line-height: var(--ui-line-secondary);
   --text-table: var(--ui-font-table);
+  --text-table--line-height: var(--ui-line-secondary);
   --text-xs: var(--ui-font-small);
+  --text-xs--line-height: var(--ui-line-secondary);
   --text-caption: var(--ui-font-secondary);
+  --text-caption--line-height: var(--ui-line-secondary);
   --text-meta: var(--ui-font-meta);
+  --text-meta--line-height: var(--ui-line-secondary);
 }
 
 :root,

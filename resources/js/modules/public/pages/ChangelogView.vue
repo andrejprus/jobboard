@@ -131,10 +131,10 @@ function clearFilters() {
           <UiHeading as="h2" :id="`changelog-${day.date}`" class="text-balance">
             <time :datetime="day.date">{{ displayDate(day.date) }}</time>
           </UiHeading>
-          <div class="min-w-0 space-y-5 lg:col-span-3">
-            <div v-for="section in day.sections" :key="section.key" class="space-y-2">
+          <div class="min-w-0 space-y-6 lg:col-span-3">
+            <div v-for="section in day.sections" :key="section.key" class="space-y-3">
               <UiHeading as="h3">{{ copy.sections[section.key] }}</UiHeading>
-              <ul class="list-disc space-y-2 ps-5 text-secondary">
+              <ul class="list-disc space-y-3 ps-5 text-secondary">
                 <li v-for="change in section.entries" :key="change.id">{{ change.text }}</li>
               </ul>
             </div>

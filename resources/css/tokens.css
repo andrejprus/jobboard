@@ -23,10 +23,13 @@
   --ui-font-table: 0.875rem;
   --ui-font-secondary: 0.875rem;
   --ui-font-meta: 0.8125rem;
-  --ui-line-body: 1.55;
-  --ui-line-heading: 1.2;
+  --ui-line-body: 1.65;
+  --ui-line-secondary: 1.5;
+  --ui-line-heading: 1.25;
   --ui-line-control: 1.25;
   --ui-line-form: 1.5;
+  --ui-prose-block-gap: 1em;
+  --ui-prose-list-gap: 0.5em;
   --ui-font-small: 0.75rem;
   --ui-weight-normal: 400;
   --ui-weight-medium: 500;

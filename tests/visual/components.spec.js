@@ -116,7 +116,7 @@ test('typographic roles keep their size and weight on desktop and mobile', async
     const story = page.locator('#storybook-root');
     const paragraph = story.getByText('System design with the backend team', { exact: true });
     await expect(paragraph).toHaveCSS('font-size', '16px');
-    await expect(paragraph).toHaveCSS('line-height', '24.8px');
+    await expect(paragraph).toHaveCSS('line-height', '26.4px');
     await expect(paragraph).toHaveCSS('font-weight', '400');
     const emphasis = story.getByText('Please join via the calendar invitation.', { exact: true });
     await expect(emphasis).toHaveCSS('font-size', '14px');

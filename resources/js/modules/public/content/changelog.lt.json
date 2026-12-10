@@ -34,6 +34,10 @@
                 {
                     "id": "page-width-matches-header",
                     "text": "Pakeitimų istorija ir kiti svetainės puslapiai dabar lygiuojami pagal antraštės kraštus. Keičiant puslapį turinys išlaiko tą patį plotį."
+                },
+                {
+                    "id": "more-space-between-text-lines",
+                    "text": "Tarp teksto eilučių, pastraipų ir sąrašo punktų palikta daugiau vietos, kad svetainės tekstą būtų lengviau skaityti ir telefone."
                 }
             ],
             "account": [
