@@ -2,12 +2,16 @@
 
 namespace App\Actions\Messaging;
 
+use App\Actions\Notifications\SendCabinetNotification;
 use App\Data\Messaging\MessageDelivery;
 use App\Data\Messaging\OutgoingMessage;
+use App\Data\Notifications\NotificationContext;
+use App\Enums\Notifications\NotificationCategory;
 use App\Models\Messaging\Conversation;
 use App\Models\Messaging\Message;
 use App\Models\Users\User;
 use App\Rules\Messaging\ValidChatAttachment;
+use App\Services\Localization\ManagedLanguage;
 use App\Services\Messaging\ChatAccess;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +21,8 @@ use Throwable;
 
 final class SendMessage
 {
+    public function __construct(private readonly SendCabinetNotification $notifications, private readonly ManagedLanguage $languages) {}
+
     public function handle(User $actor, Conversation $conversation, OutgoingMessage $input): MessageDelivery
     {
         $conversation->loadMissing(ChatAccess::RELATIONS);
@@ -60,6 +66,12 @@ final class SendMessage
                         'position' => $position, 'storage_path' => $path,
                     ]);
                 }
+
+                $contact = ChatAccess::contact($freshActor, $current);
+                $translator = $this->languages->translatorFor($contact->preferred_locale ?? app()->getLocale());
+                $companyId = $contact->isEmployer() ? ($current->jobListing?->company_id ?? $current->company_id) : null;
+                $this->notifications->handle($contact, $translator->get('jobboard_messages.message_received'), '',
+                    context: new NotificationContext(NotificationCategory::Messages, $current->id, $companyId));
 
                 return [$message, true];
             }, attempts: 5);

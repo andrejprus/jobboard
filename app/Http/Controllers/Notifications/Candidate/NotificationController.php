@@ -16,8 +16,8 @@ class NotificationController
     {
         $actor = $request->user();
         [$page, $unread] = $request->usesCursor()
-            ? $feed->cursor($actor, $request->limit(20), $request->validated('cursor'), $request->onlyUnread())
-            : $feed->paginate($actor, $request->pageNumber(), $request->onlyUnread());
+            ? $feed->cursor($actor, $request->limit(20), $request->validated('cursor'), $request->onlyUnread(), $request->category())
+            : $feed->paginate($actor, $request->pageNumber(), $request->onlyUnread(), $request->category());
 
         return new NotificationPageResource($page, $unread);
     }

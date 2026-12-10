@@ -149,6 +149,8 @@ class AccountWorkflowTest extends TestCase
 
     public function test_verification_link_requires_its_signature_and_confirms_only_the_named_account(): void
     {
+        $this->withoutVite();
+
         $user = User::factory()->unverified()->create();
         $other = User::factory()->unverified()->create();
         $url = URL::temporarySignedRoute('verification.verify', now()->addMinutes(30), [

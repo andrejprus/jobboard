@@ -20,3 +20,23 @@ it('selects plural categories for the current locale while preserving named valu
     expect([1, 2, 5, 21].map((count) => i18n.t('messages.summary', { count })))
         .toEqual(['1 письмо', '2 письма', '5 писем', '21 письмо']);
 });
+
+it('uses the original number for plural selection and the interface locale for its display', () => {
+    const i18n = createInterfaceI18n().global;
+    i18n.setLocaleMessage('ar', messageFunctions({
+        'notifications.unreadCount': '{count} notification | {count} notifications',
+        'notifications.details': 'For {name}: {count}',
+    }, 'ar', { 'notifications.unreadCount': 'en' }));
+    i18n.locale.value = 'ar';
+    const amount = new Intl.NumberFormat('ar').format(12345);
+
+    expect(i18n.t('notifications.unreadCount', { count: 12345 })).toBe(`${amount} notifications`);
+    expect(i18n.t('notifications.details', { count: 12345, name: 'Łukasz <CV>' })).toBe(`For Łukasz <CV>: ${amount}`);
+});
+
+it('keeps civil dates intact while formatting event instants in the selected calendar context', () => {
+    const options = { dateStyle: 'medium', timeZone: 'America/Los_Angeles' };
+    expect(formatDate('2026-03-15', options, 'en')).toBe('Mar 15, 2026');
+    expect(formatDate('2026-03-15T00:00:00Z', options, 'en')).toBe('Mar 14, 2026');
+    expect(formatDate('2026-02-31', options, 'en')).toBe('');
+});

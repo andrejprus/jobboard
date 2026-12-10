@@ -1,7 +1,9 @@
 <script setup>
+import '../../../scss/layouts/_workspaces.scss';
 import WorkspaceNavigationSearch from '@/components/navigation/WorkspaceNavigationSearch.vue';
-import { usePlatformUiStore } from '@/stores/platformUi';
-import LanguageSelect from '@/components/navigation/LanguageSelect.vue';
+import { usePlatformUi } from '@/composables/usePlatformUi';
+import Footer from '@/components/navigation/Footer.vue';
+import PublicHeader from '@/components/navigation/PublicHeader.vue';
 import { accountSessions } from '@/components/navigation/workspaceLinks';
 import { useLanguageStore } from '@/stores/language';
 const copy = useCopy();
@@ -10,7 +12,6 @@ import { computed, nextTick, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
-import SkipLink from '@/components/navigation/SkipLink.vue';
 import FlashNotice from '@/components/feedback/FlashNotice.vue';
 import { focusableIn, useDisclosure } from '@/composables/useDisclosure';
 import { useAuthStore } from '@/stores/auth';
@@ -30,7 +31,7 @@ const auth = useAuthStore();
 const flash = useFlashStore();
 const route = useRoute();
 const router = useRouter();
-const platform = usePlatformUiStore();
+const platform = usePlatformUi();
 const collapsedOverride = ref(null);
 const collapsed = computed({
     get: () => collapsedOverride.value ?? platform.settings.ui_sidebar_default === 'collapsed',
@@ -129,9 +130,9 @@ async function logout() {
       </div>
     </aside>
 
-    <div class="admin-body" :inert="drawerOpen">
-      <SkipLink />
-      <header class="admin-topbar workspace-topbar sticky top-0 layer-sticky flex h-14 items-center gap-3 px-4 lg:px-6">
+    <div class="admin-body flex min-h-screen flex-col" :inert="drawerOpen">
+      <PublicHeader workspace />
+      <div class="admin-topbar workspace-topbar sticky top-0 layer-sticky flex h-14 items-center gap-3 px-4 lg:px-6">
         <button
           ref="drawerToggle"
           type="button"
@@ -154,7 +155,6 @@ async function logout() {
           <div v-if="$slots.environment" data-slot="environment"><slot name="environment" /></div>
           <div v-if="$slots['system-status']" data-slot="system-status"><slot name="system-status" /></div>
 
-          <LanguageSelect />
         <div ref="menuRoot" class="relative">
             <button
               ref="menuToggle"
@@ -178,12 +178,13 @@ async function logout() {
             </div>
           </div>
         </div>
-      </header>
+      </div>
 
       <main id="main" tabindex="-1" class="admin-main px-4 py-5 focus:outline-none lg:px-6">
         <FlashNotice class="mb-4" :notices="flash.items" :label="language.text('navigation.notifications', copy.layout.notices)" :dismiss-label="language.text('navigation.dismissNotice', copy.layout.dismissNotice)" @dismiss="flash.dismiss" />
         <RouterView />
       </main>
+      <Footer />
     </div>
   </div>
 </template>

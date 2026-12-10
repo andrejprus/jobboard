@@ -26,7 +26,7 @@ const CandidatePreferencesEditor = defineAsyncComponent(() => import('@/modules/
 const CandidatePrivacyEditor = defineAsyncComponent(() => import('@/modules/settings/components/CandidatePrivacyEditor.vue'));
 const sections = { ...identitySections, ...careerSections, ...accountSections };
 const current = computed(() => typeof route.query.section === 'string' && Object.hasOwn(sections, route.query.section) ? route.query.section : 'identity');
-const { data, busy, error, refresh } = useCandidateResource(() => loadCandidateProfile({ fresh: true }));
+const { data, busy, error, errorState, refresh } = useCandidateResource(() => loadCandidateProfile({ fresh: true }));
 const { text: t } = useLanguageStore();
 const firstNameId = 'candidate-profile-first_name';
 const avatarRevision = ref(0);
@@ -56,8 +56,8 @@ watch([() => route.query.focus, busy, current], ([focus, loading, section]) => {
 </script>
 
 <template>
-    <StateBlock v-if="busy && !data" state="loading" />
-    <StateBlock v-else-if="error && !data" state="error" :message="error" :action-label="t('common.retry')" @action="refresh()" />
+    <StateBlock v-if="busy && !data" state="loading" layout="detail" />
+    <StateBlock v-else-if="error && !data" :state="errorState" :message="error" :action-label="t('common.retry')" @action="refresh()" />
     <div v-else-if="data" class="grid gap-5">
         <CandidateProfileHeader :data="data" :avatar-src="avatarSrc" @edit="edit" />
         <StateBlock v-if="error" state="error" :message="error" :action-label="t('common.retry')" @action="refresh()" />

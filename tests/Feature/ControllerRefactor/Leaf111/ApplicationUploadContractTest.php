@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\ControllerRefactor\Leaf111;
 
+use App\Enums\Resumes\ResumeTemplate;
 use App\Models\Applications\Application;
 use App\Models\Jobs\JobListing;
 use App\Notifications\Applications\JobAppliedMail;
@@ -26,7 +27,7 @@ final class ApplicationUploadContractTest extends TestCase
         Sanctum::actingAs($this->seeker());
 
         $apply = route('audience.candidate.apply', ['id' => $job->id], false);
-        $bytes = ResumeDocument::toPdf(['name' => 'Candidate'], \App\Enums\Resumes\ResumeTemplate::Classic);
+        $bytes = ResumeDocument::toPdf(['name' => 'Candidate'], ResumeTemplate::Classic);
         $applicationId = $this->postJson($apply, [
             'resume' => UploadedFile::fake()->createWithContent('cv.PDF', $bytes),
         ])->assertCreated()->json('application.id');
@@ -34,7 +35,7 @@ final class ApplicationUploadContractTest extends TestCase
         $application = Application::findOrFail($applicationId);
         $this->assertMatchesRegularExpression('~^resumes/[a-f0-9-]{36}\.pdf$~', $application->resume_path);
         $this->postJson($apply, [
-            'resume' => UploadedFile::fake()->createWithContent('duplicate.pdf', ResumeDocument::toPdf(['name' => 'Duplicate'], \App\Enums\Resumes\ResumeTemplate::Classic)),
+            'resume' => UploadedFile::fake()->createWithContent('duplicate.pdf', ResumeDocument::toPdf(['name' => 'Duplicate'], ResumeTemplate::Classic)),
         ])->assertConflict();
 
         $this->assertSame([$application->resume_path], $disk->allFiles('resumes'));

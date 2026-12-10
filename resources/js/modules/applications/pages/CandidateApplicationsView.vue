@@ -25,7 +25,7 @@ const groups = [
 const group = computed(() => groups.find(({ key }) => key === route.query.status_group)?.key ?? '');
 const jobId = computed(() => queryId(route.query.job_id));
 const applicationId = computed(() => queryId(route.query.application_id));
-const { data, meta, busy, error, refresh } = useCandidateResource((page) => listCandidateApplications({
+const { data, meta, busy, error, errorState, refresh } = useCandidateResource((page) => listCandidateApplications({
     params: {
         page,
         ...(group.value ? { status_group: group.value } : {}),
@@ -111,7 +111,7 @@ async function withdraw() {
     <p v-if="issue && !confirming" role="alert" class="mb-3 text-sm text-danger">{{ issue }}</p>
     <p v-if="notice" role="status" class="mb-3 text-sm text-success">{{ notice }}</p>
     <StateBlock v-if="busy" state="loading" />
-    <StateBlock v-else-if="error" state="error" :message="error" :action-label="t('jobs.search.retry')" @action="loadPage()" />
+    <StateBlock v-else-if="error" :state="errorState" :message="error" :action-label="t('jobs.search.retry')" @action="loadPage()" />
     <StateBlock v-else-if="!data?.length" :title="t(isFiltered ? 'applications.history.noMatches' : 'applications.ui.no-applications-yet')"
         :message="isFiltered ? undefined : t('applications.history.emptyHint')" />
     <ul v-else class="space-y-3">

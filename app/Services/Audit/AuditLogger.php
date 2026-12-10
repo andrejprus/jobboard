@@ -2,9 +2,8 @@
 
 namespace App\Services\Audit;
 
-use App\Support\Audit\MetaSanitizer;
-
 use App\Models\Audit\AuditLog;
+use App\Support\Audit\MetaSanitizer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use InvalidArgumentException;

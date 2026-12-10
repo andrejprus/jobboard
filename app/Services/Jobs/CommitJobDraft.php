@@ -65,17 +65,19 @@ final readonly class CommitJobDraft
                 'status' => JobStatus::Closed, 'is_draft' => true,
             ]);
             $existingDetails = $new ? [] : JobFormDetails::forJob($job)?->data ?? [];
-            $legacy = $new && $draft->copied_from_id !== null
-                ? $company->jobs()->find($draft->copied_from_id)
-                : $job;
+            $copySource = $new && $draft->copied_from_id !== null
+                ? $company->jobs()->with('jobFormDetails')->find($draft->copied_from_id)
+                : null;
+            $legacy = $copySource ?? $job;
+            $previousSalary = ($copySource?->jobFormDetails?->data ?? $existingDetails)['salary'] ?? [];
             $fields = $this->projection($data, $countryName);
-            if ($legacy !== null && (bool) ($data['salary']['visible'] ?? true)
+            if ((bool) ($data['salary']['visible'] ?? true)
                 && ! isset($data['salary']['min']) && ! isset($data['salary']['max'])
-                && ! isset($existingDetails['salary']['min']) && ! isset($existingDetails['salary']['max'])) {
+                && ! isset($previousSalary['min']) && ! isset($previousSalary['max'])) {
                 $fields['salary_range'] = $legacy->salary_range;
                 $fields['currency'] = $legacy->currency;
             }
-            if ($legacy !== null && $existingDetails === [] && empty($data['location']['country'])
+            if ($existingDetails === [] && empty($data['location']['country'])
                 && empty($data['location']['city_name']) && $data['work_format'] === JobWorkMode::Remote->referenceCode() && $legacy->country === null
                 && $legacy->city === null && $legacy->location !== null) {
                 $fields['location'] = $legacy->location;

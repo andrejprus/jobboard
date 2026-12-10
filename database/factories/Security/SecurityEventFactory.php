@@ -2,9 +2,9 @@
 
 namespace Database\Factories\Security;
 
+use App\Enums\Security\SecurityEventType;
 use App\Models\Security\SecurityEvent;
 use App\Models\Users\User;
-use App\Enums\Security\SecurityEventType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

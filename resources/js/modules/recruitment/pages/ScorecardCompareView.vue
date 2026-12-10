@@ -12,7 +12,7 @@ const template = ref('');
 const ids = computed(() => typeof route.query.application_ids === 'string'
     ? route.query.application_ids.split(',').filter((id) => /^[1-9]\d*$/.test(id)) : []);
 const { data: templates, scoped } = useWorkspaceData('/scorecards/templates');
-const { data: scores, loading, error, load } = useWorkspaceData(
+const { data: scores, loading, error, errorState, load } = useWorkspaceData(
     () => template.value && ids.value.length >= 2 ? '/scorecards/compare' : null,
     { filters: () => ({ template_id: template.value, application_ids: ids.value }) },
 );
@@ -28,7 +28,7 @@ const { text: uiText } = useLanguageStore();
   <FormField v-if="ids.length >= 2" class="mb-5 max-w-xs" :label="uiText('employer.ui.template')">
     <FormSelect v-model="template" :options="templates ?? []" :placeholder="uiText('employer.ui.choose-a-template')" />
   </FormField>
-  <WorkspaceStatus :loading="loading" :error="error" @retry="load">
+  <WorkspaceStatus :loading="loading" :error="error" :error-state="errorState" @retry="load">
     <div :class="panel" class="overflow-x-auto">
       <table v-if="scores?.length" class="w-full divide-y divide-subtle text-left text-sm">
         <caption class="sr-only">{{ uiText('employer.scorecards.evaluatorGrouping') }}</caption>

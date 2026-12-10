@@ -1,8 +1,9 @@
 <script setup>
-import { validationErrors } from '@/components/forms/validationErrors';
+import { useFieldValidation, validationErrors } from '@/components/forms/validationErrors';
 import { computed, reactive, ref } from 'vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormError from '@/components/forms/FormError.vue';
+import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
@@ -38,6 +39,7 @@ const position = ref({ country: props.trail[0]?.code ?? null, region: props.trai
 const selectedCountry = ref(props.trail[0] ?? null);
 const busy = ref(false);
 const errors = ref({});
+const validation = useFieldValidation(errors);
 const notice = ref('');
 const edit = computed(() => Boolean(props.record.id));
 const kindDefinition = {
@@ -132,35 +134,38 @@ async function submit() {
         :close-label="text('close')" :busy="busy" @close="emit('close')">
         <form class="space-y-4" @submit.prevent="submit">
             <UiBreadcrumbs :items="crumbs" :label="text('breadcrumb')" />
-            <FormField v-if="!edit && kind !== 'country'" :label="text('location')"
+            <FormErrorSummary :errors="errors" :field-ids="{ country_id: 'geography-editor-country', region_id: 'geography-editor-region' }" focus-on-error />
+            <FormField v-if="!edit && kind !== 'country'" id="geography-editor-country" :label="text('location')" :loading="busy"
                 :error="[...(errors.country_id ?? []), ...(errors.region_id ?? [])]">
-                <FormLocationSelect v-model="position"
+                <FormLocationSelect v-model="position" region-id="geography-editor-region"
                     :max-level="kind === 'region' ? 'country' : 'region'" :required-level="kind === 'region' ? 'country' : 'region'"
                     required @selection-change="onSelection" />
             </FormField>
             <div class="grid gap-3 sm:grid-cols-2">
-                <FormField v-for="key in fields" :key="key" :label="text(descriptors[key].labelKey)"
+                <FormField v-for="key in fields" :key="key" :name="key" :loading="busy" :label="text(descriptors[key].labelKey)"
                     :error="errors[key]" :required="descriptors[key].required" :readonly="edit && key === 'code'">
                     <FormInput v-model.trim="form[key]" :type="descriptors[key].type" :maxlength="descriptors[key].maxlength"
                         :min="descriptors[key].min" :max="descriptors[key].max" :step="descriptors[key].step" />
                 </FormField>
             </div>
             <div class="flex flex-col gap-2">
-                <FormCheckbox v-for="key in flags" :key="key" v-model="form[key]" :label="text(flagLabels[key])" />
+                <FormField v-for="key in flags" :key="key" :name="key" :error="errors[key]" :loading="busy">
+                    <FormCheckbox v-model="form[key]" :label="text(flagLabels[key])" />
+                </FormField>
             </div>
-            <details>
+            <details :open="Object.keys(errors).some((key) => key.startsWith('labels.')) || undefined">
                 <summary class="cursor-pointer rounded text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{{ text('labels') }}</summary>
                 <div class="mt-2 grid gap-3 sm:grid-cols-2">
                     <FormField v-for="language in translationLocales" :key="language"
-                        :label="languageName(language)" :error="errors[`labels.${language}`]">
+                        :name="`labels.${language}`" :loading="busy" :label="languageName(language)" :error="errors[`labels.${language}`]">
                         <FormInput v-model.trim="labels[language]" maxlength="150" />
                     </FormField>
                 </div>
             </details>
-            <FormField :label="text('aliases')" :error="errors.alternate_names">
+            <FormField name="alternate_names" :label="text('aliases')" :loading="busy" :error="validation.messages('alternate_names')">
                 <FormTextarea v-model="aliases" rows="3" />
             </FormField>
-            <FormError v-if="notice" :messages="[notice, ...Object.values(errors).flat()]" />
+            <FormError v-if="notice && !Object.keys(errors).length" :messages="notice" />
             <div class="flex flex-wrap justify-end gap-2">
                 <UiButton variant="secondary" :disabled="busy" @click="emit('close')">{{ text('cancel') }}</UiButton>
                 <UiButton type="submit" :loading="busy" :loading-label="text('loading')">{{ text('save') }}</UiButton>

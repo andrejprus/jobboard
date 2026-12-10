@@ -1,5 +1,5 @@
 import { onMounted, onScopeDispose, ref, watch } from 'vue';
-import { listCompanyMemberships } from '@/modules/companies/api';
+import type { listCompanyMemberships } from '@/modules/companies/api';
 import { useAuthStore } from '@/stores/auth';
 
 type Memberships = Awaited<ReturnType<typeof listCompanyMemberships>>;
@@ -20,6 +20,8 @@ export function useCompanyMemberships() {
         const request = new AbortController();
         pending = request;
         try {
+            const { listCompanyMemberships } = await import('@/modules/companies/api');
+            if (request.signal.aborted) return;
             const response = await listCompanyMemberships({ signal: request.signal });
             if (request.signal.aborted) return;
             companies.value = Array.isArray(response.data) ? response.data : [];

@@ -10,6 +10,8 @@ class WebRoutesTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const string SPA_MOUNT = '<div id="app"';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -22,13 +24,13 @@ class WebRoutesTest extends TestCase
     {
         $this->get($uri)
             ->assertOk()
-            ->assertSee('<div id="app"></div>', false)
+            ->assertSee(self::SPA_MOUNT, false)
             ->assertSee('<title>'.e(config('app.name')).'</title>', false);
     }
 
     public function test_spa_pages_are_served_by_the_catch_all_route(): void
     {
-        foreach (['/', '/jobs', '/jobs/some-slug', '/login', '/register', '/profile', '/employer/dashboard', '/chat/12'] as $uri) {
+        foreach (['/', '/jobs', '/login', '/register', '/profile', '/employer/dashboard', '/chat/12'] as $uri) {
             $this->assertServesSpa($uri);
         }
     }
@@ -47,7 +49,6 @@ class WebRoutesTest extends TestCase
             'slug' => 'platform',
             'description' => '<p>Build and support a reliable hiring platform.</p>',
         ]);
-        $draft = JobListing::factory()->create(['title' => 'Internal recruitment draft', 'is_draft' => true]);
         $closed = JobListing::factory()->create(['title' => 'Closed role', 'status' => 'closed']);
         $site = e(config('app.name'));
 
@@ -55,11 +56,111 @@ class WebRoutesTest extends TestCase
             ->assertSee("<title>Platform &amp; infrastructure · $site</title>", false)
             ->assertSee('<meta name="description" content="Build and support a reliable hiring platform." />', false)
             ->assertSee('<link rel="canonical" href="'.url('/jobs/platform').'" />', false);
-        foreach (["/jobs/{$draft->slug}", "/jobs/{$closed->slug}", '/employer/dashboard', '/candidate/profile', '/admin'] as $uri) {
+        foreach (["/jobs/{$closed->slug}", '/employer/dashboard', '/candidate/profile', '/admin'] as $uri) {
             $this->get($uri)->assertOk()
                 ->assertSee('<meta name="robots" content="noindex, follow" />', false)
                 ->assertSee("<title>$site</title>", false);
         }
+    }
+
+    public function test_unavailable_vacancy_urls_return_a_404_with_the_vue_shell(): void
+    {
+        $draft = JobListing::factory()->draft()->create();
+        $expired = JobListing::factory()->published()->create(['expires_at' => now()->subDay()]);
+        $hidden = JobListing::factory()->published()->create(['moderation_status' => 'hidden']);
+        $paused = JobListing::factory()->published()->create(['paused_at' => now()]);
+        $archived = JobListing::factory()->published()->create(['archived_at' => now()]);
+
+        foreach (['missing-role', $draft->slug, $expired->slug, $hidden->slug, $paused->slug, $archived->slug] as $slug) {
+            $this->get('/jobs/'.$slug)->assertNotFound()->assertSee(self::SPA_MOUNT, false)
+                ->assertSee('<meta name="robots" content="noindex, follow" />', false)
+                ->assertDontSee('rel="canonical"', false)->assertDontSee('application/ld+json', false);
+        }
+    }
+
+    public function test_job_posting_markup_uses_visible_locations_and_earliest_deadline(): void
+    {
+        $this->freezeTime();
+        $deadline = now()->addDay()->toIso8601String();
+        $job = JobListing::factory()->published()->create([
+            'title' => 'Platform engineer', 'description' => "Build a reliable platform.\nSupport the engineering team.",
+            'expires_at' => now()->addDays(2),
+        ]);
+        $details = $job->jobFormDetails()->create(['data' => [
+            'work_format' => 'hybrid',
+            'location' => ['country' => 'LT', 'city_name' => 'Vilnius', 'address' => 'Central office', 'latitude' => 54.6872],
+            'additional_locations' => [['country' => 'LV', 'city_name' => 'Rīga', 'address' => 'Private internal address']],
+            'contact' => ['visibility' => 'internal', 'email' => 'private-office@example.test'],
+            'conditions' => ['application_deadline' => $deadline],
+        ]]);
+        $path = '/jobs/'.$job->slug;
+        $page = $this->get($path.'?source=listing')->assertOk()
+            ->assertDontSee('private-office@example.test')->assertDontSee('Private internal address');
+        $data = $this->jobPosting($page->getContent());
+        $this->assertSame('JobPosting', $data['@type']);
+        $this->assertSame(url($path), $data['url']);
+        $this->assertSame('Platform engineer', $data['title']);
+        $this->assertSame($job->company->name, $data['hiringOrganization']['name']);
+        $this->assertSame($job->published_at->toAtomString(), $data['datePosted']);
+        $this->assertSame(now()->addDay()->getTimestamp(), strtotime($data['validThrough']));
+        $this->assertSame(['LT', 'LV'], array_column(array_column($data['jobLocation'], 'address'), 'addressCountry'));
+        $this->assertSame(['Vilnius', 'Rīga'], array_column(array_column($data['jobLocation'], 'address'), 'addressLocality'));
+        $this->assertSame('Central office', $data['jobLocation'][0]['address']['streetAddress']);
+        $this->assertArrayNotHasKey('geo', $data['jobLocation'][0]);
+        $this->assertArrayNotHasKey('jobLocationType', $data);
+        $this->assertStringContainsString('Support the engineering team.', $data['description']);
+
+        $details->update(['data' => [...$details->data, 'work_format' => 'remote', 'location' => ['remote_countries' => ['LT', 'LV']]]]);
+        $remote = $this->jobPosting($this->get($path)->assertOk()->getContent());
+        $this->assertSame('TELECOMMUTE', $remote['jobLocationType']);
+        $this->assertSame(['LT', 'LV'], array_column($remote['applicantLocationRequirements'], 'identifier'));
+
+        $details->update(['data' => [...$details->data, 'location' => ['remote_countries' => ['XX']]]]);
+        $this->get($path)->assertOk()->assertDontSee('application/ld+json');
+        $details->update(['data' => [...$details->data, 'location' => ['remote_countries' => ['LT']]]]);
+
+        $this->travel(25)->hours();
+        $this->get($path)->assertOk()->assertDontSee('application/ld+json');
+        $job->update(['status' => 'closed']);
+        $this->get($path)->assertOk()->assertDontSee('application/ld+json');
+    }
+
+    private function jobPosting(string $html): array
+    {
+        $match = preg_match('~<script type="application/ld\+json">\s*(.*?)\s*</script>~s', $html, $parts);
+        $this->assertSame(1, $match);
+
+        return json_decode($parts[1], true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    public function test_sitemap_indexes_the_public_site_and_bounded_shards_of_available_vacancies(): void
+    {
+        $open = JobListing::factory()->published()->create(['id' => 999, 'slug' => 'public-role']);
+        $anotherShard = JobListing::factory()->published()->create(['id' => 2001, 'slug' => 'second-role']);
+        JobListing::factory()->draft()->create(['slug' => 'private-vacancy']);
+        JobListing::factory()->published()->create(['slug' => 'hidden-vacancy', 'moderation_status' => 'hidden']);
+        JobListing::factory()->published()->create(['slug' => 'expired-vacancy', 'expires_at' => now()->subDay()]);
+        JobListing::factory()->published()->create(['slug' => 'closed-vacancy', 'status' => 'closed']);
+
+        $this->get('/robots.txt')->assertOk()->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
+            ->assertSee('Sitemap: '.url('/sitemap.xml'), false);
+
+        $index = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
+        $sitemaps = simplexml_load_string($index->getContent());
+        $this->assertSame('sitemapindex', $sitemaps->getName());
+        $this->assertSame([url('/sitemap-pages.xml'), url('/sitemap-jobs-1.xml'), url('/sitemap-jobs-2001.xml')],
+            array_map(fn (\SimpleXMLElement $entry) => (string) $entry->loc, iterator_to_array($sitemaps->sitemap, false)));
+
+        $pages = simplexml_load_string($this->get('/sitemap-pages.xml')->assertOk()->getContent());
+        $this->assertSame('urlset', $pages->getName());
+        $this->assertContains(url('/jobs'), array_map(fn (\SimpleXMLElement $entry) => (string) $entry->loc, iterator_to_array($pages->url, false)));
+
+        $this->get('/sitemap-jobs-1.xml')->assertOk()->assertSee(url('/jobs/'.$open->slug), false)->assertDontSee($anotherShard->slug);
+        $this->get('/sitemap-jobs-2001.xml')->assertOk()->assertSee(url('/jobs/'.$anotherShard->slug), false)
+            ->assertDontSee('private-vacancy')->assertDontSee('hidden-vacancy')->assertDontSee('expired-vacancy')->assertDontSee('closed-vacancy');
+        $this->get('/sitemap-jobs-1001.xml')->assertNotFound();
+        $this->get('/sitemap-jobs-2.xml')->assertNotFound();
+        $this->get('/sitemap-jobs-unknown.xml')->assertNotFound();
     }
 
     public function test_reserved_prefixes_are_not_served_by_the_spa(): void
@@ -69,15 +170,15 @@ class WebRoutesTest extends TestCase
         $this->getJson('/api/does-not-exist')->assertNotFound()->assertJsonStructure(['message']);
         $this->get('/sanctum')->assertNotFound();
         $this->get('/storage')->assertNotFound();
-        // Laravel's own local-disk route answers /storage/... (403 without a signature), never the SPA.
+        // Laravel's local-disk route renders an HTTP error instead of serving a public page.
         $storage = $this->get('/storage/resumes/missing.pdf');
         $this->assertContains($storage->getStatusCode(), [403, 404]);
-        $this->assertStringNotContainsString('<div id="app"></div>', (string) $storage->getContent());
+        $storage->assertSee('id="http-error" data-status="'.$storage->getStatusCode().'"', false);
 
         $this->get('/sanctum/csrf-cookie')->assertNoContent()->assertCookie('XSRF-TOKEN');
 
         $health = $this->get('/up');
         $health->assertOk();
-        $this->assertStringNotContainsString('<div id="app"></div>', $health->getContent());
+        $this->assertStringNotContainsString(self::SPA_MOUNT, $health->getContent());
     }
 }

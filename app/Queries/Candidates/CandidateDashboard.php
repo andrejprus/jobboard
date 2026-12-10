@@ -58,7 +58,7 @@ final class CandidateDashboard
             ->where('recruitment_interviews.starts_at', '>=', now())
             ->whereIn('recruitment_interviews.status', ['invited', 'accepted', 'reschedule_requested']);
         $offers = $this->offers->candidateSummaries($user);
-        $notifications = $this->notifications->for($user);
+        $notifications = $this->notifications->enabled($user);
 
         return [
             'completion' => $career['completion'],

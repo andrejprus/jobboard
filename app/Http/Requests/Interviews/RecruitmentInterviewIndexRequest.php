@@ -15,6 +15,9 @@ final class RecruitmentInterviewIndexRequest extends CompanyRecruitmentRequest
             'include' => FluentRule::field()->missing(),
             'page' => Fields::page(),
             'organizer_id' => FluentRule::integer()->nullable()->min(1),
+            'participant_id' => Fields::id()->nullable(),
+            'application_id' => Fields::id()->nullable(),
+            'view_timezone' => Fields::text(80)->nullable()->rule('timezone:all_with_bc'),
             ...PeriodFilters::rules($this->filled('from')),
         ];
     }

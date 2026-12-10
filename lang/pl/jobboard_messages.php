@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'message_received' => 'Nowa wiadomość',
     'alert_delete_forbidden' => 'Możesz usunąć tylko własne powiadomienia o CV.',
     'company_access_forbidden' => 'Nie masz dostępu do tej firmy.',
     'company_selection_required' => 'Wybierz firmę, aby korzystać z tego obszaru roboczego.',

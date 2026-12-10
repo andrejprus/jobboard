@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { registerCandidate, signIn } from './helpers';
+import { registerCandidate, signIn, horizontalOverflow } from './helpers';
 
 test('a vacancy presents its sections, related vacancies and mobile actions', async ({ context, page }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -13,6 +13,13 @@ test('a vacancy presents its sections, related vacancies and mobile actions', as
     await registerCandidate(page, 'vacancy-detail-browser@example.test');
     await page.goto(path);
 
+    const posting = JSON.parse(await page.locator('head script[type="application/ld+json"]').textContent());
+    expect(posting).toMatchObject({
+        '@type': 'JobPosting', title: job.title, url: new URL(path, page.url()).href,
+        jobLocation: [{ address: { addressLocality: 'Vilnius', addressCountry: 'LT' } }],
+    });
+    expect(posting.jobLocationType).toBeUndefined();
+
     const breadcrumbs = page.getByRole('navigation', { name: 'Vacancy navigation' });
     await expect(breadcrumbs.getByText(job.title)).toHaveAttribute('aria-current', 'page');
     await expect(breadcrumbs.getByRole('link', { name: job.category })).toHaveAttribute('href', `/job-categories/categories/${job.category_id}`);
@@ -20,6 +27,10 @@ test('a vacancy presents its sections, related vacancies and mobile actions', as
     await expect(page.getByTestId('job-detail-header').getByText('Vilnius, Lithuania')).toBeVisible();
     await expect(page.getByTestId('job-detail-header').getByText('Verified company', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Responsibilities' })).toBeVisible();
+    await expect(page.getByText('Commercial PHP experience.', { exact: true })).toBeVisible();
+    await expect(page.getByTestId('job-benefits').getByText('Professional development budget')).toBeVisible();
+    await expect(page.getByText('Meet the team and review a practical task.', { exact: true })).toBeVisible();
+    await expect(page.getByRole('listitem').getByText('Laravel', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Salary and compensation' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Work schedule' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Work format' })).toBeVisible();
@@ -80,7 +91,7 @@ test('a vacancy presents its sections, related vacancies and mobile actions', as
     expect((await sent).status()).toBe(201);
     await expect(report.getByRole('status')).toBeVisible();
 
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    expect(await horizontalOverflow(page)).toBe(0);
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(sticky).toBeHidden();
     await expect(page.getByTestId('job-detail-sidebar').getByRole('heading', { name: 'Vacancy overview' })).toBeVisible();
@@ -102,10 +113,30 @@ test('a vacancy deep link focuses the sign-in action for a report on a narrow sc
     expect(link.searchParams.get('redirect')).toBe(path);
     await expect(page.getByTestId('guest').getByRole('link', { name: 'Register', exact: true })).toBeVisible();
     await expect(page.getByTestId('job-mobile-apply')).toBeHidden();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    expect(await horizontalOverflow(page)).toBe(0);
 });
 
-test('vacancy actions stay before the description on small screens and the sidebar sticks only when it fits', async ({ page }) => {
+test('a vacancy with a legacy work format follows the selected locale', async ({ page }) => {
+    const response = await page.request.get('/api/v1/public/jobs?q=Platform+Engineer+E2E');
+    const { data: [job] } = await response.json();
+    const path = `/jobs/${job.slug}`;
+    await page.route((url) => url.pathname === `/api${path}`, async (route) => {
+        const response = await route.fetch();
+        const payload = await response.json();
+        payload.data.type = 'Remote';
+        delete payload.data.form.work_format;
+        await route.fulfill({ response, json: payload });
+    });
+    await page.goto(path);
+    const header = page.getByTestId('job-detail-header');
+    await expect(header.getByText('Remote', { exact: true })).toBeVisible();
+    await page.getByTestId('interface-language').selectOption('lt');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'lt');
+    await expect(header.getByText('Nuotolinis darbas', { exact: true })).toBeVisible({ timeout: 5000 });
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+});
+
+test('vacancy actions stay before the description on small screens and the sidebar sticks only when it fits', async ({ page }, testInfo) => {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     const response = await page.request.get('/api/v1/public/jobs?q=Platform+Engineer+E2E');
@@ -116,12 +147,22 @@ test('vacancy actions stay before the description on small screens and the sideb
     const sidebar = page.getByTestId('job-detail-sidebar');
     const text = page.getByRole('heading', { name: 'Job description', exact: true });
 
-    for (const width of [320, 360, 375, 390, 414, 480, 640, 768, 1024, 1280, 1440, 1920, 2560]) {
-        await page.setViewportSize({ width, height: 900 });
-        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    const sizes = [
+        [320, 568], [360, 800], [375, 900], [390, 844], [414, 900], [430, 932], [480, 900],
+        [640, 900], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440],
+    ];
+    for (const [width, height] of sizes) {
+        await page.setViewportSize({ width, height });
+        await expect.poll(() => horizontalOverflow(page)).toBe(0);
         const side = await sidebar.boundingBox();
         const article = await text.boundingBox();
         if (width < 1024) expect(side.y).toBeLessThan(article.y);
+        if ([390, 768, 1440].includes(width)) {
+            const name = `vacancy-${width}x${height}.png`;
+            const path = testInfo.outputPath(name);
+            await page.screenshot({ path, animations: 'disabled' });
+            await testInfo.attach(name, { path, contentType: 'image/png' });
+        }
     }
 
     await page.setViewportSize({ width: 1440, height: 900 });

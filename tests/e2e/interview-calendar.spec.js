@@ -1,0 +1,118 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { signIn, horizontalOverflow } from './helpers';
+import { anonymousJob, jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
+
+function dayAfter(days) {
+    return new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+}
+
+const calendarViewports = [
+    [320, 568], [360, 800], [390, 844], [430, 932], [768, 1024], [1024, 768],
+    [1280, 800], [1440, 900], [1920, 1080], [2560, 1440],
+];
+
+test('recruiter schedules, confirms, reschedules and cancels an interview across time zones', async ({ page, browser, request, baseURL }, testInfo) => {
+    const jobTitle = 'Calendar Browser Vacancy';
+    const interviewTitle = 'Platform walkthrough';
+    const message = 'Bring a short example from your recent work.';
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await signIn(page, 'employer', '/employer/calendar');
+    const job = await publishFixtureVacancy(page, jobTitle);
+    const listing = await anonymousJob(request, jobTitle);
+    const context = await browser.newContext({ baseURL, timezoneId: 'America/New_York' });
+    try {
+        const candidate = await context.newPage();
+        candidate.on('pageerror', (error) => errors.push(error.message));
+        await signIn(candidate, 'seeker', `/jobs/${listing.slug}?action=apply`);
+        const submitted = responseFor(candidate, 'POST', `/api/v1/candidate/jobs/${job.id}/apply`);
+        await candidate.getByRole('checkbox', { name: /confirm that these details/i }).check();
+        await candidate.getByRole('button', { name: 'Submit application' }).click();
+        const { application } = await jsonFrom(await submitted, 201);
+
+        await page.goto(`/employer/calendar?application_id=${application.id}`);
+        const main = page.getByRole('main');
+        await expect(main.locator('#interview-zone')).toHaveCount(0);
+        await main.getByLabel(/Interview title/).fill(interviewTitle);
+        const language = page.getByTestId('interface-language');
+        await language.selectOption('lt');
+        await expect(page.locator('html')).toHaveAttribute('lang', 'lt');
+        await expect(main.locator('#interview-type option[value="onsite"]')).toHaveText('Gyvai');
+        await expect(main.locator('#interview-type')).toHaveValue('online');
+        await expect(main.locator('#interview-title')).toHaveValue(interviewTitle);
+        await language.selectOption('en');
+        await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+        await main.getByLabel(/Start/).fill(dayAfter(4) + 'T09:30');
+        await main.getByLabel(/End/).fill(dayAfter(4) + 'T10:30');
+        await main.getByLabel(/Meeting link/).fill('https://meet.example/calendar');
+        await main.getByLabel('Message for the candidate').fill(message);
+        const scheduled = responseFor(page, 'POST', '/api/v1/employer/interviews');
+        await main.getByRole('button', { name: 'Send invitation' }).click();
+        const { data: interview } = await jsonFrom(await scheduled, 201);
+        const expectedSchedule = await page.evaluate((date) => ({
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            start: new Date(date).toISOString(),
+        }), dayAfter(4) + 'T09:30');
+        expect(interview.timezone).toBe(expectedSchedule.timezone);
+        expect(Date.parse(interview.starts_at)).toBe(Date.parse(expectedSchedule.start));
+
+        const card = main.getByTestId('interview').filter({ hasText: interviewTitle });
+        await expect(card.getByText(/^Online/)).toBeVisible();
+        await candidate.goto(`/candidate/interviews?interview_id=${interview.id}`);
+        await expect(candidate.getByRole('heading', { name: interviewTitle })).toBeVisible();
+        await expect(candidate.getByText(message, { exact: true })).toBeVisible();
+        const expectedTime = await candidate.evaluate((iso) => new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso)), interview.starts_at);
+        await expect(candidate.locator('time[datetime="' + interview.starts_at + '"]')).toHaveText(expectedTime);
+        await expect(candidate.getByText('Online', { exact: true })).toBeVisible();
+
+        for (const [view, name] of [[page, 'employer'], [candidate, 'candidate']]) {
+            for (const [width, height] of calendarViewports) {
+                await view.setViewportSize({ width, height });
+                await expect.poll(() => horizontalOverflow(view)).toBe(0);
+                if ([390, 768, 1440].includes(width)) {
+                    const filename = `${name}-${width}x${height}.png`;
+                    const path = testInfo.outputPath(filename);
+                    await view.evaluate(() => window.scrollTo(0, 0));
+                    await view.screenshot({ path, animations: 'disabled' });
+                    await testInfo.attach(filename, { path, contentType: 'image/png' });
+                }
+                if ([320, 1440].includes(width)) {
+                    const audit = await new AxeBuilder({ page: view }).include('main')
+                        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+                    expect(audit.violations, `${name} at ${width}px`).toEqual([]);
+                }
+            }
+            await view.setViewportSize({ width: 1440, height: 900 });
+        }
+        await candidate.getByRole('button', { name: 'Confirm', exact: true }).click();
+        await expect(candidate.getByText('Confirmed', { exact: true })).toBeVisible();
+
+        await page.reload();
+        await expect(card).toContainText('Confirmed');
+        await card.getByRole('button', { name: 'Reschedule', exact: true }).click();
+        await main.getByLabel(/Start/).fill(dayAfter(5) + 'T11:00');
+        await main.getByLabel(/End/).fill(dayAfter(5) + 'T12:00');
+        const rescheduled = responseFor(page, 'PATCH', `/api/v1/employer/interviews/${interview.id}`);
+        await main.getByRole('button', { name: 'Send new time' }).click();
+        expect((await jsonFrom(await rescheduled)).data.status).toBe('invited');
+
+        await card.getByRole('button', { name: 'Cancel interview' }).click();
+        const cancel = page.getByRole('alertdialog', { name: 'Cancel interview' });
+        await cancel.getByRole('button', { name: 'Cancel interview' }).click();
+        await expect(card.getByText('Cancelled', { exact: true })).toBeVisible();
+
+        await page.setViewportSize({ width: 390, height: 844 });
+        await card.getByRole('button', { name: 'Interview history' }).click();
+        const history = page.getByRole('dialog', { name: 'Interview history' });
+        await expect(history.getByText('Candidate responded', { exact: true })).toBeVisible();
+        await expect(history.getByText('Interview updated', { exact: true })).toBeVisible();
+        await expect(history.getByText('Interview scheduled', { exact: true }).first()).toBeVisible();
+        expect(await horizontalOverflow(page)).toBe(0);
+        expect((await new AxeBuilder({ page }).include('dialog')
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
+        expect(errors).toEqual([]);
+    } finally {
+        await context.close();
+    }
+});

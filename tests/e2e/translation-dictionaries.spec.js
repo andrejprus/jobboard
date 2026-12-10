@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { sessionHeaders, signIn } from './helpers';
+import { sessionHeaders, signIn, horizontalOverflow } from './helpers';
 
 const workspace = '/admin/translation-dictionaries';
 const api = '/api/v1';
@@ -88,6 +88,7 @@ test('publishes a nested dictionary description and keeps a safe editor at 320 p
     await findReference(page, 'subcategories', child.code);
     const baseline = await publicReference(page, 'subcategories', child.code);
     expect(baseline.parent_id).toBe(parent.registry_id);
+    await page.getByRole('list', { name: 'Dictionary translations' }).locator('summary').filter({ hasText: child.name }).click();
     await page.getByRole('button', { name: 'Open · Edit Description for Freshwater field work', exact: true }).click();
     const editor = page.getByRole('dialog', { name: 'Translation editor' });
     const source = editor.getByText('Study freshwater habitats.', { exact: true }).first();
@@ -102,7 +103,7 @@ test('publishes a nested dictionary description and keeps a safe editor at 320 p
     const audit = await new AxeBuilder({ page }).include('[data-test="translation-editor"]')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(audit.violations).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    expect(await horizontalOverflow(page)).toBe(0);
 
     const description = 'Gėlavandenių buveinių tyrimai.';
     await target.fill(description);

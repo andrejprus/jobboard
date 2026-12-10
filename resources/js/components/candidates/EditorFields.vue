@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { defineAsyncComponent, computed, ref, watch } from 'vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormDatePicker from '@/components/forms/FormDatePicker.vue';
 import FormEmailInput from '@/components/forms/FormEmailInput.vue';
@@ -12,7 +12,6 @@ import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import FormMultiSelect from '@/components/forms/FormMultiSelect.vue';
 import FormNumberInput from '@/components/forms/FormNumberInput.vue';
 import FormPhoneInput from '@/components/forms/FormPhoneInput.vue';
-import FormRichTextEditor from '@/components/forms/FormRichTextEditor.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import FormSkillsSelect from '@/components/forms/FormSkillsSelect.vue';
 import FormTagInput from '@/components/forms/FormTagInput.vue';
@@ -21,6 +20,8 @@ import { fetchReferenceOptions } from '@/components/forms/formCatalog';
 import { richTextPlain } from '@/components/forms/richTextContent';
 import { useLanguageStore } from '@/stores/language';
 import ProfileEvidenceSelect from './ProfileEvidenceSelect.vue';
+
+const FormRichTextEditor = defineAsyncComponent(() => import('@/components/forms/FormRichTextEditor.vue'));
 
 const props = defineProps({
     fields: { type: Array, required: true },

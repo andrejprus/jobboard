@@ -16,7 +16,7 @@ const route = useRoute();
 const page = ref(1);
 const deleting = ref(null);
 watch(() => route.query.company_id, () => { page.value = 1; deleting.value = null; });
-const { data, meta, loading, error, load, params, scoped } = useWorkspaceData('/saved-searches', { filters: () => ({ page: page.value }) });
+const { data, meta, loading, error, errorState, load, params, scoped } = useWorkspaceData('/saved-searches', { filters: () => ({ page: page.value }) });
 const { saving, problem, notice, submit } = useOperation();
 const { text: t } = useLanguageStore();
 
@@ -37,7 +37,7 @@ function remove() {
     <template #actions><RouterLink :to="scoped('/employer/candidate-search')" :class="secondaryButton">{{ t('navigation.employer.candidate-search') }}</RouterLink></template>
   </PageHeader>
   <OperationNotice :notice="notice" :problem="problem" />
-  <WorkspaceStatus :loading="loading" :error="error" @retry="load">
+  <WorkspaceStatus :loading="loading" :error="error" :error-state="errorState" @retry="load">
     <ul v-if="data?.length" :class="panel" class="divide-y divide-subtle">
       <li v-for="search in data" :key="search.id" class="flex flex-wrap items-start justify-between gap-3 py-3">
         <div class="min-w-0 wrap-anywhere">

@@ -3,7 +3,6 @@
 namespace App\Http\Resources\Jobs;
 
 use App\Models\Jobs\JobListing;
-use App\Support\Jobs\ScreeningQuestions;
 use Illuminate\Http\Request;
 
 class JobPublicResource extends JobListResource
@@ -26,10 +25,14 @@ class JobPublicResource extends JobListResource
             'is_public' => $this->when(array_key_exists('moderation_status', $this->getAttributes()), fn () => $this->isPubliclyVisible()),
             'accepts_applications' => $this->when(array_key_exists('moderation_status', $this->getAttributes()),
                 fn () => $this->acceptsApplications($form['conditions']['application_deadline'] ?? null)),
-            'screening_questions' => $form !== null ? ScreeningQuestions::publicDefinition($data['screening_questions']) : $data['screening_questions'],
             'form' => $this->whenNotNull($form),
             'taxonomy' => $this->whenLoaded('publicTaxonomy', fn ($taxonomy) => $taxonomy
                 ->map(fn (array $node) => JobDiscoveryResource::node($node['kind'], $node['entry'], app()->getLocale()))),
         ];
+    }
+
+    protected function preservesLegacyScreeningStrings(): bool
+    {
+        return ! $this->relationLoaded('jobFormDetails') || $this->jobFormDetails === null;
     }
 }

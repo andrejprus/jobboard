@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Messaging;
 
 use App\Data\Messaging\OutgoingMessage;
+use App\Enums\Identity\UserRole;
 use App\Rules\Fields;
 use App\Services\Messaging\ChatAccess;
 use Illuminate\Foundation\Http\FormRequest;
@@ -34,7 +35,7 @@ final class StartConversationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'seeker_id' => FluentRule::integer()->required()->exists('users', 'id', fn (Exists $rule) => $rule->where('role', \App\Enums\Identity\UserRole::Seeker->value)->where('is_admin', false)->whereNull('blocked_at')),
+            'seeker_id' => FluentRule::integer()->required()->exists('users', 'id', fn (Exists $rule) => $rule->where('role', UserRole::Seeker->value)->where('is_admin', false)->whereNull('blocked_at')),
             'job_listing_id' => FluentRule::integer()->nullable()->exists('job_listings', 'id'),
             ...$this->companyRules(),
             'message' => Fields::text(10000)->required(),

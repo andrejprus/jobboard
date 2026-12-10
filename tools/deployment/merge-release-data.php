@@ -151,6 +151,7 @@ function deploymentDataWriteFiles(string $table, array $row, array $files, strin
             if ($value !== null && ($value === false || ! hash_equals(hash_file('sha256', $target), hash('sha256', $value)))) {
                 throw new DeploymentDataConflict('file-content');
             }
+
             continue;
         }
         if ($value === null || $value === false) {

@@ -3,8 +3,8 @@
 namespace Tests\Feature\Cabinets\Admin;
 
 use App\Models\Applications\Application;
-use App\Models\JobCategories\Category;
 use App\Models\Companies\Company;
+use App\Models\JobCategories\Category;
 use App\Models\Jobs\JobListing;
 use App\Models\Messaging\Message;
 use App\Models\Moderation\Report;

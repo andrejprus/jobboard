@@ -1,4 +1,4 @@
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, spyOn, userEvent, waitFor, within } from 'storybook/test';
 import api from '@/api/client';
 import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import { fieldStates, mobile, renderControl } from './examples';
@@ -28,13 +28,11 @@ export default {
         modelValue: { country: 'LT', region: 11, city: 101 },
     },
     beforeEach() {
-        const interceptor = api.interceptors.request.use((config) => {
-            if (config.url in routes) {
-                config.adapter = async () => ({ config, status: 200, data: { data: routes[config.url] } });
-            }
-            return config;
-        });
-        return () => api.interceptors.request.eject(interceptor);
+        const get = api.get.bind(api);
+        const interceptor = spyOn(api, 'get').mockImplementation((path, options) => Object.hasOwn(routes, path)
+            ? Promise.resolve({ data: { data: routes[path] } })
+            : get(path, options));
+        return () => interceptor.mockRestore();
     },
 };
 

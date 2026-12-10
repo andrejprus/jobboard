@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { sessionHeaders, signIn } from './helpers';
+import { sessionHeaders, signIn, horizontalOverflow } from './helpers';
 import { jsonFrom } from './employer-helpers';
 
 test('admin geography discloses individual branches and supports keyboard navigation at 390 px', async ({ page }) => {
@@ -33,7 +33,7 @@ test('admin geography discloses individual branches and supports keyboard naviga
 
     await page.getByRole('searchbox', { name: 'Search geography' }).fill('Siauliai');
     await expect(page.getByRole('button', { name: /Šiauliai/ }).first()).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    expect(await horizontalOverflow(page)).toBe(0);
 
     const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(axe.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Notifications;
 
+use App\Enums\Notifications\NotificationCategory;
 use App\Http\Requests\Support\FeedCursor;
 use App\Http\Requests\Support\PageRequest;
 use App\Rules\Fields;
@@ -16,6 +17,8 @@ class NotificationFeedRequest extends PageRequest
             'pagination' => FluentRule::field()->nullable()->in(['cursor'])->prohibits('page'),
             'cursor' => FeedCursor::rule($this->cursorFields())->prohibits('page'),
             'limit' => Fields::perPage()->nullable()->prohibits('page'),
+            'unread' => FluentRule::boolean()->sometimes(),
+            'category' => FluentRule::field()->enum(NotificationCategory::class),
         ];
     }
 
@@ -27,6 +30,16 @@ class NotificationFeedRequest extends PageRequest
     public function limit(int $default): int
     {
         return (int) $this->validated('limit', $default);
+    }
+
+    public function onlyUnread(): bool
+    {
+        return (bool) $this->validated('unread', false);
+    }
+
+    public function category(): ?NotificationCategory
+    {
+        return NotificationCategory::tryFrom($this->validated('category') ?? '');
     }
 
     protected function cursorFields(): array

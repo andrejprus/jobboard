@@ -1,7 +1,7 @@
 <script setup>
 import { useLanguageStore } from '@/stores/language';
 import { computed, nextTick, ref, useId, watch } from 'vue';
-import { validationFieldId } from './validationErrors';
+import { validationControl, validationFieldId } from './validationErrors';
 
 const props = defineProps({
     errors: { type: [Array, Object], default: () => [] },
@@ -12,6 +12,7 @@ const props = defineProps({
 });
 
 const heading = ref(null);
+const section = ref(null);
 const id = useId();
 const { text: t } = useLanguageStore();
 const messages = computed(() => {
@@ -27,21 +28,25 @@ const messages = computed(() => {
 watch(messages, async () => {
     if (props.focusOnError && messages.value.length) {
         await nextTick();
-        heading.value?.focus();
+        (validationControl(scope(), messages.value) ?? heading.value)?.focus();
     }
 }, { immediate: true });
+
+function scope() {
+    return section.value?.closest('form, [role="dialog"], main') ?? section.value?.parentElement;
+}
 
 function focusField(entry) {
     if (props.onFieldFocus && entry.field) {
         props.onFieldFocus(entry.field);
         return;
     }
-    document.getElementById(entry.id)?.focus();
+    (validationControl(scope(), [entry]) ?? heading.value)?.focus();
 }
 </script>
 
 <template>
-    <section v-if="messages.length" class="form-summary" role="alert" :aria-labelledby="id">
+    <section v-if="messages.length" ref="section" class="form-summary" role="alert" :aria-labelledby="id">
         <h2 :id="id" ref="heading" tabindex="-1" class="form-label"><slot name="title">{{ title ?? t('auth.failure.validation') }}</slot></h2>
         <ul>
             <li v-for="(entry, index) in messages" :key="index">

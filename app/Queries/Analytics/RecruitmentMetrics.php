@@ -2,10 +2,9 @@
 
 namespace App\Queries\Analytics;
 
-use App\Enums\Notifications\CandidateActivityKind;
 use App\Enums\Applications\ApplicationStatus;
+use App\Enums\Notifications\CandidateActivityKind;
 use App\Enums\Reports\RecruitmentReportGroup;
-
 use App\Queries\Applications\ApplicationQuery;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Recruitment\RecruitmentScope;

@@ -2,12 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Geography\ImportGeographyAction;
 use App\Models\Geography\City;
 use App\Models\Geography\Country;
-use App\Models\Jobs\JobListing;
 use App\Models\Geography\Region;
+use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
-use App\Actions\Geography\ImportGeographyAction;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -160,6 +160,27 @@ class GeographyImportTest extends TestCase
             ->assertSuccessful();
         $this->assertSame($before, Country::pluck('id', 'code')->all());
         $this->assertDatabaseCount('cities', 0);
+    }
+
+    public function test_geo_import_can_preview_and_apply_a_single_country_without_touching_other_branches(): void
+    {
+        $this->fixture();
+        $options = ['--path' => $this->path, '--country' => 'lt', '--json' => true];
+
+        $this->artisan('geography:validate', $options)
+            ->expectsOutputToContain('"LT"')
+            ->doesntExpectOutputToContain('"VA"')
+            ->assertSuccessful();
+        $this->assertDatabaseCount('cities', 0);
+
+        $this->artisan('geography:import', [...$options, '--country' => 'EE', '--dry-run' => true])->assertFailed();
+        $this->assertDatabaseCount('cities', 0);
+
+        $this->artisan('geography:import', $options)->assertSuccessful();
+        $ids = City::query()->orderBy('id')->pluck('id', 'external_id')->all();
+        $this->assertSame(['LT-1', 'LT-2'], array_keys($ids));
+        $this->artisan('geography:update', $options)->assertSuccessful();
+        $this->assertSame($ids, City::query()->orderBy('id')->pluck('id', 'external_id')->all());
     }
 
     public function test_source_correction_reuses_the_city_id_and_updates_saved_parents(): void

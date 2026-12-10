@@ -1,7 +1,5 @@
 import { onMounted, onUnmounted, ref, toValue, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { chatApi } from '@/modules/messaging/api/chatApi';
-import { listCandidateNotifications, listEmployerNotifications } from '@/modules/notifications/api';
 
 const updated = 'workspace-indicators-updated';
 
@@ -33,11 +31,15 @@ export function useWorkspaceIndicators(audience, selectedCompany = null) {
             notifications.value = 0;
         }
         if (!role || (role === 'employer' && company === null)) return;
-        const listNotifications = role === 'employer' ? listEmployerNotifications : listCandidateNotifications;
         const params = { pagination: 'cursor', limit: 1, ...(company ? { company_id: company } : {}) };
         const [inbox, notices] = await Promise.allSettled([
-            chatApi(role, company).unread(controller.signal),
-            listNotifications({ signal: controller.signal, params }),
+            import('@/modules/messaging/api/unread').then(({ unreadConversations }) =>
+                controller.signal.aborted ? 0 : unreadConversations(role, company, controller.signal)),
+            import('@/modules/notifications/api').then(({ listEmployerNotifications, listCandidateNotifications }) => {
+                if (controller.signal.aborted) return;
+                const list = role === 'employer' ? listEmployerNotifications : listCandidateNotifications;
+                return list({ signal: controller.signal, params });
+            }),
         ]);
         if (controller.signal.aborted) return;
         messages.value = inbox.status === 'fulfilled' ? inbox.value : 0;

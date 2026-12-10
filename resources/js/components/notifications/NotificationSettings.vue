@@ -1,0 +1,73 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
+import FormCheckbox from '@/components/forms/FormCheckbox.vue';
+import StateBlock from '@/components/feedback/StateBlock.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import UiCard from '@/components/ui/UiCard.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import { refreshWorkspaceIndicators } from '@/composables/useWorkspaceIndicators';
+import { errorMessage } from '@/localization/apiErrors';
+import type { AccountResponse } from '@/types/openapi.generated';
+import { useAuthStore } from '@/stores/auth';
+import { useLanguageStore } from '@/stores/language';
+import { loadNotificationPreferences, updateNotificationPreferences } from '@/modules/notifications/api';
+import { categories, notificationCategories, type NotificationAudience, type NotificationPreferences } from '@/modules/notifications/types';
+
+const props = defineProps<{ audience: NotificationAudience }>();
+const auth = useAuthStore();
+const accountId = computed(() => (auth.user as AccountResponse['data'] | null)?.id);
+const { text: t } = useLanguageStore();
+const cache = useQueryClient();
+const draft = ref<NotificationPreferences | null>(null);
+const queryKey = computed(() => ['notification-preferences', accountId.value, props.audience] as const);
+const { data, isPending: loading, error: loadError, refetch } = useQuery({
+    queryKey,
+    queryFn: ({ signal, queryKey: [, , audience] }) => loadNotificationPreferences(audience, { signal, cache: false }),
+    enabled: () => Boolean(accountId.value),
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+});
+watch(data, (response) => {
+    draft.value = response ? { in_app: { ...response.data.in_app }, email: { ...response.data.email } } : null;
+}, { immediate: true });
+
+const { mutate, error: saveError, isSuccess: saved, isPending: saving, reset } = useMutation({
+    mutationFn: ({ key, preferences }: { key: typeof queryKey.value; preferences: NotificationPreferences }) => updateNotificationPreferences(key[2], {
+        in_app: { ...preferences.in_app },
+        ...(Object.hasOwn(preferences.email, 'applications') ? { email: { ...preferences.email } } : {}),
+    }),
+    onSuccess: async (response, { key }) => {
+        if (key[1] !== accountId.value || key[2] !== props.audience) return;
+        cache.setQueryData(key, response);
+        refreshWorkspaceIndicators();
+        await cache.invalidateQueries({ queryKey: ['notification-feed', accountId.value, props.audience] });
+    },
+});
+</script>
+
+<template>
+    <UiCard as="section" id="notification-settings" padding="md" class="min-w-0 space-y-4">
+        <UiHeading as="h2" size="md">{{ t('notifications.preferences.title') }}</UiHeading>
+        <StateBlock v-if="loading && !draft" state="loading" />
+        <StateBlock v-else-if="loadError && !draft" state="error" :message="errorMessage(loadError, t('errors.sectionLoadFailed'))"
+            :action-label="t('common.retry')" @action="refetch()" />
+        <form v-else-if="draft" class="space-y-4" @submit.prevent="mutate({ key: queryKey, preferences: draft })">
+            <fieldset :disabled="saving" class="min-w-0 space-y-2" @change="reset()">
+                <legend class="font-semibold text-strong">{{ t('notifications.preferences.inApp') }}</legend>
+                <p class="text-sm text-secondary">{{ t('notifications.preferences.inAppHint') }}</p>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <FormCheckbox v-for="category in categories" :key="category" v-model="draft.in_app[category]"
+                        :label="t(notificationCategories[category].label)" />
+                </div>
+            </fieldset>
+            <fieldset v-if="Object.hasOwn(draft.email, 'applications')" :disabled="saving" class="space-y-2" @change="reset()">
+                <legend class="font-semibold text-strong">{{ t('common.ui.email') }}</legend>
+                <FormCheckbox v-model="draft.email.applications" :label="t('employer.settings.applicationEmails')" />
+            </fieldset>
+            <p v-if="saveError" role="alert" class="text-sm text-danger">{{ errorMessage(saveError, t('errors.saveFailed')) }}</p>
+            <p v-if="saved" role="status" class="text-sm text-success">{{ t('candidate.settings.notificationsSaved') }}</p>
+            <UiButton type="submit" :loading="saving">{{ t('settings.ui.save-notifications') }}</UiButton>
+        </form>
+    </UiCard>
+</template>

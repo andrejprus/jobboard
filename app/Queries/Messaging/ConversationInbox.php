@@ -36,6 +36,8 @@ final class ConversationInbox
             ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $match) => $match
                 ->whereHas($counterpart, fn (Builder $person) => BooleanSearch::whereContains($person, 'name', $search))
                 ->orWhereHas('jobListing', fn (Builder $job) => BooleanSearch::whereContains($job, 'title', $search))
+                ->orWhereHas('company', fn (Builder $company) => BooleanSearch::whereContains($company, 'name', $search))
+                ->orWhereHas('jobListing.company', fn (Builder $company) => BooleanSearch::whereContains($company, 'name', $search))
                 ->orWhereHas('messages', fn (Builder $message) => BooleanSearch::whereContains($message, 'content', $search))))
             ->select(['id', 'employer_id', 'seeker_id', 'company_id', 'job_listing_id', 'created_at', 'updated_at'])
             ->with(self::RELATIONS)

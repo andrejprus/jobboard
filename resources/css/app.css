@@ -20,4 +20,9 @@
 
 @layer base {
   html { scrollbar-gutter: stable; }
+
+  body {
+    padding-inline: var(--ui-safe-inline);
+    padding-block-start: var(--ui-safe-top);
+  }
 }

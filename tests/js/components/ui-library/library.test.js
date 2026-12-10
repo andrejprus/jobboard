@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
 import { h } from 'vue';
 import * as ui from '@/components/ui';
+import { useAuthStore } from '@/stores/auth';
 
 const componentNames = [
     'Button', 'IconButton', 'Link', 'Heading', 'Text', 'Badge', 'StatusBadge', 'Avatar', 'Card',
@@ -28,6 +29,20 @@ afterEach(() => {
 describe('shared UI library', () => {
     it('exports every requested component', () => {
         for (const name of componentNames) expect(ui[`Ui${name}`], name).toBeTruthy();
+    });
+
+    it('requests a local avatar at its display size and keeps the company context', async () => {
+        const avatar = render(ui.UiAvatar, {
+            props: { name: 'Taylor', src: '/api/v1/employer/candidates/25/avatar?company_id=12', size: 'md' },
+        });
+        const image = avatar.get('img');
+        expect(image.attributes('src')).toBe('/api/v1/employer/candidates/25/avatar?company_id=12&w=40');
+        expect(image.attributes('srcset')).toContain('company_id=12&w=80 2x');
+        expect(image.attributes('width')).toBe('40');
+        expect(image.attributes('height')).toBe('40');
+        expect(image.attributes('loading')).toBe('lazy');
+        await avatar.setProps({ src: null });
+        expect(avatar.find('img').exists()).toBe(false);
     });
 
     it('sets heading sizes by document role and allows a display heading', async () => {
@@ -61,7 +76,12 @@ describe('shared UI library', () => {
         opener.focus();
         const dialog = render(ui.UiModal, {
             props: { open: true, title: 'Review vacancy', 'onUpdate:open': (open) => dialog.setProps({ open }) },
-            slots: { default: () => h('button', { 'data-autofocus': '', id: 'apply' }, 'Apply') },
+            slots: { default: () => [
+                h('button', { 'data-autofocus': '', id: 'apply' }, 'Apply'),
+                h('input', { type: 'hidden', value: 'server-managed' }),
+                h('div', { hidden: true }, [h('button', 'Hidden action')]),
+                h('button', { tabindex: '-1' }, 'Programmatic action'),
+            ] },
         });
         await flushPromises();
 
@@ -184,7 +204,8 @@ describe('shared UI library', () => {
         });
         const day = calendar.get('[data-date="2026-12-07"]');
         expect(day.attributes('aria-label')).toMatch(/^Monday,? 7 December 2026$/);
-        expect(day.get('.ui-calendar-event-count').text()).toBe('2');
+        expect(day.find('.ui-calendar-event-count').exists()).toBe(false);
+        expect(calendar.get('[aria-selected="false"]:has([data-date="2026-12-07"]) .ui-calendar-event-count').text()).toBe('2');
         expect(document.getElementById(day.attributes('aria-describedby'))?.textContent).toContain('Technical interview');
         expect(calendar.get('[data-date="2026-12-08"]').attributes('aria-describedby')).toBeUndefined();
     });
@@ -209,6 +230,55 @@ describe('shared UI library', () => {
         expect(table.emitted('update:page')).toEqual([[2]]);
     });
 
+    it('selects eligible IDs from the server page and confirms the same set', async () => {
+        const table = render(ui.UiDataTable, {
+            props: {
+                columns: [{ key: 'name', label: 'Candidate' }],
+                rows: [{ id: 8, name: 'Taylor' }, { id: 2, name: 'Pat' }, { id: 5, name: 'Alex' }],
+                caption: 'Applicants', total: 240, lastPage: 80, selectable: true, selectionLimit: 1,
+                canSelect: (row) => row.id !== 8, bulkActions: [{ key: 'delete', label: 'Delete' }],
+            },
+        });
+        await table.get('[data-test="select-page"]').setValue(true);
+        expect(table.emitted('update:selectedIds')).toEqual([[[2]]]);
+        await table.setProps({ selectedIds: [2] });
+        await table.get('[data-test="bulk-delete"]').trigger('click');
+        expect(document.querySelector('[role="alertdialog"]').textContent).toContain('Records selected: 1');
+        expect(table.emitted('bulk-action')).toBeUndefined();
+        [...document.querySelectorAll('[role="alertdialog"] button')].find((button) => button.textContent.trim() === 'Delete').click();
+        expect(table.emitted('bulk-action')).toEqual([[{ key: 'delete', ids: [2] }]]);
+        await table.get('[data-test="bulk-delete"]').trigger('click');
+        await table.setProps({ page: 2 });
+        expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+    });
+
+    it('isolates saved table columns by account and returns to a previous account’s settings', async () => {
+        const pinia = createPinia();
+        const auth = useAuthStore(pinia);
+        const key = 'jobboard:table:v1:1001:test.applicants';
+        localStorage.setItem(key, JSON.stringify({ order: ['stage', 'name', 'removed'], hidden: ['name', 'detail'] }));
+        auth.user = { id: 1001 };
+        try {
+            const table = render(ui.UiDataTable, {
+                global: { plugins: [pinia] },
+                props: {
+                    columns: [{ key: 'name', label: 'Candidate' }, { key: 'stage', label: 'Stage' }, { key: 'detail', label: 'Details' }],
+                    caption: 'Applicants', tableKey: 'test.applicants',
+                },
+            });
+            const headers = () => table.findAll('th').map((header) => header.text());
+            expect(headers()).toEqual(['Stage', 'Candidate', 'Details']);
+            auth.user = { id: 1002 };
+            await flushPromises();
+            expect(headers()).toEqual(['Candidate', 'Stage', 'Details']);
+            auth.user = { id: 1001 };
+            await flushPromises();
+            expect(headers()).toEqual(['Stage', 'Candidate', 'Details']);
+        } finally {
+            localStorage.removeItem(key);
+        }
+    });
+
     it('suspends table actions while loading and exposes a loading slot', async () => {
         const table = render(ui.UiDataTable, {
             props: {
@@ -221,6 +291,32 @@ describe('shared UI library', () => {
         await table.get('[data-test="sort-button"]').trigger('click');
         expect(table.emitted('sort')).toBeUndefined();
         expect(table.text()).toContain('Refreshing applicants');
+    });
+
+    it('uses the visible columns to shape table skeleton rows', () => {
+        const table = render(ui.UiDataTable, {
+            props: { columns: [{ key: 'name', label: 'Candidate' }, { key: 'stage', label: 'Stage' }], caption: 'Applicants', loading: true },
+        });
+        expect(table.get('table').findAll('thead th')).toHaveLength(2);
+        const skeletons = table.findAll('tbody tr[data-test="table-skeleton"]');
+        expect(skeletons).toHaveLength(4);
+        expect(skeletons.every((row) => row.findAll('td').length === 2)).toBe(true);
+        expect(table.get('[role="status"]').text()).toContain('Loading');
+    });
+
+    it('retains a loaded page for a transient refresh failure and hides it on denied access', async () => {
+        const table = render(ui.UiDataTable, {
+            props: { columns: [{ key: 'name', label: 'Candidate' }], rows: [{ id: 1, name: 'Taylor' }],
+                caption: 'Applicants', stale: true, error: 'Connection lost', errorState: 'offline' },
+        });
+        expect(table.get('[data-test="data-row"]').text()).toBe('Taylor');
+        expect(table.get('[data-state="stale"]').text()).toContain('Connection lost');
+        await table.get('[data-test="state-action"]').trigger('click');
+        expect(table.emitted('retry')).toHaveLength(1);
+        await table.setProps({ error: 'Access denied', errorState: 'forbidden' });
+        expect(table.find('[data-test="data-row"]').exists()).toBe(false);
+        expect(table.get('[data-state="forbidden"]').text()).toContain('Access denied');
+        expect(table.find('[data-test="state-action"]').exists()).toBe(false);
     });
 
     it('exposes custom statistic and chart content through the public components', () => {

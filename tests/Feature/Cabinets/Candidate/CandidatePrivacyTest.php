@@ -18,6 +18,8 @@ final class CandidatePrivacyTest extends TestCase
 
     public function test_fields_are_scoped_in_profiles_and_direct_file_routes(): void
     {
+        $this->withoutVite();
+
         Storage::fake('local')->put('career-avatars/avatar.png', 'image fixture');
         $candidate = $this->seeker();
         $employer = $this->employer();

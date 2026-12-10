@@ -2,19 +2,25 @@
 
 namespace App\Queries\AtsPipeline;
 
+use App\Enums\Applications\ApplicationStatus;
 use App\Filters\BooleanSearch;
 use App\Models\Applications\Application;
 use App\Queries\Applications\ApplicationQuery;
+use App\Queries\Interviews\InterviewQuery;
 use App\Services\Applications\ApplicationDocuments;
 use App\Services\AtsPipeline\RecruitmentStage;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\JobCategories\ReferenceCatalog;
 use App\Services\Recruitment\RecruitmentScope;
+use App\Services\Settings\CandidateVisibility;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 final class PipelineQuery
 {
+    public function __construct(private readonly InterviewQuery $interviews) {}
+
     /** @return LengthAwarePaginator<int, Application> */
     public function applications(RecruitmentScope $scope, array $filters): LengthAwarePaginator
     {
@@ -57,11 +63,31 @@ final class PipelineQuery
             'has_resume' => ApplicationDocuments::isResumePath((string) $record->resume_path),
             'notes' => $notes,
             'history' => $history,
+            'professional_profile' => $this->professionalProfile($scope, $record),
+            'interviews' => $this->interviews->upcomingForApplication($scope, $record->id),
             'can_manage' => $canManage,
             'can_write_notes' => $notesVisible && $canManage,
             'can_score' => $scope->can(CompanyAccess::SCORECARDS_WRITE),
             'can_view_offers' => $scope->can(CompanyAccess::OFFERS_VIEW),
         ];
+    }
+
+    private function professionalProfile(RecruitmentScope $scope, Application $record): ?array
+    {
+        $visible = CandidateVisibility::query($scope->company)->whereKey($record->user_id)->select('users.id');
+        $profile = CandidateVisibility::withApplicationContext($visible, $scope->company)->with('settings:user_id,data')->first();
+        if ($profile === null) {
+            return null;
+        }
+
+        $work = in_array('work_history', CandidateVisibility::fieldsFor($profile, $scope->company), true)
+            ? $profile->careerEntries()->where('type', 'work')->orderBy('sort_order')->orderByDesc('id')->limit(10)->get(['id', 'data'])
+                ->map(fn ($entry) => ['id' => $entry->id, ...Arr::only($entry->data, ['position', 'company', 'starts_at', 'ends_at', 'current'])])->all()
+            : [];
+
+        $skills = $profile->skills()->orderBy('skills.id')->limit(50)->get(['skills.id', 'skills.name']);
+
+        return ['skills' => $skills->map->only(['id', 'name'])->all(), 'work_history' => $work];
     }
 
     private function localizeReason(object $record, string $locale): void
@@ -76,23 +102,29 @@ final class PipelineQuery
 
     public function board(RecruitmentScope $scope, array $filters): array
     {
-        $query = ApplicationQuery::cards($scope)->whereNull('applications.withdrawn_at')
+        $query = ApplicationQuery::cards($scope)
             ->when(! empty($filters['job_id']), fn ($query) => $query->where('applications.job_id', $filters['job_id']));
         $stages = RecruitmentStage::forCompany($scope->company->id);
+        $withdrawn = DB::raw('applications.withdrawn_at IS NOT NULL AS is_withdrawn');
         $stageCounts = (clone $query)->withoutEagerLoads()
-            ->select(['cases.stage_key', 'applications.status', DB::raw('COUNT(*) AS aggregate')])
-            ->groupBy('cases.stage_key', 'applications.status')->get()
-            ->groupBy(fn (Application $row) => RecruitmentStage::currentKey($row, $stages))
+            ->select(['cases.stage_key', 'applications.status', $withdrawn, DB::raw('COUNT(*) AS aggregate')])
+            ->groupBy('cases.stage_key', 'applications.status', DB::raw('applications.withdrawn_at IS NOT NULL'))->get()
+            ->groupBy(fn (Application $row) => RecruitmentStage::boardKey($row, $stages))
             ->map(fn ($rows) => $rows->sum('aggregate'));
 
         $stageCards = $query->latest('applications.created_at')->orderByDesc('applications.id')
             ->paginate(60, page: (int) ($filters['page'] ?? 1));
 
         $cards = $stageCards->getCollection()
-            ->groupBy(fn (Application $application) => RecruitmentStage::currentKey($application, $stages));
+            ->groupBy(fn (Application $application) => RecruitmentStage::boardKey($application, $stages));
 
         return [
-            'stages' => $stages, 'counts' => $stageCounts, 'cards' => $cards, 'page' => $stageCards,
+            'stages' => $stages->push([
+                'key' => RecruitmentStage::WITHDRAWN_COLUMN,
+                'name' => __('enums.application_status.withdrawn.label'),
+                'public_status' => ApplicationStatus::Withdrawn,
+            ]),
+            'counts' => $stageCounts, 'cards' => $cards, 'page' => $stageCards,
             'can_manage_stages' => $scope->can(CompanyAccess::STAGES_MANAGE),
             'can_move_cards' => $scope->can(CompanyAccess::APPLICATIONS_MANAGE),
         ];

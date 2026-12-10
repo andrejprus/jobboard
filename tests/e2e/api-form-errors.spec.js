@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signIn } from './helpers';
+import { signIn, horizontalOverflow } from './helpers';
 
 test('a server validation error identifies the setting and preserves the form', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
@@ -24,12 +24,15 @@ test('a server validation error identifies the setting and preserves the form', 
     });
     await page.getByRole('button', { name: 'Save settings', exact: true }).click();
     await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).toBeFocused();
     await expect(field).toHaveAccessibleDescription(error);
-    const message = page.getByText(error, { exact: true });
+    await expect(page.getByRole('button', { name: error, exact: true })).toBeVisible();
+    const errorId = await field.getAttribute('aria-errormessage');
+    const message = page.locator(`[id="${errorId}"]`).getByText(error, { exact: true });
     await expect(message).toBeVisible();
     await expect(message).toHaveCSS('font-size', '14px');
     expect(await message.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(320);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    expect(await horizontalOverflow(page)).toBe(0);
     await expect(field).toHaveValue(text);
     expect(writes).toBe(1);
 });

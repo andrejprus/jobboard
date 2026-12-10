@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'startup' => [
+        'loading' => 'Caricamento',
+        'failed' => 'Impossibile aprire la pagina.',
+        'retry' => 'Riprova',
+    ],
     'api' => [
         'unauthenticated' => 'Non hai effettuato l’accesso.',
     ],
@@ -53,6 +58,7 @@ return [
         'could_not_relocate' => 'Impossibile spostare il documento pubblico.',
     ],
     'geography' => [
+        'country_outside_dataset' => 'Il paese :country non è presente in questo set di dati geografici.',
         'country_currency' => 'Codice paese o valuta non valido per :country.',
         'region_code' => 'Codice della regione amministrativa non valido: :code.',
         'population' => 'Popolazione della località non valida.',

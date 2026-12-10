@@ -24,18 +24,19 @@ export const legalDocuments = [
     { slug: 'terms', to: '/terms', labelKey: 'navigation.public.terms' },
 ] as const;
 
+export const faqLink = { to: '/faq', labelKey: 'navigation.footer.help' } as const;
+
 export const publicHelp = [
-    { to: '/?section=faq', labelKey: 'navigation.footer.help' },
+    faqLink,
     { to: '/?section=candidate', labelKey: 'navigation.footer.candidates' },
     { to: '/?section=employer', labelKey: 'navigation.footer.employers' },
 ] as const;
 
 export const publicDiscoveryLinks = Object.values(discoveryRoots).map(({ path, label }) => ({ to: path, labelKey: label }));
-const changelogLink = { to: '/changelog', label: changelogCopy.title, lang: 'lt' } as const;
-export const footerNav = [
-    ...publicNav.filter(({ id }) => id !== 'home'),
-    ...publicDiscoveryLinks,
-    ...publicHelp,
-    ...legalDocuments,
-    changelogLink,
-];
+export const changelogLink = { to: '/changelog', label: changelogCopy.title, lang: 'lt' } as const;
+
+export const footerGroups = [
+    { labelKey: 'navigation.footer.findWork', links: [publicLinks.jobs, publicLinks.companies, ...publicDiscoveryLinks] },
+    { labelKey: 'navigation.footer.support', links: [...publicHelp, publicLinks.contact] },
+    { labelKey: 'navigation.footer.aboutPlatform', links: [publicLinks.about, ...legalDocuments] },
+] as const;

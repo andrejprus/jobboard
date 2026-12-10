@@ -1,4 +1,5 @@
 <script setup>
+import { FormErrorSummary, FormFileUpload, FormTextarea } from '@/components/forms';
 import UiButton from '@/components/ui/UiButton.vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormField from '@/components/forms/FormField.vue';
@@ -10,6 +11,7 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
+import { useFieldValidation, validationErrors } from '@/components/forms/validationErrors';
 import { errorMessage } from '@/localization/apiErrors';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
@@ -25,13 +27,17 @@ const canManageAccess = computed(() => auth.can(TranslationPermission.ManageSett
 const selected = ref(null);
 const translation = ref(null);
 const importText = ref('');
-const importFile = ref(null);
 const newLanguage = ref(false);
 const model = reactive({});
 const busy = ref(false);
 const error = ref('');
+const languageErrors = ref({});
+const importErrors = ref({});
 const grant = reactive({ userId: null, locales: [], domains: [] });
 const grantError = ref('');
+const grantErrors = ref({});
+const grantValidation = useFieldValidation(grantErrors);
+const importValidation = useFieldValidation(importErrors);
 const grantSaved = ref(false);
 const grantBusy = ref(false);
 const directionOptions = computed(() => Object.values(LocaleDirection).map((value) => ({ value, label: uiText(`enums.locale_direction.${value}.label`) })));
@@ -47,6 +53,8 @@ function edit(row) {
     selected.value = row;
     newLanguage.value = !row.code;
     error.value = '';
+    languageErrors.value = {};
+    importErrors.value = {};
     translation.value = null;
     importText.value = '';
     Object.assign(model, {
@@ -58,12 +66,14 @@ function edit(row) {
     if (row.code && canImportLegacy.value) readVersion();
 }
 
-async function run(action) {
+async function run(action, errors) {
     busy.value = true;
     error.value = '';
+    if (errors) errors.value = {};
     try {
         await action();
     } catch (failure) {
+        if (errors) errors.value = validationErrors(failure);
         error.value = failure?.response ? errorMessage(failure) : failure.message || errorMessage(failure);
     } finally {
         busy.value = false;
@@ -93,25 +103,26 @@ function saveLanguage() {
             translation.value = translations.data;
             importText.value = JSON.stringify(translations.data.entries, null, 2);
         }
-    });
+    }, languageErrors);
 }
 
 async function saveAccess() {
     grantSaved.value = false;
     grantError.value = '';
+    grantErrors.value = {};
     grantBusy.value = true;
     try {
         await saveTranslatorGrant(grant.userId, { locales: grant.locales, domains: grant.domains });
         grantSaved.value = true;
     } catch (failure) {
+        grantErrors.value = validationErrors(failure);
         grantError.value = errorMessage(failure);
     } finally {
         grantBusy.value = false;
     }
 }
 
-async function readFile(event) {
-    const file = event.target.files?.[0];
+async function readFile(file) {
     if (!file) return;
     if (file.size > 2_000_000) {
         error.value = interfaceLanguage.text('admin.languages.fileTooLarge');
@@ -122,8 +133,6 @@ async function readFile(event) {
         importText.value = await file.text();
     } catch {
         error.value = interfaceLanguage.text('admin.languages.readFailed');
-    } finally {
-        if (importFile.value) importFile.value.value = '';
     }
 }
 
@@ -139,7 +148,7 @@ function importTranslations() {
         translation.value = (await publishTranslation(encodeURIComponent(model.code), { entries: map })).data;
         await Promise.all([languages.load(), interfaceLanguage.refresh()]);
         selected.value = languages.data.value?.find((language) => language.code === model.code) ?? selected.value;
-    });
+    }, importErrors);
 }
 
 function exportTranslations() {
@@ -156,30 +165,38 @@ onMounted(languages.load);
     <PageHeader :title="uiText('translations.settings.title')" :description="uiText('translations.settings.description')">
       <template #actions><UiButton :disabled="busy" type="button" @click="edit({})">{{ uiText('common.ui.add-language') }}</UiButton></template>
     </PageHeader>
-    <UiDataTable :columns="columns" :rows="languages.data.value ?? []" :loading="languages.loading.value" :error="languages.error.value" :caption="uiText('admin.ui.managed-languages')" row-key="code" @retry="languages.load">
+    <UiDataTable table-key="admin.languages" :columns="columns" :rows="languages.data.value ?? []" :loading="languages.loading.value" :error="languages.error.value" :error-state="languages.errorState.value" :caption="uiText('admin.ui.managed-languages')" row-key="code" @retry="languages.load">
       <template #cell-active="{ row }">{{ row.is_default ? uiText('admin.ui.default') : row.active ? uiText('common.ui.active') : uiText('admin.ui.inactive') }}</template>
       <template #cell-translation_percent="{ value }">{{ value }}%</template>
       <template #cell-edit="{ row }"><UiButton :disabled="busy" type="button" variant="secondary" size="sm" @click="edit(row)">{{ uiText('admin.ui.manage') }}</UiButton></template>
     </UiDataTable>
     <div v-if="selected" class="ui-surface space-y-5 p-5">
       <form class="space-y-4" @submit.prevent="saveLanguage">
+        <FormErrorSummary :errors="languageErrors" focus-on-error />
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <FormField :label="uiText('admin.ui.locale')"><FormInput v-model.trim="model.code" required :disabled="!newLanguage" maxlength="42" dir="ltr" spellcheck="false" /></FormField>
-          <FormField :label="uiText('admin.ui.language-name')"><FormInput v-model.trim="model.name" required maxlength="80" /></FormField>
-          <FormField :label="uiText('translations.settings.native_name')"><FormInput v-model.trim="model.native_name" maxlength="80" /></FormField>
-          <FormField :label="uiText('translations.settings.direction')"><FormSelect v-model="model.direction" :options="directionOptions" :placeholder="uiText('translations.settings.automatic')" :empty-value="null" /></FormField>
-          <FormField :label="uiText('translations.fields.fallback')"><FormSelect v-model="model.fallback_locale" :options="fallbackOptions" :placeholder="uiText('translations.settings.automatic')" :empty-value="null" /></FormField>
-          <FormField :label="uiText('translations.settings.sort_order')"><FormInput v-model="model.sort_order" required type="number" min="0" max="10000" /></FormField>
+          <FormField name="code" :label="uiText('admin.ui.locale')" :error="languageErrors.code" :loading="busy" required><FormInput v-model.trim="model.code" :disabled="!newLanguage" maxlength="42" dir="ltr" spellcheck="false" /></FormField>
+          <FormField name="name" :label="uiText('admin.ui.language-name')" :error="languageErrors.name" :loading="busy" required><FormInput v-model.trim="model.name" maxlength="80" /></FormField>
+          <FormField name="native_name" :label="uiText('translations.settings.native_name')" :error="languageErrors.native_name" :loading="busy"><FormInput v-model.trim="model.native_name" maxlength="80" /></FormField>
+          <FormField name="direction" :label="uiText('translations.settings.direction')" :error="languageErrors.direction" :loading="busy"><FormSelect v-model="model.direction" :options="directionOptions" :placeholder="uiText('translations.settings.automatic')" :empty-value="null" /></FormField>
+          <FormField name="fallback_locale" :label="uiText('translations.fields.fallback')" :error="languageErrors.fallback_locale" :loading="busy"><FormSelect v-model="model.fallback_locale" :options="fallbackOptions" :placeholder="uiText('translations.settings.automatic')" :empty-value="null" /></FormField>
+          <FormField name="sort_order" :label="uiText('translations.settings.sort_order')" :error="languageErrors.sort_order" :loading="busy" required><FormInput v-model="model.sort_order" type="number" min="0" max="10000" /></FormField>
         </div>
         <div class="flex flex-wrap gap-4">
-          <FormCheckbox v-model="model.active" :label="uiText('common.ui.active')" />
-          <FormCheckbox v-model="model.is_default" :label="uiText('admin.ui.default-language')" />
-          <FormCheckbox v-model="model.is_required" :label="uiText('translations.settings.required')" />
+          <FormField name="active" :error="languageErrors.active" :loading="busy">
+            <FormCheckbox v-model="model.active" :label="uiText('common.ui.active')" />
+          </FormField>
+          <FormField name="is_default" :error="languageErrors.is_default" :loading="busy">
+            <FormCheckbox v-model="model.is_default" :label="uiText('admin.ui.default-language')" />
+          </FormField>
+          <FormField name="is_required" :error="languageErrors.is_required" :loading="busy">
+            <FormCheckbox v-model="model.is_required" :label="uiText('translations.settings.required')" />
+          </FormField>
         </div>
-        <details>
+        <details :open="Object.keys(languageErrors).some((key) => key.startsWith('labels')) || undefined">
           <summary class="cursor-pointer font-medium">{{ uiText('translations.fields.localized_names') }}</summary>
           <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <FormField v-for="row in languages.data.value ?? []" :key="row.code" :label="row.native_name ?? row.name">
+            <FormField v-for="row in languages.data.value ?? []" :key="row.code" :name="`labels.${row.code}`"
+              :label="row.native_name ?? row.name" :error="languageErrors[`labels.${row.code}`]" :loading="busy">
               <FormInput v-model.trim="model.labels[row.code]" maxlength="80" />
             </FormField>
           </div>
@@ -188,21 +205,24 @@ onMounted(languages.load);
       </form>
       <StateBlock v-if="canImportLegacy && busy && !translation && !newLanguage" state="loading" />
       <form v-if="translation" class="space-y-3 border-t border-subtle pt-4 text-sm" @submit.prevent="importTranslations">
+        <FormErrorSummary :errors="importErrors" focus-on-error />
         <div class="flex flex-wrap items-end gap-3">
-          <label class="font-medium">{{ uiText('offers.version') }}
-            <select :value="translation.version" :disabled="busy" class="form-control mt-1" @change="readVersion(Number($event.target.value))">
-              <option v-if="!translation.versions.length" :value="0">{{ uiText('admin.ui.no-versions') }}</option>
-              <option v-for="version in translation.versions" :key="version.version" :value="version.version">{{ uiText('common.ui.version-value1', undefined, { value1: (version.version) }) }}</option>
-            </select>
-          </label>
+          <FormField :label="uiText('offers.version')">
+            <FormSelect :model-value="translation.version" :disabled="busy" @change="readVersion(Number($event.target.value))">
+              <template #options>
+                <option v-if="!translation.versions.length" :value="0">{{ uiText('admin.ui.no-versions') }}</option>
+                <option v-for="version in translation.versions" :key="version.version" :value="version.version">{{ uiText('common.ui.version-value1', undefined, { value1: (version.version) }) }}</option>
+              </template>
+            </FormSelect>
+          </FormField>
           <UiButton type="button" variant="secondary" @click="exportTranslations">{{ uiText('admin.ui.export-json') }}</UiButton>
-          <label class="max-w-72 font-medium">{{ uiText('admin.ui.load-translation-file') }}
-            <input ref="importFile" type="file" accept=".json,application/json" class="mt-1 block w-full text-sm file:mr-2 file:rounded-md file:border file:border-control file:bg-canvas file:px-2 file:py-1" @change="readFile" />
-          </label>
+          <FormField class="max-w-72" :label="uiText('admin.ui.load-translation-file')" :loading="busy">
+            <FormFileUpload accept=".json,application/json" picker @pick="readFile" />
+          </FormField>
         </div>
-        <label class="block font-medium">{{ uiText('admin.ui.translations-json') }}
-          <textarea v-model="importText" spellcheck="false" rows="9" required class="form-control mt-1 font-mono" />
-        </label>
+        <FormField name="entries" :label="uiText('admin.ui.translations-json')" :error="importValidation.messages('entries')" :loading="busy" required>
+          <FormTextarea v-model="importText" spellcheck="false" rows="9" />
+        </FormField>
         <details v-if="selected.missing?.length" class="rounded-md bg-canvas p-3">
           <summary class="cursor-pointer font-medium">{{ uiText('admin.ui.value1-missing-keys', undefined, { value1: (selected.missing.length) }) }}</summary>
           <ul class="mt-2 max-h-56 overflow-y-auto font-mono text-xs"><li v-for="key in selected.missing" :key="key">{{ key }}</li></ul>
@@ -214,13 +234,20 @@ onMounted(languages.load);
     <details v-if="canManageAccess" class="ui-surface space-y-4 p-5">
       <summary class="cursor-pointer font-semibold">{{ uiText('translations.settings.translator_access') }}</summary>
       <form class="space-y-4" @submit.prevent="saveAccess">
-        <FormField :label="uiText('translations.settings.account_id')"><FormInput v-model="grant.userId" type="number" min="1" required /></FormField>
+        <FormErrorSummary :errors="grantErrors" focus-on-error />
+        <FormField name="user_id" :label="uiText('translations.settings.account_id')" :error="grantErrors.user_id" :loading="grantBusy" required>
+          <FormInput v-model="grant.userId" type="number" min="1" />
+        </FormField>
         <p>{{ uiText('translations.settings.any_scope') }}</p>
         <fieldset class="flex flex-wrap gap-3"><legend>{{ uiText('translations.settings.locales') }}</legend>
-          <FormCheckbox v-for="row in languages.data.value ?? []" :key="row.code" v-model="grant.locales" :value="row.code" :label="row.native_name ?? row.name" />
+          <FormField name="locales" :error="grantValidation.messages('locales')" :loading="grantBusy" class="flex flex-wrap gap-3">
+            <FormCheckbox v-for="row in languages.data.value ?? []" :key="row.code" :id="`grant-locales-${row.code}`" v-model="grant.locales" :value="row.code" :label="row.native_name ?? row.name" />
+          </FormField>
         </fieldset>
         <fieldset class="flex flex-wrap gap-3"><legend>{{ uiText('translations.settings.domains') }}</legend>
-          <FormCheckbox v-for="option in domainOptions" :key="option.value" v-model="grant.domains" :value="option.value" :label="option.label" />
+          <FormField name="domains" :error="grantValidation.messages('domains')" :loading="grantBusy" class="flex flex-wrap gap-3">
+            <FormCheckbox v-for="option in domainOptions" :key="option.value" :id="`grant-domains-${option.value}`" v-model="grant.domains" :value="option.value" :label="option.label" />
+          </FormField>
         </fieldset>
         <UiButton type="submit" :disabled="grantBusy">{{ uiText('translations.settings.save_access') }}</UiButton>
         <p v-if="grantError" role="alert" class="text-sm text-danger">{{ grantError }}</p>

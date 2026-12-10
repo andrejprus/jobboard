@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { sessionHeaders, signIn } from './helpers';
+import { sessionHeaders, signIn, horizontalOverflow } from './helpers';
 
 const workspace = '/admin/translations';
 const api = '/api/v1/admin';
@@ -142,7 +142,7 @@ test('uses real preview controls, interpolates safely, and contains a mobile RTL
     await editor.getByRole('textbox', { name: 'Sample value for name' }).fill('ليلى'.repeat(30));
     await expect(sample.getByRole('button')).toBeVisible();
     expect(await sample.evaluate((node) => node.scrollWidth)).toBeLessThanOrEqual(Math.ceil((await sample.boundingBox()).width));
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    expect(await horizontalOverflow(page)).toBe(0);
     const audit = await new AxeBuilder({ page }).include('#translation-context-preview')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(audit.violations).toEqual([]);

@@ -103,4 +103,51 @@ final class JobDetailTest extends TestCase
         $this->getJson('/api/v1/public/jobs/'.$job->slug)->assertOk()
             ->assertJsonPath('data.form.salary', null);
     }
+
+    public function test_public_screening_projection_preserves_legacy_strings_and_excludes_internal_metadata(): void
+    {
+        $question = [
+            'id' => 'experience', 'label' => 'Years of experience?', 'type' => 'number',
+            'required' => true, 'min' => 1, 'max' => 25,
+        ];
+        $choice = [
+            'id' => 2, 'label' => 'Preferred location?', 'type' => 'single',
+            'required' => false, 'choices' => ['Office', 'Remote'],
+        ];
+        $job = JobListing::factory()->create([
+            'title' => 'Screening projection fixture',
+            'screening_questions' => [
+                'When can you start?',
+                [...$question, 'internal_note' => 'Synthetic hiring note', 'max_length' => 30],
+                [...$choice, 'id' => ['internal' => 'Synthetic identifier'], 'choices' => [
+                    'Office', ['internal' => 'Synthetic choice metadata'], 'Remote',
+                ]],
+            ],
+        ]);
+        $legacy = ['When can you start?', $question, $choice];
+        $structured = [
+            ['id' => 0, 'label' => 'When can you start?', 'type' => 'textarea', 'required' => false, 'max_length' => 2000],
+            $question,
+            $choice,
+        ];
+        $detailUrls = ['/api/v1/public/jobs/'.$job->slug, '/api/jobs/'.$job->slug];
+        $listUrl = '/api/v1/public/jobs?q=Screening+projection+fixture';
+
+        $this->getJson($listUrl)->assertOk()
+            ->assertJsonPath('data.0.screening_questions', $legacy)
+            ->assertJsonPath('data.0.screening_key', $job->screeningKey());
+        foreach ($detailUrls as $url) {
+            $this->getJson($url)->assertOk()
+                ->assertJsonPath('data.screening_questions', $legacy)
+                ->assertJsonPath('data.screening_key', $job->screeningKey());
+        }
+
+        $job->jobFormDetails()->create(['data' => ['language' => 'en']]);
+        $this->getJson($listUrl)->assertOk()->assertJsonPath('data.0.screening_questions', $legacy);
+        foreach ($detailUrls as $url) {
+            $this->getJson($url)->assertOk()
+                ->assertJsonPath('data.screening_questions', $structured)
+                ->assertJsonPath('data.screening_key', $job->screeningKey());
+        }
+    }
 }

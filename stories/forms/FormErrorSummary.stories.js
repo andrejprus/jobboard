@@ -44,11 +44,11 @@ export const FocusAndJump = {
     args: { focusOnError: true },
     async play({ canvasElement }) {
         const canvas = within(canvasElement);
-        await expect(canvas.getByRole('heading', { name: 'Review the vacancy form' })).toHaveFocus();
-        const link = canvas.getByRole('link', { name: 'Enter a vacancy title.' });
-        link.focus();
-        await userEvent.keyboard('{Enter}');
         await expect(canvas.getByRole('textbox', { name: 'Vacancy title' })).toHaveFocus();
+        const fieldError = canvas.getByRole('button', { name: 'Enter the recruiter’s work email address.' });
+        fieldError.focus();
+        await userEvent.keyboard('{Enter}');
+        await expect(canvas.getByRole('textbox', { name: 'Recruiter email' })).toHaveFocus();
     },
 };
 

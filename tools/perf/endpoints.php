@@ -39,6 +39,8 @@ return static function (array $ctx): array {
     $search = $ctx['search'];
     $ownedJob = $ctx['owned_job'];
     $skills = $ctx['skill_ids'];
+    $notifications = '/api/v1/employer/notifications';
+    $unread = ['pagination' => 'cursor', 'unread' => 1, 'limit' => 30];
 
     $get = static fn (string $name, ?string $path, string $actor, ?array $query, string $note, ?string $pathV1 = null): array => [
         'name' => $name, 'method' => 'GET', 'path' => $path, 'path_v1' => $pathV1, 'actor' => $actor,
@@ -73,6 +75,9 @@ return static function (array $ctx): array {
         $get('conversations.show', '/api/conversations/'.$ctx['conversation']['id'], 'employer', null, 'hot conversation ('.$ctx['conversation']['messages'].' fixture messages)', '/api/v1/employer/messages/'.$ctx['conversation']['id'].'/history'),
         $get('skills.search', '/api/skills', 'seeker', ['query' => 'a'], 'skill autocomplete (LIKE, limit 20)'),
         $get('employer.applications', '/api/employer/applications', 'employer', null, 'applications for the busiest employer', '/api/v1/employer/applications'),
+        $get('employer.notifications.unfiltered', null, 'employer', ['pagination' => 'cursor', 'limit' => 30], 'recruitment feed without the unread filter', $notifications),
+        $get('employer.notifications.unread', null, 'employer', $unread, 'unread recruitment feed for the busiest company', $notifications),
+        $get('employer.notifications.unread.light', null, 'employer', $unread, 'unread recruitment feed for the smallest fixture company', $notifications) + ['token' => 'employer_light'],
         $get('seeker.applications', '/api/seeker/applications', 'seeker', null, 'applications for the busiest seeker', '/api/v1/candidate/applications'),
         $get('seeker.applications.for-job', null, 'seeker', ['job_id' => $seeker['applied_job_id']], 'application lookup for a specific vacancy', '/api/v1/candidate/applications'),
         $get('candidates.search', '/api/candidates', 'employer', ['search' => $search['candidate']], 'candidate text search over name, email and skills', '/api/v1/employer/candidate-search'),
@@ -115,6 +120,8 @@ return static function (array $ctx): array {
             'name' => 'Perf alert', 'keywords' => $search['boolean'], 'search_criteria' => ['search' => $search['boolean'], 'skills' => [$skills['php'], $skills['laravel']]],
         ], 201, 'create a resume alert'),
         $write('alerts.destroy', 'DELETE', '/api/alerts/'.$ctx['alert_id'], 'employer', null, 204, 'delete an owned resume alert'),
+        array_replace($write('employer.notifications.read-all', 'PATCH', $notifications.'/read-all', 'employer', null, 200, 'mark visible updates read for the busiest company'), ['path_v1' => $notifications.'/read-all']),
+        array_replace($write('employer.notifications.read-all.light', 'PATCH', $notifications.'/read-all', 'employer', null, 200, 'mark visible updates read for the smallest fixture company'), ['path_v1' => $notifications.'/read-all', 'token' => 'employer_light']),
         $write('auth.register', 'POST', '/api/register', 'guest', [
             'name' => 'Perf Newcomer', 'email' => 'perf.newcomer@perf.example.test', 'password' => 'password', 'password_confirmation' => 'password', 'role' => 'employer',
         ], 201, 'register an employer (creates user, company and token)'),

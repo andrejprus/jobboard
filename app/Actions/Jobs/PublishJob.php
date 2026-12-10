@@ -3,7 +3,6 @@
 namespace App\Actions\Jobs;
 
 use App\Enums\Jobs\JobCommand;
-
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use App\Services\Jobs\JobPublication;

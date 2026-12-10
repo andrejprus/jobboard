@@ -88,7 +88,7 @@ final class PreferenceRanking
 
         $countryCodes = $preferences['preferred_countries'];
         $remoteCountries = $this->jobField('location.remote_countries');
-        $restrictedRemote = "COALESCE(".$this->workMode().", '') = 'remote' AND COALESCE(json_array_length({$remoteCountries}), 0) > 0";
+        $restrictedRemote = 'COALESCE('.$this->workMode().", '') = 'remote' AND COALESCE(json_array_length({$remoteCountries}), 0) > 0";
         if ($countryCodes !== []) {
             $params = $this->parameters($countryCodes);
             $countryNames = array_map(mb_strtolower(...), $this->codeLabels('countries', $countryCodes));

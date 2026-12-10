@@ -169,6 +169,23 @@ describe('localization audit CLI', () => {
         expect(errors).not.toContainEqual(expect.objectContaining({ file: 'resources/views/probe.blade.php' }));
     });
 
+    it('rejects untranslated rule failures, validation exceptions and notification action labels', () => {
+        mkdirSync(join(fixture, 'app/Rules'), { recursive: true });
+        write('app/Rules/Probe.php', `<?php
+            $fail('Choose a supported country');
+            $fail('validation.required')->translate();
+            ValidationException::withMessages(['email' => ['This address cannot be used']]);
+            $mail->action('Review the application', $url);
+            $story->action('development-event');
+        `);
+        const result = run('--php', '--report');
+
+        expect(result.status).toBe(1);
+        expect(JSON.parse(result.stdout).errors.map(({ value }) => value)).toEqual(expect.arrayContaining([
+            'Choose a supported country', 'This address cannot be used', 'Review the application',
+        ]));
+    });
+
     it('surfaces unchanged user-facing copy while allowing technical identifiers', () => {
         const messages = { 'common.hello': 'Welcome to JobBoard', 'common.format': 'PDF' };
         for (const locale of locales) {

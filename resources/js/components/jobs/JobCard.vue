@@ -9,7 +9,7 @@ import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiIconButton from '@/components/ui/UiIconButton.vue';
 import UiButton from '@/components/ui/UiButton.vue';
-import { statusLabel } from '@/composables/candidateWorkspace';
+import { statusLabel } from '@/localization/statusLabel';
 import { formatDate } from '@/localization/format';
 import { relativeJobDate } from '@/modules/jobs/utils/jobDate';
 import { jobWorkLabels } from '@/modules/jobs/utils/jobPresentation';
@@ -67,10 +67,10 @@ const applyLabel = computed(() => props.job.card?.external_application ? 'jobs.d
             </UiAvatar>
             <div class="min-w-0 flex-1 wrap-anywhere">
                 <UiHeading :id="titleId" as="h3" class="group-hover:text-primary">
-                    <RouterLink :to="details">{{ job.title }}</RouterLink>
+                    <RouterLink :to="details"><bdi>{{ job.title }}</bdi></RouterLink>
                 </UiHeading>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-secondary">
-                    <span v-if="job.company?.name">{{ job.company.name }}</span>
+                    <bdi v-if="job.company?.name">{{ job.company.name }}</bdi>
                     <UiStatusBadge v-if="job.company?.verified === true" status="verified" :label="t('common.status.verified')" :dot="false" />
                 </div>
             </div>

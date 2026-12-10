@@ -12,7 +12,7 @@ const props = defineProps({ newOnly: Boolean, search: { type: String, default: '
 const page = ref(1);
 const deleting = ref(null);
 const opened = ref(false);
-const { data, meta, loading, error, load, params, scoped } = useWorkspaceData('/job-form/drafts', { filters: () => ({
+const { data, meta, loading, error, errorState, load, params, scoped } = useWorkspaceData('/job-form/drafts', { filters: () => ({
     page: page.value, new_only: props.newOnly ? 1 : undefined, search: props.search || undefined,
 }) });
 watch(() => [props.search, params.value.company_id], () => {
@@ -47,7 +47,7 @@ const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
-  <UiDataTable :columns="columns" :rows="data ?? []" :loading="loading" :error="error" :caption="uiText('jobForm.ui.your-vacancy-drafts')"
+  <UiDataTable table-key="employer.job-drafts" :columns="columns" :rows="data ?? []" :loading="loading" :error="error" :error-state="errorState" :caption="uiText('jobForm.ui.your-vacancy-drafts')"
     :page="meta.current_page ?? page" :last-page="meta.last_page ?? 1" :total="meta.total ?? null" :empty-title="uiText('jobForm.ui.no-saved-drafts')"
     @retry="load" @update:page="page = $event">
     <template #cell-title="{ row }"><UiLink :to="editor(row)">{{ row.title || uiText('jobForm.draft.untitled') }}</UiLink></template>

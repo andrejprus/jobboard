@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Notifications\Employer;
 
+use App\Actions\Notifications\ReadAllRecruitmentNotifications;
 use App\Actions\Notifications\ReadRecruitmentNotification;
 use App\Data\Notifications\RecruitmentNotificationAudience;
 use App\Http\Requests\Companies\CompanyFilterRequest;
 use App\Http\Requests\Notifications\RecruitmentNotificationFeedRequest;
 use App\Http\Resources\Notifications\NotificationPageResource;
+use App\Http\Resources\Notifications\ReadNotificationResource;
 use App\Http\Resources\Support\EmptyDataResource;
 use App\Queries\Notifications\RecruitmentNotificationFeed;
 use App\Services\CompanyTeams\CompanyAccess;
@@ -17,27 +19,32 @@ final class ActivityController
 {
     public function index(RecruitmentNotificationFeedRequest $request, CompanyContext $context, RecruitmentNotificationFeed $feed): NotificationPageResource
     {
-        $actor = $request->user();
-        $scope = new RecruitmentScope($context->require($actor, $request->companyId()), $actor);
-        $audience = $this->audience($scope);
+        $audience = $this->audience($request, $context);
         [$page, $unread] = $request->usesCursor()
-            ? $feed->cursor($audience, $request->limit(30), $request->validated('cursor'))
-            : $feed->paginate($audience, $request->pageNumber());
+            ? $feed->cursor($audience, $request->limit(30), $request->validated('cursor'), $request->onlyUnread(), $request->category())
+            : $feed->paginate($audience, $request->pageNumber(), $request->onlyUnread(), $request->category());
 
         return new NotificationPageResource($page, $unread);
     }
 
     public function read(CompanyFilterRequest $request, CompanyContext $context, string $notification, ReadRecruitmentNotification $read): EmptyDataResource
     {
-        $actor = $request->user();
-        $scope = new RecruitmentScope($context->require($actor, $request->companyId()), $actor);
-        $read->run($this->audience($scope), $notification);
+        $read->run($this->audience($request, $context), $notification);
 
         return new EmptyDataResource;
     }
 
-    private function audience(RecruitmentScope $scope): RecruitmentNotificationAudience
+    public function readAll(CompanyFilterRequest $request, CompanyContext $context, ReadAllRecruitmentNotifications $read): ReadNotificationResource
     {
+        $read->run($this->audience($request, $context));
+
+        return new ReadNotificationResource(true);
+    }
+
+    private function audience(CompanyFilterRequest|RecruitmentNotificationFeedRequest $request, CompanyContext $context): RecruitmentNotificationAudience
+    {
+        $actor = $request->user();
+        $scope = new RecruitmentScope($context->require($actor, $request->companyId()), $actor);
         $canManageTasks = $scope->can(CompanyAccess::TASKS_MANAGE);
         $assignedTasksOnly = $canManageTasks && CompanyAccess::isAssignedOnly($scope->actor, $scope->company);
 

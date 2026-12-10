@@ -3,7 +3,7 @@ import { nextPageParameters } from '@/api/pagination';
 import type { AxiosProgressEvent } from 'axios';
 import type { ApiEnvelope } from '@/types/api';
 import type { ChatAttempt, ChatConversation, ChatHistory, ChatId, ChatMessage, ChatPermission } from '../types/chat';
-import type { EmployerStartCandidateConversationRequest, EmployerStartCandidateConversationResponse } from '@/types/openapi.generated';
+import type { ChatHistoryResponse, EmployerStartCandidateConversationRequest, EmployerStartCandidateConversationResponse } from '@/types/openapi.generated';
 
 export async function startCandidateConversation(input: EmployerStartCandidateConversationRequest) {
     const response = await api.post<EmployerStartCandidateConversationResponse>('/v1/employer/messages', input);
@@ -18,12 +18,6 @@ export function chatApi(audience: string, company: ChatId | null) {
     const query = (params: Record<string, string | number> = {}) => ({ ...(audience === 'employer' && company != null ? { company_id: company } : {}), ...params });
     return {
         legacy,
-        async unread(signal?: AbortSignal): Promise<number> {
-            const { data, headers } = await api.get<ChatConversation[]>(base, { signal, params: query({ summary: 1 }) });
-            const total = headers?.['x-unread-count'];
-            return total != null ? Number(total) || 0
-                : Array.isArray(data) ? data.reduce((count, item) => count + (Number(item.unread_count) || 0), 0) : 0;
-        },
         async list(search: string, signal?: AbortSignal, cursor?: string | null) {
             const params = query({ ...(search ? { search } : {}), ...(cursor ? { cursor } : {}) });
             const result = legacy && !Object.keys(params).length
@@ -31,7 +25,7 @@ export function chatApi(audience: string, company: ChatId | null) {
             return { items: result.data, next: nextPageParameters(result)?.cursor ?? null };
         },
         async history(id: ChatId, cursor: HistoryQuery, signal?: AbortSignal): Promise<ChatHistory> {
-            if (!legacy) return (await api.get<ChatHistory>(`${base}/${id}/history`, { params: query(cursor), signal })).data;
+            if (!legacy) return (await api.get<ChatHistoryResponse>(`${base}/${id}/history`, { params: query(cursor), signal })).data;
             return {
                 data: (await api.get<ChatMessage[]>(`${base}/${id}`)).data,
                 meta: { older_before: null },

@@ -4,8 +4,8 @@ namespace Tests\Feature\Chat;
 
 use App\Models\Applications\Application;
 use App\Models\CompanyTeams\CompanyMember;
-use App\Models\Messaging\Conversation;
 use App\Models\Jobs\JobListing;
+use App\Models\Messaging\Conversation;
 use App\Models\Messaging\Message;
 use App\Services\Reports\ReportFile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -84,6 +84,47 @@ class ChatWorkspaceTest extends TestCase
         $this->getJson($url.'/history')->assertForbidden();
     }
 
+    public function test_company_search_and_candidate_context_respect_conversation_access_and_profile_visibility(): void
+    {
+        $owner = $this->employer();
+        $seeker = $this->seeker();
+        $other = $this->seeker();
+        $owner->company->update(['name' => 'Northwind Talent']);
+        $conversation = Conversation::factory()->create([
+            'employer_id' => $owner->id, 'company_id' => $owner->company->id, 'seeker_id' => $seeker->id,
+        ]);
+        Conversation::factory()->create([
+            'employer_id' => $owner->id, 'company_id' => $owner->company->id, 'seeker_id' => $other->id,
+        ]);
+        Sanctum::actingAs($seeker);
+        $this->getJson(self::CANDIDATE.'?search=Northwind')->assertOk()->assertJsonCount(1)
+            ->assertJsonPath('0.id', $conversation->id);
+        $this->getJson(self::CANDIDATE.'/'.$conversation->id.'/history')->assertOk()
+            ->assertJsonPath('context.candidate', null);
+
+        Sanctum::actingAs($owner);
+        $url = self::EMPLOYER.'/'.$conversation->id.'/history';
+        $this->getJson($url)->assertOk()
+            ->assertJsonPath('context.candidate.id', $seeker->id)
+            ->assertJsonMissingPath('context.candidate.email')
+            ->assertJsonMissingPath('context.candidate.phone');
+
+        $seeker->settings()->updateOrCreate([], ['data' => ['profile_visibility' => false]]);
+        $this->getJson($url)->assertOk()->assertJsonPath('context.candidate', null)
+            ->assertJsonPath('context.contact.id', $seeker->id);
+    }
+
+    public function test_message_length_counts_unicode_characters_instead_of_bytes(): void
+    {
+        $conversation = Conversation::factory()->create();
+        Sanctum::actingAs($conversation->seeker);
+        $url = self::CANDIDATE.'/'.$conversation->id;
+        $body = str_repeat('🙂', 10000);
+
+        $this->postJson($url, ['body' => $body])->assertCreated()->assertJsonPath('content', $body);
+        $this->postJson($url, ['body' => $body.'🙂'])->assertUnprocessable()->assertJsonValidationErrors('body');
+    }
+
     public function test_true_bytes_are_checked_and_failed_uploads_leave_no_files_or_messages(): void
     {
         Storage::fake('local');
@@ -99,6 +140,10 @@ class ChatWorkspaceTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('attachments.0');
         $this->post($url, ['attachments' => [$png, $png, $png, $png, $png, $png]], ['Accept' => 'application/json'])
             ->assertUnprocessable()->assertJsonValidationErrors('attachments');
+        $this->post($url, ['attachments' => [UploadedFile::fake()->createWithContent('program.exe', 'Unsupported file')]], ['Accept' => 'application/json'])
+            ->assertUnprocessable()->assertJsonValidationErrors('attachments.0');
+        $this->post($url, ['attachments' => [$png->size(10241)]], ['Accept' => 'application/json'])
+            ->assertUnprocessable()->assertJsonValidationErrors('attachments.0');
         $this->postJson($url, ['body' => str_repeat('a', 10001)])->assertUnprocessable()->assertJsonValidationErrors('body');
         $this->postJson($url, ['body' => '   '])->assertUnprocessable()->assertJsonValidationErrors('body');
         $this->assertDatabaseCount('messages', 0);
@@ -189,7 +234,7 @@ class ChatWorkspaceTest extends TestCase
         $owner = $this->employer();
         $other = $this->employer();
         $seeker = $this->seeker();
-        $job = JobListing::factory()->for($owner->company)->create();
+        $job = JobListing::factory()->published()->for($owner->company)->create();
         $application = Application::factory()->for($job, 'job')->for($seeker)->create();
         $conversation = Conversation::factory()->for($job, 'jobListing')->create(['employer_id' => $owner->id, 'company_id' => $owner->company->id, 'company_bound' => true, 'seeker_id' => $seeker->id]);
         $message = Message::factory()->for($conversation)->create(['sender_id' => $owner->id, 'content' => 'Test report text']);
@@ -198,9 +243,12 @@ class ChatWorkspaceTest extends TestCase
         Sanctum::actingAs($owner);
         $url = self::EMPLOYER.'/'.$conversation->id.'/history';
         $this->getJson($url)->assertOk()->assertJsonPath('context.job.id', $job->id)
+            ->assertJsonPath('context.job.is_public', true)
             ->assertJsonPath('context.application.id', $application->id)
             ->assertJsonMissingPath('context.application.resume_path');
         $this->getJson($url.'?company_id='.$other->company->id)->assertForbidden();
+        $job->forceFill(['archived_at' => now()])->save();
+        $this->getJson($url)->assertOk()->assertJsonPath('context.job.is_public', false);
 
         Sanctum::actingAs($seeker);
         $reportUrl = self::CANDIDATE.'/'.$conversation->id.'/reports';

@@ -81,6 +81,8 @@ const languages = computed(() => (form.value?.languages ?? []).map(asJobRecord).
 }));
 const location = computed(() => asJobRecord(form.value?.location));
 const places = computed(() => jobPlace(props.job, locale()));
+const additionalPlaces = computed(() => (form.value?.additional_locations ?? []).flatMap(place =>
+    place.city_name ? [{ id: place.city_id, label: jobPlace({ form: { location: place } }, locale()) }] : []));
 const address = computed(() => textOf(location.value.address));
 const postalCode = computed(() => textOf(location.value.postal_code));
 const relocation = computed(() => isEnabled(location.value.relocation));
@@ -190,11 +192,17 @@ const locationRows = computed(() => [
             <p class="text-secondary">{{ format }}</p>
         </section>
 
-        <section v-if="places || remoteCountries.length || relocation || visaSponsorship || address || postalCode"
+        <section v-if="places || additionalPlaces.length || remoteCountries.length || relocation || visaSponsorship || address || postalCode"
             class="job-detail-section" aria-labelledby="job-location">
             <UiHeading as="h2" id="job-location">{{ t('jobs.detail.workplace') }}</UiHeading>
             <p v-if="places" class="wrap-anywhere text-secondary">{{ places }}</p>
             <p v-if="address" class="wrap-anywhere text-secondary">{{ address }}</p>
+            <div v-if="additionalPlaces.length" class="grid gap-1">
+                <UiHeading as="h3" size="sm">{{ t('jobForm.location.additional') }}</UiHeading>
+                <ul class="list-disc space-y-1 ps-5 text-secondary">
+                    <li v-for="place in additionalPlaces" :key="place.id" class="wrap-anywhere">{{ place.label }}</li>
+                </ul>
+            </div>
             <UiDescriptionList :items="locationRows">
                 <template #value="{ item }">
                     <ul v-if="item.key === 'remoteCountries'" class="flex flex-wrap gap-x-3 gap-y-1">

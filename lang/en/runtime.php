@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'startup' => [
+        'loading' => 'Loading',
+        'failed' => 'The page could not be opened.',
+        'retry' => 'Retry',
+    ],
     'api' => [
         'unauthenticated' => 'Unauthenticated.',
     ],
@@ -53,6 +58,7 @@ return [
         'could_not_relocate' => 'Could not relocate the public document.',
     ],
     'geography' => [
+        'country_outside_dataset' => 'Country :country is not in this geography dataset.',
         'country_currency' => 'Invalid country or currency code for :country.',
         'region_code' => 'Invalid administrative region code :code.',
         'population' => 'Invalid settlement population.',

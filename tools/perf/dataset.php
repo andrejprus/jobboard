@@ -234,7 +234,7 @@ final class PerfDataset
      * @param  array{dir: string, db: string, uploads: string, views: string}  $paths
      * @return array<string, mixed>
      */
-    public static function build(array $paths): array
+    public static function build(array $paths, int $jobScale = 1): array
     {
         self::assertIsolated($paths);
         $started = hrtime(true);
@@ -252,7 +252,7 @@ final class PerfDataset
         DB::connection()->disableQueryLog();
         DB::beginTransaction();
         try {
-            $facts = self::insertAll($now, $hash);
+            $facts = self::insertAll($now, $hash, $jobScale);
             DB::commit();
         } catch (Throwable $e) {
             DB::rollBack();
@@ -273,11 +273,14 @@ final class PerfDataset
     /**
      * @return array<string, mixed>
      */
-    private static function insertAll(int $now, string $hash): array
+    private static function insertAll(int $now, string $hash, int $jobScale): array
     {
         $ts = static fn (int $secondsAgo): string => gmdate('Y-m-d H:i:s', $now - $secondsAgo);
         $day = 86400;
         $sizes = self::SIZES;
+        foreach (['jobs', 'closed_jobs', 'applications'] as $entry) {
+            $sizes[$entry] *= $jobScale;
+        }
 
         // --- users, companies, lookups
         $users = [];

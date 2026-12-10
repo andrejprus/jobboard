@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'startup' => [
+        'loading' => 'Laden',
+        'failed' => 'Die Seite konnte nicht geöffnet werden.',
+        'retry' => 'Erneut versuchen',
+    ],
     'api' => [
         'unauthenticated' => 'Nicht angemeldet.',
     ],
@@ -53,6 +58,7 @@ return [
         'could_not_relocate' => 'Das öffentliche Dokument konnte nicht verschoben werden.',
     ],
     'geography' => [
+        'country_outside_dataset' => 'Das Land :country ist in diesem Geodatensatz nicht enthalten.',
         'country_currency' => 'Ungültiger Länder- oder Währungscode für :country.',
         'region_code' => 'Ungültiger Verwaltungsgebietscode :code.',
         'population' => 'Ungültige Einwohnerzahl des Ortes.',

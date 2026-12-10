@@ -12,7 +12,7 @@ import { useLanguageStore } from '@/stores/language';
 const route = useRoute();
 const { text: t } = useLanguageStore();
 const filter = computed(() => typeof route.query.offer_id === 'string' ? route.query.offer_id : undefined);
-const { data, meta, busy, error, refresh } = useCandidateResource((page) =>
+const { data, meta, busy, error, errorState, refresh } = useCandidateResource((page) =>
     listOfferInbox({ page, ...(filter.value !== undefined ? { offer_id: filter.value } : {}) }));
 
 watch(filter, () => refresh());
@@ -30,7 +30,7 @@ function updateOffer(updated) {
     </PageHeader>
 
     <StateBlock v-if="busy" state="loading" />
-    <StateBlock v-else-if="error" state="error" :message="error" :action-label="t('jobs.search.retry')" @action="refresh()" />
+    <StateBlock v-else-if="error" :state="errorState" :message="error" :action-label="t('jobs.search.retry')" @action="refresh()" />
     <StateBlock v-else-if="!data?.length" state="empty" :message="t('candidate.offers.empty')" />
     <template v-else>
         <ul class="grid gap-4">

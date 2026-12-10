@@ -4,6 +4,9 @@ import { useLanguageStore } from '@/stores/language';
 import { computed } from 'vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
+import { InterviewFormat, InterviewType } from '@/generated/enums';
+import { statusLabel } from '@/composables/candidateWorkspace';
+import { interviewTypeKey, interviewStatusKey } from '@/modules/interviews/labels';
 import { displayDate, safeAvatar } from '@/modules/messaging/schemas/chatData.js';
 
 const props = defineProps({
@@ -17,14 +20,22 @@ const props = defineProps({
 });
 defineEmits(['block']);
 const job = computed(() => props.context?.job);
+const candidate = computed(() => props.context?.candidate);
 const application = computed(() => props.context?.application);
 const company = computed(() => props.context?.company);
-const query = computed(() => props.companyId ? { company_id: props.companyId } : {});
-const dateTime = (value) => displayDate(value, { dateStyle: 'medium', timeStyle: 'short' });
-const statusName = (value) => value ? String(value).replaceAll('_', ' ').replace(/^./, (letter) => letter.toLocaleUpperCase()) : '';
+const query = computed(() => {
+    const companyId = company.value?.id ?? props.companyId;
+    return companyId ? { company_id: companyId } : {};
+});
 
-
-const { text: uiText } = useLanguageStore();
+const language = useLanguageStore();
+const { text: uiText } = language;
+const dateTime = (value) => displayDate(value, { dateStyle: 'medium', timeStyle: 'short' }, language.current);
+const typeByFormat = {
+    [InterviewFormat.Remote]: InterviewType.Online,
+    [InterviewFormat.Phone]: InterviewType.Phone,
+    [InterviewFormat.Onsite]: InterviewType.Onsite,
+};
 </script>
 
 <template>
@@ -34,23 +45,29 @@ const { text: uiText } = useLanguageStore();
             <div class="min-w-0">
                 <h3 class="wrap-anywhere font-semibold text-strong">{{ partner.name || uiText('messages.contact') }}</h3>
                 <p v-if="company?.name" class="wrap-anywhere text-sm text-secondary">{{ company.name }}</p>
+                <RouterLink v-if="role === 'employer' && candidate?.id" data-test="chat-candidate-profile"
+                    :to="{ name: 'employer.candidate-detail', params: { id: candidate.id }, query }"
+                    class="inline-flex min-h-11 items-center text-sm font-medium text-info underline">
+                    {{ uiText('candidate.search.openProfile') }}
+                </RouterLink>
             </div>
         </div>
         <section v-if="job" class="space-y-2 border-t border-subtle pt-3">
             <h3 class="text-card-title text-strong">{{ uiText('common.ui.vacancy') }}</h3>
-            <RouterLink v-if="job.slug" :to="{ name: 'job-details', params: { slug: job.slug } }" class="block wrap-anywhere text-sm font-medium text-info underline">{{ job.title }}</RouterLink>
+            <RouterLink v-if="role === 'employer' && job.id" :to="{ name: 'employer.jobs.show', params: { id: job.id }, query }" class="block wrap-anywhere text-sm font-medium text-info underline">{{ job.title }}</RouterLink>
+            <RouterLink v-else-if="job.slug && job.is_public !== false" :to="{ name: 'job-details', params: { slug: job.slug } }" class="block wrap-anywhere text-sm font-medium text-info underline">{{ job.title }}</RouterLink>
             <p v-else class="wrap-anywhere text-sm text-secondary">{{ job.title }}</p>
         </section>
         <section v-if="application" class="space-y-2 border-t border-subtle pt-3">
             <h3 class="text-card-title text-strong">{{ uiText('common.ui.application') }}</h3>
             <RouterLink v-if="role === 'employer' && application.id" :to="{ name: 'employer.applications.show', params: { id: application.id }, query }" class="text-sm font-medium text-info underline">{{ uiText('messages.ui.open-application') }}</RouterLink>
-            <RouterLink v-else-if="role === 'candidate'" :to="{ name: 'candidate.applications', query: { id: application.id } }" class="text-sm font-medium text-info underline">{{ uiText('navigation.candidate.applications') }}</RouterLink>
-            <p class="wrap-anywhere text-sm text-secondary">{{ [statusName(application.status), dateTime(application.created_at)].filter(Boolean).join(' · ') }}</p>
+            <RouterLink v-else-if="role === 'candidate' && application.id" :to="{ name: 'candidate.applications', query: { application_id: application.id } }" class="text-sm font-medium text-info underline">{{ uiText('navigation.candidate.applications') }}</RouterLink>
+            <p class="wrap-anywhere text-sm text-secondary">{{ [statusLabel(application.status), dateTime(application.created_at)].filter(Boolean).join(' · ') }}</p>
             <details v-if="application.history?.length" class="text-sm text-secondary">
                 <summary class="cursor-pointer font-medium text-strong">{{ uiText('messages.ui.application-history') }}</summary>
                 <ol class="mt-2 space-y-2">
                     <li v-for="(change, index) in application.history" :key="index">
-                        <span class="wrap-anywhere font-medium text-strong">{{ statusName(change.status) }}</span>
+                        <span class="wrap-anywhere font-medium text-strong">{{ statusLabel(change.status) }}</span>
                         <time class="block" :datetime="change.created_at">{{ dateTime(change.created_at) }}</time>
                     </li>
                 </ol>
@@ -61,7 +78,7 @@ const { text: uiText } = useLanguageStore();
             <ul class="space-y-2 text-sm text-secondary">
                 <li v-for="meeting in application.interviews" :key="meeting.id">
                     <time :datetime="meeting.starts_at">{{ dateTime(meeting.starts_at) }}</time>
-                    <span class="block wrap-anywhere">{{ [statusName(meeting.format), statusName(meeting.status)].filter(Boolean).join(' · ') }}</span>
+                    <span class="block wrap-anywhere">{{ [uiText(interviewTypeKey(typeByFormat[meeting.format])), uiText(interviewStatusKey(meeting.status))].filter(Boolean).join(' · ') }}</span>
                 </li>
             </ul>
             <RouterLink v-if="role === 'candidate'" :to="{ name: 'candidate.interviews', query: { application_id: application.id } }" class="text-sm font-medium text-info underline">{{ uiText('common.ui.interview-calendar') }}</RouterLink>

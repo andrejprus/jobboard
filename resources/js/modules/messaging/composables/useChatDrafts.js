@@ -2,7 +2,7 @@ import { computed, reactive } from 'vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
 import { validationErrors } from '@/components/forms/validationErrors';
-import { attachmentError, createMessageNonce } from '../schemas/chatData';
+import { attachmentError, createMessageNonce, messageBodyLength, messageBodyLimit } from '../schemas/chatData';
 
 const empty = () => ({
     body: '', files: [], error: '', errors: {}, fileError: '', state: 'idle', progress: null, attempt: null,
@@ -23,13 +23,15 @@ export function useChatDrafts(key, client, activeId, canSend, confirmed) {
     }
     const draft = computed(() => key.value ? (drafts.get(key.value) ?? placeholder) : placeholder);
 
-    function edit(current, changes) {
+    function edit(current, changes, fields) {
         if (current.state === 'uploading') return;
-        Object.assign(current, { error: '', errors: {}, state: 'idle', ...changes });
+        const errors = Object.fromEntries(Object.entries(current.errors).filter(([field]) => !fields.includes(field.split('.')[0])));
+        const invalid = Object.keys(errors).length > 0;
+        Object.assign(current, { error: invalid ? current.error : '', errors, state: invalid ? 'invalid' : 'idle', ...changes });
     }
 
     function body(value) {
-        if (key.value) edit(find(key.value), { body: value });
+        if (key.value) edit(find(key.value), { body: value }, ['body', 'content']);
     }
 
     function choose(files) {
@@ -39,13 +41,13 @@ export function useChatDrafts(key, client, activeId, canSend, confirmed) {
         const selected = [...current.files, ...files];
         const issue = attachmentError(selected, translate);
         if (issue) current.fileError = issue;
-        else edit(current, { files: selected, fileError: '' });
+        else edit(current, { files: selected, fileError: '' }, ['attachments']);
     }
 
     function remove(index) {
         if (!key.value) return;
         const current = find(key.value);
-        edit(current, { files: current.files.filter((_, position) => position !== index), fileError: '' });
+        edit(current, { files: current.files.filter((_, position) => position !== index), fileError: '' }, ['attachments']);
     }
 
     function cancel() {
@@ -64,6 +66,7 @@ export function useChatDrafts(key, client, activeId, canSend, confirmed) {
         const id = activeId.value;
         const current = find(keyAtStart);
         const text = current.body.trim();
+        if (current.state === 'invalid' || messageBodyLength(text) > messageBodyLimit) return;
         if (!text && current.files.length === 0) return;
         const issue = attachmentError(current.files, translate);
         if (issue) {
@@ -90,7 +93,13 @@ export function useChatDrafts(key, client, activeId, canSend, confirmed) {
             confirmed(id, message);
         } catch (reason) {
             if (pending !== activeRequest) return;
-            Object.assign(current, { state: 'failed', error: errorMessage(reason, translate('messages.send.failed')), errors: validationErrors(reason), progress: null });
+            const errors = validationErrors(reason);
+            Object.assign(current, {
+                state: Object.keys(errors).length ? 'invalid' : 'failed',
+                error: errorMessage(reason, translate('messages.send.failed')),
+                errors,
+                progress: null,
+            });
         } finally {
             if (pending === activeRequest) pending = null;
         }
@@ -99,7 +108,11 @@ export function useChatDrafts(key, client, activeId, canSend, confirmed) {
     function acknowledge(message) {
         const current = drafts.get(key.value);
         if (!current?.attempt || !message.client_nonce || current.attempt.nonce !== message.client_nonce
-            || !identical(current.attempt, current.body.trim(), current.files) || current.state === 'uploading') return;
+            || !identical(current.attempt, current.body.trim(), current.files)) return;
+        if (pending?.current === current) {
+            pending.controller.abort();
+            pending = null;
+        }
         Object.assign(current, empty());
     }
 

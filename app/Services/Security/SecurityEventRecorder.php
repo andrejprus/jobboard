@@ -3,7 +3,6 @@
 namespace App\Services\Security;
 
 use App\Enums\Security\SecurityEventType;
-
 use App\Models\Security\SecurityEvent;
 use App\Models\Users\User;
 use App\Support\Audit\MetaSanitizer;

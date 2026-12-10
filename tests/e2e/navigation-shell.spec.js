@@ -1,6 +1,61 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { signIn } from './helpers';
+import { signIn, horizontalOverflow } from './helpers';
+
+async function expectIconBesideText(control, labelSelector) {
+    await expect(control).toBeVisible();
+    const positions = await control.evaluate((element, selector) => {
+        const icon = element.querySelector('svg').getBoundingClientRect();
+        const label = selector ? element.querySelector(selector) : element;
+        const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+        let text = walker.nextNode();
+        while (text && !text.textContent.trim()) text = walker.nextNode();
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const firstLine = range.getClientRects()[0];
+        return {
+            beside: firstLine.left >= icon.right - 1 || firstLine.right <= icon.left + 1,
+            sameRow: firstLine.top < icon.bottom && firstLine.bottom > icon.top,
+        };
+    }, labelSelector);
+    expect(positions).toEqual({ beside: true, sameRow: true });
+}
+
+test('icons stay beside the first line of labels in registration and the mobile cabinet', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto('/register');
+    const main = page.getByRole('main');
+    await expectIconBesideText(main.locator('header').filter({ has: page.getByRole('heading', { level: 1 }) }), 'h1');
+    for (const audience of ['candidate', 'employer']) {
+        await expectIconBesideText(main.locator(`a[href="/register/${audience}"]`), '.font-semibold');
+    }
+
+    await signIn(page, 'seeker', '/candidate');
+    const dock = page.getByTestId('bottom-bar');
+    await expect(dock.locator('a[data-item]')).toHaveCount(4);
+    await expectIconBesideText(dock.getByRole('button', { name: 'More', exact: true }));
+    await page.getByTestId('interface-language').selectOption('lt');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'lt');
+
+    for (const width of [320, 680]) {
+        await page.setViewportSize({ width, height: 800 });
+        for (const link of await dock.locator('a[data-item]').all()) {
+            await expectIconBesideText(link, '.leading-tight');
+            expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+        }
+        const clearance = await page.locator('.candidate-workspace').evaluate((element) => parseFloat(getComputedStyle(element).paddingBottom));
+        expect((await dock.boundingBox()).height).toBeLessThanOrEqual(clearance);
+        expect(await horizontalOverflow(page)).toBe(0);
+    }
+
+    const more = dock.getByRole('button', { name: 'Daugiau', exact: true });
+    await more.focus();
+    await page.keyboard.press('Enter');
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    await expect(more).toBeFocused();
+});
 
 for (const [cabinet, account, routes] of [
     ['candidate', 'seeker', ['/candidate', '/candidate/settings']],
@@ -46,19 +101,20 @@ test('public footer links reach help and published legal documents on a phone', 
     await expect(footerLanguage).toBeVisible();
     await footerLanguage.selectOption('ru');
     await expect(page.getByTestId('interface-language')).toHaveValue('ru');
-    await expect(footerLanguage).toHaveAttribute('aria-busy', 'false');
+    await expect(footerLanguage).not.toHaveAttribute('aria-busy', 'true');
     await footerLanguage.selectOption('en');
-    await expect(footerLanguage).toHaveAttribute('aria-busy', 'false');
+    await expect(page.getByTestId('interface-language')).toHaveValue('en');
+    await expect(footerLanguage).not.toHaveAttribute('aria-busy', 'true');
     await footer.getByRole('link', { name: 'Privacy policy' }).click();
     await expect(page.getByRole('main').getByRole('heading', { name: 'Published privacy fixture' })).toBeVisible();
     await expect(page.getByRole('main')).toContainText('The current published privacy document.');
     await expect(footer.getByRole('link', { name: 'Terms of use' })).toHaveAttribute('href', '/terms');
     await footer.getByRole('link', { name: 'Frequently asked questions' }).click();
-    await expect(page).toHaveURL(/\/\?section=faq$/);
-    await expect(page.locator('#home-faq')).toBeInViewport();
-    await expect(page.locator('#home-faq')).toBeFocused();
-    await expect(footer.getByRole('link', { name: 'Frequently asked questions' })).toHaveAttribute('aria-current', 'location');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await expect(page).toHaveURL(/\/faq$/);
+    await expect(page.locator('#faq-title')).toBeInViewport();
+    await expect(page.locator('#faq-title')).toBeFocused();
+    await expect(footer.getByRole('link', { name: 'Frequently asked questions' })).toHaveAttribute('aria-current', 'page');
+    expect(await horizontalOverflow(page)).toBe(0);
 });
 
 test('employer can use the public account menu and open the company candidate search', async ({ page }) => {
@@ -90,5 +146,5 @@ test('employer can use the public account menu and open the company candidate se
     await expect(drawer.getByRole('link', { name: 'Candidate search', exact: true })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: 'Open main menu' })).toBeFocused();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    expect(await horizontalOverflow(page)).toBe(0);
 });

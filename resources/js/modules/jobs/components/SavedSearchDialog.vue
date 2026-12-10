@@ -7,7 +7,7 @@ import UiModal from '@/components/overlays/UiModal.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
-import { saveSearch } from '../api';
+import { saveSearch } from '../api/candidateJobs';
 import type { SearchSelection } from '../utils/searchFilters';
 
 const props = defineProps<{ filters: SearchSelection; candidate: boolean; redirect: string }>();

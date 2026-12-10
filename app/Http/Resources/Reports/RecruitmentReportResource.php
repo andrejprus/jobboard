@@ -3,7 +3,6 @@
 namespace App\Http\Resources\Reports;
 
 use App\Enums\Reports\RecruitmentReportGroup;
-
 use App\Http\Resources\Support\UnwrappedResource;
 use Illuminate\Http\Request;
 

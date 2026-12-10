@@ -3,11 +3,14 @@ import { loadPublicCompany } from '@/modules/companies/api';
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { errorMessage } from '@/localization/apiErrors';
+import { readFailure } from '@/api/errors';
 import JobList from '@/components/jobs/JobList.vue';
+import JobListSkeleton from '@/components/jobs/JobListSkeleton.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import ReportContent from '@/components/feedback/ReportContent.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
+import { responsiveMedia } from '@/components/data-display/imageVariants';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -25,6 +28,7 @@ const label = (key) => language.text(`company.public.${key}`);
 const company = ref(null);
 const pagination = ref({});
 const error = ref('');
+const errorState = ref('error');
 const loading = ref(true);
 const retry = ref(0);
 const profile = computed(() => company.value?.profile ?? {});
@@ -73,6 +77,7 @@ watch([() => route.params.slug, () => route.query.page, retry, () => language.cu
     const request = new AbortController();
     onCleanup(() => request.abort());
     error.value = '';
+    errorState.value = 'error';
     if (slug !== previousSlug) {
         company.value = null;
         pagination.value = {};
@@ -80,13 +85,21 @@ watch([() => route.params.slug, () => route.query.page, retry, () => language.cu
     loading.value = true;
     try {
         const { data } = await loadPublicCompany(encodeURIComponent(slug), {
-            params: { page }, signal: request.signal,
+            params: { page }, signal: request.signal, ...(retry.value ? { fresh: true } : {}),
         });
         if (request.signal.aborted) return;
         company.value = data.data;
         pagination.value = data.meta?.jobs ?? {};
     } catch (failure) {
-        if (!request.signal.aborted) error.value = errorMessage(failure, label('loadError'));
+        if (!request.signal.aborted) {
+            const issue = readFailure(failure);
+            error.value = errorMessage(failure, label('loadError'));
+            errorState.value = issue.state;
+            if (!issue.retain) {
+                company.value = null;
+                pagination.value = {};
+            }
+        }
     } finally {
         if (!request.signal.aborted) loading.value = false;
     }
@@ -103,12 +116,14 @@ function go(page) {
 
 <template>
   <div class="space-y-6 py-8">
-    <StateBlock v-if="loading && !company" state="loading" :title="label('loading')" />
-    <StateBlock v-else-if="error && !company" state="error" :title="label('unavailable')" :message="error"
+    <StateBlock v-if="loading && !company" state="loading" layout="detail" :title="label('loading')" />
+    <StateBlock v-else-if="error && !company" :state="errorState" :title="errorState === 'error' ? label('unavailable') : undefined" :message="error"
       :action-label="language.text('jobs.search.retry')" @action="retry++" />
     <template v-else-if="company">
       <header class="ui-surface overflow-hidden">
-        <img v-if="profile.cover_url" :src="profile.cover_url" alt="" class="aspect-video max-h-64 w-full object-cover">
+        <img v-if="profile.cover_url" v-bind="responsiveMedia(profile.cover_url, [480, 768, 1024, 1440])"
+          sizes="(min-width: 90rem) 80rem, 100vw" width="1024" height="576" decoding="async"
+          alt="" class="aspect-video max-h-64 w-full object-cover">
         <div class="space-y-5 p-5 sm:p-6">
           <div class="flex flex-wrap items-start gap-4">
             <UiAvatar :src="company.logo ?? ''" :name="company.name" size="lg" decorative />
@@ -156,8 +171,8 @@ function go(page) {
         <template #jobs>
           <section class="space-y-4 py-4" :aria-busy="loading || undefined">
             <UiHeading as="h2" size="md">{{ label('jobs') }}</UiHeading>
-            <StateBlock v-if="loading" state="loading" :title="language.text('jobs.search.loading')" />
-            <StateBlock v-else-if="error" state="error" :title="label('loadError')" :message="error"
+            <JobListSkeleton v-if="loading" :columns="2" :label="language.text('jobs.search.loading')" />
+            <StateBlock v-else-if="error" state="partial" :message="error"
               :action-label="language.text('jobs.search.retry')" @action="retry++" />
             <JobList v-else-if="company.jobs?.length" :jobs="company.jobs" :columns="2" />
             <p v-else class="text-sm text-secondary">{{ label('empty') }}</p>
@@ -178,7 +193,8 @@ function go(page) {
               <h3 class="mb-2 font-semibold text-strong">{{ label('officePhotos') }}</h3>
               <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <li v-for="(photo, index) in profile.office_photos" :key="photo">
-                  <img :src="photo" :alt="label('officePhotos') + ' ' + (index + 1)" loading="lazy"
+                  <img v-bind="responsiveMedia(photo, [480, 768])" sizes="(min-width: 64rem) 28vw, (min-width: 40rem) 45vw, 100vw"
+                    width="480" height="270" :alt="label('officePhotos') + ' ' + (index + 1)" loading="lazy" decoding="async"
                     class="aspect-video w-full rounded-lg border border-subtle object-cover">
                 </li>
               </ul>

@@ -1,3 +1,5 @@
+import type { ChatHistoryResponse } from '@/types/openapi.generated';
+
 export type ChatId = number | string;
 
 export interface ChatContact {
@@ -42,7 +44,7 @@ export interface ChatPermission {
 export interface ChatHistory {
     data: ChatMessage[];
     meta: { older_before?: number | null; next_after?: number | null; unread_count?: number; has_more_after?: boolean };
-    context: ChatPermission & { contact?: ChatContact | null };
+    context: ChatPermission & Partial<ChatHistoryResponse['context']>;
 }
 
 export interface ChatAttempt {

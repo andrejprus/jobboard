@@ -1,0 +1,379 @@
+{
+  "date": "2026-12-10",
+  "entryJavaScriptBytes": {
+    "before": 304961,
+    "after": 288415
+  },
+  "browser": {
+    "viewport": [
+      390,
+      844
+    ],
+    "fixture": "browser-fixture-v1",
+    "compression": false,
+    "before": {
+      "/": {
+        "LCP": 448,
+        "CLS": 0,
+        "INP": 48,
+        "requests": 61,
+        "apiRequests": 8,
+        "transfer": 840694,
+        "domElements": 690,
+        "javascriptBytes": 473201,
+        "cssBytes": 139454
+      },
+      "/jobs": {
+        "LCP": 412,
+        "CLS": 0,
+        "INP": 40,
+        "requests": 68,
+        "apiRequests": 8,
+        "transfer": 900989,
+        "domElements": 798,
+        "javascriptBytes": 512390,
+        "cssBytes": 139454
+      },
+      "/jobs/:slug": {
+        "LCP": 348,
+        "CLS": 0,
+        "INP": 40,
+        "requests": 63,
+        "apiRequests": 5,
+        "transfer": 854012,
+        "domElements": 296,
+        "javascriptBytes": 489735,
+        "cssBytes": 139454
+      }
+    },
+    "after": {
+      "/": {
+        "LCP": 212,
+        "CLS": 0,
+        "INP": 8,
+        "requests": 51,
+        "apiRequests": 5,
+        "transfer": 813382,
+        "domElements": 679,
+        "javascriptBytes": 449606,
+        "cssBytes": 134729
+      },
+      "/jobs": {
+        "CLS": 0,
+        "LCP": 332,
+        "INP": 8,
+        "requests": 45,
+        "apiRequests": 2,
+        "transfer": 796705,
+        "domElements": 643,
+        "javascriptBytes": 420669,
+        "cssBytes": 134729
+      },
+      "/jobs/:slug": {
+        "LCP": 324,
+        "CLS": 0,
+        "INP": 16,
+        "requests": 49,
+        "apiRequests": 2,
+        "transfer": 820626,
+        "domElements": 285,
+        "javascriptBytes": 461042,
+        "cssBytes": 134729
+      }
+    }
+  },
+  "lighthouse": {
+    "version": "13.8.0",
+    "fast4gAfter": {
+      "/": {
+        "kind": "lighthouse-mobile-simulated",
+        "profile": "fast-4g",
+        "browser": "Chrome/159.0.8154.6",
+        "route": "/",
+        "median": {
+          "score": 99,
+          "lcp": 1581.1368999999997,
+          "cls": 0,
+          "tbt": 127.5
+        },
+        "measured": [
+          {
+            "score": 96,
+            "lcp": 1626.2016,
+            "cls": 0,
+            "tbt": 228
+          },
+          {
+            "score": 99,
+            "lcp": 1581.1368999999997,
+            "cls": 0,
+            "tbt": 127
+          },
+          {
+            "score": 99,
+            "lcp": 1518.5951499999996,
+            "cls": 0,
+            "tbt": 127.5
+          }
+        ]
+      },
+      "/jobs": {
+        "kind": "lighthouse-mobile-simulated",
+        "profile": "fast-4g",
+        "browser": "Chrome/159.0.8154.6",
+        "route": "/jobs",
+        "median": {
+          "score": 98,
+          "lcp": 1592.5526,
+          "cls": 0,
+          "tbt": 148.12630000000036
+        },
+        "measured": [
+          {
+            "score": 98,
+            "lcp": 1630.5052000000005,
+            "cls": 0,
+            "tbt": 148.12630000000036
+          },
+          {
+            "score": 98,
+            "lcp": 1592.5526,
+            "cls": 0,
+            "tbt": 156
+          },
+          {
+            "score": 99,
+            "lcp": 1537.741,
+            "cls": 0,
+            "tbt": 101.5
+          }
+        ]
+      },
+      "/jobs/:slug": {
+        "kind": "lighthouse-mobile-simulated",
+        "profile": "fast-4g",
+        "browser": "Chrome/159.0.8154.6",
+        "route": "/jobs/:slug",
+        "median": {
+          "score": 99,
+          "lcp": 1740.2060000000004,
+          "cls": 0,
+          "tbt": 112
+        },
+        "measured": [
+          {
+            "score": 100,
+            "lcp": 1679.6328,
+            "cls": 0,
+            "tbt": 49
+          },
+          {
+            "score": 99,
+            "lcp": 1763.2111499999994,
+            "cls": 0,
+            "tbt": 137
+          },
+          {
+            "score": 99,
+            "lcp": 1740.2060000000004,
+            "cls": 0,
+            "tbt": 112
+          }
+        ]
+      }
+    },
+    "slow4gBefore": {
+      "/": {
+        "kind": "lighthouse-mobile-simulated",
+        "browser": "Chrome/159.0.8154.6",
+        "route": "/",
+        "median": {
+          "score": 77,
+          "lcp": 6493.212799999999,
+          "cls": 0,
+          "tbt": 69
+        },
+        "measured": [
+          {
+            "score": 91,
+            "lcp": 2609.4840000000004,
+            "cls": 0,
+            "tbt": 135.4999999999991
+          },
+          {
+            "score": 76,
+            "lcp": 6570.473750000003,
+            "cls": 0,
+            "tbt": 69
+          },
+          {
+            "score": 77,
+            "lcp": 6493.212799999999,
+            "cls": 0,
+            "tbt": 39.99999999999909
+          }
+        ]
+      },
+      "/jobs": {
+        "kind": "lighthouse-mobile-simulated",
+        "browser": "Chrome/159.0.8154.6",
+        "route": "/jobs",
+        "median": {
+          "score": 75,
+          "lcp": 7084.049149999997,
+          "cls": 0,
+          "tbt": 118.49999999999909
+        },
+        "measured": [
+          {
+            "score": 75,
+            "lcp": 7102.3144500000035,
+            "cls": 0,
+            "tbt": 144
+          },
+          {
+            "score": 75,
+            "lcp": 7084.049149999997,
+            "cls": 0,
+            "tbt": 118.49999999999909
+          },
+          {
+            "score": 76,
+            "lcp": 7077.425199999998,
+            "cls": 0,
+            "tbt": 58
+          }
+        ]
+      },
+      "/jobs/:slug": {
+        "kind": "lighthouse-mobile-simulated",
+        "browser": "Chrome/159.0.8154.6",
+        "route": "/jobs/:slug",
+        "median": {
+          "score": 77,
+          "lcp": 6651.9367999999995,
+          "cls": 0,
+          "tbt": 61.99999999999909
+        },
+        "measured": [
+          {
+            "score": 77,
+            "lcp": 6651.9367999999995,
+            "cls": 0,
+            "tbt": 19.00000000000091
+          },
+          {
+            "score": 76,
+            "lcp": 6648.2896,
+            "cls": 0,
+            "tbt": 81.99999999999909
+          },
+          {
+            "score": 77,
+            "lcp": 6664.3472,
+            "cls": 0,
+            "tbt": 61.99999999999909
+          }
+        ]
+      }
+    },
+    "slow4gAfter": {
+      "/": {
+        "kind": "lighthouse-mobile-simulated",
+        "profile": "slow-4g",
+        "browser": "Chrome/159.0.8154.6",
+        "route": "/",
+        "median": {
+          "score": 84,
+          "lcp": 4004.2249499999994,
+          "cls": 0,
+          "tbt": 191.5
+        },
+        "measured": [
+          {
+            "score": 83,
+            "lcp": 4046.9153000000006,
+            "cls": 0,
+            "tbt": 239
+          },
+          {
+            "score": 86,
+            "lcp": 3814.8351,
+            "cls": 0,
+            "tbt": 191.5
+          },
+          {
+            "score": 84,
+            "lcp": 4004.2249499999994,
+            "cls": 0,
+            "tbt": 191.00000000000045
+          }
+        ]
+      },
+      "/jobs": {
+        "kind": "lighthouse-mobile-simulated",
+        "profile": "slow-4g",
+        "browser": "Chrome/159.0.8154.6",
+        "route": "/jobs",
+        "median": {
+          "score": 84,
+          "lcp": 3958.3166000000006,
+          "cls": 0,
+          "tbt": 234
+        },
+        "measured": [
+          {
+            "score": 85,
+            "lcp": 3958.3166000000006,
+            "cls": 0,
+            "tbt": 185
+          },
+          {
+            "score": 83,
+            "lcp": 4046.7021999999993,
+            "cls": 0,
+            "tbt": 234
+          },
+          {
+            "score": 84,
+            "lcp": 3824.1833999999994,
+            "cls": 0,
+            "tbt": 251
+          }
+        ]
+      },
+      "/jobs/:slug": {
+        "kind": "lighthouse-mobile-simulated",
+        "profile": "slow-4g",
+        "browser": "Chrome/159.0.8154.6",
+        "route": "/jobs/:slug",
+        "median": {
+          "score": 84,
+          "lcp": 4168.8117999999995,
+          "cls": 0,
+          "tbt": 182
+        },
+        "measured": [
+          {
+            "score": 84,
+            "lcp": 4168.8117999999995,
+            "cls": 0,
+            "tbt": 182
+          },
+          {
+            "score": 85,
+            "lcp": 4156.622400000001,
+            "cls": 0,
+            "tbt": 134.5
+          },
+          {
+            "score": 83,
+            "lcp": 4195.3482,
+            "cls": 0,
+            "tbt": 196
+          }
+        ]
+      }
+    }
+  }
+}

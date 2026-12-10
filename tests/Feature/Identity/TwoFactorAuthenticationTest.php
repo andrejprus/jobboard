@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Identity;
 
-use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;

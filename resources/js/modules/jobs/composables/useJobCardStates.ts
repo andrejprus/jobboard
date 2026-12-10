@@ -4,7 +4,6 @@ import { errorMessage } from '@/localization/apiErrors';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import type { JobCardState } from '@/types/openapi.generated';
-import { addFavorite, listJobCardStates, removeFavorite } from '../api';
 
 export function useJobCardStates(jobIds: () => number[]) {
     const auth = useAuthStore();
@@ -35,6 +34,8 @@ export function useJobCardStates(jobIds: () => number[]) {
         const controller = new AbortController();
         onCleanup(() => controller.abort());
         try {
+            const { listJobCardStates } = await import('../api/candidateJobs');
+            if (controller.signal.aborted) return;
             const response = await listJobCardStates(list.split(',').map(Number), { signal: controller.signal, fresh: attempt > 0 });
             if (!controller.signal.aborted) states.value = new Map(response.data.map((state) => [state.id, state]));
         } catch (reason) {
@@ -51,6 +52,8 @@ export function useJobCardStates(jobIds: () => number[]) {
         busy.value = id;
         favoriteError.value = '';
         try {
+            const { addFavorite, removeFavorite } = await import('../api/candidateJobs');
+            if (!active || viewer.value !== account) return;
             const response = previous.is_favorite ? await removeFavorite(id) : await addFavorite(id);
             if (!active || viewer.value !== account) return;
             const current = states.value.get(id);

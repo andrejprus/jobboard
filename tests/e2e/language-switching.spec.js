@@ -157,9 +157,9 @@ for (const [account, path, locale, area] of [
         }
         const layout = await page.evaluate(() => ({
             document: document.documentElement.scrollWidth,
-            viewport: window.innerWidth,
+            viewport: document.documentElement.clientWidth,
             overflow: [...document.querySelectorAll('header *, main *')]
-                .filter((element) => element.getBoundingClientRect().right > window.innerWidth + 1)
+                .filter((element) => element.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
                 .map((element) => element.getAttribute('data-test') ?? element.tagName)
                 .slice(0, 8),
         }));

@@ -41,7 +41,7 @@
 
   .workspace-brand { color: var(--ui-color-text); font-weight: var(--ui-weight-semibold); }
   .candidate-header .workspace-brand { color: var(--ui-color-selected); }
-  .workspace-nav-link:hover, .workspace-menu-action:hover { background: var(--ui-color-hover); }
+  .workspace-nav-link:hover { background: var(--ui-color-hover); }
 
   .workspace-menu-link {
     display: flex;
@@ -69,6 +69,7 @@
 
   .candidate-bottombar {
     border-block-start: var(--ui-border-width) solid var(--ui-color-border);
+    padding-inline: var(--ui-safe-inline);
     padding-block-end: env(safe-area-inset-bottom);
   }
 }
@@ -107,20 +108,25 @@
 
   .workspace-panel-elevated { box-shadow: var(--ui-shadow-card); }
   .workspace-field { font-size: var(--ui-font-secondary); }
-
-  .chat-workspace {
-    block-size: calc(100dvh - var(--ui-chat-wide-offset) - var(--ui-chat-compact-offset));
-    min-block-size: var(--ui-chat-compact-min-height);
-    grid-template-rows: minmax(0, 1fr);
-  }
-
-  .chat-workspace--wide {
-    block-size: calc(100dvh - var(--ui-chat-wide-offset));
-    min-block-size: var(--ui-chat-wide-min-height);
-    grid-template-columns: minmax(var(--ui-chat-inbox-width), 0.9fr) minmax(0, 1.8fr) minmax(var(--ui-chat-details-width), 0.8fr);
-  }
-
-  .chat-feed { overflow-anchor: none; }
 }
 
 .workspace-button { padding-inline: var(--ui-space-3); }
+.workspace-topbar { inset-block-start: var(--ui-safe-top); }
+.admin-sidebar { inset-inline-start: var(--ui-safe-inline); }
+
+.notification-bell .ui-popover {
+  inline-size: min(var(--ui-float-panel-max-width), calc(100vw - var(--ui-space-8)));
+  max-block-size: var(--ui-menu-max-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (width < 48rem) {
+  .notification-bell .ui-popover[data-placement='bottom-end'] {
+    position: fixed;
+    inset-block-start: var(--ui-workspace-topbar-height);
+    inset-inline: var(--ui-space-4);
+    inline-size: auto;
+    max-inline-size: none;
+  }
+}

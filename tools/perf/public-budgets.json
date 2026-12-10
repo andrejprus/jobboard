@@ -1,0 +1,11 @@
+{
+    "entryJavaScriptBytes": 296960,
+    "cssBytes": 136000,
+    "vitals": { "LCP": 2500, "INP": 200, "CLS": 0.1 },
+    "lighthouse": { "score": 90, "rttMs": 65, "throughputKbps": 5000, "cpuSlowdownMultiplier": 4 },
+    "pages": {
+        "/": { "javascriptBytes": 460800, "transferBytes": 830000, "requests": 56, "apiRequests": 5, "domElements": 700 },
+        "/jobs": { "javascriptBytes": 450560, "transferBytes": 850000, "requests": 52, "apiRequests": 3, "domElements": 700 },
+        "/jobs/:slug": { "javascriptBytes": 476160, "transferBytes": 840000, "requests": 57, "apiRequests": 3, "domElements": 320 }
+    }
+}

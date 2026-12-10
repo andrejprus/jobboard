@@ -2,13 +2,13 @@
 
 namespace Tests;
 
-use App\Models\Geography\City;
+use App\Enums\Identity\AdminLevel;
 use App\Models\Companies\Company;
+use App\Models\Geography\City;
 use App\Models\Geography\Country;
 use App\Models\Geography\Region;
 use App\Models\Users\User;
 use App\Support\Geography\GeographyNames;
-use App\Enums\Identity\AdminLevel;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Str;
 

@@ -38,7 +38,7 @@ final class PipelineController
         );
     }
 
-    public function show(CompanyFilterRequest $request, CompanyContext $context, PipelineQuery $query, int $application): ApplicationDetailsResource
+    public function show(CompanyFilterRequest $request, CompanyContext $context, PipelineAvailability $query, int $application): ApplicationDetailsResource
     {
         $scope = new RecruitmentScope($context->require($request->user(), $request->companyId()), $request->user());
 

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\IndividualActions\Leaf111;
 
+use App\Enums\Jobs\JobStatus;
 use App\Models\Jobs\JobListing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +30,7 @@ final class JobLifecycleActionsTest extends TestCase
         Sanctum::actingAs($owner);
         $this->postJson($this->actions($job), ['action' => 'publish'])->assertUnprocessable();
         $this->assertTrue($archived);
-        $this->assertSame(\App\Enums\Jobs\JobStatus::Closed, $job->fresh()->status);
+        $this->assertSame(JobStatus::Closed, $job->fresh()->status);
         $this->assertDatabaseMissing('audit_logs', ['action' => 'job.lifecycle', 'subject_id' => $job->id]);
     }
 

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class RecruitmentInterview extends Model
 {
@@ -21,6 +22,7 @@ class RecruitmentInterview extends Model
     protected $fillable = [
         'application_id', 'company_id', 'organizer_id', 'starts_at', 'ends_at', 'proposed_at',
         'timezone', 'format', 'location', 'contact', 'instructions', 'instructions_document', 'status',
+        'title', 'description', 'candidate_message',
     ];
 
     protected function casts(): array
@@ -53,5 +55,11 @@ class RecruitmentInterview extends Model
     public function organizer(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** @return BelongsToMany<User, $this> */
+    public function interviewers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'recruitment_interview_participants', 'interview_id', 'user_id');
     }
 }

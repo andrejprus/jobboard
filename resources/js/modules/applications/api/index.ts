@@ -1,4 +1,4 @@
-import type { CandidateApplicationDetailResponse, CandidateApplicationPage, CandidateApplicationResponse, EmployerApplicationResponse } from '@/types/openapi.generated';
+import type { CandidateApplicationDetailResponse, CandidateApplicationPage, CandidateApplicationResponse, EmployerApplicationDetailResponse, EmployerApplicationPage, EmployerApplicationResponse } from '@/types/openapi.generated';
 import { candidateApi } from '@/api/candidate';
 import { employerApi } from '@/api/employer';
 import type { RequestOptions } from '@/api/client';
@@ -12,8 +12,13 @@ export const assignApplication = (applicationId: string | number, ...request: [i
 export const listCandidateApplications = (...request: [options?: RequestOptions]) =>
     candidateApi.get<CandidateApplicationPage>('/applications', ...request);
 
+export const listEmployerApplications = (options?: RequestOptions) => employerApi.get<EmployerApplicationPage>('/applications', options);
+
 export const loadCandidateApplication = (applicationId: number, options?: RequestOptions) =>
     candidateApi.get<CandidateApplicationDetailResponse>(`/applications/${applicationId}`, options);
+
+export const loadEmployerApplication = (applicationId: string | number, options?: RequestOptions) =>
+    employerApi.get<EmployerApplicationDetailResponse>(`/applications/${applicationId}`, options);
 
 export const markApplicationViewed = (applicationId: string | number, ...request: [input?: unknown, options?: RequestOptions]) =>
     employerApi.patch(`/applications/${applicationId}/viewed`, ...request);

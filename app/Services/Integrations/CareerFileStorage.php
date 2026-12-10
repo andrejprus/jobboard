@@ -29,9 +29,8 @@ final class CareerFileStorage
 
     public static function read(array $asset, bool $inline = false): StreamedResponse
     {
-        $path = $asset['path'] ?? '';
+        $path = self::path($asset);
         $disk = Storage::disk('local');
-        abort_unless(self::safe($path) && $disk->exists($path), 404);
 
         $headers = ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff'];
         if ($inline && in_array($asset['mime'] ?? null, self::IMAGE_TYPES, true)) {
@@ -41,11 +40,24 @@ final class CareerFileStorage
         return $disk->download($path, self::filename($asset['name'] ?? 'document'), $headers + ['Content-Type' => 'application/octet-stream']);
     }
 
+    public static function inlineImagePath(array $asset): ?string
+    {
+        return in_array($asset['mime'] ?? null, self::IMAGE_TYPES, true) ? self::path($asset) : null;
+    }
+
     public static function remove(?string $path): void
     {
         if ($path && self::safe($path)) {
             Storage::disk('local')->delete($path);
         }
+    }
+
+    private static function path(array $asset): string
+    {
+        $path = $asset['path'] ?? '';
+        abort_unless(self::safe($path) && Storage::disk('local')->exists($path), 404);
+
+        return $path;
     }
 
     private static function safe(string $path): bool

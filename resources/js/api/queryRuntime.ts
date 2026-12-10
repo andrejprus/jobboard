@@ -34,6 +34,7 @@ export async function read<T>(key: QueryKey, load: (signal: AbortSignal) => Prom
         const aborted = new Promise<never>((_, reject) => {
             cancel = () => reject(new ApiError('cancelled'));
             signal.addEventListener('abort', cancel, { once: true });
+            if (signal.aborted) cancel();
         });
         return await Promise.race([pending, aborted]);
     } finally {

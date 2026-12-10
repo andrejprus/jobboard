@@ -5,7 +5,6 @@ namespace App\Http\Responses\Reports;
 use App\Enums\Reports\ExportFormat;
 use App\Enums\Reports\RecruitmentMetric;
 use App\Enums\Reports\RecruitmentReportGroup;
-
 use App\Http\Resources\Reports\RecruitmentReportResource;
 use App\Rules\Reports\RecruitmentReportDefinition;
 use App\Services\Reports\ReportFile;
@@ -46,7 +45,7 @@ final class RecruitmentReportResponse
             }
         }
 
-        return match ($format) {
+        $response = match ($format) {
             ExportFormat::Csv => response()->streamDownload(function () use ($rows): void {
                 $handle = fopen('php://output', 'w');
                 foreach ($rows as $row) {
@@ -62,5 +61,12 @@ final class RecruitmentReportResponse
             ]),
             ExportFormat::Json => (new RecruitmentReportResource($payload, $group))->response(),
         };
+
+        $response->headers->add([
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+
+        return $response;
     }
 }

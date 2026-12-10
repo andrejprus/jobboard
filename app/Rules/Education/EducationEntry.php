@@ -3,8 +3,8 @@
 namespace App\Rules\Education;
 
 use App\Rules\EntryFields;
-use App\Rules\Resumes\ResumeFields;
 use App\Rules\Fields;
+use App\Rules\Resumes\ResumeFields;
 use SanderMuller\FluentValidation\FluentRule;
 
 final class EducationEntry

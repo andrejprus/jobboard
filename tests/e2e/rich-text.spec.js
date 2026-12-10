@@ -113,7 +113,7 @@ test('formatted admin reference descriptions reopen and notices appear in the in
     const viewport = page.viewportSize();
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto('/admin/users');
-    const filters = page.getByRole('form', { name: 'Catalog filters' });
+    const filters = page.getByRole('form', { name: 'Filter records' });
     const search = filters.getByRole('searchbox', { name: 'Search', exact: true });
     const apply = filters.getByRole('button', { name: 'Apply filters', exact: true });
     await expect(search.locator('..')).toHaveCSS('height', '44px');
@@ -121,6 +121,8 @@ test('formatted admin reference descriptions reopen and notices appear in the in
     await expect(search).toHaveCSS('border-radius', await apply.evaluate((element) => getComputedStyle(element).borderRadius));
     await expect.poll(() => filters.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
 
+    await expect(page.getByRole('list', { name: 'Users', exact: true })).toBeVisible();
+    await page.setViewportSize({ width: 640, height: 800 });
     const table = page.getByRole('table', { name: 'Users', exact: true });
     await expect(table.getByRole('columnheader', { name: 'Email' })).toHaveCSS('overflow-wrap', 'normal');
     const scrollRegion = page.getByRole('region', { name: 'Users', exact: true });

@@ -1,4 +1,5 @@
 <script setup>
+import { FormCheckbox } from '@/components/forms';
 import { deleteProfileEntry, listProfileEntries, reorderExperience, storeProfileEntry, updateProfileEntry } from '@/modules/candidate-profile/api';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { computed, nextTick, ref, watch } from 'vue';
@@ -47,7 +48,7 @@ const confirming = ref(null);
 const editorFields = computed(() => new Set([
     ...category.value.fields.map(({ key }) => key), 'country_code', 'region_id', 'city_id', 'remove_document', 'remove_asset_ids',
 ]));
-const { data: entries, meta, busy, error, refresh } = useCandidateResource((page) =>
+const { data: entries, meta, busy, error, errorState, refresh } = useCandidateResource((page) =>
     listProfileEntries({ params: { type: props.type, page } }),
 );
 watch(() => language.current, () => refresh(meta.value.current_page ?? 1));
@@ -226,16 +227,10 @@ function fieldId(path) {
             <p v-if="problem && !Object.keys(errors).length" role="alert" class="text-sm text-danger">{{ problem }}</p>
             <component :is="category.component" v-model="draft" :errors="errors" :busy="pending" :skills="editingSkills" :evidence="editor.evidence ?? []"
                 v-bind="type === 'work' ? { legacyAchievements: legacyWorkAchievements } : {}" />
-            <label v-if="editor.document_url" class="block text-sm text-secondary">
-                <input id="candidate-entry-remove_document" v-model="draft.remove_document" type="checkbox" class="mr-2">
-                {{ t('candidate.ui.remove-attached-certificate-document') }}
-            </label>
+            <FormCheckbox v-if="editor.document_url" id="candidate-entry-remove_document" v-model="draft.remove_document" class="mr-2" :label="t('candidate.ui.remove-attached-certificate-document')" />
             <fieldset v-if="editor.assets?.length" id="candidate-entry-assets" tabindex="-1" class="space-y-2">
                 <legend class="font-medium text-strong">{{ t('candidate.ui.existing-files') }}</legend>
-                <label v-for="asset in editor.assets" :key="asset.id" class="block text-sm text-secondary">
-                    <input type="checkbox" class="mr-2" :checked="draft.remove_asset_ids?.includes(asset.id)" @change="assetRemoval(asset)">
-                    {{ t('candidate.ui.remove-value1', undefined, { value1: (asset.name) }) }}
-                </label>
+                <FormCheckbox :key="asset.id" class="mr-2" :checked="draft.remove_asset_ids?.includes(asset.id)" @change="assetRemoval(asset)" :label="t('candidate.ui.remove-value1', undefined, { value1: (asset.name) })" />
             </fieldset>
             <div class="flex flex-wrap gap-2">
                 <button :class="primary" :disabled="pending">{{ t('candidate.ui.save-value1', undefined, { value1: (category.singular) }) }}</button>
@@ -244,7 +239,7 @@ function fieldId(path) {
         </form>
 
         <StateBlock v-if="busy" state="loading" />
-        <StateBlock v-else-if="error" state="error" :message="error" :action-label="t('jobs.search.retry')" @action="refresh()" />
+        <StateBlock v-else-if="error" :state="errorState" :message="error" :action-label="t('jobs.search.retry')" @action="refresh()" />
         <StateBlock v-else-if="!entries?.length && !legacySkills.length" :title="t('candidate.records.empty', undefined, { section: category.title })" />
         <UiTimeline v-else-if="type === 'work'" :items="entries" :label="category.title">
             <template #marker><span class="ui-timeline-icon mt-3 p-1"><UiIcon name="jobs" /></span></template>

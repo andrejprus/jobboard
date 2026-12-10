@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useLanguageStore } from '@/stores/language';
-import { usePlatformUiStore } from '@/stores/platformUi';
+import { usePlatformUi } from '@/composables/usePlatformUi';
 import UiCommandPalette from '../overlays/UiCommandPalette.vue';
 import UiButton from '../ui/UiButton.vue';
 import UiIcon from '../icons/UiIcon.vue';
@@ -12,7 +12,7 @@ const props = defineProps({
     destination: { type: Function, default: (to) => to },
 });
 const { text: t } = useLanguageStore();
-const platform = usePlatformUiStore();
+const platform = usePlatformUi();
 const router = useRouter();
 const open = ref(false);
 const items = computed(() => props.sections.flatMap((section) => section.items

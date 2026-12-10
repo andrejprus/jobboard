@@ -4,6 +4,7 @@ import { errorMessage } from '@/localization/apiErrors';
 import { formatDate } from '@/localization/format';
 import { useLanguageStore } from '@/stores/language';
 import { validationErrors } from '@/components/forms/validationErrors';
+import { readFailure } from '@/api/errors';
 
 export const card = 'workspace-panel workspace-panel-elevated';
 export const input = 'form-control workspace-field mt-1';
@@ -25,12 +26,14 @@ export function useCandidateResource(load) {
     const meta = ref(/** @type {{ current_page?: number, last_page?: number }} */ ({}));
     const busy = ref(true);
     const error = ref('');
+    const errorState = ref('error');
     let requestId = 0;
 
     async function refresh(page = 1) {
         const id = ++requestId;
         busy.value = true;
         error.value = '';
+        errorState.value = 'error';
 
         try {
             const response = await load(page);
@@ -39,6 +42,12 @@ export function useCandidateResource(load) {
             meta.value = response.meta ?? {};
         } catch (reason) {
             if (id !== requestId) return;
+            const issue = readFailure(reason);
+            errorState.value = issue.state;
+            if (!issue.retain) {
+                data.value = null;
+                meta.value = {};
+            }
             error.value = failure(reason, text('errors.sectionLoadFailed'));
         } finally {
             if (id === requestId) busy.value = false;
@@ -48,7 +57,7 @@ export function useCandidateResource(load) {
     onMounted(() => refresh());
     onBeforeUnmount(() => { ++requestId; });
 
-    return { data, meta, busy, error, refresh };
+    return { data, meta, busy, error, errorState, refresh };
 }
 
 const isoDate = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2} \d/.test(value) ? `${value.replace(' ', 'T')}Z` : value;
@@ -61,32 +70,7 @@ export const day = (value) => formatDate(isoDate(value), {
     year: 'numeric', month: 'short', day: 'numeric',
 });
 
-const statusMessages = {
-    sent: 'candidate.status.sent',
-    submitted: 'candidate.status.submitted',
-    pending: 'candidate.status.pending',
-    viewed: 'candidate.status.viewed',
-    reviewed: 'candidate.status.reviewed',
-    reviewing: 'candidate.status.reviewed',
-    shortlisted: 'candidate.status.shortlisted',
-    interview: 'candidate.status.interview',
-    offer: 'candidate.status.offer',
-    offer_accepted: 'offers.applicationStatus.offer_accepted',
-    hired: 'candidate.status.hired',
-    rejected: 'candidate.status.rejected',
-    withdrawn: 'candidate.status.withdrawn',
-    closed: 'candidate.status.closed',
-    invited: 'candidate.status.invited',
-    accepted: 'candidate.status.accepted',
-    declined: 'candidate.status.declined',
-    reschedule_requested: 'candidate.status.reschedule_requested',
-    cancelled: 'candidate.status.cancelled',
-    approved: 'candidate.status.approved',
-};
-
-export function statusLabel(status) {
-    return Object.hasOwn(statusMessages, status) ? useLanguageStore().text(statusMessages[status], status) : status;
-}
+export { statusLabel } from '@/localization/statusLabel';
 
 /** @param {{status: string, public_status?: string}} application */
 export function candidateApplicationStatus({ status, public_status: publicStatus }) {

@@ -3,7 +3,7 @@ import { useLanguageStore } from '@/stores/language';
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
-import { FormField, FormInput, FormSelect } from '@/components/forms';
+import { FormCheckbox, FormField, FormInput, FormSelect } from '@/components/forms';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import { formatDate, humanize, secondaryButton, useWorkspaceData } from '../../../composables/employerWorkspace';
 
@@ -16,7 +16,7 @@ const route = useRoute();
 const linkedVacancy = computed(() => typeof route.query.job_id === 'string' && /^[1-9]\d{0,14}$/.test(route.query.job_id)
     ? route.query.job_id : '');
 
-const { data, meta, loading, error, load, scoped } = useWorkspaceData('/applications', { filters: () => ({ ...filters.value, page: page.value }) });
+const { data, meta, loading, error, errorState, load, scoped } = useWorkspaceData('/applications', { filters: () => ({ ...filters.value, page: page.value }) });
 const { data: jobs } = useWorkspaceData('/jobs', { filters: () => ({ per_page: 50 }) });
 const { data: extraJob } = useWorkspaceData(() => linkedVacancy.value && jobs.value
     && !jobs.value.some(({ id }) => String(id) === linkedVacancy.value) ? `/jobs/${linkedVacancy.value}` : null);
@@ -55,12 +55,12 @@ const { text: uiText } = useLanguageStore();
     </FormField>
     <button type="submit" :class="secondaryButton">{{ uiText('common.ui.apply-filters') }}</button>
   </form>
-  <UiDataTable :columns="columns" :rows="data ?? []" :caption="uiText('employer.ui.company-applicants')" :loading="loading" :error="error"
+  <UiDataTable table-key="employer.applications" :columns="columns" :rows="data ?? []" :caption="uiText('employer.ui.company-applicants')" :loading="loading" :error="error" :error-state="errorState"
     :page="meta.current_page ?? page" :last-page="meta.last_page ?? 1" :total="meta.total ?? null"
     :empty-title="uiText('employer.ui.no-applications-found')" @retry="load" @update:page="page = $event">
     <template #cell-compare="{ row }">
-      <input v-model="comparing" type="checkbox" :value="row.id"
-        :aria-label="uiText('employer.applications.compareCandidate', undefined, { name: row.candidate.name })">
+      <FormCheckbox v-model="comparing" :value="row.id"
+        :aria-label="uiText('employer.applications.compareCandidate', undefined, { name: row.candidate.name })" />
     </template>
     <template #cell-candidate="{ row }">
       <RouterLink :to="scoped(`/employer/applications/${row.id}`)" class="font-semibold text-info hover:underline">{{ row.candidate.name }}</RouterLink>

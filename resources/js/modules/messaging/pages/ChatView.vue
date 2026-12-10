@@ -1,4 +1,5 @@
 <script setup>
+import '../../../../scss/layouts/_chat.scss';
 import { useLanguageStore } from '@/stores/language';
 import { computed, inject, nextTick, onUnmounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -26,6 +27,7 @@ const { draft } = drafts;
 workspace.observeMessages(drafts.acknowledge);
 
 const contextOpen = ref(false);
+const lastMobileThread = ref(null);
 const reported = ref(null);
 const reportOpen = computed({ get: () => reported.value != null, set: (value) => { if (!value) reported.value = null; } });
 const jobTitle = computed(() => (context.value?.job ?? thread.value?.job ?? thread.value?.job_listing)?.title);
@@ -48,8 +50,17 @@ watch(currentKey, () => {
 watch(mobileDetail, async (detail) => {
     if (desktop.value) return;
     await nextTick();
+    if (detail) lastMobileThread.value = selected.value;
+    if (!detail && lastMobileThread.value != null) {
+        const row = document.querySelector(`[data-conversation-id="${lastMobileThread.value}"]`);
+        lastMobileThread.value = null;
+        if (row) {
+            row.focus();
+            return;
+        }
+    }
     document.getElementById(detail ? 'chat-thread-heading' : 'chat-inbox-heading')?.focus({ preventScroll: true });
-}, { flush: 'post' });
+}, { flush: 'post', immediate: true });
 
 watch(desktop, (wide) => { if (wide) contextOpen.value = false; });
 onUnmounted(() => drafts.cancel());
@@ -59,7 +70,7 @@ const { text: uiText } = useLanguageStore();
 
 <template>
     <div class="ui-surface chat-workspace mx-auto grid min-w-0 overflow-hidden"
-        :class="desktop ? 'chat-workspace--wide divide-x divide-subtle' : ''">
+        :class="desktop ? 'chat-workspace--wide' : ''">
         <ChatInbox v-if="desktop || !mobileDetail" v-model:search="search" :threads="threads" :selected="selected" :user-id="auth.user?.id"
             :loading="listBusy" :error="listError" :destination="routeTo" :has-next="Boolean(listNext)" :has-previous="listPrevious"
             @retry="loadList()" @next="nextList" @previous="previousList" />
@@ -77,7 +88,7 @@ const { text: uiText } = useLanguageStore();
             <StateBlock :state="threadError ? 'error' : 'empty'" :title="threadError || uiText('messages.selectConversation')" />
         </div>
 
-        <aside v-if="desktop" class="min-h-0 min-w-0 overflow-y-auto" aria-labelledby="chat-context-heading">
+        <aside v-if="desktop" class="min-h-0 min-w-0 overflow-y-auto" aria-labelledby="chat-context-heading" data-test="chat-context">
             <h2 id="chat-context-heading" class="border-b border-subtle px-4 py-4 text-section-heading text-strong">{{ uiText('messages.ui.conversation-details') }}</h2>
             <ChatContext v-if="selected && (context || thread)" v-bind="contextProps" @block="block" />
         </aside>

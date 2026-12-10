@@ -15,6 +15,7 @@ return [
         'created' => 'Utworzono konto administratora :email z poziomem :level.',
     ],
     'geography' => [
+        'country' => 'Ogranicz operację do jednego kraju z zestawu według kodu ISO alpha-2',
         'description' => 'Sprawdź i zaimportuj zbiór danych geograficznych, a następnie wyświetl raport zmian według krajów',
         'path' => 'Katalog przygotowanego zbioru danych lub pusty katalog roboczy dla --refresh',
         'refresh' => 'Przygotuj nowy zbiór danych z oryginalnych źródeł',
@@ -61,6 +62,7 @@ return [
         'description' => 'Zmierz pokrycie tłumaczeniami bezpośrednimi na podstawie zainstalowanych plików i opublikowanych tłumaczeń zastępczych w SQLite',
         'locale' => 'Ogranicz do jednego zarejestrowanego ustawienia językowego',
         'missing' => 'Pokaż brakujące klucze',
+        'strict' => 'Zwróć błąd, jeśli w wybranym języku brakuje tłumaczeń',
     ],
     'exchange' => [
         'locale' => 'Zarejestrowane docelowe ustawienie językowe',
@@ -85,6 +87,8 @@ return [
         'json' => 'Wyświetl odwołania i wyniki sprawdzenia w formacie JSON',
         'write_usage' => 'Wygeneruj rejestr miejsc użycia w kodzie źródłowym',
         'check_usage' => 'Sprawdź wygenerowany rejestr miejsc użycia w kodzie źródłowym',
+        'all' => 'Sprawdź też pokrycie bezpośrednimi tłumaczeniami we wszystkich aktywnych językach',
+        'operation_conflict' => 'Wybierz język lub operację na całym katalogu.',
     ],
     'resumes' => [
         'description' => 'Przenieś stare pliki CV do prywatnego magazynu i sprawdź odwołania w aplikacjach i wersjach',

@@ -21,6 +21,8 @@ import AuthFeedback from '@/components/feedback/AuthFeedback.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import AuthPanel from '../components/AuthPanel.vue';
 import PasswordSetupFields from '../components/PasswordSetupFields.vue';
+import RegistrationDetails from '../components/RegistrationDetails.vue';
+import RegistrationOverview from '../components/RegistrationOverview.vue';
 
 const props = defineProps({ audience: { type: String, default: '' } });
 const auth = useAuthStore();
@@ -36,7 +38,9 @@ const language = useLanguageStore();
 const t = language.text;
 const accountLocation = ref({ country: null, region: null, city: null });
 const companyLocation = ref({ country: null, region: null, city: null });
-const languages = computed(() => language.languages.map(({ code, name }) => ({ value: code, label: name })));
+const languages = computed(() => language.languages.map(({ code, name, native_name, direction }) => ({
+    value: code, label: native_name ?? name, lang: code, dir: direction ?? 'auto',
+})));
 const terms = ref(null);
 const termsVersion = computed(() => terms.value?.version ?? null);
 const termsLoading = ref(false);
@@ -63,7 +67,6 @@ async function lookup() {
     } finally {
         loading.value = false;
     }
-
 }
 
 watch([() => form.preferred_locale, termsRetry], async ([locale, retry], [previous], onCleanup) => {
@@ -118,32 +121,19 @@ async function register() {
         submitting.value = false;
     }
 }
-
 </script>
 
 <template>
-  <AuthPanel :title="!audience ? t('auth.registerTitle') : employer ? t('auth.employerTitle') : t('auth.candidateTitle')" icon="register" wide>
-    <template v-if="audience" #before-title>
-      <RouterLink :to="{ path: '/register', query: route.query }" class="workspace-action flex w-fit items-center gap-2 text-sm text-primary">
-        <UiIcon name="back" /> {{ t('auth.changeAccountType') }}
-      </RouterLink>
-    </template>
-    <template v-if="!audience">
-      <div class="grid gap-3 sm:grid-cols-2">
-        <RouterLink :to="{ path: '/register/candidate', query: route.query }" class="ui-surface p-4 hover:border-primary focus-visible:outline-2 focus-visible:outline-focus">
-          <UiIcon name="candidates" size="navigation" class="mb-2 text-primary" />
-          <span class="block font-semibold text-strong">{{ t('auth.findJob') }}</span>
-          <span class="mt-1 block text-sm text-muted">{{ t('auth.findJobDescription') }}</span>
+  <RegistrationOverview v-if="!audience" />
+  <div v-else class="grid items-start gap-6 lg:grid-cols-3 lg:gap-8">
+    <AuthPanel :title="employer ? t('auth.employerTitle') : t('auth.candidateTitle')"
+      :description="employer ? t('auth.registration.employerNeeds') : t('auth.registration.candidateNeeds')"
+      icon="register" wide class="lg:col-span-2 lg:max-w-none">
+      <template #before-title>
+        <RouterLink :to="{ path: '/register', query: route.query }" class="workspace-action flex w-fit items-center gap-2 text-sm text-primary">
+          <UiIcon name="back" /> {{ t('auth.changeAccountType') }}
         </RouterLink>
-        <RouterLink :to="{ path: '/register/employer', query: route.query }" class="ui-surface p-4 hover:border-primary focus-visible:outline-2 focus-visible:outline-focus">
-          <UiIcon name="companies" size="navigation" class="mb-2 text-primary" />
-          <span class="block font-semibold text-strong">{{ t('auth.hire') }}</span>
-          <span class="mt-1 block text-sm text-muted">{{ t('auth.hireDescription') }}</span>
-        </RouterLink>
-      </div>
-    </template>
-
-    <template v-else>
+      </template>
       <p v-if="loading" class="text-sm text-muted" role="status">{{ t('auth.loadingOptions') }}</p>
       <div v-if="lookupError" class="space-y-2 rounded-md bg-danger-surface p-3 text-sm text-danger" role="alert">
         <p>{{ lookupError }}</p>
@@ -152,26 +142,30 @@ async function register() {
 
       <form class="space-y-5" :aria-busy="submitting || undefined" @submit.prevent="register">
         <AuthFeedback />
-        <div class="grid gap-4 sm:grid-cols-2">
-          <FormField id="first_name" name="first_name" :label="t('common.firstName')" :error="auth.errors.first_name" required>
-            <FormInput v-model.trim="form.first_name" autocomplete="given-name" maxlength="100" />
+        <fieldset class="min-w-0 space-y-4">
+          <legend class="mb-3 text-card-title font-semibold">{{ t('auth.registration.accountDetails') }}</legend>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <FormField id="first_name" name="first_name" :label="t('common.firstName')" :error="auth.errors.first_name" required>
+              <FormInput v-model.trim="form.first_name" autocomplete="given-name" maxlength="100" />
+            </FormField>
+            <FormField id="last_name" name="last_name" :label="t('common.lastName')" :error="auth.errors.last_name" required>
+              <FormInput v-model.trim="form.last_name" autocomplete="family-name" maxlength="100" />
+            </FormField>
+          </div>
+          <FormField id="email" name="email" :label="t('common.email')" :error="auth.errors.email" required>
+            <FormEmailInput v-model.trim="form.email" autocomplete="username" autocapitalize="none" autocorrect="off" :spellcheck="false" maxlength="255" />
           </FormField>
-          <FormField id="last_name" name="last_name" :label="t('common.lastName')" :error="auth.errors.last_name" required>
-            <FormInput v-model.trim="form.last_name" autocomplete="family-name" maxlength="100" />
+          <FormField id="country_code" name="country_code" :error="[auth.errors.country_code, auth.errors.region_id, auth.errors.city_id].flat().filter(Boolean)" :required="employer">
+            <FormLocationSelect v-model="accountLocation" :country-label="text('yourCountry')"
+              :max-level="employer ? 'country' : 'city'" region-id="region_id" city-id="city_id" :required-level="employer ? 'country' : undefined" />
           </FormField>
-        </div>
-        <FormField id="email" name="email" :label="t('common.email')" :error="auth.errors.email" required>
-          <FormEmailInput v-model.trim="form.email" autocomplete="username" autocapitalize="none" autocorrect="off" :spellcheck="false" maxlength="255" />
-        </FormField>
-        <FormField id="country_code" name="country_code" :error="[auth.errors.country_code, auth.errors.region_id, auth.errors.city_id].flat().filter(Boolean)" :required="employer">
-          <FormLocationSelect v-model="accountLocation" :country-label="text('yourCountry')"
-            :max-level="employer ? 'country' : 'city'" region-id="region_id" city-id="city_id" :required-level="employer ? 'country' : undefined" />
-        </FormField>
-        <FormField id="preferred_locale" name="preferred_locale" :label="t('auth.preferredLanguage')" :error="auth.errors.preferred_locale" required>
-          <FormSelect v-model="form.preferred_locale" autocomplete="language" :placeholder="t('common.selectLanguage')" :options="languages" />
-        </FormField>
+          <FormField id="preferred_locale" name="preferred_locale" :label="t('auth.preferredLanguage')" :error="auth.errors.preferred_locale" required>
+            <FormSelect v-model="form.preferred_locale" autocomplete="language" :placeholder="t('common.selectLanguage')" :options="languages" />
+          </FormField>
+        </fieldset>
         <fieldset v-if="employer" class="space-y-4 rounded-lg border border-subtle p-4">
           <legend class="px-1 text-sm font-semibold text-strong">{{ t('auth.companyDetails') }}</legend>
+          <p class="text-sm text-secondary">{{ t('auth.registration.companyHint') }}</p>
           <FormField id="company_name" name="company_name" :label="t('auth.companyName')" :error="auth.errors.company_name" required>
             <FormInput v-model.trim="form.company_name" autocomplete="organization" maxlength="150" />
           </FormField>
@@ -190,32 +184,36 @@ async function register() {
             </FormField>
           </div>
         </fieldset>
-        <PasswordSetupFields v-model:password="form.password" v-model:confirmation="form.password_confirmation"
-          :label="t('common.password')" :confirmation-label="t('auth.confirmPassword')"
-          :error="auth.errors.password" :confirmation-error="auth.errors.password_confirmation" />
-        <div class="space-y-3">
-          <details v-if="termsVersion" class="rounded-md border border-subtle p-3 text-sm text-muted">
-            <summary class="cursor-pointer font-semibold text-strong">{{ terms.title }}</summary>
-            <RichTextContent :value="terms.body_document ?? terms.body" class="mt-2" />
-          </details>
-          <p v-else-if="termsLoading" class="text-sm text-secondary" role="status">{{ t('components.loading') }}</p>
-          <UiAlert v-else-if="termsUnavailable" variant="warning" :title="t('auth.termsUnavailable')" announce>
-            <UiButton size="sm" variant="secondary" @click="termsRetry++">{{ t('common.retry') }}</UiButton>
-          </UiAlert>
-          <FormField id="terms_accepted" name="terms_accepted" :error="auth.errors.terms_accepted ?? auth.errors.terms_version" :disabled="!termsVersion" required>
-            <FormCheckbox v-model="form.terms_accepted" :label="t('auth.terms')" />
-          </FormField>
-          <FormField id="marketing_consent" name="marketing_consent" :error="auth.errors.marketing_consent">
-            <FormCheckbox v-model="form.marketing_consent" :label="t('auth.marketing')" />
-          </FormField>
-        </div>
+        <fieldset class="min-w-0 space-y-4">
+          <legend class="mb-3 text-card-title font-semibold">{{ t('auth.registration.securityAndTerms') }}</legend>
+          <PasswordSetupFields v-model:password="form.password" v-model:confirmation="form.password_confirmation"
+            :label="t('common.password')" :confirmation-label="t('auth.confirmPassword')"
+            :error="auth.errors.password" :confirmation-error="auth.errors.password_confirmation" />
+          <div class="space-y-3">
+            <details v-if="termsVersion" class="rounded-md border border-subtle p-3 text-sm text-muted">
+              <summary class="cursor-pointer font-semibold text-strong">{{ terms.title }}</summary>
+              <RichTextContent :value="terms.body_document ?? terms.body" class="mt-2" />
+            </details>
+            <p v-else-if="termsLoading" class="text-sm text-secondary" role="status">{{ t('components.loading') }}</p>
+            <UiAlert v-else-if="termsUnavailable" variant="warning" :title="t('auth.termsUnavailable')" announce>
+              <UiButton size="sm" variant="secondary" @click="termsRetry++">{{ t('common.retry') }}</UiButton>
+            </UiAlert>
+            <FormField id="terms_accepted" name="terms_accepted" :error="auth.errors.terms_accepted ?? auth.errors.terms_version" :disabled="!termsVersion" required>
+              <FormCheckbox v-model="form.terms_accepted" :label="t('auth.terms')" />
+            </FormField>
+            <FormField id="marketing_consent" name="marketing_consent" :error="auth.errors.marketing_consent">
+              <FormCheckbox v-model="form.marketing_consent" :label="t('auth.marketing')" />
+            </FormField>
+          </div>
+        </fieldset>
         <UiButton class="w-full" type="submit" :loading="submitting" :disabled="submitting || !loaded || !termsVersion">{{ submitting ? t('auth.creatingAccount') : t('auth.createAccount') }}</UiButton>
       </form>
-    </template>
 
-    <template #footer>
-      {{ t('auth.alreadyRegistered') }}
-      <RouterLink :to="{ name: 'login', query: route.query }" class="font-semibold text-primary hover:underline">{{ t('auth.signIn') }}</RouterLink>
-    </template>
-  </AuthPanel>
+      <template #footer>
+        {{ t('auth.alreadyRegistered') }}
+        <RouterLink :to="{ name: 'login', query: route.query }" class="font-semibold text-primary hover:underline">{{ t('auth.signIn') }}</RouterLink>
+      </template>
+    </AuthPanel>
+    <RegistrationDetails />
+  </div>
 </template>

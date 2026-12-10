@@ -12,8 +12,10 @@ defineProps<{ title: string; description?: string; icon: IconName; wide?: boolea
     <div class="grid gap-5">
       <header class="grid gap-2">
         <slot name="before-title" />
-        <UiIcon :name="icon" size="navigation" class="text-primary" />
-        <UiHeading id="auth-title" as="h1" size="lg">{{ title }}</UiHeading>
+        <div class="flex min-w-0 items-start gap-2">
+          <UiIcon :name="icon" size="navigation" class="mt-1 text-primary" />
+          <UiHeading id="auth-title" as="h1" size="lg" class="min-w-0 wrap-anywhere">{{ title }}</UiHeading>
+        </div>
         <p v-if="description" class="text-sm text-muted">{{ description }}</p>
       </header>
       <slot />

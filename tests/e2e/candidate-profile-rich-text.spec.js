@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { chooseCountry, currentAccount, pdfDocument, registerCandidate, sessionHeaders, signIn } from './helpers';
+import { chooseCountry, currentAccount, pdfDocument, registerCandidate, sessionHeaders, signIn, horizontalOverflow } from './helpers';
 import { jsonFrom, responseFor } from './employer-helpers';
 
 async function enterBold(page, label, value) {
@@ -53,7 +53,7 @@ test('the mobile profile connects its summary, work preferences, resumes and pri
     await main.getByRole('button', { name: 'Save privacy settings', exact: true }).click();
     await expect(summary.getByText('Open to offers', { exact: true })).toBeVisible();
     await expect(sections.getByRole('link', { name: 'Privacy', exact: true })).toHaveAttribute('aria-current', 'page');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    expect(await horizontalOverflow(page)).toBe(0);
     const audit = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(audit.violations).toEqual([]);
@@ -133,7 +133,7 @@ test('candidate narrative format survives reload and appears in a public profile
         const audit = await new AxeBuilder({ page }).include('main')
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
         expect(audit.violations).toEqual([]);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+        expect(await horizontalOverflow(page)).toBe(0);
 
         await page.getByRole('button', { name: `${company.name} Remove from hidden companies`, exact: true }).click();
         await page.getByLabel('Work history').selectOption('public');
@@ -220,7 +220,7 @@ test('candidate edits personal, contact and regional settings from a mobile prof
     const audit = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(audit.violations).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    expect(await horizontalOverflow(page)).toBe(0);
     await page.getByTestId('interface-language').selectOption('en');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });

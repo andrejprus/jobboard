@@ -14,6 +14,8 @@ final class UpdateGeography extends Command
 {
     protected $name = 'geography:update';
 
+    protected $aliases = ['geography:validate', 'geography:import'];
+
     protected function configureDefaults(): void
     {
         $this->setDescription(__('console.geography.description'));
@@ -26,6 +28,7 @@ final class UpdateGeography extends Command
             new InputOption('path', null, InputOption::VALUE_OPTIONAL, __('console.geography.path')),
             new InputOption('refresh', null, InputOption::VALUE_NONE, __('console.geography.refresh')),
             new InputOption('cache', null, InputOption::VALUE_OPTIONAL, __('console.geography.cache')),
+            new InputOption('country', null, InputOption::VALUE_REQUIRED, __('console.geography.country')),
             new InputOption('dry-run', null, InputOption::VALUE_NONE, __('console.geography.dry_run')),
             new InputOption('json', null, InputOption::VALUE_NONE, __('console.geography.json')),
         ];
@@ -33,12 +36,13 @@ final class UpdateGeography extends Command
 
     public function handle(ImportGeographyAction $import): int
     {
+        $dryRun = $this->option('dry-run') || $this->input->getFirstArgument() === 'geography:validate';
         try {
             $path = $this->option('path');
             if ($this->option('refresh')) {
                 $path = $this->prepare($path);
             }
-            $report = $import->run($path, dryRun: (bool) $this->option('dry-run'));
+            $report = $import->run($path, dryRun: $dryRun, country: $this->option('country'));
         } catch (RuntimeException $exception) {
             $this->error($exception->getMessage());
 
@@ -51,7 +55,7 @@ final class UpdateGeography extends Command
             return self::SUCCESS;
         }
 
-        $this->info($this->option('dry-run') ? __('console.geography.validated') : __('console.geography.imported'));
+        $this->info($dryRun ? __('console.geography.validated') : __('console.geography.imported'));
         $this->table(
             [
                 __('console.geography.headings.code'),

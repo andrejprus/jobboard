@@ -25,3 +25,7 @@
     }
   }
 }
+
+@layer components {
+  .workspace-menu-action:hover { background: var(--ui-color-hover); }
+}

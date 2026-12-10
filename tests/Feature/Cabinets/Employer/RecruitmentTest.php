@@ -42,6 +42,27 @@ class RecruitmentTest extends TestCase
         $this->assertDatabaseCount('recruitment_stage_transitions', 0);
     }
 
+    public function test_manual_hiring_requires_offer_acceptance_in_board_and_application_details(): void
+    {
+        $owner = $this->employer();
+        $job = JobListing::factory()->for($owner->company)->create();
+        $application = Application::factory()->for($job, 'job')->create();
+        Sanctum::actingAs($owner);
+        $detail = self::API.'/applications/'.$application->id;
+
+        $board = $this->getJson(self::API.'/pipeline?job_id='.$job->id)->assertOk()->json('data.0.applications.0.allowed_stage_keys');
+        $this->getJson($detail)->assertOk()->assertJsonPath('data.allowed_stage_keys', $board);
+        foreach (['offer-accepted', 'hired'] as $target) {
+            self::assertNotContains($target, $board);
+            $this->patchJson($detail.'/stage', ['stage_key' => $target])->assertConflict();
+        }
+        $this->assertDatabaseCount('recruitment_stage_transitions', 0);
+        foreach (['offer', 'offer-accepted', 'hired'] as $target) {
+            $this->patchJson($detail.'/stage', ['stage_key' => $target])->assertOk()->assertJsonPath('data.stage_key', $target);
+        }
+        $this->getJson($detail)->assertOk()->assertJsonPath('data.allowed_stage_keys', []);
+    }
+
     public function test_application_workspace_shows_visible_profile_and_future_interviews_without_candidate_leaks(): void
     {
         $owner = $this->employer();

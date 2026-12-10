@@ -7,7 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
 
-final class SensitiveAccessRequest extends FormRequest
+class SensitiveAccessRequest extends FormRequest
 {
     use HasFluentRules;
 

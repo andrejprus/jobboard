@@ -1,6 +1,5 @@
 <script setup>
 import { ApplicationMethod, JobStatus } from '@/generated/enums';
-import { loadApplicationForJob } from '@/modules/jobs/api';
 import { computed, defineAsyncComponent, nextTick, onScopeDispose, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { richTextPlain } from '@/components/forms/richTextContent';
@@ -19,8 +18,7 @@ import { publicJobs } from '../api/publicJobs';
 import { formatJobSalary, jobPlace, jobWorkLabels, publicHttpUrl } from '../utils/jobPresentation';
 import { discoveryLink } from '../utils/discoveryRoutes';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
-import { statusLabel } from '@/composables/candidateWorkspace';
-import ReportContent from '@/components/feedback/ReportContent.vue';
+import { statusLabel } from '@/localization/statusLabel';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import JobHeader from '@/components/jobs/JobHeader.vue';
 import JobSalary from '@/components/jobs/JobSalary.vue';
@@ -31,6 +29,7 @@ import UiIcon from '@/components/icons/UiIcon.vue';
 
 const JobApplicationDialog = defineAsyncComponent(() => import('@/components/applications/JobApplicationDialog.vue'));
 const JobList = defineAsyncComponent(() => import('@/components/jobs/JobList.vue'));
+const ReportContent = defineAsyncComponent(() => import('@/components/feedback/ReportContent.vue'));
 
 const route = useRoute();
 const router = useRouter();
@@ -42,7 +41,7 @@ const { text: t } = language;
 const job = computed(() => jobResults.job);
 const postedAt = computed(() => job.value?.posted_at ?? job.value?.created_at);
 const place = computed(() => job.value ? jobPlace(job.value, language.current) : '');
-const work = computed(() => jobWorkLabels(job.value?.type, job.value?.form?.work_format, t));
+const work = computed(() => jobWorkLabels(job.value?.type, job.value?.form?.work_format, t).filter((label) => label !== place.value));
 const notFound = computed(() => jobResults.errorStatus === 404);
 const isPublic = computed(() => job.value?.is_public !== false);
 const applicationOptions = computed(() => job.value?.form?.application ?? {});
@@ -183,6 +182,8 @@ const loadMyApplication = async (jobId, signal) => {
     checkingApplication.value = true;
     applicationLookupFailed.value = false;
     try {
+        const { loadApplicationForJob } = await import('@/modules/jobs/api/candidateJobs');
+        if (signal.aborted) return;
         const response = await loadApplicationForJob({ params: { job_id: jobId }, signal });
         if (!signal.aborted) application.value = response.data.data?.[0] ?? null;
     } catch {
@@ -290,17 +291,18 @@ function goToApplication() {
       </UiBreadcrumbs>
 
       <div v-if="jobResults.loading" class="mt-6" data-test="loading">
-        <StateBlock state="loading" :title="t('jobs.ui.loading-job')" />
+        <StateBlock state="loading" layout="detail" :title="t('jobs.ui.loading-job')" />
       </div>
 
-      <div v-else-if="notFound" class="mt-6 bg-surface rounded-lg shadow-sm border border-subtle p-8 text-center" data-test="not-found">
+      <div v-else-if="notFound" class="mt-6 bg-surface rounded-lg shadow-sm border border-subtle p-8 text-center" data-state="not-found" data-test="not-found">
         <h1 class="text-page-title text-strong">{{ t('jobs.ui.job-not-found') }}</h1>
         <p class="mt-2 text-muted">{{ t('jobs.detail.missingHint') }}</p>
         <router-link :to="{ name: 'jobs' }" class="mt-4 inline-block text-sm font-semibold text-primary hover:text-primary">{{ t('jobs.ui.browse-all-jobs') }}</router-link>
       </div>
 
       <div v-else-if="jobResults.error" class="mt-6" data-test="error">
-        <StateBlock state="error" :message="jobResults.error" :action-label="t('common.retry')" @action="loadJob(route.params.slug)" />
+        <StateBlock :state="jobResults.errorState" :message="jobResults.error"
+          :action-label="jobResults.errorState === 'forbidden' ? '' : t('common.retry')" @action="loadJob(route.params.slug)" />
       </div>
 
       <div v-else-if="job" class="job-detail-page mt-5 space-y-5">
@@ -406,8 +408,8 @@ function goToApplication() {
         <div v-if="isPublic" :key="job.id" ref="similarAnchor" data-test="job-related-anchor"></div>
         <section v-if="similar.length || similarError || similarPending" aria-labelledby="job-similar" class="space-y-3">
           <UiHeading as="h2" id="job-similar">{{ t('jobs.detail.similar') }}</UiHeading>
-          <StateBlock v-if="similarPending" state="loading" />
-          <StateBlock v-else-if="similarError" state="error" :message="similarError" :action-label="t('jobs.search.retry')" @action="similarRetry++" />
+          <StateBlock v-if="similarPending" state="loading" layout="cards" />
+          <StateBlock v-else-if="similarError" state="partial" :message="similarError" :action-label="t('jobs.search.retry')" @action="similarRetry++" />
           <JobList v-else :jobs="similar" :columns="2" />
         </section>
 

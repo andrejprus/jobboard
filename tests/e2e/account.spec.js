@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { chooseCountry, currentAccount, sessionHeaders, signIn } from './helpers';
+import { chooseCountry, currentAccount, sessionHeaders, signIn, horizontalOverflow } from './helpers';
 
 for (const audience of ['candidate', 'employer']) {
     test(`${audience} registration uses its actual account and company workflow`, async ({ page }) => {
@@ -33,7 +33,7 @@ for (const audience of ['candidate', 'employer']) {
         await page.getByRole('checkbox', { name: /accept the JobBoard terms/i }).check();
         await expect(page.getByRole('checkbox', { name: /updates and offers/i })).not.toBeChecked();
         await expect(page.getByRole('progressbar', { name: 'Passphrase strength' })).toBeVisible();
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+        expect(await horizontalOverflow(page)).toBe(0);
         const accessibility = await new AxeBuilder({ page }).include('main')
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
         expect(accessibility.violations).toEqual([]);

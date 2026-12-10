@@ -1,11 +1,13 @@
 import { onBeforeUnmount, ref, shallowRef } from 'vue';
 import { errorMessage } from '@/localization/apiErrors';
+import { readFailure } from '@/api/errors';
 
 export function useAdminQuery(read) {
     const data = shallowRef(null);
     const meta = shallowRef(null);
     const loading = ref(false);
     const error = ref('');
+    const errorState = ref('error');
     let request;
 
     async function load() {
@@ -13,6 +15,7 @@ export function useAdminQuery(read) {
         const active = request = new AbortController();
         loading.value = true;
         error.value = '';
+        errorState.value = 'error';
 
         try {
             const response = await read(active.signal);
@@ -21,7 +24,15 @@ export function useAdminQuery(read) {
                 meta.value = response.meta ?? null;
             }
         } catch (failure) {
-            if (!active.signal.aborted) error.value = errorMessage(failure);
+            if (!active.signal.aborted) {
+                const issue = readFailure(failure);
+                errorState.value = issue.state;
+                if (!issue.retain) {
+                    data.value = null;
+                    meta.value = null;
+                }
+                error.value = errorMessage(failure);
+            }
         } finally {
             if (request === active) loading.value = false;
         }
@@ -29,5 +40,5 @@ export function useAdminQuery(read) {
 
     onBeforeUnmount(() => request?.abort());
 
-    return { data, meta, loading, error, load };
+    return { data, meta, loading, error, errorState, load };
 }

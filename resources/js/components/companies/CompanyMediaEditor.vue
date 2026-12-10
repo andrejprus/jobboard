@@ -9,6 +9,8 @@ import FormField from '@/components/forms/FormField.vue';
 import FormImageUpload from '@/components/forms/FormImageUpload.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
+import UiProgress from '@/components/feedback/UiProgress.vue';
+import { useUploadProgress } from '@/composables/useUploadProgress';
 
 const props = defineProps({ items: { type: Array, required: true }, companyId: { type: Number, required: true }, disabled: Boolean });
 const emit = defineEmits(['add', 'remove']);
@@ -16,6 +18,7 @@ const { text: t } = useLanguageStore();
 const files = reactive({});
 const errors = reactive({});
 const active = ref(null);
+const uploadProgress = useUploadProgress();
 const sections = [
     { type: CompanyMediaType.Logo, label: 'company.editor.uploadLogo', limit: 5 },
     { type: CompanyMediaType.Cover, label: 'company.editor.uploadCover', limit: 10 },
@@ -30,7 +33,8 @@ async function upload(type) {
         const payload = new FormData();
         payload.set('type', type);
         payload.set('image', files[type]);
-        const { data } = await uploadCompanyImage(payload, { params: { company_id: props.companyId } });
+        const { data } = await uploadProgress.send((onUploadProgress) =>
+            uploadCompanyImage(payload, { params: { company_id: props.companyId }, onUploadProgress }));
         emit('add', data);
         files[type] = null;
     } catch (failure) {
@@ -63,8 +67,9 @@ async function remove(item) {
         <FormImageUpload v-model="files[type]" :disabled="disabled || Boolean(active)" accept="image/jpeg,image/png,image/webp"
           :max-size="limit * 1024 * 1024" />
       </FormField>
-      <UiButton variant="secondary" :disabled="disabled || !files[type] || Boolean(active)" :loading="active === type"
-        :loading-label="t('common.ui.loading')" @click="upload(type)">
+      <UiProgress v-if="active === type && uploadProgress.active.value" :value="uploadProgress.percent.value"
+        :label="t('common.ui.upload-a-file')" show-value />
+      <UiButton variant="secondary" :disabled="disabled || !files[type] || Boolean(active)" @click="upload(type)">
         <template #leading><UiIcon name="upload" /></template>
         {{ t('common.ui.upload-a-file') }}
       </UiButton>

@@ -1,27 +1,27 @@
 # Протокол модернизации JobBoard
 
-Действует для исходной спецификации §1–113 и протокола §114–144. Даже локальная правка следует применимым шагам. Начальная точка при возобновлении — [правила репозитория](../../AGENTS.md) и [реестр запросов](../cabinets/register.md), затем [задачи](TASKS.md), [прогресс](PROGRESS.md), [блокировки](BLOCKERS.md), [проверки](TEST_RESULTS.md) и фактический Git diff.
+Действует для исходной спецификации §1–113, протокола §114–144 и команд §145–194. Даже локальная правка следует применимым шагам. Начальная точка при возобновлении — [правила репозитория](../../AGENTS.md) и [реестр запросов](../cabinets/register.md), затем [задачи](TASKS.md), [прогресс](PROGRESS.md), [блокировки](BLOCKERS.md), [проверки](TEST_RESULTS.md) и фактический Git diff. Профили, команды этапов и порядок проверки описаны в [командном протоколе](COMMANDS.md).
 
 ## Последовательность
 
 | Этап | Задачи |
 | --- | --- |
-| 1. Окружение, аудит и базовые измерения | [AUDIT-001](TASKS.md#audit-001), [SEC-001](TASKS.md#sec-001), [DB-001](TASKS.md#db-001), [API-001](TASKS.md#api-001), [PERF-001](TASKS.md#perf-001) |
+| 1. Окружение, аудит и базовые измерения | [AUDIT-001](TASKS.md#audit-001), [SEC-001](TASKS.md#sec-001), [SEC-002](TASKS.md#sec-002), [SEC-003](TASKS.md#sec-003), [DB-001](TASKS.md#db-001), [DB-002](TASKS.md#db-002), [DB-003](TASKS.md#db-003), [API-001](TASKS.md#api-001), [PERF-001](TASKS.md#perf-001) |
 | 2. Дизайн-система | [UI-001](TASKS.md#ui-001), [UI-002](TASKS.md#ui-002) |
 | 3. Формы, таблицы, иконки и общие макеты | [UI-001](TASKS.md#ui-001), [VAL-001](TASKS.md#val-001) |
-| 4. Подробная страница вакансии | [JOB-001](TASKS.md#job-001), [JOB-002](TASKS.md#job-002), [JOB-003](TASKS.md#job-003), [JOB-004](TASKS.md#job-004) |
-| 5. Редактор, черновик, версия, предпросмотр | [JOB-005](TASKS.md#job-005), [VAL-001](TASKS.md#val-001) |
-| 6. Публичный каталог и поиск | [PUBLIC-001](TASKS.md#public-001), [GEO-001](TASKS.md#geo-001), [SEO-001](TASKS.md#seo-001) |
+| 4. Подробная страница вакансии | [JOB-001](TASKS.md#job-001), [JOB-002](TASKS.md#job-002), [JOB-003](TASKS.md#job-003), [JOB-004](TASKS.md#job-004), [JOB-006](TASKS.md#job-006), [SEC-002](TASKS.md#sec-002) |
+| 5. Редактор, черновик, версия, предпросмотр | [JOB-005](TASKS.md#job-005), [JOB-007](TASKS.md#job-007), [JOB-008](TASKS.md#job-008), [VAL-001](TASKS.md#val-001) |
+| 6. Публичный каталог и поиск | [PUBLIC-001](TASKS.md#public-001), [GEO-001](TASKS.md#geo-001), [SEO-001](TASKS.md#seo-001), [SEO-002](TASKS.md#seo-002), [SEO-003](TASKS.md#seo-003) |
 | 7. Вход, регистрация и онбординг | [AUTH-001](TASKS.md#auth-001), [AUTH-002](TASKS.md#auth-002) |
 | 8. Кабинет соискателя | [CANDIDATE-001](TASKS.md#candidate-001) |
 | 9. Кабинет работодателя | [EMPLOYER-001](TASKS.md#employer-001), [EMPLOYER-002](TASKS.md#employer-002) |
-| 10. ATS, кадровые резервы, календарь и аналитика | [ATS-001](TASKS.md#ats-001), [ATS-002](TASKS.md#ats-002) |
-| 11. Сообщения, уведомления и настройки | [CHAT-001](TASKS.md#chat-001), [NOTIFY-001](TASKS.md#notify-001) |
+| 10. ATS, кадровые резервы, календарь и аналитика | [ATS-001](TASKS.md#ats-001), [ATS-002](TASKS.md#ats-002), [UI-004](TASKS.md#ui-004) |
+| 11. Сообщения, уведомления и настройки | [CHAT-001](TASKS.md#chat-001), [NOTIFY-001](TASKS.md#notify-001), [NOTIFY-002](TASKS.md#notify-002) |
 | 12. Административные сценарии | [ADMIN-001](TASKS.md#admin-001), [SEC-001](TASKS.md#sec-001) |
-| 13. Переводы, перечисления и справочники | [I18N-001](TASKS.md#i18n-001), [ENUM-001](TASKS.md#enum-001), [GEO-001](TASKS.md#geo-001) |
+| 13. Переводы, перечисления и справочники | [I18N-001](TASKS.md#i18n-001), [ENUM-001](TASKS.md#enum-001), [ENUM-002](TASKS.md#enum-002), [GEO-001](TASKS.md#geo-001), [GEO-002](TASKS.md#geo-002) |
 | 14. API, кеширование и загрузка клиента | [API-001](TASKS.md#api-001), [API-002](TASKS.md#api-002), [PERF-001](TASKS.md#perf-001) |
 | 15. Адаптивность и независимая проверка доступности | [UI-002](TASKS.md#ui-002), [UI-003](TASKS.md#ui-003), [TEST-001](TASKS.md#test-001), [TEST-002](TASKS.md#test-002) |
-| 16. Сквозная регрессия, CI и готовность к выпуску | [TEST-002](TASKS.md#test-002), [DOCS-001](TASKS.md#docs-001), [CI-001](TASKS.md#ci-001), [CI-002](TASKS.md#ci-002) |
+| 16. Сквозная регрессия, CI и готовность к выпуску | [TEST-002](TASKS.md#test-002), [DOCS-001](TASKS.md#docs-001), [CI-001](TASKS.md#ci-001), [CI-002](TASKS.md#ci-002), [CI-003](TASKS.md#ci-003), [CI-004](TASKS.md#ci-004), [CI-005](TASKS.md#ci-005) |
 
 ## Цикл задачи
 

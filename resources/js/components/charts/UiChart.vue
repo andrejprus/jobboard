@@ -62,7 +62,7 @@ const defaults = useComponentCopy();
 </script>
 
 <template>
-  <figure class="ui-chart rounded-lg bg-surface p-4 shadow-sm ring-1 ring-subtle" :aria-busy="loading || undefined" data-test="bar-chart">
+  <figure class="ui-chart min-w-0 wrap-anywhere rounded-lg bg-surface p-4 shadow-sm ring-1 ring-subtle" :aria-busy="loading || undefined" data-test="bar-chart">
     <figcaption class="mb-3">
       <span class="block text-sm font-semibold text-strong">{{ title }}</span>
       <slot name="description">
@@ -110,10 +110,10 @@ const defaults = useComponentCopy();
         </svg>
       </div>
 
-      <component :is="showTableControl ? 'details' : 'div'">
+      <component :is="showTableControl ? 'details' : 'div'" :class="{ 'sr-only': !showTable && !showTableControl }">
         <summary v-if="showTableControl" class="mt-2 cursor-pointer text-sm font-medium text-info">{{ language.text('components.chart.showValues') }}</summary>
-        <table :class="showTable || showTableControl ? 'mt-3 w-full text-start text-sm' : 'sr-only'" data-test="chart-table">
-          <caption :class="showTable || showTableControl ? 'sr-only' : ''">{{ defaults.chart.tableCaption(title) }}</caption>
+        <table class="mt-3 w-full text-start text-sm" data-test="chart-table">
+          <caption><span class="sr-only">{{ defaults.chart.tableCaption(title) }}</span></caption>
           <thead>
             <tr>
               <th scope="col" class="py-1 pe-4 font-semibold text-secondary">{{ labelLabel ?? defaults.chart.labelHeader }}</th>

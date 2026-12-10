@@ -9,6 +9,7 @@ final class InterviewListResource extends InterviewResource
 {
     public function toArray(Request $request): array
     {
-        return [...parent::toArray($request), 'organizer_id' => $this->organizer_id];
+        return [...parent::toArray($request), 'organizer_id' => $this->organizer_id,
+            'interviewers' => $this->whenLoaded('interviewers', fn ($users) => $users->map->only(['id', 'name'])->values()->all(), [])];
     }
 }

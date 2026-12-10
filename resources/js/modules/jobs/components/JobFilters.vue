@@ -13,7 +13,7 @@ import { useReferenceOptions } from '@/components/forms/formCatalog';
 import { useFieldValidation, validationErrors } from '@/components/forms/validationErrors';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
-import { usePlatformUiStore } from '@/stores/platformUi';
+import { usePlatformUi } from '@/composables/usePlatformUi';
 import JobFilterLookup from './JobFilterLookup.vue';
 import JobSearchCatalog from '@/components/jobs/JobSearchCatalog.vue';
 import { fieldLabels, flagFilters, isSalarySort, jobSearchFilterFormId, listFilters, payPeriods, scalarFilters, withoutFilter, type FilterKey, type FilterLabels, type FlagFilter, type ScalarFilter, type SearchSelection } from '../utils/searchFilters';
@@ -21,7 +21,7 @@ import { fieldLabels, flagFilters, isSalarySort, jobSearchFilterFormId, listFilt
 const props = defineProps<{ filters: SearchSelection; errors?: ReturnType<typeof validationErrors>; externalSubmit?: boolean }>();
 const emit = defineEmits<{ apply: [filters: SearchSelection]; labels: [labels: FilterLabels] }>();
 const language = useLanguageStore();
-const platform = usePlatformUiStore();
+const platform = usePlatformUi();
 const { text: t } = language;
 const locale = () => language.current;
 const draft = ref<SearchSelection>({ ...props.filters });

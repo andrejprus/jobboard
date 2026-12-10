@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'message_received' => 'Nova mensagem',
     'alert_delete_forbidden' => 'Só pode eliminar os seus próprios alertas de currículos.',
     'company_access_forbidden' => 'Não tem acesso a esta empresa.',
     'company_selection_required' => 'Selecione uma empresa para usar este espaço de trabalho.',

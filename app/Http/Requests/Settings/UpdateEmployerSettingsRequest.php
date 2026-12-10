@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Settings;
 
-use App\Models\Settings\UserSetting;
 use App\Enums\Identity\Cabinet;
+use App\Models\Settings\UserSetting;
 use Illuminate\Foundation\Http\FormRequest;
 use SanderMuller\FluentValidation\HasFluentRules;
 

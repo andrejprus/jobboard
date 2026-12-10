@@ -37,6 +37,6 @@ cp docs/api-contracts/openapi.json "$application/docs/api-contracts/"
 composer --working-dir="$application" install --no-dev --optimize-autoloader --no-interaction
 ASSET_URL= npm run build -- --outDir "$web/build"
 test -s "$web/build/manifest.json"
-cp public/.htaccess public/index.php public/favicon.png public/robots.txt "$web/"
+cp public/.htaccess public/index.php public/favicon.png "$web/"
 
 printf 'Файлы выпуска готовы: %s\n' "$release"

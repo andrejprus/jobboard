@@ -147,7 +147,7 @@ test('employer moves an applicant through the ATS, scores an interview and recei
         await card.click();
         const preview = page.getByRole('dialog', { name: account.name, exact: true });
         await expect(preview.getByText(title, { exact: true })).toBeVisible();
-        await expect(preview.getByText('Pending', { exact: true })).toBeVisible();
+        await expect(preview.getByText('New', { exact: true })).toBeVisible();
         await page.keyboard.press('Escape');
         await expect(card).toBeFocused();
         await card.click();
@@ -199,26 +199,28 @@ test('employer moves an applicant through the ATS, scores an interview and recei
             return [start, end].map((date) =>
                 new Date(date.getTime() - date.getTimezoneOffset() * 60 * 1000).toISOString().slice(0, 16));
         });
-        await page.getByLabel('Start', { exact: true }).fill(start);
-        await page.getByLabel('End', { exact: true }).fill(end);
-        await page.getByLabel('Address or meeting URL').fill('https://meet.example.test/workspace-interview');
+        await page.getByLabel(/Start/).fill(start);
+        await page.getByLabel(/End/).fill(end);
+        await page.getByLabel(/Interview title/).fill('Workspace interview');
+        await page.getByLabel(/Meeting link/).fill('https://meet.example.test/workspace-interview');
         await page.getByLabel('Preparation instructions').fill('Prepare a short walkthrough of a recent project.');
         const invitation = responseFor(page, 'POST', '/api/v1/employer/interviews');
         await page.getByRole('button', { name: 'Send invitation' }).click();
         const invitationResponse = await invitation;
-        expect(invitationResponse.request().postDataJSON()).not.toHaveProperty('timezone');
+        const browserZone = await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
+        expect(invitationResponse.request().postDataJSON()).toHaveProperty('timezone', browserZone);
         const { data: interview } = await jsonFrom(invitationResponse, 201);
         await expect(page.getByText('Interview invitation created.')).toBeVisible();
 
         await applicant.goto(`/candidate/interviews?application_id=${application.id}`);
-        await expect(applicant.getByRole('heading', { name: title })).toBeVisible();
+        await expect(applicant.getByRole('heading', { name: 'Workspace interview' })).toBeVisible();
         await expect(applicant.getByRole('link', { name: 'Open meeting link' })).toHaveAttribute('href', 'https://meet.example.test/workspace-interview');
         const confirmation = responseFor(applicant, 'PATCH', `/api/v1/candidate/interviews/${interview.id}`);
         await applicant.getByRole('button', { name: 'Confirm', exact: true }).click();
         expect((await jsonFrom(await confirmation)).data.status).toBe('accepted');
         await expect(applicant.getByText('Response sent.')).toBeVisible();
         await page.reload();
-        await expect(page.getByText('Accepted', { exact: true })).toBeVisible();
+        await expect(page.getByText('Confirmed', { exact: true })).toBeVisible();
     } finally {
         await candidate.close();
     }

@@ -4,9 +4,9 @@ namespace Tests\Feature\CandidatePreferences;
 
 use App\Models\CandidateProfiles\Profile;
 use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobType;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
-use App\Models\JobCategories\JobType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;

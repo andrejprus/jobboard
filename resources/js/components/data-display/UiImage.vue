@@ -3,6 +3,8 @@ import { ref, watch } from 'vue';
 
 const props = defineProps({
     src: { type: String, required: true },
+    srcset: String,
+    sizes: String,
     alt: { type: String, required: true },
     width: { type: [Number, String], default: undefined },
     height: { type: [Number, String], default: undefined },
@@ -18,7 +20,7 @@ watch(() => props.src, () => { failed.value = false; });
 
 <template>
   <div class="ui-image" :data-radius="radius" :data-ratio="aspectRatio.replace(/\s+/g, '')" :data-fit="fit">
-    <img v-if="!failed" :src="src" :alt="alt" :width="width" :height="height" :loading="loading" decoding="async"
+    <img v-if="!failed" :src="src" :srcset="srcset" :sizes="sizes" :alt="alt" :width="width" :height="height" :loading="loading" decoding="async"
       @load="emit('load', $event)" @error="failed = true; emit('error', $event)">
     <div v-else class="ui-image-fallback" :role="alt ? 'img' : undefined" :aria-label="alt || undefined" :aria-hidden="alt ? undefined : true">
       <slot name="fallback" />

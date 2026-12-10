@@ -82,12 +82,13 @@ test('company sends an approved offer and the applicant accepts it from the mobi
         await expect(applicant).toHaveURL('/candidate/statistics');
         await expect(main.getByText('Resume previews', { exact: true })).toBeVisible();
         const layout = await applicant.locator('body').evaluate((body) => ({
-            width: body.scrollWidth,
+            width: document.documentElement.scrollWidth,
+            availableWidth: document.documentElement.clientWidth,
             overflowing: [...body.querySelectorAll('*')]
-                .filter((element) => element.getBoundingClientRect().right > window.innerWidth)
+                .filter((element) => element.getBoundingClientRect().right > document.documentElement.clientWidth)
                 .slice(0, 10).map((element) => element.outerHTML.slice(0, 160)),
         }));
-        expect(layout.width, JSON.stringify(layout.overflowing)).toBeLessThanOrEqual(390);
+        expect(layout.width, JSON.stringify(layout.overflowing)).toBeLessThanOrEqual(layout.availableWidth);
 
         await page.reload();
         await expect(page.getByText('Accepted', { exact: true })).toBeVisible();

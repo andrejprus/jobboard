@@ -1,6 +1,7 @@
 <script setup>
 import { listBrowserSessions, revokeBrowserSession } from '@/modules/identity/api';
 import { useLanguageStore } from '@/stores/language';
+import { formatDate } from '@/localization/format';
 import { computed, onMounted, ref } from 'vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
@@ -17,7 +18,7 @@ const error = ref('');
 const busy = ref(null);
 const message = ref('');
 const hasOthers = computed(() => sessions.value.some((session) => !session.current));
-const dateFormat = computed(() => new Intl.DateTimeFormat(language.current, { dateStyle: 'medium', timeStyle: 'short' }));
+const date = (value) => formatDate(value, { dateStyle: 'medium', timeStyle: 'short' }, language.current);
 
 async function readSessions() {
     loading.value = true;
@@ -74,7 +75,7 @@ const { text: uiText } = useLanguageStore();
         <li v-for="session in sessions" :key="session.id" class="flex flex-wrap items-center justify-between gap-3 p-4">
           <div class="min-w-0 flex-1">
             <p class="break-words text-sm font-medium text-strong">{{ session.user_agent || t('auth.browser') }}</p>
-            <p class="mt-1 text-xs text-muted">{{ dateFormat.format(new Date(session.last_activity_at)) }}{{ session.ip_address ? ` · ${session.ip_address}` : '' }}</p>
+            <p class="mt-1 text-xs text-muted">{{ date(session.last_activity_at) }}{{ session.ip_address ? ` · ${session.ip_address}` : '' }}</p>
           </div>
           <span v-if="session.current" class="text-sm font-medium text-success">{{ t('auth.currentSession') }}</span>
           <UiButton v-else type="button" variant="secondary" :disabled="!!busy" @click="endSession(session.id)">{{ t('auth.endSession') }}</UiButton>

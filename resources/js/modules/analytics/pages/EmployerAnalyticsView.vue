@@ -1,8 +1,7 @@
 <script setup>
 import { useLanguageStore } from '@/stores/language';
-import { computed, reactive, ref, watch } from 'vue';
+import { defineAsyncComponent, computed, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import UiChart from '@/components/charts/UiChart.vue';
 import { FormDatePicker, FormField, FormSelect } from '@/components/forms';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
@@ -10,13 +9,15 @@ import UiStatCard from '@/components/charts/UiStatCard.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
 import { secondaryButton, useWorkspaceData } from '../../../composables/employerWorkspace';
 
+const UiChart = defineAsyncComponent(() => import('@/components/charts/UiChart.vue'));
+
 const filters = ref({});
 const route = useRoute();
 const linkedVacancy = computed(() => typeof route.query.job_id === 'string' && /^[1-9]\d{0,14}$/.test(route.query.job_id)
     ? route.query.job_id : '');
 
 const draft = reactive({ from: '', to: '', job_id: '' });
-const { data, loading, error, load, scoped } = useWorkspaceData('/analytics', { filters: () => filters.value });
+const { data, loading, error, errorState, load, scoped } = useWorkspaceData('/analytics', { filters: () => filters.value });
 const { data: jobs } = useWorkspaceData('/jobs', { filters: () => ({ per_page: 50 }) });
 const { data: extraJob } = useWorkspaceData(() => linkedVacancy.value && jobs.value
     && !jobs.value.some(({ id }) => String(id) === linkedVacancy.value) ? `/jobs/${linkedVacancy.value}` : null);
@@ -54,7 +55,7 @@ const { text: uiText } = useLanguageStore();
     </FormField>
     <button type="submit" :class="secondaryButton">{{ uiText('common.ui.apply-filters') }}</button>
   </form>
-  <WorkspaceStatus :loading="loading" :error="error" @retry="load">
+  <WorkspaceStatus layout="dashboard" :loading="loading" :error="error" :error-state="errorState" @retry="load">
     <div v-if="data" class="space-y-5">
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-5">
         <UiStatCard v-for="(label, name) in data.labels" :key="name" :label="label" :value="data.metrics[name]" />
@@ -65,8 +66,8 @@ const { text: uiText } = useLanguageStore();
         <UiChart :title="uiText('employer.ui.application-sources')" :data="sources"
           :value-label="uiText('employer.dashboard.applications')" :label-label="uiText('employer.ui.application-sources')" show-table-control />
       </div>
-      <UiDataTable :columns="columns" :rows="data.jobs" row-key="label" :caption="uiText('employer.ui.vacancy-results')" :empty-title="uiText('employer.analytics.emptyApplications')" />
-      <UiDataTable :columns="recruiterColumns" :rows="data.recruiter_activity" row-key="label" :caption="uiText('employer.ui.recruiter-activity')" :empty-title="uiText('employer.analytics.emptyStageChanges')" />
+      <UiDataTable table-key="employer.analytics-jobs" :columns="columns" :rows="data.jobs" row-key="label" :caption="uiText('employer.ui.vacancy-results')" :empty-title="uiText('employer.analytics.emptyApplications')" />
+      <UiDataTable table-key="employer.analytics-recruiters" :columns="recruiterColumns" :rows="data.recruiter_activity" row-key="label" :caption="uiText('employer.ui.recruiter-activity')" :empty-title="uiText('employer.analytics.emptyStageChanges')" />
     </div>
   </WorkspaceStatus>
 </template>

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { signIn } from './helpers';
+import { signIn, horizontalOverflow } from './helpers';
 
 test('candidate dashboard links real saved searches and private cabinet pages on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
@@ -12,7 +12,7 @@ test('candidate dashboard links real saved searches and private cabinet pages on
     await expect(main.getByText('Unread messages', { exact: true })).toBeVisible();
     await expect(searches.getByRole('link', { name: 'Infrastructure watch' })).toHaveAttribute('href', '/candidate/jobs?q=Infrastructure+Specialist+E2E');
     await expect(main.getByText('Resume checklist')).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    expect(await horizontalOverflow(page)).toBe(0);
     const audit = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(audit.violations).toEqual([]);

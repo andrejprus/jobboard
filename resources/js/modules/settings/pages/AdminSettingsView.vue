@@ -1,11 +1,12 @@
 <script setup>
+import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
-import { platformUiChoices, platformUiDefaults, platformUiSwitches, usePlatformUiStore } from '@/stores/platformUi';
+import { platformUiChoices, platformUiDefaults, platformUiSwitches, usePlatformUi } from '@/composables/usePlatformUi';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { loadPlatformSettings, savePlatformSettings } from '@/modules/settings/api';
 import { useLanguageStore } from '@/stores/language';
@@ -17,7 +18,7 @@ import { errorMessage } from '@/localization/apiErrors';
 import { useCopy } from '../../../localization/cabinets/admin';
 
 const copy = useCopy();
-const platform = usePlatformUiStore();
+const platform = usePlatformUi();
 const values = reactive({ registration_enabled: true, maintenance_banner: '', max_active_jobs_per_employer: 0, ...platformUiDefaults });
 const choiceLabels = {
     ui_density: ['admin.appearance.density', 'admin.appearance.compact', 'admin.appearance.comfortable'],
@@ -82,6 +83,7 @@ const { text: uiText } = useLanguageStore();
     <StateBlock v-if="loading" state="loading" />
     <StateBlock v-else-if="error && !loaded" state="error" :message="error" :action-label="uiText('admin.ui.reload-settings')" @action="load" />
     <form v-else class="space-y-5" @submit.prevent="save">
+      <FormErrorSummary :errors="errors" focus-on-error />
       <SettingsSection :title="uiText('admin.ui.platform-settings')">
         <div class="grid gap-4 md:grid-cols-2">
           <FormField name="registration_enabled" :error="errors.registration_enabled">

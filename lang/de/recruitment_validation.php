@@ -7,6 +7,8 @@ return [
         'stage_in_use' => 'Verschieben Sie vor dem Entfernen einer Phase alle Bewerbenden aus dieser Phase.',
         'unknown_stage' => 'Wählen Sie eine Phase, die für dieses Unternehmen eingerichtet wurde.',
         'assignee' => 'Wählen Sie eine aktive Person aus der Personalabteilung mit Zugriff auf diese Stelle.',
+        'transition' => 'Diese Phase ist im aktuellen Bewerbungsstatus nicht verfügbar.',
+        'terminal' => 'Die Bewerbung ist abgeschlossen und kann nicht verschoben werden.',
         'withdrawn' => 'Diese Bewerbung wurde zurückgezogen.',
     ],
     'interview' => [

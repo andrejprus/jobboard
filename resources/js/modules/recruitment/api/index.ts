@@ -1,8 +1,8 @@
 import api from '@/api/client';
 import { employerApi } from '@/api/employer';
 import type { RequestOptions } from '@/api/client';
-import type { RecruitmentPipelineResponse } from '@/types/openapi.generated';
-import type { PipelineStageInput, RecruitmentTaskInput, ScorecardInput } from '@/modules/recruitment/types/recruitment';
+import type { RecruitmentPipelineResponse, RecruitmentPipelineStagesInput, RecruitmentPipelineStagesResponse } from '@/types/openapi.generated';
+import type { RecruitmentTaskInput, ScorecardInput } from '@/modules/recruitment/types/recruitment';
 
 export const createRecruitmentTask = (input: RecruitmentTaskInput, options?: RequestOptions) =>
     employerApi.post('/tasks', input, options);
@@ -19,11 +19,8 @@ export const listScorecardCategories = (...request: [options?: RequestOptions]) 
 export const loadRecruitmentPipeline = (options?: RequestOptions) =>
     employerApi.get<RecruitmentPipelineResponse>('/pipeline', options);
 
-export const movePipelineApplication = (applicationId: string | number, ...request: [input: { stage_key: string }, options?: RequestOptions]) =>
-    employerApi.patch(`/applications/${applicationId}/stage`, ...request);
-
-export const replacePipelineStages = (input: { stages: PipelineStageInput[] }, options?: RequestOptions) =>
-    employerApi.put('/pipeline/stages', input, options);
+export const replacePipelineStages = (input: RecruitmentPipelineStagesInput, options?: RequestOptions) =>
+    employerApi.put<RecruitmentPipelineStagesResponse>('/pipeline/stages', input, options);
 
 export const saveScorecard = (applicationId: string | number, input: ScorecardInput, options?: RequestOptions) =>
     employerApi.put(`/applications/${applicationId}/scorecards`, input, options);

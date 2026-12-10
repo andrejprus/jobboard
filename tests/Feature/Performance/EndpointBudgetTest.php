@@ -4,9 +4,9 @@ namespace Tests\Feature\Performance;
 
 use App\Models\Applications\Application;
 use App\Models\CandidateProfiles\Profile;
-use App\Models\Messaging\Conversation;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
+use App\Models\Messaging\Conversation;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;

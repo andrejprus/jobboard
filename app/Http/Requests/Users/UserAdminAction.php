@@ -4,6 +4,7 @@ namespace App\Http\Requests\Users;
 
 use App\Enums\Identity\AdminLevel;
 use App\Enums\Identity\Cabinet;
+use App\Enums\Notifications\NotificationCategory;
 use App\Enums\Users\UserAdminOperation;
 use App\Services\ContentManagement\RichTextDocument;
 use Illuminate\Foundation\Http\FormRequest;
@@ -50,6 +51,7 @@ final class UserAdminAction extends FormRequest
                 ->nullable()
                 ->max(self::MESSAGE_LIMIT),
             'message_document' => FluentRule::array(['type', 'content'])->nullable()->rule('prohibited_unless:action,'.UserAdminOperation::Notify->value),
+            'category' => FluentRule::field()->enum(NotificationCategory::class)->rule('prohibited_unless:action,'.UserAdminOperation::Notify->value),
             'notification_key' => FluentRule::uuid()->nullable()->when($this->usesNotificationKey(), fn ($rule) => $rule->required()),
         ];
     }

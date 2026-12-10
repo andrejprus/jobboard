@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { defineAsyncComponent, computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
-import FormRichTextEditor from '@/components/forms/FormRichTextEditor.vue';
 import FormStepper from '@/components/forms/FormStepper.vue';
 import EnumSelect from '@/components/forms/EnumSelect.vue';
 import { PublicEnumGroup, ResumeTemplate } from '@/generated/enums';
@@ -12,7 +11,10 @@ import { richTextPlain } from '@/components/forms/richTextContent';
 import UiButton from '@/components/ui/UiButton.vue';
 import { previewResume } from '@/modules/resumes/api';
 import type { ResumeBuilderContent, ResumeDraftPreview } from '@/types/openapi.generated';
-import ResumePreview from './ResumePreview.vue';
+
+const ResumePreview = defineAsyncComponent(() => import('./ResumePreview.vue'));
+
+const FormRichTextEditor = defineAsyncComponent(() => import('@/components/forms/FormRichTextEditor.vue'));
 
 const props = defineProps<{
     errors: Record<string, string[]>;
@@ -70,7 +72,8 @@ function clearPreview() {
     pending.value = false;
 }
 
-watch([content, template, () => props.language], clearPreview, { deep: true });
+watch([content, () => content.value.name, () => content.value.headline, () => content.value.contacts,
+    template, () => props.language], clearPreview);
 onBeforeUnmount(clearPreview);
 
 function requireName(target: string) {

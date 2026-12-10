@@ -44,7 +44,7 @@ const shortWeekday = computed(() => formatter({ weekday: 'short' }));
 const fullWeekday = computed(() => formatter({ weekday: 'long' }));
 const monthLabel = computed(() => formatter({ year: 'numeric', month: 'long' }).format(month.value));
 const fullDate = computed(() => formatter({ dateStyle: 'full' }));
-const eventCount = computed(() => new Intl.NumberFormat(props.locale));
+const dayNumbers = computed(() => new Intl.NumberFormat(props.locale));
 const eventList = computed(() => new Intl.ListFormat(props.locale));
 const days = computed(() => {
     const weekday = (month.value.getUTCDay() - props.weekStart + 7) % 7;
@@ -55,7 +55,8 @@ const days = computed(() => {
         const events = eventsByDay.value.get(key);
         const labels = events?.map(({ label }) => label).filter((label) => typeof label === 'string' && label.trim());
         return {
-            date, key, count: events?.length, description: labels?.length ? eventList.value.format(labels) : '',
+            date, key, count: events?.reduce((total, event) => total + (event.count ?? 1), 0),
+            description: labels?.length ? eventList.value.format(labels) : '',
             inMonth: date.getUTCMonth() === month.value.getUTCMonth(), disabled: !available(date),
         };
     });
@@ -105,9 +106,10 @@ function select(date) {
 
 function keydown(event, date) {
     const relativeDay = (date.getUTCDay() - props.weekStart + 7) % 7;
+    const right = getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1;
     const target = {
-        ArrowLeft: () => offsetDays(date, -1),
-        ArrowRight: () => offsetDays(date, 1),
+        ArrowLeft: () => offsetDays(date, -right),
+        ArrowRight: () => offsetDays(date, right),
         ArrowUp: () => offsetDays(date, -7),
         ArrowDown: () => offsetDays(date, 7),
         Home: () => offsetDays(date, -relativeDay),
@@ -125,11 +127,11 @@ function keydown(event, date) {
   <section class="ui-calendar" :data-size="size" :aria-label="label ?? t('components.calendar.label')">
     <div class="ui-calendar-header">
       <UiIconButton :label="previousLabel ?? t('components.calendar.previousMonth')" variant="ghost" size="sm" :disabled="!canPrevious" @click="go(offsetMonths(focused, -1))">
-        <UiIcon name="chevron-left" size="button" />
+        <UiIcon name="chevron-left" size="button" class="rtl:rotate-180" />
       </UiIconButton>
       <h2 :id="id + '-month'" aria-live="polite">{{ monthLabel }}</h2>
       <UiIconButton :label="nextLabel ?? t('components.calendar.nextMonth')" variant="ghost" size="sm" :disabled="!canNext" @click="go(offsetMonths(focused, 1))">
-        <UiIcon name="chevron-right" size="button" />
+        <UiIcon name="chevron-right" size="button" class="rtl:rotate-180" />
       </UiIconButton>
     </div>
 
@@ -141,14 +143,15 @@ function keydown(event, date) {
         <tr v-for="week in weeks" :key="week[0].key">
           <td v-for="day in week" :key="day.key" role="gridcell" :aria-selected="selected === day.key" :data-outside-month="!day.inMonth || undefined">
             <button :id="`${id}-${day.key}`" type="button" class="ui-calendar-day" :data-date="day.key" :data-selected="selected === day.key"
+              :data-has-events="day.count > 0 || undefined"
               :tabindex="day.key === dayKey(focused) ? 0 : -1" :disabled="day.disabled" :aria-label="fullDate.format(day.date)"
               :aria-describedby="day.description ? `${id}-events-${day.key}` : undefined"
               :aria-current="day.key === dayKey(currentDate) ? 'date' : undefined"
               @keydown="keydown($event, day.date)" @click="select(day.date)">
-              <slot name="day" :day="day">{{ day.date.getUTCDate() }}</slot>
-              <span v-if="day.count" class="ui-calendar-event-count" aria-hidden="true">{{ eventCount.format(day.count) }}</span>
-              <span v-if="day.description" :id="`${id}-events-${day.key}`" class="sr-only">{{ day.description }}</span>
+              <slot name="day" :day="day">{{ dayNumbers.format(day.date.getUTCDate()) }}</slot>
             </button>
+            <span v-if="day.count" class="ui-calendar-event-count" aria-hidden="true">{{ dayNumbers.format(day.count) }}</span>
+            <span v-if="day.description" :id="`${id}-events-${day.key}`" class="sr-only">{{ day.description }}</span>
           </td>
         </tr>
       </tbody>

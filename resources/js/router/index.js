@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useFlashStore } from '@/stores/flash'
 import { safeRedirect } from './redirect'
@@ -6,7 +6,7 @@ import { rememberLegacyInvitation } from './companyInvitation'
 import { LEGACY_REDIRECTS, homePath, legacyTarget } from '@/modules/audiences'
 import { onboardingFocus } from '@/modules/onboarding/steps'
 import { TranslationPermission } from '@/generated/enums'
-import { routes } from './records'
+import { initialHttpError, routes } from './records'
 
 export { routes }
 
@@ -24,14 +24,22 @@ function withoutFragment(to) {
 }
 
 // Vue Router 5 style guard: return a location to redirect, `true` to continue (no `next()`).
-export async function authGuard(to) {
+export async function authGuard(to, from) {
     const clean = withoutFragment(to);
     if (clean) return clean;
+    if (to.name === 'home' && to.query.section === 'faq') return { name: 'faq', replace: true };
 
     const auth = useAuthStore();
     // Ask the server who is logged in once per page load, so protected pages and the
     // navigation bar both know the user before anything renders.
     await auth.ensureUser();
+
+    if (from === START_LOCATION && to.path === initialHttpError?.path && to.name !== 'not-found') {
+        const pathMatch = to.path.slice(1).split('/').map((part) => {
+            try { return decodeURIComponent(part); } catch { return part; }
+        });
+        return { name: 'not-found', params: { pathMatch }, query: to.query, replace: true };
+    }
 
     if ((to.meta.requiresAuth || to.meta.role || to.meta.cabinet) && !auth.isAuthenticated) {
         return { name: 'login', query: { redirect: to.fullPath } };
@@ -66,7 +74,7 @@ export async function authGuard(to) {
 export function scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition;
     if (to.path === from.path) return false;
-    if (to.name === 'home' && ['faq', 'candidate', 'employer'].includes(to.query.section)) return false;
+    if (to.name === 'home' && ['candidate', 'employer'].includes(to.query.section)) return false;
     if (to.name === 'jobs' && to.query.advanced === '1') return false;
     if (to.name === 'job-details' && ['apply', 'report'].includes(to.query.action)) return false;
     if (to.name === 'employer.applications.show' && to.query.panel === 'offers') return false;

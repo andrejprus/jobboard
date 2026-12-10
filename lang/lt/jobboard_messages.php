@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'message_received' => 'Nauja žinutė',
     'alert_delete_forbidden' => 'Galite ištrinti tik savo pranešimus apie gyvenimo aprašymus.',
     'company_access_forbidden' => 'Neturite prieigos prie šios įmonės.',
     'company_selection_required' => 'Norėdami naudotis šia darbo sritimi, pasirinkite įmonę.',

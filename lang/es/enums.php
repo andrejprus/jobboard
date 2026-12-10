@@ -157,6 +157,11 @@ return [
         'cancelled' => ['label' => 'Cancelado'],
         'completed' => ['label' => 'Completado'],
     ],
+    'interview_type' => [
+        'online' => ['label' => 'En línea'],
+        'phone' => ['label' => 'Por teléfono'],
+        'onsite' => ['label' => 'Presencial'],
+    ],
     'job_admin_sort' => [
         'id' => ['label' => 'ID'],
         'title' => ['label' => 'Título'],
@@ -270,6 +275,16 @@ return [
         'hidden' => ['label' => 'Oculto'],
         'rejected' => ['label' => 'Rechazado'],
         'corrections_requested' => ['label' => 'Correcciones solicitadas'],
+    ],
+    'notification_category' => [
+        'applications' => ['label' => 'Candidaturas'],
+        'jobs' => ['label' => 'Ofertas de empleo'],
+        'messages' => ['label' => 'Mensajes'],
+        'interviews' => ['label' => 'Entrevistas'],
+        'recommendations' => ['label' => 'Recomendaciones'],
+        'saved_searches' => ['label' => 'Búsquedas guardadas'],
+        'security' => ['label' => 'Seguridad'],
+        'system' => ['label' => 'Sistema'],
     ],
     'offer_action' => [
         'submit' => ['label' => 'Solicitar aprobación'],

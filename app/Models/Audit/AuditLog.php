@@ -3,7 +3,6 @@
 namespace App\Models\Audit;
 
 use App\Models\Users\User;
-
 use App\Support\Audit\ImmutableRecord;
 use Database\Factories\Audit\AuditLogFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

@@ -1,31 +1,46 @@
 <script setup>
-import { computed, onMounted, onScopeDispose, ref } from 'vue';
+import {
+    columnFilteringFeature, columnOrderingFeature, columnVisibilityFeature, functionalUpdate, globalFilteringFeature,
+    rowPaginationFeature, rowSelectionFeature, rowSortingFeature, tableFeatures, useTable,
+} from '@tanstack/vue-table';
+import { computed, nextTick, onScopeDispose, ref, watch, watchPostEffect } from 'vue';
+import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import StateBlock from '../feedback/StateBlock.vue';
+import UiErrorState from '../feedback/UiErrorState.vue';
+import UiSkeleton from '../feedback/UiSkeleton.vue';
+import FormCheckbox from '../forms/FormCheckbox.vue';
+import FormField from '../forms/FormField.vue';
+import FormInput from '../forms/FormInput.vue';
+import FormSelect from '../forms/FormSelect.vue';
 import UiIcon from '../icons/UiIcon.vue';
 import UiButton from '../ui/UiButton.vue';
+import UiIconButton from '../ui/UiIconButton.vue';
+import UiConfirmDialog from '../overlays/UiConfirmDialog.vue';
 import UiPopover from '../overlays/UiPopover.vue';
 import { useComponentCopy } from '../copy';
 
-// A sortable, paginated table with loading / empty / error states. It owns no data: the page
-// loads rows, passes them in and reacts to the events.
-//   columns: [{ key: 'name', label: 'Name', sortable?: true, align?: 'right' }]
-//   rows: array of objects; cell content comes from row[key] or the `cell-<key>` slot ({ row, value })
-//   sort: { key, dir: 'asc' | 'desc' } the current order; @sort emits the next { key, dir }
-//   pagination: page (1-based), lastPage, total; @update:page emits the requested page
-//   states: `loading`, `error` (a message string; @retry), otherwise `emptyTitle`/`emptyMessage` when rows is empty
 const props = defineProps({
     columns: { type: Array, required: true },
     rows: { type: Array, default: () => [] },
     rowKey: { type: String, default: 'id' },
     caption: { type: String, required: true },
+    tableKey: String,
+    cardGridClass: String,
+    layout: { type: String, default: 'auto' },
+    stickyHeader: { type: Boolean, default: true },
     sort: { type: Object, default: () => ({ key: null, dir: 'asc' }) },
     page: { type: Number, default: 1 },
+    pageSize: { type: Number, default: 25 },
     lastPage: { type: Number, default: 1 },
     total: { type: Number, default: null },
     loading: { type: Boolean, default: false },
     disabled: Boolean,
     error: { type: String, default: '' },
+    errorState: { type: String, default: 'error' },
+    stale: Boolean,
+    partial: Boolean,
+    refreshing: Boolean,
     emptyTitle: { type: String, default: undefined },
     emptyMessage: { type: String, default: '' },
     errorTitle: { type: String, default: undefined },
@@ -33,69 +48,284 @@ const props = defineProps({
     loadingText: { type: String, default: undefined },
     labels: { type: Object, default: undefined },
     manageColumns: { type: Boolean, default: undefined },
+    query: Object,
+    searchLimit: { type: Number, default: 255 },
+    selectionScope: [String, Number],
+    selectable: Boolean,
+    canSelect: { type: Function, default: () => true },
+    selectionLimit: { type: Number, default: 100 },
+    rowLabel: Function,
+    selectionLabel: Function,
+    bulkActions: { type: Array, default: () => [] },
+});
+const selectedIds = defineModel('selectedIds', { type: Array, default: () => [] });
+const emit = defineEmits(['sort', 'update:page', 'apply-query', 'bulk-action', 'retry']);
+const auth = useAuthStore();
+const { text: t } = useLanguageStore();
+const defaults = useComponentCopy();
+const tableLabels = computed(() => props.labels ?? defaults.value.table);
+const locked = computed(() => props.loading || props.refreshing || props.disabled);
+const denied = computed(() => ['forbidden', 'not-found'].includes(props.errorState));
+const retained = computed(() => props.stale && !denied.value);
+const mutationsLocked = computed(() => locked.value || retained.value || Boolean(props.error));
+const showRows = computed(() => !props.loading && !denied.value && (!props.error || retained.value) && props.rows.length > 0);
+const showPagination = computed(() => props.lastPage > 1 || props.total !== null);
+const media = typeof window !== 'undefined' ? window.matchMedia?.('(width < 40rem)') : undefined;
+const compact = ref(media?.matches ?? false);
+const updateCompact = ({ matches }) => { compact.value = matches; };
+media?.addEventListener('change', updateCompact);
+onScopeDispose(() => media?.removeEventListener('change', updateCompact));
+const cards = computed(() => props.layout === 'cards' || (props.layout === 'auto' && compact.value));
+const label = (column) => column.labelKey ? t(column.labelKey) : column.label;
+const alignClass = (column) => (column.align === 'right' ? 'text-right' : column.align === 'center' ? 'text-center' : 'text-left');
+const retry = () => { if (!locked.value) emit('retry'); };
+
+const search = ref('');
+const filters = ref({});
+watch(() => props.query?.search, (value) => { search.value = value ?? ''; }, { immediate: true });
+watch(() => props.query?.filters, (value) => { filters.value = { ...value }; }, { immediate: true });
+function setFilter(key, value) {
+    filters.value = { ...filters.value, [key]: value };
+}
+function applyQuery() {
+    if (!locked.value) emit('apply-query', {
+        search: typeof props.query.search === 'string' ? search.value.trim() : undefined,
+        filters: { ...filters.value },
+    });
+}
+
+const order = ref([]);
+const visibility = ref({});
+const storageKey = computed(() => props.tableKey && auth.user?.id != null
+    ? `jobboard:table:v1:${encodeURIComponent(auth.user.id)}:${encodeURIComponent(props.tableKey)}` : '');
+watch(storageKey, (key) => {
+    order.value = [];
+    visibility.value = {};
+    if (!key) return;
+    try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (Array.isArray(saved?.order)) order.value = saved.order.filter((item) => typeof item === 'string');
+        if (Array.isArray(saved?.hidden)) {
+            visibility.value = Object.fromEntries(saved.hidden.filter((item) => typeof item === 'string').map((item) => [item, false]));
+        }
+    } catch { /* The table remains usable when storage is unavailable. */ }
+}, { immediate: true, flush: 'sync' });
+
+function savePreferences() {
+    if (!storageKey.value) return;
+    try {
+        localStorage.setItem(storageKey.value, JSON.stringify({
+            order: order.value, hidden: Object.keys(visibility.value).filter((key) => visibility.value[key] === false),
+        }));
+    } catch { /* Browser settings may prevent writing. */ }
+}
+
+const primary = computed(() => props.columns.find(({ key }) => !['actions', 'detail', 'details', 'select'].includes(key)));
+const columnDefs = computed(() => props.columns.map((column) => ({
+    id: column.key,
+    accessorFn: (row) => row[column.key],
+    meta: column,
+    enableSorting: Boolean(column.sortable),
+    sortDescFirst: false,
+    enableHiding: column !== primary.value && !['actions', 'detail', 'details', 'select'].includes(column.key)
+        && column.hideable !== false,
+})));
+const sortable = computed(() => props.sort?.key ? [{ id: props.sort.key, desc: props.sort.dir === 'desc' }] : []);
+const pagination = computed(() => ({ pageIndex: props.page - 1, pageSize: props.pageSize }));
+const rowId = (row) => row[props.rowKey];
+const hasRowId = (id) => typeof id === 'string' && id !== '' || typeof id === 'number' && Number.isFinite(id);
+const tableRowId = (id) => `row:${id}`;
+const rowSelection = computed(() => Object.fromEntries(selectedIds.value.filter(hasRowId).map((id) => [tableRowId(id), true])));
+const state = computed(() => ({
+    sorting: sortable.value,
+    pagination: pagination.value,
+    columnOrder: order.value,
+    columnVisibility: Object.fromEntries(columnDefs.value
+        .filter((column) => column.enableHiding && visibility.value[column.id] === false)
+        .map((column) => [column.id, false])),
+    rowSelection: rowSelection.value,
+    globalFilter: props.query?.search ?? '',
+    columnFilters: Object.entries(props.query?.filters ?? {}).map(([id, value]) => ({ id, value })),
+}));
+const table = useTable({
+    features: tableFeatures({
+        columnFilteringFeature, columnOrderingFeature, columnVisibilityFeature, globalFilteringFeature,
+        rowPaginationFeature, rowSelectionFeature, rowSortingFeature,
+    }),
+    data: computed(() => props.rows),
+    columns: columnDefs,
+    state,
+    pageCount: computed(() => props.lastPage),
+    rowCount: computed(() => props.total ?? props.rows.length),
+    manualFiltering: true,
+    manualSorting: true,
+    manualPagination: true,
+    enableSortingRemoval: false,
+    enableMultiSort: false,
+    enableRowSelection: (row) => props.selectable && hasRowId(rowId(row.original)) && props.canSelect(row.original),
+    getRowId: (row, index) => hasRowId(rowId(row)) ? tableRowId(rowId(row)) : `index:${index}`,
+    onSortingChange: (update) => {
+        if (locked.value) return;
+        const [next] = functionalUpdate(update, sortable.value);
+        if (next) emit('sort', { key: next.id, dir: next.desc ? 'desc' : 'asc' });
+    },
+    onPaginationChange: (update) => {
+        const next = functionalUpdate(update, pagination.value).pageIndex + 1;
+        if (!locked.value && next >= 1 && next <= props.lastPage && next !== props.page) emit('update:page', next);
+    },
+    onColumnOrderChange: (update) => {
+        order.value = functionalUpdate(update, order.value);
+        savePreferences();
+    },
+    onColumnVisibilityChange: (update) => {
+        visibility.value = { ...visibility.value, ...functionalUpdate(update, state.value.columnVisibility) };
+        savePreferences();
+    },
+    onRowSelectionChange: (update) => {
+        if (mutationsLocked.value) return;
+        const next = functionalUpdate(update, rowSelection.value);
+        selectedIds.value = eligibleRows.value.filter((row) => next[row.id]).slice(0, props.selectionLimit)
+            .map((row) => rowId(row.original));
+    },
 });
 
-const emit = defineEmits(['sort', 'update:page', 'retry']);
-const locked = computed(() => props.loading || props.disabled);
-
-const alignClass = (column) => (column.align === 'right' ? 'text-right' : column.align === 'center' ? 'text-center' : 'text-left');
-
-const ariaSort = (column) => {
-    if (!column.sortable) return undefined;
-    if (props.sort?.key !== column.key) return 'none';
-    return props.sort.dir === 'desc' ? 'descending' : 'ascending';
-};
-
-function requestSort(column) {
-    if (locked.value) return;
-    const same = props.sort?.key === column.key;
-    emit('sort', { key: column.key, dir: same && props.sort.dir === 'asc' ? 'desc' : 'asc' });
+const modelRows = computed(() => table.getRowModel().rows);
+const visibleColumns = computed(() => table.getVisibleLeafColumns());
+const orderedColumns = computed(() => table.getAllLeafColumns());
+const showColumnOptions = computed(() => props.manageColumns ?? (Boolean(props.tableKey) && props.columns.length > 1
+    || props.columns.length > 4 && columnDefs.value.some((column) => column.enableHiding)));
+const sortChoices = computed(() => columnDefs.value.filter((column) => column.enableSorting).flatMap((column) =>
+    [false, true].map((desc) => ({
+        value: `${column.id}:${desc ? 'desc' : 'asc'}`,
+        label: `${label(column.meta)} · ${desc ? tableLabels.value.sortedDescending : tableLabels.value.sortedAscending}`,
+        sorting: { id: column.id, desc },
+    }))));
+const currentSortChoice = computed(() => sortChoices.value.find(({ sorting }) => sorting.id === props.sort?.key
+    && sorting.desc === (props.sort.dir === 'desc'))?.value ?? '');
+function pickSortChoice(value) {
+    const choice = sortChoices.value.find((option) => option.value === value);
+    if (choice) table.setSorting([choice.sorting]);
+}
+async function moveColumn(index, direction, { currentTarget }) {
+    const next = orderedColumns.value.map(({ id }) => id);
+    const target = index + direction;
+    if (locked.value || target < 0 || target >= next.length) return;
+    [next[index], next[target]] = [next[target], next[index]];
+    table.setColumnOrder(next);
+    await nextTick();
+    currentTarget.focus({ preventScroll: true });
+}
+function sortedDirection(column) {
+    const direction = column.getIsSorted();
+    return direction ? (direction === 'desc' ? 'descending' : 'ascending') : undefined;
 }
 
-function goTo(page) {
-    if (!locked.value && page >= 1 && page <= props.lastPage && page !== props.page) emit('update:page', page);
+const eligibleRows = computed(() => modelRows.value.filter((row) => row.getCanSelect()));
+const selectedRows = computed(() => eligibleRows.value.filter((row) => row.getIsSelected()));
+const pageSelected = computed(() => eligibleRows.value.length > 0
+    && selectedRows.value.length >= Math.min(props.selectionLimit, eligibleRows.value.length));
+const selectedCount = computed(() => selectedRows.value.length);
+const selectedPageIds = computed(() => selectedRows.value.map((row) => rowId(row.original)));
+const selectionText = (count) => t('components.table.selected', undefined, { count: defaults.value.table.number(count) });
+const rowName = (row) => props.rowLabel?.(row) ?? row[primary.value?.key] ?? rowId(row);
+const selectRowLabel = (row) => props.selectionLabel?.(row)
+    ?? t('components.table.selectRow', undefined, { row: rowName(row) });
+const selectionDisabled = (row) => mutationsLocked.value || (selectedCount.value >= props.selectionLimit && !row.getIsSelected());
+const togglePage = (checked) => table.setRowSelection(checked
+    ? Object.fromEntries(eligibleRows.value.slice(0, props.selectionLimit).map(({ id }) => [id, true])) : {});
+const confirmation = ref(null);
+
+watch([storageKey, () => props.page, () => props.pageSize, () => props.selectionScope,
+    () => props.sort?.key, () => props.sort?.dir, () => props.query], () => {
+    if (selectedIds.value.length) selectedIds.value = [];
+    confirmation.value = null;
+});
+watch([mutationsLocked, selectedPageIds], ([disabled, ids]) => {
+    if (confirmation.value && (disabled || confirmation.value.ids.length !== ids.length
+        || confirmation.value.ids.some((id) => !ids.includes(id)))) confirmation.value = null;
+});
+watch(() => [props.selectable, denied.value], ([enabled, inaccessible]) => {
+    if ((!enabled || inaccessible) && selectedIds.value.length) selectedIds.value = [];
+});
+
+function startBulk(action) {
+    if (!mutationsLocked.value && selectedCount.value && !action.disabled) {
+        confirmation.value = { action, ids: [...selectedPageIds.value] };
+    }
+}
+function confirmBulk() {
+    if (mutationsLocked.value || !confirmation.value) return;
+    const { action, ids } = confirmation.value;
+    if (!props.bulkActions.some((item) => item.key === action.key && !item.disabled)
+        || ids.length !== selectedCount.value || ids.some((id) => !selectedPageIds.value.includes(id))) return;
+    emit('bulk-action', { key: action.key, ids });
 }
 
-function retry() {
-    if (!locked.value) emit('retry');
-}
-
-const showRows = computed(() => !props.loading && !props.error && props.rows.length > 0);
-const showPagination = computed(() => props.lastPage > 1 || props.total !== null);
-const cellKey = (row, index) => row[props.rowKey] ?? index;
-const defaults = useComponentCopy();
-const { text: t } = useLanguageStore();
-const tableLabels = computed(() => props.labels ?? defaults.value.table);
-const hiddenColumns = ref([]);
-const visibleColumns = computed(() => props.columns.filter(({ key }) => !hiddenColumns.value.includes(key)));
-const changeableColumns = computed(() => props.columns.filter(({ key, hideable }, index) =>
-    hideable ?? (index !== 0 && !['actions', 'detail', 'details', 'select'].includes(key))));
-const showColumnOptions = computed(() => props.manageColumns ?? (props.columns.length > 4 && changeableColumns.value.length > 0));
-function changeColumn(key, visible) {
-    hiddenColumns.value = visible ? hiddenColumns.value.filter((hidden) => hidden !== key) : [...hiddenColumns.value, key];
-}
 const scrollRegion = ref(null);
-const table = ref(null);
+const tableElement = ref(null);
 const overflow = ref(false);
-let observer;
-onMounted(() => {
+function scrollHorizontally(event) {
+    const region = event.currentTarget;
+    if (event.target !== region || event.altKey || event.ctrlKey || event.metaKey
+        || region.scrollWidth <= region.clientWidth) return;
+    const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!direction) return;
+    event.preventDefault();
+    region.scrollLeft += direction * Math.floor(region.clientWidth / 3);
+}
+watchPostEffect((cleanup) => {
     const region = scrollRegion.value;
+    const element = tableElement.value;
+    if (!region || !element) return;
     const measure = () => {
         overflow.value = region.scrollWidth > region.clientWidth || region.scrollHeight > region.clientHeight;
     };
     measure();
     if (typeof ResizeObserver === 'function') {
-        observer = new ResizeObserver(measure);
+        const observer = new ResizeObserver(measure);
         observer.observe(region);
-        observer.observe(table.value);
+        observer.observe(element);
+        cleanup(() => observer.disconnect());
     }
 });
-onScopeDispose(() => observer?.disconnect());
 </script>
 
 <template>
-  <div class="ui-table rounded-lg bg-surface ring-1 ring-subtle" :aria-busy="loading || undefined" data-test="data-table">
-    <div v-if="showColumnOptions" class="flex justify-end border-b border-subtle px-2 py-1">
+  <div class="ui-table rounded-lg bg-surface ring-1 ring-subtle" :aria-busy="loading || refreshing || undefined" data-test="data-table">
+    <span v-if="(loading && !$slots.loading) || refreshing" class="sr-only" role="status">{{ loadingText ?? defaults.loading }}</span>
+    <StateBlock v-if="!loading && (retained || (partial && !error))" class="m-2" :state="retained ? 'stale' : 'partial'"
+      :message="error" :action-label="locked ? undefined : retryLabel ?? defaults.retry" @action="retry" />
+    <form v-if="query" class="flex flex-wrap items-end gap-3 border-b border-subtle p-4" :aria-label="t('components.table.filterRecords')" @submit.prevent="applyQuery">
+      <FormField v-if="typeof query.search === 'string'" :label="t('common.ui.search')" class="w-full min-w-0 sm:flex-1">
+        <FormInput v-model="search" type="search" :maxlength="searchLimit" />
+      </FormField>
+      <slot name="filters" :filters="filters" :set-filter="setFilter" :disabled="locked" />
+      <UiButton type="submit" :disabled="locked">{{ t('common.ui.apply-filters') }}</UiButton>
+    </form>
+    <div v-if="showRows && selectable && eligibleRows.length" class="flex flex-wrap items-center gap-3 border-b border-subtle p-3" data-test="table-selection">
+      <slot name="selection" :all-selected="pageSelected" :count="selectedCount" :toggle-page="togglePage" :disabled="mutationsLocked">
+        <FormCheckbox data-test="select-page" :model-value="pageSelected" :indeterminate="selectedCount > 0 && !pageSelected"
+          :disabled="mutationsLocked" :label="t('components.table.selectPage')" @update:model-value="togglePage" />
+        <span role="status" class="text-sm text-secondary">{{ selectionText(selectedCount) }}</span>
+      </slot>
+      <slot name="bulk" :ids="selectedPageIds" :count="selectedCount" :disabled="mutationsLocked" />
+      <template v-if="selectedCount">
+        <UiButton v-for="action in bulkActions" :key="action.key" :data-test="`bulk-${action.key}`" :variant="action.variant ?? 'secondary'"
+          :disabled="mutationsLocked || action.disabled" @click="startBulk(action)">{{ action.label }}</UiButton>
+      </template>
+    </div>
+    <UiConfirmDialog v-if="confirmation" open :title="confirmation.action.label" :description="selectionText(confirmation.ids.length)"
+      :confirm-label="confirmation.action.confirmLabel ?? confirmation.action.label" :variant="confirmation.action.variant ?? 'primary'"
+      :disabled="mutationsLocked" @update:open="confirmation = null" @confirm="confirmBulk">
+      <slot name="bulk-confirmation" :action="confirmation.action.key" :count="confirmation.ids.length" />
+    </UiConfirmDialog>
+    <div v-if="cards && !$slots.card && sortChoices.length" class="border-b border-subtle px-3 py-2">
+      <FormField :label="t('jobs.search.sort')">
+        <FormSelect :model-value="currentSortChoice" :options="sortChoices" :placeholder="currentSortChoice ? undefined : t('components.table.defaultSort')"
+          :disabled="locked" @update:model-value="pickSortChoice" />
+      </FormField>
+    </div>
+    <div v-if="showColumnOptions && (!cards || !$slots.card)" class="flex justify-end border-b border-subtle px-2 py-1">
       <UiPopover placement="bottom-end">
         <template #trigger="{ attrs }">
           <UiButton v-bind="attrs" variant="ghost" size="sm">
@@ -104,53 +334,95 @@ onScopeDispose(() => observer?.disconnect());
         </template>
         <fieldset class="ui-table-options grid gap-2">
           <legend class="sr-only">{{ t('components.table.columns') }}</legend>
-          <label v-for="column in changeableColumns" :key="column.key" class="flex items-center gap-2 text-sm text-strong">
-            <input type="checkbox" :checked="!hiddenColumns.includes(column.key)"
-              :disabled="visibleColumns.length === 1 && !hiddenColumns.includes(column.key)"
-              @change="changeColumn(column.key, $event.target.checked)">
-            {{ column.labelKey ? t(column.labelKey) : column.label }}
-          </label>
+          <div v-for="(column, index) in orderedColumns" :key="column.id" class="flex items-center justify-between gap-2">
+            <FormCheckbox :model-value="column.getIsVisible()" :label="label(column.columnDef.meta)"
+              :disabled="locked || !column.getCanHide()" @update:model-value="column.toggleVisibility($event)" />
+            <div class="flex gap-1">
+              <UiIconButton variant="ghost" size="sm" :label="t('components.table.moveUp', undefined, { column: label(column.columnDef.meta) })"
+                :aria-disabled="locked || index === 0" @click="moveColumn(index, -1, $event)"><UiIcon name="collapse" /></UiIconButton>
+              <UiIconButton variant="ghost" size="sm" :label="t('components.table.moveDown', undefined, { column: label(column.columnDef.meta) })"
+                :aria-disabled="locked || index === orderedColumns.length - 1" @click="moveColumn(index, 1, $event)"><UiIcon name="expand" /></UiIconButton>
+            </div>
+          </div>
         </fieldset>
       </UiPopover>
     </div>
-    <div ref="scrollRegion" class="ui-table-scroll focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-focus"
-      :role="overflow ? 'region' : undefined" :aria-label="overflow ? caption : undefined" :tabindex="overflow ? 0 : undefined">
-      <table ref="table" class="min-w-full divide-y divide-subtle text-sm">
+    <div v-if="cards" class="p-3">
+      <ul v-if="showRows" role="list" :aria-label="caption" class="grid gap-3" :class="cardGridClass">
+        <li v-for="row in modelRows" :key="row.id" class="min-w-0">
+          <slot name="card" :row="row.original" :disabled="mutationsLocked" :selectable="row.getCanSelect()"
+            :selected="row.getIsSelected()" :selection-disabled="selectionDisabled(row)" :toggle="row.toggleSelected">
+            <details class="rounded-lg border border-subtle p-3">
+              <summary class="ui-table-sort cursor-pointer wrap-anywhere">{{ rowName(row.original) }}</summary>
+              <FormCheckbox v-if="row.getCanSelect()" class="mt-2" :model-value="row.getIsSelected()" :disabled="selectionDisabled(row)"
+                :label="selectRowLabel(row.original)" @update:model-value="row.toggleSelected($event)" />
+              <dl class="mt-3 grid gap-3 wrap-anywhere">
+                <div v-for="cell in row.getVisibleCells()" :key="cell.id">
+                  <dt class="text-sm text-secondary">{{ label(cell.column.columnDef.meta) }}</dt>
+                  <dd><slot :name="`cell-${cell.column.id}`" :row="row.original" :value="cell.getValue()" :disabled="mutationsLocked">{{ cell.getValue() }}</slot></dd>
+                </div>
+              </dl>
+            </details>
+          </slot>
+        </li>
+      </ul>
+      <div v-else-if="loading && !$slots.loading" class="grid gap-3" aria-hidden="true">
+        <div v-for="item in 4" :key="item" class="grid gap-2 rounded-lg border border-subtle p-3" data-test="table-skeleton">
+          <UiSkeleton width="70%" /><UiSkeleton width="40%" />
+        </div>
+      </div>
+      <slot v-else-if="loading" name="loading" />
+      <slot v-else-if="error && !retained" name="error" :message="error" :retry="retry" :disabled="disabled" :state="errorState">
+        <UiErrorState :state="errorState" :title="errorTitle" :message="error" :action-label="disabled || denied ? '' : retryLabel ?? defaults.retry" @retry="retry" />
+      </slot>
+      <slot v-else name="empty"><StateBlock state="empty" :title="emptyTitle ?? defaults.emptyTitle" :message="emptyMessage" /></slot>
+    </div>
+    <div v-else ref="scrollRegion" class="ui-table-scroll focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-focus"
+      :role="overflow ? 'region' : undefined" :aria-label="overflow ? caption : undefined" :tabindex="overflow ? 0 : undefined"
+      @keydown="scrollHorizontally">
+      <table ref="tableElement" class="min-w-full divide-y divide-subtle text-sm">
         <caption class="sr-only">{{ caption }}</caption>
-        <thead class="bg-canvas">
+        <thead class="bg-canvas" :class="{ 'ui-table-sticky': stickyHeader }">
           <tr>
-            <th
-              v-for="column in visibleColumns"
-              :key="column.key"
-              scope="col"
-              :aria-sort="ariaSort(column)"
-              class="ui-table-heading font-semibold text-secondary"
-              :class="alignClass(column)"
-            >
-              <button v-if="column.sortable" type="button" class="ui-table-sort font-semibold" :disabled="locked" data-test="sort-button" @click="requestSort(column)">
-                {{ column.labelKey ? t(column.labelKey) : column.label }}
-                <UiIcon :name="sort?.key === column.key ? 'expand' : 'sort'" size="button"
-                  :class="sort?.key === column.key ? ['text-strong', { 'rotate-180': sort.dir === 'asc' }] : 'text-muted'" />
-                <span v-if="sort?.key === column.key" class="sr-only">({{ sort.dir === 'desc' ? tableLabels.sortedDescending : tableLabels.sortedAscending }})</span>
+            <th v-if="selectable" scope="col" class="ui-table-heading"><span class="sr-only">{{ t('components.table.selection') }}</span></th>
+            <th v-for="column in visibleColumns" :key="column.id" scope="col" :aria-sort="sortedDirection(column)"
+              class="ui-table-heading font-semibold text-secondary" :class="alignClass(column.columnDef.meta)">
+              <button v-if="column.getCanSort()" type="button" class="ui-table-sort font-semibold" :disabled="locked" data-test="sort-button" @click="column.toggleSorting()">
+                {{ label(column.columnDef.meta) }}
+                <UiIcon :name="column.getIsSorted() ? 'expand' : 'sort'" size="button"
+                  :class="column.getIsSorted() ? ['text-strong', { 'rotate-180': column.getIsSorted() === 'asc' }] : 'text-muted'" />
+                <span v-if="column.getIsSorted()" class="sr-only">({{ column.getIsSorted() === 'desc' ? tableLabels.sortedDescending : tableLabels.sortedAscending }})</span>
               </button>
-              <template v-else>{{ column.labelKey ? t(column.labelKey) : column.label }}</template>
+              <template v-else>{{ label(column.columnDef.meta) }}</template>
             </th>
           </tr>
         </thead>
         <tbody v-if="showRows" class="divide-y divide-subtle">
-          <tr v-for="(row, index) in rows" :key="cellKey(row, index)" class="hover:bg-canvas" data-test="data-row">
-            <td v-for="column in visibleColumns" :key="column.key" class="ui-table-cell text-strong" :class="alignClass(column)">
-              <slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]">{{ row[column.key] }}</slot>
+          <tr v-for="row in modelRows" :key="row.id" class="hover:bg-canvas" data-test="data-row">
+            <td v-if="selectable" class="ui-table-cell">
+              <FormCheckbox v-if="row.getCanSelect()" :model-value="row.getIsSelected()" :disabled="selectionDisabled(row)"
+                :aria-label="selectRowLabel(row.original)" @update:model-value="row.toggleSelected($event)" />
+            </td>
+            <td v-for="cell in row.getVisibleCells()" :key="cell.id" class="ui-table-cell text-strong" :class="alignClass(cell.column.columnDef.meta)">
+              <slot :name="`cell-${cell.column.id}`" :row="row.original" :value="cell.getValue()" :disabled="mutationsLocked">{{ cell.getValue() }}</slot>
+            </td>
+          </tr>
+        </tbody>
+        <tbody v-else-if="loading && !$slots.loading" class="divide-y divide-subtle" aria-hidden="true">
+          <tr v-for="row in 4" :key="row" data-test="table-skeleton">
+            <td v-if="selectable" class="ui-table-cell"><UiSkeleton width="70%" /></td>
+            <td v-for="column in visibleColumns" :key="column.id" class="ui-table-cell">
+              <UiSkeleton width="70%" />
             </td>
           </tr>
         </tbody>
         <tbody v-else>
           <tr>
-            <td :colspan="visibleColumns.length" class="p-4">
-              <slot v-if="loading" name="loading"><StateBlock state="loading" :title="loadingText ?? defaults.loading" /></slot>
-              <slot v-else-if="error" name="error" :message="error" :retry="retry" :disabled="disabled">
-                <StateBlock state="error" :title="errorTitle ?? defaults.errorTitle" :message="error"
-                  :action-label="disabled ? undefined : retryLabel ?? defaults.retry" @action="retry" />
+            <td :colspan="Math.max(1, visibleColumns.length + Number(selectable))" class="p-4">
+              <slot v-if="loading" name="loading" />
+              <slot v-else-if="error && !retained" name="error" :message="error" :retry="retry" :disabled="disabled" :state="errorState">
+                <UiErrorState :state="errorState" :title="errorTitle" :message="error"
+                  :action-label="disabled || ['forbidden', 'not-found'].includes(errorState) ? '' : retryLabel ?? defaults.retry" @retry="retry" />
               </slot>
               <slot v-else name="empty"><StateBlock state="empty" :title="emptyTitle ?? defaults.emptyTitle" :message="emptyMessage" /></slot>
             </td>
@@ -160,13 +432,13 @@ onScopeDispose(() => observer?.disconnect());
     </div>
 
     <nav v-if="showPagination" :aria-label="tableLabels.pagination" class="flex flex-wrap items-center justify-between gap-3 border-t border-subtle px-4 py-2 text-sm" data-test="pagination">
-      <p class="text-secondary">
+      <p class="text-secondary" role="status">
         <span data-test="page-status">{{ tableLabels.page(page, lastPage) }}</span>
         <span v-if="total !== null" class="ml-2 text-muted" data-test="page-total">{{ tableLabels.total(total) }}</span>
       </p>
       <div class="flex flex-wrap items-center gap-2">
-        <UiButton variant="secondary" size="sm" :disabled="page <= 1 || locked" data-test="page-prev" @click="goTo(page - 1)">{{ tableLabels.previous }}</UiButton>
-        <UiButton variant="secondary" size="sm" :disabled="page >= lastPage || locked" data-test="page-next" @click="goTo(page + 1)">{{ tableLabels.next }}</UiButton>
+        <UiButton variant="secondary" :size="cards ? 'md' : 'sm'" :disabled="!table.getCanPreviousPage() || locked" data-test="page-prev" @click="table.previousPage()">{{ tableLabels.previous }}</UiButton>
+        <UiButton variant="secondary" :size="cards ? 'md' : 'sm'" :disabled="!table.getCanNextPage() || locked" data-test="page-next" @click="table.nextPage()">{{ tableLabels.next }}</UiButton>
       </div>
     </nav>
   </div>

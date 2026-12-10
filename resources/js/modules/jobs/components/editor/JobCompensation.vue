@@ -6,6 +6,7 @@ import { FormCheckbox, FormField, FormLocationSelect, FormMultiSelect, FormNumbe
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import { UiHeading } from '@/components/ui';
 import JobField from '@/components/jobs/JobField.vue';
+import JobAdditionalLocations from './JobAdditionalLocations.vue';
 import { useGeographyLabels } from '@/modules/geography/labels';
 import { enumRows, fieldId, optionRows } from '../../schemas/jobFormFields';
 
@@ -59,6 +60,7 @@ const { text: uiText } = useLanguageStore();
         <JobField v-model="form.location.longitude" name="location.longitude" :label="uiText('jobForm.ui.longitude')"
           :errors="errors" :control="FormNumberInput" :min="-180" :max="180" step="any" />
       </div>
+      <JobAdditionalLocations v-model="form.additional_locations" :errors="errors" />
       <JobField name="location.remote_countries" :label="uiText('jobForm.location.remoteCountries')"
         :description="uiText('jobForm.location.remoteCountriesHint')" :errors="errors">
         <FormMultiSelect v-model="form.location.remote_countries" :options="optionRows(data.countries, 'code')">

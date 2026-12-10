@@ -1,0 +1,96 @@
+import { gates, npm, php, phpTest } from './quality.mjs';
+
+const feature = (...paths) => phpTest(...paths.map(path => 'tests/Feature/' + path));
+const featureFilter = (path, method) => phpTest('tests/Feature/' + path, '--filter=' + method);
+const browser = (...specs) => npm('test:e2e', '--', '--isolate', ...specs.map(spec => `tests/e2e/${spec}.spec.js`));
+const stage = (quick, extra = []) => ({ quick, full: [...quick, ...extra] });
+
+const resumeTests = ['Jobs/ResumeManagerTest.php', 'Contracts/ApiProtectedDocumentContractTest.php', 'IndividualActions/Leaf112/ResumeActionsTest.php'];
+const interviewTests = ['Cabinets/Employer/OfferWorkflowTest.php', 'IndividualActions/Leaf113/InterviewActionsTest.php'];
+const interviewScenarios = ['interview-calendar', 'offers'];
+
+export const stages = {
+    audit: stage([...gates.environment, ...gates.git, [php, 'tools/perf/inventory.php', '--check']], [...gates.architecture, ...gates.documentation]),
+    environment: stage(gates.environment),
+    dependencies: stage(gates.dependencies),
+    security: stage(gates.security, [feature('Cabinets/CabinetAccessMatrixTest.php', 'Cabinets/Employer/CompanyTeamWorkflowTest.php', 'Notifications')]),
+    storage: stage([feature('Contracts/ApiProtectedDocumentContractTest.php', 'Jobs/ResumeManagerTest.php', 'Chat/ChatWorkspaceTest.php')]),
+    permissions: stage([feature('Cabinets/CabinetAccessMatrixTest.php', 'Cabinets/CabinetIsolationTest.php', 'Cabinets/Employer/CompanyTeamWorkflowTest.php')]),
+    database: stage(gates.database.slice(0, 2), gates.database.slice(2)),
+    geography: stage([feature('GeographyApiTest.php', 'GeographyImportTest.php')], [
+        ['python3', 'tools/geography/verify.py'], browser('geography', 'public-job-discovery'),
+    ]),
+    backend: stage([[php, 'tools/architecture/backend.php'], [php, 'tools/architecture/modules.php']], [feature('Architecture', 'HttpValidation', 'ApiResources')]),
+    validation: stage([[php, 'tools/validation/audit.php'], feature('Validation', 'HttpValidation')], gates.validation),
+    'validation-benchmark': stage([[php, 'tools/perf/validation.php']]),
+    enums: stage(gates.enums, [feature('Localization/EnumRegistryTest.php', 'EnumModernization')]),
+    translations: stage(gates.translations, [feature('Localization'), browser('language-switching')]),
+    'translation-manager': stage([feature('Localization/TranslationWorkspaceTest.php')], [
+        ...gates.translations, browser('translation-workspace', 'translation-dictionaries', 'translation-editor-context'),
+    ]),
+    'design-system': stage(gates.architecture, [...gates.design, npm('test:component')]),
+    'job-details': stage([feature('WebRoutesTest.php', 'Jobs/JobDetailTest.php', 'ApiPerformance/Search/JobDetailQueryTest.php')], [
+        npm('test', '--', 'resources/js/modules/jobs/tests/JobShow.test.js', 'resources/js/modules/jobs/tests/job-card.test.js'),
+        browser('job-detail', 'job-detail-variants', 'candidate-lifecycle', 'application-rich-text'),
+    ]),
+    'job-forms': stage([feature('Jobs/JobFormWorkflowTest.php')], [
+        npm('test', '--', 'resources/js/modules/jobs/tests/job-form.test.js', 'resources/js/modules/jobs/tests/JobShow.test.js'),
+        browser('job-form-fields', 'job-management'),
+    ]),
+    'job-form-validation': stage([feature('Jobs/JobFormWorkflowTest.php', 'JobRequestsTest.php', 'ApiPerformance/Money/SalaryMinorUnitsTest.php')]),
+    'public-pages': stage([feature('Jobs/PublicHomeTest.php', 'Jobs/PublicJobDiscoveryTest.php', 'Companies/PublicCompanyDirectoryTest.php', 'Content/PublicContactTest.php')], [
+        browser('public-home', 'public-companies', 'public-job-discovery', 'job-search-center', 'contact-page'),
+    ]),
+    seo: stage([feature('WebRoutesTest.php', 'Jobs/JobDetailTest.php', 'Jobs/PublicJobDiscoveryTest.php')], [browser('public-job-discovery', 'job-detail')]),
+    'seo-sitemap': stage([featureFilter('WebRoutesTest.php', 'test_sitemap_indexes_the_public_site')], [browser('public-job-discovery')]),
+    'seo-structured-data': stage([featureFilter('WebRoutesTest.php', 'test_job_posting_markup_uses_visible_locations')], [browser('job-detail')]),
+    'seo-hreflang': stage([featureFilter('Jobs/PublicJobDiscoveryTest.php', 'test_metadata_uses_real_locale_urls')]),
+    'seo-canonical': stage([
+        featureFilter('WebRoutesTest.php', 'test_open_vacancy_has_search_metadata'),
+        featureFilter('Jobs/PublicJobDiscoveryTest.php', 'test_metadata_uses_real_locale_urls'),
+    ]),
+    authentication: stage([feature('Identity', 'VersionedApi/Auth')], [browser('account', 'onboarding', 'registration-guide', 'two-factor')]),
+    candidate: stage([feature('Cabinets/Candidate', 'CandidatePreferences')], [
+        feature(...resumeTests, ...interviewTests),
+        browser(
+            'candidate-dashboard', 'candidate-professional-records', 'candidate-work-history', 'candidate',
+            'candidate-profile-rich-text', 'candidate-lifecycle', 'resume-manager', ...interviewScenarios,
+        ),
+    ]),
+    resumes: stage([feature(...resumeTests)], [browser('resume-manager')]),
+    employer: stage([feature('Cabinets/Employer/EmployerDashboardTest.php', 'Cabinets/Employer/CompanyTeamWorkflowTest.php', 'Cabinets/Employer/CompanyProfileTest.php')], [browser('employer-dashboard', 'employer', 'company-profile')]),
+    'candidate-search': stage([feature('CandidateTest.php', 'Cabinets/Employer/CandidateSearchCenterTest.php')], [browser('candidate-search', 'preferences-search')]),
+    ats: stage([feature('Cabinets/Employer/RecruitmentTest.php', 'Cabinets/Employer/CompanyOperationsTest.php')], [browser('pipeline-views', 'recruitment-content-rich-text')]),
+    interviews: stage([feature(...interviewTests)], [browser(...interviewScenarios)]),
+    messaging: stage([feature('Chat/ChatWorkspaceTest.php', 'Notifications')], [browser('chat', 'candidate-notifications', 'employer-notifications')]),
+    notifications: stage([feature('Notifications', 'Cabinets/Employer/CompanyOperationsTest.php', 'Localization/EnumRegistryTest.php')], [browser('candidate-notifications', 'employer-notifications')]),
+    admin: stage([feature('Cabinets/Admin', 'Cabinets/JobModerationVisibilityTest.php')], [browser('execution-smoke', 'geography', 'translation-workspace')]),
+    analytics: stage([feature('Cabinets/Employer/EmployerDashboardTest.php', 'Cabinets/Employer/CompanyOperationsTest.php')], [browser('employer-dashboard')]),
+    reports: stage([feature('Cabinets/ReportTest.php', 'Cabinets/Employer/CompanyOperationsTest.php')], [browser('employer-reports')]),
+    api: stage(gates.api, [feature('ApiPerformance')]),
+    frontend: stage([npm('check:types'), npm('lint')], gates.frontend.slice(2)),
+    accessibility: stage(gates.accessibility, gates.visual),
+    visual: stage(gates.visual),
+    factories: stage([feature('Database')], [feature('Cabinets/CabinetMigrationDataTest.php')]),
+    testing: stage([phpTest('tests/Unit')], [phpTest('tests/Feature'), ...gates.browser]),
+    deployment: stage([...gates.environment, ...gates.git, ['composer', 'validate', '--strict'], ['composer', 'check-platform-reqs', '--lock', '--no-dev']], [npm('check:types'), npm('build'), ...gates.security.slice(0, 2)]),
+    backup: stage([[php, 'tools/execution/backup-policy.php']], [feature('Cabinets/Admin/AdminCabinetTest.php')]),
+    performance: stage([feature('ApiPerformance')], gates.performance.slice(1)),
+    automation: stage([[process.execPath, '--test', 'tools/execution/quality.test.mjs', 'tools/execution/protocol.test.mjs', 'tools/testing/fixture.test.mjs']], [...gates.environment, ...gates.documentation, ...gates.git]),
+    isolation: stage([[process.execPath, '--test', 'tools/testing/fixture.test.mjs']]),
+    final: stage(gates.environment),
+};
+
+const stagesByGroup = {
+    AUDIT: 'audit', SEC: 'security', DB: 'database', API: 'api', PERF: 'performance', ENUM: 'enums', VAL: 'validation',
+    I18N: 'translation-manager', GEO: 'geography', UI: 'design-system', PUBLIC: 'public-pages', AUTH: 'authentication',
+    CANDIDATE: 'candidate', EMPLOYER: 'employer', JOB: 'job-details', ATS: 'ats', ADMIN: 'admin', CHAT: 'messaging',
+    NOTIFY: 'notifications', SEO: 'seo', TEST: 'testing', DOCS: 'audit', CI: 'audit',
+};
+
+const taskOverrides = {
+    'JOB-004': 'job-form-validation', 'JOB-005': 'job-forms', 'JOB-007': 'job-forms', 'JOB-008': 'job-forms',
+    'ATS-002': 'interviews', 'DB-002': 'isolation', 'SEC-003': 'reports',
+    'CI-003': 'automation', 'CI-004': 'dependencies', 'CI-005': 'automation',
+};
+export const stageForTask = (id) => taskOverrides[id] ?? stagesByGroup[id.split('-')[0]];

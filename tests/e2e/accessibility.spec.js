@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { signIn } from './helpers';
+import { signIn, horizontalOverflow } from './helpers';
 
 const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -12,7 +12,7 @@ test('display typography uses the local Inter face across writing systems and vi
     await expect(heading).toHaveCSS('font-weight', '700');
     await expect(page.locator('body')).toHaveCSS('font-size', '16px');
     await expect(page.locator('body')).toHaveCSS('font-weight', '400');
-    await expect(page.locator('body')).toHaveCSS('line-height', '24.8px');
+    await expect(page.locator('body')).toHaveCSS('line-height', '26.4px');
     await page.evaluate(() => document.fonts.ready);
     const initialFontBytes = await page.evaluate(() => performance.getEntriesByType('resource')
         .filter(({ name }) => new URL(name).pathname.endsWith('.woff2'))
@@ -113,7 +113,7 @@ test('long job titles, salary ranges and contacts fit at 320 pixels', async ({ p
     await expectWrapped(page.getByRole('link', { name: website, exact: true }));
     await expectWrapped(page.getByRole('link', { name: email, exact: true }));
     await expect(page.getByRole('link', { name: '+370 612 34567', exact: true })).toHaveAttribute('href', 'tel:+37061234567');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    expect(await horizontalOverflow(page)).toBe(0);
 });
 
 async function check(page) {
@@ -188,7 +188,7 @@ test('the mobile navigation has no overlap, supports keyboard opening and restor
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(button).toBeFocused();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    expect(await horizontalOverflow(page)).toBe(0);
 });
 
 test('workspaces respect the shared breakpoint and preserve accessible sidebar labels', async ({ page }) => {
@@ -229,5 +229,5 @@ test('the mobile employer drawer traps focus, restores it on Escape and follows 
     await expect(page).toHaveURL(/\/employer\/jobs$/);
     await expect(drawer).toHaveCount(0);
     await expect(page.locator('main')).toBeFocused();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    expect(await horizontalOverflow(page)).toBe(0);
 });

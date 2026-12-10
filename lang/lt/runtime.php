@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'startup' => [
+        'loading' => 'Įkeliama',
+        'failed' => 'Nepavyko atverti puslapio.',
+        'retry' => 'Bandyti dar kartą',
+    ],
     'api' => [
         'unauthenticated' => 'Neprisijungta.',
     ],
@@ -53,6 +58,7 @@ return [
         'could_not_relocate' => 'Nepavyko perkelti viešojo dokumento.',
     ],
     'geography' => [
+        'country_outside_dataset' => 'Šalies :country šiame geografinių duomenų rinkinyje nėra.',
         'country_currency' => 'Netinkamas :country šalies arba valiutos kodas.',
         'region_code' => 'Netinkamas administracinio regiono kodas :code.',
         'population' => 'Netinkamas gyvenvietės gyventojų skaičius.',

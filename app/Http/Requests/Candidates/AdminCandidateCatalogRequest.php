@@ -4,7 +4,6 @@ namespace App\Http\Requests\Candidates;
 
 use App\Enums\Candidates\CandidateAdminStatus;
 use App\Http\Requests\Users\AdminUserCatalogRequest;
-
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\Rules\StringRule;
 

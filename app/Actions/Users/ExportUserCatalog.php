@@ -11,12 +11,20 @@ final readonly class ExportUserCatalog
 {
     public function __construct(private AuditLogger $audit) {}
 
-    /** @return LazyCollection<int, User> */
-    public function handle(User $actor, string $justification): LazyCollection
+    /**
+     * @param  list<int|string>|null  $ids
+     * @return LazyCollection<int, User>
+     */
+    public function handle(User $actor, string $justification, ?array $ids = null): LazyCollection
     {
         Gate::forUser($actor)->authorize('admin.users.export');
         $this->audit->recordSensitive('user.catalog_exported', null, $justification);
 
-        return User::query()->lazyById(500);
+        $users = User::query();
+        if ($ids !== null) {
+            $users->whereKey($ids);
+        }
+
+        return $users->lazyById(500);
     }
 }

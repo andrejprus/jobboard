@@ -17,7 +17,6 @@ declare(strict_types=1);
  * the change of the median. Wall and SQL times of small endpoints vary by a few tenths of a
  * millisecond between runs: judge them by the query, duplicate and byte columns first.
  */
-
 $args = [];
 $strict = false;
 foreach (array_slice($argv, 1) as $arg) {

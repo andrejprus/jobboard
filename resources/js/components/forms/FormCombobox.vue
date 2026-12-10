@@ -150,6 +150,7 @@ function keyboard(event) {
         <div class="form-input-layout">
             <span v-if="$slots.prefix && model != null && !filtered" class="form-affix"><slot name="prefix" /></span>
             <input ref="searchInput" v-bind="{ ...$attrs, ...control.attributes($attrs) }" :name="undefined"
+                :data-validation-field="$attrs['data-validation-field'] || name"
                 :required="required && !satisfied && !readonly" autocomplete="off" type="text" role="combobox"
                 :aria-expanded="opened" :aria-controls="listId" :aria-activedescendant="activeId"
                 :aria-autocomplete="$attrs['aria-autocomplete'] || (filter ? 'list' : 'none')" class="form-control" :value="text"

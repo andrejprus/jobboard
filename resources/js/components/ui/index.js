@@ -31,6 +31,7 @@ export { default as UiPopover } from '../overlays/UiPopover.vue';
 export { default as UiProgress } from '../feedback/UiProgress.vue';
 export { default as UiSheet } from '../overlays/UiSheet.vue';
 export { default as UiSkeleton } from '../feedback/UiSkeleton.vue';
+export { default as UiLoadingState } from '../feedback/UiLoadingState.vue';
 export { default as UiSpinner } from '../feedback/UiSpinner.vue';
 export { default as UiStack } from './UiStack.vue';
 export { default as UiStatCard } from '../charts/UiStatCard.vue';

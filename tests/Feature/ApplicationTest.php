@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Notifications\Applications\JobAppliedMail;
 use App\Models\Applications\Application;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
+use App\Notifications\Applications\JobAppliedMail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;

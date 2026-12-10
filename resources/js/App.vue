@@ -1,9 +1,11 @@
 <script setup>
 import { watchEffect } from 'vue';
 import { RouterView } from 'vue-router';
-import { usePlatformUiStore } from '@/stores/platformUi';
+import { providePlatformUi } from '@/composables/usePlatformUi';
+import { useVisualViewport } from '@/composables/useVisualViewport';
 
-const platform = usePlatformUiStore();
+const platform = providePlatformUi();
+useVisualViewport();
 platform.load();
 watchEffect(() => {
     const { ui_density, ui_card_radius, ui_motion } = platform.settings;

@@ -4,8 +4,8 @@ namespace App\Services\Settings;
 
 use App\Enums\Settings\ProfileAudience;
 use App\Models\Companies\Company;
-use App\Models\Users\User;
 use App\Models\Settings\UserSetting;
+use App\Models\Users\User;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use SanderMuller\FluentValidation\FluentRule;

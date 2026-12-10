@@ -21,6 +21,16 @@ test('employer searches, reviews, assigns and pauses vacancies in the management
 
     await main.getByRole('button', { name: 'Cards', exact: true }).click();
     await expect(page.getByTestId('job-management-card')).toHaveCount(2);
+    const refreshed = page.waitForResponse(response => {
+        const url = new URL(response.url());
+        return response.request().method() === 'GET'
+            && url.pathname === '/api/v1/employer/jobs'
+            && url.searchParams.get('view') === 'management'
+            && url.searchParams.get('search') === 'Operations E2E';
+    });
+    await main.getByRole('button', { name: 'Refresh', exact: true }).click();
+    expect((await refreshed).ok()).toBe(true);
+    await expect(page.getByTestId('job-management-card')).toHaveCount(2);
     await page.setViewportSize({ width: 390, height: 844 });
     const violations = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();

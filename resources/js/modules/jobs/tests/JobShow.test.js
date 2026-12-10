@@ -26,9 +26,11 @@ function mountJob(options) {
 }
 
 async function openApplication(wrapper) {
-    await wrapper.get('[data-test="open-application"]').trigger('click');
-    await vi.dynamicImportSettled();
-    await flushPromises();
+    await vi.waitFor(() => expect(wrapper.find('[data-test="open-application"]').exists()).toBe(true));
+    const action = wrapper.get('[data-test="open-application"]');
+    await vi.waitFor(() => expect(action.attributes('disabled')).toBeUndefined());
+    await action.trigger('click');
+    await vi.waitFor(() => expect(wrapper.find('[data-test="apply-form"]').exists()).toBe(true));
     return wrapper.get('[data-test="apply-form"]');
 }
 
@@ -66,6 +68,7 @@ describe('JobShow (job details page)', () => {
         expect(data.get('job_id')).toBe('42');
         expect(data.get('confirmation')).toBe('1');
         expect(options.headers['Idempotency-Key']).toBeTruthy();
+        await vi.waitFor(() => expect(wrapper.find('[data-test="applied"] a').exists()).toBe(true));
         expect(wrapper.get('[data-test="applied"] a').attributes('href')).toBe('/candidate/applications');
     });
 
@@ -128,6 +131,21 @@ describe('JobShow (job details page)', () => {
             expect(wrapper.find(`#job-${id}`).exists(), id).toBe(false);
         }
         expect(wrapper.get('header').text()).toContain('Acme Corp');
+    });
+
+    it('shows additional workplaces in the detail and keeps the primary location in the header', async () => {
+        serve({ job: makeJob({ form: {
+            location: { country: 'LT', city_name: 'Vilnius', address: 'Vilniaus g. 21' },
+            additional_locations: [
+                { country: 'LT', region_id: 7, city_id: 23, city_name: 'Šiauliai' },
+                { country: 'LV', region_id: null, city_id: 36, city_name: 'Rīga' },
+            ],
+        } }) });
+        const { wrapper } = await mountJob({ path: PATH });
+        expect(wrapper.get('header').text()).toContain('Vilnius, Lithuania');
+        expect(wrapper.get('header').text()).not.toContain('Šiauliai');
+        const location = wrapper.get('section[aria-labelledby="job-location"]');
+        expect(location.findAll('li').map((item) => item.text())).toEqual(['Šiauliai, Lithuania', 'Rīga, Latvia']);
     });
 
     it('checks application status only for the vacancy being shown', async () => {

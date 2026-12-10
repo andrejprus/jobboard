@@ -179,9 +179,9 @@ onMounted(loadLanguages);
               <UiButton type="submit" variant="secondary">{{ t('common.ui.search') }}</UiButton>
               <UiButton v-if="canManage" type="button" @click="editTerm()">{{ label('create') }}</UiButton>
             </form>
-            <UiDataTable :columns="columns" :rows="results.data.value ?? []" :caption="label('glossary')"
+            <UiDataTable table-key="admin.translation-glossary" :columns="columns" :rows="results.data.value ?? []" :caption="label('glossary')"
               :page="resultMeta?.current_page ?? 1" :last-page="resultMeta?.last_page ?? 1" :total="resultMeta?.total"
-              :loading="results.loading.value" :error="results.error.value" :empty-title="label('empty_glossary')"
+              :loading="results.loading.value" :error="results.error.value" :error-state="results.errorState.value" :empty-title="label('empty_glossary')"
               @retry="glossaryPage(page)" @update:page="glossaryPage">
               <template #cell-source_term="{ row }">
                 <span class="wrap-anywhere" :lang="term(row).source_locale" dir="auto">{{ term(row).source_term }}</span>
@@ -218,8 +218,8 @@ onMounted(loadLanguages);
               <FormCheckbox v-model="includeSimilar" :label="label('include_similar')" />
               <UiButton type="submit" :loading="memory.loading.value">{{ t('common.ui.search') }}</UiButton>
             </div>
-            <UiDataTable v-if="memoryInput" :columns="memoryColumns"
-              :rows="memoryRows" row-key="key" :caption="label('memory')" :loading="memory.loading.value" :error="memory.error.value"
+            <UiDataTable table-key="admin.translation-memory" v-if="memoryInput" :columns="memoryColumns"
+              :rows="memoryRows" row-key="key" :caption="label('memory')" :loading="memory.loading.value" :error="memory.error.value" :error-state="memory.errorState.value"
               :empty-title="label('empty_memory')" @retry="searchMemory">
               <template #cell-source_text="{ row }">
                 <span class="wrap-anywhere" lang="en" dir="auto">{{ reviewed(row).source_text }}</span>

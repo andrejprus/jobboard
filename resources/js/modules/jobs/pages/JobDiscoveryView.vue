@@ -13,7 +13,6 @@ import UiPagination from '@/components/navigation/UiPagination.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import { errorMessage } from '@/localization/apiErrors';
-import { formatNumber } from '@/localization/format';
 import { useLanguageStore } from '@/stores/language';
 import type { JobDiscoveryResponse } from '@/types/openapi.generated';
 import { loadJobDiscovery } from '../api/discovery';
@@ -40,7 +39,7 @@ const localizedUrl = computed(() => typeof route.query.lang === 'string' ? langu
 const rootTitle = computed(() => t(discoveryRoots[props.root].label));
 const activeNode = computed(() => data.value?.hierarchy.at(-1));
 const title = computed(() => notFound.value ? t('errors.notFound.title') : activeNode.value?.name ?? rootTitle.value);
-const jobCount = (value: number) => t('jobs.search.total', undefined, { count: formatNumber(value, {}, language.current) });
+const jobCount = (value: number) => t('jobs.search.total', undefined, { count: value });
 
 const branchTitle = computed(() => {
     switch (data.value?.children_kind) {

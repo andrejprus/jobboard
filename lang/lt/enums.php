@@ -157,6 +157,11 @@ return [
         'cancelled' => ['label' => 'Atšaukta'],
         'completed' => ['label' => 'Baigta'],
     ],
+    'interview_type' => [
+        'online' => ['label' => 'Nuotoliniu būdu'],
+        'phone' => ['label' => 'Telefonu'],
+        'onsite' => ['label' => 'Gyvai'],
+    ],
     'job_admin_sort' => [
         'id' => ['label' => 'ID'],
         'title' => ['label' => 'Pavadinimas'],
@@ -270,6 +275,16 @@ return [
         'hidden' => ['label' => 'Paslėpta'],
         'rejected' => ['label' => 'Atmesta'],
         'corrections_requested' => ['label' => 'Paprašyta pataisymų'],
+    ],
+    'notification_category' => [
+        'applications' => ['label' => 'Paraiškos'],
+        'jobs' => ['label' => 'Darbo skelbimai'],
+        'messages' => ['label' => 'Žinutės'],
+        'interviews' => ['label' => 'Darbo pokalbiai'],
+        'recommendations' => ['label' => 'Rekomendacijos'],
+        'saved_searches' => ['label' => 'Išsaugotos paieškos'],
+        'security' => ['label' => 'Saugumas'],
+        'system' => ['label' => 'Sistemos pranešimai'],
     ],
     'offer_action' => [
         'submit' => ['label' => 'Pateikti tvirtinti'],

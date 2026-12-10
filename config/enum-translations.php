@@ -34,6 +34,7 @@ use App\Enums\Identity\UserRole;
 use App\Enums\Interviews\InterviewFormat;
 use App\Enums\Interviews\InterviewResponse;
 use App\Enums\Interviews\InterviewStatus;
+use App\Enums\Interviews\InterviewType;
 use App\Enums\JobOffers\OfferAction;
 use App\Enums\JobOffers\OfferResponse;
 use App\Enums\JobOffers\OfferStatus;
@@ -68,6 +69,7 @@ use App\Enums\Moderation\ReportStatus;
 use App\Enums\Moderation\ReportTarget;
 use App\Enums\Notifications\CandidateActivityKind;
 use App\Enums\Notifications\DigestFrequency;
+use App\Enums\Notifications\NotificationCategory;
 use App\Enums\Recruitment\ScorecardRating;
 use App\Enums\Reports\ExportFormat;
 use App\Enums\Reports\RecruitmentMetric;
@@ -121,6 +123,7 @@ return [
         'interview_format' => InterviewFormat::class,
         'interview_response' => InterviewResponse::class,
         'interview_status' => InterviewStatus::class,
+        'interview_type' => InterviewType::class,
         'job_admin_sort' => JobAdminSort::class,
         'job_command' => JobCommand::class,
         'job_contact_visibility' => JobContactVisibility::class,
@@ -140,6 +143,7 @@ return [
         'locale_direction' => LocaleDirection::class,
         'location_sort' => LocationSort::class,
         'moderation_status' => ModerationStatus::class,
+        'notification_category' => NotificationCategory::class,
         'offer_action' => OfferAction::class,
         'offer_response' => OfferResponse::class,
         'offer_status' => OfferStatus::class,
@@ -200,6 +204,21 @@ return [
         TranslationStatus::class => [TranslationStatus::MachineTranslated->value, TranslationStatus::Approved->value, TranslationStatus::Outdated->value],
     ],
     'presentation' => [
+        NotificationCategory::class => [
+            NotificationCategory::Applications->value => ['neutral', 'documents'],
+            NotificationCategory::Jobs->value => ['neutral', 'jobs'],
+            NotificationCategory::Messages->value => ['neutral', 'messages'],
+            NotificationCategory::Interviews->value => ['neutral', 'interview'],
+            NotificationCategory::Recommendations->value => ['neutral', 'favorites'],
+            NotificationCategory::SavedSearches->value => ['neutral', 'search'],
+            NotificationCategory::Security->value => ['neutral', 'security'],
+            NotificationCategory::System->value => ['neutral', 'info'],
+        ],
+        InterviewType::class => [
+            InterviewType::Online->value => ['neutral', 'remote'],
+            InterviewType::Phone->value => ['neutral', 'phone'],
+            InterviewType::Onsite->value => ['neutral', 'location'],
+        ],
         JobLifecycle::class => [
             JobLifecycle::Active->value => ['success', 'success'],
             JobLifecycle::Draft->value => ['neutral', 'draft'],

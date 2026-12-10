@@ -1,6 +1,8 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
+import { h } from 'vue';
 import App from '@/App.vue';
 import PublicLayout from '@/components/layouts/PublicLayout.vue';
+import { providePlatformUi } from '@/composables/usePlatformUi';
 import api from '@/api/client';
 import { mountPage, httpError, seeker, employer, flushPromises } from './helpers';
 
@@ -13,8 +15,22 @@ const admin = Object.freeze({ ...seeker, id: 1, name: 'Ada Admin', cabinet: 'adm
 
 const menu = (wrapper) => wrapper.find('[role="dialog"]');
 const menuOpen = (wrapper) => menu(wrapper).exists();
-const openMenu = (wrapper) => wrapper.get('button[aria-haspopup="dialog"]').trigger('click');
-const mountPublic = (options) => mountPage(PublicLayout, { ...options, stubs: { teleport: true } });
+const openMenu = async (wrapper) => {
+    await wrapper.get('button[aria-haspopup="dialog"]').trigger('click');
+    await vi.dynamicImportSettled();
+};
+const PublicShell = {
+    setup() {
+        providePlatformUi().load();
+        return () => h(PublicLayout);
+    },
+};
+const mountPublic = async (options) => {
+    const result = await mountPage(PublicShell, { ...options, stubs: { teleport: true } });
+    await vi.dynamicImportSettled();
+    await flushPromises();
+    return result;
+};
 const desktopLinks = (wrapper) => wrapper.findAll('nav a').map((a) => a.text());
 const openAccount = (wrapper) => wrapper.get('[data-test="public-account-toggle"]').trigger('click');
 const accountItems = (wrapper) => wrapper.findAll('[role="menuitem"]').map((item) => item.text().trim());
@@ -39,7 +55,7 @@ describe('App host', () => {
 
 describe('PublicLayout shell', () => {
     it('shows guests the main navigation with log in and register', async () => {
-        const { wrapper } = await mountPage(PublicLayout, { path: '/', user: null });
+        const { wrapper } = await mountPublic({ user: null });
         expect(desktopLinks(wrapper)).toEqual(expect.arrayContaining(['Job Board', 'Home', 'Find Jobs', 'About Us', 'Contact Us', 'Log in', 'Register']));
         expect(desktopLinks(wrapper)).not.toContain('Profile');
         expect(wrapper.find('[data-test="route-stub"]').exists()).toBe(true);
@@ -50,7 +66,7 @@ describe('PublicLayout shell', () => {
     });
 
     it('shows an employer their account and cabinet, with company actions gated until membership is confirmed', async () => {
-        const { wrapper } = await mountPage(PublicLayout, { path: '/', user: employer });
+        const { wrapper } = await mountPublic({ user: employer });
         const links = desktopLinks(wrapper);
         expect(links).toEqual(expect.arrayContaining(['Employer cabinet']));
         for (const gated of ['Candidate search', 'Post a job']) expect(links).not.toContain(gated);
@@ -140,7 +156,7 @@ describe('PublicLayout shell', () => {
         expect(menu(wrapper).findAll('a, button').map((item) => item.text().trim()).slice(-4))
             .toEqual(['Employer cabinet', 'Profile settings', 'Active sessions', 'Log out']);
 
-        const asSeeker = await mountPage(PublicLayout, { path: '/', user: seeker });
+        const asSeeker = await mountPublic({ user: seeker });
         await openAccount(asSeeker.wrapper);
         expect(accountItems(asSeeker.wrapper)).toEqual(['Profile settings', 'Active sessions', 'Log out']);
         expect(asSeeker.wrapper.findAll('a').some((item) => item.attributes('href')?.startsWith('/employer'))).toBe(false);
@@ -161,7 +177,7 @@ describe('PublicLayout shell', () => {
         const { wrapper } = await mountPage(PublicLayout, { path: '/about', user: null });
         expect(wrapper.findAll('main')).toHaveLength(1);
         expect(wrapper.find('main').attributes('id')).toBe('main');
-        expect(wrapper.find('button[data-test="skip-link"]').exists()).toBe(true);
+        expect(wrapper.find('a[data-test="skip-link"][href="#main"]').exists()).toBe(true);
     });
 
     it('uses fragment-free footer destinations and follows the company navigation setting', async () => {
@@ -169,11 +185,12 @@ describe('PublicLayout shell', () => {
             if (path === '/v1/public/settings') return { data: { data: { ui_company_navigation: false } } };
             throw new Error(`Unexpected GET ${path}`);
         });
-        const { wrapper } = await mountPublic({ path: '/?section=faq', user: null });
+        const { wrapper } = await mountPublic({ path: '/?section=candidate', user: null });
         const footer = wrapper.get('footer');
         expect(footer.find('a[href="/companies"]').exists()).toBe(false);
-        expect(footer.get('a[href="/?section=faq"]').attributes('aria-current')).toBe('location');
-        expect(footer.get('a[href="/?section=candidate"]').attributes('aria-current')).toBe('false');
+        expect(footer.get('a[href="/faq"]').attributes('aria-current')).toBeUndefined();
+        expect(footer.get('a[href="/?section=candidate"]').attributes('aria-current')).toBe('location');
+        expect(footer.get('a[href="/?section=employer"]').attributes('aria-current')).toBe('false');
         expect(footer.findAll('a[href*="#"]')).toHaveLength(0);
     });
 

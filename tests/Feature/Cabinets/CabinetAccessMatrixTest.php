@@ -148,7 +148,7 @@ class CabinetAccessMatrixTest extends TestCase
     {
         foreach (['public', 'candidate', 'employer', 'admin'] as $audience) {
             $name = $audience === 'public' ? 'audience.public.jobs.index' : "audience.{$audience}.dashboard";
-            $route = \Illuminate\Support\Facades\Route::getRoutes()->getByName($name);
+            $route = Route::getRoutes()->getByName($name);
             $this->assertNotNull($route, $name);
             $this->assertStringStartsWith("api/v1/{$audience}/", $route->uri());
             $this->assertContains('throttle:api-v1', $route->gatherMiddleware());

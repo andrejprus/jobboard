@@ -1,4 +1,5 @@
 <script setup>
+import { FormErrorSummary, FormField, FormInput } from '@/components/forms';
 import UiButton from '@/components/ui/UiButton.vue';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { createResumeAlert, deleteResumeAlert, listResumeAlerts } from '@/modules/resumes/api';
@@ -7,14 +8,18 @@ import { ref, onMounted } from 'vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { nextPageParameters } from '@/api/pagination';
 import CursorControls from '@/components/navigation/CursorControls.vue';
+import StateBlock from '@/components/feedback/StateBlock.vue';
+import { readFailure } from '@/api/errors';
 
 const alerts = ref([]);
 const cursors = ref([null]);
 const page = ref(0);
 const next = ref(null);
-const loading = ref(false);
+const loading = ref(true);
 const newAlert = ref({ name: '', keywords: '' });
 const error = ref('');
+const loadError = ref('');
+const loadErrorState = ref('error');
 const formError = ref('');
 const formErrors = ref({});
 const creating = ref(false);
@@ -22,13 +27,16 @@ const creating = ref(false);
 const fetchAlerts = async () => {
     loading.value = true;
     error.value = '';
+    loadError.value = '';
+    loadErrorState.value = 'error';
     try {
         const cursor = cursors.value[page.value];
         const response = cursor ? await listResumeAlerts({ params: { cursor } }) : await listResumeAlerts();
         alerts.value = response.data;
         next.value = nextPageParameters(response)?.cursor ?? null;
     } catch (e) {
-        error.value = errorMessage(e, uiText('employer.ui.failed-to-load-alerts'));
+        loadError.value = errorMessage(e, uiText('employer.ui.failed-to-load-alerts'));
+        loadErrorState.value = readFailure(e).state;
     } finally {
         loading.value = false;
     }
@@ -89,25 +97,18 @@ const { text: uiText } = useLanguageStore();
         <!-- Create Alert Form -->
         <div class="bg-surface shadow sm:rounded-lg p-6 mb-6">
             <h2 class="text-card-title text-strong mb-4">{{ uiText('employer.ui.create-new-alert') }}</h2>
-            <p v-if="formError" class="mb-4 text-sm text-danger" role="alert" data-test="form-error">{{ formError }}</p>
+            <p v-if="formError && !Object.keys(formErrors).length" class="mb-4 text-sm text-danger" role="alert" data-test="form-error">{{ formError }}</p>
             <form @submit.prevent="createAlert" class="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-4">
-                <div>
-                    <label for="alert-name" class="block text-sm font-medium text-secondary">{{ uiText('employer.ui.alert-name') }}</label>
-                    <input id="alert-name" type="text" v-model="newAlert.name" required
-                        class="form-control mt-1"
-                        :placeholder="uiText('employer.alerts.nameExample')">
-                    <p v-if="formErrors.name" class="mt-1 text-sm text-danger">{{ formErrors.name[0] }}</p>
-                </div>
-                <div>
-                    <label for="alert-keywords" class="block text-sm font-medium text-secondary">{{ uiText('employer.ui.keywords') }}</label>
-                    <input id="alert-keywords" type="text" v-model="newAlert.keywords"
-                        class="form-control mt-1"
-                        :placeholder="uiText('employer.alerts.keywordsExample')">
-                    <p v-if="formErrors.keywords" class="mt-1 text-sm text-danger">{{ formErrors.keywords[0] }}</p>
-                </div>
+                <FormErrorSummary class="sm:col-span-2" :errors="formErrors" focus-on-error data-test="form-error" />
+                <FormField id="alert-name" name="name" :label="uiText('employer.ui.alert-name')" :error="formErrors.name" :loading="creating" required>
+                    <FormInput v-model="newAlert.name" :placeholder="uiText('employer.alerts.nameExample')" />
+                </FormField>
+                <FormField id="alert-keywords" name="keywords" :label="uiText('employer.ui.keywords')" :error="formErrors.keywords" :loading="creating">
+                    <FormInput v-model="newAlert.keywords" :placeholder="uiText('employer.alerts.keywordsExample')" />
+                </FormField>
                 <div class="sm:col-span-2">
-                    <UiButton type="submit" :disabled="creating">
-                        {{ uiText('employer.ui.create-alert') }}
+                    <UiButton type="submit" :loading="creating">
+                        {{ uiText(creating ? 'common.saving' : 'employer.ui.create-alert') }}
                     </UiButton>
                 </div>
             </form>
@@ -115,8 +116,9 @@ const { text: uiText } = useLanguageStore();
 
         <!-- Alerts List -->
         <p v-if="error" class="mb-4 text-danger" role="alert" data-test="list-error">{{ error }}</p>
-        <div v-if="loading" class="text-center">{{ uiText('common.ui.loading') }}</div>
-        <div v-else-if="alerts.length === 0" class="text-center text-muted">{{ uiText('employer.ui.no-alerts-configured') }}</div>
+        <StateBlock v-if="loading" state="loading" layout="list" />
+        <StateBlock v-else-if="loadError" :state="loadErrorState" :message="loadError" :action-label="uiText('common.retry')" data-test="list-error" @action="fetchAlerts" />
+        <StateBlock v-else-if="alerts.length === 0" state="empty" :title="uiText('employer.ui.no-alerts-configured')" />
         <div v-else class="bg-surface shadow overflow-hidden sm:rounded-md">
             <ul role="list" class="divide-y divide-subtle">
                 <li v-for="item in alerts" :key="item.id" class="px-4 py-4 sm:px-6" data-test="alert">
@@ -130,7 +132,7 @@ const { text: uiText } = useLanguageStore();
                 </li>
             </ul>
         </div>
-        <CursorControls :previous="page > 0" :next="Boolean(next)" :busy="loading" class="mt-4"
+        <CursorControls :previous="page > 0" :next="Boolean(next)" :busy="loading || Boolean(loadError)" class="mt-4"
             @previous="previousPage" @next="nextPage" />
     </div>
 </template>

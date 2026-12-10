@@ -52,7 +52,7 @@ const skills = computed(() => [...props.candidate.skills]
       <UiAvatar :src="profileText('avatar')" :name="candidate.name" size="lg" decorative />
       <div class="min-w-0 flex-1 wrap-anywhere">
         <h3 class="text-card-title font-semibold">
-          <RouterLink :to="to" class="text-info hover:underline">{{ candidate.name }}</RouterLink>
+          <RouterLink :to="to" class="text-info hover:underline"><bdi>{{ candidate.name }}</bdi></RouterLink>
         </h3>
         <p v-if="profileText('headline') || profileText('profession')" class="mt-1 text-sm font-medium text-secondary">
           {{ profileText('headline') || profileText('profession') }}

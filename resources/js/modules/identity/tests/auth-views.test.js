@@ -265,7 +265,7 @@ describe('registration forms', () => {
         const { wrapper } = await mountPage(RegisterView, {
             path: '/register/employer', props: { audience: 'employer' }, user: null,
         });
-        expect(wrapper.find('legend').text()).toBe('Company details');
+        expect(wrapper.findAll('legend').map((legend) => legend.text())).toEqual(['Account details', 'Company details', 'Password and terms']);
         for (const selector of ['#company_name', '#company_country']) {
             expect(wrapper.find(selector).attributes('required')).toBeDefined();
         }

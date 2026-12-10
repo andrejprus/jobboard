@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { signIn } from './helpers';
+import { signIn, horizontalOverflow } from './helpers';
 
 const viewports = [
     [320, 568], [360, 800], [390, 844], [430, 932], [768, 1024],
@@ -38,7 +38,7 @@ for (const account of accounts) {
 
         for (const [width, height] of viewports) {
             await page.setViewportSize({ width, height });
-            await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+            await expect.poll(() => horizontalOverflow(page)).toBe(0);
             if ([320, 768, 1440].includes(width)) {
                 await page.screenshot({ path: testInfo.outputPath(account.name + '-' + width + '.png') });
             }

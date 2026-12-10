@@ -12,10 +12,14 @@ use App\Enums\Companies\CompanySize;
 use App\Enums\CompanyTeams\CompanyInvitationStatus;
 use App\Enums\CompanyTeams\CompanyPermission;
 use App\Enums\CompanyTeams\TeamMemberRole;
+use App\Enums\Identity\DeviceTokenAbility;
 use App\Enums\Identity\OnboardingOperation;
 use App\Enums\Identity\OnboardingStep;
 use App\Enums\Identity\OnboardingStepState;
-use App\Enums\Identity\DeviceTokenAbility;
+use App\Enums\Interviews\InterviewFormat;
+use App\Enums\Interviews\InterviewResponse;
+use App\Enums\Interviews\InterviewStatus;
+use App\Enums\Interviews\InterviewType;
 use App\Enums\Jobs\JobCommand;
 use App\Enums\Jobs\JobDiscoveryKind;
 use App\Enums\Jobs\JobPriority;
@@ -150,6 +154,9 @@ $responses['BinaryDownload'] = ['description' => 'Файл или поток д�
 ]];
 
 $schemas = array_map('schema', $core['schemas']);
+$schemas['AdminUserExportInput']['properties']['justification'] += ['minLength' => 10, 'maxLength' => 500];
+$schemas['AdminUserExportInput']['properties']['ids'] += ['minItems' => 1, 'uniqueItems' => true];
+$schemas['AdminUserExportInput']['properties']['ids']['items']['minimum'] = 1;
 $platformUiDefaults = PlatformUiSettings::values();
 foreach ($platformUiDefaults as $key => $default) {
     $schemas['PlatformUiPreferences']['properties'][$key]['default'] = $default;
@@ -178,6 +185,16 @@ $onboardingStep = enumSchema(OnboardingStep::class);
 $schemas['OnboardingResponse']['properties']['data']['properties']['current_step'] = ['anyOf' => [$onboardingStep, ['type' => 'null']]];
 $schemas['OnboardingResponse']['properties']['data']['properties']['steps']['items']['properties']['id'] = $onboardingStep;
 $schemas['OnboardingResponse']['properties']['data']['properties']['steps']['items']['properties']['status'] = enumSchema(OnboardingStepState::class);
+$schemas['ApplicantScheduledInterview']['properties']['status'] = enumSchema(InterviewStatus::class);
+$schemas['ApplicantScheduledInterview']['properties']['format'] = enumSchema(InterviewFormat::class);
+foreach (['interview_type' => InterviewType::class, 'format' => InterviewFormat::class,
+    'status' => InterviewStatus::class] as $field => $enum) {
+    $schemas['Interview']['properties'][$field] = enumSchema($enum);
+    if ($field !== 'status') {
+        $schemas['InterviewScheduleInput']['properties'][$field] = enumSchema($enum);
+    }
+}
+$schemas['InterviewResponseInput']['properties']['status'] = enumSchema(InterviewResponse::class);
 $schemas['OnboardingUpdate']['properties']['operation'] = enumSchema(OnboardingOperation::class);
 $schemas['OnboardingUpdate']['properties']['step'] = $onboardingStep;
 $schemas['OnboardingUpdate']['properties']['version']['minimum'] = 0;
@@ -696,7 +713,7 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
             $successful = ['description' => 'Изображение, опубликованное в профиле компании.', 'headers' => $headers,
                 'content' => array_fill_keys(['image/jpeg', 'image/png', 'image/webp'], jsonMedia(['type' => 'string', 'format' => 'binary'])),
             ];
-        } elseif ($name === 'audience.candidate.profile.avatar.show') {
+        } elseif (in_array($name, ['audience.candidate.profile.avatar.show', 'audience.public.candidate-avatar', 'audience.employer.candidate-avatar'], true)) {
             $successful = ['description' => 'Фотография соискателя.', 'headers' => $headers,
                 'content' => array_fill_keys(['image/jpeg', 'image/png', 'image/webp'], jsonMedia(['type' => 'string', 'format' => 'binary'])),
             ];
@@ -706,6 +723,9 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
         } elseif ($name === 'audience.candidate.resumes.versions.download') {
             $successful = ['description' => 'Файл резюме или его закрытый предпросмотр.', 'headers' => $headers,
                 'content' => array_fill_keys(['application/octet-stream', 'application/pdf', 'text/html'], jsonMedia(['type' => 'string', 'format' => 'binary']))];
+        } elseif ($name === 'audience.admin.users.export') {
+            $successful = ['description' => 'CSV пользователей с журналированием основания доступа.', 'headers' => $headers,
+                'content' => ['text/csv' => jsonMedia(['type' => 'string', 'format' => 'binary'])]];
         } elseif ($name === 'audience.admin.translation-workspace.exchange.export') {
             $media = array_map(static fn ($format): string => explode(';', $format->contentType(), 2)[0], TranslationExchangeFormat::cases());
             $successful = ['description' => 'Файл опубликованных переводов.', 'headers' => [
@@ -736,6 +756,12 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
             }
         }
 
+        if ($name === 'audience.employer.reports') {
+            unset($successful['headers']['ETag']);
+            $successful['headers']['Cache-Control'] = ['schema' => ['type' => 'string'], 'example' => 'no-store, private',
+                'description' => 'Ответ содержит данные выбранной компании и не сохраняется в кеше.'];
+            $successful['headers']['X-Content-Type-Options'] = ['schema' => ['type' => 'string', 'const' => 'nosniff']];
+        }
         if ($name === 'audience.employer.jobs.index') {
             $operation['description'] = 'Параметр view=management возвращает компактный реестр с разрешёнными показателями, сортировкой и фильтрами. Без него применяется прежнее представление.';
             $successful['content']['application/json'] = jsonMedia(['oneOf' => [

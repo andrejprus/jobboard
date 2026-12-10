@@ -10,6 +10,9 @@ import FormImageUpload from '@/components/forms/FormImageUpload.vue';
 import { button, card, failure, link, primary } from '../../../../composables/candidateWorkspace';
 import { identityFields, identitySections, narrativeLengthErrors } from './editorFields';
 import EditorFields from '@/components/candidates/EditorFields.vue';
+import UiProgress from '@/components/feedback/UiProgress.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import { useUploadProgress } from '@/composables/useUploadProgress';
 
 const props = defineProps({
     profile: { type: Object, required: true },
@@ -23,6 +26,8 @@ const errors = ref({});
 const problem = ref('');
 const notice = ref('');
 const busy = ref(false);
+const savingProfile = ref(false);
+const uploadProgress = useUploadProgress();
 const fields = computed(() => identityFields[props.section]);
 const language = useLanguageStore();
 const { text: uiText } = language;
@@ -58,6 +63,7 @@ function fieldId(path) {
 async function commit(action, successKey, editingPhoto = false) {
     if (busy.value) return null;
     busy.value = true;
+    savingProfile.value = !editingPhoto;
     errors.value = {};
     problem.value = '';
     notice.value = '';
@@ -76,6 +82,7 @@ async function commit(action, successKey, editingPhoto = false) {
         return null;
     } finally {
         busy.value = false;
+        savingProfile.value = false;
     }
 }
 
@@ -83,7 +90,7 @@ function upload() {
     if (!avatar.value) return;
     const payload = new FormData();
     payload.set('avatar', avatar.value);
-    commit(() => uploadAvatar(payload), 'candidate.profile.photoSaved', true);
+    commit(() => uploadProgress.send((onUploadProgress) => uploadAvatar(payload, { onUploadProgress })), 'candidate.profile.photoSaved', true);
 }
 
 async function save() {
@@ -130,6 +137,7 @@ async function save() {
                 <FormField id="candidate-profile-avatar" :label="uiText('candidate.ui.profile-photo')" name="avatar" :description="uiText('candidate.avatar.fileRequirements')" :error="errors.avatar" :disabled="busy">
                     <FormImageUpload v-model="avatar" accept=".jpg,.jpeg,.png,.webp" :max-size="5242880" :preview-label="uiText('candidate.ui.profile-photo')" />
                 </FormField>
+                <UiProgress v-if="uploadProgress.active.value" :value="uploadProgress.percent.value" :label="uiText('candidate.ui.upload-photo')" show-value />
                 <div class="flex flex-wrap gap-2">
                     <button :class="primary" :disabled="busy || !avatar">{{ uiText('candidate.ui.upload-photo') }}</button>
                     <button v-if="profile.profile.avatar" type="button" :class="button" :disabled="busy"
@@ -144,7 +152,9 @@ async function save() {
             <EditorFields v-model="data" :fields="fields" :errors="errors" :busy="busy" identity />
             <p v-if="problem" role="alert" class="text-sm text-danger">{{ problem }}</p>
             <p v-if="notice" role="status" class="text-sm text-success">{{ uiText(notice) }}</p>
-            <button type="submit" :class="primary" :disabled="busy">{{ uiText('candidate.profile.saveChanges') }}</button>
+            <UiButton type="submit" :loading="savingProfile" :disabled="busy">
+                {{ uiText('candidate.profile.saveChanges') }}
+            </UiButton>
         </form>
     </section>
 </template>

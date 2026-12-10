@@ -7,6 +7,8 @@ return [
         'stage_in_use' => 'Enne etapi eemaldamist viige kõik kandidaadid sellest etapist välja.',
         'unknown_stage' => 'Valige selle ettevõtte jaoks seadistatud etapp.',
         'assignee' => 'Valige aktiivne värbaja, kellel on õigus selle töökohaga tegeleda.',
+        'transition' => 'See etapp pole kandideerimise praeguse oleku korral saadaval.',
+        'terminal' => 'Kandideerimine on suletud ja seda ei saa teise etappi viia.',
         'withdrawn' => 'See avaldus on tagasi võetud.',
     ],
     'interview' => [

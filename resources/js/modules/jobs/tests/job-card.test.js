@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import api from '@/api/client';
 import JobCard from '@/components/jobs/JobCard.vue';
 import JobList from '@/components/jobs/JobList.vue';
-import { flushPromises, makeJob, mountPage, respondByUrl, seeker } from '../../../../../tests/js/helpers';
+import lt from '@/localization/locales/lt.json';
+import { jobWorkLabels } from '@/modules/jobs/utils/jobPresentation';
+import { makeJob, mountPage, respondByUrl, seeker } from '../../../../../tests/js/helpers';
 
 vi.mock('@/api/client', async (importOriginal) => ({
     ...(await importOriginal()),
@@ -10,6 +12,14 @@ vi.mock('@/api/client', async (importOriginal) => ({
 }));
 
 describe('job listing cards', () => {
+    it('translates legacy work formats and keeps independent employment types', () => {
+        const translate = (key) => lt[key];
+        expect(jobWorkLabels(' Remote ', null, translate)).toEqual(['Nuotolinis darbas']);
+        expect(jobWorkLabels('Remote', 'hybrid', translate)).toEqual(['Hibridinis darbas']);
+        expect(jobWorkLabels('Contract', 'onsite', translate)).toEqual(['Contract', 'Darbas vietoje']);
+        expect(jobWorkLabels('Contract', null, translate)).toEqual(['Contract']);
+    });
+
     it('shows verified employment terms and a clearly labelled existing application', async () => {
         const job = makeJob({
             company: { name: 'Acme', verified: true },
@@ -40,15 +50,14 @@ describe('job listing cards', () => {
         });
         api.put.mockResolvedValue({ data: { data: { is_favorite: true } } });
         const { wrapper } = await mountPage(JobList, { props: { jobs }, user: { ...seeker, abilities: ['applications.own'] } });
+        const [first, second] = wrapper.findAll('article');
 
+        await vi.waitFor(() => expect(second.text()).toContain('Under review'));
         expect(api.get).toHaveBeenCalledTimes(1);
         expect(api.get).toHaveBeenCalledWith('/v1/candidate/jobs/card-states', expect.objectContaining({ params: { job_ids: [42, 55] } }));
-        const [first, second] = wrapper.findAll('article');
-        expect(second.text()).toContain('Under review');
         await first.get('[data-test="job-favorite"]').trigger('click');
-        await flushPromises();
+        await vi.waitFor(() => expect(first.get('[data-test="job-favorite"]').attributes('aria-pressed')).toBe('true'));
         expect(api.put.mock.calls[0][0]).toBe('/v1/candidate/favorites/42');
-        expect(first.get('[data-test="job-favorite"]').attributes('aria-pressed')).toBe('true');
     });
 
     it('shows a negotiable salary without inventing a numeric amount', async () => {

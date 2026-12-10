@@ -112,6 +112,12 @@ class JobFormDetails extends Model
             ]),
             'salary' => $salary,
             'location' => Arr::only($data['location'] ?? [], ['country', 'region_id', 'city_id', 'city_name', 'address', 'postal_code', 'remote_countries', 'relocation', 'visa_sponsorship']),
+            ...(! empty($data['additional_locations']) ? [
+                'additional_locations' => array_map(
+                    fn (array $place) => Arr::only($place, ['country', 'region_id', 'city_id', 'city_name']),
+                    $data['additional_locations'],
+                ),
+            ] : []),
             'conditions' => Arr::only($data['conditions'] ?? [], [
                 'weekly_hours', 'schedule', 'schedule_type', 'contract_type', 'starts_on', 'application_deadline',
                 'probation_months', 'probation_period', 'probation_period_unit', 'business_travel_required', 'travel_percent',

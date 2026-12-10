@@ -1,4 +1,4 @@
-import { expect, fn } from 'storybook/test';
+import { expect, fn, within } from 'storybook/test';
 import { computed, ref } from 'vue';
 import { UiDataTable, UiStatusBadge } from '@/components/ui';
 import { longJobTitle, mobileViewport } from './storyExamples';
@@ -24,6 +24,7 @@ export default {
         setup() {
             const sort = ref({ key: null, dir: 'asc' });
             const page = ref(1);
+            const selectedIds = ref([]);
             const visibleRows = computed(() => {
                 const { key, dir } = sort.value;
                 const entries = key ? args.rows.toSorted((a, b) => {
@@ -32,10 +33,10 @@ export default {
                 }) : args.rows;
                 return args.lastPage > 1 ? entries.slice((page.value - 1) * 2, page.value * 2) : entries;
             });
-            return { args, sort, visibleRows, page };
+            return { args, sort, visibleRows, page, selectedIds };
         },
         template: `
-            <UiDataTable v-bind="args" :rows="visibleRows" :sort="sort" v-model:page="page" @sort="sort = $event">
+            <UiDataTable v-bind="args" :rows="visibleRows" :sort="sort" v-model:page="page" v-model:selected-ids="selectedIds" @sort="sort = $event">
                 <template #cell-status="{ value }"><UiStatusBadge :status="value" /></template>
             </UiDataTable>
         `,
@@ -63,6 +64,18 @@ export const Paginated = {
     },
 };
 export const Empty = { args: { rows: [] } };
+export const PageSelection = {
+    args: { selectable: true, bulkActions: [{ key: 'archive', label: 'Archive vacancies' }], onBulkAction: fn() },
+    play: async ({ args, canvas, canvasElement, userEvent }) => {
+        await userEvent.click(canvas.getByRole('checkbox', { name: 'Select Product designer' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Archive vacancies' }));
+        const dialog = within(canvasElement.ownerDocument.body).getByRole('alertdialog');
+        await expect(dialog).toHaveTextContent('Records selected: 1');
+        await expect(args.onBulkAction).not.toHaveBeenCalled();
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Archive vacancies' }));
+        await expect(args.onBulkAction).toHaveBeenCalledWith({ key: 'archive', ids: [2] });
+    },
+};
 export const Loading = { args: { loading: true } };
 export const InteractionDisabled = {
     args: { disabled: true, lastPage: 2, total: 3 },

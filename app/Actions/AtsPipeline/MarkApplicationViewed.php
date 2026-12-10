@@ -32,10 +32,7 @@ final class MarkApplicationViewed
                     'created_at' => $changed, 'updated_at' => $changed,
                 ]);
             }
-            DB::table('recruitment_stage_transitions')->insert([
-                ...$key, 'company_id' => $scope->company->id, 'actor_id' => $scope->actor->id,
-                'from_stage' => $stage, 'to_stage' => $stage, 'public_status' => ApplicationStatus::Viewed->value, 'created_at' => $changed,
-            ]);
+            TransitionApplicationStage::recordView($record, $scope->company->id, $scope->actor->id, $stage);
         }, attempts: 3);
     }
 }

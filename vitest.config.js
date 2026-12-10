@@ -13,6 +13,7 @@ export default defineConfig({
     },
     test: {
         environment: 'jsdom',
+        maxWorkers: '50%',
         include: ['tests/js/**/*.{test,spec}.{js,ts}', 'resources/js/modules/**/tests/**/*.{test,spec}.{js,ts}'],
         setupFiles: ['tests/js/setup.js'],
         css: false,

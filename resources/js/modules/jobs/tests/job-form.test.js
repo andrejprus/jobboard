@@ -87,8 +87,12 @@ describe('structured vacancy editor', () => {
         });
 
         const router = await render('/employer/jobs/new?company_id=2', { id: 1, role: 'employer' });
+        await vi.dynamicImportSettled();
+        await flushPromises();
         const company = wrapper.get('#job-form-company_id');
-        expect(company.findAll('option').map((entry) => entry.text())).not.toContain('View only');
+        const available = company.findAll('option').map((entry) => entry.text());
+        expect(available).toContain('Research company');
+        expect(available).not.toContain('View only');
         await company.setValue('8');
         await flushPromises();
         expect(router.currentRoute.value.query.company_id).toBe('8');
@@ -191,7 +195,7 @@ describe('structured vacancy editor', () => {
         expect(document.activeElement.getAttribute('aria-labelledby')).toBe(wrapper.get('[aria-current="step"]').attributes('id'));
         await click('Continue');
         await flushPromises();
-        expect(document.activeElement.id).toBe('job-form-description');
+        await vi.waitFor(() => expect(document.activeElement.id).toBe('job-form-description'));
         expect(statusOf(wrapper.get('[aria-current="step"]')).find('[data-section-state="errors"]').exists()).toBe(true);
 
         await click('Vacancy details');
@@ -303,7 +307,7 @@ describe('structured vacancy editor', () => {
         expect(api.post).toHaveBeenCalledWith(apiUrl + '/drafts/34/publish', { revision: 3, intent: 'publish' }, { params: { company_id: '2' } });
         expect(wrapper.get('[aria-current="step"]').attributes('aria-label')).toBe('Description');
         expect(wrapper.text()).toContain('Enter at least 50 characters.');
-        expect(document.activeElement.id).toBe('job-form-description');
+        await vi.waitFor(() => expect(document.activeElement.id).toBe('job-form-description'));
         expect(wrapper.get('#job-form-description').attributes('role')).toBe('textbox');
         const summary = wrapper.get('#job-form-error-summary');
         const contactIssue = summary.findAll('button').find((button) => button.text() === 'Enter a valid contact email.');

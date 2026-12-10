@@ -1,9 +1,8 @@
 <script setup>
 import { JobLifecycle, JobManagementSort, ModerationStatus, SortDirection } from '@/generated/enums';
-import { computed, inject, reactive, ref, watch } from 'vue';
+import { computed, inject, onScopeDispose, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useLanguageStore } from '@/stores/language';
-import { formatNumber } from '@/localization/format';
 import { formatDate, humanize, useWorkspaceData } from '@/composables/employerWorkspace';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
@@ -15,9 +14,6 @@ import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
-import UiPagination from '@/components/navigation/UiPagination.vue';
-import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
-import StateBlock from '@/components/feedback/StateBlock.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import JobManagementDialog from '../components/JobManagementDialog.vue';
 import JobManagementMetrics from '../components/JobManagementMetrics.vue';
@@ -34,15 +30,21 @@ const company = inject('selectedEmployerCompany', ref(null));
 const canManage = computed(() => company.value?.abilities?.includes('jobs.manage') === true);
 const canCreate = computed(() => company.value?.can_create_jobs === true);
 const canSeeApplications = computed(() => company.value?.abilities?.includes('applications.view') === true);
-const layout = ref('table');
+const compactMedia = typeof window.matchMedia === 'function' ? window.matchMedia('(width < 40rem)') : null;
+const compact = ref(compactMedia?.matches ?? false);
+const layoutPreference = ref(null);
+const layout = computed({
+    get: () => layoutPreference.value ?? (compact.value ? 'cards' : 'table'),
+    set: (value) => { layoutPreference.value = value; },
+});
+function changeLayout(event) { compact.value = event.matches; }
+compactMedia?.addEventListener('change', changeLayout);
+onScopeDispose(() => compactMedia?.removeEventListener('change', changeLayout));
 const dialog = ref(null);
 const selected = ref([]);
 const groupedAction = ref('');
 const notice = ref('');
 const current = reactive({ search: '', lifecycle: '', priority: '' });
-
-const compactMedia = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 639px)') : null;
-if (compactMedia?.matches) layout.value = 'cards';
 
 const search = computed(() => typeof route.query.search === 'string' ? route.query.search.slice(0, 150) : '');
 const state = computed(() => jobLifecycleStates.includes(route.query.lifecycle) ? route.query.lifecycle : '');
@@ -58,13 +60,12 @@ const perPage = computed(() => {
     return Number.isInteger(n) && n > 0 && n <= 50 ? n : 15;
 });
 const orderLabel = computed(() => t(direction.value === SortDirection.Asc ? 'employer.jobs.ascending' : 'employer.jobs.descending'));
-const { data, meta, loading, error, load, scoped } = useWorkspaceData('/jobs', { filters: () => ({
+const { data, meta, loading, refreshing, stale, error, errorState, load, refresh, scoped } = useWorkspaceData('/jobs', { locale: () => language.current, filters: () => ({
     view: 'management', search: search.value || undefined, lifecycle: state.value || undefined, priority: priority.value || undefined,
     sort: sort.value === JobManagementSort.ApplicationsCount && company.value && !canSeeApplications.value ? undefined : sort.value,
     direction: direction.value, page: page.value, per_page: perPage.value,
 }) });
 const columns = computed(() => [
-    ...(canManage.value ? [{ key: 'select', labelKey: 'employer.jobs.selection' }] : []),
     { key: 'title', labelKey: 'common.ui.vacancy', sortable: true },
     { key: 'published_at', labelKey: 'common.ui.published', sortable: true },
     { key: 'expires_at', labelKey: 'jobForm.fields.expiresOn', sortable: true },
@@ -88,7 +89,6 @@ const bulkChoices = computed(() => [{ value: '', label: t('employer.ui.choose-an
     value: name, label: t(jobActionLabels[name]),
 }))]);
 const hasSelection = computed(() => selectedRows.value.length > 0);
-const allSelected = computed(() => availableRows.value.length > 0 && selectedRows.value.length === Math.min(availableRows.value.length, 25));
 
 watch([search, state, priority], () => Object.assign(current, { search: search.value, lifecycle: state.value, priority: priority.value }), { immediate: true });
 watch([search, state, priority, sort, direction, page, perPage, () => route.query.company_id], () => {
@@ -121,14 +121,6 @@ function changePage(next) {
     change({ page: next === 1 ? undefined : String(next) });
 }
 
-function selectPage() {
-    selected.value = allSelected.value ? [] : availableRows.value.slice(0, 25).map(({ id }) => id);
-}
-
-function toggle(id, checked) {
-    selected.value = checked ? [...selected.value, id] : selected.value.filter((item) => item !== id);
-}
-
 function startBulk() {
     if (groupedAction.value && availableBulkActions.value.includes(groupedAction.value)) {
         dialog.value = { ids: selectedRows.value.map(({ id }) => id), bulkAction: groupedAction.value };
@@ -144,6 +136,7 @@ async function updated(message) {
 }
 
 const rowSelectable = (row) => jobBulkActions.some((name) => row.actions.includes(name));
+const selectionLabel = (row) => t('employer.jobs.selectVacancy', undefined, { title: row.title });
 const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.currency, language.current, t);
 </script>
 
@@ -181,8 +174,10 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
     <div class="flex flex-wrap gap-2">
       <UiButton variant="secondary" :aria-pressed="layout === 'table'" @click="layout = 'table'">{{ t('employer.jobs.table') }}</UiButton>
       <UiButton variant="secondary" :aria-pressed="layout === 'cards'" @click="layout = 'cards'">{{ t('employer.jobs.cards') }}</UiButton>
+      <UiButton variant="secondary" :loading="refreshing" :disabled="loading && !refreshing" @click="refresh">
+        <UiIcon name="refresh" size="button" />{{ t('components.states.refresh') }}
+      </UiButton>
     </div>
-    <p v-if="layout === 'cards' && meta.total != null" class="text-sm text-secondary" role="status">{{ t('employer.jobs.results', undefined, { count: formatNumber(meta.total) }) }}</p>
     <div class="flex flex-wrap items-end gap-3">
       <FormField id="job-management-sort" :label="t('employer.jobs.sort')">
         <FormSelect :model-value="sort" :options="sortChoices" @update:model-value="pickSort($event)" />
@@ -193,22 +188,21 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
     </div>
   </div>
 
-  <div v-if="canManage && availableRows.length" class="workspace-panel mb-4 flex flex-wrap items-end gap-3">
-    <UiButton variant="secondary" @click="selectPage">{{ t(allSelected ? 'employer.jobs.clearSelection' : 'employer.jobs.selectPage') }}</UiButton>
-    <p v-if="hasSelection" role="status" class="self-center text-sm text-secondary">{{ t('employer.jobs.selectionCount', undefined, { count: selectedRows.length }) }}</p>
-    <FormField v-if="hasSelection" id="job-management-bulk" :label="t('employer.jobs.bulkAction')">
-      <FormSelect v-model="groupedAction" :options="bulkChoices" :disabled="!availableBulkActions.length" />
-    </FormField>
-    <UiButton v-if="hasSelection" :disabled="!groupedAction" @click="startBulk">{{ t('common.ui.apply-action') }}</UiButton>
-  </div>
   <p v-if="notice" role="status" class="mb-4 text-sm text-success">{{ notice }}</p>
 
-  <UiDataTable v-if="layout === 'table'" :columns="columns" :rows="data ?? []" :caption="t('employer.ui.company-vacancies')" :loading="loading" :error="error"
-    :sort="{ key: sort, dir: direction }" :page="meta.current_page ?? page" :last-page="meta.last_page ?? 1" :total="meta.total ?? null"
-    :empty-title="t('employer.ui.no-vacancies-found')" @retry="load" @sort="pickSort($event.key, $event.dir)" @update:page="changePage">
-    <template #cell-select="{ row }">
-      <FormCheckbox v-if="rowSelectable(row)" :model-value="selected.includes(row.id)" :disabled="selected.length >= 25 && !selected.includes(row.id)"
-        :aria-label="t('employer.jobs.selectVacancy', undefined, { title: row.title })" @update:model-value="toggle(row.id, $event)" />
+  <UiDataTable v-model:selected-ids="selected" table-key="employer.jobs" :layout="layout" card-grid-class="lg:grid-cols-2"
+    :columns="columns" :rows="data ?? []" :caption="t('employer.ui.company-vacancies')"
+    :loading="loading && !refreshing" :refreshing="refreshing" :stale="stale" :error="error" :error-state="errorState"
+    :selectable="canManage" :can-select="rowSelectable" :selection-limit="25" :selection-label="selectionLabel"
+    :sort="{ key: sort, dir: direction }" :page="meta.current_page ?? page" :page-size="perPage" :last-page="meta.last_page ?? 1" :total="meta.total ?? null"
+    :empty-title="t('employer.ui.no-vacancies-found')" @retry="refresh" @sort="pickSort($event.key, $event.dir)" @update:page="changePage">
+    <template #selection="{ allSelected, togglePage, disabled }">
+      <UiButton variant="secondary" :disabled="disabled" @click="togglePage(!allSelected)">{{ t(allSelected ? 'employer.jobs.clearSelection' : 'employer.jobs.selectPage') }}</UiButton>
+      <p v-if="hasSelection" role="status" class="text-sm text-secondary">{{ t('employer.jobs.selectionCount', undefined, { count: selectedRows.length }) }}</p>
+      <FormField v-if="hasSelection" id="job-management-bulk" :label="t('employer.jobs.bulkAction')">
+        <FormSelect v-model="groupedAction" :options="bulkChoices" :disabled="disabled || !availableBulkActions.length" />
+      </FormField>
+      <UiButton v-if="hasSelection" :disabled="disabled || !groupedAction" @click="startBulk">{{ t('common.ui.apply-action') }}</UiButton>
     </template>
     <template #cell-title="{ row }">
       <div class="min-w-40 space-y-1">
@@ -230,16 +224,13 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
       </div>
     </template>
     <template #cell-workload="{ row }"><JobManagementMetrics :job="row" class="min-w-44" /></template>
-    <template #cell-actions="{ row }">
-      <UiButton variant="secondary" :aria-label="t('employer.jobs.actionsFor', undefined, { title: row.title })" @click="dialog = { job: row }">
+    <template #cell-actions="{ row, disabled }">
+      <UiButton variant="secondary" :disabled="disabled" :aria-label="t('employer.jobs.actionsFor', undefined, { title: row.title })" @click="dialog = { job: row }">
         {{ t('common.ui.actions') }}
       </UiButton>
     </template>
-  </UiDataTable>
-  <WorkspaceStatus v-else :loading="loading" :error="error" @retry="load">
-    <StateBlock v-if="!data?.length" state="empty" :title="t('employer.ui.no-vacancies-found')" />
-    <div v-else class="grid gap-4 lg:grid-cols-2">
-      <UiCard v-for="row in data" :key="row.id" as="article" data-test="job-management-card">
+    <template #card="{ row, selectable, selected: checked, selectionDisabled, disabled, toggle }">
+      <UiCard as="article" data-test="job-management-card">
         <div class="space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <h2 class="min-w-0 flex-1 wrap-anywhere text-card-title">
@@ -259,16 +250,15 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
           </dl>
           <JobManagementMetrics :job="row" />
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <FormCheckbox v-if="canManage && rowSelectable(row)" :model-value="selected.includes(row.id)" :disabled="selected.length >= 25 && !selected.includes(row.id)"
-              :aria-label="t('employer.jobs.selectVacancy', undefined, { title: row.title })" @update:model-value="toggle(row.id, $event)" />
-            <UiButton variant="secondary" :aria-label="t('employer.jobs.actionsFor', undefined, { title: row.title })" @click="dialog = { job: row }">
+            <FormCheckbox v-if="selectable" :model-value="checked" :disabled="selectionDisabled"
+              :aria-label="selectionLabel(row)" @update:model-value="toggle($event)" />
+            <UiButton variant="secondary" :disabled="disabled" :aria-label="t('employer.jobs.actionsFor', undefined, { title: row.title })" @click="dialog = { job: row }">
               {{ t('common.ui.actions') }}
             </UiButton>
           </div>
         </div>
       </UiCard>
-    </div>
-    <UiPagination class="mt-4" :page="meta.current_page ?? page" :last-page="meta.last_page ?? 1" size="md" compact @update:page="changePage" />
-  </WorkspaceStatus>
+    </template>
+  </UiDataTable>
   <JobManagementDialog v-if="dialog" v-bind="dialog" @close="dialog = null" @updated="updated" />
 </template>

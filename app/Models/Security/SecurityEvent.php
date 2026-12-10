@@ -2,10 +2,9 @@
 
 namespace App\Models\Security;
 
-use App\Models\Users\User;
-
-use App\Support\Audit\ImmutableRecord;
 use App\Enums\Security\SecurityEventType;
+use App\Models\Users\User;
+use App\Support\Audit\ImmutableRecord;
 use Database\Factories\Security\SecurityEventFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;

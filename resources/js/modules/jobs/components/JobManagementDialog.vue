@@ -102,7 +102,7 @@ function apply() {
     <div v-if="!action" class="grid grid-cols-1 gap-2 sm:grid-cols-2">
       <UiButton v-for="name in job.actions" :key="name" variant="secondary" @click="choose(name)">{{ t(jobActionLabels[name]) }}</UiButton>
     </div>
-    <WorkspaceStatus v-else-if="action === 'preview'" :loading="preview.loading.value" :error="preview.error.value" @retry="preview.load">
+    <WorkspaceStatus v-else-if="action === 'preview'" :loading="preview.loading.value" :error="preview.error.value" :error-state="preview.errorState.value" @retry="preview.load">
       <div v-if="preview.data.value" class="space-y-3">
         <p class="wrap-anywhere text-secondary">{{ [job.location, salary].filter(Boolean).join(' · ') }}</p>
         <p class="text-sm text-secondary">{{ t(`jobs.lifecycle.${job.lifecycle}`) }} · {{ formatDate(job.expires_at) }}</p>

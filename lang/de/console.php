@@ -15,6 +15,7 @@ return [
         'created' => 'Das Administratorkonto :email wurde mit der Stufe :level erstellt.',
     ],
     'geography' => [
+        'country' => 'Vorgang anhand des ISO-Alpha-2-Codes auf ein Land im Datensatz begrenzen',
         'description' => 'Einen Geodatensatz prüfen und importieren und Änderungen je Land ausgeben',
         'path' => 'Verzeichnis des vorbereiteten Datensatzes oder leeres Arbeitsverzeichnis für --refresh',
         'refresh' => 'Einen neuen Datensatz aus den Originalquellen vorbereiten',
@@ -61,6 +62,7 @@ return [
         'description' => 'Die Abdeckung direkter Übersetzungen anhand installierter Dateien und veröffentlichter SQLite-Überschreibungen ermitteln',
         'locale' => 'Auf ein registriertes Gebietsschema beschränken',
         'missing' => 'Fehlende Schlüssel auflisten',
+        'strict' => 'Einen Fehler zurückgeben, wenn in einer ausgewählten Sprache Übersetzungen fehlen',
     ],
     'exchange' => [
         'locale' => 'Registriertes Zielgebietsschema',
@@ -85,6 +87,8 @@ return [
         'json' => 'Verweise und Prüfergebnisse als JSON ausgeben',
         'write_usage' => 'Das Verzeichnis der Fundstellen im Quellcode erzeugen',
         'check_usage' => 'Das erzeugte Verzeichnis der Fundstellen im Quellcode prüfen',
+        'all' => 'Zusätzlich die Abdeckung durch direkte Übersetzungen für alle aktiven Sprachen prüfen',
+        'operation_conflict' => 'Wählen Sie eine Sprache oder einen Vorgang für den gesamten Katalog.',
     ],
     'resumes' => [
         'description' => 'Alte Lebenslaufdateien in den privaten Speicher verschieben und Verweise in Bewerbungen und Versionen prüfen',

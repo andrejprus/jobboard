@@ -40,7 +40,7 @@ function go(page) {
       <template v-for="item in pages" :key="item">
         <span v-if="typeof item === 'string'" aria-hidden="true">…</span>
         <UiButton v-else variant="ghost" :size="size" :aria-label="pageLabel?.(item) ?? copy.table.page(item, lastPage)" :aria-current="item === page ? 'page' : undefined"
-          :disabled="disabled || loading" @click="go(item)">{{ item }}</UiButton>
+          :disabled="disabled || loading" @click="go(item)">{{ copy.table.number(item) }}</UiButton>
       </template>
     </template>
     <UiButton variant="secondary" :size="size" :disabled="disabled || loading || page >= lastPage" @click="go(page + 1)">{{ nextLabel ?? copy.table.next }}</UiButton>

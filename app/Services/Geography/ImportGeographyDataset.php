@@ -17,7 +17,7 @@ final class ImportGeographyDataset
 
     private array $report = [];
 
-    public function __construct(?string $path)
+    public function __construct(?string $path, private readonly ?string $country = null)
     {
         $resolved = realpath($path ?? config('geography.dataset_path', database_path('data/geography')));
         if ($resolved === false || ! is_dir($resolved)) {
@@ -50,6 +50,13 @@ final class ImportGeographyDataset
         }
         if ($countries === []) {
             throw new RuntimeException(__('runtime.geography.no_countries'));
+        }
+        if ($this->country !== null) {
+            $code = strtoupper($this->country);
+            if (! isset($countries[$code])) {
+                throw new RuntimeException(__('runtime.geography.country_outside_dataset', ['country' => $code]));
+            }
+            $countries = [$code => $countries[$code]];
         }
 
         return $this->countries = $countries;

@@ -15,6 +15,7 @@ return [
         'created' => 'A conta de administrador :email foi criada com o nível :level.',
     ],
     'geography' => [
+        'country' => 'Limitar a operação a um país do conjunto de dados através do código ISO alfa-2',
         'description' => 'Validar e importar um conjunto de dados geográficos com um relatório de alterações por país',
         'path' => 'Diretório do conjunto de dados preparado ou diretório de trabalho vazio para --refresh',
         'refresh' => 'Preparar um novo conjunto de dados a partir das fontes originais',
@@ -61,6 +62,7 @@ return [
         'description' => 'Medir a cobertura das traduções diretas com base nos ficheiros instalados e nas substituições publicadas no SQLite',
         'locale' => 'Limitar a um idioma registado',
         'missing' => 'Listar as chaves em falta',
+        'strict' => 'Devolver um erro se faltarem traduções num idioma selecionado',
     ],
     'exchange' => [
         'locale' => 'Idioma de destino registado',
@@ -85,6 +87,8 @@ return [
         'json' => 'Apresentar as referências e os resultados da verificação em JSON',
         'write_usage' => 'Gerar o registo das localizações no código-fonte',
         'check_usage' => 'Verificar o registo gerado das localizações no código-fonte',
+        'all' => 'Verificar também a cobertura de traduções diretas em todos os idiomas ativos',
+        'operation_conflict' => 'Selecione um idioma ou uma operação para todo o catálogo.',
     ],
     'resumes' => [
         'description' => 'Mover os ficheiros antigos de currículos para o armazenamento privado e verificar as referências das candidaturas e versões',

@@ -98,4 +98,16 @@ class JobRequestsTest extends TestCase
         $this->assertArrayNotHasKey('slug', $request->rules());
         $this->assertArrayNotHasKey('company_name', $request->rules());
     }
+
+    public function test_structured_salary_rejects_an_unknown_currency_and_preserves_legacy_display_currency(): void
+    {
+        $request = $this->requestFor(UpdateJobRequest::class, null);
+
+        $this->assertSame([], $this->errors($request, ['currency' => 'TBD']));
+        $this->assertSame([], $this->errors($request, ['matching_requirements' => ['salary_currency' => 'jpy']]));
+        $this->assertSame(
+            ['matching_requirements.salary_currency'],
+            $this->errors($request, ['matching_requirements' => ['salary_currency' => 'ZZZ']]),
+        );
+    }
 }

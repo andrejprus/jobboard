@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { currentAccount, signIn } from './helpers';
+import { currentAccount, signIn, horizontalOverflow } from './helpers';
 import { anonymousJob, jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
 
 test('hiring views preserve the vacancy and apply the same allowed moves', async ({ page, browser, request, baseURL }, testInfo) => {
@@ -60,14 +60,14 @@ test('hiring views preserve the vacancy and apply the same allowed moves', async
     await expect(dialog.getByRole('link', { name: /Application details/ })).toHaveAttribute('href', new RegExp(`/employer/applications/${application.id}`));
     await page.keyboard.press('Escape');
     await expect(card).toBeFocused();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    expect(await horizontalOverflow(page)).toBe(0);
     expect((await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath('pipeline-list-320.png'), fullPage: true });
 
     for (const width of [320, 360, 375, 390, 414, 480, 640, 768, 1024, 1280, 1440, 1920, 2560]) {
         await page.setViewportSize({ width, height: 900 });
-        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        await expect.poll(() => horizontalOverflow(page)).toBe(0);
     }
 
     await board.click();

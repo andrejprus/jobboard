@@ -15,7 +15,7 @@ import { removeCandidateFavorite } from '../api/workspace';
 const route = useRoute();
 const page = ref(1);
 watch(() => route.query.company_id, () => { page.value = 1; });
-const { data, response, loading, error, load, params, scoped } = useWorkspaceData('/favorite-candidates', { filters: () => ({ page: page.value }) });
+const { data, response, loading, error, errorState, load, params, scoped } = useWorkspaceData('/favorite-candidates', { filters: () => ({ page: page.value }) });
 const { saving, problem, notice, submit } = useOperation();
 const { text: t } = useLanguageStore();
 
@@ -33,7 +33,7 @@ function remove(candidate) {
     <template #actions><RouterLink :to="scoped('/employer/candidate-search')" class="ui-button workspace-button workspace-button-secondary">{{ t('navigation.employer.candidate-search') }}</RouterLink></template>
   </PageHeader>
   <OperationNotice :notice="notice" :problem="problem" />
-  <WorkspaceStatus :loading="loading" :error="error" @retry="load">
+  <WorkspaceStatus :loading="loading" :error="error" :error-state="errorState" @retry="load">
     <ul v-if="data?.length" class="divide-y divide-subtle rounded-lg border border-subtle bg-surface">
       <li v-for="candidate in data" :key="candidate.id" class="flex flex-wrap items-start justify-between gap-2">
         <CandidateSummary :candidate="candidate" />

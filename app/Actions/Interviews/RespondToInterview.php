@@ -32,7 +32,8 @@ final readonly class RespondToInterview
             ]);
             if ($record->isDirty()) {
                 $record->save();
-                RecruitmentActivity::record($record->company_id, $candidate->id, 'interview.responded', 'interview', $record->id, ['status' => $target->value]);
+                RecruitmentActivity::record($record->company_id, $candidate->id, 'interview.responded', 'interview', $record->id,
+                    ['status' => $target->value, 'proposed_at' => $record->proposed_at?->toIso8601String()]);
             }
 
             return $record;

@@ -3,10 +3,9 @@
 namespace App\Http\Requests\Tasks;
 
 use App\Http\Requests\Recruitment\CompanyRecruitmentRequest;
-
+use App\Rules\Tasks\TaskInput;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\CompanyTeams\CompanyContext;
-use App\Rules\Tasks\TaskInput;
 
 final class UpdateRecruitmentTaskRequest extends CompanyRecruitmentRequest
 {

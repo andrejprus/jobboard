@@ -3,6 +3,7 @@
 namespace App\Queries\Candidates;
 
 use App\Enums\Candidates\CandidateAdminStatus;
+use App\Enums\Identity\Cabinet;
 use App\Filters\BooleanSearch;
 use App\Models\Users\User;
 use App\Queries\Audit\AdminHistory;
@@ -46,7 +47,7 @@ final class AdminCandidateCatalog
     {
         $search = $filters['search'] ?? null;
         unset($filters['search']);
-        $candidates = $this->users->catalog([...$filters, 'role' => \App\Enums\Identity\Cabinet::Candidate->value])
+        $candidates = $this->users->catalog([...$filters, 'role' => Cabinet::Candidate->value])
             ->with('settings:user_id,data')->withExists('skills')->leftJoin('candidate_profile_reviews', 'candidate_profile_reviews.user_id', '=', 'users.id')
             ->addSelect('candidate_profile_reviews.hidden as profile_hidden');
 

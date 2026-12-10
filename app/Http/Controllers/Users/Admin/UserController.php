@@ -12,10 +12,12 @@ use App\Actions\Users\RevokeUserSessions;
 use App\Actions\Users\UnblockUser;
 use App\Enums\Identity\AdminLevel;
 use App\Enums\Identity\Cabinet;
+use App\Enums\Notifications\NotificationCategory;
 use App\Enums\Users\PrivacyRequestStatus;
 use App\Enums\Users\UserAdminOperation;
 use App\Http\Requests\Administration\SensitiveAccessRequest;
 use App\Http\Requests\Users\AdminUserCatalogRequest;
+use App\Http\Requests\Users\ExportUserCatalogRequest;
 use App\Http\Requests\Users\ResolvePrivacyRequest;
 use App\Http\Requests\Users\UserAdminAction;
 use App\Http\Resources\Users\Admin\UserAdminDetailResource;
@@ -60,15 +62,18 @@ final class UserController
             UserAdminOperation::ChangeRole => $role->handle($actor, $user, Cabinet::from($data['role']),
                 isset($data['admin_level']) ? AdminLevel::from($data['admin_level']) : null),
             UserAdminOperation::RevokeSessions => $revoke->handle($actor, $user),
-            UserAdminOperation::Notify => $notify->handle($actor, $user, $data['title'], $data['message'], $data['notification_key'] ?? null, $data['message_document'] ?? null),
+            UserAdminOperation::Notify => $notify->handle(
+                $actor, $user, $data['title'], $data['message'], $data['notification_key'] ?? null, $data['message_document'] ?? null,
+                isset($data['category']) ? NotificationCategory::from($data['category']) : NotificationCategory::System,
+            ),
         };
 
         return new UserAdminDetailResource($details($user));
     }
 
-    public function export(SensitiveAccessRequest $request, ExportUserCatalog $users, UserCatalogCsv $csv): StreamedResponse
+    public function export(ExportUserCatalogRequest $request, ExportUserCatalog $users, UserCatalogCsv $csv): StreamedResponse
     {
-        $catalog = $users->handle($request->user(), $request->validated('justification'));
+        $catalog = $users->handle($request->user(), $request->validated('justification'), $request->validated('ids'));
 
         return response()->streamDownload(
             $csv->stream($catalog),

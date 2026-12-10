@@ -1,4 +1,4 @@
-import type { ApplicationStatusPipeline, ScorecardRating, TaskPriority, TaskStatus } from '@/generated/enums';
+import type { ScorecardRating, TaskPriority, TaskStatus } from '@/generated/enums';
 
 export interface RecruitmentTaskInput {
     title: string;
@@ -10,12 +10,6 @@ export interface RecruitmentTaskInput {
     job_id?: number | null;
     application_id?: number | null;
     assigned_to?: number | null;
-}
-
-export interface PipelineStageInput {
-    key: string;
-    name: string;
-    public_status: (typeof ApplicationStatusPipeline)[number] | null;
 }
 
 export interface ScorecardInput {

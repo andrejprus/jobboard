@@ -35,7 +35,7 @@ final class JobFormValidation
         'title', 'category_id', 'subcategory_id', 'job_type_id', 'language', 'work_mode', 'work_format', 'career_level',
         'department_id', 'recruiter_id', 'priority', 'openings', 'summary', 'description',
         'responsibilities', 'requirements', 'preferred_qualifications', 'benefits', 'benefit_codes', 'hiring_process', 'hiring_process_document',
-        'education_level', 'salary', 'location', 'required_skill_ids', 'preferred_skill_ids', 'languages',
+        'education_level', 'salary', 'location', 'additional_locations', 'required_skill_ids', 'preferred_skill_ids', 'languages',
         'experience_min', 'experience_max', 'certificates', 'conditions', 'application', 'contact', 'screening_questions', 'expires_on',
     ];
 
@@ -58,6 +58,7 @@ final class JobFormValidation
         $form = self::documents($form, complete: false);
         $errors = [];
         self::location($form, $errors, complete: false);
+        self::additionalLocations($form, $errors);
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
@@ -86,6 +87,7 @@ final class JobFormValidation
         $errors = [];
         self::references($form, $company, $actor, $job, $previous, $errors);
         $country = self::location($form, $errors);
+        self::additionalLocations($form, $errors);
         $checkCurrentTime = in_array('conditions.application_deadline', $dates, true);
         $deadlineChanged = Arr::get($form, 'conditions.application_deadline') !== Arr::get($previous, 'conditions.application_deadline');
         $earliestDeadline = $checkCurrentTime ? $now : ($deadlineChanged ? $job?->published_at : null);
@@ -145,6 +147,13 @@ final class JobFormValidation
         }
         if (is_array($form['location']['remote_countries'] ?? null)) {
             $form['location']['remote_countries'] = array_map(fn ($value) => is_string($value) ? strtoupper(trim($value)) : $value, $form['location']['remote_countries']);
+        }
+        if (is_array($form['additional_locations'] ?? null)) {
+            foreach ($form['additional_locations'] as &$place) {
+                if (is_array($place) && is_string($place['country'] ?? null)) {
+                    $place['country'] = strtoupper(trim($place['country']));
+                }
+            }
         }
         if (is_array($form['languages'] ?? null)) {
             foreach ($form['languages'] as &$language) {
@@ -295,6 +304,23 @@ final class JobFormValidation
         }
 
         return $country;
+    }
+
+    private static function additionalLocations(array &$form, array &$errors): void
+    {
+        $places = $form['additional_locations'] ?? [];
+        $filters = array_map(fn (array $place) => ['country_code' => $place['country'] ?? null, ...$place], $places);
+        foreach (ValidLocationHierarchy::checkSearches($filters) as $index => $result) {
+            $prefix = 'form.additional_locations.'.$index.'.';
+            foreach ($result['errors'] as $field => $message) {
+                $errors[$prefix.$field] = $message;
+            }
+            $city = $result['city'];
+            $form['additional_locations'][$index]['city_name'] = $city?->name;
+            if ($city !== null && $city->id === (int) ($form['location']['city_id'] ?? 0)) {
+                $errors[$prefix.'city_id'] = __('validation.distinct', ['attribute' => __('validation.attributes.city_id')]);
+            }
+        }
     }
 
     private static function ranges(array $form, array &$errors, ?CarbonInterface $earliestDeadline, bool $editingOpenJob): void

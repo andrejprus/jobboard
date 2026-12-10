@@ -5,6 +5,8 @@ namespace Tests\Feature\Cabinets;
 use App\Enums\Resumes\ResumeTemplate;
 use App\Models\Applications\Application;
 use App\Models\Jobs\JobListing;
+use App\Models\Resumes\Resume;
+use App\Models\Resumes\ResumeVersion;
 use App\Models\Settings\UserSetting;
 use App\Services\Resumes\ResumeDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -84,6 +86,7 @@ class CabinetIsolationTest extends TestCase
             ->assertOk()->assertJsonPath('data.id', $company->id)
             ->assertJsonMissingPath('data.user_id')->assertJsonMissingPath('data.verified_by');
     }
+
     public function test_admin_resume_review_requires_permission_reason_and_audit(): void
     {
         Storage::fake('local');
@@ -129,8 +132,8 @@ class CabinetIsolationTest extends TestCase
         $applicant = $this->seeker();
         $file = 'resumes/legacy-link.pdf';
         $url = '/storage/'.$file;
-        $resume = \App\Models\Resumes\Resume::factory()->for($applicant, 'owner')->create();
-        $version = \App\Models\Resumes\ResumeVersion::factory()->for($resume)->create(['path' => $url]);
+        $resume = Resume::factory()->for($applicant, 'owner')->create();
+        $version = ResumeVersion::factory()->for($resume)->create(['path' => $url]);
         $application = Application::factory()->for($applicant)->create(['resume_path' => $url, 'resume_version_id' => $version->id]);
         Storage::disk('public')->put($file, 'Legacy fixture CV');
 
@@ -203,5 +206,4 @@ class CabinetIsolationTest extends TestCase
             ->assertJsonPath('data.lifecycle', 'active');
         $this->getJson("/api/v1/public/jobs/{$copy['slug']}")->assertOk();
     }
-
 }

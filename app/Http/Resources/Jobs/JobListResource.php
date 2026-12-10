@@ -5,6 +5,7 @@ namespace App\Http\Resources\Jobs;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
+use App\Support\Jobs\ScreeningQuestions;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -33,7 +34,7 @@ class JobListResource extends JsonResource
             'location' => JobCardResource::locationText($this->resource),
             'salary_range' => JobCardResource::salaryText($this->resource),
             'card' => $this->when($this->includeCard, fn () => new JobCardResource($this->resource)),
-            'screening_questions' => $questions,
+            'screening_questions' => ScreeningQuestions::publicPayload($questions, $this->preservesLegacyScreeningStrings()),
             'screening_key' => $questions ? $this->screeningKey() : null,
             'status' => $this->status?->value,
             'created_at' => $createdAt,
@@ -50,5 +51,10 @@ class JobListResource extends JsonResource
                 ->values()
                 ->all()),
         ];
+    }
+
+    protected function preservesLegacyScreeningStrings(): bool
+    {
+        return true;
     }
 }

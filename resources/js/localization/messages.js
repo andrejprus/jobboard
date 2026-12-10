@@ -1,4 +1,5 @@
 import { createI18n } from 'vue-i18n/dist/vue-i18n.runtime.esm-bundler.js';
+import { formatNumber } from './format';
 
 const loaders = import.meta.glob('./locales/*.json', { import: 'default' });
 let initialMessages = {};
@@ -42,7 +43,7 @@ export function numericCount(count) {
     return Number.isFinite(number) ? number : null;
 }
 
-function vueMessage(message, { rules, categories }) {
+function vueMessage(message, { rules, categories }, locale) {
     const forms = message.split(' | ');
     return (named) => {
         const count = numericCount(named('count') ?? named('n'));
@@ -56,12 +57,17 @@ function vueMessage(message, { rules, categories }) {
                 form = forms[count === 0 ? 0 : Math.abs(count) === 1 ? 1 : 2];
             }
         }
-        return form.replace(vueParameter, (token, name) => String(named(name) ?? token));
+        return form.replace(vueParameter, (token, name) => {
+            const value = named(name);
+            return (name === 'count' || name === 'n') && typeof value === 'number' && Number.isFinite(value)
+                ? formatNumber(value, undefined, locale)
+                : String(value ?? token);
+        });
     };
 }
 
 export function createVueMessage(message, locale) {
-    return vueMessage(message, pluralGrammar(locale));
+    return vueMessage(message, pluralGrammar(locale), locale);
 }
 
 export function messageFunctions(messages, locale = 'en', pluralLocales = {}) {
@@ -72,7 +78,7 @@ export function messageFunctions(messages, locale = 'en', pluralLocales = {}) {
         .map(([key, value]) => {
             const origin = Object.hasOwn(pluralLocales, key) && typeof pluralLocales[key] === 'string' ? pluralLocales[key] : locale;
             if (!grammars.has(origin)) grammars.set(origin, pluralGrammar(origin));
-            const render = vueMessage(value, grammars.get(origin));
+            const render = vueMessage(value, grammars.get(origin), locale);
             return [key, (context) => render(context.named)];
         }));
 }

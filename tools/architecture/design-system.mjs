@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import { parse } from 'vue/compiler-sfc';
 
 const root = resolve(import.meta.dirname, '../..');
@@ -31,6 +31,11 @@ const tailwindDirective = /@(?:theme|apply|tailwind|source|plugin|variant|utilit
 const sassImport = /@(?:import|use|forward)\s+["'][^"'\n]+\.s[ac]ss["']/;
 const literalLength = /[{;]\s*[\w-]+:[^{};]*?(?<![\w.])(?:[1-9]\d*(?:\.\d+)?|\d*\.\d*[1-9]\d*)(?:px|rem)\b/;
 const nativeControl = /^(?:button|input|select|textarea)$/;
+const nativeField = /^(?:input|select|textarea)$/;
+
+function isApplicationField(node) {
+    return nativeField.test(node.tag) && !node.props?.some((prop) => prop.name === 'type' && prop.value?.content === 'hidden');
+}
 
 function visualRulesOfElement(node) {
     const properties = node.props ?? [];
@@ -88,6 +93,8 @@ const example = parse(`<template>
     <div v-bind="{ ...attrs, style }" />
 </template>`).descriptor.template.ast;
 assert.deepEqual([...elements(example)].map((node) => visualRulesOfElement(node).length), [1, 0, 0, 1, 1]);
+assert.deepEqual([...elements(example)].map(isApplicationField), [false, true, true, false, false]);
+assert(!isApplicationField({ tag: 'input', props: [{ name: 'type', value: { content: 'hidden' } }] }));
 
 const problems = [];
 function check(file, text, rules) {
@@ -117,6 +124,9 @@ for (const directory of ['resources/js', 'resources/views', 'stories']) {
             if (styles.length) problems.push(`${relative(root, file)}: place component styles in the shared CSS or Sass entry`);
             if (template?.ast) {
                 for (const node of elements(template.ast)) {
+                    if (file.startsWith(join(root, 'resources/js/modules') + sep) && isApplicationField(node)) {
+                        problems.push(`${relative(root, file)}:${node.loc.start.line}: use a shared Form component for the application field`);
+                    }
                     for (const rule of visualRulesOfElement(node)) {
                         problems.push(`${relative(root, file)}:${node.loc.start.line}: ${rule}`);
                     }

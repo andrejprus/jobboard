@@ -8,6 +8,18 @@ use Illuminate\Support\Facades\DB;
 
 final class TransitionApplicationStage
 {
+    public static function recordView(Application $application, int $companyId, int $actorId, string $stage): void
+    {
+        $event = [
+            'application_id' => $application->id, 'company_id' => $companyId,
+            'actor_id' => $actorId, 'from_stage' => $stage, 'to_stage' => $stage,
+            'public_status' => ApplicationStatus::Viewed->value,
+        ];
+        if (! DB::table('recruitment_stage_transitions')->where($event)->exists()) {
+            DB::table('recruitment_stage_transitions')->insert([...$event, 'created_at' => now()]);
+        }
+    }
+
     public static function record(
         Application $application,
         int $companyId,

@@ -3,7 +3,6 @@
 namespace App\Http\Requests\TalentPools;
 
 use App\Http\Requests\Recruitment\CompanyRecruitmentRequest;
-
 use App\Services\CompanyTeams\CompanyAccess;
 use SanderMuller\FluentValidation\FluentRule;
 

@@ -1,9 +1,9 @@
 <?php
 
-use App\Enums\Localization\TranslationPermission;
 use App\Enums\Identity\AdminLevel;
 use App\Enums\Identity\Cabinet;
 use App\Enums\Identity\UserRole;
+use App\Enums\Localization\TranslationPermission;
 
 /*
 |--------------------------------------------------------------------------

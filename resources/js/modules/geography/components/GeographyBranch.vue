@@ -8,7 +8,7 @@ import UiErrorState from '@/components/feedback/UiErrorState.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiIconButton from '@/components/ui/UiIconButton.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
-import UiSpinner from '@/components/feedback/UiSpinner.vue';
+import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 import { geographyPath } from '../api';
 import { geographicName, useGeographyLabels } from '../labels';
 import { useGeographyPage } from '../composables/useGeographyPage';
@@ -73,9 +73,7 @@ watch(() => props.query, () => opened.clear());
 
 <template>
     <div class="space-y-2" :aria-busy="loading || undefined">
-        <div v-if="loading" class="px-3 py-4">
-            <UiSpinner :label="text('loading')" />
-        </div>
+        <UiLoadingState v-if="loading" :label="text('loading')" layout="list" :count="2" />
         <UiErrorState v-else-if="error" :title="text('fetchError')" :action-label="text('retry')" @retry="reload" />
         <UiEmptyState v-else-if="records.length === 0" :title="text('empty')" />
         <ul v-else class="divide-y divide-subtle">

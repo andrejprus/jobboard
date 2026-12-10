@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { chooseCountry, pdfDocument, registerCandidate, signIn } from './helpers';
+import { chooseCountry, pdfDocument, registerCandidate, signIn, horizontalOverflow } from './helpers';
 
 const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const widths = [320, 360, 375, 390, 414, 480, 640, 768, 1024, 1280, 1440, 1920, 2560];
@@ -43,7 +43,7 @@ test('a candidate continues from registration, edits the real profile and resume
     await main.getByRole('button', { name: 'Skip this step' }).click();
     await expect(activity(step(page, 'Skills'))).toContainText('Skipped');
     await expect(step(page, 'Work preferences')).toHaveAttribute('aria-current', 'step');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    expect(await horizontalOverflow(page)).toBe(0);
     expect((await new AxeBuilder({ page }).include('main').withTags(wcag).analyze()).violations).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath('candidate-320.png'), fullPage: true });
 
@@ -111,7 +111,7 @@ test('employer setup opens the company forms and submits a document without gran
     await expect(activity(step(page, 'Verification documents'))).not.toContainText('Verified');
     await step(page, 'First vacancy').click();
     await expect(main.getByRole('link', { name: 'Post a job', exact: true })).toHaveAttribute('href', /\/employer\/jobs\/new\?setup=1&company_id=\d+$/);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1440);
+    expect(await horizontalOverflow(page)).toBe(0);
     expect((await new AxeBuilder({ page }).include('main').withTags(wcag).analyze()).violations).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath('employer-1440.png'), fullPage: true });
 });
@@ -127,7 +127,7 @@ test('both onboarding layouts fit the supported widths and render active locales
             await expect(page.getByRole('progressbar', { name: 'Setup progress' })).toBeVisible();
             for (const width of widths) {
                 await page.setViewportSize({ width, height: 900 });
-                await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+                await expect.poll(() => horizontalOverflow(page)).toBe(0);
             }
 
             const response = await page.request.get('/api/v1/public/languages');
@@ -141,7 +141,7 @@ test('both onboarding layouts fit the supported widths and render active locales
                 await expect(page.locator('html')).toHaveAttribute('lang', code);
                 await expect(heading).toHaveText(catalog['onboarding.title']);
                 await expect(page.getByRole('progressbar', { name: catalog['onboarding.progress'] })).toBeVisible();
-                await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+                await expect.poll(() => horizontalOverflow(page)).toBe(0);
             }
         } finally {
             await context.close();

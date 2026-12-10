@@ -55,6 +55,12 @@
         line-height: var(--ui-line-form);
     }
 
+    @media (any-pointer: coarse) {
+        :is(input.form-control:not([type='checkbox'], [type='radio']), textarea.form-control, .form-editor) {
+            font-size: var(--ui-font-body);
+        }
+    }
+
     .form-control::placeholder {
         color: var(--ui-color-text-muted);
         opacity: 1;

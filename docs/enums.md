@@ -4,6 +4,8 @@
 
 Перед добавлением перечисления проверьте `app/Enums`, `config/enum-translations.php` и правила текущего процесса. Для отображаемой группы объявите стабильное имя в реестре и добавьте `enums.<group>.<value>.label` во все поставляемые каталоги. Дополнительные пояснения используют `.description`. Ключи и подписи локализуются отдельно от машинных значений.
 
+Группа `interview_type` предоставляет подписи формы и карточек собеседования. `online`, `phone` и `onsite` сохраняются как значения HTTP-поля `interview_type`. Для совместимости `InterviewType` отображает `online` в прежний `InterviewFormat::Remote`, а `format` продолжает содержать `remote`, `phone` или `onsite`. Подписи нового типа редактируются в разделе перечислений Translation Manager.
+
 1. Опишите набор случаев и используйте его в модели, валидации, выборках и правилах переходов.
 2. Для отображаемых случаев внесите переводы и при необходимости семантический цвет и идентификатор `UiIcon`.
 3. Выполните `php artisan enums:discover`, `php artisan enums:check`, `php artisan enums:sync` и `php artisan translations:sync`. `composer enums:check` проверяет актуальность сгенерированного TypeScript в CI. Проверка `translations:check --check-usage` сверяет реестр обнаруженных ссылок.

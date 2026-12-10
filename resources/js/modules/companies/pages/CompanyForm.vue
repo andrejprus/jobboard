@@ -1,7 +1,7 @@
 <script setup>
 import { CompanyMediaType, CompanyVerificationStatus, PublicEnumGroup } from '@/generated/enums';
 import { createCompany, saveCompany } from '@/modules/companies/api';
-import { computed, nextTick, reactive, watch } from 'vue';
+import { defineAsyncComponent, computed, nextTick, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -10,7 +10,6 @@ import FormInput from '@/components/forms/FormInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import FormMultiSelect from '@/components/forms/FormMultiSelect.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
-import FormRichTextEditor from '@/components/forms/FormRichTextEditor.vue';
 import EnumSelect from '@/components/forms/EnumSelect.vue';
 import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import { useReferenceOptions } from '@/components/forms/formCatalog';
@@ -23,8 +22,10 @@ import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
 import OperationNotice from '@/components/feedback/OperationNotice.vue';
 import { humanize, panel, useWorkspaceData, useOperation } from '@/composables/employerWorkspace';
 
+const FormRichTextEditor = defineAsyncComponent(() => import('@/components/forms/FormRichTextEditor.vue'));
+
 const router = useRouter();
-const { data, error, loading, load, params, scoped } = useWorkspaceData('/company');
+const { data, error, errorState, loading, load, params, scoped } = useWorkspaceData('/company');
 const { saving, notice, problem, errors, submit } = useOperation();
 const form = reactive({});
 const language = useLanguageStore();
@@ -206,7 +207,7 @@ function numberMax(key) {
       <UiButton v-if="data?.slug" :to="{ name: 'company-details', params: { slug: data.slug } }" variant="secondary">{{ t('company.editor.viewPublic') }}</UiButton>
     </template>
   </PageHeader>
-  <WorkspaceStatus :loading="loading" :error="error" @retry="load">
+  <WorkspaceStatus layout="form" :loading="loading" :error="error" :error-state="errorState" @retry="load">
     <div v-if="data?.verification" :class="panel" class="mb-5">
       <p class="text-sm font-semibold">{{ t('navigation.admin.verification') }} <span class="ml-2 rounded-sm bg-surface-muted px-2 py-1 text-xs">{{ verificationLabel(data.verification.status) }}</span></p>
       <p v-if="data.verification.note" class="mt-2 text-sm text-secondary">{{ data.verification.note }}</p>

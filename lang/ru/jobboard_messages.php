@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'message_received' => 'Новое сообщение',
     'alert_delete_forbidden' => 'Можно удалить только свои уведомления о резюме.',
     'company_access_forbidden' => 'У вас нет доступа к этой компании.',
     'company_selection_required' => 'Выберите компанию, чтобы открыть рабочее пространство.',

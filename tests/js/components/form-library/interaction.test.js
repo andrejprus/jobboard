@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { createPinia } from 'pinia';
 import {
     FormCheckbox, FormErrorSummary, FormField, FormRadioGroup,
-    FormRichTextEditor, FormSkillsSelect, FormSwitch,
+    FormFileUpload, FormMultiSelect, FormRichTextEditor, FormSkillsSelect, FormSwitch,
 } from '@/components/forms';
 
 function field(Component, initial, props = {}, field = {}) {
@@ -50,7 +50,36 @@ describe('form composition', () => {
         expect(search.element.validationMessage).not.toBe('');
     });
 
-    it('moves focus from an announced validation summary to the actual input', async () => {
+    it('preserves numeric choices and submitted names in a readonly multiple select', async () => {
+        const wrapper = mount(FormMultiSelect, {
+            props: {
+                name: 'job_ids[]', modelValue: [1],
+                options: [{ value: 1, label: 'First' }, { value: 2, label: 'Second' }],
+            },
+            attrs: { 'aria-label': 'Vacancies' },
+        });
+        const select = wrapper.get('select');
+        expect(select.element.options[0].selected).toBe(true);
+        await select.setValue(['1', '2']);
+        expect(wrapper.emitted('update:modelValue')).toEqual([[[1, 2]]]);
+        await wrapper.setProps({ modelValue: [1, 2], readonly: true });
+        expect(select.element.disabled).toBe(true);
+        expect(wrapper.findAll('input[name="job_ids[]"]').map((input) => input.element.value)).toEqual(['1', '2']);
+        wrapper.unmount();
+    });
+
+    it('emits selected files to the owner of the draft in picker mode', async () => {
+        const wrapper = mount(FormFileUpload, { props: { multiple: true, picker: true }, global: { plugins: [createPinia()] } });
+        const input = wrapper.get('input');
+        const file = new File(['sample'], 'example.pdf', { type: 'application/pdf' });
+        Object.defineProperty(input.element, 'files', { value: [file] });
+        await input.trigger('change');
+        expect(wrapper.emitted('pick')).toEqual([[[file]]]);
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+        wrapper.unmount();
+    });
+
+    it('focuses the invalid input when the summary is announced and keeps the summary actionable', async () => {
         const wrapper = mount(defineComponent({
             setup: () => () => h('form', [
                 h(FormErrorSummary, { errors: { email: ['Enter an email.'] }, fieldIds: { email: 'summary-email' }, focusOnError: true }),
@@ -59,10 +88,43 @@ describe('form composition', () => {
         }), { attachTo: document.body, global: { plugins: [createPinia()] } });
         await flushPromises();
 
-        expect(document.activeElement).toBe(wrapper.get('h2').element);
+        expect(document.activeElement).toBe(wrapper.get('input').element);
         expect(wrapper.find('a').exists()).toBe(false);
         await wrapper.get('button[type="button"]').trigger('click');
         expect(document.activeElement).toBe(wrapper.get('input').element);
+    });
+
+    it('resolves nested error paths within the current form in document order', async () => {
+        const wrapper = mount(defineComponent({
+            setup: () => () => h('div', [
+                h('form', [h('input', { name: 'title' })]),
+                h('form', [
+                    h(FormErrorSummary, {
+                        errors: { 'skills.0': ['Choose a skill.'], 'company.title': ['Enter a title.'] },
+                        focusOnError: true,
+                    }),
+                    h('input', { name: 'company[title]' }),
+                    h('select', { name: 'skills[]', disabled: true }),
+                ]),
+            ]),
+        }), { attachTo: document.body, global: { plugins: [createPinia()] } });
+        await flushPromises();
+        expect(document.activeElement).toBe(wrapper.get('[name="company[title]"]').element);
+        wrapper.unmount();
+    });
+
+    it('focuses the editable part of a combobox without assigning it a submitted name', async () => {
+        const wrapper = mount(defineComponent({
+            setup: () => () => h('form', [
+                h(FormErrorSummary, { errors: { 'skills.0': ['Choose an available skill.'] }, focusOnError: true }),
+                h(FormField, { name: 'skills', label: 'Skills' }, () => h(FormSkillsSelect)),
+            ]),
+        }), { attachTo: document.body, global: { plugins: [createPinia()] } });
+        await flushPromises();
+        const search = wrapper.get('[role=combobox]');
+        expect(search.attributes('name')).toBeUndefined();
+        expect(document.activeElement).toBe(search.element);
+        wrapper.unmount();
     });
 
     it('renders Tiptap with its field label and prevents unsafe rich-text content', async () => {

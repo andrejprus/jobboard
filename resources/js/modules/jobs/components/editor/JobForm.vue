@@ -2,9 +2,9 @@
 import { JobDraftStatus } from '@/generated/enums';
 import { computed } from 'vue';
 import { useLanguageStore } from '@/stores/language';
-import { formatDate, formatNumber } from '@/localization/format';
+import { formatDate } from '@/localization/format';
 import { FormErrorSummary, FormStepper } from '@/components/forms';
-import { UiBadge, UiButton, UiErrorState, UiHeading, UiLink, UiSpinner } from '@/components/ui';
+import { UiBadge, UiButton, UiErrorState, UiHeading, UiLink, UiLoadingState } from '@/components/ui';
 import JobApplication from './JobApplication.vue';
 import JobBasics from './JobBasics.vue';
 import JobCompensation from './JobCompensation.vue';
@@ -37,7 +37,7 @@ const localizedSteps = computed(() => steps.map(({ value, labelKey }) => {
     const label = t(labelKey);
     if (section.errors) {
         return { value, label, state: 'errors', tone: 'danger',
-            status: t('jobs.editor.section.errors', undefined, { count: formatNumber(section.errors, {}, language.current) }) };
+            status: t('jobs.editor.section.errors', undefined, { count: section.errors }) };
     }
     if (section.unsaved) return { value, label, state: 'unsaved', tone: 'warning', status: t('jobs.editor.status.unsaved') };
     if (section.saved) return { value, label, state: 'saved', tone: 'success', status: t('jobs.editor.section.saved') };
@@ -70,7 +70,7 @@ function saveDraft() {
 
     <JobCompanyField :loading="loading" :company="options?.company" :locked="Boolean(activeJob || copiedFrom || publishing)"
       :change-company="changeCompany" class="mb-4" />
-    <UiSpinner v-if="loading" :label="t('jobForm.ui.opening-vacancy-editor')" />
+    <UiLoadingState v-if="loading" layout="form" :label="t('jobForm.ui.opening-vacancy-editor')" />
     <UiErrorState v-else-if="!options && error" :message="error" @retry="reload" />
     <p v-else-if="options && !editable" role="status" class="text-sm text-secondary">{{ t('jobForm.permissions.assignedVacanciesOnly') }}</p>
 

@@ -2,8 +2,8 @@
 
 namespace App\Rules\Candidates;
 
-use App\Enums\Candidates\SkillProficiency;
 use App\Enums\Candidates\CandidateSearchMode;
+use App\Enums\Candidates\SkillProficiency;
 use App\Enums\Jobs\SalaryPeriod;
 use App\Filters\Geography\LocationFilters;
 use App\Queries\JobCategories\NativeReferences;

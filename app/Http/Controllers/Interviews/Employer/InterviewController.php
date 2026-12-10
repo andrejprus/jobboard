@@ -10,16 +10,22 @@ use App\Actions\Interviews\ScheduleInterview;
 use App\Data\Interviews\InterviewSchedule;
 use App\Enums\Interviews\InterviewResponse;
 use App\Enums\Interviews\InterviewStatus;
+use App\Http\Requests\Companies\CompanyPageRequest;
 use App\Http\Requests\Interviews\CandidateInterviewIndexRequest;
 use App\Http\Requests\Interviews\CandidateInterviewResponseRequest;
+use App\Http\Requests\Interviews\InterviewCalendarRequest;
 use App\Http\Requests\Interviews\RecruitmentInterviewIndexRequest;
 use App\Http\Requests\Interviews\ScheduleInterviewRequest;
 use App\Http\Requests\Interviews\UpdateInterviewRequest;
+use App\Http\Resources\Interviews\Employer\InterviewCalendarDayResource;
+use App\Http\Resources\Interviews\Employer\InterviewHistoryResource;
 use App\Http\Resources\Interviews\Employer\InterviewListResource;
 use App\Http\Resources\Interviews\InterviewResource;
 use App\Http\Resources\Support\CompactPageCollection;
 use App\Queries\Interviews\InterviewQuery;
 use App\Services\CompanyTeams\CompanyAccess;
+use App\Services\CompanyTeams\CompanyContext;
+use App\Services\Recruitment\RecruitmentScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -39,7 +45,23 @@ final class InterviewController
     {
         $interview = $schedule->handle($request->scope(), (int) $request->validated('application_id'), InterviewSchedule::fromValidated($request->validated()));
 
-        return (new InterviewResource($interview))->response()->setStatusCode(201);
+        return (new InterviewListResource($interview))->response()->setStatusCode(201);
+    }
+
+    public function calendar(InterviewCalendarRequest $request, InterviewQuery $query): JsonResponse
+    {
+        return InterviewCalendarDayResource::collection($query->calendar($request->scope(), $request->validated()))
+            ->response()->header('Cache-Control', 'private, no-store');
+    }
+
+    public function history(CompanyPageRequest $request, CompanyContext $context, InterviewQuery $query, int $interview): JsonResponse
+    {
+        $actor = $request->user();
+        $company = $context->require($actor, $request->companyId(), CompanyAccess::APPLICATIONS_VIEW);
+        $page = $query->history(new RecruitmentScope($company, $actor), $interview, $request->pageNumber());
+
+        return (new CompactPageCollection($page->withQueryString(), InterviewHistoryResource::class))->response()
+            ->header('Cache-Control', 'private, no-store');
     }
 
     public function update(
@@ -57,7 +79,7 @@ final class InterviewController
             default => $reschedule->handle($scope, $interview, InterviewSchedule::fromValidated($request->validated())),
         };
 
-        return new InterviewResource($record);
+        return new InterviewListResource($record);
     }
 
     public function candidateIndex(CandidateInterviewIndexRequest $request, InterviewQuery $interviews): AnonymousResourceCollection

@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import UiSkeleton from '@/components/feedback/UiSkeleton.vue';
+import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 
 withDefaults(defineProps<{ label: string; columns?: 2 | 3; cards?: number }>(), { cards: 3 });
 </script>
 
 <template>
-    <div class="space-y-4">
-        <p class="text-sm text-secondary" role="status">{{ label }}</p>
+    <UiLoadingState :label="label">
+      <template #skeleton>
         <div class="grid min-w-0 gap-4" :class="{ 'sm:grid-cols-2': columns, 'lg:grid-cols-3': columns === 3 }" aria-hidden="true">
             <div v-for="card in cards" :key="card" class="ui-surface space-y-4 p-5">
                 <div class="flex items-start gap-3">
@@ -21,5 +22,6 @@ withDefaults(defineProps<{ label: string; columns?: 2 | 3; cards?: number }>(), 
                 <UiSkeleton width="40%" />
             </div>
         </div>
-    </div>
+      </template>
+    </UiLoadingState>
 </template>

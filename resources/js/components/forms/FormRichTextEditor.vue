@@ -131,6 +131,7 @@ watchEffect(() => {
         'aria-describedby': descriptionIds(field['aria-describedby'], props.placeholder ? `${id.value}-placeholder` : null),
         'aria-labelledby': field['aria-labelledby'],
         'aria-label': attrs['aria-label'],
+        'data-validation-field': field.name,
     };
     instance.setOptions({
         editorProps: {

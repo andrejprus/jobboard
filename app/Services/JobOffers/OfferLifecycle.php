@@ -5,8 +5,10 @@ namespace App\Services\JobOffers;
 use App\Actions\AtsPipeline\TransitionApplicationStage;
 use App\Actions\Notifications\SendCabinetNotification;
 use App\Data\JobOffers\OfferTerms;
+use App\Data\Notifications\NotificationContext;
 use App\Enums\Applications\ApplicationStatus;
 use App\Enums\JobOffers\OfferStatus;
+use App\Enums\Notifications\NotificationCategory;
 use App\Exceptions\ApiProblem;
 use App\Models\Applications\Application;
 use App\Models\JobOffers\RecruitmentOffer;
@@ -133,6 +135,7 @@ final readonly class OfferLifecycle
             $candidate,
             $translator->get($title),
             $translator->get($message),
+            context: new NotificationContext(NotificationCategory::Applications, $application->id),
         );
     }
 }

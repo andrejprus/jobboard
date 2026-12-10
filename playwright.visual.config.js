@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
 
 const port = 8162;
 
@@ -22,6 +23,7 @@ export default defineConfig({
             animations: 'disabled',
             caret: 'hide',
             maxDiffPixelRatio: 0.001,
+            stylePath: fileURLToPath(new URL('./tests/visual/screenshot.css', import.meta.url)),
         },
     },
     webServer: {

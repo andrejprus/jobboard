@@ -37,3 +37,11 @@
 - Локальный `npm ls --depth=0` сообщил о лишних файлах установленных пакетов. Проверка того же уровня только по lock-файлу не выявила расхождений. [Зависимости](DEPENDENCIES.md)
 - Начальная сборка сделана в отдельный каталог артефактов. Измерение файлов manifest Node `gzipSync`, одинаковый алгоритм до и после. JS 298 868 Б и 105 135 Б gzip, Tailwind CSS 88 386 Б и 17 177 Б gzip, Sass CSS 46 451 Б и 7 740 Б gzip. Полная таблица сравнения приведена в [итогах](FINAL_REPORT.md).
 - Исходные E2E-эталоны остаются в штатных каталогах проекта. Для текущего этапа сняты контрольные скриншоты после изменений. Сопоставимые новые снимки до правок, метрики реальных посещений, задержки всех маршрутов и сравнение SQL до и после не измерялись.
+
+## Исходный срез команд §145–194
+
+На 10 декабря 2026 года ветка `main` синхронизирована с `origin/main`, базовый коммит `a3194b8`. `git status --porcelain=v1 -z` показал 274 записи рабочего состояния, а `git diff --stat` и `git diff --cached --stat` подтвердили ранее существовавшие изменения приложения и документации. Оба `git diff --check` завершились успешно.
+
+macOS 27.3 (26C60), PHP CLI 8.6.0, Composer 2.11.3, Node 26.14.0, npm 12.2.3 и Git 2.54.0 подтверждены установленными командами. `sqlite3` CLI сообщил 3.54.0, а PDO SQLite — 3.45.2. Laravel сообщил 13.46.0. В `node_modules` установлены Vue 3.5.47, Vite 8.4.2, Tailwind CSS 4.3.5, Sass Embedded 1.109.0, Playwright 1.65.2 и Lucide 1.0.0. Наличие `pdo_sqlite`, `sqlite3`, `intl`, `zip`, `mbstring`, `dom` и `fileinfo` проверено через `php -m`. Требования Composer по lock-файлу прошли. Строгий `composer validate` предупредил о точных версиях ArchTech Enums и двух пакетов Spatie. В рабочей SQLite три последние миграции имеют статус `Pending`.
+
+На входе уже существовали `quality.mjs` с двенадцатью группами, манифест маршрутов, `composer validation:check`, `enums:discover/sync/check`, `translations:scan/coverage/import/export`, `translations:check` и `translations:sync` как псевдонимы, а также `geography:update` с dry-run. Playwright создавал отдельную SQLite на спецификацию. `jobboard:check` и `jobboard:execution:*` отсутствовали в `artisan list`. Исходные результаты полной регрессии относятся к предыдущей [приёмке](TEST_RESULTS.md#приёмка-ленты-работодателя).

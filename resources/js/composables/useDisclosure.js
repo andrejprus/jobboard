@@ -7,10 +7,16 @@ import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 //     e.g. a click on plain text in Safari, does not),
 //   - `trap: true` keeps Tab inside `root` while open (for modal drawers).
 // Bind `root` (the element holding button and panel) and `toggle` (the button) with template refs.
-export const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+export const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [contenteditable="true"], [tabindex]';
 
 export function focusableIn(container) {
-    return [...container.querySelectorAll(FOCUSABLE)].filter((el) => !el.hasAttribute('hidden') && el.getAttribute('aria-hidden') !== 'true');
+    const hasLayout = container.getClientRects().length > 0;
+    return [...container.querySelectorAll(FOCUSABLE)].filter((element) => {
+        if (element.matches(':disabled, input[type="hidden"]') || (element.hasAttribute('tabindex') && element.tabIndex < 0)
+            || element.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
+
+        return !hasLayout || (element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible');
+    });
 }
 
 export function useDisclosure({ trap = false } = {}) {

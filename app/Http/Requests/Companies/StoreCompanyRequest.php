@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Companies;
 
-use App\Rules\Fields;
 use App\Http\Resources\Support\MessageResource;
 use App\Rules\Companies\CompanyFields;
+use App\Rules\Fields;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;

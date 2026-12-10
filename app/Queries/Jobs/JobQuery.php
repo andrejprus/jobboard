@@ -18,6 +18,8 @@ final class JobQuery
 {
     public const RELATIONS = ['company', 'category', 'jobType', 'skills'];
 
+    private const SITEMAP_SHARD_SIZE = 1000;
+
     private const REFERENCE_RELATIONS = ['category:id,name', 'jobType:id,name'];
 
     private const COMPANY_COLUMNS = ['id', 'name', 'slug', 'logo', 'website', 'description', 'verified_at'];
@@ -152,6 +154,34 @@ final class JobQuery
 
     public function pageMetadata(string $slug): ?JobListing
     {
-        return JobListing::query()->available()->where('slug', $slug)->first(['title', 'description', 'slug']);
+        $job = JobListing::query()->publiclyVisible()->where('slug', $slug)
+            ->first(['id', 'company_id', 'title', 'description', 'slug', 'status', 'country', 'city', 'published_at', 'created_at', 'expires_at']);
+
+        if ($job?->status === JobStatus::Active) {
+            $job->load(['company:id,name', 'jobFormDetails:job_id,data']);
+        }
+
+        return $job;
+    }
+
+    /** @return list<int> */
+    public function sitemapShards(): array
+    {
+        return JobListing::query()->available()->toBase()
+            ->selectRaw('id - (id - 1) % ? AS first_id', [self::SITEMAP_SHARD_SIZE])
+            ->distinct()->orderBy('first_id')->pluck('first_id')->map(intval(...))->values()->all();
+    }
+
+    /** @return list<string> */
+    public function sitemapSlugs(int $firstId): array
+    {
+        if ($firstId < 1 || ($firstId - 1) % self::SITEMAP_SHARD_SIZE !== 0) {
+            return [];
+        }
+
+        $lastId = $firstId + min(self::SITEMAP_SHARD_SIZE - 1, PHP_INT_MAX - $firstId);
+
+        return JobListing::query()->available()->whereBetween('id', [$firstId, $lastId])
+            ->orderBy('id')->pluck('slug')->values()->all();
     }
 }

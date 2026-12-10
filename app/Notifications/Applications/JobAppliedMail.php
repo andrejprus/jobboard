@@ -3,8 +3,8 @@
 namespace App\Notifications\Applications;
 
 use App\Models\Applications\Application;
-use App\Services\Settings\CandidateVisibility;
 use App\Services\Localization\ManagedLanguage;
+use App\Services\Settings\CandidateVisibility;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Attachment;

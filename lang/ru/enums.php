@@ -157,6 +157,11 @@ return [
         'cancelled' => ['label' => 'Отменено'],
         'completed' => ['label' => 'Завершено'],
     ],
+    'interview_type' => [
+        'online' => ['label' => 'Онлайн'],
+        'phone' => ['label' => 'По телефону'],
+        'onsite' => ['label' => 'Очно'],
+    ],
     'job_admin_sort' => [
         'id' => ['label' => 'ID'],
         'title' => ['label' => 'Название'],
@@ -270,6 +275,16 @@ return [
         'hidden' => ['label' => 'Скрыто'],
         'rejected' => ['label' => 'Отклонено'],
         'corrections_requested' => ['label' => 'Запрошены исправления'],
+    ],
+    'notification_category' => [
+        'applications' => ['label' => 'Отклики'],
+        'jobs' => ['label' => 'Вакансии'],
+        'messages' => ['label' => 'Сообщения'],
+        'interviews' => ['label' => 'Собеседования'],
+        'recommendations' => ['label' => 'Рекомендации'],
+        'saved_searches' => ['label' => 'Сохранённые поиски'],
+        'security' => ['label' => 'Безопасность'],
+        'system' => ['label' => 'Системные'],
     ],
     'offer_action' => [
         'submit' => ['label' => 'Запросить согласование'],

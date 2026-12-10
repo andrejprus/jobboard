@@ -3,7 +3,6 @@
 namespace App\Http\Requests\SavedSearches;
 
 use App\Http\Requests\Jobs\JobDiscoveryRequest;
-
 use SanderMuller\FluentValidation\FluentRule;
 
 final class SaveJobSearchRequest extends JobDiscoveryRequest

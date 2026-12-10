@@ -7,6 +7,8 @@ return [
         'stage_in_use' => 'Retire todas as candidaturas de uma etapa antes de a remover.',
         'unknown_stage' => 'Selecione uma etapa configurada para esta empresa.',
         'assignee' => 'Selecione uma pessoa ativa da equipa de recrutamento com acesso a esta vaga.',
+        'transition' => 'Esta etapa não está disponível para o estado atual da candidatura.',
+        'terminal' => 'A candidatura está encerrada e não pode mudar de etapa.',
         'withdrawn' => 'Esta candidatura foi retirada.',
     ],
     'interview' => [

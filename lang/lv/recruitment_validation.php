@@ -7,6 +7,8 @@ return [
         'stage_in_use' => 'Pirms posma dzēšanas pārvietojiet visus kandidātus no šī posma.',
         'unknown_stage' => 'Izvēlieties šim uzņēmumam konfigurētu posmu.',
         'assignee' => 'Izvēlieties aktīvu personāla atlases speciālistu, kurš drīkst strādāt ar šo vakanci.',
+        'transition' => 'Šis posms pašreizējam pieteikuma statusam nav pieejams.',
+        'terminal' => 'Pieteikums ir slēgts, un to nevar pārvietot.',
         'withdrawn' => 'Šis pieteikums ir atsaukts.',
     ],
     'interview' => [

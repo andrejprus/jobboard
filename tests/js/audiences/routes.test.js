@@ -164,7 +164,7 @@ describe('the pages the brief names', () => {
 
     it('has the route paths of the target model', () => {
         const paths = (audience) => Object.keys(tree(audience)).map((p) => p.replace(`/${audience}`, '') || '').sort();
-        expect(paths('admin')).toEqual(['', '/analytics', '/applications', '/audit-log', '/backup', '/candidates', '/companies', '/contact-messages', '/content', '/geography', '/jobs', '/languages', '/moderation', '/monitoring', '/references', '/settings', '/translation-dictionaries', '/translation-terminology', '/translations', '/users', '/verification'].sort());
+        expect(paths('admin')).toEqual(['', '/analytics', '/applications', '/audit-log', '/backup', '/candidates', '/companies', '/contact-messages', '/content', '/faq', '/geography', '/jobs', '/languages', '/moderation', '/monitoring', '/references', '/settings', '/translation-dictionaries', '/translation-terminology', '/translations', '/users', '/verification'].sort());
         expect(paths('candidate')).toEqual(['', '/applications', '/favorites', '/interviews', '/jobs', '/messages', '/notifications', '/offers', '/onboarding', '/preferences', '/privacy', '/profile', '/recommendations', '/resumes', '/saved-searches', '/saved-searches/matches', '/settings', '/statistics'].sort());
         expect(paths('employer')).toEqual(expect.arrayContaining(['', '/alerts', '/analytics', '/calendar', '/candidate-search', '/candidates', '/company', '/jobs', '/jobs/:id/matches', '/jobs/new', '/messages', '/notifications', '/pipeline', '/reports', '/settings', '/tasks', '/talent-pool', '/team']));
     });
@@ -212,15 +212,14 @@ describe('the pages the brief names', () => {
         expect(named('employer.alerts')).toBe('/employer/alerts');
     });
 
-    it('the public routes live under the public layout and the cabinets do not', () => {
+    it('public, identity and not-found routes share a layout and the cabinets keep their workspaces', () => {
         const publicRoot = routes.find((r) => r.path === '/');
         expect(publicRoot.children.map((r) => r.name)).toEqual(expect.arrayContaining(['home', 'jobs', 'job-details', 'companies', 'company-details', 'about', 'contact']));
         expect(publicRoot.children.some((r) => r.meta?.cabinet)).toBe(false);
         const router = appRouter();
-        for (const pathname of ['/login', '/register']) {
-            expect(String(router.resolve(pathname).matched[0].components.default)).toContain('AuthLayout');
+        for (const pathname of ['/login', '/register', '/company-invitation', '/missing-route']) {
+            expect(String(router.resolve(pathname).matched[0].components.default)).toContain('PublicLayout');
         }
-        expect(String(router.resolve('/missing-route').matched[0].components.default)).toContain('ErrorLayout');
         expect(routes.filter((r) => r.meta?.cabinet).map((r) => r.meta.cabinet).sort()).toEqual(['admin', 'candidate', 'employer']);
     });
 });

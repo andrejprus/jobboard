@@ -4,6 +4,7 @@ import UiEmptyState from '@/components/feedback/UiEmptyState.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
 import { useLanguageStore } from '@/stores/language';
+import { formatDate, formatNumber } from '@/localization/format';
 import type { OfferPageMeta, OfferVersion } from '@/modules/offers/types/offer';
 
 defineProps<{ offers: OfferVersion[]; meta: OfferPageMeta; busy?: boolean }>();
@@ -11,11 +12,9 @@ const emit = defineEmits<{ page: [page: number] }>();
 defineSlots<{ actions?: (props: { offer: OfferVersion }) => unknown }>();
 const language = useLanguageStore();
 const label = (key: string) => language.text(`offers.${key}`);
-const pageLabel = (page: number) => `${label('page')} ${page}`;
-
-function date(value: string) {
-    return new Intl.DateTimeFormat(language.current, { dateStyle: 'medium' }).format(new Date(`${value}T00:00:00`));
-}
+const number = (value: number) => formatNumber(value, undefined, language.current);
+const pageLabel = (page: number) => `${label('page')} ${number(page)}`;
+const date = (value: string) => formatDate(value, { dateStyle: 'medium' }, language.current);
 </script>
 
 <template>
@@ -27,7 +26,7 @@ function date(value: string) {
                 <UiStatusBadge :status="offer.status" :label="label(`status.${offer.status}`)" />
             </div>
             <p class="text-sm text-secondary">
-                {{ label('version') }} {{ offer.version }} ·
+                {{ label('version') }} {{ number(offer.version) }} ·
                 {{ label('deadline') }} <time :datetime="offer.expires_on">{{ date(offer.expires_on) }}</time>
             </p>
             <RichTextContent :value="offer.terms_document ?? offer.terms" class="text-sm text-strong" />

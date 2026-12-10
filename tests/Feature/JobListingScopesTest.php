@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Models\JobCategories\Category;
 use App\Models\Companies\Company;
-use App\Models\Jobs\JobListing;
+use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
+use App\Models\Jobs\JobListing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

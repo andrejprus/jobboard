@@ -15,6 +15,7 @@ return [
         'created' => 'Administrator :email created with level :level.',
     ],
     'geography' => [
+        'country' => 'Limit the operation to one ISO alpha-2 country code from the dataset',
         'description' => 'Validate and import a geography dataset with a per-country change report',
         'path' => 'Prepared dataset directory, or empty staging directory with --refresh',
         'refresh' => 'Prepare a fresh dataset from the upstream sources',
@@ -61,6 +62,7 @@ return [
         'description' => 'Measure direct translation coverage using installed files and published SQLite overrides',
         'locale' => 'Restrict to one registered locale',
         'missing' => 'List missing keys',
+        'strict' => 'Fail if a selected locale has missing translations',
     ],
     'exchange' => [
         'locale' => 'Registered target locale',
@@ -85,6 +87,8 @@ return [
         'json' => 'Print references and findings as JSON',
         'write_usage' => 'Generate the source location registry',
         'check_usage' => 'Check the generated source location registry',
+        'all' => 'Also check direct coverage for every active locale',
+        'operation_conflict' => 'Select a locale or a complete catalog operation.',
     ],
     'resumes' => [
         'description' => 'Move legacy resume files to the private disk and verify application and version references',

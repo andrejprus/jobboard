@@ -5,6 +5,14 @@ import { legalDocuments } from '@/modules/public/nav'
 import { discoveryRoots } from '@/modules/jobs/utils/discoveryRoutes'
 import { LEGACY_REDIRECTS } from '@/modules/audiences'
 
+const errorPage = globalThis.document?.getElementById('http-error');
+export const initialHttpError = errorPage ? {
+    path: globalThis.location.pathname,
+    status: errorPage.dataset.status,
+    message: errorPage.querySelector('p')?.textContent,
+    locale: globalThis.document.documentElement.lang,
+} : null;
+
 // meta.requiresAuth: any logged-in user; meta.cabinet: only users of that cabinet ('admin' |
 // 'employer' | 'candidate', implies auth, set once on the cabinet's root route and inherited by
 // its children); meta.ability: an ability the server must have granted; meta.role: only users
@@ -31,7 +39,7 @@ const discoveryRoutes = Object.entries(discoveryRoots).flatMap(([root, config]) 
     ];
 });
 
-// Everything public lives under PublicLayout (header, footer); each cabinet brings its own layout.
+// Public, identity and not-found pages use one layout. Cabinets add their workspace controls.
 export const routes = [
     {
         path: '/',
@@ -46,36 +54,30 @@ export const routes = [
             { path: 'candidates/:id', name: 'candidate-public', component: () => import('../modules/candidate-profile/pages/CandidateDetail.vue') },
             { path: 'about', name: 'about', component: () => import('../modules/public/pages/AboutView.vue') },
             { path: 'contact', name: 'contact', component: () => import('../modules/public/pages/ContactView.vue') },
+            { path: 'faq', name: 'faq', component: () => import('../modules/public/pages/FaqView.vue') },
             { path: 'changelog', name: 'changelog', component: () => import('@/modules/public/pages/ChangelogView.vue') },
             ...legalDocuments.map(({ slug, labelKey }) => ({
                 path: slug, name: slug, props: { slug, labelKey },
                 component: () => import('@/modules/public/pages/LegalDocumentView.vue'),
             })),
             ...legacyRoutes,
-        ],
-    },
-    {
-        path: '/',
-        component: () => import('@/components/layouts/AuthLayout.vue'),
-        children: [
-            { path: 'company-invitation', name: 'company-invitation', component: () => import('../modules/companies/pages/CompanyInvitationView.vue') },
-            { path: 'login', name: 'login', component: () => import('../modules/identity/pages/LoginView.vue'), meta: { guestOnly: true } },
-            { path: 'register', name: 'register', component: () => import('../modules/identity/pages/RegisterView.vue'), meta: { guestOnly: true } },
-            { path: 'register/candidate', name: 'register-candidate', component: () => import('../modules/identity/pages/RegisterView.vue'), props: { audience: 'candidate' }, meta: { guestOnly: true } },
-            { path: 'register/employer', name: 'register-employer', component: () => import('../modules/identity/pages/RegisterView.vue'), props: { audience: 'employer' }, meta: { guestOnly: true } },
-            { path: 'forgot-password', name: 'forgot-password', component: () => import('../modules/identity/pages/ForgotPasswordView.vue'), meta: { guestOnly: true } },
-            { path: 'reset-password/:token', name: 'reset-password', component: () => import('../modules/identity/pages/ResetPasswordView.vue') },
-            { path: 'email/verify', name: 'verify-email', component: () => import('../modules/identity/pages/VerifyEmailView.vue'), meta: { requiresAuth: true } },
-            { path: 'email/verified', name: 'email-verified', component: () => import('../modules/identity/pages/VerifyEmailView.vue'), props: { verified: true } },
-            { path: 'account/sessions', name: 'account-sessions', component: () => import('../modules/identity/pages/SessionsView.vue'), meta: { requiresAuth: true } },
-            { path: 'account/security', name: 'account-security', component: () => import('../modules/identity/pages/AccountSecurityView.vue'), meta: { requiresAuth: true } },
-        ],
-    },
-    {
-        path: '/:pathMatch(.*)*',
-        component: () => import('@/components/layouts/ErrorLayout.vue'),
-        children: [
-            { path: '', name: 'not-found', component: () => import('../modules/public/pages/NotFoundView.vue') },
+            ...[
+                { path: 'company-invitation', name: 'company-invitation', component: () => import('../modules/companies/pages/CompanyInvitationView.vue') },
+                { path: 'login', name: 'login', component: () => import('../modules/identity/pages/LoginView.vue'), meta: { guestOnly: true } },
+                { path: 'register', name: 'register', component: () => import('../modules/identity/pages/RegisterView.vue'), meta: { guestOnly: true } },
+                { path: 'register/candidate', name: 'register-candidate', component: () => import('../modules/identity/pages/RegisterView.vue'), props: { audience: 'candidate' }, meta: { guestOnly: true } },
+                { path: 'register/employer', name: 'register-employer', component: () => import('../modules/identity/pages/RegisterView.vue'), props: { audience: 'employer' }, meta: { guestOnly: true } },
+                { path: 'forgot-password', name: 'forgot-password', component: () => import('../modules/identity/pages/ForgotPasswordView.vue'), meta: { guestOnly: true } },
+                { path: 'reset-password/:token', name: 'reset-password', component: () => import('../modules/identity/pages/ResetPasswordView.vue') },
+                { path: 'email/verify', name: 'verify-email', component: () => import('../modules/identity/pages/VerifyEmailView.vue'), meta: { requiresAuth: true } },
+                { path: 'email/verified', name: 'email-verified', component: () => import('../modules/identity/pages/VerifyEmailView.vue'), props: { verified: true } },
+                { path: 'account/sessions', name: 'account-sessions', component: () => import('../modules/identity/pages/SessionsView.vue'), meta: { requiresAuth: true } },
+                { path: 'account/security', name: 'account-security', component: () => import('../modules/identity/pages/AccountSecurityView.vue'), meta: { requiresAuth: true } },
+            ].map((route) => ({ ...route, meta: { ...route.meta, identityPage: true } })),
+            {
+                path: ':pathMatch(.*)*', name: 'not-found', component: () => import('../modules/public/pages/NotFoundView.vue'),
+                props: (route) => ({ httpError: initialHttpError?.path === route.path ? initialHttpError : null }),
+            },
         ],
     },
     ...adminRoutes,

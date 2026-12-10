@@ -120,7 +120,8 @@ function open(row: unknown, field: DictionaryField) {
           </div>
         </form>
       </UiCard>
-      <UiDataTable v-model:page="page" :columns="columns" :rows="entries.data.value?.data ?? []" row-key="id"
+      <UiDataTable table-key="admin.dictionary-translations" v-model:page="page" :columns="columns" :rows="entries.data.value?.data ?? []" row-key="id"
+        :row-label="(row: unknown) => entry(row).name"
         :caption="t('admin.translations.dictionaries.title')" :last-page="entries.data.value?.meta.last_page ?? 1"
         :total="entries.data.value?.meta.total" :loading="entries.isPending.value && entries.isFetching.value"
         :error="entries.error.value ? errorMessage(entries.error.value) : ''" :empty-title="t('admin.translations.empty')"

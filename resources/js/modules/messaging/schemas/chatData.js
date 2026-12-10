@@ -1,5 +1,11 @@
 import { formatDate, formatNumber } from '@/localization/format';
 
+export const messageBodyLimit = 10000;
+
+export function messageBodyLength(body) {
+    return [...body.trim()].length;
+}
+
 export const uploadLimits = {
     each: 10 * 1024 * 1024,
     total: 50 * 1024 * 1024,
@@ -21,8 +27,11 @@ export function attachmentError(files, translate) {
     if (files.reduce((total, file) => total + file.size, 0) > uploadLimits.total) return translate('messages.attachments.totalLimit');
     for (const file of files) {
         const values = { name: file.name };
-        const extension = file.name.split('.').at(-1).toLowerCase();
-        if (!Object.hasOwn(fileTypes, extension) || (file.type && fileTypes[extension] !== file.type)) {
+        const extension = file.name.slice(file.name.lastIndexOf('.') + 1).toLowerCase();
+        const reportedType = file.type;
+        const supportedType = !reportedType || reportedType === 'application/octet-stream' || reportedType === fileTypes[extension]
+            || (extension === 'docx' && reportedType === 'application/zip');
+        if (!file.name.includes('.') || !Object.hasOwn(fileTypes, extension) || !supportedType) {
             return translate('messages.attachments.invalidType', undefined, values);
         }
         if (file.size === 0) return translate('messages.attachments.emptyFile', undefined, values);

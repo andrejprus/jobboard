@@ -16,33 +16,81 @@ final class ScreeningQuestions
 
     public const MAX_ABSOLUTE_NUMBER = 1_000_000_000;
 
+    public static function publicPayload(array $definitions, bool $preserveLegacyStrings): array
+    {
+        $questions = [];
+        foreach ($definitions as $index => $question) {
+            if (is_string($question)) {
+                $questions[] = $preserveLegacyStrings ? $question : self::legacyQuestion($question, $index);
+            } elseif (is_array($question) && is_string($question['label'] ?? null) && is_string($question['type'] ?? null)
+                && ScreeningQuestionType::tryFrom($question['type']) !== null) {
+                $questions[] = self::projectStructuredQuestion($question, $index);
+            }
+        }
+
+        return $questions;
+    }
+
     public static function publicDefinition(array $definitions): array
     {
         $questions = [];
         foreach ($definitions as $index => $question) {
             if (is_string($question)) {
-                $questions[] = [
-                    'id' => $index, 'label' => $question, 'type' => ScreeningQuestionType::Textarea->value,
-                    'required' => false, 'max_length' => self::MAX_ANSWER_LENGTH,
-                ];
+                $questions[] = self::legacyQuestion($question, $index);
             } elseif (is_array($question)) {
-                $type = is_string($question['type'] ?? null) ? ScreeningQuestionType::tryFrom($question['type']) : null;
-                $questions[] = [
-                    'id' => $question['id'] ?? $index,
-                    'label' => $question['label'],
-                    'type' => $question['type'],
-                    'required' => (bool) ($question['required'] ?? false),
-                    ...Arr::only($question, match ($type) {
-                        ScreeningQuestionType::Number => ['min', 'max'],
-                        ScreeningQuestionType::Single, ScreeningQuestionType::Multiple => ['choices'],
-                        ScreeningQuestionType::Text, ScreeningQuestionType::Textarea => ['max_length'],
-                        default => [],
-                    }),
-                ];
+                $questions[] = self::structuredQuestion($question, $index);
             }
         }
 
         return $questions;
+    }
+
+    private static function legacyQuestion(string $label, int|string $index): array
+    {
+        return [
+            'id' => $index, 'label' => $label, 'type' => ScreeningQuestionType::Textarea->value,
+            'required' => false, 'max_length' => self::MAX_ANSWER_LENGTH,
+        ];
+    }
+
+    private static function structuredQuestion(array $question, int|string $index): array
+    {
+        $type = is_string($question['type'] ?? null) ? ScreeningQuestionType::tryFrom($question['type']) : null;
+
+        return [
+            'id' => $question['id'] ?? $index,
+            'label' => $question['label'],
+            'type' => $question['type'],
+            'required' => (bool) ($question['required'] ?? false),
+            ...Arr::only($question, match ($type) {
+                ScreeningQuestionType::Number => ['min', 'max'],
+                ScreeningQuestionType::Single, ScreeningQuestionType::Multiple => ['choices'],
+                ScreeningQuestionType::Text, ScreeningQuestionType::Textarea => ['max_length'],
+                default => [],
+            }),
+        ];
+    }
+
+    private static function projectStructuredQuestion(array $question, int|string $index): array
+    {
+        $fields = self::structuredQuestion($question, $index);
+        if (! is_int($fields['id']) && ! is_string($fields['id'])) {
+            $fields['id'] = $index;
+        }
+        foreach (['min', 'max', 'max_length'] as $limit) {
+            if (isset($fields[$limit]) && ! is_numeric($fields[$limit])) {
+                unset($fields[$limit]);
+            }
+        }
+        if (isset($fields['max_length'])) {
+            $fields['max_length'] = (int) $fields['max_length'];
+        }
+        if (array_key_exists('choices', $fields)) {
+            $choices = is_array($fields['choices']) ? array_filter($fields['choices'], 'is_string') : [];
+            $fields['choices'] = array_slice(array_values($choices), 0, self::MAX_CHOICES);
+        }
+
+        return $fields;
     }
 
     public static function validateAnswers(array $definitions, array $answers): array

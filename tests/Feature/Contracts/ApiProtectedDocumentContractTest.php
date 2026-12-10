@@ -4,9 +4,9 @@ namespace Tests\Feature\Contracts;
 
 use App\Models\Applications\Application;
 use App\Models\Audit\AuditLog;
-use App\Models\Resumes\Resume;
 use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Jobs\JobListing;
+use App\Models\Resumes\Resume;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;

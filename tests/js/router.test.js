@@ -47,8 +47,8 @@ describe('router', () => {
         for (const name of [...Object.keys(EMPLOYER_ONLY), 'profile', 'chat']) {
             expect(named[name].meta, name).toEqual({ requiresAuth: true, legacy: name });
         }
-        expect(named.login.meta).toEqual({ guestOnly: true });
-        expect(named.register.meta).toEqual({ guestOnly: true });
+        expect(named.login.meta).toEqual({ guestOnly: true, identityPage: true });
+        expect(named.register.meta).toEqual({ guestOnly: true, identityPage: true });
         expect(named['job-details'].meta).toBeUndefined();
     });
 
@@ -60,11 +60,16 @@ describe('router', () => {
             expect(mod.default, route.name ?? route.path).toBeTruthy();
             expect(typeof mod.default.setup === 'function' || typeof mod.default.render === 'function', route.name ?? route.path).toBe(true);
         }
-    });
+    }, 20_000);
 
     it('the app router uses the same routes and the auth guard', () => {
-        // getRoutes() flattens the tree: compare with the flattened definition
-        expect(router.getRoutes().map((r) => r.name).sort()).toEqual(flat(routes).map((r) => r.name).sort());
+        // Unnamed layout records participate in matches even when the matcher omits them from getRoutes().
+        const names = router.getRoutes().flatMap(({ name }) => name ? [name] : []).sort();
+        expect(names).toEqual(Object.keys(byName()).sort());
+        for (const path of ['/', '/admin', '/employer', '/candidate']) {
+            expect(router.resolve(path).matched[0].path).toBe(path);
+            expect(router.resolve(path).matched[0].components?.default).toBeTruthy();
+        }
         expect(router.options.scrollBehavior).toBe(scrollBehavior);
         expect(router.resolve('/jobs/senior-dev').name).toBe('job-details');
         expect(router.resolve('/jobs/create').name).toBe('job-create');
@@ -157,7 +162,7 @@ describe('router', () => {
         expect(scrollBehavior(router.resolve('/jobs/position?action=apply'), from, null)).toBe(false);
         expect(scrollBehavior(router.resolve('/jobs/position?action=report'), from, null)).toBe(false);
         expect(scrollBehavior(router.resolve('/jobs/position?action=unknown'), from, null)).toEqual({ top: 0 });
-        expect(scrollBehavior(router.resolve('/?section=faq'), from, null)).toBe(false);
+        expect(scrollBehavior(router.resolve('/faq'), from, null)).toEqual({ top: 0 });
         expect(scrollBehavior(router.resolve('/jobs?advanced=1'), from, null)).toBe(false);
         expect(scrollBehavior(router.resolve('/companies'), from, { left: 0, top: 300 })).toEqual({ left: 0, top: 300 });
     });

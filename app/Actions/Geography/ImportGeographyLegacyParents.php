@@ -2,10 +2,9 @@
 
 namespace App\Actions\Geography;
 
+use App\Services\Geography\ImportGeographyDataset;
 use App\Support\Geography\GeographyNames;
 use App\Support\Geography\ImportGeographyAttributes;
-use App\Services\Geography\ImportGeographyDataset;
-
 use Illuminate\Support\Collection;
 use RuntimeException;
 

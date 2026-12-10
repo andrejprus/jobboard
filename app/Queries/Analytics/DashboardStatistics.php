@@ -3,6 +3,9 @@
 namespace App\Queries\Analytics;
 
 use App\Enums\Analytics\DashboardPeriod;
+use App\Enums\Applications\ApplicationStatus;
+use App\Enums\Companies\CompanyVerificationStatus;
+use App\Enums\Moderation\ReportStatus;
 use App\Filters\Geography\LocationFilters;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
@@ -90,13 +93,13 @@ final class DashboardStatistics
         $submitted = (clone $applications)->whereNotNull('resume_path')->count();
 
         $hireIds = Schema::hasTable('recruitment_stage_transitions')
-            ? DB::table('recruitment_stage_transitions')->where('public_status', \App\Enums\Applications\ApplicationStatus::Hired)
+            ? DB::table('recruitment_stage_transitions')->where('public_status', ApplicationStatus::Hired)
                 ->when($start, fn (Builder $q) => $q->where('created_at', '>=', $start))
                 ->select('application_id')
             : null;
 
         $totalHires = (clone $applications)->where(fn (Builder $q) => $q
-            ->where('status', \App\Enums\Applications\ApplicationStatus::Hired)
+            ->where('status', ApplicationStatus::Hired)
             ->when($hireIds, fn (Builder $withRecordedHires) => $withRecordedHires->orWhereIn('applications.id', $hireIds)))->count();
 
         return [
@@ -105,7 +108,7 @@ final class DashboardStatistics
                 'companies' => (clone $companies)->count(),
                 'companies_pending' => (clone $companies)->leftJoin('company_admin_reviews', 'company_admin_reviews.company_id', '=', 'companies.id')
                     ->whereNull('verified_at')
-                    ->where(fn (Builder $q) => $q->whereNull('company_admin_reviews.status')->orWhereIn('company_admin_reviews.status', [\App\Enums\Companies\CompanyVerificationStatus::Pending, \App\Enums\Companies\CompanyVerificationStatus::DocumentsRequested]))->count(),
+                    ->where(fn (Builder $q) => $q->whereNull('company_admin_reviews.status')->orWhereIn('company_admin_reviews.status', [CompanyVerificationStatus::Pending, CompanyVerificationStatus::DocumentsRequested]))->count(),
                 ...$jobTotals,
                 'applications' => (clone $applications)->count(),
                 'submitted_resumes' => $submitted,
@@ -114,7 +117,7 @@ final class DashboardStatistics
                         ->when($start, fn (Builder $q) => $q->where('created_at', '>=', $start))->count()
                     : null,
                 'hires' => $totalHires,
-                'reports_open' => $reports->where('status', \App\Enums\Moderation\ReportStatus::Open)->count(),
+                'reports_open' => $reports->where('status', ReportStatus::Open)->count(),
             ],
             'registrations' => $registrations,
             'registration_trend' => $months,

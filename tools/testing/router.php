@@ -24,7 +24,27 @@ $file = realpath($public.rawurldecode($uri ?: '/'));
 if (is_string($file) && is_file($file) && (
     str_starts_with($file, $public.'/build/') || $file === $public.'/favicon.png'
 )) {
+    if (getenv('JOBBOARD_LAB_COMPRESSION') === '1') {
+        $type = match (pathinfo($file, PATHINFO_EXTENSION)) {
+            'js' => 'text/javascript',
+            'css' => 'text/css',
+            'svg' => 'image/svg+xml',
+            default => null,
+        };
+        if ($type !== null) {
+            header('Content-Type: '.$type);
+            ob_start('ob_gzhandler');
+            readfile($file);
+
+            return true;
+        }
+    }
+
     return false;
+}
+
+if (getenv('JOBBOARD_LAB_COMPRESSION') === '1') {
+    ob_start('ob_gzhandler');
 }
 
 require $root.'/vendor/autoload.php';

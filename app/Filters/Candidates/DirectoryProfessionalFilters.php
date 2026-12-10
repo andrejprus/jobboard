@@ -2,10 +2,10 @@
 
 namespace App\Filters\Candidates;
 
+use App\Enums\CandidateProfiles\LanguageProficiency;
 use App\Filters\BooleanSearch;
 use App\Models\Companies\Company;
 use App\Models\Resumes\ResumeGrant;
-use App\Enums\CandidateProfiles\LanguageProficiency;
 use App\Services\Settings\CandidateVisibility;
 use Illuminate\Database\Eloquent\Builder;
 

@@ -1,6 +1,6 @@
 <script setup>
 import { ExportFormat, RecruitmentMetric, RecruitmentReportGroup } from '@/generated/enums';
-import { FormDatePicker, FormField, FormSelect } from '@/components/forms';
+import { FormCheckbox, FormDatePicker, FormField, FormSelect } from '@/components/forms';
 import { loadRecruitmentReport } from '@/modules/reports/api';
 import { useLanguageStore } from '@/stores/language';
 import { computed, reactive, ref } from 'vue';
@@ -9,7 +9,7 @@ import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
 import { panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
 
-const { data, loading, error, load, params } = useWorkspaceData('/analytics');
+const { data, loading, error, errorState, load, params } = useWorkspaceData('/analytics');
 const { data: jobs } = useWorkspaceData('/jobs', { filters: () => ({ per_page: 50 }) });
 const { saving, notice, problem, submit } = useOperation();
 const draft = reactive({ from: '', to: '', job_id: '', group: RecruitmentReportGroup.Summary });
@@ -64,7 +64,7 @@ function preview() {
 
 <template>
   <PageHeader :title="uiText('employer.ui.report-builder')" :description="uiText('employer.reports.intro')" />
-  <WorkspaceStatus :loading="loading" :error="error" @retry="load">
+  <WorkspaceStatus layout="form" :loading="loading" :error="error" :error-state="errorState" @retry="load">
     <div v-if="data" class="grid items-start gap-5 xl:layout-report-editor">
       <form :class="panel" class="space-y-4" @submit.prevent="preview">
         <div class="grid gap-3 sm:grid-cols-2">
@@ -79,9 +79,7 @@ function preview() {
         </FormField>
         <fieldset class="grid gap-2 sm:grid-cols-2">
           <legend class="mb-2 text-sm font-semibold">{{ uiText('employer.ui.metrics') }}</legend>
-          <label v-for="[key, label] in allowed" :key="key" class="flex items-start gap-2 text-sm">
-            <input v-model="chosen" type="checkbox" class="mt-1" :value="key">{{ label }}
-          </label>
+          <FormCheckbox v-for="[key, label] in allowed" :key="key" v-model="chosen" class="mt-1" :value="key" :label="label" />
         </fieldset>
         <OperationNotice :notice="notice" :problem="problem" />
         <div class="flex flex-wrap gap-2">

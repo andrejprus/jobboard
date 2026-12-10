@@ -5,7 +5,7 @@ test('an administrator saves skill aliases and search returns the canonical skil
     await signIn(page, 'admin', '/admin/references');
     await page.getByRole('combobox', { name: 'Reference list', exact: true }).selectOption('skills');
     await page.getByRole('button', { name: 'Add entry', exact: true }).click();
-    await page.getByLabel('Name', { exact: true }).fill('Browser accessibility');
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Browser accessibility');
     await page.getByLabel('Skill synonyms', { exact: true }).fill('Inclusive Web\nAccessible UI');
 
     const saved = page.waitForResponse((response) => response.request().method() === 'POST' && response.url().endsWith('/api/v1/admin/references/skills'));

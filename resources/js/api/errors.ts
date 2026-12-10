@@ -70,3 +70,16 @@ export function apiValidationErrors(error: unknown): Fields {
     const response = object(object(error)?.response);
     return response?.status === 422 ? problem(response.data).errors : {};
 }
+
+export function readFailure(error: unknown, online = typeof navigator === 'undefined' || navigator.onLine) {
+    const response = object(object(error)?.response);
+    const status = error instanceof ApiError ? error.status : response?.status;
+    if (status === 401 || status === 403) return { state: 'forbidden', retain: false } as const;
+    if (status === 404 || status === 410) return { state: 'not-found', retain: false } as const;
+    if (status === undefined && !online) return { state: 'offline', retain: true } as const;
+    const transient = error instanceof ApiError
+        ? error.kind === 'network' || error.kind === 'timeout'
+        : isAxiosError(error) && !error.response && error.code !== 'ERR_CANCELED';
+    const retain = transient || status === 408 || status === 429 || (typeof status === 'number' && status >= 500);
+    return { state: 'error', retain } as const;
+}

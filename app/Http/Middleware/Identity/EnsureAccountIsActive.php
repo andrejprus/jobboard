@@ -2,8 +2,8 @@
 
 namespace App\Http\Middleware\Identity;
 
-use App\Exceptions\Identity\AccountSuspended;
 use App\Exceptions\ApiProblem;
+use App\Exceptions\Identity\AccountSuspended;
 use App\Services\Identity\BrowserSessions;
 use Closure;
 use Illuminate\Http\Request;

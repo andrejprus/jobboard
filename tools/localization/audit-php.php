@@ -124,6 +124,10 @@ function translationArgument(Node $node): ?Expr
         && in_array($node->name->toString(), ['get', 'choice'], true)) {
         return $node->args[0]->value ?? null;
     }
+    if ($node instanceof Expr\MethodCall && $node->name instanceof Node\Identifier && $node->name->toString() === 'translate'
+        && $node->var instanceof Expr\FuncCall && $node->var->name instanceof Expr\Variable && $node->var->name->name === 'fail') {
+        return $node->var->args[0]->value ?? null;
+    }
 
     return null;
 }
@@ -168,6 +172,10 @@ function displayStrings(?Expr $expression): iterable
 {
     if ($expression instanceof Scalar\String_) {
         yield $expression;
+    } elseif ($expression instanceof Expr\Array_) {
+        foreach ($expression->items as $item) {
+            yield from displayStrings($item->value);
+        }
     } elseif ($expression instanceof Scalar\InterpolatedString) {
         foreach ($expression->parts as $part) {
             if ($part instanceof Node\InterpolatedStringPart) {
@@ -219,6 +227,17 @@ function reportDisplayFields(Expr\Array_ $fields, string $file, array &$errors, 
 
 function outputExpression(Node $node, bool $console): ?Expr
 {
+    if ($node instanceof Expr\FuncCall && $node->name instanceof Expr\Variable && $node->name->name === 'fail') {
+        $argument = $node->args[0]->value ?? null;
+
+        return $argument instanceof Expr\BinaryOp\Concat && preg_match('/^[a-z][\w-]*(?:\.[\w-]+)*\.\*$/D', translationPattern($argument))
+            ? null : $argument;
+    }
+    if ($node instanceof Expr\StaticCall && $node->class instanceof Node\Name
+        && $node->class->getLast() === 'ValidationException'
+        && $node->name instanceof Node\Identifier && $node->name->toString() === 'withMessages') {
+        return $node->args[0]->value ?? null;
+    }
     if ($node instanceof Expr\FuncCall && $node->name instanceof Node\Name
         && in_array(strtolower($node->name->toString()), ['abort', 'abort_if', 'abort_unless'], true)) {
         $index = $node->name->toString() === 'abort' ? 1 : 2;
@@ -268,6 +287,10 @@ foreach ([$root.'/app', $root.'/routes', $root.'/config', $root.'/bootstrap', $r
             }
 
             reportDisplay(outputExpression($call, $console), $file, $errors);
+            if ($call instanceof Expr\MethodCall && $call->name instanceof Node\Identifier
+                && $call->name->toString() === 'action' && isset($call->args[1])) {
+                reportDisplay($call->args[0]->value, $file, $errors);
+            }
             if (($call instanceof Expr\MethodCall || $call instanceof Expr\StaticCall) && $call->name instanceof Node\Identifier
                 && $call->name->toString() === 'json' && ($call->args[0]->value ?? null) instanceof Expr\Array_) {
                 reportDisplayFields($call->args[0]->value, $file, $errors, ['message', 'detail', 'title', 'description']);

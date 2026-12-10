@@ -3,7 +3,6 @@ import { computed } from 'vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
-import { formatNumber } from '@/localization/format';
 import { useLanguageStore } from '@/stores/language';
 import CompanyDirectoryCard from '../components/CompanyDirectoryCard.vue';
 import CompanyDirectoryFilters from '../components/CompanyDirectoryFilters.vue';
@@ -28,7 +27,7 @@ const canRetry = computed(() => Object.keys(fieldErrors.value).length === 0);
             <template v-else>
                 <p v-if="loading" class="text-sm text-secondary" role="status">{{ t('common.ui.loading') }}</p>
                 <p v-else class="text-sm text-secondary" role="status">
-                    {{ t('company.directory.total', undefined, { count: formatNumber(result?.meta.total ?? 0, {}, language.current) }) }}
+                    {{ t('company.directory.total', undefined, { count: result?.meta.total ?? 0 }) }}
                 </p>
                 <StateBlock v-if="!loading && page > lastPage" :action-label="t('jobs.search.previous')" @action="changePage(lastPage)" />
                 <StateBlock v-else-if="!loading && !companies.length" :title="t(filtered ? 'company.directory.noMatches' : 'company.ui.no-companies-yet')"

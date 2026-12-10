@@ -9,8 +9,8 @@ use App\Models\Resumes\ResumeGrant;
 use App\Models\Resumes\ResumeVersion;
 use App\Models\Users\User;
 use App\Queries\Resumes\CandidateResumes;
-use App\Services\Settings\CandidateVisibility;
 use App\Services\Notifications\CandidateActivity;
+use App\Services\Settings\CandidateVisibility;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 

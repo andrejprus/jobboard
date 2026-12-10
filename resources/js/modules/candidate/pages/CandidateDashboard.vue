@@ -19,7 +19,7 @@ import { card, day, link, moment, primary, useCandidateResource } from '@/compos
 
 const auth = useAuthStore();
 const { text: t } = useLanguageStore();
-const { data, busy, error, refresh } = useCandidateResource(() => loadCandidateDashboard());
+const { data, busy, error, errorState, refresh } = useCandidateResource(() => loadCandidateDashboard());
 const metrics = [
     { key: 'active_applications', icon: 'documents', label: 'candidate.dashboard.activeApplications', to: { name: 'candidate.applications', query: { status_group: 'active' } } },
     { key: 'in_review', icon: 'view', label: 'candidate.status.reviewed', to: { name: 'candidate.applications', query: { status_group: 'in_review' } } },
@@ -81,8 +81,8 @@ function updateFavorites(id, saved) {
         <template #actions><RouterLink to="/candidate/jobs" :class="primary">{{ t('navigation.candidate.jobs') }}</RouterLink></template>
     </PageHeader>
 
-    <StateBlock v-if="busy" state="loading" />
-    <StateBlock v-else-if="error" state="error" :message="error" :action-label="t('jobs.search.retry')" @action="refresh()" />
+    <StateBlock v-if="busy" state="loading" layout="dashboard" />
+    <StateBlock v-else-if="error" :state="errorState" :message="error" :action-label="t('jobs.search.retry')" @action="refresh()" />
     <template v-else-if="data">
         <section class="grid gap-4 lg:layout-candidate-dashboard">
             <UiCard variant="muted" padding="lg" aria-labelledby="candidate-dashboard-completion">

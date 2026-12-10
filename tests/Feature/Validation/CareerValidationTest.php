@@ -3,8 +3,8 @@
 namespace Tests\Feature\Validation;
 
 use App\Models\CandidateProfiles\ProfileEntry;
-use App\Models\Resumes\Resume;
 use App\Models\JobCategories\Category;
+use App\Models\Resumes\Resume;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;

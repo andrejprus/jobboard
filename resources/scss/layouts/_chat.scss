@@ -1,0 +1,24 @@
+@layer components {
+  .chat-workspace {
+    block-size: calc(var(--ui-available-block-size) - var(--ui-chat-wide-offset) - var(--ui-chat-compact-offset));
+    min-block-size: var(--ui-chat-compact-min-height);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .chat-workspace--wide {
+    block-size: calc(var(--ui-available-block-size) - var(--ui-chat-wide-offset));
+    min-block-size: var(--ui-chat-wide-min-height);
+    grid-template-columns: minmax(var(--ui-chat-inbox-width), 0.9fr) minmax(0, 2fr) minmax(var(--ui-chat-details-width), 0.8fr);
+
+    > :not(:first-child) { border-inline-start: var(--ui-border-width) solid var(--ui-color-border); }
+  }
+
+  .chat-feed { overflow-anchor: none; }
+  .chat-composer { max-block-size: 60%; }
+
+  html[data-keyboard-open='true'] .chat-workspace {
+    block-size: calc(var(--ui-available-block-size) - var(--ui-workspace-topbar-height));
+    min-block-size: 0;
+    scroll-margin-block-start: var(--ui-space-2);
+  }
+}

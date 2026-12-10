@@ -1,9 +1,12 @@
 <script setup>
+import '../../../scss/layouts/_workspaces.scss';
 import UiContainer from '@/components/ui/UiContainer.vue';
 import { useWorkspaceIndicators } from '@/composables/useWorkspaceIndicators';
+import NotificationBell from '@/components/notifications/NotificationBell.vue';
 import WorkspaceNavigationSearch from '@/components/navigation/WorkspaceNavigationSearch.vue';
-import { usePlatformUiStore } from '@/stores/platformUi';
-import LanguageSelect from '@/components/navigation/LanguageSelect.vue';
+import { usePlatformUi } from '@/composables/usePlatformUi';
+import Footer from '@/components/navigation/Footer.vue';
+import PublicHeader from '@/components/navigation/PublicHeader.vue';
 import { accountSessions } from '@/components/navigation/workspaceLinks';
 import { useLanguageStore } from '@/stores/language';
 const copy = useCopy();
@@ -12,7 +15,6 @@ import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
-import SkipLink from '@/components/navigation/SkipLink.vue';
 import FlashNotice from '@/components/feedback/FlashNotice.vue';
 import { useDisclosure } from '@/composables/useDisclosure';
 import { useAuthStore } from '@/stores/auth';
@@ -33,7 +35,7 @@ const auth = useAuthStore();
 const flash = useFlashStore();
 const route = useRoute();
 const router = useRouter();
-const platform = usePlatformUiStore();
+const platform = usePlatformUi();
 const collapsedOverride = ref(null);
 const collapsed = computed({
     get: () => collapsedOverride.value ?? platform.settings.ui_sidebar_default === 'collapsed',
@@ -67,10 +69,10 @@ const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
-  <div class="candidate-shell workspace-shell" :data-sidebar-collapsed="collapsed">
-    <SkipLink />
+  <div class="candidate-shell workspace-shell flex flex-col" :data-sidebar-collapsed="collapsed">
+    <PublicHeader workspace />
 
-    <header class="candidate-header">
+    <div class="candidate-header">
       <UiContainer size="page" class="flex min-h-14 items-center justify-between gap-2">
         <RouterLink v-slot="{ href, navigate }" to="/candidate" custom>
           <a :href="href" class="candidate-header__brand workspace-brand min-w-0 wrap-anywhere" @click="navigate">{{ language.text('navigation.workspace.candidate', copy.layout.brand) }}</a>
@@ -82,10 +84,8 @@ const { text: uiText } = useLanguageStore();
           <RouterLink v-if="shortcuts.messages" :to="shortcuts.messages.to" :aria-label="language.text('navigation.unreadMessages', undefined, { count: indicators.messages.value })" class="workspace-action relative hidden min-h-9 items-center rounded-md px-2 hover:bg-surface-muted sm:inline-flex">
             <UiIcon :name="shortcuts.messages.icon" size="navigation" /><span v-if="indicators.messages.value" aria-hidden="true" class="absolute end-0 top-0 rounded bg-info-surface text-meta text-info">{{ indicators.messages.value }}</span>
           </RouterLink>
-          <RouterLink v-if="shortcuts.notifications" :to="shortcuts.notifications.to" :aria-label="language.text('navigation.unreadNotifications', undefined, { count: indicators.notifications.value })" class="workspace-action relative inline-flex min-h-9 items-center rounded-md px-2 hover:bg-surface-muted">
-            <UiIcon :name="shortcuts.notifications.icon" size="navigation" /><span v-if="indicators.notifications.value" aria-hidden="true" class="absolute end-0 top-0 rounded bg-info-surface text-meta text-info">{{ indicators.notifications.value }}</span>
-          </RouterLink>
-          <LanguageSelect />
+          <NotificationBell v-if="shortcuts.notifications" audience="candidate"
+                :destination="shortcuts.notifications.to" :unread="indicators.notifications.value" :can-configure="auth.can('settings.own')" />
           <div ref="menuRoot" class="relative">
             <button
               ref="menuToggle"
@@ -111,7 +111,7 @@ const { text: uiText } = useLanguageStore();
         </div>
       </UiContainer>
 
-    </header>
+    </div>
 
     <UiContainer size="page" class="candidate-workspace grid items-start gap-4 pt-4">
       <nav :aria-label="language.text('navigation.candidateArea', copy.layout.navLabel)" id="candidate-sidebar" class="workspace-navigation candidate-sidebar hidden rounded-lg border border-subtle bg-surface p-3 md:block" data-test="tabs">
@@ -154,20 +154,23 @@ const { text: uiText } = useLanguageStore();
       </div>
     </UiContainer>
 
+    <Footer class="candidate-site-footer" />
+
     <nav :aria-label="copy.layout.mobileNavLabel" class="candidate-bottombar workspace-navigation fixed inset-x-0 bottom-0 layer-menu md:hidden" data-test="bottom-bar">
-      <div class="flex">
-      <ul role="list" class="grid min-w-0 flex-1 auto-cols-fr grid-flow-col">
+      <ul role="list" class="grid grid-cols-3 sm:grid-cols-5">
         <li v-for="item in mobileTabs" :key="item.id" class="min-w-0">
           <RouterLink v-slot="{ href, navigate }" :to="item.to" custom>
             <a
               :href="href"
-              class="candidate-bottombar__link workspace-nav-link relative flex h-full min-h-11 flex-col items-center justify-center gap-1 px-1 py-2 text-xs"
+              class="candidate-bottombar__link workspace-nav-link relative flex h-full min-h-11 items-center justify-center px-1 py-1 text-xs"
               :aria-current="isActive(item) ? 'page' : undefined"
               :data-item="item.id"
               @click="navigate"
             >
-              <UiIcon :name="item.icon" size="navigation" />
-              <span class="text-center leading-tight wrap-anywhere">{{ language.text(item.mobileLabelKey) }}</span>
+              <span class="flex min-w-0 items-start gap-1">
+                <UiIcon :name="item.icon" size="inline" />
+                <span class="min-w-0 text-start leading-tight wrap-anywhere">{{ language.text(item.mobileLabelKey) }}</span>
+              </span>
               <span v-if="item.id === 'messages' && indicators.messages.value" class="absolute end-0.5 top-0 rounded bg-info-surface px-1 text-meta text-info">
                 {{ indicators.messages.value < 100 ? indicators.messages.value : '99+' }}<span class="sr-only"> {{ uiText('navigation.ui.unread') }}</span>
               </span>
@@ -175,23 +178,25 @@ const { text: uiText } = useLanguageStore();
             </a>
           </RouterLink>
         </li>
-      </ul>
-      <div ref="moreRoot" class="shrink-0 border-l border-subtle">
-        <button ref="moreToggle" type="button" class="flex h-full min-h-11 min-w-11 flex-col items-center justify-center gap-1 px-2 text-xs font-medium text-info" :class="{ 'bg-info-surface': moreTabs.some(isActive) }" :aria-expanded="moreOpen" aria-controls="candidate-more-menu" @click="flipMore()">
-          <UiIcon name="expand" size="inline" class="rotate-180" />
-          {{ language.text('navigation.candidate.more') }}
-        </button>
-        <div v-if="moreOpen" id="candidate-more-menu" class="absolute inset-x-0 bottom-full workspace-nav-panel overflow-y-auto rounded-t-xl border border-subtle bg-surface p-3 shadow-ui-overlay">
-          <div class="grid grid-cols-2 gap-1">
-            <RouterLink v-for="item in moreTabs" :key="item.id" :to="item.to" :aria-current="isActive(item) ? 'page' : undefined"
-              class="flex min-h-11 items-center gap-2 rounded-md p-2 text-sm text-strong hover:bg-info-surface" @click="hideMore()">
-              <UiIcon :name="item.icon" class="text-info" />
-              {{ language.text(item.labelKey) }}
-            </RouterLink>
+        <li ref="moreRoot" class="col-span-2 min-w-0 border-s border-subtle sm:col-span-1">
+          <button ref="moreToggle" type="button" class="flex h-full min-h-11 w-full items-center justify-center px-2 py-1 text-xs font-medium text-info"
+            :class="{ 'bg-info-surface': moreTabs.some(isActive) }" :aria-expanded="moreOpen" aria-controls="candidate-more-menu" @click="flipMore()">
+            <span class="flex min-w-0 items-start gap-1">
+              <UiIcon name="expand" size="inline" class="rotate-180" />
+              <span class="min-w-0 text-start leading-tight wrap-anywhere">{{ language.text('navigation.candidate.more') }}</span>
+            </span>
+          </button>
+          <div v-if="moreOpen" id="candidate-more-menu" class="absolute inset-x-0 bottom-full workspace-nav-panel overflow-y-auto rounded-t-xl border border-subtle bg-surface p-3 shadow-ui-overlay">
+            <div class="grid grid-cols-2 gap-1">
+              <RouterLink v-for="item in moreTabs" :key="item.id" :to="item.to" :aria-current="isActive(item) ? 'page' : undefined"
+                class="flex min-h-11 items-start gap-2 rounded-md p-2 text-sm text-strong hover:bg-info-surface" @click="hideMore()">
+                <UiIcon :name="item.icon" class="text-info" />
+                <span class="min-w-0 wrap-anywhere">{{ language.text(item.labelKey) }}</span>
+              </RouterLink>
+            </div>
           </div>
-        </div>
-      </div>
-      </div>
+        </li>
+      </ul>
     </nav>
   </div>
 </template>

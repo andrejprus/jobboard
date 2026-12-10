@@ -1,4 +1,5 @@
 <script setup>
+import { FormInput } from '@/components/forms';
 import { ProfileAudience } from '@/generated/enums';
 import { createPrivacyRequest, listPrivacyRequests, loadPrivacySettings, savePrivacySettings, searchPrivacyCompanies } from '@/modules/settings/api';
 import { useLanguageStore } from '@/stores/language';
@@ -148,9 +149,9 @@ async function request(kind) {
                         </button>
                     </li>
                 </ul>
-                <label class="block text-sm font-medium text-strong">{{ uiText('settings.ui.find-a-company') }}
-                    <input v-model="search" type="search" maxlength="150" :class="input" :placeholder="uiText('auth.companyName')" @keydown.enter.prevent="lookup">
-                </label>
+                <FormField :label="uiText('settings.ui.find-a-company')">
+                  <FormInput v-model="search" type="search" maxlength="150" :class="input" :placeholder="uiText('auth.companyName')" @keydown.enter.prevent="lookup" />
+                </FormField>
                 <button type="button" :class="button" :disabled="searches.saving.value || !search.trim()" @click="lookup">{{ uiText('settings.ui.search-companies') }}</button>
                 <p v-if="searches.issue.value" role="alert" class="text-sm text-danger">{{ searches.issue.value }}</p>
                 <p v-if="hasSearched && !results.length" class="text-sm text-secondary">{{ uiText('settings.ui.no-matching-companies') }}</p>

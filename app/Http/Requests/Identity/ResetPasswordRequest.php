@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Identity;
 
-use App\Services\Identity\Passwords;
 use App\Rules\Fields;
+use App\Services\Identity\Passwords;
 use Illuminate\Foundation\Http\FormRequest;
 use SanderMuller\FluentValidation\HasFluentRules;
 

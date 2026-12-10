@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Cabinets;
 
+use App\Enums\Moderation\ReportReason;
+use App\Enums\Moderation\ReportStatus;
+use App\Enums\Moderation\ReportTarget;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
 use App\Models\Moderation\Report;
 use App\Models\Users\User;
-use App\Enums\Moderation\ReportReason;
-use App\Enums\Moderation\ReportStatus;
-use App\Enums\Moderation\ReportTarget;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

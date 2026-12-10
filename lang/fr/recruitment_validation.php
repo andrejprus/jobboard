@@ -7,6 +7,8 @@ return [
         'stage_in_use' => 'Déplacez toutes les candidatures en cours avant de supprimer une étape.',
         'unknown_stage' => 'Choisissez une étape configurée pour cette entreprise.',
         'assignee' => 'Choisissez une personne active dans le recrutement qui a accès à cette offre.',
+        'transition' => 'Cette étape est indisponible pour le statut actuel de la candidature.',
+        'terminal' => 'Cette candidature est clôturée et ne peut pas être déplacée.',
         'withdrawn' => 'Cette candidature a été retirée.',
     ],
     'interview' => [

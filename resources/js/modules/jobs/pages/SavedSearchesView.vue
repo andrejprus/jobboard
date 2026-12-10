@@ -1,5 +1,5 @@
 <script setup>
-import { deleteSavedSearch, listSavedSearches } from '@/modules/jobs/api';
+import { deleteSavedSearch, listSavedSearches } from '@/modules/jobs/api/candidateJobs';
 import { savedSearchLocation } from '@/modules/jobs/utils/searchFilters';
 import { useLanguageStore } from '@/stores/language';
 import PageHeader from '@/components/layouts/PageHeader.vue';
@@ -7,7 +7,7 @@ import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import { button, card, day, link, useCandidateResource, useMutation } from '../../../composables/candidateWorkspace';
 
-const { data, meta, busy, error, refresh } = useCandidateResource((page) => listSavedSearches({ params: { page } }));
+const { data, meta, busy, error, errorState, refresh } = useCandidateResource((page) => listSavedSearches({ params: { page } }));
 const { saving, issue, notice, mutate } = useMutation();
 
 async function remove(id) {
@@ -30,7 +30,7 @@ const { text: uiText } = useLanguageStore();
     <p v-if="issue" role="alert" class="mb-3 text-sm text-danger">{{ issue }}</p>
     <p v-if="notice" role="status" class="mb-3 text-sm text-success">{{ notice }}</p>
     <StateBlock v-if="busy" state="loading" />
-    <StateBlock v-else-if="error" state="error" :message="error" :action-label="uiText('jobs.search.retry')" @action="refresh()" />
+    <StateBlock v-else-if="error" :state="errorState" :message="error" :action-label="uiText('jobs.search.retry')" @action="refresh()" />
     <StateBlock v-else-if="!data?.length" :title="uiText('candidate.ui.no-saved-searches')" :message="uiText('candidate.savedSearches.emptyHint')" />
     <ul v-else class="space-y-3">
         <li v-for="search in data" :key="search.id" :class="card" class="flex flex-wrap items-center justify-between gap-3">

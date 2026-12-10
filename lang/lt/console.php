@@ -15,6 +15,7 @@ return [
         'created' => 'Sukurta administratoriaus paskyra :email, kurios lygis :level.',
     ],
     'geography' => [
+        'country' => 'Taikyti operaciją tik vienai rinkinio šaliai pagal ISO alpha-2 kodą',
         'description' => 'Patikrinti ir importuoti geografinių duomenų rinkinį su pakeitimų pagal šalis ataskaita',
         'path' => 'Parengto rinkinio katalogas arba tuščias darbinis katalogas, kai naudojamas --refresh',
         'refresh' => 'Parengti naują duomenų rinkinį iš pirminių šaltinių',
@@ -61,6 +62,7 @@ return [
         'description' => 'Įvertinti tiesioginių vertimų aprėptį pagal įdiegtas rinkmenas ir paskelbtus SQLite pakeitimus',
         'locale' => 'Apriboti viena registruota lokale',
         'missing' => 'Išvardyti trūkstamus raktus',
+        'strict' => 'Pranešti apie klaidą, jei pasirinktoje lokalėje trūksta vertimų',
     ],
     'exchange' => [
         'locale' => 'Registruota tikslinė lokalė',
@@ -85,6 +87,8 @@ return [
         'json' => 'Pateikti nuorodas ir patikros rezultatus JSON formatu',
         'write_usage' => 'Sugeneruoti naudojimo vietų šaltiniuose registrą',
         'check_usage' => 'Patikrinti sugeneruotą naudojimo vietų šaltiniuose registrą',
+        'all' => 'Papildomai patikrinti visų aktyvių lokalių tiesioginių vertimų aprėptį',
+        'operation_conflict' => 'Pasirinkite lokalę arba viso katalogo patikrą.',
     ],
     'resumes' => [
         'description' => 'Perkelti ankstesnes CV rinkmenas į privačią saugyklą ir patikrinti paraiškų bei versijų nuorodas',

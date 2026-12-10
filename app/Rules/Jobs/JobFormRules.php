@@ -24,6 +24,8 @@ use SanderMuller\FluentValidation\FluentRule;
 
 final class JobFormRules
 {
+    public const MAX_ADDITIONAL_WORKPLACES = 9;
+
     /** @param list<string> $fields */
     public static function schema(array $fields, bool $complete, array $futureDates = []): array
     {
@@ -85,6 +87,14 @@ final class JobFormRules
                 'relocation' => $bool(),
                 'visa_sponsorship' => $bool(),
             ]),
+            'additional_locations' => FluentRule::list()->nullable()->max(self::MAX_ADDITIONAL_WORKPLACES)->each(
+                FluentRule::array(['country', 'region_id', 'city_id', 'city_name'])->children([
+                    'country' => $presence($country()),
+                    'region_id' => Fields::id()->nullable(),
+                    'city_id' => $presence(Fields::id()->distinct()),
+                    'city_name' => Fields::text(120)->nullable(),
+                ])
+            ),
             'required_skill_ids' => $skills(),
             'preferred_skill_ids' => $skills(),
             'languages' => FluentRule::list()->nullable()->max(20)->each(FluentRule::array(['language', 'level', 'required'])->children([

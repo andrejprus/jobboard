@@ -8,6 +8,23 @@ HTTP-граница принимает Form Request. Контроллер пер
 
 Полный набор данных запускает отдельные проверки при публикации сохранённого черновика. Для частичного изменения профиля входные поля проверяются относительно предыдущей записи. Действие объединяет разрешённые изменения с актуальной записью в транзакции. Проверка перехода ATS, сроков собеседования и принадлежности связанных записей сохраняется при записи.
 
+## Form Requests и представления рабочих форм
+
+В действующих маршрутах используются следующие классы относительно `app/Http/Requests`. Представления перечислены по пользовательскому сценарию и его аудитории.
+
+| Сценарий | Form Requests | Представления |
+| --- | --- | --- |
+| Запись и поиск вакансий | `Jobs/StoreJobRequest`, `Jobs/UpdateJobRequest`, `Jobs/PublishJobFormRequest`, `Jobs/JobSearchRequest` | Карточки поиска и представления редактора вакансии |
+| Компании | `Companies/StoreCompanyRequest`, `Companies/UpdateCompanyRequest` | `CompanyWriteResource` и представления для работодателя и публичного сайта |
+| Профиль и каталог кандидатов | `CandidateProfiles/UpdateProfileRequest`, `Candidates/CandidateDirectoryRequest` | `CandidatePrivateResource`, `CandidateDirectoryPageResource` |
+| Резюме | `Resumes/StoreResumeRequest`, `Resumes/UpdateResumeRequest` | `ResumeResource`, `ResumeVersionResource` |
+| Отклики и смена этапа | `Applications/SubmitApplicationRequest`, `AtsPipeline/MoveApplicationRequest` | `SubmittedApplicationResource`, `ApplicationEmployerResource`, `PipelineCardResource` |
+| Интервью | `Interviews/ScheduleInterviewRequest`, `Interviews/UpdateInterviewRequest` | `InterviewResource` и представления календаря |
+| Сообщения | `Messaging/SendChatMessage` | `MessageResource` |
+| Регистрация и вход | `Identity/RegistrationRequest`, `Identity/LoginRequest` | `AuthenticationResource`, `AccountResource` |
+
+`ValidPhoneNumber`, `ValidSalaryRange`, `SafeUrl`, `SupportedLocale`, `ValidCountryCode`, `ValidCurrencyCode` и наборы `CareerFiles` переиспользуются в соответствующих запросах. `ValidCurrencyCode` сверяет код со списком валют с денежной шкалой ISO 4217 из `MinorUnits`. Проверка применяется к структурированным суммам, фильтрам и справочным кодам. Поле отображения `currency` в совместимых `POST /api/jobs` и `PUT /api/jobs/{id}` по действующему контракту принимает трёхсимвольный текст, например `TBD`. [Совместимые контракты](api.md)
+
 ## Правила и вложенные данные
 
 Пишите правила через `FluentRule` и подключайте `HasFluentRules` в запросах, использующих builders. Сохраняйте поддерживаемые Laravel Rules для проверки существующих ограничений и переключателей с особой семантикой. Переиспользуемые builders и индивидуальные правила хранятся в `app/Rules`. Предметные наборы размещаются в подпапках модулей. Builders возвращают новый экземпляр при каждом вызове. Для проверки уже объединённых JSON-записей или схем вне HTTP используйте `RuleSet`.

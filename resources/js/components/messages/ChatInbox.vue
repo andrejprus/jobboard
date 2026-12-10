@@ -1,4 +1,5 @@
 <script setup>
+import UiHeading from '@/components/ui/UiHeading.vue';
 import { useLanguageStore } from '@/stores/language';
 import { ref } from 'vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -21,6 +22,8 @@ const props = defineProps({
 const emit = defineEmits(['retry', 'next', 'previous']);
 const search = defineModel('search', { type: String, default: '' });
 const list = ref(null);
+const language = useLanguageStore();
+const { text: uiText } = language;
 
 function person(thread) {
     return conversationPartner(thread, props.userId);
@@ -44,13 +47,12 @@ function moveFocus(event) {
     links[next]?.focus();
 }
 
-const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
     <aside class="flex min-h-0 min-w-0 flex-col bg-surface" aria-labelledby="chat-inbox-heading" data-test="conversation-list">
         <div class="space-y-3 border-b border-subtle p-4">
-            <h1 id="chat-inbox-heading" class="text-page-title text-strong" tabindex="-1">{{ uiText('navigation.employer.section.messages') }}</h1>
+            <UiHeading as="h1" size="lg" id="chat-inbox-heading" tabindex="-1">{{ uiText('navigation.employer.section.messages') }}</UiHeading>
             <FormInput v-model="search" type="search" :aria-label="uiText('messages.ui.search-conversations')" :placeholder="uiText('messages.ui.search-conversations')" maxlength="150">
                 <template #prefix><UiIcon name="search" size="button" /></template>
             </FormInput>
@@ -62,7 +64,7 @@ const { text: uiText } = useLanguageStore();
             <StateBlock v-else-if="!threads.length" :title="search.trim() ? uiText('messages.ui.no-matching-conversations') : uiText('messages.ui.no-conversations-yet')" />
             <ul v-else ref="list" :aria-label="uiText('messages.ui.conversations')" class="space-y-1" @keydown="moveFocus">
                 <li v-for="thread in threads" :key="thread.id">
-                    <RouterLink :to="destination(thread.id)" :aria-current="selected === thread.id ? 'page' : undefined"
+                    <RouterLink :to="destination(thread.id)" :aria-current="selected === thread.id ? 'page' : undefined" :data-conversation-id="thread.id"
                         :class="['grid layout-icon-content items-start gap-3 rounded-lg border p-3 text-sm transition-colors',
                             selected === thread.id ? 'border-control bg-info-surface' : 'border-transparent hover:bg-surface-muted']"
                         data-test="conversation">
@@ -77,7 +79,7 @@ const { text: uiText } = useLanguageStore();
                             <p v-if="thread.job_listing || thread.job" class="wrap-anywhere text-xs text-secondary">{{ (thread.job_listing ?? thread.job).title }}</p>
                             <p class="line-clamp-2 wrap-anywhere text-sm text-secondary">{{ preview(thread) }}</p>
                             <time v-if="thread.messages?.[0]?.created_at" :datetime="thread.messages[0].created_at" class="block text-xs text-muted">
-                                {{ displayDate(thread.messages[0].created_at, { month: 'short', day: 'numeric' }) }}
+                                {{ displayDate(thread.messages[0].created_at, { dateStyle: 'medium', timeStyle: 'short' }, language.current) }}
                             </time>
                         </div>
                     </RouterLink>

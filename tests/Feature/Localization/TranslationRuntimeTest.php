@@ -5,6 +5,7 @@ namespace Tests\Feature\Localization;
 use App\Enums\Identity\AdminLevel;
 use App\Services\Localization\ManagedLanguage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Spatie\TranslationLoader\TranslationLoaderManager;
 use Tests\TestCase;
@@ -12,6 +13,31 @@ use Tests\TestCase;
 final class TranslationRuntimeTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_strict_translation_check_counts_direct_translations_for_the_selected_locale(): void
+    {
+        DB::table('managed_languages')->insert([
+            'code' => 'sv',
+            'name' => 'Svenska',
+            'active' => true,
+            'fallback_locale' => 'en',
+        ]);
+
+        $this->artisan('translations:coverage', ['--locale' => 'sv'])
+            ->expectsOutputToContain('"translated": 0')
+            ->assertSuccessful();
+        $this->artisan('translations:check', ['--locale' => 'sv'])
+            ->expectsOutputToContain('"translated": 0')
+            ->assertFailed();
+        $this->artisan('translations:check', ['--all' => true])
+            ->expectsOutputToContain('"locale": "sv"')
+            ->assertFailed();
+        DB::table('managed_languages')->where('code', 'sv')->update(['active' => false]);
+        $status = Artisan::call('translations:check', ['--all' => true]);
+        $this->assertSame(0, $status, Artisan::output());
+        $this->artisan('translations:check', ['--locale' => 'lt'])->assertSuccessful();
+        $this->artisan('translations:check', ['--locale' => 'lt', '--all' => true])->assertExitCode(2);
+    }
 
     public function test_public_localization_operates_during_a_deployment_with_the_previous_language_schema(): void
     {

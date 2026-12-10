@@ -23,7 +23,7 @@ final class ChatHistoryResource extends UnwrappedResource
         return [
             'data' => new MessageCollection($this->resource, $this->companyId, showOwnNonce: true),
             'meta' => Arr::only($this->meta, ['older_before', 'has_more_after', 'next_after', 'unread_count']),
-            'context' => Arr::only($this->context, ['blocked_by_me', 'sending_allowed', 'contact', 'company', 'job', 'application']),
+            'context' => Arr::only($this->context, ['blocked_by_me', 'sending_allowed', 'contact', 'company', 'job', 'candidate', 'application']),
         ];
     }
 }

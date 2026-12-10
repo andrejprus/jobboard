@@ -8617,6 +8617,7 @@
                         "$ref": "#/components/parameters/Language"
                     }
                 ],
+                "description": "Возвращает CSV выбранных пользователей. Если поле ids отсутствует, экспортируется весь каталог.",
                 "security": [
                     {
                         "BrowserSession": []
@@ -8625,9 +8626,51 @@
                         "DeviceToken": []
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AdminUserExportInput"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "2XX": {
-                        "$ref": "#/components/responses/Success"
+                        "description": "CSV пользователей с журналированием основания доступа.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "text/csv": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Response401"
@@ -11130,6 +11173,35 @@
                     },
                     {
                         "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000000,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "application_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "interview_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
                     }
                 ],
                 "security": [
@@ -11142,7 +11214,43 @@
                 ],
                 "responses": {
                     "200": {
-                        "$ref": "#/components/responses/Success"
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CandidateInterviewPage"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Response401"
@@ -11198,9 +11306,55 @@
                         "DeviceToken": []
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/InterviewResponseInput"
+                            }
+                        }
+                    }
+                },
                 "responses": {
-                    "2XX": {
-                        "$ref": "#/components/responses/Success"
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CandidateInterviewResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Response401"
@@ -12579,6 +12733,7 @@
                         }
                     }
                 ],
+                "description": "История и доступный соискателю контекст диалога.",
                 "security": [
                     {
                         "BrowserSession": []
@@ -12589,7 +12744,43 @@
                 ],
                 "responses": {
                     "200": {
-                        "$ref": "#/components/responses/Success"
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ChatHistoryResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Response401"
@@ -12690,6 +12881,24 @@
                     },
                     {
                         "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "applications",
+                                "jobs",
+                                "messages",
+                                "interviews",
+                                "recommendations",
+                                "saved_searches",
+                                "security",
+                                "system"
+                            ]
+                        }
                     },
                     {
                         "name": "page",
@@ -12804,6 +13013,190 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/candidate/notifications/preferences": {
+            "get": {
+                "operationId": "audience_candidate_notifications_preferences_show",
+                "summary": "audience.candidate.notifications.preferences.show",
+                "tags": [
+                    "candidate"
+                ],
+                "x-jobboard-module": "notifications",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationPreferencesResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "audience_candidate_notifications_preferences_update",
+                "summary": "audience.candidate.notifications.preferences.update",
+                "tags": [
+                    "candidate"
+                ],
+                "x-jobboard-module": "notifications",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NotificationPreferencesChanges"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationPreferencesResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
                     },
                     "422": {
                         "$ref": "#/components/responses/Response422"
@@ -14097,6 +14490,29 @@
                     },
                     {
                         "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "w",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                32,
+                                40,
+                                64,
+                                80,
+                                96,
+                                128,
+                                192,
+                                256,
+                                480,
+                                768,
+                                1024,
+                                1440
+                            ],
+                            "description": "Ширина варианта WebP в пикселях. Исходное изображение не увеличивается."
+                        }
                     }
                 ],
                 "security": [
@@ -17940,6 +18356,15 @@
                         }
                     },
                     {
+                        "name": "company_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
                         "name": "job_id",
                         "in": "query",
                         "required": false,
@@ -18049,6 +18474,15 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^(?:0*(?:9223372036854775807|[0-9]{1,18}|[0-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}))$"
+                        }
+                    },
+                    {
+                        "name": "company_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
                         }
                     }
                 ],
@@ -18859,6 +19293,15 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^(?:0*(?:9223372036854775807|[0-9]{1,18}|[0-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}))$"
+                        }
+                    },
+                    {
+                        "name": "company_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
                         }
                     }
                 ],
@@ -20207,6 +20650,38 @@
                             "type": "string",
                             "pattern": "^(?:0*(?:9223372036854775807|[0-9]{1,18}|[0-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}))$"
                         }
+                    },
+                    {
+                        "name": "company_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "w",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                32,
+                                40,
+                                64,
+                                80,
+                                96,
+                                128,
+                                192,
+                                256,
+                                480,
+                                768,
+                                1024,
+                                1440
+                            ],
+                            "description": "Ширина варианта WebP в пикселях. Исходное изображение не увеличивается."
+                        }
                     }
                 ],
                 "security": [
@@ -20219,7 +20694,51 @@
                 ],
                 "responses": {
                     "200": {
-                        "$ref": "#/components/responses/Success"
+                        "description": "Фотография соискателя.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "image/jpeg": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            },
+                            "image/png": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            },
+                            "image/webp": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Response401"
@@ -21638,6 +22157,80 @@
                     },
                     {
                         "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000000,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "company_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "application_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "participant_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "organizer_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "view_timezone",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 80
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
                     }
                 ],
                 "security": [
@@ -21650,7 +22243,43 @@
                 ],
                 "responses": {
                     "200": {
-                        "$ref": "#/components/responses/Success"
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EmployerInterviewPage"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Response401"
@@ -21685,6 +22314,15 @@
                     },
                     {
                         "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "company_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
                     }
                 ],
                 "security": [
@@ -21695,9 +22333,55 @@
                         "DeviceToken": []
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ScheduleInterviewInput"
+                            }
+                        }
+                    }
+                },
                 "responses": {
-                    "2XX": {
-                        "$ref": "#/components/responses/Success"
+                    "201": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EmployerInterviewResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Response401"
@@ -21713,6 +22397,137 @@
                     },
                     "419": {
                         "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/employer/interviews/calendar": {
+            "get": {
+                "operationId": "audience_employer_interviews_calendar",
+                "summary": "audience.employer.interviews.calendar",
+                "tags": [
+                    "employer"
+                ],
+                "x-jobboard-module": "interviews",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "company_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "application_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "participant_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "view_timezone",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 80
+                        }
+                    },
+                    {
+                        "name": "month",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}$",
+                            "required": true
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InterviewCalendarResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
                     },
                     "422": {
                         "$ref": "#/components/responses/Response422"
@@ -21749,6 +22564,15 @@
                             "type": "string",
                             "pattern": "^(?:0*(?:9223372036854775807|[0-9]{1,18}|[0-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}))$"
                         }
+                    },
+                    {
+                        "name": "company_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
                     }
                 ],
                 "security": [
@@ -21759,9 +22583,55 @@
                         "DeviceToken": []
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateInterviewInput"
+                            }
+                        }
+                    }
+                },
                 "responses": {
-                    "2XX": {
-                        "$ref": "#/components/responses/Success"
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EmployerInterviewResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Response401"
@@ -21777,6 +22647,120 @@
                     },
                     "419": {
                         "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/employer/interviews/{interview}/history": {
+            "get": {
+                "operationId": "audience_employer_interviews_history",
+                "summary": "audience.employer.interviews.history",
+                "tags": [
+                    "employer"
+                ],
+                "x-jobboard-module": "interviews",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "interview",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:0*(?:9223372036854775807|[0-9]{1,18}|[0-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}))$"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000000,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "company_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InterviewHistoryPage"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
                     },
                     "422": {
                         "$ref": "#/components/responses/Response422"
@@ -24318,6 +25302,7 @@
                         }
                     }
                 ],
+                "description": "История и контекст диалога в пределах выбранной компании. Ссылка на профиль доступна по текущим правам и приватности кандидата.",
                 "security": [
                     {
                         "BrowserSession": []
@@ -24328,7 +25313,43 @@
                 ],
                 "responses": {
                     "200": {
-                        "$ref": "#/components/responses/Success"
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ChatHistoryResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Response401"
@@ -24431,6 +25452,24 @@
                         "$ref": "#/components/parameters/Language"
                     },
                     {
+                        "name": "category",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "applications",
+                                "jobs",
+                                "messages",
+                                "interviews",
+                                "recommendations",
+                                "saved_searches",
+                                "security",
+                                "system"
+                            ]
+                        }
+                    },
+                    {
                         "name": "page",
                         "in": "query",
                         "required": false,
@@ -24481,6 +25520,104 @@
                             "type": "integer",
                             "minimum": 1
                         }
+                    },
+                    {
+                        "name": "unread",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    }
+                ],
+                "description": "Возвращает события выбранной компании в пределах прав участника и его личные уведомления. Фильтр unread не меняет общий счётчик meta.unread.",
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EmployerNotificationPage"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/employer/notifications/preferences": {
+            "get": {
+                "operationId": "audience_employer_notifications_preferences_show",
+                "summary": "audience.employer.notifications.preferences.show",
+                "tags": [
+                    "employer"
+                ],
+                "x-jobboard-module": "notifications",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
                     }
                 ],
                 "security": [
@@ -24493,7 +25630,43 @@
                 ],
                 "responses": {
                     "200": {
-                        "$ref": "#/components/responses/Success"
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationPreferencesResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Response401"
@@ -24503,6 +25676,206 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "audience_employer_notifications_preferences_update",
+                "summary": "audience.employer.notifications.preferences.update",
+                "tags": [
+                    "employer"
+                ],
+                "x-jobboard-module": "notifications",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NotificationPreferencesChanges"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationPreferencesResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/employer/notifications/read-all": {
+            "patch": {
+                "operationId": "audience_employer_notifications_read-all",
+                "summary": "audience.employer.notifications.read-all",
+                "tags": [
+                    "employer"
+                ],
+                "x-jobboard-module": "notifications",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "company_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "description": "Отмечает все доступные непрочитанные события выбранной компании и личные уведомления аккаунта. Повтор сохраняет прежние отметки времени.",
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReadNotificationResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
                     },
                     "422": {
                         "$ref": "#/components/responses/Response422"
@@ -24538,6 +25911,15 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^(?:(application|event|task|notice)-[0-9]+)$"
+                        }
+                    },
+                    {
+                        "name": "company_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
                         }
                     }
                 ],
@@ -25015,6 +26397,15 @@
                     },
                     {
                         "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "company_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
                     }
                 ],
                 "security": [
@@ -25027,7 +26418,43 @@
                 ],
                 "responses": {
                     "200": {
-                        "$ref": "#/components/responses/Success"
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RecruitmentPipelineStagesResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Response401"
@@ -25062,6 +26489,15 @@
                     },
                     {
                         "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "company_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
                     }
                 ],
                 "security": [
@@ -25072,9 +26508,55 @@
                         "DeviceToken": []
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RecruitmentPipelineStagesInput"
+                            }
+                        }
+                    }
+                },
                 "responses": {
-                    "2XX": {
-                        "$ref": "#/components/responses/Success"
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RecruitmentPipelineStagesResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Response401"
@@ -25292,6 +26774,19 @@
                             "X-RateLimit-Remaining": {
                                 "schema": {
                                     "type": "integer"
+                                }
+                            },
+                            "Cache-Control": {
+                                "schema": {
+                                    "type": "string"
+                                },
+                                "example": "no-store, private",
+                                "description": "Ответ содержит данные выбранной компании и не сохраняется в кеше."
+                            },
+                            "X-Content-Type-Options": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "nosniff"
                                 }
                             }
                         },
@@ -27904,11 +29399,78 @@
                             "type": "string",
                             "pattern": "^(?:0*(?:9223372036854775807|[0-9]{1,18}|[0-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}))$"
                         }
+                    },
+                    {
+                        "name": "w",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                32,
+                                40,
+                                64,
+                                80,
+                                96,
+                                128,
+                                192,
+                                256,
+                                480,
+                                768,
+                                1024,
+                                1440
+                            ],
+                            "description": "Ширина варианта WebP в пикселях. Исходное изображение не увеличивается."
+                        }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "$ref": "#/components/responses/Success"
+                        "description": "Фотография соискателя.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "image/jpeg": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            },
+                            "image/png": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            },
+                            "image/webp": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "$ref": "#/components/responses/Response404"
@@ -28449,6 +30011,29 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^(?:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\\.(?:jpg|png|webp))$"
+                        }
+                    },
+                    {
+                        "name": "w",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                32,
+                                40,
+                                64,
+                                80,
+                                96,
+                                128,
+                                192,
+                                256,
+                                480,
+                                768,
+                                1024,
+                                1440
+                            ],
+                            "description": "Ширина варианта WebP в пикселях. Исходное изображение не увеличивается."
                         }
                     }
                 ],
@@ -32696,6 +34281,29 @@
             }
         },
         "schemas": {
+            "AdminUserExportInput": {
+                "type": "object",
+                "properties": {
+                    "justification": {
+                        "type": "string",
+                        "minLength": 10,
+                        "maxLength": 500
+                    },
+                    "ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "maxItems": 100,
+                        "minItems": 1,
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "justification"
+                ]
+            },
             "TranslationGroupRevision": {
                 "type": "object",
                 "properties": {
@@ -35487,6 +37095,15 @@
                             }
                         ]
                     },
+                    "category": {
+                        "type": "string"
+                    },
+                    "related_id": {
+                        "type": "integer"
+                    },
+                    "related_slug": {
+                        "type": "string"
+                    },
                     "read_at": {
                         "anyOf": [
                             {
@@ -35512,6 +37129,7 @@
                     "id",
                     "title",
                     "message",
+                    "category",
                     "read_at",
                     "created_at"
                 ]
@@ -35558,6 +37176,217 @@
                 "required": [
                     "unread"
                 ]
+            },
+            "EmployerNotificationPage": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EmployerNotification"
+                        },
+                        "maxItems": 50
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/CandidateNotificationMeta"
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta"
+                ]
+            },
+            "EmployerNotification": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "action": {
+                        "type": "string"
+                    },
+                    "subject_type": {
+                        "type": "string"
+                    },
+                    "subject_id": {
+                        "type": "integer"
+                    },
+                    "actor": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "message_document": {
+                        "anyOf": [
+                            {
+                                "type": "object"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "related_id": {
+                        "type": "integer"
+                    },
+                    "related_slug": {
+                        "type": "string"
+                    },
+                    "read_at": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "created_at": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "action",
+                    "subject_type",
+                    "subject_id",
+                    "actor",
+                    "category",
+                    "read_at",
+                    "created_at"
+                ]
+            },
+            "NotificationPreferencesResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "in_app": {
+                                "type": "object",
+                                "properties": {
+                                    "applications": {
+                                        "type": "boolean"
+                                    },
+                                    "jobs": {
+                                        "type": "boolean"
+                                    },
+                                    "messages": {
+                                        "type": "boolean"
+                                    },
+                                    "interviews": {
+                                        "type": "boolean"
+                                    },
+                                    "recommendations": {
+                                        "type": "boolean"
+                                    },
+                                    "saved_searches": {
+                                        "type": "boolean"
+                                    },
+                                    "security": {
+                                        "type": "boolean"
+                                    },
+                                    "system": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "applications",
+                                    "jobs",
+                                    "messages",
+                                    "interviews",
+                                    "recommendations",
+                                    "saved_searches",
+                                    "security",
+                                    "system"
+                                ]
+                            },
+                            "email": {
+                                "type": "object",
+                                "properties": {
+                                    "applications": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": []
+                            }
+                        },
+                        "required": [
+                            "in_app",
+                            "email"
+                        ]
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "NotificationPreferencesChanges": {
+                "type": "object",
+                "properties": {
+                    "in_app": {
+                        "type": "object",
+                        "properties": {
+                            "applications": {
+                                "type": "boolean"
+                            },
+                            "jobs": {
+                                "type": "boolean"
+                            },
+                            "messages": {
+                                "type": "boolean"
+                            },
+                            "interviews": {
+                                "type": "boolean"
+                            },
+                            "recommendations": {
+                                "type": "boolean"
+                            },
+                            "saved_searches": {
+                                "type": "boolean"
+                            },
+                            "security": {
+                                "type": "boolean"
+                            },
+                            "system": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": []
+                    },
+                    "email": {
+                        "type": "object",
+                        "properties": {
+                            "applications": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": []
+                    }
+                },
+                "required": []
             },
             "ReadNotificationResponse": {
                 "type": "object",
@@ -39107,6 +40936,16 @@
                             }
                         ]
                     },
+                    "additional_locations": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/JobEditorWorkplaces"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
                     "required_skill_ids": {
                         "anyOf": [
                             {
@@ -39297,6 +41136,59 @@
                         "required": []
                     }
                 ]
+            },
+            "JobEditorWorkplaces": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/JobEditorWorkplace"
+                },
+                "maxItems": 9
+            },
+            "JobEditorWorkplace": {
+                "type": "object",
+                "properties": {
+                    "country": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "region_id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "city_id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "city_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": []
             },
             "JobEditorConditions": {
                 "type": "object",
@@ -40140,6 +42032,13 @@
                                 "type": "array"
                             }
                         ]
+                    },
+                    "additional_locations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicJobWorkplace"
+                        },
+                        "maxItems": 9
                     }
                 },
                 "required": [
@@ -40227,6 +42126,35 @@
                     }
                 },
                 "required": []
+            },
+            "PublicJobWorkplace": {
+                "type": "object",
+                "properties": {
+                    "country": {
+                        "type": "string"
+                    },
+                    "region_id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "city_id": {
+                        "type": "integer"
+                    },
+                    "city_name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "country",
+                    "city_id",
+                    "city_name"
+                ]
             },
             "EmployerJobManagementPage": {
                 "type": "object",
@@ -42333,6 +44261,40 @@
                             },
                             "can_view_offers": {
                                 "type": "boolean"
+                            },
+                            "current_stage": {
+                                "$ref": "#/components/schemas/RecruitmentPipelineStage"
+                            },
+                            "stages": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/RecruitmentPipelineStage"
+                                },
+                                "maxItems": 20
+                            },
+                            "allowed_stage_keys": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "maxItems": 20
+                            },
+                            "professional_profile": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/ApplicantProfessionalProfile"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "interviews": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/ApplicantScheduledInterview"
+                                },
+                                "maxItems": 10
                             }
                         },
                         "required": [
@@ -42345,9 +44307,929 @@
                             "can_manage",
                             "can_write_notes",
                             "can_score",
-                            "can_view_offers"
+                            "can_view_offers",
+                            "current_stage",
+                            "stages",
+                            "allowed_stage_keys",
+                            "professional_profile",
+                            "interviews"
                         ]
                     }
+                ]
+            },
+            "ApplicantProfessionalProfile": {
+                "type": "object",
+                "properties": {
+                    "skills": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "name": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name"
+                            ]
+                        },
+                        "maxItems": 50
+                    },
+                    "work_history": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "position": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "company": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "starts_at": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "ends_at": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "current": {
+                                    "anyOf": [
+                                        {
+                                            "type": "boolean"
+                                        },
+                                        {
+                                            "type": "integer"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id"
+                            ]
+                        },
+                        "maxItems": 10
+                    }
+                },
+                "required": [
+                    "skills",
+                    "work_history"
+                ]
+            },
+            "ApplicantScheduledInterview": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "invited",
+                            "accepted",
+                            "declined",
+                            "reschedule_requested",
+                            "cancelled",
+                            "completed"
+                        ]
+                    },
+                    "format": {
+                        "type": "string",
+                        "enum": [
+                            "remote",
+                            "onsite",
+                            "phone"
+                        ]
+                    },
+                    "starts_at": {
+                        "type": "string"
+                    },
+                    "ends_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "format",
+                    "starts_at",
+                    "ends_at"
+                ]
+            },
+            "Interview": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "application_id": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "interview_type": {
+                        "type": "string",
+                        "enum": [
+                            "online",
+                            "phone",
+                            "onsite"
+                        ]
+                    },
+                    "format": {
+                        "type": "string",
+                        "enum": [
+                            "remote",
+                            "onsite",
+                            "phone"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "invited",
+                            "accepted",
+                            "declined",
+                            "reschedule_requested",
+                            "cancelled",
+                            "completed"
+                        ]
+                    },
+                    "starts_at": {
+                        "type": "string"
+                    },
+                    "ends_at": {
+                        "type": "string"
+                    },
+                    "proposed_at": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "location": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "meeting_url": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "contact": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "description": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "candidate_message": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "instructions": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "instructions_document": {
+                        "type": "object"
+                    },
+                    "job": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/InterviewJob"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "company": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/InterviewCompany"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "application_id",
+                    "title",
+                    "interview_type",
+                    "format",
+                    "status",
+                    "starts_at",
+                    "ends_at",
+                    "proposed_at",
+                    "timezone",
+                    "location",
+                    "meeting_url",
+                    "contact",
+                    "description",
+                    "candidate_message",
+                    "instructions",
+                    "job",
+                    "company"
+                ]
+            },
+            "InterviewJob": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "title"
+                ]
+            },
+            "InterviewCompany": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ]
+            },
+            "EmployerInterview": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/Interview"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "organizer_id": {
+                                "anyOf": [
+                                    {
+                                        "type": "integer"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "interviewers": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "name"
+                                    ]
+                                },
+                                "maxItems": 20
+                            }
+                        },
+                        "required": [
+                            "organizer_id",
+                            "interviewers"
+                        ]
+                    }
+                ]
+            },
+            "EmployerInterviewResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/EmployerInterview"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "EmployerInterviewPage": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EmployerInterview"
+                        },
+                        "maxItems": 30
+                    },
+                    "meta": {
+                        "type": "object",
+                        "properties": {
+                            "current_page": {
+                                "type": "integer"
+                            },
+                            "last_page": {
+                                "type": "integer"
+                            },
+                            "total": {
+                                "type": "integer"
+                            },
+                            "can_manage": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "current_page",
+                            "last_page",
+                            "total",
+                            "can_manage"
+                        ]
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta"
+                ]
+            },
+            "CandidateInterviewResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Interview"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "CandidateInterviewPage": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Interview"
+                        },
+                        "maxItems": 30
+                    },
+                    "links": {
+                        "$ref": "#/components/schemas/PageLinks"
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/PageMeta"
+                    }
+                },
+                "required": [
+                    "data",
+                    "links",
+                    "meta"
+                ]
+            },
+            "InterviewScheduleInput": {
+                "type": "object",
+                "properties": {
+                    "interview_type": {
+                        "type": "string",
+                        "enum": [
+                            "online",
+                            "phone",
+                            "onsite"
+                        ]
+                    },
+                    "format": {
+                        "type": "string",
+                        "enum": [
+                            "remote",
+                            "onsite",
+                            "phone"
+                        ]
+                    },
+                    "title": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "starts_at": {
+                        "type": "string"
+                    },
+                    "ends_at": {
+                        "type": "string"
+                    },
+                    "timezone": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "location": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "meeting_url": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "organizer_id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "interviewers": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "maxItems": 20
+                    },
+                    "contact": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "description": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "candidate_message": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "instructions": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "instructions_document": {
+                        "anyOf": [
+                            {
+                                "type": "object"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": []
+            },
+            "ScheduleInterviewInput": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/InterviewScheduleInput"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "application_id": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "application_id"
+                        ]
+                    }
+                ]
+            },
+            "UpdateInterviewInput": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/InterviewScheduleInput"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "status": {
+                                "type": "string"
+                            }
+                        },
+                        "required": []
+                    }
+                ]
+            },
+            "InterviewResponseInput": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "accepted",
+                            "declined",
+                            "reschedule_requested"
+                        ]
+                    },
+                    "proposed_at": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "status"
+                ]
+            },
+            "InterviewCalendarResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "date": {
+                                    "type": "string"
+                                },
+                                "count": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": [
+                                "date",
+                                "count"
+                            ]
+                        },
+                        "maxItems": 31
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "InterviewHistoryPage": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "action": {
+                                    "type": "string"
+                                },
+                                "created_at": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "actor": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "status": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "timezone": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "starts_at": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "ends_at": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "previous_starts_at": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "previous_ends_at": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "proposed_at": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "action",
+                                "created_at",
+                                "actor",
+                                "status",
+                                "timezone",
+                                "starts_at",
+                                "ends_at",
+                                "previous_starts_at",
+                                "previous_ends_at",
+                                "proposed_at"
+                            ]
+                        },
+                        "maxItems": 20
+                    },
+                    "meta": {
+                        "type": "object",
+                        "properties": {
+                            "current_page": {
+                                "type": "integer"
+                            },
+                            "last_page": {
+                                "type": "integer"
+                            },
+                            "total": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "current_page",
+                            "last_page",
+                            "total"
+                        ]
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta"
+                ]
+            },
+            "RecruitmentPipelineStage": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "public_status": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "status_key": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "key",
+                    "name",
+                    "public_status",
+                    "status_key"
+                ]
+            },
+            "RecruitmentPipelineStagesResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RecruitmentPipelineStage"
+                        },
+                        "maxItems": 20
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "RecruitmentPipelineStagesInput": {
+                "type": "object",
+                "properties": {
+                    "stages": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "key": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "public_status": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "key",
+                                "name"
+                            ]
+                        },
+                        "maxItems": 20
+                    }
+                },
+                "required": [
+                    "stages"
                 ]
             },
             "RecruitmentPipelineCard": {
@@ -42378,44 +45260,32 @@
                     "data": {
                         "type": "array",
                         "items": {
-                            "type": "object",
-                            "properties": {
-                                "key": {
-                                    "type": "string"
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/RecruitmentPipelineStage"
                                 },
-                                "name": {
-                                    "type": "string"
-                                },
-                                "public_status": {
-                                    "anyOf": [
-                                        {
-                                            "type": "string"
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "count": {
+                                            "type": "integer"
                                         },
-                                        {
-                                            "type": "null"
+                                        "applications": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/RecruitmentPipelineCard"
+                                            },
+                                            "maxItems": 60
                                         }
-                                    ]
-                                },
-                                "count": {
-                                    "type": "integer"
-                                },
-                                "applications": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/RecruitmentPipelineCard"
                                     },
-                                    "maxItems": 60
+                                    "required": [
+                                        "count",
+                                        "applications"
+                                    ]
                                 }
-                            },
-                            "required": [
-                                "key",
-                                "name",
-                                "public_status",
-                                "count",
-                                "applications"
                             ]
                         },
-                        "maxItems": 20
+                        "maxItems": 21
                     },
                     "meta": {
                         "type": "object",
@@ -46425,6 +49295,410 @@
                     "id",
                     "title",
                     "slug"
+                ]
+            },
+            "ChatHistoryResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ChatHistoryMessage"
+                        },
+                        "maxItems": 50
+                    },
+                    "meta": {
+                        "type": "object",
+                        "properties": {
+                            "older_before": {
+                                "anyOf": [
+                                    {
+                                        "type": "integer"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "next_after": {
+                                "anyOf": [
+                                    {
+                                        "type": "integer"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "has_more_after": {
+                                "type": "boolean"
+                            },
+                            "unread_count": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "older_before",
+                            "next_after",
+                            "has_more_after",
+                            "unread_count"
+                        ]
+                    },
+                    "context": {
+                        "type": "object",
+                        "properties": {
+                            "blocked_by_me": {
+                                "type": "boolean"
+                            },
+                            "sending_allowed": {
+                                "type": "boolean"
+                            },
+                            "contact": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "integer"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "avatar_url": {
+                                        "anyOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "null"
+                                            }
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "name",
+                                    "avatar_url"
+                                ]
+                            },
+                            "company": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/ChatContextCompany"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "job": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/ChatContextJob"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "candidate": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/ChatCandidateContext"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "application": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/ChatApplicationContext"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "blocked_by_me",
+                            "sending_allowed",
+                            "contact",
+                            "company",
+                            "job",
+                            "candidate",
+                            "application"
+                        ]
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta",
+                    "context"
+                ]
+            },
+            "ChatHistoryMessage": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "conversation_id": {
+                        "type": "integer"
+                    },
+                    "sender_id": {
+                        "type": "integer"
+                    },
+                    "content": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "created_at": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "updated_at": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "read_at": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "client_nonce": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "sender": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "attachments": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "mime": {
+                                    "type": "string"
+                                },
+                                "size_bytes": {
+                                    "type": "integer"
+                                },
+                                "download_url": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name",
+                                "mime",
+                                "size_bytes",
+                                "download_url"
+                            ]
+                        },
+                        "maxItems": 5
+                    }
+                },
+                "required": [
+                    "id",
+                    "conversation_id",
+                    "sender_id",
+                    "content",
+                    "created_at",
+                    "updated_at",
+                    "read_at",
+                    "sender",
+                    "attachments"
+                ]
+            },
+            "ChatContextCompany": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "logo": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "logo"
+                ]
+            },
+            "ChatContextJob": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/EmployerConversationJob"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "is_public": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "is_public"
+                        ]
+                    }
+                ]
+            },
+            "ChatCandidateContext": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id"
+                ]
+            },
+            "ChatApplicationContext": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "history": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "status": {
+                                    "type": "string"
+                                },
+                                "created_at": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "status",
+                                "created_at"
+                            ]
+                        }
+                    },
+                    "interviews": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "timezone": {
+                                    "type": "string"
+                                },
+                                "format": {
+                                    "type": "string"
+                                },
+                                "status": {
+                                    "type": "string"
+                                },
+                                "starts_at": {
+                                    "type": "string"
+                                },
+                                "ends_at": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "timezone",
+                                "format",
+                                "status",
+                                "starts_at",
+                                "ends_at"
+                            ]
+                        },
+                        "maxItems": 15
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "created_at",
+                    "history",
+                    "interviews"
                 ]
             },
             "EmployerCandidateDetailResponse": {

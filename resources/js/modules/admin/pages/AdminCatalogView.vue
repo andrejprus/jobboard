@@ -1,10 +1,12 @@
 <script setup>
 import { FormField, FormInput, FormSelect } from '@/components/forms';
+import UiModal from '@/components/overlays/UiModal.vue';
+import { formatNumber } from '@/localization/format';
 import UiButton from '@/components/ui/UiButton.vue';
 import { ModerationStatus } from '@/generated/enums';
 import { exportUsers as downloadUsers, listCatalog } from '@/modules/admin/api';
 import { useLanguageStore } from '@/stores/language';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, onScopeDispose, reactive, ref, watch } from 'vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import AdminRecordDetail from '../components/AdminRecordDetail.vue';
@@ -29,11 +31,26 @@ const statusGroups = {
     moderation: 'report_status',
 };
 const definition = computed(() => props.page === 'verification' ? { ...catalogs.companies, ...catalogs.verification } : catalogs[props.page]);
-const fields = reactive({ search: '', status: '', moderation_status: '', role: '' });
 const pagination = reactive({ page: 1, sort: undefined, direction: 'desc' });
 const sort = computed(() => ({ key: pagination.sort, dir: pagination.direction }));
 const selected = ref(null);
-const exportVisible = ref(false);
+const applied = ref({});
+const selectedIds = ref([]);
+const canExport = computed(() => props.page === 'users' && auth.can('admin.users.export'));
+const tableQuery = computed(() => ({
+    search: definition.value.search ? applied.value.search : undefined,
+    filters: { status: applied.value.status, role: applied.value.role, moderation_status: applied.value.moderation_status },
+}));
+const exportSelection = ref(null);
+const exportDescription = computed(() => {
+    if (!exportSelection.value) return '';
+    const count = formatNumber(exportSelection.value.count, undefined, language.current);
+    return exportSelection.value.ids
+        ? uiText('components.table.selected', undefined, { count })
+        : uiText('components.table.total', undefined, { total: count });
+});
+const countingExport = ref(false);
+let countRequest;
 const justification = ref('');
 const exporting = ref(false);
 const exportError = ref('');
@@ -43,6 +60,7 @@ const columns = computed(() => definition.value.detail
 const statusOptions = computed(() => enumChoices(statusGroups[props.page], definition.value.statuses));
 const roleOptions = computed(() => enumChoices('cabinet', definition.value.roles));
 const moderationOptions = computed(() => enumChoices('moderation_status', Object.values(ModerationStatus)));
+const rowLabel = (row) => row.name ?? row.title ?? row.id;
 
 function enumChoices(group, values = []) {
     return values.map((value) => ({ value, label: readableValue(group, value, language, group) }));
@@ -57,12 +75,19 @@ function displayValue(key, value) {
     return readableValue(key, value, language, group);
 }
 
-const { data, meta, loading, error, load } = useAdminQuery((signal) => listCatalog(definition.value.detail || `/${props.page}`, {
-    params: Object.fromEntries(Object.entries({ ...fields, ...pagination }).filter(([, value]) => value !== '')),
+const { data, meta, loading, error, errorState, load } = useAdminQuery((signal) => listCatalog(definition.value.detail || `/${props.page}`, {
+    params: Object.fromEntries(Object.entries({ ...applied.value, ...pagination }).filter(([, value]) => value !== '')),
     signal,
 }));
 
+function applyQuery({ search, filters }) {
+    applied.value = { search: search ?? '', ...filters };
+    applyFilters();
+}
+
 function applyFilters() {
+    selectedIds.value = [];
+    exportSelection.value = null;
     pagination.page = 1;
     selected.value = null;
     load();
@@ -76,23 +101,70 @@ function applySort({ key, dir }) {
 
 function showPage(page) {
     pagination.page = page;
+    selectedIds.value = [];
+    exportSelection.value = null;
     selected.value = null;
     load();
 }
 
+function openExport(selection) {
+    justification.value = '';
+    exportError.value = '';
+    exportSelection.value = selection;
+}
+
+async function confirmCatalogExport() {
+    if (countingExport.value || !canExport.value) return;
+    const active = countRequest = new AbortController();
+    countingExport.value = true;
+    exportError.value = '';
+    try {
+        const { meta: catalog } = await listCatalog('/users', { params: { per_page: 1 }, signal: active.signal });
+        if (!active.signal.aborted && canExport.value && Number.isInteger(catalog?.total)) {
+            openExport({ count: catalog.total, title: 'admin.ui.export-csv' });
+        }
+    } catch (failure) {
+        if (!active.signal.aborted) exportError.value = await mediaError(failure);
+    } finally {
+        if (active === countRequest) countingExport.value = false;
+    }
+}
+
 async function exportUsers() {
+    if (!canExport.value || exporting.value || !exportSelection.value) return;
+    const { ids } = exportSelection.value;
     exporting.value = true;
     exportError.value = '';
     try {
-        download(await downloadUsers({ justification: justification.value }, { responseType: 'blob' }), 'jobboard-users.csv');
-        exportVisible.value = false;
-        justification.value = '';
+        download(await downloadUsers({ justification: justification.value, ...(ids ? { ids } : {}) }, { responseType: 'blob' }), 'jobboard-users.csv');
+        exportSelection.value = null;
+        selectedIds.value = [];
     } catch (failure) {
         exportError.value = await mediaError(failure);
     } finally {
         exporting.value = false;
     }
 }
+
+function cancelExport() {
+    if (!exporting.value) {
+        exportSelection.value = null;
+        exportError.value = '';
+    }
+}
+
+function cancelExportCount() {
+    countRequest?.abort();
+    countRequest = undefined;
+    countingExport.value = false;
+}
+onScopeDispose(cancelExportCount);
+watch(canExport, (allowed) => {
+    if (!allowed) {
+        cancelExportCount();
+        cancelExport();
+    }
+});
 
 async function mediaError(failure) {
     try {
@@ -103,14 +175,10 @@ async function mediaError(failure) {
 }
 
 watch(() => props.page, () => {
-    fields.search = '';
-    fields.status = definition.value.preset ?? '';
-    fields.moderation_status = '';
-    fields.role = '';
     pagination.sort = undefined;
     pagination.direction = 'desc';
-    exportVisible.value = false;
-    applyFilters();
+    cancelExportCount();
+    applyQuery({ search: '', filters: { status: definition.value.preset ?? '', moderation_status: '', role: '' } });
 }, { immediate: true });
 
 </script>
@@ -118,41 +186,55 @@ watch(() => props.page, () => {
 <template>
   <section class="space-y-4">
     <PageHeader :title="copy.pages[page].title" :description="copy.pages[page].description">
-      <template v-if="page === 'users' && auth.can('admin.users.export')" #actions>
-        <UiButton variant="secondary" :aria-expanded="exportVisible" @click="exportVisible = !exportVisible">{{ uiText('admin.ui.export-csv') }}</UiButton>
+      <template v-if="canExport" #actions>
+        <UiButton variant="secondary" :loading="countingExport" @click="confirmCatalogExport">{{ uiText('admin.ui.export-csv') }}</UiButton>
       </template>
     </PageHeader>
 
-    <form v-if="exportVisible" class="ui-surface flex flex-wrap items-end gap-3 p-4" @submit.prevent="exportUsers">
-      <label class="w-full min-w-0 text-sm font-medium sm:flex-1">{{ uiText('admin.ui.export-justification') }}
-        <input v-model.trim="justification" required minlength="10" maxlength="500" class="form-control mt-1" />
-      </label>
-      <UiButton type="submit" :disabled="exporting">{{ uiText('admin.ui.download-catalog') }}</UiButton>
-      <p v-if="exportError" role="alert" class="w-full text-sm text-danger">{{ exportError }}</p>
-    </form>
+    <UiModal v-if="exportSelection" open :title="uiText(exportSelection.title)" :busy="exporting" :close-on-backdrop="false"
+      :description="exportDescription"
+      @close="cancelExport">
+      <form class="space-y-4" @submit.prevent="exportUsers">
+        <FormField :label="uiText('admin.ui.export-justification')" required>
+          <FormInput v-model.trim="justification" minlength="10" maxlength="500" :disabled="exporting" />
+        </FormField>
+        <p v-if="exportError" role="alert" class="text-sm text-danger">{{ exportError }}</p>
+        <div class="flex flex-wrap justify-end gap-2">
+          <UiButton variant="secondary" data-autofocus :disabled="exporting" @click="cancelExport">{{ uiText('editor.cancel') }}</UiButton>
+          <UiButton type="submit" :loading="exporting" :disabled="justification.length < 10 || !exportSelection.count">{{ uiText('admin.ui.download-catalog') }}</UiButton>
+        </div>
+      </form>
+    </UiModal>
+    <p v-else-if="exportError" role="alert" class="text-sm text-danger">{{ exportError }}</p>
 
-    <form v-if="definition.search || definition.statuses" class="ui-surface flex flex-wrap items-end gap-3 p-4" :aria-label="uiText('admin.ui.catalog-filters')" @submit.prevent="applyFilters">
-      <FormField v-if="definition.search" :label="uiText('common.ui.search')" class="w-full min-w-0 sm:flex-1">
-        <FormInput v-model.trim="fields.search" type="search" maxlength="255" />
-      </FormField>
-      <FormField v-if="definition.statuses" :label="uiText('common.ui.status')">
-        <FormSelect v-model="fields.status" :options="statusOptions" :placeholder="uiText('common.ui.all-statuses')" />
-      </FormField>
-      <FormField v-if="definition.roles" :label="uiText('common.ui.role')">
-        <FormSelect v-model="fields.role" :options="roleOptions" :placeholder="uiText('admin.ui.all-roles')" />
-      </FormField>
-      <FormField v-if="page === 'jobs'" :label="uiText('navigation.admin.moderation')">
-        <FormSelect v-model="fields.moderation_status" :options="moderationOptions" :placeholder="uiText('admin.ui.all-decisions')" />
-      </FormField>
-      <UiButton type="submit">{{ uiText('common.ui.apply-filters') }}</UiButton>
-    </form>
-
-    <UiDataTable :columns="columns" :rows="data ?? []" :caption="copy.pages[page].title" :loading="loading" :error="error"
-      :page="meta?.current_page ?? 1" :last-page="meta?.last_page ?? 1" :total="meta?.total ?? null" :sort="sort"
-      @retry="load" @sort="applySort" @update:page="showPage">
+    <UiDataTable v-model:selected-ids="selectedIds" :table-key="`admin.catalog.${page}`" layout="auto"
+      :columns="columns" :rows="data ?? []" :caption="copy.pages[page].title" :loading="loading" :error="error" :error-state="errorState"
+      :query="definition.search || definition.statuses ? tableQuery : undefined" :selectable="canExport" :row-label="rowLabel"
+      :page="meta?.current_page ?? 1" :page-size="meta?.per_page ?? 25" :last-page="meta?.last_page ?? 1" :total="meta?.total ?? null" :sort="sort"
+      @apply-query="applyQuery" @retry="load" @sort="applySort" @update:page="showPage">
+      <template #filters="{ filters, setFilter, disabled }">
+        <FormField v-if="definition.statuses" :label="uiText('common.ui.status')">
+          <FormSelect :model-value="filters.status" :options="statusOptions" :placeholder="uiText('common.ui.all-statuses')"
+            :disabled="disabled" @update:model-value="setFilter('status', $event)" />
+        </FormField>
+        <FormField v-if="definition.roles" :label="uiText('common.ui.role')">
+          <FormSelect :model-value="filters.role" :options="roleOptions" :placeholder="uiText('admin.ui.all-roles')"
+            :disabled="disabled" @update:model-value="setFilter('role', $event)" />
+        </FormField>
+        <FormField v-if="page === 'jobs'" :label="uiText('navigation.admin.moderation')">
+          <FormSelect :model-value="filters.moderation_status" :options="moderationOptions" :placeholder="uiText('admin.ui.all-decisions')"
+            :disabled="disabled" @update:model-value="setFilter('moderation_status', $event)" />
+        </FormField>
+      </template>
+      <template v-if="canExport" #bulk="{ ids, count, disabled }">
+        <UiButton v-if="count" variant="secondary" :disabled="disabled || countingExport"
+          @click="openExport({ ids: [...ids], count, title: 'admin.ui.export-selected' })">
+          {{ uiText('admin.ui.export-selected') }}
+        </UiButton>
+      </template>
       <template v-for="column in definition.columns" :key="column.key" #[`cell-${column.key}`]="{ value }">{{ displayValue(column.key, value) }}</template>
-      <template #cell-detail="{ row }">
-        <UiButton type="button" variant="secondary" size="sm" :aria-expanded="selected?.id === row.id" @click="selected = selected?.id === row.id ? null : row">{{ uiText('common.ui.open') }}</UiButton>
+      <template #cell-detail="{ row, disabled }">
+        <UiButton type="button" variant="secondary" size="sm" :disabled="disabled" :aria-expanded="selected?.id === row.id" @click="selected = selected?.id === row.id ? null : row">{{ uiText('common.ui.open') }}</UiButton>
       </template>
     </UiDataTable>
 

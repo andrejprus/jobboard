@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AxiosError } from 'axios';
 import api, { setApiSession, setSessionExpiredHandler } from '@/api/client';
+import { ApiError, readFailure } from '@/api/errors';
+import { useUploadProgress } from '@/composables/useUploadProgress';
 import { validationErrors } from '@/components/forms/validationErrors';
 
 const response = (config, data = { data: [] }) => ({ data, status: 200, statusText: 'OK', headers: {}, config });
@@ -13,6 +15,35 @@ function fail(config, status, data = {}, headers = {}) {
 }
 
 describe('API transport and TanStack server state', () => {
+    it('distinguishes transient reads from denials even when the browser is offline', () => {
+        expect(readFailure(new ApiError('network'), false)).toEqual({ state: 'offline', retain: true });
+        expect(readFailure(new ApiError('http', 503), true)).toEqual({ state: 'error', retain: true });
+        expect(readFailure({ response: { status: 403 } }, false)).toEqual({ state: 'forbidden', retain: false });
+        expect(readFailure(new ApiError('http', 404), true)).toEqual({ state: 'not-found', retain: false });
+        expect(readFailure(new ApiError('http', 422), true)).toEqual({ state: 'error', retain: false });
+    });
+
+    it('reports transferred bytes when the total is known and resets on the next upload', async () => {
+        const progress = useUploadProgress();
+        const pending = defer();
+        let report;
+        const started = progress.send((onProgress) => {
+            report = onProgress;
+            return pending.promise;
+        });
+        expect(progress.active.value).toBe(true);
+        report({ loaded: 2 });
+        expect(progress.percent.value).toBeUndefined();
+        report({ loaded: 2, total: 8 });
+        expect(progress.percent.value).toBe(25);
+        pending.resolve();
+        await started;
+        expect(progress.active.value).toBe(false);
+        report({ loaded: 8, total: 8 });
+        expect(progress.percent.value).toBe(25);
+        await progress.send(async () => expect(progress.percent.value).toBeUndefined());
+    });
+
     beforeEach(() => {
         setApiSession(null);
         setApiSession(42);

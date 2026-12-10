@@ -9,8 +9,8 @@ final readonly class ReadAllCandidateNotifications
 {
     public function __construct(private CandidateNotificationFeed $feed) {}
 
-    public function run(User $actor): void
+    public function run(User $actor, ?int $companyId = null): void
     {
-        $this->feed->for($actor)->whereNull('read_at')->update(['read_at' => now()]);
+        $this->feed->enabled($actor, $companyId)->whereNull('read_at')->update(['read_at' => now()]);
     }
 }

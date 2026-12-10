@@ -46,9 +46,9 @@ export function publicHttpUrl(value: unknown): string | null {
 type Translate = (key: string, fallback?: string, values?: Record<string, string>) => string;
 
 export function jobWorkLabels(type: string | null | undefined, format: string | null | undefined, t: Translate): string[] {
-    const formatKey = workFormatKey(format);
     const legacyFormat = workFormatKey(type?.trim().toLowerCase());
-    const labels = [formatKey && legacyFormat ? '' : type ?? '', formatKey ? t(formatKey) : ''];
+    const formatKey = workFormatKey(format) ?? legacyFormat;
+    const labels = [legacyFormat ? '' : type ?? '', formatKey ? t(formatKey) : ''];
     return [...new Set(labels.filter(Boolean))];
 }
 

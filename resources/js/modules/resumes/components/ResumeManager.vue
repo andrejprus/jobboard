@@ -1,4 +1,5 @@
 <script setup>
+import { FormField, FormInput, FormSelect } from '@/components/forms';
 import { copyResume, deleteResume, grantResumeAccess, listResumes, revokeResumeGrant, searchResumeGrantCompanies, updateResume } from '@/modules/resumes/api';
 import { useLanguageStore } from '@/stores/language';
 import { ref } from 'vue';
@@ -18,7 +19,7 @@ const emit = defineEmits(['changed']);
 
 const router = useRouter();
 const auth = useAuthStore();
-const { data, meta, busy, error, refresh } = useCandidateResource(page => listResumes({ params: { page } }));
+const { data, meta, busy, error, errorState, refresh } = useCandidateResource(page => listResumes({ params: { page } }));
 const { saving, issue, notice, mutate } = useMutation();
 const { text: uiText } = useLanguageStore();
 const editor = ref(null);
@@ -114,8 +115,8 @@ async function revoke(resume, record) {
     <p v-if="notice" role="status" class="mb-3 text-sm text-success">{{ notice }}</p>
     <p v-if="issue && !editor" role="alert" class="mb-3 text-sm text-danger">{{ issue }}</p>
     <ResumeUploadDialog v-if="editor" :type="editor.type" :resume="editor.resume" @close="editor = null" @saved="editorSaved" />
-    <StateBlock v-if="busy" state="loading" />
-    <StateBlock v-else-if="error" state="error" :message="error" :action-label="uiText('jobs.search.retry')" @action="refresh()" />
+    <StateBlock v-if="busy" state="loading" layout="cards" />
+    <StateBlock v-else-if="error" :state="errorState" :message="error" :action-label="uiText('jobs.search.retry')" @action="refresh()" />
     <StateBlock v-else-if="!data?.length" :title="uiText('resumes.ui.no-resumes-yet')" :message="uiText('resumes.library.emptyHint')" />
     <ul v-else class="grid gap-4 lg:grid-cols-2">
         <ResumeCard v-for="resume in data" :key="resume.id" :resume="resume" :saving="saving"
@@ -139,27 +140,33 @@ async function revoke(resume, record) {
                             <button type="button" :class="button" @click="showEmployerLink(record)">{{ uiText('resumes.ui.show-employer-link') }}</button>
                             <button type="button" :class="button" :disabled="saving" @click="revoke(resume, record)">{{ uiText('resumes.ui.revoke') }}</button>
                         </div>
-                        <label v-if="shareLink?.id === record.id" class="basis-full font-medium">{{ uiText('resumes.sharing.shareLink', undefined, { value1: (record.company.name) }) }}
-                            <input type="text" :class="input" :value="shareLink.url" readonly @focus="$event.target.select()">
-                        </label>
+                        <FormField :label="uiText('resumes.sharing.shareLink', undefined, { value1: (record.company.name) })" v-if="shareLink?.id === record.id" class="basis-full">
+                          <FormInput type="text" :class="input" :value="shareLink.url" readonly @focus="$event.target.select()" />
+                        </FormField>
                     </li>
                 </ul>
                 <form class="flex flex-wrap items-end gap-2" @submit.prevent="findCompanies">
-                    <label class="min-w-40 flex-1 font-medium">{{ uiText('auth.companyName') }}<input v-model="shareSearch" type="search" :class="input" required maxlength="150"></label>
+                    <FormField :label="uiText('auth.companyName')" required class="min-w-40 flex-1">
+                      <FormInput v-model="shareSearch" type="search" :class="input" maxlength="150" />
+                    </FormField>
                     <button :class="button" :disabled="saving">{{ uiText('resumes.ui.find-companies') }}</button>
                 </form>
                 <form v-if="companies.length" class="grid items-end gap-2 sm:grid-cols-2" @submit.prevent="grant(resume)">
-                    <label class="font-medium">{{ uiText('navigation.employer.section.company') }}
-                        <select v-model="selectedCompany" :class="input" required>
-                            <option :value="null" disabled>{{ uiText('resumes.ui.choose-a-company') }}</option>
-                            <option v-for="company in companies" :key="company.id" :value="company.id">{{ company.name }}</option>
-                        </select>
-                    </label>
-                    <label class="font-medium">{{ uiText('offers.version') }}
-                        <select v-model="selectedVersion" :class="input" required>
-                            <option v-for="version in resume.versions" :key="version.id" :value="version.id">{{ uiText('common.ui.version-value1', undefined, { value1: (version.version) }) }}</option>
-                        </select>
-                    </label>
+                    <FormField :label="uiText('navigation.employer.section.company')" required>
+                      <FormSelect v-model="selectedCompany" :class="input">
+                        <template #options>
+                          <option :value="null" disabled>{{ uiText('resumes.ui.choose-a-company') }}</option>
+                          <option v-for="company in companies" :key="company.id" :value="company.id">{{ company.name }}</option>
+                        </template>
+                      </FormSelect>
+                    </FormField>
+                    <FormField :label="uiText('offers.version')" required>
+                      <FormSelect v-model="selectedVersion" :class="input">
+                        <template #options>
+                          <option v-for="version in resume.versions" :key="version.id" :value="version.id">{{ uiText('common.ui.version-value1', undefined, { value1: (version.version) }) }}</option>
+                        </template>
+                      </FormSelect>
+                    </FormField>
                     <button :class="primary" :disabled="saving">{{ uiText('resumes.ui.grant-access') }}</button>
                 </form>
             </section>

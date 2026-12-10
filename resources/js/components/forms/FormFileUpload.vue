@@ -15,9 +15,10 @@ const props = defineProps({
     maxFiles: Number,
     clearLabel: String,
     dropzone: Boolean,
+    picker: Boolean,
 });
 const model = defineModel({ type: [Object, Array], default: null });
-const emit = defineEmits(['reject']);
+const emit = defineEmits(['reject', 'pick']);
 const control = useFormControl(props);
 const { locked, readonly, required, id } = control;
 const input = ref(null);
@@ -58,6 +59,11 @@ function clearSelection() {
 
 function update(files) {
     if (locked.value) return;
+    if (props.picker) {
+        if (input.value) input.value.value = '';
+        emit('pick', props.multiple ? files : (files[0] ?? null));
+        return;
+    }
     const invalidType = files.find((file) => !accepted(file));
     const tooLarge = props.maxSize != null ? files.find((file) => file.size > props.maxSize) : null;
     const message = invalidType ? uiText('components.files.wrongType', undefined, { name: invalidType.name })
@@ -103,8 +109,10 @@ function drop(event) {
         <p v-if="dropzone" :id="`${id}-drop-hint`" class="form-description">{{ uiText('components.files.dropHint') }}</p>
         <div class="form-input-layout">
             <input ref="input" v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-file-error` : undefined, describedBy: dropzone ? `${id}-drop-hint` : undefined }) }"
-                type="file" class="form-control form-file" :disabled="locked" :required="required && !chosen.length && !readonly"
+                type="file" :class="picker && $slots.trigger ? 'peer sr-only' : 'form-control form-file'" :disabled="locked"
+                :required="!picker && required && !chosen.length && !readonly"
                 :accept="accept" :multiple="multiple" @change="update(Array.from($event.target.files ?? []))">
+            <slot v-if="picker" name="trigger" :id="id" />
             <FormClearButton v-if="chosen.length && !locked" :label="clearLabel ?? uiText('components.combobox.clear')" @click="clearSelection" />
         </div>
         <FormError v-if="error" :id="`${id}-file-error`" :messages="error" />

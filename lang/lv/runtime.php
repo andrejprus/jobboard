@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'startup' => [
+        'loading' => 'Notiek ielāde',
+        'failed' => 'Lapu neizdevās atvērt.',
+        'retry' => 'Mēģināt vēlreiz',
+    ],
     'api' => [
         'unauthenticated' => 'Jūs neesat pierakstījies.',
     ],
@@ -53,6 +58,7 @@ return [
         'could_not_relocate' => 'Neizdevās pārvietot publisko dokumentu.',
     ],
     'geography' => [
+        'country_outside_dataset' => 'Valsts :country šajā ģeogrāfisko datu kopā nav iekļauta.',
         'country_currency' => 'Nederīgs valsts vai valūtas kods valstij :country.',
         'region_code' => 'Nederīgs administratīvā reģiona kods :code.',
         'population' => 'Nederīgs apdzīvotās vietas iedzīvotāju skaits.',

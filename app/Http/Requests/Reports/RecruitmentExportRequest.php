@@ -3,11 +3,9 @@
 namespace App\Http\Requests\Reports;
 
 use App\Enums\Reports\ExportFormat;
-use App\Enums\Reports\RecruitmentReportGroup;
 use App\Enums\Reports\RecruitmentMetric;
-
+use App\Enums\Reports\RecruitmentReportGroup;
 use App\Http\Requests\Analytics\RecruitmentAnalyticsRequest;
-
 use SanderMuller\FluentValidation\FluentRule;
 
 final class RecruitmentExportRequest extends RecruitmentAnalyticsRequest

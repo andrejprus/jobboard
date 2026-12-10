@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Geography\Region;
+use App\Models\Jobs\JobFormDetails;
+use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -175,16 +177,16 @@ final class GeographyApiTest extends TestCase
     {
         [, $region, $city] = $this->places();
         $owner = $this->employer();
-        $structured = \App\Models\Jobs\JobListing::factory()->for($owner->company)->create([
+        $structured = JobListing::factory()->for($owner->company)->create([
             'country' => 'Lithuania', 'city' => 'Šiauliai', 'status' => 'active',
         ]);
-        \App\Models\Jobs\JobFormDetails::create(['job_id' => $structured->id, 'data' => [
+        JobFormDetails::create(['job_id' => $structured->id, 'data' => [
             'location' => ['country' => 'LT', 'region_id' => $region, 'city_id' => $city],
         ]]);
-        \App\Models\Jobs\JobListing::factory()->for($owner->company)->create([
+        JobListing::factory()->for($owner->company)->create([
             'country' => 'Lithuania', 'city' => 'Šiauliai', 'status' => 'active',
         ]);
-        \App\Models\Jobs\JobListing::factory()->for($owner->company)->create([
+        JobListing::factory()->for($owner->company)->create([
             'country' => 'Latvia', 'city' => 'Rīga', 'status' => 'active',
         ]);
 

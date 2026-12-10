@@ -1,5 +1,15 @@
 /* Tailwind compiles these selectors against the same breakpoints as responsive utilities. */
 @layer components {
+  html:has(.workspace-topbar) {
+    scroll-padding-block-start: calc(var(--ui-workspace-topbar-height) + var(--ui-safe-top) + var(--ui-space-2));
+  }
+
+  html:has(.candidate-bottombar):not([data-keyboard-open='true']) {
+    @variant max-md {
+      scroll-padding-block-end: calc(var(--ui-candidate-dock-clearance) + var(--ui-safe-bottom));
+    }
+  }
+
   .home-job-totals {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -23,7 +33,10 @@
     overflow-wrap: anywhere;
   }
 
-  .admin-sidebar { inline-size: var(--ui-drawer-nav-width); }
+  .admin-sidebar {
+    inline-size: var(--ui-drawer-nav-width);
+    padding-block: var(--ui-safe-top) var(--ui-safe-bottom);
+  }
 
   .candidate-workspace {
     padding-block-end: calc(var(--ui-candidate-dock-clearance) + env(safe-area-inset-bottom, 0px));
@@ -32,6 +45,16 @@
       grid-template-columns: minmax(0, var(--workspace-sidebar-width)) minmax(0, 1fr);
       padding-block-end: var(--ui-space-10);
     }
+  }
+
+  .candidate-site-footer {
+    padding-block-end: calc(var(--ui-candidate-dock-clearance) + env(safe-area-inset-bottom, 0px));
+
+    @variant md { padding-block-end: 0; }
+  }
+
+  html[data-keyboard-open='true'] :is(.candidate-bottombar, .job-detail-mobile-action) {
+    display: none;
   }
 
   .candidate-shell[data-sidebar-collapsed='true'] {
@@ -55,8 +78,8 @@
 
   .employer-sidebar {
     @variant lg {
-      inset-block-start: var(--ui-workspace-topbar-height);
-      block-size: calc(100dvh - var(--ui-workspace-topbar-height));
+      inset-block-start: calc(var(--ui-workspace-topbar-height) + var(--ui-safe-top));
+      block-size: calc(var(--ui-available-block-size) - var(--ui-workspace-topbar-height) - var(--ui-safe-top));
     }
   }
 
@@ -170,16 +193,6 @@
 
   .job-filter-group .form-choice {
     min-block-size: var(--ui-control-height);
-  }
-
-  .ui-dialog:has(.job-filter-form) .ui-dialog-panel {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    block-size: 100%;
-  }
-
-  .ui-dialog:has(.job-filter-form) .ui-dialog-body {
-    overflow: auto;
   }
 
   .job-search-sidebar,

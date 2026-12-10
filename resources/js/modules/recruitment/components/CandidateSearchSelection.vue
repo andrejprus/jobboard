@@ -24,7 +24,7 @@ const listPage = ref(1);
 const listCandidates = ref([]);
 const result = ref('');
 const { saving, problem, notice, submit } = useOperation();
-const { data: lists, meta, params, scoped, loading, error, load } = useWorkspaceData(
+const { data: lists, meta, params, scoped, loading, error, errorState, load } = useWorkspaceData(
     () => saveOpen.value ? '/candidate-lists' : null,
     { filters: () => ({ page: listPage.value }) },
 );
@@ -119,7 +119,7 @@ onScopeDispose(() => lookup?.abort());
 
   <UiModal v-model:open="saveOpen" :title="t('candidate.search.addToList')" :close-label="t('common.ui.close')" :busy="saving">
     <OperationNotice :notice="notice" :problem="problem" />
-    <WorkspaceStatus :loading="loading" :error="error" @retry="load">
+    <WorkspaceStatus :loading="loading" :error="error" :error-state="errorState" @retry="load">
       <ul v-if="lists?.length" class="grid gap-2">
         <li v-for="list in lists" :key="list.id">
           <UiButton class="w-full justify-start wrap-anywhere text-start" variant="secondary" :disabled="saving" @click="addToList(list.id)">{{ list.name }}</UiButton>

@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'startup' => [
+        'loading' => 'Ładowanie',
+        'failed' => 'Nie udało się otworzyć strony.',
+        'retry' => 'Spróbuj ponownie',
+    ],
     'api' => [
         'unauthenticated' => 'Nie zalogowano.',
     ],
@@ -53,6 +58,7 @@ return [
         'could_not_relocate' => 'Nie udało się przenieść dokumentu publicznego.',
     ],
     'geography' => [
+        'country_outside_dataset' => 'Kraju :country nie ma w tym zestawie danych geograficznych.',
         'country_currency' => 'Nieprawidłowy kod kraju lub waluty dla :country.',
         'region_code' => 'Nieprawidłowy kod regionu administracyjnego :code.',
         'population' => 'Nieprawidłowa liczba ludności miejscowości.',

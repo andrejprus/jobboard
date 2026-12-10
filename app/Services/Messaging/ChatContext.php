@@ -8,9 +8,9 @@ use App\Models\Interviews\RecruitmentInterview;
 use App\Models\Messaging\Conversation;
 use App\Models\Users\User;
 use App\Services\Applications\Applications;
-use App\Services\Settings\CandidateVisibility;
 use App\Services\CandidateProfiles\ProfileAssets;
 use App\Services\CompanyTeams\CompanyAccess;
+use App\Services\Settings\CandidateVisibility;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Collection as SupportCollection;
@@ -29,9 +29,21 @@ final class ChatContext
             'sending_allowed' => ChatAccess::sendingAllowed($actor, $conversation, $blocks),
             'contact' => $contact,
             'company' => $company ? [...$company->only(['id', 'name']), 'logo' => self::safeUrl($company->logo)] : null,
-            'job' => $job?->only(['id', 'title', 'slug']),
+            'job' => $job ? [...$job->only(['id', 'title', 'slug']), 'is_public' => $job->isPubliclyVisible()] : null,
+            'candidate' => self::candidate($actor, $company, $conversation->seeker_id),
             'application' => self::application($actor, $conversation),
         ];
+    }
+
+    /** @return array{id: int}|null */
+    private static function candidate(User $actor, ?Company $company, int $candidateId): ?array
+    {
+        if (! $actor->isEmployer() || ! $company || ! CompanyAccess::allows($actor, $company, CompanyAccess::CANDIDATES_SEARCH)
+            || ! CandidateVisibility::query($company, $actor)->whereKey($candidateId)->exists()) {
+            return null;
+        }
+
+        return ['id' => $candidateId];
     }
 
     public static function contact(User $actor, Conversation $conversation): array

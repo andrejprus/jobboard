@@ -268,8 +268,10 @@ describe('ResumeAlerts', () => {
 
         await wrapper.find('form').trigger('submit');
         await flushPromises();
-        expect(wrapper.find('[data-test="form-error"]').text()).toBe('The name field is required.');
-        expect(wrapper.text()).toContain('Too long.');
+        expect(wrapper.get('[data-test="form-error"]').text()).toContain('The name field is required.');
+        const keywords = wrapper.get('input[name="keywords"]');
+        expect(keywords.attributes('aria-invalid')).toBe('true');
+        expect(wrapper.get(`[id="${keywords.attributes('aria-errormessage')}"]`).text()).toBe('Too long.');
 
         api.post.mockRejectedValue(httpError(500));
         await wrapper.find('form').trigger('submit');
@@ -287,15 +289,20 @@ describe('ResumeAlerts', () => {
     it('regression: resume alerts shows a load failure', async () => {
         api.get.mockRejectedValue(httpError(500));
         const { wrapper } = await mountPage(ResumeAlerts, { path: '/employer/alerts', user: employer });
-        expect(wrapper.find('[data-test="list-error"]').text()).toBe('Failed to load alerts.');
-        expect(wrapper.text()).toContain('No alerts configured.');
+        expect(wrapper.get('[data-test="list-error"]').text()).toContain('Failed to load alerts.');
+        expect(wrapper.find('[data-state="empty"]').exists()).toBe(false);
+        api.get.mockResolvedValue({ data: [] });
+        await wrapper.get('[data-test="state-action"]').trigger('click');
+        await flushPromises();
+        expect(wrapper.get('[data-state="empty"]').text()).toContain('No alerts configured.');
     });
 
     it('shows a loading state', async () => {
         const pending = deferred();
         api.get.mockReturnValue(pending.promise);
         const { wrapper } = await mountPage(ResumeAlerts, { path: '/employer/alerts', user: employer });
-        expect(wrapper.text()).toContain('Loading...');
+        expect(wrapper.get('[data-state="loading"] [role="status"]').text()).toContain('Loading');
+        expect(wrapper.find('[data-state="loading"] .ui-skeleton').exists()).toBe(true);
         pending.resolve({ data: [] });
         await flushPromises();
         expect(wrapper.text()).toContain('No alerts configured.');

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { currentAccount, sessionHeaders, signIn } from './helpers';
+import { currentAccount, sessionHeaders, signIn, horizontalOverflow } from './helpers';
 import { audienceGet, jobFormPath, jsonFrom, responseFor } from './employer-helpers';
 
 test('employer uses scoped hiring metrics, saves a search and favorites a candidate', { tag: '@employer-dashboard' }, async ({ page, browser, baseURL }) => {
@@ -72,7 +72,7 @@ test('employer uses scoped hiring metrics, saves a search and favorites a candid
         await page.goto(`/employer?${context}`);
         await expect(main.getByRole('heading', { name: 'Hiring dashboard' })).toBeVisible();
         await expect(main.getByRole('link', { name: /Overdue tasks/ })).toHaveAttribute('href', `/employer/tasks?${context}`);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+        expect(await horizontalOverflow(page)).toBe(0);
         const audit = await new AxeBuilder({ page }).include('main')
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
         expect(audit.violations).toEqual([]);

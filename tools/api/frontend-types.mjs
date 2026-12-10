@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 const spec = JSON.parse(readFileSync(new URL('../../docs/api-contracts/openapi.json', import.meta.url), 'utf8'));
 const target = fileURLToPath(new URL('../../resources/js/types/openapi.generated.ts', import.meta.url));
 const pending = new Set([
-    'AccountResponse', 'AdminDashboardResponse', 'ApplicationSubmissionResponse', 'CandidateApplicationDetailResponse', 'CandidateApplicationPage', 'CandidateApplicationResponse',
+    'AccountResponse', 'AdminDashboardResponse', 'AdminUserExportInput', 'ApplicationSubmissionResponse', 'CandidateApplicationDetailResponse', 'CandidateApplicationPage', 'CandidateApplicationResponse',
     'CandidatePrivacyChanges', 'CandidatePrivacyResponse',
     'PlatformSettingsChanges', 'PlatformSettingsResponse', 'PublicPlatformSettingsResponse',
     'WorkExperienceInput', 'ResumeDraftPreview',
@@ -14,10 +14,13 @@ const pending = new Set([
     'JobEditorFormInput', 'EmployerAddCandidateSearchListMembers', 'EmployerCandidateSearchListResponse', 'EmployerCreateCandidateSearchList',
     'EmployerFavoriteCandidatesPage', 'EmployerSavedSearchRequest', 'EmployerSavedSearchResponse',
     'EmployerCandidateSearchPage', 'EmployerCandidateDetailResponse', 'EmployerCandidateInvitationJobPage', 'EmployerCandidateInvitationRequest',
-    'EmployerCandidateInvitationResponse', 'EmployerStartCandidateConversationRequest', 'EmployerStartCandidateConversationResponse',
+    'EmployerCandidateInvitationResponse', 'EmployerStartCandidateConversationRequest', 'EmployerStartCandidateConversationResponse', 'ChatHistoryResponse',
     'OnboardingResponse', 'OnboardingUpdate', 'JobDiscoveryNode', 'JobDiscoveryResponse', 'PublicCompanyDirectoryResponse', 'PublicCompanyResponse', 'PublicHomeResponse', 'PublicJobPage', 'PublicReferencePage', 'SavedJobSearchPage', 'SavedJobSearchResponse', 'SimilarJobsResponse', 'TwoFactorResponse',
-    'CandidateNotificationPage', 'ReadNotificationResponse',
-    'RecruitmentPipelineResponse',
+    'CandidateNotificationPage', 'EmployerNotificationPage', 'ReadNotificationResponse', 'NotificationPreferencesResponse', 'NotificationPreferencesChanges',
+    'RecruitmentPipelineResponse', 'RecruitmentPipelineStagesResponse', 'RecruitmentPipelineStagesInput', 'EmployerApplicationDetailResponse',
+    'ScheduleInterviewInput', 'UpdateInterviewInput', 'EmployerInterviewResponse', 'EmployerInterviewPage', 'InterviewCalendarResponse',
+    'InterviewHistoryPage', 'InterviewResponseInput', 'CandidateInterviewResponse', 'CandidateInterviewPage',
+    'EmployerApplicationPage',
     'MachineTranslationPreviewInput', 'MachineTranslationProvidersResponse', 'MachineTranslationTaskPage', 'MachineTranslationTaskResponse',
     'TranslationAuditResponse', 'TranslationProviderSettingsInput', 'TranslationProviderSettingsResponse', 'PlatformContentDraftInput',
     'DictionaryTranslationDraftInput', 'DictionaryTranslationTransitionInput', 'DictionaryTranslationOptionsResponse',

@@ -77,9 +77,8 @@ export function useChatWorkspace({ route, auth, selectedCompany }) {
         return changed;
     }
 
-    async function loadList({ quiet = false } = {}) {
+    async function loadList({ quiet = false, request = new AbortController() } = {}) {
         listRequest?.abort();
-        const request = new AbortController();
         listRequest = request;
         if (!quiet) {
             listBusy.value = true;
@@ -156,6 +155,11 @@ export function useChatWorkspace({ route, auth, selectedCompany }) {
         return applyUnread(id, response) || changed;
     }
 
+    function discardThread(id) {
+        delete cached.value[id];
+        threads.value = threads.value.filter((item) => item.id !== id);
+    }
+
     async function loadThread(id = selected.value) {
         threadRequest?.abort();
         earlierRequest?.abort();
@@ -187,7 +191,10 @@ export function useChatWorkspace({ route, auth, selectedCompany }) {
             refreshWorkspaceIndicators();
             if (refreshList) void loadList({ quiet: true });
         } catch (reason) {
-            if (!request.signal.aborted && start === currentKey.value) threadError.value = errorMessage(reason, translate('messages.history.threadFailed'));
+            if (!request.signal.aborted && start === currentKey.value) {
+                if ([403, 404].includes(reason?.response?.status)) discardThread(id);
+                threadError.value = errorMessage(reason, translate('messages.history.threadFailed'));
+            }
         } finally {
             if (threadRequest === request) {
                 threadRequest = null;
@@ -284,6 +291,7 @@ export function useChatWorkspace({ route, auth, selectedCompany }) {
                     const result = await client.value.history(id, last ? { after: last } : {}, request.signal);
                     if (request.signal.aborted || start !== currentKey.value) return;
                     if (result.context && !blockBusy.value && blockAtStart === blockRevision) context.value = result.context;
+                    if (last == null) older.value = result.meta?.older_before ?? null;
                     const arrived = applyPage(result, id);
                     changed = arrived || changed;
                     more = readThrough !== last && Boolean(result.meta?.has_more_after);
@@ -291,15 +299,18 @@ export function useChatWorkspace({ route, auth, selectedCompany }) {
             }
         } catch (reason) {
             if (!request.signal.aborted && [403, 404].includes(reason?.response?.status) && start === currentKey.value) {
+                discardThread(id);
                 history.value = [];
                 context.value = null;
                 older.value = null;
                 threadError.value = translate('messages.thread.unavailable');
             }
         } finally {
+            if (pollingRequest === request && !request.signal.aborted && foreground() && !listRequest) {
+                changed = await loadList({ quiet: true, request }) || changed;
+            }
             if (pollingRequest === request) {
                 if (!request.signal.aborted && foreground()) {
-                    changed = await loadList({ quiet: true }) || changed;
                     if (changed) refreshWorkspaceIndicators();
                     idle = changed ? 0 : idle + 1;
                 }
@@ -315,7 +326,10 @@ export function useChatWorkspace({ route, auth, selectedCompany }) {
             idle = 0;
             poll();
         } else {
-            pollingRequest?.abort();
+            if (!pollingRequest) return;
+            pollingRequest.abort();
+            if (listRequest === pollingRequest) listRequest = null;
+            pollingRequest = null;
         }
     }
     function viewport(event) { desktop.value = event.matches; }

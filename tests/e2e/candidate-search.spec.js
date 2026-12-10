@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { currentAccount, registerCandidate, sessionHeaders, signIn } from './helpers';
+import { currentAccount, registerCandidate, sessionHeaders, signIn, horizontalOverflow } from './helpers';
 import { jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
 
 async function write(page, method, path, data, status = 200) {
@@ -75,7 +75,7 @@ test('recruiter searches, previews, saves, compares, invites and messages visibl
         await expect(drawer.getByText('Invitation sent.')).toBeVisible();
         await drawer.press('Escape');
         await expect(quick).toBeFocused();
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+        expect(await horizontalOverflow(page)).toBe(0);
 
         await main.getByLabel('Search mode').selectOption('boolean');
         const query = main.getByLabel(/Keywords \(Boolean Search\)/i);

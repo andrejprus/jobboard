@@ -22,7 +22,7 @@ test('a recruitment task keeps its formatted description when completed', { tag:
     const title = 'Review interview preparation materials';
     const content = 'Check the accessibility of the shared exercise.';
     await signIn(page, 'employer', '/employer/tasks');
-    await page.getByLabel('Title', { exact: true }).fill(title);
+    await page.getByRole('textbox', { name: 'Title', exact: true }).fill(title);
     await writeBold(page, 'Description', content);
     const save = responseFor(page, 'POST', '/api/v1/employer/tasks');
     await page.getByRole('button', { name: 'Save task' }).click();
@@ -57,8 +57,10 @@ test('interview instructions reach the candidate and the talent-pool note stays 
         const { application } = await jsonFrom(await send, 201);
 
         await page.goto(`/employer/calendar?application_id=${application.id}`);
-        await page.getByLabel('Start', { exact: true }).fill(localDate(3));
-        await page.getByLabel('End', { exact: true }).fill(localDate(3, 13));
+        await page.getByLabel(/Interview title/).fill(title);
+        await page.getByLabel(/Meeting link/).fill('https://meet.example.test/preparation');
+        await page.getByLabel(/Start/).fill(localDate(3));
+        await page.getByLabel(/End/).fill(localDate(3, 13));
         const editor = await writeBold(page, 'Preparation instructions', preparation);
         const invitation = responseFor(page, 'POST', '/api/v1/employer/interviews');
         await page.getByRole('button', { name: 'Send invitation' }).click();
@@ -69,8 +71,8 @@ test('interview instructions reach the candidate and the talent-pool note stays 
 
         await calendarEntry.getByRole('button', { name: 'Reschedule', exact: true }).click();
         await expect(editor.locator('strong')).toHaveText(preparation);
-        await page.getByLabel('Start', { exact: true }).fill(localDate(4));
-        await page.getByLabel('End', { exact: true }).fill(localDate(4, 13));
+        await page.getByLabel(/Start/).fill(localDate(4));
+        await page.getByLabel(/End/).fill(localDate(4, 13));
         const reschedule = responseFor(page, 'PATCH', `/api/v1/employer/interviews/${interview.id}`);
         await page.getByRole('button', { name: 'Send new time' }).click();
         expect((await jsonFrom(await reschedule)).data.instructions_document).toEqual(interview.instructions_document);
@@ -84,13 +86,13 @@ test('interview instructions reach the candidate and the talent-pool note stays 
         await expect(applicant.locator('.rich-text strong')).toHaveText(preparation);
 
         await page.goto('/employer/talent-pool');
-        await page.getByLabel('Name', { exact: true }).fill('Browser candidate list');
+        await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Browser candidate list');
         const listSave = responseFor(page, 'POST', '/api/v1/employer/talent-pool');
         await page.getByRole('button', { name: 'Create list' }).click();
         const { data: list } = await jsonFrom(await listSave, 201);
         await page.getByRole('combobox', { name: 'Application', exact: true }).selectOption(String(application.id));
         await writeBold(page, 'Recruitment note', note);
-        await page.getByLabel('Retain through', { exact: true }).fill(localDate(14).slice(0, 10));
+        await page.locator('input[name="retain_until"]').fill(localDate(14).slice(0, 10));
         const save = responseFor(page, 'PUT', `/api/v1/employer/talent-pool/${list.id}/applications/${application.id}`);
         await page.getByRole('button', { name: 'Save applicant' }).click();
         expect((await jsonFrom(await save)).data.note).toBe(note);

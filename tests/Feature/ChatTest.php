@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\Messaging\Conversation;
 use App\Models\Jobs\JobListing;
+use App\Models\Messaging\Conversation;
 use App\Models\Messaging\Message;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;

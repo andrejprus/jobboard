@@ -2,6 +2,7 @@ import type { CompanyInvitationIssuedResponse, CompanyInvitationPreviewResponse,
 import api from '@/api/client';
 import { employerApi } from '@/api/employer';
 import type { RequestOptions } from '@/api/client';
+import type { PageLinks, PageMeta } from '@/types/openapi.generated';
 
 type WorkspaceCompany = { id: number; name: string; abilities: string[]; can_create_jobs: boolean };
 type WorkspaceCompanies = { data: WorkspaceCompany[]; default_company_id: number | null };
@@ -14,6 +15,9 @@ export const inviteCompanyMember = (input: CompanyInvitationRequest, options?: R
 
 export const listCompanyMemberships = (...request: [options?: RequestOptions]) =>
     employerApi.get<WorkspaceCompanies>('/companies', ...request);
+
+export const listEligibleTeam = (options?: RequestOptions) =>
+    employerApi.get<{ data: { id: number; name: string }[]; meta: PageMeta; links: PageLinks }>('/team/eligible', options);
 
 export const listPublicCompanies = (...request: [options?: RequestOptions]) =>
     api.get<PublicCompanyDirectoryResponse>('/v1/public/companies', ...request);

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { chooseCountry, registerCandidate } from './helpers';
+import { chooseCountry, registerCandidate, horizontalOverflow } from './helpers';
 import { jsonFrom, responseFor } from './employer-helpers';
 
 test('a candidate can manage overlapping roles in the mobile work timeline', async ({ page }) => {
@@ -103,7 +103,7 @@ test('a candidate can manage overlapping roles in the mobile work timeline', asy
     const audit = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(audit.violations).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    expect(await horizontalOverflow(page)).toBe(0);
 
     await secondCard.getByRole('button', { name: 'Edit', exact: true }).click();
     await expect(main.getByRole('textbox', { name: 'Job title', exact: true })).toBeVisible();

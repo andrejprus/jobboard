@@ -16,7 +16,8 @@ async function publicText(page) {
     return (await response.json()).data.entries[key];
 }
 
-test('reviews and publishes a localized translation from the administrator workspace', async ({ page }) => {
+test('publishes and restores a translation in the open public interface', async ({ page, browser, baseURL }) => {
+    test.setTimeout(120_000);
     await signIn(page, 'admin', workspace);
     await expect(page).toHaveURL(workspace);
     const navigation = page.locator('[data-section="localization"]');
@@ -31,32 +32,62 @@ test('reviews and publishes a localized translation from the administrator works
 
     const editor = page.getByRole('dialog').filter({ has: page.getByTestId('translation-editor') });
     const target = editor.getByRole('textbox', { name: 'Translated text', exact: true });
-    const original = await publicText(page);
-    expect(original).toBeTruthy();
-    expect(original).not.toBe(translated);
-    await target.fill(translated);
-    await expect(editor.getByText(translated, { exact: true })).toBeVisible();
-    await editor.getByTestId('translation-save').click();
-    await expect(editor.getByTestId('translation-review')).toBeVisible();
-    expect(await publicText(page)).toBe(original);
+    const visitor = await browser.newContext({ baseURL });
+    try {
+        const jobs = await visitor.newPage();
+        await jobs.clock.install();
+        await jobs.goto('/jobs');
+        await jobs.getByTestId('interface-language').selectOption(locale);
+        await expect(jobs.locator('html')).toHaveAttribute('lang', locale);
+        const search = jobs.getByRole('search');
+        const input = search.getByRole('searchbox');
+        const original = await publicText(page);
+        const query = 'Platform Engineer';
+        await expect(search.getByRole('button', { name: original, exact: true })).toBeVisible();
+        const url = jobs.url();
+        await input.fill(query);
 
-    await editor.getByTestId('translation-review').click();
-    await expect(editor.getByTestId('translation-approve')).toBeVisible();
-    await editor.getByTestId('translation-approve').click();
-    expect(await publicText(page)).toBe(original);
-    await editor.getByTestId('translation-publish').click();
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Confirm' }).click();
-    await expect.poll(() => publicText(page)).toBe(translated);
+        async function expectPublicText(label) {
+            await jobs.clock.fastForward(16_000);
+            await jobs.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+            await expect(search.getByRole('button', { name: label, exact: true })).toBeVisible();
+            await expect(input).toHaveValue(query);
+            await expect(jobs).toHaveURL(url);
+        }
 
-    await editor.getByRole('tab', { name: 'Translation history' }).click();
-    await expect(editor.locator('ins').first()).toHaveText(translated);
-    await editor.getByRole('button', { name: 'Restore as draft' }).first().click();
-    await expect(editor.getByTestId('translation-review')).toBeVisible();
-    expect(await publicText(page)).toBe(translated);
-    await editor.getByRole('tab', { name: 'Compare languages' }).click();
-    const comparison = editor.getByRole('tabpanel', { name: 'Compare languages' });
-    await comparison.getByRole('combobox', { name: 'Choose a language' }).selectOption('en');
-    await expect(comparison.getByText('Search', { exact: true })).toBeVisible();
+        async function publish(next, stillPublished) {
+            await editor.getByTestId('translation-review').click();
+            await editor.getByTestId('translation-approve').click();
+            if (stillPublished) await expectPublicText(stillPublished);
+            await editor.getByTestId('translation-publish').click();
+            await page.getByRole('alertdialog').getByRole('button', { name: 'Confirm' }).click();
+            await expect(editor.getByTestId('translation-publish')).toHaveCount(0);
+            await expectPublicText(next);
+        }
+
+        const earlier = 'Rasti skelbimų';
+        for (const next of [earlier, translated]) {
+            await target.fill(next);
+            await expect(editor.getByText(next, { exact: true })).toBeVisible();
+            await editor.getByTestId('translation-save').click();
+            await expect(editor.getByTestId('translation-review')).toBeVisible();
+            await publish(next, next === earlier ? original : undefined);
+        }
+
+        await editor.getByRole('tab', { name: 'Translation history' }).click();
+        await expect(editor.locator('ins').first()).toHaveText(translated);
+        const earlierRevision = editor.getByRole('listitem')
+            .filter({ has: page.getByText('Published', { exact: true }) })
+            .filter({ has: page.locator('ins', { hasText: earlier }) });
+        await earlierRevision.getByRole('button', { name: 'Restore as draft' }).click();
+        await publish(earlier);
+        await editor.getByRole('tab', { name: 'Compare languages' }).click();
+        const comparison = editor.getByRole('tabpanel', { name: 'Compare languages' });
+        await comparison.getByRole('combobox', { name: 'Choose a language' }).selectOption('en');
+        await expect(comparison.getByText('Search', { exact: true })).toBeVisible();
+    } finally {
+        await visitor.close();
+    }
 });
 
 test('uses a responsive workspace and accessible controls on a narrow screen', async ({ page }) => {
@@ -64,7 +95,7 @@ test('uses a responsive workspace and accessible controls on a narrow screen', a
     await signIn(page, 'admin', workspace);
     await expect(page.getByRole('heading', { name: 'Translation overview' })).toBeVisible();
     await expect(page.getByTestId('translation-enums')).toBeVisible();
-    const widths = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: window.innerWidth }));
+    const widths = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));
     expect(widths.document).toBeLessThanOrEqual(widths.viewport);
     const audit = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

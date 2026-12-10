@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { signIn } from './helpers';
+import { currentAccount, sessionHeaders, signIn } from './helpers';
 import { anonymousJob, jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
 
 async function enterBold(scope, label, content) {
@@ -30,6 +30,7 @@ test('a formatted cover letter is shared with the hiring team and formatted asse
     try {
         const applicant = await applicantContext.newPage();
         await signIn(applicant, 'seeker', `/jobs/${published.slug}?action=apply`);
+        const applicantName = (await currentAccount(applicant)).name;
         await enterBold(applicant, 'Cover letter (optional)', letter);
         const dialog = applicant.getByRole('dialog', { name: 'Apply for this job' });
         await dialog.getByLabel('Can you travel?').selectOption('0');
@@ -73,6 +74,16 @@ test('a formatted cover letter is shared with the hiring team and formatted asse
             expect.objectContaining({ id: 'areas', answer: ['Testing', 'Localization'] }),
         ]));
 
+        const starts = Date.now() + 14 * 86400000;
+        const { value: csrf } = (await page.context().cookies()).find(({ name }) => name === 'XSRF-TOKEN');
+        await jsonFrom(await page.request.post('/api/v1/employer/interviews', {
+            headers: { ...sessionHeaders(page), 'X-XSRF-TOKEN': decodeURIComponent(csrf) },
+            data: {
+                application_id: application.id, format: 'remote', location: 'https://meeting.example/pipeline',
+                starts_at: new Date(starts).toISOString(), ends_at: new Date(starts + 3600000).toISOString(),
+            },
+        }), 201);
+
         await page.goto(`/employer/applications/${application.id}`);
         await expect(page.locator('strong', { hasText: letter })).toBeVisible();
         await enterBold(page, 'New note', note);
@@ -93,6 +104,15 @@ test('a formatted cover letter is shared with the hiring team and formatted asse
         await page.reload();
         await expect(page.locator('strong', { hasText: comment })).toBeVisible();
         await expect(page.locator('strong', { hasText: note })).toBeVisible();
+
+        await page.goto(`/employer/pipeline?job_id=${job.id}&view=table`);
+        await page.getByRole('button', { name: applicantName, exact: true }).click();
+        const preview = page.getByRole('dialog', { name: applicantName });
+        await expect(preview.locator('strong', { hasText: letter })).toBeVisible();
+        await expect(preview.getByText('Areas of experience', { exact: true })).toBeVisible();
+        await expect(preview.getByText('Invitation pending', { exact: true })).toBeVisible();
+        await expect(preview.locator('strong', { hasText: note })).toBeVisible();
+        await page.keyboard.press('Escape');
 
         await applicant.goto('/candidate/applications');
         const applicationCard = applicant.getByRole('listitem').filter({ has: applicant.getByRole('link', { name: vacancy, exact: true }) });
@@ -116,6 +136,11 @@ test('a formatted cover letter is shared with the hiring team and formatted asse
         await jsonFrom(await withdrawn);
         await expect(timeline.getByText('Withdrawn', { exact: true })).toBeVisible();
         await expect(applicationCard.getByRole('button', { name: 'Withdraw application' })).toHaveCount(0);
+
+        await page.reload();
+        const withdrawnRow = page.getByRole('table', { name: 'Recruitment pipeline' }).getByRole('row').filter({ hasText: applicantName });
+        await expect(withdrawnRow.getByText('Withdrawn', { exact: true })).toBeVisible();
+        await expect(withdrawnRow.getByRole('combobox', { name: /Update stage/ })).toHaveCount(0);
     } finally {
         await applicantContext.close();
     }

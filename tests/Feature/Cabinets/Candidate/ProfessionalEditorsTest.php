@@ -19,6 +19,18 @@ class ProfessionalEditorsTest extends TestCase
 
     private const API = '/api/v1/candidate';
 
+    public function test_avatar_image_variant_keeps_private_access_checks(): void
+    {
+        Storage::fake('local');
+        Sanctum::actingAs($this->seeker());
+        $this->postJson(self::API.'/profile/avatar', ['avatar' => UploadedFile::fake()->image('avatar.png', 600, 600)])->assertOk();
+        $response = $this->get(self::API.'/profile/avatar?w=80')->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        $this->assertSame([80, 80], array_slice(getimagesizefromstring($response->streamedContent()), 0, 2));
+        Sanctum::actingAs($this->seeker());
+        $this->get(self::API.'/profile/avatar?w=80')->assertNotFound();
+    }
+
     public function test_professional_references_preserve_authored_labels_and_existing_inactive_values(): void
     {
         $profession = $this->reference('professions', 'software-development');

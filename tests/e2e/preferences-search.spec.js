@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { currentAccount, registerCandidate, signIn } from './helpers';
+import { currentAccount, registerCandidate, signIn, horizontalOverflow } from './helpers';
 
 test('employer search finds the professional preferences saved by the applicant', async ({ page, browser, baseURL }) => {
     const candidateContext = await browser.newContext({ baseURL });
@@ -66,5 +66,5 @@ test('work preferences save from a phone and pause or resume recommendations', {
     await expect(main.getByRole('status')).toContainText('Work preferences saved.');
     await main.getByRole('link', { name: 'View recommendations' }).click();
     await expect(main.getByRole('link', { name: 'Platform Engineer E2E', exact: true })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    expect(await horizontalOverflow(page)).toBe(0);
 });

@@ -1,4 +1,5 @@
 <script setup>
+import { FormField, FormSelect } from '@/components/forms';
 import UiButton from '@/components/ui/UiButton.vue';
 import { listSecurityEvents, loadMonitoring } from '@/modules/admin/api';
 import { onMounted, ref } from 'vue';
@@ -8,6 +9,7 @@ import UiStatCard from '@/components/charts/UiStatCard.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
+import { formatNumber } from '@/localization/format';
 import { useCopy } from '../../../localization/cabinets/admin';
 import { useAdminQuery } from '../composables/useAdminQuery';
 import { readableValue } from '../workbench';
@@ -35,12 +37,19 @@ function showSecurity(next = 1) {
 }
 
 function formatSize(bytes) {
-    return bytes == null ? '—' : `${(bytes / 1_048_576).toLocaleString(undefined, { maximumFractionDigits: 2 })} MB`;
+    return bytes == null ? '—' : formatNumber(bytes / 1_000_000, { style: 'unit', unit: 'megabyte', maximumFractionDigits: 2 }, language.current);
 }
 
-onMounted(load);
+const statusLabels = {
+    ok: 'admin.health.ok',
+    error: 'admin.health.error',
+    unavailable: 'admin.health.unavailable',
+    read_only: 'admin.health.readOnly',
+};
 
-const { text: uiText } = useLanguageStore();
+const { text: uiText } = language;
+const healthLabel = (status) => uiText(statusLabels[status] ?? statusLabels.unavailable);
+onMounted(load);
 </script>
 
 <template>
@@ -52,18 +61,23 @@ const { text: uiText } = useLanguageStore();
     </div>
 
     <template v-if="tab === 'system'">
-      <label class="inline-flex items-center gap-2 text-sm font-medium">{{ uiText('admin.ui.period') }}
-        <select v-model="period" class="form-control" @change="load">
-          <option value="today">{{ uiText('admin.ui.today') }}</option><option value="week">{{ uiText('admin.ui.this-week') }}</option><option value="month">{{ uiText('admin.ui.this-month') }}</option>
-          <option value="year">{{ uiText('admin.ui.this-year') }}</option><option value="all">{{ uiText('admin.ui.all-time') }}</option>
-        </select>
-      </label>
+      <FormField :label="uiText('admin.ui.period')">
+        <FormSelect v-model="period" @change="load">
+          <template #options>
+            <option value="today">{{ uiText('admin.ui.today') }}</option>
+            <option value="week">{{ uiText('admin.ui.this-week') }}</option>
+            <option value="month">{{ uiText('admin.ui.this-month') }}</option>
+            <option value="year">{{ uiText('admin.ui.this-year') }}</option>
+            <option value="all">{{ uiText('admin.ui.all-time') }}</option>
+          </template>
+        </FormSelect>
+      </FormField>
       <StateBlock v-if="error" state="error" :message="error" :action-label="uiText('common.retry')" @action="load" />
       <StateBlock v-else-if="loading && !data" state="loading" />
       <template v-else-if="data">
         <dl class="ui-surface grid gap-3 p-4 text-sm sm:grid-cols-3">
-          <div><dt class="text-secondary">{{ uiText('admin.ui.sqlite') }}</dt><dd class="font-semibold capitalize">{{ data.database.status }} · {{ formatSize(data.database.size_bytes) }}</dd></div>
-          <div><dt class="text-secondary">{{ uiText('admin.ui.document-storage') }}</dt><dd class="font-semibold capitalize">{{ data.storage.status }} · {{ formatSize(data.storage.size_bytes) }}</dd></div>
+          <div><dt class="text-secondary">{{ uiText('admin.ui.sqlite') }}</dt><dd class="font-semibold">{{ healthLabel(data.database.status) }} · {{ formatSize(data.database.size_bytes) }}</dd></div>
+          <div><dt class="text-secondary">{{ uiText('admin.ui.document-storage') }}</dt><dd class="font-semibold">{{ healthLabel(data.storage.status) }} · {{ formatSize(data.storage.size_bytes) }}</dd></div>
           <div><dt class="text-secondary">{{ uiText('admin.ui.runtime') }}</dt><dd class="font-semibold">{{ uiText('admin.ui.php-value1-laravel-value2', undefined, { value1: (data.versions.php), value2: (data.versions.laravel) }) }}</dd></div>
         </dl>
 
@@ -75,16 +89,16 @@ const { text: uiText } = useLanguageStore();
           <UiStatCard :label="uiText('admin.ui.failed-queue-jobs')" :value="data.failed_queue_jobs" />
         </div>
 
-        <section class="space-y-2"><h2 class="text-section-heading">{{ uiText('admin.ui.api-monitoring') }}</h2><UiDataTable :columns="routeColumns" :rows="data.api.routes" :caption="uiText('admin.ui.request-volume-by-endpoint')" row-key="route" /></section>
+        <section class="space-y-2"><h2 class="text-section-heading">{{ uiText('admin.ui.api-monitoring') }}</h2><UiDataTable table-key="admin.monitoring-routes" :columns="routeColumns" :rows="data.api.routes" :caption="uiText('admin.ui.request-volume-by-endpoint')" row-key="route" /></section>
         <section class="space-y-2">
           <h2 class="text-section-heading">{{ uiText('admin.ui.api-error-log') }}</h2>
-          <UiDataTable :columns="errorColumns" :rows="data.api.errors" :caption="uiText('admin.monitoring.errorsByEndpoint')">
+          <UiDataTable table-key="admin.monitoring-errors" :columns="errorColumns" :rows="data.api.errors" :caption="uiText('admin.monitoring.errorsByEndpoint')">
             <template #cell-hour="{ value }">{{ readableValue('hour', value, language) }}</template>
           </UiDataTable>
         </section>
         <section class="space-y-2">
           <h2 class="text-section-heading">{{ uiText('admin.ui.failed-queue-jobs') }}</h2>
-          <UiDataTable :columns="queueColumns" :rows="data.queue_failures" :caption="uiText('admin.ui.failed-queue-jobs')">
+          <UiDataTable table-key="admin.monitoring-queues" :columns="queueColumns" :rows="data.queue_failures" :caption="uiText('admin.ui.failed-queue-jobs')">
             <template #cell-failed_at="{ value }">{{ readableValue('failed_at', value, language) }}</template>
           </UiDataTable>
         </section>
@@ -92,7 +106,7 @@ const { text: uiText } = useLanguageStore();
     </template>
     <template v-else>
       <h2 class="text-section-heading">{{ uiText('admin.ui.account-activity') }}</h2>
-      <UiDataTable :columns="eventColumns" :rows="security.data.value ?? []" :caption="uiText('admin.ui.security-events')" :error="security.error.value"
+      <UiDataTable table-key="admin.monitoring-events" :columns="eventColumns" :rows="security.data.value ?? []" :caption="uiText('admin.ui.security-events')" :error="security.error.value" :error-state="security.errorState.value"
         :loading="security.loading.value" :page="security.meta.value?.current_page ?? 1" :last-page="security.meta.value?.last_page ?? 1"
         :total="security.meta.value?.total ?? null" @retry="security.load" @update:page="showSecurity">
         <template #cell-type="{ value }">{{ readableValue('status', value, language) }}</template>

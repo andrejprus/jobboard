@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'message_received' => 'Neue Nachricht',
     'alert_delete_forbidden' => 'Sie können nur Ihre eigenen Lebenslauf-Benachrichtigungen löschen.',
     'company_access_forbidden' => 'Sie haben keinen Zugriff auf dieses Unternehmen.',
     'company_selection_required' => 'Wählen Sie ein Unternehmen für diesen Arbeitsbereich.',

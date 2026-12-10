@@ -7,6 +7,8 @@ return [
         'stage_in_use' => 'Sposta tutte le candidature presenti in una fase prima di rimuoverla.',
         'unknown_stage' => 'Scegli una fase configurata per questa azienda.',
         'assignee' => 'Scegli una persona attiva nel team di selezione con accesso a questa offerta.',
+        'transition' => 'Questa fase non è disponibile per lo stato attuale della candidatura.',
+        'terminal' => 'La candidatura è chiusa e non può essere spostata.',
         'withdrawn' => 'Questa candidatura è stata ritirata.',
     ],
     'interview' => [

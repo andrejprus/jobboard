@@ -1,5 +1,7 @@
 <script setup>
-import { validationErrors } from '@/components/forms/validationErrors';
+import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
+import { FormCheckbox, FormInput, FormSelect } from '@/components/forms';
+import { useFieldValidation, validationErrors } from '@/components/forms/validationErrors';
 import { createReferenceEntry, listReferenceEntries, listReferenceGroups, updateReferenceEntry } from '@/modules/admin/api';
 import { computed, defineAsyncComponent, onMounted, reactive, ref, watch } from 'vue';
 import FormCombobox from '@/components/forms/FormCombobox.vue';
@@ -32,6 +34,7 @@ const record = ref(null);
 const form = reactive({});
 const error = ref('');
 const fieldErrors = ref({});
+const validation = useFieldValidation(fieldErrors);
 const busy = ref(false);
 const parentSearch = ref('');
 const parentQuery = ref('');
@@ -134,13 +137,15 @@ onMounted(() => { filters.load(); entries.load(); });
     <PageHeader :title="copy.pages.references.title" :description="copy.pages.references.description">
       <template #actions><UiButton to="/admin/geography" variant="secondary">{{ text('title') }}</UiButton><UiButton v-if="canEdit" type="button" @click="edit()">{{ t('admin.ui.add-entry') }}</UiButton></template>
     </PageHeader>
-    <label class="inline-flex items-center gap-3 text-sm font-medium">{{ t('admin.ui.reference-list') }}
-      <select v-model="kind" class="form-control" @change="changeKind">
-        <option v-for="item in (filters.data.value ?? ['categories']).filter((item) => !geographicKinds.includes(item))" :key="item" :value="item">{{ catalogLabel(item) }}</option>
-      </select>
-    </label>
-    <UiDataTable :columns="columns" :rows="entries.data.value ?? []" :caption="t('admin.ui.reference-entries')"
-      :error="entries.error.value" :loading="entries.loading.value" :page="entries.meta.value?.current_page ?? 1"
+    <FormField :label="t('admin.ui.reference-list')">
+      <FormSelect v-model="kind" @change="changeKind">
+        <template #options>
+          <option v-for="item in (filters.data.value ?? ['categories']).filter((item) => !geographicKinds.includes(item))" :key="item" :value="item">{{ catalogLabel(item) }}</option>
+        </template>
+      </FormSelect>
+    </FormField>
+    <UiDataTable table-key="admin.reference" :columns="columns" :rows="entries.data.value ?? []" :caption="t('admin.ui.reference-entries')"
+      :error="entries.error.value" :error-state="entries.errorState.value" :loading="entries.loading.value" :page="entries.meta.value?.current_page ?? 1"
       :last-page="entries.meta.value?.last_page ?? 1" :total="entries.meta.value?.total ?? null"
       @retry="entries.load" @update:page="showPage">
       <template #cell-name="{ row }">{{ row.labels?.[language.current] ?? row.name }}</template>
@@ -149,29 +154,40 @@ onMounted(() => { filters.load(); entries.load(); });
     </UiDataTable>
 
     <form v-if="editing" class="ui-surface grid gap-4 p-5 text-sm sm:grid-cols-2" @submit.prevent="save">
+      <FormErrorSummary :errors="fieldErrors" focus-on-error class="sm:col-span-2" />
       <h2 class="text-section-heading sm:col-span-2">{{ record.id ? t('admin.ui.edit-reference-entry') : t('admin.ui.new-reference-entry') }}</h2>
-      <label class="font-medium">{{ t('common.ui.name') }}<input v-model.trim="form.name" required maxlength="150" class="form-control mt-1" /></label>
-      <label class="font-medium">{{ t('admin.ui.stable-code') }}<input v-model.trim="form.code" :disabled="!!record.id" maxlength="80" pattern="[a-z0-9][a-z0-9_\-]*" :placeholder="t('admin.ui.generated-from-the-name')" class="form-control mt-1" /></label>
-      <label class="font-medium">{{ t('admin.ui.sort-order') }}<input v-model.number="form.sort_order" type="number" min="0" max="100000" required class="form-control mt-1" /></label>
-      <FormField v-if="allowedParents.length" id="reference-parent" :label="t('admin.references.parentEntry')" :error="fieldErrors.parent_id" :disabled="busy">
+      <FormField :label="t('common.ui.name')" required name="name" :error="fieldErrors.name" :loading="busy">
+        <FormInput v-model.trim="form.name" maxlength="150" />
+      </FormField>
+      <FormField :label="t('admin.ui.stable-code')" name="code" :error="fieldErrors.code" :loading="busy">
+        <FormInput v-model.trim="form.code" :disabled="!!record.id" maxlength="80" pattern="[a-z0-9][a-z0-9_\-]*" :placeholder="t('admin.ui.generated-from-the-name')" />
+      </FormField>
+      <FormField :label="t('admin.ui.sort-order')" required name="sort_order" :error="fieldErrors.sort_order" :loading="busy">
+        <FormInput v-model.number="form.sort_order" type="number" min="0" max="100000" />
+      </FormField>
+      <FormField v-if="allowedParents.length" id="reference-parent" name="parent_id" :label="t('admin.references.parentEntry')" :error="fieldErrors.parent_id" :disabled="busy">
         <FormCombobox v-model="form.parent_id" :options="parentChoices" :selected-label="parentLabel" :filter="false"
           clearable maxlength="100" @search="parentSearch = $event" @select="parentLabel = $event.label" @clear="parentLabel = ''" />
         <p v-if="loadingParents" role="status" class="text-secondary">{{ t('components.loading') }}</p>
         <p v-if="parentError" role="alert" class="text-danger">{{ t('common.reference.unavailable') }}</p>
       </FormField>
-      <FormField id="reference-description" :label="t('editor.referenceDescription')" class="sm:col-span-2"
+      <FormField id="reference-description" name="description_document" :label="t('editor.referenceDescription')" class="sm:col-span-2"
         :error="fieldErrors.description_document ?? fieldErrors.description" :disabled="busy">
         <FormRichTextEditor v-model="form.description" format="json" />
       </FormField>
-      <FormField v-if="kind === 'skills'" id="reference-synonyms" :label="t('admin.references.skillSynonyms')"
+      <FormField v-if="kind === 'skills'" id="reference-synonyms" name="synonyms" :label="t('admin.references.skillSynonyms')"
         :description="t('admin.references.skillSynonymsHint')" :error="synonymError" :disabled="busy" class="sm:col-span-2">
         <FormTextarea v-model="form.synonyms" :rows="3" maxlength="3630" />
       </FormField>
-      <label class="font-medium">{{ t('admin.ui.localized-names-json') }}<textarea v-model="form.labels" rows="4" required class="form-control mt-1 font-mono" /></label>
-      <FormField id="reference-description-labels" :label="t('admin.references.localizedDescriptions')" :error="fieldErrors.description_labels" :disabled="busy">
+      <FormField :label="t('admin.ui.localized-names-json')" required name="labels" :error="validation.messages('labels')" :loading="busy">
+        <FormTextarea v-model="form.labels" rows="4" />
+      </FormField>
+      <FormField id="reference-description-labels" name="description_labels" :label="t('admin.references.localizedDescriptions')" :error="validation.messages('description_labels')" :disabled="busy">
         <FormTextarea v-model="form.description_labels" :rows="4" />
       </FormField>
-      <label class="flex items-center gap-2 font-medium"><input v-model="form.active" type="checkbox" class="rounded" />{{ t('common.ui.active') }}</label>
+      <FormField name="active" :error="fieldErrors.active" :loading="busy">
+        <FormCheckbox v-model="form.active" :label="t('common.ui.active')" />
+      </FormField>
       <div class="flex justify-end gap-2">
         <UiButton type="button" variant="secondary" @click="record = null">{{ t('editor.cancel') }}</UiButton>
         <UiButton :disabled="busy" type="submit">{{ t('admin.ui.save-entry') }}</UiButton>

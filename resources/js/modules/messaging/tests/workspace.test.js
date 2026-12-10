@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ChatView from '@/modules/messaging/pages/ChatView.vue';
 import api from '@/api/client';
-import { deferred, flushPromises, mountPage, seeker } from '../../../../../tests/js/helpers';
+import { useLanguageStore } from '@/stores/language';
+import { deferred, flushPromises, httpError, mountPage, seeker, employer } from '../../../../../tests/js/helpers';
 
 vi.mock('@/api/client', async (importOriginal) => ({
     ...(await importOriginal()),
@@ -30,6 +31,45 @@ afterEach(() => {
 });
 
 describe('chat workspace', () => {
+    it('shows the last message date and local time in the inbox', async () => {
+        serve({ [base]: () => ({ data: [{ ...conversation, messages: [first] }] }) });
+        const { wrapper, pinia } = await mountPage(ChatView, { path: '/candidate/messages', user: seeker });
+        const time = wrapper.get('[data-test=conversation] time');
+        const formatted = (locale) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' })
+            .format(new Date(first.created_at));
+        expect(time.attributes('datetime')).toBe(first.created_at);
+        expect(time.text()).toBe(formatted('en'));
+        useLanguageStore(pinia).current = 'lt';
+        await flushPromises();
+        expect(time.text()).toBe(formatted('lt'));
+    });
+
+    it('links to the permitted candidate profile in the owning company', async () => {
+        const employerBase = '/v1/employer/messages';
+        serve({
+            [employerBase]: () => ({ data: [conversation] }),
+            [employerBase + '/8/history']: () => ({
+                data: { data: [], meta: {}, context: { ...context, job: null, contact: { id: 7, name: 'Sam Seeker' },
+                    company: { id: 11, name: 'Acme Corp' }, candidate: { id: 7 } } },
+            }),
+        });
+        const { wrapper } = await mountPage(ChatView, { path: '/employer/messages?id=8', user: employer });
+        expect(wrapper.get('[data-test=chat-candidate-profile]').attributes('href')).toBe('/employer/candidates/7?company_id=11');
+        wrapper.unmount();
+    });
+
+    it('opens the application connected to the active candidate conversation', async () => {
+        serve({
+            [base + '/8/history']: () => ({
+                data: { data: [], meta: {}, context: { ...context, application: { id: 21, status: 'pending' } } },
+            }),
+        });
+        const { wrapper } = await mountPage(ChatView, { path: '/candidate/messages?id=8', user: seeker });
+        expect(wrapper.get('[data-test=chat-context] a[href*="/candidate/applications"]').attributes('href'))
+            .toBe('/candidate/applications?application_id=21');
+        wrapper.unmount();
+    });
+
     it('opens the separate mobile list without marking a conversation read and navigates to the thread', async () => {
         vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
         serve();
@@ -94,7 +134,7 @@ describe('chat workspace', () => {
             ...second, id: 14, content: 'My portfolio', attachments: [{ id: 1, name: 'work.pdf', size_bytes: 100, mime: 'application/pdf', download_url: '/api/v1/candidate/messages/8/attachments/1' }],
         } });
         const { wrapper } = await mountPage(ChatView, { path: '/candidate/messages?id=8', user: seeker, attachTo: document.body });
-        await wrapper.get('textarea[aria-label=Message]').setValue('My portfolio');
+        await wrapper.get('#chat-message-body').setValue('My portfolio');
         const input = wrapper.get('input[type=file]');
         Object.defineProperty(input.element, 'files', { configurable: true, value: [new File(['%PDF'], 'work.pdf', { type: 'application/pdf' })] });
         await input.trigger('change');
@@ -145,7 +185,7 @@ describe('chat workspace', () => {
         api.post.mockResolvedValue({ data: ownMessage });
         const { wrapper } = await mountPage(ChatView, { path: '/candidate/messages?id=8', user: seeker });
         try {
-            await wrapper.get('textarea[aria-label=Message]').setValue(ownMessage.content);
+            await wrapper.get('#chat-message-body').setValue(ownMessage.content);
             await wrapper.get('[data-test=chat-composer]').trigger('submit');
             await flushPromises();
             expect(wrapper.findAll('[data-test=message]').map((item) => item.attributes('data-message-id'))).toEqual(['12', '13', '15']);
@@ -164,6 +204,131 @@ describe('chat workspace', () => {
             expect(wrapper.get('[data-test=older-messages]').exists()).toBe(true);
         } finally {
             visibility.mockRestore();
+            wrapper.unmount();
+        }
+    });
+
+    it('aborts an in-flight inbox poll and immediately refreshes upon returning', async () => {
+        let visible = true;
+        const visibility = vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visible ? 'visible' : 'hidden');
+        const delayedList = deferred();
+        const pollSignal = deferred();
+        let listReads = 0;
+        serve({
+            [base]: ({ signal }) => {
+                if (++listReads === 2) {
+                    pollSignal.resolve(signal);
+                    return delayedList.promise;
+                }
+                return { data: [{ ...conversation, unread_count: listReads }] };
+            },
+        });
+        vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+        const { wrapper } = await mountPage(ChatView, { path: '/candidate/messages', user: seeker });
+        try {
+            window.dispatchEvent(new Event('focus'));
+            const signal = await pollSignal.promise;
+            visible = false;
+            document.dispatchEvent(new Event('visibilitychange'));
+            expect(signal.aborted).toBe(true);
+
+            visible = true;
+            document.dispatchEvent(new Event('visibilitychange'));
+            await flushPromises();
+            expect(wrapper.get('[data-test=unread-count]').text()).toBe('3');
+
+            delayedList.resolve({ data: [{ ...conversation, unread_count: 99 }] });
+            await flushPromises();
+            expect(wrapper.get('[data-test=unread-count]').text()).toBe('3');
+        } finally {
+            visibility.mockRestore();
+            wrapper.unmount();
+        }
+    });
+
+    it('preserves a rejected draft, identifies the invalid file and requires correction before retry', async () => {
+        serve();
+        api.post.mockRejectedValueOnce(httpError(422, {
+            message: 'File validation failed.',
+            errors: { 'attachments.0': ['The document could not be read.'] },
+        }));
+        const { wrapper } = await mountPage(ChatView, { path: '/candidate/messages?id=8', user: seeker, attachTo: document.body });
+        const input = wrapper.get('input[type=file]');
+        Object.defineProperty(input.element, 'files', { configurable: true, value: [
+            new File(['Document'], 'reference.pdf', { type: 'application/pdf' }),
+        ] });
+        await input.trigger('change');
+        await wrapper.get('textarea').setValue('Draft text');
+        await wrapper.get('[data-test=chat-composer]').trigger('submit');
+        await flushPromises();
+        expect(wrapper.get('textarea').element.value).toBe('Draft text');
+        expect(wrapper.get('li[aria-invalid=true]').text()).toContain('The document could not be read.');
+        expect(wrapper.get('[data-test=send-message]').attributes()).toHaveProperty('disabled');
+
+        await wrapper.get('textarea').setValue('Updated draft text');
+        expect(wrapper.get('[data-test=send-message]').attributes()).toHaveProperty('disabled');
+        await wrapper.get('li[aria-invalid=true] button').trigger('click');
+        expect(wrapper.get('[data-test=send-message]').attributes()).not.toHaveProperty('disabled');
+        expect(wrapper.get('textarea').element.value).toBe('Updated draft text');
+        wrapper.unmount();
+    });
+
+    it('uses the server nonce in history to confirm a message before the send response arrives', async () => {
+        const pending = deferred();
+        const sent = { ...second, id: 14, content: 'Please confirm the date.' };
+        serve({
+            [base + '/8/history']: (config) => ({
+                data: config.params.after
+                    ? { data: [sent], meta: { next_after: 14 }, context }
+                    : { data: [first, second], meta: { next_after: 13 }, context },
+            }),
+        });
+        api.post.mockImplementationOnce((_, payload) => {
+            sent.client_nonce = payload.get('client_nonce');
+            return pending.promise;
+        });
+
+        const { wrapper } = await mountPage(ChatView, { path: '/candidate/messages?id=8', user: seeker });
+        try {
+            await wrapper.get('textarea').setValue(sent.content);
+            await wrapper.get('[data-test=chat-composer]').trigger('submit');
+            expect(wrapper.find('[data-test=cancel-upload]').exists()).toBe(true);
+
+            window.dispatchEvent(new Event('focus'));
+            await flushPromises();
+            expect(wrapper.get('textarea').element.value).toBe('');
+            expect(wrapper.find('[data-test=retry-message]').exists()).toBe(false);
+            expect(wrapper.findAll('[data-test=message]').map((item) => item.attributes('data-message-id'))).toEqual(['12', '13', '14']);
+
+            pending.reject(new Error('Connection interrupted'));
+            await flushPromises();
+            expect(wrapper.find('[data-test=retry-message]').exists()).toBe(false);
+        } finally {
+            wrapper.unmount();
+        }
+    });
+
+    it('localizes sending status and checks the same character limit as the server', async () => {
+        serve();
+        const pending = deferred();
+        api.post.mockReturnValue(pending.promise);
+        const { wrapper, pinia } = await mountPage(ChatView, { path: '/candidate/messages?id=8', user: seeker });
+        const previous = document.documentElement.lang;
+        try {
+            document.documentElement.lang = 'ru';
+            await useLanguageStore(pinia).prepare(['common', 'messages']);
+            await wrapper.get('textarea').setValue('🙂'.repeat(10001));
+            expect(wrapper.get('#chat-message-body').attributes('aria-invalid')).toBe('true');
+            expect(wrapper.get('[data-test=send-message]').attributes()).toHaveProperty('disabled');
+            await wrapper.get('[data-test=chat-composer]').trigger('submit');
+            expect(api.post).not.toHaveBeenCalled();
+
+            await wrapper.get('textarea').setValue('🙂'.repeat(10000));
+            await wrapper.get('[data-test=chat-composer]').trigger('submit');
+            expect(api.post).toHaveBeenCalledOnce();
+            expect(wrapper.get('#chat-upload-status').text()).toBe('Отправка сообщения…');
+        } finally {
+            document.documentElement.lang = previous;
             wrapper.unmount();
         }
     });

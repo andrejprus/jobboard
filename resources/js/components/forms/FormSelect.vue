@@ -27,7 +27,7 @@ function clear() {
         <select ref="field" v-model="model" v-bind="{ ...$attrs, ...control.attributes($attrs) }" :disabled="locked" class="form-control">
             <option v-if="placeholder" :value="emptyValue" :disabled="required">{{ placeholder }}</option>
             <slot name="options">
-                <option v-for="(option, index) in items" :key="index" :value="option.value" :disabled="option.disabled">{{ option.label }}</option>
+                <option v-for="(option, index) in items" :key="index" :value="option.value" :disabled="option.disabled" :lang="option.lang" :dir="option.dir">{{ option.label }}</option>
             </slot>
         </select>
         <FormClearButton v-if="placeholder && !required && !locked && model != null && model !== '' && !Object.is(model, emptyValue)" @click="clear" />

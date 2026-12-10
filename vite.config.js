@@ -32,10 +32,15 @@ export default defineConfig(async ({ mode }) => ({
             '@': fileURLToPath(new URL('./resources/js', import.meta.url)),
         },
     },
+    define: {
+        __INTLIFY_DROP_MESSAGE_COMPILER__: true,
+        __INTLIFY_PROD_DEVTOOLS__: false,
+    },
     optimizeDeps: {
-        include: ['@tiptap/vue-3', '@tiptap/starter-kit', '@tiptap/extension-link', 'vue-i18n/dist/vue-i18n.runtime.esm-bundler.js'],
+        include: ['vue-i18n/dist/vue-i18n.runtime.esm-bundler.js'],
     },
     build: {
+        target: ['chrome111', 'edge111', 'firefox128', 'safari16.4', 'ios16.4'],
         license: true,
     },
     server: {

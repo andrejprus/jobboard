@@ -11,6 +11,11 @@
 :root,
 [data-theme] {
   --ui-opacity-disabled: 0.65;
+  --ui-safe-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --ui-safe-top: env(safe-area-inset-top, 0px);
+  --ui-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --ui-available-block-size: var(--ui-visible-block-size, 100dvh);
+  --ui-available-block-start: var(--ui-visible-block-start, 0px);
 
   --ui-font-family: 'Inter Variable', 'Noto Sans Arabic Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --ui-font-display-mobile: var(--ui-font-page);

@@ -1,8 +1,11 @@
 import { computed } from 'vue';
 import { useLanguageStore } from '@/stores/language';
+import { formatNumber } from '@/localization/format';
 
 export function useComponentCopy() {
-    const { text: t } = useLanguageStore();
+    const language = useLanguageStore();
+    const { text: t } = language;
+    const number = (value) => formatNumber(value, undefined, language.current);
 
     return computed(() => ({
         loading: t('components.loading'),
@@ -16,8 +19,9 @@ export function useComponentCopy() {
             previous: t('jobs.search.previous'),
             next: t('jobs.search.next'),
             pagination: t('common.ui.pagination'),
-            page: (page, lastPage) => t('components.table.page', undefined, { page, lastPage }),
-            total: (total) => t('components.table.total', undefined, { total }),
+            number,
+            page: (page, lastPage) => t('components.table.page', undefined, { page: number(page), lastPage: number(lastPage) }),
+            total: (total) => t('components.table.total', undefined, { total: number(total) }),
             sortedAscending: t('components.table.sortedAscending'),
             sortedDescending: t('components.table.sortedDescending'),
         },

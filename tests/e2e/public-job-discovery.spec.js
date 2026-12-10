@@ -1,9 +1,31 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
+import { checkPublicLocales, horizontalOverflow } from './helpers';
 
 const widths = [320, 360, 375, 390, 414, 480, 640, 768, 1024, 1280, 1440, 1920, 2560];
 const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+test('robots publishes an XML sitemap for the public site', async ({ request }) => {
+    const robots = await request.get('/robots.txt');
+    expect(robots.ok()).toBe(true);
+    expect(robots.headers()['content-type']).toContain('text/plain');
+    const indexUrl = new URL('/sitemap.xml', robots.url());
+    expect(await robots.text()).toContain(`Sitemap: ${indexUrl.href}`);
+
+    const index = await request.get(indexUrl.href);
+    expect(index.ok()).toBe(true);
+    expect(index.headers()['content-type']).toContain('application/xml');
+    const pagesUrl = new URL('/sitemap-pages.xml', indexUrl);
+    expect(await index.text()).toContain(pagesUrl.href);
+
+    const pages = await request.get(pagesUrl.href);
+    const catalogUrl = new URL('/job-categories?lang=en', indexUrl);
+    expect(pages.ok()).toBe(true);
+    expect(await pages.text()).toContain(catalogUrl.href);
+    const catalog = await request.get(catalogUrl.href);
+    expect(catalog.ok()).toBe(true);
+    expect(await catalog.text()).toContain(`<link rel="canonical" href="${catalogUrl.href}" />`);
+});
 
 test('visitors explore the profession tree and search within the selected branch', async ({ page }) => {
     await page.goto('/');
@@ -26,7 +48,7 @@ test('visitors explore the profession tree and search within the selected branch
 
     for (const width of widths) {
         await page.setViewportSize({ width, height: 900 });
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        expect(await horizontalOverflow(page)).toBe(0);
     }
     await page.setViewportSize({ width: 320, height: 800 });
     expect((await new AxeBuilder({ page }).include('main').withTags(wcag).analyze()).violations).toEqual([]);
@@ -81,18 +103,8 @@ test('a failed directory request can be retried and an absent record returns 404
     await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex, follow');
 });
 
-test('active locales render the public catalog in their own language on a narrow screen', async ({ page }) => {
-    const response = await page.request.get('/api/v1/public/languages');
-    expect(response.ok()).toBe(true);
-    const { data: languages } = await response.json();
-    expect(languages.length).toBeGreaterThanOrEqual(12);
-    await page.setViewportSize({ width: 320, height: 900 });
-    for (const { code } of languages) {
-        const catalog = JSON.parse(await readFile(new URL(`../../resources/js/localization/locales/${code}.json`, import.meta.url), 'utf8'));
-        const document = await page.goto(`/job-categories?lang=${code}`);
-        expect(document.headers()['content-language']).toBe(code);
-        await expect(page.getByRole('heading', { level: 1, name: catalog['jobs.discovery.categories'] })).toBeVisible();
+test('active locales render the public catalog in their own language on a narrow screen', { tag: '@public-locale-sweep' }, async ({ page }) => {
+    await checkPublicLocales(page, '/job-categories', 'jobs.discovery.categories', async (page) => {
         await expect(page.getByRole('main').locator('a[href^="/job-categories/categories/"]').first()).toBeVisible();
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-    }
+    }, { localeInUrl: true });
 });

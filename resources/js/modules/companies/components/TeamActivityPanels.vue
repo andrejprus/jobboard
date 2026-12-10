@@ -45,7 +45,7 @@ function revoke(invitation) {
   <div class="grid gap-5 lg:grid-cols-2">
     <section :class="panel" class="space-y-3">
       <h2 class="text-section-heading">{{ t('employer.team.invitations') }}</h2>
-      <WorkspaceStatus :loading="invitations.loading.value" :error="invitations.error.value" @retry="invitations.load">
+      <WorkspaceStatus :loading="invitations.loading.value" :error="invitations.error.value" :error-state="invitations.errorState.value" @retry="invitations.load">
         <p v-if="!invitations.data.value?.length" class="text-secondary">{{ t('employer.team.noInvitations') }}</p>
         <ul v-else class="divide-y divide-subtle">
           <li v-for="invitation in invitations.data.value" :key="invitation.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
@@ -62,7 +62,7 @@ function revoke(invitation) {
     </section>
     <section :class="panel" class="space-y-3">
       <h2 class="text-section-heading">{{ t('employer.team.history') }}</h2>
-      <WorkspaceStatus :loading="history.loading.value" :error="history.error.value" @retry="history.load">
+      <WorkspaceStatus :loading="history.loading.value" :error="history.error.value" :error-state="history.errorState.value" @retry="history.load">
         <p v-if="!history.data.value?.length" class="text-secondary">{{ t('employer.team.noHistory') }}</p>
         <ol v-else class="divide-y divide-subtle">
           <li v-for="entry in history.data.value" :key="entry.id" class="wrap-anywhere py-2">

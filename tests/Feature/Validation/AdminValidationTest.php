@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Validation;
 
-use App\Models\JobCategories\Category;
 use App\Models\Companies\Company;
+use App\Models\JobCategories\Category;
 use App\Models\Jobs\JobListing;
 use App\Models\Moderation\Report;
 use Illuminate\Foundation\Testing\RefreshDatabase;

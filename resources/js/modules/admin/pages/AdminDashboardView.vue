@@ -1,6 +1,6 @@
 <script setup>
 import { loadAdminDashboard, loadDashboardFilters } from '@/modules/admin/api';
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { defineAsyncComponent, computed, onMounted, reactive, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
 import FormField from '@/components/forms/FormField.vue';
@@ -11,7 +11,6 @@ import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import UiStatCard from '@/components/charts/UiStatCard.vue';
-import UiChart from '@/components/charts/UiChart.vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { formatDate, formatNumber } from '@/localization/format';
@@ -21,6 +20,8 @@ import { displayName } from '@/modules/jobs/utils/jobPresentation';
 import { useAdminQuery } from '../composables/useAdminQuery';
 import MetricBreakdown from '@/components/dashboard/MetricBreakdown.vue';
 import { useCopy } from '../../../localization/cabinets/admin';
+
+const UiChart = defineAsyncComponent(() => import('@/components/charts/UiChart.vue'));
 
 const copy = useCopy();
 const props = defineProps({ page: { type: String, default: 'dashboard' } });
@@ -132,7 +133,7 @@ const health = (status) => Object.hasOwn(healthLabels, status) ? t(healthLabels[
       </form>
 
       <StateBlock v-if="error" state="error" :message="error" :action-label="uiText('common.retry')" @action="load" />
-      <StateBlock v-else-if="loading && !data" state="loading" />
+      <StateBlock v-else-if="loading && !data" state="loading" layout="dashboard" />
       <template v-else-if="data">
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6" :aria-busy="loading">
           <div v-for="item in headline" :key="item.key" class="relative">

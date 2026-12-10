@@ -157,6 +157,11 @@ return [
         'cancelled' => ['label' => 'Tühistatud'],
         'completed' => ['label' => 'Lõpetatud'],
     ],
+    'interview_type' => [
+        'online' => ['label' => 'Veebis'],
+        'phone' => ['label' => 'Telefoni teel'],
+        'onsite' => ['label' => 'Kohapeal'],
+    ],
     'job_admin_sort' => [
         'id' => ['label' => 'ID'],
         'title' => ['label' => 'Pealkiri'],
@@ -270,6 +275,16 @@ return [
         'hidden' => ['label' => 'Peidetud'],
         'rejected' => ['label' => 'Tagasi lükatud'],
         'corrections_requested' => ['label' => 'Parandusi taotletud'],
+    ],
+    'notification_category' => [
+        'applications' => ['label' => 'Kandideerimised'],
+        'jobs' => ['label' => 'Tööpakkumised'],
+        'messages' => ['label' => 'Sõnumid'],
+        'interviews' => ['label' => 'Töövestlused'],
+        'recommendations' => ['label' => 'Soovitused'],
+        'saved_searches' => ['label' => 'Salvestatud otsingud'],
+        'security' => ['label' => 'Turvalisus'],
+        'system' => ['label' => 'Süsteem'],
     ],
     'offer_action' => [
         'submit' => ['label' => 'Saada kinnitamiseks'],

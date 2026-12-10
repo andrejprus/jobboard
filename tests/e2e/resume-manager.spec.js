@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { pdfDocument, registerCandidate, sessionHeaders, signIn } from './helpers';
+import { pdfDocument, registerCandidate, sessionHeaders, signIn, horizontalOverflow } from './helpers';
 import { jsonFrom, responseFor } from './employer-helpers';
 
 test('a candidate builds and exports a localized resume and pages through authorized downloads', { tag: '@resume-manager' }, async ({ page, browser, baseURL }) => {
@@ -28,7 +28,7 @@ test('a candidate builds and exports a localized resume and pages through author
     expect(previewResponse.status()).toBe(200);
     expect((await previewResponse.body()).subarray(0, 5).toString()).toBe('%PDF-');
     await expect(dialog.getByRole('link', { name: 'Open PDF in a new tab' })).toHaveAttribute('href', /^blob:/);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    expect(await horizontalOverflow(page)).toBe(0);
     const built = responseFor(page, 'POST', '/api/v1/candidate/resumes');
     await dialog.getByRole('button', { name: 'Save resume', exact: true }).click();
     const resume = (await jsonFrom(await built, 201)).data;
@@ -82,7 +82,7 @@ test('a candidate builds and exports a localized resume and pages through author
     const audit = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(audit.violations).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    expect(await horizontalOverflow(page)).toBe(0);
 });
 
 test('a candidate can drop a file, cancel its upload, retry and add a version', { tag: '@resume-manager' }, async ({ page }) => {
@@ -102,7 +102,7 @@ test('a candidate can drop a file, cancel its upload, retry and add a version', 
         target.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: data }));
     }, [...file]);
     await expect(dialog.getByText('field-research.pdf', { exact: true })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    expect(await horizontalOverflow(page)).toBe(0);
 
     const endpoint = '**/api/v1/candidate/resumes';
     let held;

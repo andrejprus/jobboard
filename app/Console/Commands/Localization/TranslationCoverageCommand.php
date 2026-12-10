@@ -25,6 +25,7 @@ final class TranslationCoverageCommand extends Command
         return [
             new InputOption('locale', null, InputOption::VALUE_OPTIONAL, __('console.coverage.locale')),
             new InputOption('missing', null, InputOption::VALUE_NONE, __('console.coverage.missing')),
+            new InputOption('strict', null, InputOption::VALUE_NONE, __('console.coverage.strict')),
         ];
     }
 
@@ -56,6 +57,7 @@ final class TranslationCoverageCommand extends Command
 
         $this->line(json_encode($rows, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 
-        return self::SUCCESS;
+        return $this->option('strict') && array_filter($rows, static fn (array $row): bool => $row['translated'] < $row['total'])
+            ? self::FAILURE : self::SUCCESS;
     }
 }

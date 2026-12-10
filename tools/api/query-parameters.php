@@ -16,6 +16,7 @@ use App\Enums\Jobs\JobStatus;
 use App\Enums\Jobs\JobWorkMode;
 use App\Enums\Jobs\SalaryPeriod;
 use App\Enums\Moderation\ModerationStatus;
+use App\Enums\Notifications\NotificationCategory;
 use App\Enums\Reports\ExportFormat;
 use App\Enums\Reports\RecruitmentMetric;
 use App\Enums\Reports\RecruitmentReportGroup;
@@ -23,6 +24,7 @@ use App\Enums\System\SortDirection;
 use App\Enums\TranslationManagement\TranslationDomain;
 use App\Enums\TranslationManagement\TranslationExchangeFormat;
 use App\Enums\TranslationManagement\TranslationStatus;
+use App\Http\Requests\Media\ImageVariantRequest;
 
 $id = ['type' => 'integer', 'minimum' => 1];
 $text = static fn (int $length): array => ['type' => 'string', 'maxLength' => $length];
@@ -51,6 +53,7 @@ $inbox = [
 $messagePage = ['cursor' => $cursor, 'limit' => [...$feedSize, 'default' => 50]];
 $messageHistory = ['before' => $id, 'after' => $id, 'limit' => [...$feedSize, 'default' => 30]];
 $notificationPage = [
+    'category' => $enum(...array_column(NotificationCategory::cases(), 'value')),
     ...$page, 'pagination' => $enum('cursor'), 'cursor' => $cursor,
     'limit' => [...$feedSize, 'description' => 'Включает курсорную выдачу. Не совмещается с page.'],
 ];
@@ -81,7 +84,14 @@ $jobSearch = [
     ...$jobFlags, ...$jobLists,
 ];
 
+$imageWidth = ['type' => 'integer', 'enum' => ImageVariantRequest::WIDTHS,
+    'description' => 'Ширина варианта WebP в пикселях. Исходное изображение не увеличивается.'];
+
 return [
+    'audience.public.company-media.show' => ['w' => $imageWidth],
+    'audience.candidate.profile.avatar.show' => ['w' => $imageWidth],
+    'audience.public.candidate-avatar' => ['w' => $imageWidth],
+    'audience.employer.candidate-avatar' => ['company_id' => $id, 'w' => $imageWidth],
     'audience.admin.contact-messages.index' => [...$page, 'status' => [...$enum('open', 'resolved'), 'default' => 'open']],
     'audience.employer.dashboard' => ['company_id' => $id],
     ...array_fill_keys(['audience.employer.company.show', 'audience.employer.company.update',
@@ -102,7 +112,9 @@ return [
     'audience.candidate.messages.history' => $messageHistory,
     'audience.employer.messages.history' => [...$messageHistory, 'company_id' => $id],
     'audience.candidate.notifications.index' => [...$notificationPage, 'unread' => $flag],
-    'audience.employer.notifications' => [...$notificationPage, 'company_id' => $id],
+    'audience.employer.notifications' => [...$notificationPage, 'company_id' => $id, 'unread' => $flag],
+    'audience.employer.notifications.read-all' => ['company_id' => $id],
+    'audience.employer.notifications.read' => ['company_id' => $id],
     ...array_fill_keys(['audience.employer.team.index', 'audience.employer.team.departments', 'audience.employer.team.invitations.index',
         'audience.employer.team.history', 'audience.employer.team.assignments'], [...$page, 'company_id' => $id]),
     ...array_fill_keys(['audience.employer.team.store', 'audience.employer.team.update', 'audience.employer.team.invitations.revoke',
@@ -167,8 +179,18 @@ return [
     ],
     'audience.candidate.saved-searches.index' => $page,
     'audience.candidate.saved-matches.index' => $page,
-    'audience.employer.applications.index' => [...$boundedPage, 'job_id' => $id, 'search' => $text(150)],
+    'audience.employer.applications.index' => [...$boundedPage, 'company_id' => $id, 'job_id' => $id, 'search' => $text(150)],
+    ...array_fill_keys(['audience.employer.pipeline.stages', 'audience.employer.pipeline.stages.update',
+        'audience.employer.applications.show', 'audience.employer.applications.move'], ['company_id' => $id]),
     'audience.employer.pipeline' => ['page' => $page['page'], 'company_id' => $id, 'job_id' => $id],
+    'audience.employer.interviews.index' => [...$page, 'company_id' => $id, 'application_id' => $id, 'participant_id' => $id,
+        'organizer_id' => $id, 'view_timezone' => $text(80), 'from' => $date, 'to' => $date],
+    'audience.employer.interviews.calendar' => ['company_id' => $id, 'application_id' => $id, 'participant_id' => $id,
+        'view_timezone' => $text(80), 'month' => ['type' => 'string', 'pattern' => '^\d{4}-\d{2}$', 'required' => true]],
+    'audience.employer.interviews.history' => [...$page, 'company_id' => $id],
+    'audience.employer.interviews.store' => ['company_id' => $id],
+    'audience.employer.interviews.update' => ['company_id' => $id],
+    'audience.candidate.interviews.index' => [...$page, 'application_id' => $id, 'interview_id' => $id],
     'audience.employer.job-form.drafts.index' => [...$page, 'company_id' => $id, 'new_only' => $flag, 'search' => ['type' => 'string', 'maxLength' => 150]],
     'audience.employer.jobs.index' => [...$boundedPage, 'company_id' => $id,
         'status' => $backed(JobStatus::class),

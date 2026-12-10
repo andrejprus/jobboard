@@ -21,6 +21,7 @@ export const adminRoutes = [
             { path: 'languages', name: 'admin.languages', component: () => import('./pages/AdminLanguageView.vue'), props: { page: 'translations' }, meta: { ability: TranslationPermission.ManageLanguages } },
             { path: 'translation-terminology', name: 'admin.translation-terminology', component: () => import('./pages/AdminTranslationTerminology.vue'), meta: { ability: TranslationPermission.View } },
             { path: 'content', name: 'admin.content', component: () => import('./pages/AdminContentView.vue'), props: { page: 'content' }, meta: { ability: 'admin.moderation' } },
+            { path: 'faq', name: 'admin.faq', component: () => import('./pages/AdminContentView.vue'), props: { faq: true }, meta: { ability: 'admin.moderation' } },
             { path: 'contact-messages', name: 'admin.contact-messages', component: () => import('./pages/AdminContactMessagesView.vue'), meta: { ability: 'admin.moderation' } },
             { path: 'analytics', name: 'admin.analytics', component: () => import('./pages/AdminDashboardView.vue'), props: { page: 'analytics' }, meta: { ability: 'admin.overview' } },
             { path: 'monitoring', name: 'admin.monitoring', component: () => import('./pages/AdminMonitoringView.vue'), props: { page: 'monitoring' }, meta: { ability: 'admin.technical' } },

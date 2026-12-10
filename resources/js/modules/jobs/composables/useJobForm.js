@@ -205,9 +205,14 @@ export function useJobForm() {
     }
 
     async function focusField(field) {
-        stage.value = fieldStage(field);
+        const targetStage = fieldStage(field);
+        stage.value = targetStage;
         await nextTick();
-        if (['description', 'hiring_process_document'].includes(field)) await nextTick();
+        if (['description', 'hiring_process_document'].includes(field)) {
+            // Tiptap attaches its editable element after Vue mounts the step.
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+            if (stage.value !== targetStage) return;
+        }
         const parts = field.split('.');
         while (parts.length) {
             const element = document.getElementById(fieldId(parts.join('.')));

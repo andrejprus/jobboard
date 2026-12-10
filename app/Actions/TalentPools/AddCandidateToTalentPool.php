@@ -4,9 +4,9 @@ namespace App\Actions\TalentPools;
 
 use App\Data\TalentPools\TalentPoolEntry;
 use App\Queries\TalentPools\TalentPoolQuery;
-use App\Services\Settings\CandidateVisibility;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Recruitment\RecruitmentScope;
+use App\Services\Settings\CandidateVisibility;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use stdClass;

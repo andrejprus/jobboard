@@ -1,6 +1,6 @@
 <script setup>
 import { ApplicationStatusPipeline } from '@/generated/enums';
-import { loadRecruitmentPipeline, movePipelineApplication, replacePipelineStages } from '@/modules/recruitment/api';
+import { loadRecruitmentPipeline, replacePipelineStages } from '@/modules/recruitment/api';
 import { ApiError } from '@/api/errors';
 import { useLanguageStore } from '@/stores/language';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
@@ -10,13 +10,16 @@ import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
-import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiDrawer from '@/components/overlays/UiDrawer.vue';
+import { loadEmployerApplication, moveApplication } from '@/modules/applications/api';
+import ApplicationReviewEvidence from '@/modules/applications/components/ApplicationReviewEvidence.vue';
+import ApplicationReviewHistory from '@/modules/applications/components/ApplicationReviewHistory.vue';
+import ApplicationStageBadge from '@/modules/applications/components/ApplicationStageBadge.vue';
 import PipelineResults from '../components/PipelineResults.vue';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
-import { panel, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
+import { endpoint, formatDate, panel, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
 
 const route = useRoute();
 const router = useRouter();
@@ -37,13 +40,16 @@ const view = computed({
     set: (value) => { void setQuery({ view: value === 'board' ? undefined : value }); },
 });
 const selectedApplication = ref(null);
-const { data, meta, loading, error, load, refresh, params, scoped } = useWorkspaceData(null, {
+const { data, meta, loading, refreshing, stale, error, errorState, load, refresh, params, scoped } = useWorkspaceData(null, {
     request: loadRecruitmentPipeline,
     locale: () => language.current,
     filters: () => ({ page: page.value, job_id: job.value || undefined }),
 });
 const { data: jobs } = useWorkspaceData('/jobs', { filters: () => ({ per_page: 50 }) });
-const preview = useWorkspaceData(() => selectedApplication.value ? `/applications/${selectedApplication.value.id}` : null);
+const preview = useWorkspaceData(() => selectedApplication.value ? `/applications/${selectedApplication.value.id}` : null, {
+    request: (options) => selectedApplication.value ? loadEmployerApplication(selectedApplication.value.id, options) : Promise.resolve({ data: null }),
+    locale: () => language.current,
+});
 const { saving, notice, problem, submit } = useOperation();
 const stageDraft = reactive([]);
 const editing = ref(false);
@@ -57,7 +63,8 @@ watch(() => params.value.company_id, () => {
 });
 
 function editStages() {
-    stageDraft.splice(0, stageDraft.length, ...data.value.map(({ key, name, public_status }) => ({ key, name, public_status })));
+    stageDraft.splice(0, stageDraft.length, ...data.value.filter(({ status_key }) => status_key !== 'withdrawn')
+        .map(({ key, name, public_status }) => ({ key, name, public_status })));
     editing.value = true;
     void nextTick(() => editorHeading.value?.focus());
 }
@@ -83,6 +90,7 @@ function reorder(index, step) {
 }
 
 function saveStages() {
+    if (stale.value || loading.value) return;
     submit(async () => {
         await replacePipelineStages({ stages: stageDraft }, { params: params.value });
         await load();
@@ -95,7 +103,7 @@ function move(application, stage) {
     submit(async () => {
         const company = params.value.company_id;
         try {
-            await movePipelineApplication(application, { stage_key: stage }, { params: params.value });
+            await moveApplication(application, { stage_key: stage }, { params: params.value });
         } catch (issue) {
             if (issue instanceof ApiError && issue.status === 409 && company === params.value.company_id) await refresh();
             throw issue;
@@ -111,16 +119,15 @@ const statusOptions = computed(() => ApplicationStatusPipeline.map(value => ({ v
 <template>
   <PageHeader :title="uiText('employer.ui.recruitment-pipeline')" :description="uiText('employer.pipeline.intro')">
     <template v-if="meta.can_manage_stages" #actions>
-      <UiButton ref="editorButton" variant="secondary" :aria-expanded="editing" :aria-controls="editing ? 'pipeline-stage-editor' : undefined"
+      <UiButton ref="editorButton" variant="secondary" :disabled="!editing && (loading || stale)" :aria-expanded="editing" :aria-controls="editing ? 'pipeline-stage-editor' : undefined"
         @click="editing ? closeEditor() : editStages()">
         <UiIcon :name="editing ? 'close' : 'settings'" size="button" />
         {{ editing ? uiText('employer.ui.close-stage-editor') : uiText('employer.ui.configure-stages') }}
       </UiButton>
     </template>
   </PageHeader>
-  <WorkspaceStatus :loading="loading && !data" :error="data ? '' : error" @retry="load">
+  <WorkspaceStatus layout="cards" :loading="loading" :refreshing="refreshing" :stale="stale" :error="error" :error-state="errorState" @retry="refresh">
     <OperationNotice class="mb-4" :notice="notice" :problem="problem" />
-    <StateBlock v-if="data && error" state="error" :message="error" :action-label="uiText('jobs.search.retry')" @action="refresh" />
     <form v-if="editing" id="pipeline-stage-editor" :class="panel" class="mb-5 space-y-4" @submit.prevent="saveStages">
       <h2 ref="editorHeading" tabindex="-1" class="text-section-title font-semibold">{{ uiText('employer.ui.company-stages') }}</h2>
       <ul class="space-y-3">
@@ -143,7 +150,7 @@ const statusOptions = computed(() => ApplicationStatusPipeline.map(value => ({ v
       </ul>
       <div class="flex flex-wrap gap-2">
         <UiButton variant="secondary" :disabled="stageDraft.length >= 20" @click="addStage">{{ uiText('employer.ui.add-stage') }}</UiButton>
-        <UiButton type="submit" :loading="saving">{{ uiText('employer.ui.save-stages') }}</UiButton>
+        <UiButton type="submit" :loading="saving" :disabled="loading || stale">{{ uiText('employer.ui.save-stages') }}</UiButton>
       </div>
     </form>
 
@@ -155,17 +162,25 @@ const statusOptions = computed(() => ApplicationStatusPipeline.map(value => ({ v
     </div>
 
     <PipelineResults v-if="data" v-model="view" :columns="data" :allow-moves="meta.can_move_cards === true"
-      :disabled="saving || loading" @inspect="selectedApplication = $event" @move="move" />
+      :disabled="saving || loading || stale" @inspect="selectedApplication = $event" @move="move" />
     <UiPagination class="mt-4" :page="meta.current_page ?? page" :last-page="meta.last_page" size="md" compact @update:page="page = $event" />
   </WorkspaceStatus>
   <UiDrawer v-if="selectedApplication" open :title="selectedApplication.candidate.name" :description="selectedApplication.job.title"
     @update:open="!$event && (selectedApplication = null)">
-    <WorkspaceStatus :loading="preview.loading.value" :error="preview.error.value" @retry="preview.load">
+    <WorkspaceStatus layout="detail" :loading="preview.loading.value" :error="preview.error.value" :error-state="preview.errorState.value" @retry="preview.load">
       <div v-if="preview.data.value" class="space-y-3">
-        <p class="font-medium text-secondary">{{ uiText(`enums.application_status.${preview.data.value.status}.label`) }}</p>
-        <section v-if="preview.data.value.cover_letter_document || preview.data.value.cover_letter">
-          <h3 class="mb-2 text-card-title">{{ uiText('employer.ui.cover-letter') }}</h3>
-          <RichTextContent :value="preview.data.value.cover_letter_document ?? preview.data.value.cover_letter" />
+        <ApplicationStageBadge :name="preview.data.value.current_stage.name" :status-key="preview.data.value.current_stage.status_key" />
+        <ApplicationReviewEvidence :application="preview.data.value" :resume-url="endpoint(`/applications/${selectedApplication.id}/resume`, params)"
+          :calendar="scoped('/employer/calendar', { application_id: selectedApplication.id })" />
+        <ApplicationReviewHistory :application="preview.data.value" />
+        <section v-if="preview.data.value.notes.length" :class="panel" class="min-w-0 wrap-anywhere">
+          <h3 class="font-semibold">{{ uiText('employer.ui.internal-notes') }}</h3>
+          <ul class="mt-2 divide-y divide-subtle">
+            <li v-for="entry in preview.data.value.notes" :key="entry.id" class="py-2 text-sm">
+              <RichTextContent :value="entry.body_document ?? entry.body" />
+              <p class="text-xs text-muted">{{ formatDate(entry.created_at) }}</p>
+            </li>
+          </ul>
         </section>
       </div>
     </WorkspaceStatus>

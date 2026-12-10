@@ -15,6 +15,7 @@ return [
         'created' => 'Le compte administrateur :email a été créé avec le niveau :level.',
     ],
     'geography' => [
+        'country' => 'Limiter l’opération à un seul pays du jeu de données par son code ISO alpha-2',
         'description' => 'Vérifier et importer un jeu de données géographiques avec un rapport des changements par pays',
         'path' => 'Répertoire du jeu de données préparé ou répertoire de travail vide pour --refresh',
         'refresh' => 'Préparer un nouveau jeu de données à partir des sources d’origine',
@@ -61,6 +62,7 @@ return [
         'description' => 'Mesurer la couverture des traductions directes à partir des fichiers installés et des surcharges publiées dans SQLite',
         'locale' => 'Limiter à une langue enregistrée',
         'missing' => 'Lister les clés manquantes',
+        'strict' => 'Signaler une erreur si des traductions manquent dans une langue sélectionnée',
     ],
     'exchange' => [
         'locale' => 'Langue cible enregistrée',
@@ -85,6 +87,8 @@ return [
         'json' => 'Afficher les références et les résultats de la vérification au format JSON',
         'write_usage' => 'Générer le registre des emplacements dans le code source',
         'check_usage' => 'Vérifier le registre généré des emplacements dans le code source',
+        'all' => 'Vérifier aussi la couverture des traductions directes pour toutes les langues actives',
+        'operation_conflict' => 'Sélectionnez une langue ou une opération pour tout le catalogue.',
     ],
     'resumes' => [
         'description' => 'Déplacer les anciens fichiers de CV dans le stockage privé et vérifier les références des candidatures et des versions',

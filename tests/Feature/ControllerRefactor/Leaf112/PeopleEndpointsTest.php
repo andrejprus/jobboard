@@ -53,6 +53,25 @@ final class PeopleEndpointsTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['actor_id' => $admin->id, 'action' => 'user.catalog_exported']);
     }
 
+    public function test_admin_user_csv_with_selected_ids_does_not_export_other_records(): void
+    {
+        $candidate = $this->seeker();
+        $admin = $this->admin();
+        $payload = ['justification' => 'Export requested by auditor', 'ids' => [$candidate->id]];
+        Sanctum::actingAs($candidate);
+        $this->postJson('/api/v1/admin/users/export', $payload)->assertForbidden();
+
+        Sanctum::actingAs($admin);
+        $response = $this->postJson('/api/v1/admin/users/export', $payload)->assertDownload('jobboard-users.csv');
+        $rows = explode("\n", trim($response->streamedContent()));
+        $this->assertCount(2, $rows);
+        $this->assertSame((string) $candidate->id, str_getcsv($rows[1], escape: '')[0]);
+        $this->postJson('/api/v1/admin/users/export', [...$payload, 'ids' => []])->assertUnprocessable();
+        $this->postJson('/api/v1/admin/users/export', [...$payload, 'ids' => range(1, 101)])->assertUnprocessable();
+        $this->postJson('/api/v1/admin/users/export', [...$payload, 'ids' => null])->assertUnprocessable();
+        $this->postJson('/api/v1/admin/users/export', [...$payload, 'ids' => [$candidate->id, $candidate->id]])->assertUnprocessable();
+    }
+
     public function test_candidate_invitation_uses_the_recipient_language(): void
     {
         $candidate = $this->seeker(['preferred_locale' => 'ru']);

@@ -30,6 +30,8 @@ describe('employer workspace', () => {
         });
 
         const { wrapper, router } = await mountApp({ path: '/employer', user: USERS.employer });
+        await vi.dynamicImportSettled();
+        await flushPromises();
         const shortcut = () => wrapper.get('[data-test="messages-shortcut"]');
         expect(shortcut().attributes('aria-label')).toBe('Unread messages: 8');
         const companyRequests = api.get.mock.calls.filter(([url]) => url === '/v1/employer/messages');

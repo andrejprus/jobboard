@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Database;
 
+use App\Enums\JobOffers\OfferStatus;
 use App\Models\Applications\Application;
 use App\Models\Companies\Company;
 use App\Models\Companies\CompanyProfile;
@@ -79,7 +80,7 @@ final class RecruitmentFactoriesTest extends TestCase
 
         $this->assertTrue($offer->application->is($application));
         $this->assertTrue($offer->company->is($application->job->company));
-        $this->assertSame(\App\Enums\JobOffers\OfferStatus::Draft, $offer->displayStatus());
+        $this->assertSame(OfferStatus::Draft, $offer->displayStatus());
 
         $this->expectException(UniqueConstraintViolationException::class);
 

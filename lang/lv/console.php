@@ -15,6 +15,7 @@ return [
         'created' => 'Administratora konts :email ir izveidots ar līmeni :level.',
     ],
     'geography' => [
+        'country' => 'Ierobežot darbību ar vienu datu kopas valsti pēc ISO alpha-2 koda',
         'description' => 'Pārbaudīt un importēt ģeogrāfisko datu kopu, sagatavojot izmaiņu pārskatu pa valstīm',
         'path' => 'Sagatavotās datu kopas mape vai tukša darba mape opcijai --refresh',
         'refresh' => 'Sagatavot jaunu datu kopu no pirmavotiem',
@@ -61,6 +62,7 @@ return [
         'description' => 'Noteikt tiešo tulkojumu pārklājumu pēc instalētajām datnēm un SQLite publicētajiem aizstājējtulkojumiem',
         'locale' => 'Ierobežot ar vienu reģistrētu lokalizāciju',
         'missing' => 'Uzskaitīt trūkstošās atslēgas',
+        'strict' => 'Atgriezt kļūdu, ja atlasītajā lokalizācijā trūkst tulkojumu',
     ],
     'exchange' => [
         'locale' => 'Reģistrēta mērķa lokalizācija',
@@ -85,6 +87,8 @@ return [
         'json' => 'Parādīt atsauces un pārbaudes rezultātus JSON formātā',
         'write_usage' => 'Ģenerēt lietojuma vietu reģistru pirmkodā',
         'check_usage' => 'Pārbaudīt ģenerēto lietojuma vietu reģistru pirmkodā',
+        'all' => 'Papildus pārbaudīt tiešo tulkojumu pārklājumu visās aktīvajās lokalizācijās',
+        'operation_conflict' => 'Izvēlieties lokalizāciju vai darbību visam katalogam.',
     ],
     'resumes' => [
         'description' => 'Pārvietot agrākās CV datnes uz privāto krātuvi un pārbaudīt pieteikumu un versiju atsauces',

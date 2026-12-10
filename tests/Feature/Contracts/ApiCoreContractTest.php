@@ -376,7 +376,11 @@ final class ApiCoreContractTest extends TestCase
         Sanctum::actingAs($owner);
         $otherMove = route('audience.employer.applications.move', ['application' => $otherApplication->id], false);
         $this->patchJson($otherMove, ['stage_key' => 'reject'])->assertOk();
+        $this->patchJson($otherMove, ['stage_key' => 'seen'])->assertOk()
+            ->assertJsonPath('data.status', 'rejected')->assertJsonPath('data.stage_key', 'reject');
         $this->patchJson($otherMove, ['stage_key' => 'seen'])->assertOk();
+        self::assertSame(1, DB::table('recruitment_stage_transitions')->where('application_id', $otherApplication->id)
+            ->where('public_status', 'viewed')->count());
         Sanctum::actingAs($otherCandidate);
         $otherPath = "/api/v1/candidate/applications/{$otherApplication->id}";
         $this->getJson($otherPath)->assertOk()->assertJsonPath('data.public_status', 'rejected')->assertJsonPath('data.can_withdraw', false);
@@ -447,6 +451,28 @@ final class ApiCoreContractTest extends TestCase
         $message = ['seeker_id' => $candidate->id, 'message' => 'Contract fixture', 'client_nonce' => '98aff55f-fcea-49a2-8e63-68ea29c535dc'];
         $conversation = $this->contractRequest('audience.employer.messages.start', body: $message, status: 201)->json('conversation.id');
         $this->contractRequest('audience.employer.messages.start', body: $message)->assertJsonPath('conversation.id', $conversation);
+    }
+
+    public function test_interviews_publish_separate_employer_and_candidate_contracts(): void
+    {
+        $owner = $this->employer();
+        $candidate = $this->seeker();
+        $job = JobListing::factory()->for($owner->company)->create();
+        $application = Application::factory()->for($job, 'job')->for($candidate)->create();
+        $start = now()->addDays(2);
+        $schedule = ['application_id' => $application->id, 'title' => 'First conversation', 'interview_type' => 'online',
+            'meeting_url' => 'https://meeting.example/one', 'timezone' => 'Europe/Paris',
+            'starts_at' => $start->toIso8601String(), 'ends_at' => $start->copy()->addHour()->toIso8601String()];
+
+        Sanctum::actingAs($owner);
+        $id = $this->contractRequest('audience.employer.interviews.store', body: $schedule, status: 201)->json('data.id');
+        $this->contractRequest('audience.employer.interviews.index')->assertJsonPath('data.0.interviewers', []);
+        $this->contractRequest('audience.employer.interviews.calendar', ['month' => $start->format('Y-m')])->assertJsonPath('data.0.count', 1);
+        $this->contractRequest('audience.employer.interviews.history', ['interview' => $id])->assertJsonPath('data.0.action', 'interview.scheduled');
+        Sanctum::actingAs($candidate);
+        $this->contractRequest('audience.candidate.interviews.index')->assertJsonMissingPath('data.0.interviewers')->assertJsonPath('data.0.meeting_url', $schedule['meeting_url']);
+        $this->contractRequest('audience.candidate.interviews.respond', ['interview' => $id], ['status' => 'accepted'])
+            ->assertJsonPath('data.status', 'accepted');
     }
 
     private function contractRequest(string $operationName, array $routeParameters = [], array $body = [], int $status = 200): TestResponse

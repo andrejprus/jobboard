@@ -13,7 +13,7 @@ const page = ref(1);
 const company = inject('selectedEmployerCompany', ref(null));
 const canRecommend = computed(() => ['jobs.view', 'candidates.search'].every((ability) => company.value?.abilities?.includes(ability)));
 watch(() => route.query.company_id, () => { page.value = 1; });
-const { data, meta, loading, error, load, scoped } = useWorkspaceData(() => canRecommend.value ? '/jobs' : null,
+const { data, meta, loading, error, errorState, load, scoped } = useWorkspaceData(() => canRecommend.value ? '/jobs' : null,
     { filters: () => ({ page: page.value, lifecycle: 'active' }) });
 const { text: t } = useLanguageStore();
 </script>
@@ -21,7 +21,7 @@ const { text: t } = useLanguageStore();
 <template>
   <PageHeader :title="t('navigation.employer.recommended-candidates')" :description="t('employer.workspace.recommendationIntro')" />
   <StateBlock v-if="!canRecommend" :title="t('errors.workspaceUnavailable')" />
-  <WorkspaceStatus v-else :loading="loading" :error="error" @retry="load">
+  <WorkspaceStatus v-else :loading="loading" :error="error" :error-state="errorState" @retry="load">
     <ul v-if="data?.length" :class="panel" class="divide-y divide-subtle">
       <li v-for="job in data" :key="job.id" class="flex flex-wrap items-center justify-between gap-3 py-3">
         <h2 class="min-w-0 wrap-anywhere font-semibold text-strong">{{ job.title }}</h2>

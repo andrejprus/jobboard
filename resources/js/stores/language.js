@@ -79,6 +79,17 @@ export const useLanguageStore = defineStore('language', () => {
         app.use(i18n);
     }
 
+    function prime(bootstrap) {
+        const { languages: available, translations } = bootstrap ?? {};
+        if (!Array.isArray(available) || !translations?.groups || !translations.entries
+            || !available.some(({ code }) => code === translations.locale)) return;
+        languages.value = available;
+        rememberMessages(translations.locale, translations.groups, translations.entries,
+            translations.group_revisions, translations.plural_locales);
+        apply(translations.locale);
+        load = Promise.resolve();
+    }
+
     function apply(code) {
         i18n.global.locale.value = code;
         current.value = code;
@@ -241,7 +252,7 @@ export const useLanguageStore = defineStore('language', () => {
         account = user;
         await initialize();
         await inFlight?.catch(() => undefined);
-        const preferred = account?.preferred_locale;
+        const preferred = account?.preferred_locale ?? savedLanguage();
         const target = has(routeLocale) ? routeLocale : has(preferred) ? preferred : current.value;
         if (!has(target)) {
             await restoreBundled(fallbackLanguage());
@@ -259,5 +270,5 @@ export const useLanguageStore = defineStore('language', () => {
         return message === key ? fallback?.replace?.(/\{([\w-]+)\}/gu, (token, name) => String(values[name] ?? token)) : message;
     }
 
-    return { languages, current, direction, pending, enabled, install, change, initialize, prepare, refresh, revalidate, text };
+    return { languages, current, direction, pending, enabled, install, prime, change, initialize, prepare, refresh, revalidate, text };
 });

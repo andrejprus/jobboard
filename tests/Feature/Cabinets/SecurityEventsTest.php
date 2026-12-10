@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Cabinets;
 
+use App\Enums\Security\SecurityEventType;
 use App\Models\Security\SecurityEvent;
 use App\Services\Security\SecurityEventRecorder;
-use App\Enums\Security\SecurityEventType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;

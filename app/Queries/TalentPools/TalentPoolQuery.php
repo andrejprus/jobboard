@@ -3,9 +3,9 @@
 namespace App\Queries\TalentPools;
 
 use App\Models\Companies\Company;
-use App\Services\Settings\CandidateVisibility;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Recruitment\RecruitmentScope;
+use App\Services\Settings\CandidateVisibility;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'message_received' => 'Jauna ziņa',
     'alert_delete_forbidden' => 'Varat dzēst tikai savus paziņojumus par CV.',
     'company_access_forbidden' => 'Jums nav piekļuves šim uzņēmumam.',
     'company_selection_required' => 'Izvēlieties uzņēmumu, lai izmantotu šo darbvietu.',

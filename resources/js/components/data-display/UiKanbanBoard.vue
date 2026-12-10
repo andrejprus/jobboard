@@ -2,6 +2,7 @@
 import { useLanguageStore } from '@/stores/language';
 import { ref } from 'vue';
 import UiBadge from './UiBadge.vue';
+import UiSkeleton from '../feedback/UiSkeleton.vue';
 
 const { text: t } = useLanguageStore();
 const props = defineProps({
@@ -76,9 +77,14 @@ function targets(item, column) {
       @dragover="dragOver($event, column)" @drop="drop($event, column)">
       <header class="ui-kanban-heading">
         <h2><slot name="column-title" :column="column">{{ labelOf(column) }}</slot></h2>
-        <UiBadge size="sm">{{ column.count ?? itemsOf(column).length }}</UiBadge>
+        <UiBadge v-if="!loading || column.count != null || itemsOf(column).length" size="sm">{{ column.count ?? itemsOf(column).length }}</UiBadge>
       </header>
-      <p v-if="!itemsOf(column).length" class="ui-kanban-empty"><slot name="empty" :column="column">{{ emptyText ?? t('components.kanban.empty') }}</slot></p>
+      <div v-if="loading && !itemsOf(column).length" class="ui-kanban-cards" aria-hidden="true">
+        <div v-for="row in 2" :key="row" class="ui-kanban-card space-y-2">
+          <UiSkeleton width="70%" /><UiSkeleton width="45%" />
+        </div>
+      </div>
+      <p v-else-if="!itemsOf(column).length" class="ui-kanban-empty"><slot name="empty" :column="column">{{ emptyText ?? t('components.kanban.empty') }}</slot></p>
       <ul class="ui-kanban-cards">
         <li v-for="item in itemsOf(column)" :key="item[itemKey]" class="ui-kanban-card"
           :draggable="draggable && targets(item, column).length > 0" @dragstart="dragStart($event, item, column)" @dragend="moving = null">

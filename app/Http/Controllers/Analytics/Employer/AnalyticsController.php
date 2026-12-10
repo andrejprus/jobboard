@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Analytics\Employer;
 use App\Enums\Reports\ExportFormat;
 use App\Enums\Reports\RecruitmentMetric;
 use App\Enums\Reports\RecruitmentReportGroup;
-
 use App\Http\Requests\Analytics\RecruitmentAnalyticsRequest;
 use App\Http\Requests\Reports\RecruitmentExportRequest;
 use App\Http\Resources\Analytics\RecruitmentAnalyticsResource;

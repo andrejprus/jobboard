@@ -1,9 +1,13 @@
 <script setup>
+import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
+import { FormInput } from '@/components/forms';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { AdminLevel, ReportPriority } from '@/generated/enums';
 import { accessPrivateRecordResource, downloadVerificationFile, executePrivacyDeletion, loadAdminRecord, updateAdminRecord, updatePrivacyRequest } from '@/modules/admin/api';
-import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue';
+import { computed, defineAsyncComponent, onMounted, reactive, ref, useId } from 'vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
+import { categories, notificationCategories } from '@/modules/notifications/types';
+import FormSelect from '@/components/forms/FormSelect.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
@@ -33,7 +37,7 @@ const isApplication = props.path === '/applications';
 const { data, loading, error: detailError, load } = useAdminQuery((signal) => loadAdminRecord(endpoint, { signal }));
 const record = computed(() => data.value ?? props.row);
 const title = computed(() => record.value.name ?? record.value.title ?? t('admin.record.identifier', undefined, { id: props.row.id }));
-const form = reactive({ action: '', note: '', role: 'candidate', admin_level: AdminLevel.Moderator, title: '', message: '', priority: 'normal', assignee_id: '' });
+const form = reactive({ action: '', note: '', role: 'candidate', admin_level: AdminLevel.Moderator, title: '', message: '', category: 'system', priority: 'normal', assignee_id: '' });
 const justification = ref('');
 const result = ref('');
 const failure = ref('');
@@ -105,6 +109,9 @@ function displayValue(field, value, group = field === 'status' ? statusGroups[pr
     return readableValue(field, value, language, group);
 }
 
+const noteField = computed(() => props.path === '/users' ? 'reason' : props.path === '/moderation' ? 'resolution_note' : 'note');
+const notificationMessageId = useId();
+
 function payload() {
     if (props.path === '/candidates') return { hidden: form.action === 'hide_profile', note: form.note };
     if (props.path === '/moderation') {
@@ -117,7 +124,7 @@ function payload() {
     switch (form.action) {
     case 'block': return { action: form.action, reason: form.note };
     case 'notify': return {
-        action: form.action, title: form.title,
+        action: form.action, title: form.title, category: form.category,
         ...(typeof form.message === 'string' ? { message: form.message } : { message_document: form.message }),
     };
     case 'role': return { action: form.action, role: form.role, ...(form.role === 'admin' ? { admin_level: form.admin_level } : {}) };
@@ -151,7 +158,7 @@ async function act(write, success) {
 function update() {
     const data = payload();
     if (data.action === 'notify') {
-        const content = JSON.stringify([data.title, data.message_document ?? data.message]);
+        const content = JSON.stringify([data.title, data.message_document ?? data.message, data.category]);
         if (notificationAttempt?.content !== content) {
             notificationAttempt = { content, key: crypto.randomUUID() };
         }
@@ -164,6 +171,7 @@ function update() {
         form.action = '';
         form.note = '';
         form.message = '';
+        form.category = 'system';
         await load();
         emit('updated');
     }, t('admin.record.feedback.saved'));
@@ -249,9 +257,9 @@ onMounted(() => {
         <h3 class="font-semibold">{{ t('common.ui.verification-documents') }}</h3>
         <p v-if="!record.verification_documents.length" class="text-muted">{{ t('admin.verification.documentsEmpty') }}</p>
         <template v-else>
-          <label class="block max-w-lg font-medium">{{ t('admin.ui.document-access-justification') }}
-            <input v-model.trim="justification" minlength="10" maxlength="500" class="form-control mt-1" />
-          </label>
+          <FormField :label="t('admin.ui.document-access-justification')" class="max-w-lg">
+            <FormInput v-model.trim="justification" minlength="10" maxlength="500" />
+          </FormField>
           <ul class="divide-y divide-subtle rounded-md border border-subtle">
             <li v-for="file in record.verification_documents" :key="file.id" class="flex flex-wrap items-center justify-between gap-2 p-2">
               <span>{{ file.name }} · {{ displayValue('created_at', file.created_at) }}</span>
@@ -297,7 +305,9 @@ onMounted(() => {
           <p>{{ displayValue('kind', request.kind, 'privacy_request_kind') }} · {{ displayValue('status', request.status, 'privacy_request_status') }} · {{ displayValue('created_at', request.created_at) }}</p>
           <p v-if="request.resolution_note" class="text-secondary">{{ request.resolution_note }}</p>
           <form v-if="request.status === 'pending' && auth.can('admin.users.export')" class="mt-2 flex flex-wrap items-end gap-2" @submit.prevent>
-            <label class="min-w-52 flex-1">{{ t('admin.ui.review-note') }}<input v-model.trim="form.note" maxlength="1000" class="form-control mt-1" /></label>
+            <FormField :label="t('admin.ui.review-note')" name="note" class="min-w-52 flex-1">
+              <FormInput v-model.trim="form.note" maxlength="1000" />
+            </FormField>
             <UiButton type="button" :disabled="busy || !form.note" variant="secondary" @click="resolvePrivacy(request.id, 'approved')">{{ t('admin.ui.approve') }}</UiButton>
             <UiButton type="button" :disabled="busy || !form.note" variant="secondary" @click="resolvePrivacy(request.id, 'rejected')">{{ t('admin.ui.reject') }}</UiButton>
           </form>
@@ -308,47 +318,65 @@ onMounted(() => {
     </template>
 
     <form v-if="Object.keys(actions).length" class="flex flex-wrap items-end gap-3 rounded-md border border-subtle p-4 text-sm" @submit.prevent="update">
-      <label class="min-w-52 font-medium">{{ t('common.ui.action') }}
-        <select v-model="form.action" required class="form-control mt-1">
-          <option value="">{{ t('admin.ui.select-an-action') }}</option>
-          <option v-for="(labelKey, key) in actions" :key="key" :value="key">{{ t(labelKey) }}</option>
-        </select>
-      </label>
-      <label v-if="needsNote" class="min-w-52 flex-1 font-medium">{{ t('common.ui.reason') }}
-        <input v-model.trim="form.note" required maxlength="1000" class="form-control mt-1" />
-      </label>
-      <label v-if="form.action === 'role'" class="font-medium">{{ t('common.ui.role') }}
-        <select v-model="form.role" class="form-control mt-1">
-          <option value="candidate">{{ t('common.ui.candidate') }}</option><option value="employer">{{ t('common.ui.employer') }}</option><option value="admin">{{ t('admin.ui.administrator') }}</option>
-        </select>
-      </label>
-      <label v-if="form.action === 'role' && form.role === 'admin'" class="font-medium">{{ t('admin.ui.administrator-level') }}
-        <select v-model="form.admin_level" class="form-control mt-1">
-          <option v-for="level in Object.values(AdminLevel)" :key="level" :value="level">{{ t(`enums.admin_level.${level}.label`) }}</option>
-        </select>
-      </label>
+      <FormErrorSummary :errors="actionErrors" :field-ids="{ message: notificationMessageId }" focus-on-error class="w-full" />
+      <FormField :label="t('common.ui.action')" required name="action" class="min-w-52" :error="actionErrors.action" :loading="busy">
+        <FormSelect v-model="form.action">
+          <template #options>
+            <option value="">{{ t('admin.ui.select-an-action') }}</option>
+            <option v-for="(labelKey, key) in actions" :key="key" :value="key">{{ t(labelKey) }}</option>
+          </template>
+        </FormSelect>
+      </FormField>
+      <FormField :label="t('common.ui.reason')" v-if="needsNote" required :name="noteField" class="min-w-52 flex-1" :error="actionErrors[noteField]" :loading="busy">
+        <FormInput v-model.trim="form.note" maxlength="1000" />
+      </FormField>
+      <FormField :label="t('common.ui.role')" v-if="form.action === 'role'" name="role" :error="actionErrors.role" :loading="busy">
+        <FormSelect v-model="form.role">
+          <template #options>
+            <option value="candidate">{{ t('common.ui.candidate') }}</option>
+            <option value="employer">{{ t('common.ui.employer') }}</option>
+            <option value="admin">{{ t('admin.ui.administrator') }}</option>
+          </template>
+        </FormSelect>
+      </FormField>
+      <FormField :label="t('admin.ui.administrator-level')" v-if="form.action === 'role' && form.role === 'admin'" name="admin_level" :error="actionErrors.admin_level" :loading="busy">
+        <FormSelect v-model="form.admin_level">
+          <template #options>
+            <option v-for="level in Object.values(AdminLevel)" :key="level" :value="level">{{ t(`enums.admin_level.${level}.label`) }}</option>
+          </template>
+        </FormSelect>
+      </FormField>
       <template v-if="form.action === 'notify'">
-        <label class="min-w-52 flex-1 font-medium">{{ t('common.ui.title') }}<input v-model.trim="form.title" required maxlength="120" class="form-control mt-1" /></label>
-        <FormField id="admin-notification-message" :label="t('editor.notificationMessage')" class="w-full"
+        <FormField id="admin-notification-category" name="category" :label="t('notifications.category.label')" :error="actionErrors.category" :disabled="busy">
+          <FormSelect v-model="form.category" :options="categories.map(value => ({ value, label: t(notificationCategories[value].label) }))" />
+        </FormField>
+        <FormField :label="t('common.ui.title')" required name="title" class="min-w-52 flex-1" :error="actionErrors.title" :loading="busy">
+          <FormInput v-model.trim="form.title" maxlength="120" />
+        </FormField>
+        <FormField :id="notificationMessageId" name="message_document" :label="t('editor.notificationMessage')" class="w-full"
           :error="actionErrors.message_document ?? actionErrors.message" :disabled="busy" required>
           <FormRichTextEditor v-model="form.message" format="json" />
         </FormField>
       </template>
       <template v-if="form.action === 'assign'">
-        <label class="font-medium">{{ t('admin.ui.assignee-id') }}<input v-model="form.assignee_id" type="number" min="1" class="form-control mt-1" /></label>
-        <label class="font-medium">{{ t('common.ui.priority') }}
-          <select v-model="form.priority" class="form-control mt-1">
-            <option v-for="choice in Object.values(ReportPriority)" :key="choice" :value="choice">{{ t(`enums.report_priority.${choice}.label`) }}</option>
-          </select>
-        </label>
+        <FormField :label="t('admin.ui.assignee-id')" name="assignee_id" :error="actionErrors.assignee_id" :loading="busy">
+          <FormInput v-model="form.assignee_id" type="number" min="1" />
+        </FormField>
+        <FormField :label="t('common.ui.priority')" name="priority" :error="actionErrors.priority" :loading="busy">
+          <FormSelect v-model="form.priority">
+            <template #options>
+              <option v-for="choice in Object.values(ReportPriority)" :key="choice" :value="choice">{{ t(`enums.report_priority.${choice}.label`) }}</option>
+            </template>
+          </FormSelect>
+        </FormField>
       </template>
       <UiButton :disabled="busy || !form.action" type="submit">{{ t('common.ui.apply-action') }}</UiButton>
     </form>
 
     <form v-if="canReadSensitive" class="flex flex-wrap items-end gap-3 rounded-md border border-subtle p-4 text-sm" @submit.prevent="readSensitive">
-      <label class="min-w-52 flex-1 font-medium">{{ t('admin.ui.access-justification') }}
-        <input v-model.trim="justification" required minlength="10" maxlength="500" class="form-control mt-1" />
-      </label>
+      <FormField :label="t('admin.ui.access-justification')" required class="min-w-52 flex-1">
+        <FormInput v-model.trim="justification" minlength="10" maxlength="500" />
+      </FormField>
       <UiButton :disabled="busy" type="submit" variant="secondary">{{ t(sensitiveActionKey) }}</UiButton>
       <div v-if="sensitive" class="w-full whitespace-pre-wrap rounded-md bg-surface-muted p-3" role="status">{{ sensitive.content ?? [sensitive.email, sensitive.phone].filter(Boolean).join(' · ') }}</div>
     </form>

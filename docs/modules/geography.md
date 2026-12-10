@@ -21,9 +21,13 @@ php artisan db:seed --class=GeographySeeder
 php artisan geography:update --dry-run
 php artisan geography:update --json
 php artisan geography:update --path=/path/to/prepared/geography --dry-run --json
+php artisan geography:validate --country=LT --json
+php artisan geography:import --country=LT --dry-run
 ```
 
 Команда проверяет файлы, ссылки, уникальные ключи и метаданные. `--dry-run` возвращает отчёт, откатывая транзакцию. JSON включает количество вставленных, обновлённых и неизменённых записей, типы поселений, переводы, пропуски, дубли и исправленные связи. Подготовка источников запускается отдельно и требует Python 3 и доступа к указанным в манифесте поставщикам.
+
+`--country` ограничивает импорт одной страной из выбранного набора. Применяется код страны без учёта регистра. `geography:validate` всегда откатывает изменения, `geography:import` использует прежний процесс обновления. Список стран проверяется полностью, а файлы регионов и поселений читаются для выбранной ветви. Код, которого нет в наборе, возвращает ошибку до записи. Для проверки конкретной ветви используйте новую тестовую SQLite. [Изолированные данные](../execution/COMMANDS.md#изолированные-данные)
 
 ```bash
 php artisan geography:update --refresh --dry-run --path=/path/to/new/staging-directory

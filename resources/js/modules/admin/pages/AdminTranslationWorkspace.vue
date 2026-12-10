@@ -388,7 +388,7 @@ async function openEnumEditor(key: string) {
         </div>
       </UiCard>
 
-      <UiDataTable v-model:page="page" :columns="columns" :rows="workspace.data.value?.data ?? []" row-key="key"
+      <UiDataTable table-key="admin.translation-workspace" v-model:page="page" :columns="columns" :rows="workspace.data.value?.data ?? []" row-key="key"
         :caption="t('navigation.admin.translations')" :last-page="workspace.data.value?.meta.last_page ?? 1"
         :total="workspace.data.value?.meta.total" :loading="workspace.isFetching.value"
         :error="workspace.error.value ? errorMessage(workspace.error.value) : ''" :empty-title="t('admin.translations.empty')"

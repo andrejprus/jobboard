@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Cabinets;
 
-use App\Models\Settings\PlatformSetting;
-use App\Models\Users\User;
-use App\Models\Settings\UserSetting;
-use App\Enums\Identity\Cabinet;
 use App\Enums\Identity\AdminLevel;
+use App\Enums\Identity\Cabinet;
+use App\Models\Settings\PlatformSetting;
+use App\Models\Settings\UserSetting;
+use App\Models\Users\User;
 use Database\Seeders\PlatformUiSettingsSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;

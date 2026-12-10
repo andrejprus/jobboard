@@ -157,6 +157,11 @@ return [
         'cancelled' => ['label' => 'Скасовано'],
         'completed' => ['label' => 'Завершено'],
     ],
+    'interview_type' => [
+        'online' => ['label' => 'Онлайн'],
+        'phone' => ['label' => 'Телефоном'],
+        'onsite' => ['label' => 'Очно'],
+    ],
     'job_admin_sort' => [
         'id' => ['label' => 'ID'],
         'title' => ['label' => 'Назва'],
@@ -270,6 +275,16 @@ return [
         'hidden' => ['label' => 'Приховано'],
         'rejected' => ['label' => 'Відхилено'],
         'corrections_requested' => ['label' => 'Запитано виправлення'],
+    ],
+    'notification_category' => [
+        'applications' => ['label' => 'Відгуки'],
+        'jobs' => ['label' => 'Вакансії'],
+        'messages' => ['label' => 'Повідомлення'],
+        'interviews' => ['label' => 'Співбесіди'],
+        'recommendations' => ['label' => 'Рекомендації'],
+        'saved_searches' => ['label' => 'Збережені пошуки'],
+        'security' => ['label' => 'Безпека'],
+        'system' => ['label' => 'Системні'],
     ],
     'offer_action' => [
         'submit' => ['label' => 'Подати на погодження'],

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, shallowRef, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { JobSearchSort } from '@/generated/enums';
 import StateBlock from '@/components/feedback/StateBlock.vue';
@@ -8,39 +8,40 @@ import UiPagination from '@/components/navigation/UiPagination.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { errorMessage } from '@/localization/apiErrors';
+import { readFailure } from '@/api/errors';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
-import { usePlatformUiStore } from '@/stores/platformUi';
+import { usePlatformUi } from '@/composables/usePlatformUi';
 import type { PageMeta } from '@/types/api';
 import type { PublicJob } from '@/types/openapi.generated';
-import { listDiscoveryJobs } from '../api';
 import { publicJobs } from '../api/publicJobs';
 import JobFilterChips from '../components/JobFilterChips.vue';
-import JobFilterDrawer from '../components/JobFilterDrawer.vue';
-import JobFilters from '../components/JobFilters.vue';
 import JobList from '@/components/jobs/JobList.vue';
 import JobListSkeleton from '@/components/jobs/JobListSkeleton.vue';
 import JobSearchEmptyState from '@/components/jobs/JobSearchEmptyState.vue';
-import JobQuickPreview from '../components/JobQuickPreview.vue';
 import JobResultsHeader from '../components/JobResultsHeader.vue';
 import JobSearchBar from '../components/JobSearchBar.vue';
-import SavedSearchDialog from '../components/SavedSearchDialog.vue';
 import { activeFilterLabels, hasFilters, jobSearchFiltersId, listFilters, searchPage, searchQuery, searchSelection, withoutFilter, type FilterKey, type FilterLabels, type SearchParams, type SearchSelection, type SearchSort } from '../utils/searchFilters';
 
 type Listing = PublicJob & { is_favorite?: boolean };
 
+const JobFilterDrawer = defineAsyncComponent(() => import('../components/JobFilterDrawer.vue'));
+const JobFilters = defineAsyncComponent(() => import('../components/JobFilters.vue'));
+const JobQuickPreview = defineAsyncComponent(() => import('../components/JobQuickPreview.vue'));
+const SavedSearchDialog = defineAsyncComponent(() => import('../components/SavedSearchDialog.vue'));
 const props = defineProps<{ candidate?: boolean }>();
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const language = useLanguageStore();
-const platform = usePlatformUiStore();
+const platform = usePlatformUi();
 const { text: t } = language;
 const drawer = ref(false);
 const filterTrigger = ref<HTMLElement>();
 const filterPanel = ref<HTMLElement>();
 const columns = ref<HTMLElement>();
 const previewPanel = ref<InstanceType<typeof JobQuickPreview>>();
+const desktopFilters = ref(false);
 const widePreview = ref(false);
 const saveOpen = ref(false);
 const notice = ref(false);
@@ -53,6 +54,7 @@ const jobs = shallowRef<Listing[]>([]);
 const meta = shallowRef<PageMeta>({});
 const loading = ref(true);
 const error = ref('');
+const errorState = ref('error');
 const fieldErrors = shallowRef<ReturnType<typeof validationErrors>>({});
 const fieldMessages = computed(() => [...new Set(Object.values(fieldErrors.value).flat())]);
 const retry = ref(0);
@@ -70,7 +72,8 @@ watch(columns, (element, _, onCleanup) => {
     if (!element) return;
     const measure = () => {
         widePreview.value = getComputedStyle(element).getPropertyValue('--job-preview-available').trim() === '1';
-        if (drawer.value && !filterTrigger.value?.getClientRects().length) {
+        desktopFilters.value = Boolean(filterPanel.value?.getClientRects().length);
+        if (drawer.value && desktopFilters.value) {
             drawer.value = false;
             void nextTick(() => filterPanel.value?.focus());
         }
@@ -81,6 +84,8 @@ watch(columns, (element, _, onCleanup) => {
     observer.observe(element);
     onCleanup(() => observer.disconnect());
 }, { flush: 'post' });
+
+watch(previewPanel, (panel) => panel?.focus(), { flush: 'post' });
 
 watch([advanced, filterTrigger, filterPanel], ([open, trigger, panel], [wasOpen]) => {
     if (!open) {
@@ -111,12 +116,15 @@ watch([filters, page, retry, () => props.candidate, () => language.current], asy
     onCleanup(() => controller.abort());
     loading.value = true;
     error.value = '';
+    errorState.value = 'error';
     fieldErrors.value = {};
     const params: SearchParams = { ...selection, page: currentPage };
 
     try {
         const options = { signal: controller.signal, ...(revision ? { fresh: true } : {}) };
-        const response = candidate ? await listDiscoveryJobs('jobs', { params, ...options }) : (await publicJobs.list(params, options)).data;
+        const response = candidate
+            ? await (await import('../api/candidateJobs')).listDiscoveryJobs('jobs', { params, ...options })
+            : (await publicJobs.list(params, options)).data;
         if (controller.signal.aborted) return;
         jobs.value = response.data;
         meta.value = response.meta ?? {};
@@ -126,6 +134,7 @@ watch([filters, page, retry, () => props.candidate, () => language.current], asy
     } catch (reason) {
         if (!controller.signal.aborted) {
             error.value = errorMessage(reason, t('jobs.store.listFailed'));
+            errorState.value = readFailure(reason).state;
             fieldErrors.value = validationErrors(reason);
         }
     } finally {
@@ -148,9 +157,14 @@ function focusResults() {
     document.getElementById('job-search-results')?.focus();
 }
 
+function openDrawer() {
+    filterTrigger.value?.querySelector('button')?.focus({ preventScroll: true });
+    drawer.value = true;
+}
+
 function closeDrawer() {
     drawer.value = false;
-    void nextTick(() => filterTrigger.value?.querySelector('button')?.focus());
+    void nextTick(() => filterTrigger.value?.querySelector('button')?.focus({ preventScroll: true }));
 }
 
 function changeDrawer(open: boolean) {
@@ -203,7 +217,7 @@ async function goToPage(next: number) {
             <JobSearchBar :keyword="filters.q ?? ''" :errors="fieldErrors.q" @search="apply({ ...filters, q: $event || undefined })" />
             <JobFilterChips :filters="filters" :labels="labels" @remove="remove" @reset="reset" />
             <div ref="filterTrigger" class="job-filter-trigger">
-                <UiButton variant="secondary" :aria-expanded="drawer" @click="drawer = true">
+                <UiButton variant="secondary" :aria-expanded="drawer" @click="openDrawer">
                     <UiIcon name="filters" size="button" />{{ t('home.search.filters') }}
                 </UiButton>
             </div>
@@ -216,14 +230,15 @@ async function goToPage(next: number) {
         <div ref="columns" class="job-search-columns mt-4" :data-preview="Boolean(visiblePreview)">
             <aside :id="jobSearchFiltersId" ref="filterPanel" tabindex="-1" class="job-search-sidebar job-search-panel" :aria-label="t('home.search.filters')">
                 <h2 class="mb-4 text-card-title">{{ t('home.search.filters') }}</h2>
-                <JobFilters v-if="!drawer" :filters="filters" :errors="fieldErrors" @apply="apply" @labels="updateLabels" />
+                <JobFilters v-if="desktopFilters && !drawer" :filters="filters" :errors="fieldErrors" @apply="apply" @labels="updateLabels" />
             </aside>
 
             <section class="min-w-0 space-y-4" aria-labelledby="job-search-results">
                 <JobResultsHeader v-model="sort" :total="loading || error ? null : meta.total ?? 0"
                     :salary-comparable="Boolean(filters.salary_currency && filters.salary_period)" :salary-controls="platform.settings.ui_search_salary" />
                 <JobListSkeleton v-if="loading" :label="t('jobs.search.loading')" />
-                <StateBlock v-else-if="error" state="error" :message="error" :action-label="fieldMessages.length ? '' : t('jobs.search.retry')" @action="retry += 1">
+                <StateBlock v-else-if="error" :state="errorState" :message="error"
+                    :action-label="fieldMessages.length || ['forbidden', 'not-found'].includes(errorState) ? '' : t('jobs.search.retry')" @action="retry += 1">
                     <p>{{ error }}</p>
                     <ul v-if="fieldMessages.length" class="mt-2 space-y-1">
                         <li v-for="message in fieldMessages" :key="message">{{ message }}</li>
@@ -245,10 +260,10 @@ async function goToPage(next: number) {
 
             <JobQuickPreview v-if="visiblePreview" ref="previewPanel" :slug="visiblePreview" @close="changePreview()" />
         </div>
-        <JobFilterDrawer :open="drawer" :filtered="hasFilters(filters)" @update:open="changeDrawer" @reset="reset">
+        <JobFilterDrawer v-if="drawer" :open="drawer" :filtered="hasFilters(filters)" @update:open="changeDrawer" @reset="reset">
             <JobFilters v-if="drawer" :filters="filters" :errors="fieldErrors" external-submit @apply="apply" @labels="updateLabels" />
         </JobFilterDrawer>
-        <SavedSearchDialog v-model:open="saveOpen" :filters="filters" :candidate="Boolean(candidate || auth.isSeeker)" :redirect="route.fullPath"
+        <SavedSearchDialog v-if="saveOpen" v-model:open="saveOpen" :filters="filters" :candidate="Boolean(candidate || auth.isSeeker)" :redirect="route.fullPath"
             @saved="notice = true" />
     </div>
 </template>

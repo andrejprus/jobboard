@@ -170,6 +170,21 @@ class CompanyProfileTest extends TestCase
             ->assertOk()->assertJsonPath('data.description_document', $document(20000));
     }
 
+    public function test_company_image_variant_limits_dimensions_and_checks_publication(): void
+    {
+        Storage::fake('local');
+        Sanctum::actingAs($this->employer());
+        $image = UploadedFile::fake()->image('logo.png', 800, 400);
+        $asset = $this->postJson(self::EDIT.'/media', ['type' => 'logo', 'image' => $image])
+            ->assertCreated()->json('data');
+        $response = $this->get($asset['url'].'?w=40')->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $dimensions = getimagesizefromstring($response->streamedContent());
+        $this->assertSame([40, 20], array_slice($dimensions, 0, 2));
+        $this->getJson($asset['url'].'?w=999999')->assertUnprocessable()->assertJsonValidationErrors('w');
+        $this->deleteJson(self::EDIT.'/media/'.$asset['id'])->assertNoContent();
+        $this->get($asset['url'].'?w=40')->assertNotFound();
+    }
+
     public function test_raster_uploads_are_company_scoped_and_public_only_while_attached(): void
     {
         $disk = Storage::fake('local');

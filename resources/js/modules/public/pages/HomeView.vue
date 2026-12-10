@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, shallowRef, watch } from 'vue';
+import { onMounted, ref, shallowRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import JobList from '@/components/jobs/JobList.vue';
 import JobListSkeleton from '@/components/jobs/JobListSkeleton.vue';
-import UiAccordion from '@/components/ui/UiAccordion.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiContainer from '@/components/ui/UiContainer.vue';
@@ -16,15 +15,15 @@ import { errorMessage } from '@/localization/apiErrors';
 import { formatNumber } from '@/localization/format';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
-import { usePlatformUiStore } from '@/stores/platformUi';
+import { usePlatformUi } from '@/composables/usePlatformUi';
 import { displayName } from '@/modules/jobs/utils/jobPresentation';
 import type { PublicHomeResponse } from '@/types/openapi.generated';
 import HomeJobSearch from '../components/HomeJobSearch.vue';
 import { loadPublicHome } from '../api';
-import { publicDiscoveryLinks } from '../nav';
+import { faqLink, publicDiscoveryLinks } from '../nav';
 
 const auth = useAuthStore();
-const platform = usePlatformUiStore();
+const platform = usePlatformUi();
 const route = useRoute();
 const language = useLanguageStore();
 const { text: t } = language;
@@ -57,7 +56,7 @@ watch([() => language.current, revision], async ([locale, attempt], [previousLoc
     }
 }, { immediate: true });
 
-const sections = { faq: 'home-faq', candidate: 'home-candidate', employer: 'home-employer' };
+const sections = { candidate: 'home-candidate', employer: 'home-employer' };
 
 function focusSection(section: unknown) {
     if (typeof section !== 'string' || !Object.hasOwn(sections, section)) return;
@@ -73,11 +72,6 @@ watch([() => route.query.section, loading], ([section, pending]) => {
     if (!pending) focusSection(section);
 }, { flush: 'post' });
 
-const questions = computed(() => [
-    { id: 'browse', label: t('home.faq.browseTitle'), content: t('home.faq.browseText') },
-    { id: 'apply', label: t('home.faq.applyTitle'), content: t('home.faq.applyText') },
-    { id: 'publish', label: t('home.faq.publishTitle'), content: t('home.faq.publishText') },
-]);
 </script>
 
 <template>
@@ -212,9 +206,10 @@ const questions = computed(() => [
                         <p class="mt-2 text-secondary">{{ t('home.guides.jobText') }}</p>
                     </article>
                 </section>
-                <section aria-labelledby="home-faq">
-                    <UiHeading id="home-faq" as="h2" tabindex="-1" class="mb-4 scroll-mt-24">{{ t('home.faq.title') }}</UiHeading>
-                    <UiAccordion :items="questions" />
+                <section class="ui-surface grid content-start gap-3 p-5" aria-labelledby="home-faq">
+                    <UiHeading id="home-faq" as="h2">{{ t(faqLink.labelKey) }}</UiHeading>
+                    <p class="text-secondary">{{ t('public.contact.faqHelp') }}</p>
+                    <UiButton :to="faqLink.to" variant="secondary" class="justify-self-start">{{ t('public.faq.open') }}</UiButton>
                 </section>
             </div>
         </UiContainer>

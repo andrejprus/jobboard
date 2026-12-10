@@ -2,10 +2,9 @@
 
 namespace App\Models\Moderation;
 
-use App\Models\Users\User;
-
 use App\Enums\Moderation\ReportReason;
 use App\Enums\Moderation\ReportStatus;
+use App\Models\Users\User;
 use Database\Factories\Moderation\ReportFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

@@ -1,6 +1,8 @@
 <script setup>
+import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
+import { FormInput, FormSelect, FormTextarea } from '@/components/forms';
 import { ScorecardRating } from '@/generated/enums';
-import { validationErrors } from '@/components/forms/validationErrors';
+import { useFieldValidation, validationErrors } from '@/components/forms/validationErrors';
 import { createScorecardTemplate, listScorecardCategories, saveScorecard } from '@/modules/recruitment/api';
 import { computed, defineAsyncComponent, reactive, ref, watch } from 'vue';
 import FormField from '@/components/forms/FormField.vue';
@@ -8,15 +10,16 @@ import RichTextContent from '@/components/data-display/RichTextContent.vue';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
 import { useLanguageStore } from '@/stores/language';
-import { field, formatDate, panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
+import { formatDate, panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
 
 const FormRichTextEditor = defineAsyncComponent(() => import('@/components/forms/FormRichTextEditor.vue'));
 
 const props = defineProps({ applicationId: { type: [Number, String], required: true } });
 const { text: t } = useLanguageStore();
-const { data: scores, loading, error, load, params } = useWorkspaceData(() => `/applications/${props.applicationId}/scorecards`);
+const { data: scores, loading, error, errorState, load, params } = useWorkspaceData(() => `/applications/${props.applicationId}/scorecards`);
 const { data: templates, response, load: loadTemplates } = useWorkspaceData('/scorecards/templates');
-const { saving, notice, problem, submit } = useOperation();
+const { saving, notice, problem, errors, submit } = useOperation();
+const validation = useFieldValidation(errors);
 const templateId = ref(null);
 const template = computed(() => templates.value?.find((item) => item.id === templateId.value));
 const ratings = ref([]);
@@ -76,29 +79,40 @@ function addTemplate() {
 
     <OperationNotice :notice="notice" :problem="problem" />
     <form v-if="creating" class="space-y-3 rounded-lg bg-canvas p-3" @submit.prevent="addTemplate">
-      <label class="block space-y-1 text-sm"><span>{{ t('employer.ui.template-name') }}</span><input v-model="draft.name" maxlength="150" required :class="field"></label>
-      <label v-if="categories.length" class="block space-y-1 text-sm"><span>{{ t('employer.ui.profession-category') }}</span>
-        <select v-model="draft.category_id" :class="field">
-          <option :value="null">{{ t('employer.ui.any-category') }}</option>
-          <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name }}</option>
-        </select>
-      </label>
-      <label class="block space-y-1 text-sm"><span>{{ t('employer.ui.criteria-one-per-line') }}</span><textarea v-model="draft.criteria" rows="4" required :class="field" /></label>
+      <FormErrorSummary :errors="validation.pick('name', 'category_id', 'criteria')" focus-on-error />
+      <FormField :label="t('employer.ui.template-name')" required name="name" :error="validation.messages('name')" :loading="saving">
+        <FormInput v-model="draft.name" maxlength="150" />
+      </FormField>
+      <FormField :label="t('employer.ui.profession-category')" v-if="categories.length" name="category_id" :error="validation.messages('category_id')" :loading="saving">
+        <FormSelect v-model="draft.category_id">
+          <template #options>
+            <option :value="null">{{ t('employer.ui.any-category') }}</option>
+            <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name }}</option>
+          </template>
+        </FormSelect>
+      </FormField>
+      <FormField :label="t('employer.ui.criteria-one-per-line')" required name="criteria" :error="validation.messages('criteria')" :loading="saving">
+        <FormTextarea v-model="draft.criteria" rows="4" />
+      </FormField>
       <button type="submit" :class="primaryButton" :disabled="saving">{{ t('employer.ui.save-template') }}</button>
     </form>
 
     <form v-if="templates?.length" class="space-y-3" @submit.prevent="save">
-      <label class="block space-y-1 text-sm">
-        <span>{{ t('employer.ui.assessment-template') }}</span>
-        <select v-model="templateId" :class="field">
-          <option :value="null">{{ t('employer.ui.choose-a-template') }}</option>
-          <option v-for="item in templates" :key="item.id" :value="item.id">{{ item.name }}</option>
-        </select>
-      </label>
+      <FormErrorSummary :errors="ratingErrors" focus-on-error />
+      <FormField name="template_id" :error="ratingErrors.template_id" :loading="saving" :label="t('employer.ui.assessment-template')">
+        <FormSelect v-model="templateId">
+          <template #options>
+            <option :value="null">{{ t('employer.ui.choose-a-template') }}</option>
+            <option v-for="item in templates" :key="item.id" :value="item.id">{{ item.name }}</option>
+          </template>
+        </FormSelect>
+      </FormField>
       <fieldset v-for="(rating, index) in ratings" :key="rating.criterion" class="space-y-2 rounded-lg border border-subtle p-3">
         <legend class="px-1 text-sm font-semibold">{{ rating.criterion }}</legend>
-        <label class="block space-y-1 text-sm"><span>{{ t('employer.ui.score-1-to-5') }}</span><input v-model.number="rating.score" type="number" :min="ScorecardRating.One" :max="ScorecardRating.Five" required :class="field"></label>
-        <FormField :label="t('editor.scorecardComment')" :error="ratingErrors[`ratings.${index}.comment_document`]" :disabled="saving">
+        <FormField :label="t('employer.ui.score-1-to-5')" required :name="`ratings.${index}.score`" :error="ratingErrors[`ratings.${index}.score`]" :loading="saving">
+          <FormInput v-model.number="rating.score" type="number" :min="ScorecardRating.One" :max="ScorecardRating.Five" />
+        </FormField>
+        <FormField :name="`ratings.${index}.comment_document`" :label="t('editor.scorecardComment')" :error="ratingErrors[`ratings.${index}.comment_document`]" :disabled="saving">
           <FormRichTextEditor v-model="rating.comment_document" format="json" />
         </FormField>
       </fieldset>
@@ -106,7 +120,7 @@ function addTemplate() {
     </form>
     <p v-else-if="templates" class="text-sm text-secondary">{{ t('employer.scorecards.templatesEmpty') }}</p>
 
-    <WorkspaceStatus :loading="loading" :error="error" @retry="load">
+    <WorkspaceStatus :loading="loading" :error="error" :error-state="errorState" @retry="load">
       <ul v-if="scores?.length" class="divide-y divide-subtle border-t border-subtle">
         <li v-for="score in scores" :key="score.id" class="py-3 text-sm">
           <p class="font-semibold">{{ score.template }} · {{ score.author ?? t('employer.ui.deleted-account') }}</p>

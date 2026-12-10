@@ -10,6 +10,8 @@ import FormInput from '@/components/forms/FormInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
+import UiProgress from '@/components/feedback/UiProgress.vue';
+import { useUploadProgress } from '@/composables/useUploadProgress';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiModal from '@/components/overlays/UiModal.vue';
 import { workspaceApi } from './api';
@@ -26,7 +28,9 @@ const file = shallowRef<File | null>(null);
 const format = ref<WorkspaceFormat>(jsonFormat);
 const keyColumn = ref('');
 const textColumn = ref('');
-const busy = ref(false);
+const action = ref<'validate' | 'import' | null>(null);
+const busy = computed(() => action.value !== null);
+const uploadProgress = useUploadProgress();
 const result = ref<ImportResult | null>(null);
 const failure = ref('');
 const cancellation = new AbortController();
@@ -90,13 +94,14 @@ async function submit(dryRun: boolean) {
         failure.value = t('admin.translations.invalidImport');
         return;
     }
-    busy.value = true;
+    action.value = dryRun ? 'validate' : 'import';
     failure.value = '';
     try {
         const options = { signal: cancellation.signal };
         const request = entries
             ? workspaceApi.importDrafts(props.locale, entries, dryRun, options)
-            : type !== jsonFormat && selectedFile && workspaceApi.importFile(props.locale, type, selectedFile, dryRun, options, csvColumns.value);
+            : type !== jsonFormat && selectedFile && uploadProgress.send((onUploadProgress) =>
+                workspaceApi.importFile(props.locale, type, selectedFile, dryRun, { ...options, onUploadProgress }, csvColumns.value));
         const response = request && await request;
         if (!response) return;
         if (cancellation.signal.aborted) return;
@@ -105,7 +110,7 @@ async function submit(dryRun: boolean) {
     } catch (problem) {
         if (!cancellation.signal.aborted) failure.value = errorMessage(problem);
     } finally {
-        busy.value = false;
+        action.value = null;
     }
 }
 
@@ -137,6 +142,7 @@ onScopeDispose(() => cancellation.abort());
       <FormField v-if="format === jsonFormat" id="translation-import-content" :label="t('admin.ui.translations-json')" :disabled="busy">
         <FormTextarea v-model="content" rows="8" dir="ltr" spellcheck="false" />
       </FormField>
+      <UiProgress v-if="uploadProgress.active.value" :value="uploadProgress.percent.value" :label="t('common.ui.upload-a-file')" show-value />
       <UiAlert v-if="failure" variant="danger" :message="failure" announce />
       <div v-if="result" class="space-y-2" role="status">
         <p>{{ t('admin.translations.importResult', undefined, {
@@ -153,8 +159,8 @@ onScopeDispose(() => cancellation.abort());
     </div>
     <template #footer>
       <UiButton variant="secondary" :disabled="busy" @click="$emit('close')">{{ t('components.dialog.close') }}</UiButton>
-      <UiButton variant="secondary" :loading="busy" :disabled="!hasInput" @click="submit(true)">{{ t('admin.translations.validateImport') }}</UiButton>
-      <UiButton :disabled="busy || !result?.dry_run || result.invalid > 0 || !result.valid" @click="submit(false)">{{ t('admin.translations.importDrafts') }}</UiButton>
+      <UiButton variant="secondary" :loading="action === 'validate' && !uploadProgress.active.value" :disabled="busy || !hasInput" @click="submit(true)">{{ t('admin.translations.validateImport') }}</UiButton>
+      <UiButton :loading="action === 'import' && !uploadProgress.active.value" :disabled="busy || !result?.dry_run || result.invalid > 0 || !result.valid" @click="submit(false)">{{ t('admin.translations.importDrafts') }}</UiButton>
     </template>
   </UiModal>
 </template>

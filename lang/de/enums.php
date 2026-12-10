@@ -157,6 +157,11 @@ return [
         'cancelled' => ['label' => 'Abgesagt'],
         'completed' => ['label' => 'Abgeschlossen'],
     ],
+    'interview_type' => [
+        'online' => ['label' => 'Online'],
+        'phone' => ['label' => 'Telefonisch'],
+        'onsite' => ['label' => 'Vor Ort'],
+    ],
     'job_admin_sort' => [
         'id' => ['label' => 'ID'],
         'title' => ['label' => 'Titel'],
@@ -270,6 +275,16 @@ return [
         'hidden' => ['label' => 'Ausgeblendet'],
         'rejected' => ['label' => 'Abgelehnt'],
         'corrections_requested' => ['label' => 'Korrekturen angefordert'],
+    ],
+    'notification_category' => [
+        'applications' => ['label' => 'Bewerbungen'],
+        'jobs' => ['label' => 'Stellenangebote'],
+        'messages' => ['label' => 'Nachrichten'],
+        'interviews' => ['label' => 'Vorstellungsgespräche'],
+        'recommendations' => ['label' => 'Empfehlungen'],
+        'saved_searches' => ['label' => 'Gespeicherte Suchen'],
+        'security' => ['label' => 'Sicherheit'],
+        'system' => ['label' => 'System'],
     ],
     'offer_action' => [
         'submit' => ['label' => 'Genehmigung anfordern'],

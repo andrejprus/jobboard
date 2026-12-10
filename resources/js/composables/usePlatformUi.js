@@ -1,5 +1,4 @@
-import { defineStore } from 'pinia';
-import { ref } from 'vue';
+import { inject, provide, reactive } from 'vue';
 import { loadPublicSettings } from '@/modules/public/api';
 
 export const platformUiChoices = {
@@ -20,20 +19,22 @@ export const platformUiDefaults = Object.fromEntries([
     ...platformUiSwitches.map((key) => [key, true]),
 ]);
 
-export const usePlatformUiStore = defineStore('platform-ui', () => {
-    const settings = ref({ ...platformUiDefaults });
-    const maintenanceBanner = ref('');
+const platformUi = Symbol('platform-ui');
+
+function createPlatformUi() {
+    const settings = reactive({ ...platformUiDefaults });
+    const display = reactive({ maintenanceBanner: '' });
     let request;
 
     function apply(values) {
         for (const [key, options] of Object.entries(platformUiChoices)) {
-            if (options.includes(values?.[key])) settings.value[key] = values[key];
+            if (options.includes(values?.[key])) settings[key] = values[key];
         }
         for (const key of platformUiSwitches) {
-            if (typeof values?.[key] === 'boolean') settings.value[key] = values[key];
+            if (typeof values?.[key] === 'boolean') settings[key] = values[key];
         }
         if (typeof values?.maintenance_banner === 'string' || values?.maintenance_banner === null) {
-            maintenanceBanner.value = values.maintenance_banner ?? '';
+            display.maintenanceBanner = values.maintenance_banner ?? '';
         }
     }
 
@@ -44,5 +45,15 @@ export const usePlatformUiStore = defineStore('platform-ui', () => {
         return request;
     }
 
-    return { settings, maintenanceBanner, apply, load };
-});
+    return { settings, get maintenanceBanner() { return display.maintenanceBanner; }, apply, load };
+}
+
+export function providePlatformUi() {
+    const instance = createPlatformUi();
+    provide(platformUi, instance);
+    return instance;
+}
+
+export function usePlatformUi() {
+    return inject(platformUi, createPlatformUi, true);
+}

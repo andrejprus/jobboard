@@ -14,7 +14,7 @@ import { specifiersOf, withoutComments, UNRESOLVABLE_IMPORT, STATIC_IMPORT } fro
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const JS = path.join(ROOT, 'resources/js');
 const AUDIENCES = ['admin', 'candidate', 'employer'];
-const LAYOUT_OF = { AdminLayout: 'admin', CandidateLayout: 'candidate', EmployerLayout: 'employer', PublicLayout: 'public', AuthLayout: 'auth', ErrorLayout: 'error' };
+const LAYOUT_OF = { AdminLayout: 'admin', CandidateLayout: 'candidate', EmployerLayout: 'employer', PublicLayout: 'public' };
 
 function walk(dir) {
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -91,7 +91,7 @@ describe('audience isolation (the real tree)', () => {
             expect(fs.existsSync(path.join(JS, 'components/layouts', `${a[0].toUpperCase()}${a.slice(1)}Layout.vue`)), `${a} layout`).toBe(true);
         }
         expect(count((f) => inside(f, path.join(JS, 'components'))), 'components').toBeGreaterThanOrEqual(10);
-        expect(count((f) => zoneOf(f).kind === 'layout'), 'route layouts').toBe(6);
+        expect(count((f) => zoneOf(f).kind === 'layout'), 'route layouts').toBe(4);
         expect(files.length).toBeGreaterThan(50);
     });
 

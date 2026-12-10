@@ -40,6 +40,7 @@ export const navSections = [
             { id: 'references', icon: 'portfolio', labelKey: 'navigation.admin.references', to: '/admin/references', status: 'ready', ability: 'admin.references' },
             { id: 'geography', icon: 'website', labelKey: 'navigation.admin.geography', to: '/admin/geography', status: 'ready', ability: 'admin.references' },
             { id: 'content', icon: 'documents', labelKey: 'navigation.admin.content', to: '/admin/content', status: 'ready', ability: 'admin.moderation' },
+            { id: 'faq', icon: 'help', labelKey: 'navigation.footer.help', to: '/admin/faq', status: 'ready', ability: 'admin.moderation' },
         ],
     },
     {

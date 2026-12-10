@@ -235,6 +235,61 @@ class JobFormWorkflowTest extends TestCase
             ->assertJsonPath('data.city', 'Kaunas')->assertJsonPath('data.form.location.city_name', 'Kaunas');
     }
 
+    public function test_additional_workplaces_survive_draft_publication_and_legacy_updates(): void
+    {
+        Sanctum::actingAs($this->employer());
+        $primaryRegion = $this->geographicRegion('LT', 'LT-VL', 'Vilniaus apskritis');
+        $primaryCity = $this->geographicCity($primaryRegion, 'Vilnius');
+        $secondaryRegion = $this->geographicRegion('LT', 'LT-KU', 'Kauno apskritis');
+        $secondaryCity = $this->geographicCity($secondaryRegion, 'Kaunas');
+        $location = ['country' => 'LT', 'region_id' => $primaryRegion->id, 'city_id' => $primaryCity->id];
+        $additional = ['country' => 'LT', 'region_id' => $secondaryRegion->id, 'city_id' => $secondaryCity->id];
+        $form = [...$this->complete(), 'work_format' => 'onsite', 'location' => $location,
+            'additional_locations' => [[...$additional, 'city_name' => 'Wrong name']]];
+        $draft = $this->postJson(self::API.'/drafts', ['form' => $form])->assertCreated()
+            ->assertJsonPath('data.form.additional_locations.0.city_name', 'Kaunas')->json('data.id');
+        $this->getJson(self::API.'/drafts/'.$draft)->assertOk()
+            ->assertJsonPath('data.form.additional_locations.0.city_id', $secondaryCity->id);
+
+        $job = $this->postJson(self::API.'/drafts/'.$draft.'/publish', ['revision' => 1])->assertOk()->json('data.published_job');
+        $public = '/api/v1/public/jobs/'.$job['slug'];
+        $this->getJson($public)->assertOk()->assertJsonPath('data.city', 'Vilnius')
+            ->assertJsonPath('data.form.location.city_name', 'Vilnius')
+            ->assertJsonPath('data.form.additional_locations', [[...$additional, 'city_name' => 'Kaunas']]);
+        $editing = $this->postJson(self::API.'/drafts', ['job_id' => $job['id'], 'form' => ['location' => $location]])
+            ->assertCreated()->assertJsonPath('data.form.additional_locations.0.city_id', $secondaryCity->id)->json('data.id');
+        $this->patchJson(self::API.'/drafts/'.$editing, ['form' => ['additional_locations' => []], 'revision' => 1])
+            ->assertOk()->assertJsonPath('data.form.additional_locations', []);
+        $this->getJson($public)->assertOk()->assertJsonPath('data.form.additional_locations.0.city_name', 'Kaunas');
+        $this->postJson(self::API.'/drafts/'.$editing.'/publish', ['revision' => 2, 'intent' => 'save'])->assertOk();
+        $this->getJson($public)->assertOk()->assertJsonMissingPath('data.form.additional_locations');
+    }
+
+    public function test_additional_workplaces_validate_limits_hierarchy_and_publication_completeness(): void
+    {
+        Sanctum::actingAs($this->employer());
+        $region = $this->geographicRegion('LT', 'LT-KU', 'Kauno apskritis');
+        $city = $this->geographicCity($region, 'Kaunas');
+        $other = $this->geographicRegion('LT', 'LT-VL', 'Vilniaus apskritis');
+        $place = ['country' => 'LT', 'region_id' => $region->id, 'city_id' => $city->id];
+
+        $this->postJson(self::API.'/drafts', ['form' => ['additional_locations' => [[...$place, 'region_id' => $other->id]]]])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.additional_locations.0.city_id');
+        $this->postJson(self::API.'/drafts', ['form' => ['additional_locations' => array_fill(0, 10, [])]])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.additional_locations');
+        $this->postJson(self::API.'/drafts', ['form' => ['location' => $place, 'additional_locations' => [$place]]])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.additional_locations.0.city_id');
+        $this->postJson(self::API.'/drafts', ['form' => ['additional_locations' => [$place, $place]]])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.additional_locations.1.city_id');
+        $this->postJson(self::API.'/drafts', ['form' => ['additional_locations' => [[...$place, 'private_note' => 'internal']]]])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.additional_locations.0');
+        $draft = $this->postJson(self::API.'/drafts', ['form' => [
+            ...$this->complete(), 'additional_locations' => [['country' => 'LT', 'region_id' => $region->id]],
+        ]])->assertCreated()->json('data.id');
+        $this->postJson(self::API.'/drafts/'.$draft.'/publish', ['revision' => 1])->assertUnprocessable()
+            ->assertJsonValidationErrors('form.additional_locations.0.city_id');
+    }
+
     public function test_application_deadline_is_an_exact_instant_and_does_not_end_publication(): void
     {
         $this->travelTo(now()->setTime(12, 0));
@@ -342,6 +397,51 @@ class JobFormWorkflowTest extends TestCase
         }
         $this->postJson(self::API.'/drafts', ['form' => ['salary' => ['min' => '1000.01', 'currency' => 'JPY']]])
             ->assertUnprocessable()->assertJsonValidationErrors('form.salary.min');
+    }
+
+    public function test_duplicate_does_not_restore_removed_structured_salary_from_the_source(): void
+    {
+        $owner = $this->employer();
+        Sanctum::actingAs($owner);
+        $form = $this->complete();
+        $form['salary'] = ['min' => '3500.25', 'max' => '4900.75', 'currency' => 'EUR', 'period' => 'monthly', 'visible' => true];
+        $draft = $this->postJson(self::API.'/drafts', ['form' => $form])->assertCreated()->json('data.id');
+        $source = $this->postJson(self::API.'/drafts/'.$draft.'/publish', ['revision' => 1])->assertOk()->json('data.published_job');
+        $copy = $this->postJson(self::API.'/jobs/'.$source['id'].'/duplicate')->assertCreated()->json('data.id');
+        $this->patchJson(self::API.'/drafts/'.$copy, ['revision' => 1, 'form' => [
+            'salary' => ['min' => null, 'max' => null, 'negotiable' => true, 'visible' => true],
+        ]])->assertOk()->assertJsonPath('data.form.salary.min', null)->assertJsonPath('data.form.salary.max', null);
+        $published = $this->postJson(self::API.'/drafts/'.$copy.'/publish', ['revision' => 2])->assertOk()->json('data.published_job');
+
+        foreach (['/api/jobs/', '/api/v1/public/jobs/'] as $prefix) {
+            $this->getJson($prefix.$published['slug'])->assertOk()->assertJsonPath('data.salary_range', null)
+                ->assertJsonPath('data.currency', null)->assertJsonPath('data.form.salary.negotiable', true);
+        }
+        $this->getJson('/api/v1/public/jobs/'.$source['slug'])->assertOk()->assertJsonPath('data.form.salary.min', '3500.25');
+        $this->assertDatabaseHas('job_form_details', ['job_id' => $published['id'], 'salary_min_minor' => null, 'salary_max_minor' => null]);
+
+        $legacy = JobListing::factory()->for($owner->company)->create(['salary_range' => 'Salary depends on experience', 'currency' => 'EUR']);
+        $legacyDraft = $this->postJson(self::API.'/drafts', ['job_id' => $legacy->id, 'form' => $this->complete()])->assertCreated()->json('data.id');
+        $this->postJson(self::API.'/drafts/'.$legacyDraft.'/publish', ['revision' => 1, 'intent' => 'save'])->assertOk();
+        $this->getJson('/api/v1/public/jobs/'.$legacy->slug)->assertOk()->assertJsonPath('data.salary_range', 'Salary depends on experience');
+    }
+
+    public function test_publication_requires_currency_and_period_when_salary_contains_an_amount(): void
+    {
+        Sanctum::actingAs($this->employer());
+        $form = [...$this->complete(), 'salary' => ['min' => '0', 'visible' => true]];
+        $draft = $this->postJson(self::API.'/drafts', ['form' => $form])->assertCreated()->json('data.id');
+        $publish = self::API.'/drafts/'.$draft.'/publish';
+        $this->postJson($publish, ['revision' => 1])->assertUnprocessable()
+            ->assertJsonValidationErrors(['form.salary.currency', 'form.salary.period']);
+        $this->assertDatabaseCount('job_listings', 0);
+
+        $this->patchJson(self::API.'/drafts/'.$draft, ['revision' => 1, 'form' => [
+            'salary' => ['min' => null, 'negotiable' => true, 'visible' => true],
+        ]])->assertOk();
+        $published = $this->postJson($publish, ['revision' => 2])->assertOk()->json('data.published_job');
+        $this->getJson('/api/v1/public/jobs/'.$published['slug'])->assertOk()->assertJsonPath('data.salary_range', null)
+            ->assertJsonPath('data.form.salary', ['min' => null, 'negotiable' => true]);
     }
 
     public function test_cabinet_details_show_formatting_and_public_detail_follows_plain_legacy_updates(): void

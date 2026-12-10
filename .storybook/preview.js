@@ -6,6 +6,8 @@ import english from '../resources/js/localization/locales/en.json';
 import { discoveryRoots } from '../resources/js/modules/jobs/utils/discoveryRoutes';
 import './stories.css';
 import '../resources/scss/app.scss';
+import '../resources/scss/layouts/_workspaces.scss';
+import '../resources/scss/layouts/_chat.scss';
 
 seedInterfaceMessages(english);
 const Destination = { render: () => null };

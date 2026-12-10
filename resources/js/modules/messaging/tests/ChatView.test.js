@@ -99,13 +99,13 @@ describe('ChatView', () => {
         api.post.mockResolvedValue({ data: { id: 3, sender_id: 7, content: 'See you Monday', created_at: '2026-12-09T10:00:00Z', sender: { id: 7, name: 'Sam Seeker' } } });
         const { wrapper } = await mountPage(ChatView, { path: '/chat', user: seeker, attachTo: document.body });
 
-        await wrapper.find('textarea[aria-label="Message"]').setValue('  See you Monday ');
+        await wrapper.find('#chat-message-body').setValue('  See you Monday ');
         await wrapper.find('form').trigger('submit');
         await flushPromises();
 
         expect(api.post).toHaveBeenCalledWith('/conversations/1/messages', { content: 'See you Monday' });
         expect(mine(wrapper)).toEqual(['Thanks!', 'See you Monday']);
-        expect(wrapper.find('textarea[aria-label="Message"]').element.value).toBe('');
+        expect(wrapper.find('#chat-message-body').element.value).toBe('');
         // the list preview follows the latest message
         expect(wrapper.findAll('[data-test="conversation"]')[0].text()).toContain('See you Monday');
     });
@@ -113,7 +113,7 @@ describe('ChatView', () => {
     it('does not send empty messages', async () => {
         serve();
         const { wrapper } = await mountPage(ChatView, { path: '/chat', user: seeker });
-        await wrapper.find('textarea[aria-label="Message"]').setValue('   ');
+        await wrapper.find('#chat-message-body').setValue('   ');
         await wrapper.find('form').trigger('submit');
         expect(api.post).not.toHaveBeenCalled();
     });
@@ -122,10 +122,10 @@ describe('ChatView', () => {
         serve();
         api.post.mockRejectedValue(httpError(403, { message: 'You are not part of this conversation.' }));
         const { wrapper } = await mountPage(ChatView, { path: '/chat', user: seeker });
-        await wrapper.find('textarea[aria-label="Message"]').setValue('Hello?');
+        await wrapper.find('#chat-message-body').setValue('Hello?');
         await wrapper.find('form').trigger('submit');
         await flushPromises();
-        expect(wrapper.find('textarea[aria-label="Message"]').element.value).toBe('Hello?');
+        expect(wrapper.find('#chat-message-body').element.value).toBe('Hello?');
         expect(wrapper.text()).toContain('You are not part of this conversation.');
     });
 

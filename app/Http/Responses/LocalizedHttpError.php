@@ -4,6 +4,7 @@ namespace App\Http\Responses;
 
 use App\Exceptions\ApiProblem;
 use App\Exceptions\Identity\AccountSuspended;
+use Illuminate\Foundation\Vite;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Lang;
 use Symfony\Component\HttpFoundation\AcceptHeader;
@@ -24,7 +25,11 @@ final class LocalizedHttpError
         $status = $response->getStatusCode();
         $locale = self::locale($request);
         $message = __('api_errors.'.self::code($response), locale: $locale);
-        $response->setContent(view('errors.localized', compact('status', 'locale', 'message'))->render());
+        $page = compact('status', 'locale', 'message');
+        $content = app(Vite::class)->isRunningHot() || is_file(public_path('build/manifest.json'))
+            ? view('app', ['httpError' => $page, 'pageTitle' => "$status · $message", 'noIndex' => true])
+            : view('errors.localized', $page);
+        $response->setContent($content->render());
         $response->headers->remove('Content-Length');
         $response->headers->set('Content-Language', $locale);
         $response->setVary('Accept-Language', false);

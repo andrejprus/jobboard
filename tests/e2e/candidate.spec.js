@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { pdfDocument, signIn } from './helpers';
+import { pdfDocument, signIn, horizontalOverflow } from './helpers';
 
 test('candidate settings offer a language preference and no time zone controls', async ({ page }) => {
     await signIn(page, 'seeker', '/candidate/settings');
@@ -83,7 +83,7 @@ test('keeps favorite and application state visible on shared vacancy cards', asy
     const audit = await new AxeBuilder({ page }).include('[data-test="job-card"]')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(audit.violations).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    expect(await horizontalOverflow(page)).toBe(0);
 
     const stateRequests = [];
     const recordStateRequest = (request) => {
@@ -134,6 +134,7 @@ test('slow and offline search renders loading and retry states', async ({ page, 
     await context.setOffline(true);
     await page.getByRole('searchbox', { name: 'Profession or skill' }).fill('Platform failure');
     await page.getByRole('search').getByRole('button', { name: 'Search', exact: true }).click();
+    await expect(page.locator('[data-state="offline"]')).toBeVisible();
     await expect(page.getByRole('button', { name: /try again/i })).toBeVisible();
     await context.setOffline(false);
     await page.getByRole('button', { name: /try again/i }).click();

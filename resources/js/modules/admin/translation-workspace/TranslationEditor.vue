@@ -8,6 +8,7 @@ import { errorMessage } from '@/localization/apiErrors';
 import { TranslationPermission, TranslationTransition, translationTransitions } from '@/generated/enums';
 import type { TranslationStatus } from '@/generated/enums';
 import { formatDate } from '@/localization/format';
+import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
@@ -245,6 +246,7 @@ watch(() => props.row, (row) => {
               </details>
             </section>
             <form class="space-y-4" @submit.prevent="save()">
+              <FormErrorSummary :errors="errors" focus-on-error />
               <FormField id="translation-text" name="text" :label="t('admin.translations.target')" :error="errors.text" :disabled="busy" :readonly="!mayEdit">
                 <FormTextarea v-model="value" dir="auto" rows="5" :maxlength="adapter ? undefined : 4000" />
               </FormField>

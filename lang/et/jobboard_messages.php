@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'message_received' => 'Uus sõnum',
     'alert_delete_forbidden' => 'Saate kustutada ainult enda CV-teavitusi.',
     'company_access_forbidden' => 'Teil puudub juurdepääs sellele ettevõttele.',
     'company_selection_required' => 'Valige selle tööruumi kasutamiseks ettevõte.',

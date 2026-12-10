@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { listDiscoveryJobs } from '@/modules/jobs/api';
-import type { CandidateDiscoveryMode } from '@/modules/jobs/api';
+import { listDiscoveryJobs } from '@/modules/jobs/api/candidateJobs';
+import type { CandidateDiscoveryMode } from '@/modules/jobs/api/candidateJobs';
 import { useLanguageStore } from '@/stores/language';
 import { watch } from 'vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
@@ -16,7 +16,7 @@ const copy = {
     favorites: { title: 'navigation.candidate.favorites', empty: 'candidate.discovery.favoritesHint' },
     'saved-matches': { title: 'candidate.dashboard.savedSearchMatches', empty: 'candidate.discovery.savedMatchesHint' },
 } satisfies Record<CandidateDiscoveryMode, { title: string; empty: string }>;
-const { data, meta, busy, error, refresh } = useCandidateResource((page) =>
+const { data, meta, busy, error, errorState, refresh } = useCandidateResource((page) =>
     listDiscoveryJobs(props.mode, { params: { page } }),
 );
 watch(() => props.mode, () => refresh());
@@ -37,7 +37,7 @@ const { text: uiText } = useLanguageStore();
         </template>
     </PageHeader>
     <StateBlock v-if="busy" state="loading" />
-    <StateBlock v-else-if="error" state="error" :message="error" :action-label="uiText('jobs.search.retry')" @action="refresh()" />
+    <StateBlock v-else-if="error" :state="errorState" :message="error" :action-label="uiText('jobs.search.retry')" @action="refresh()" />
     <StateBlock v-else-if="!data?.length" :title="uiText('candidate.ui.no-jobs-to-show')"
         :message="uiText(copy[mode].empty)" />
     <JobList v-else :jobs="data" :columns="3" @favorite-change="updateFavorites" />

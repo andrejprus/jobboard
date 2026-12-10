@@ -13,7 +13,7 @@
         "ext-pdo": "*",
         "ext-pdo_sqlite": "*",
         "ext-zip": "*",
-        "archtechx/enums": "1.1.2",
+        "archtechx/enums": "~1.1.2",
         "commerceguys/addressing": "^2.3.3",
         "dompdf/dompdf": "^3.1",
         "giggsey/libphonenumber-for-php": "^9.0.45",
@@ -23,8 +23,8 @@
         "league/iso3166": "^4.7.1",
         "pragmarx/google2fa": "^9.1",
         "sandermuller/laravel-fluent-validation": "^1.51.1",
-        "spatie/laravel-translatable": "6.15.0",
-        "spatie/laravel-translation-loader": "2.8.3"
+        "spatie/laravel-translatable": "~6.15.0",
+        "spatie/laravel-translation-loader": "~2.8.3"
     },
     "require-dev": {
         "dedoc/scramble": "^0.13.55",
@@ -69,8 +69,7 @@
             "@php artisan dev"
         ],
         "test": [
-            "@php artisan config:clear --ansi @no_additional_args",
-            "@php artisan test"
+            "node tools/testing/testing.mjs test"
         ],
         "enums:generate": "@php tools/enums/generate.php",
         "enums:check": "@php tools/enums/generate.php --check",
@@ -78,6 +77,25 @@
             "Composer\\Config::disableProcessTimeout",
             "node tools/execution/quality.mjs"
         ],
+        "jobboard:verify": ["Composer\\Config::disableProcessTimeout", "@php artisan jobboard:check --full --strict"],
+        "jobboard:quick": ["Composer\\Config::disableProcessTimeout", "@php artisan jobboard:check --quick"],
+        "check": "@jobboard:verify",
+        "check:environment": "@php artisan jobboard:environment:check",
+        "check:architecture": "@php artisan jobboard:check --gate=architecture",
+        "check:php": ["Composer\\Config::disableProcessTimeout", "@php artisan jobboard:check --gate=php"],
+        "check:security": "@php artisan jobboard:check --gate=security",
+        "check:database": "@php artisan jobboard:check --gate=database",
+        "check:api": "@php artisan jobboard:check --gate=api",
+        "check:validation": "@validation:check",
+        "check:enums": "@php artisan jobboard:check --gate=enums",
+        "check:translations": "@php artisan jobboard:check --gate=translations",
+        "check:dependencies": "@php artisan jobboard:check --gate=dependencies",
+        "check:performance": ["Composer\\Config::disableProcessTimeout", "@php artisan jobboard:check --gate=performance"],
+        "check:tests": ["Composer\\Config::disableProcessTimeout", "node tools/testing/testing.mjs test --compact"],
+        "fix:format": "@php vendor/bin/pint",
+        "fix:refactor": "@php vendor/bin/rector process",
+        "generate:types": ["@enums:generate", "npm run api:types"],
+        "generate:api": ["@php tools/api/openapi.php", "npm run api:types"],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
@@ -100,7 +118,7 @@
             "@php vendor/bin/rector process --dry-run --no-progress-bar",
             "@php vendor/bin/phpstan analyse --no-progress --memory-limit=768M",
             "@php tools/validation/audit.php",
-            "@php artisan test --compact --filter=ValidationLocalizationTest"
+            "node tools/testing/testing.mjs test --compact --filter=ValidationLocalizationTest"
         ]
     },
     "extra": {

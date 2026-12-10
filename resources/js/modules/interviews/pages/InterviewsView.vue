@@ -1,7 +1,8 @@
 <script setup>
+import { FormField, FormInput } from '@/components/forms';
 import { InterviewFormat, InterviewResponse, InterviewStatus, InterviewStatusUpcoming } from '@/generated/enums';
 import { answerInterview, listCandidateInterviews } from '@/modules/interviews/api';
-import { interviewFormatKey, interviewStatusKey } from '@/modules/interviews/labels';
+import { interviewStatusKey, interviewTypeKey } from '@/modules/interviews/labels';
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import PageHeader from '@/components/layouts/PageHeader.vue';
@@ -15,7 +16,7 @@ const route = useRoute();
 const language = useLanguageStore();
 const proposing = ref(null);
 const date = ref('');
-const { data, meta, busy, error, refresh } = useCandidateResource((page) => listCandidateInterviews({ params: {
+const { data, meta, busy, error, errorState, refresh } = useCandidateResource((page) => listCandidateInterviews({ params: {
     page,
     application_id: route.query.application_id,
     interview_id: route.query.interview_id,
@@ -46,21 +47,22 @@ const { text: uiText } = useLanguageStore();
     <p v-if="issue" role="alert" class="mb-3 text-sm text-danger">{{ issue }}</p>
     <p v-if="notice" role="status" class="mb-3 text-sm text-success">{{ notice }}</p>
     <StateBlock v-if="busy" state="loading" />
-    <StateBlock v-else-if="error" state="error" :message="error" :action-label="uiText('jobs.search.retry')" @action="refresh()" />
+    <StateBlock v-else-if="error" :state="errorState" :message="error" :action-label="uiText('jobs.search.retry')" @action="refresh()" />
     <StateBlock v-else-if="!data?.length" :title="uiText('interviews.calendar.pageEmpty')" :message="uiText('interviews.calendar.emptyHint')" />
     <ol v-else class="space-y-3">
         <li v-for="entry in data" :id="`interview-${entry.id}`" :key="entry.id" :class="card" class="target:ring-2 target:ring-primary">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h2 class="font-semibold text-strong">{{ entry.job.title }}</h2>
-                    <p class="mt-1 text-sm text-secondary">{{ entry.company.name }}</p>
+                    <h2 class="font-semibold text-strong">{{ entry.title ?? entry.job?.title }}</h2>
+                    <p class="mt-1 text-sm text-secondary">{{ entry.company?.name }}</p>
+                    <p v-if="entry.job?.title && entry.job.title !== entry.title" class="text-sm text-secondary">{{ entry.job.title }}</p>
                 </div>
                 <span class="rounded-sm bg-info-surface px-3 py-1 text-sm font-medium text-info">{{ uiText(interviewStatusKey(entry.status)) }}</span>
             </div>
             <dl class="mt-3 grid gap-2 text-sm sm:grid-cols-2">
                 <div><dt class="font-medium">{{ language.text('interviews.start') }}</dt><dd><time :datetime="entry.starts_at">{{ moment(entry.starts_at) }}</time></dd></div>
                 <div><dt class="font-medium">{{ language.text('interviews.end') }}</dt><dd><time :datetime="entry.ends_at">{{ moment(entry.ends_at) }}</time></dd></div>
-                <div><dt class="font-medium">{{ uiText('common.ui.format') }}</dt><dd>{{ uiText(interviewFormatKey(entry.format)) }}</dd></div>
+                <div><dt class="font-medium">{{ uiText('common.ui.format') }}</dt><dd>{{ uiText(interviewTypeKey(entry.interview_type, entry.format)) }}</dd></div>
                 <div v-if="entry.contact"><dt class="font-medium">{{ uiText('interviews.ui.contact') }}</dt><dd>{{ entry.contact }}</dd></div>
                 <div v-if="entry.location">
                     <dt class="font-medium">{{ video(entry) ? uiText('interviews.ui.video-conference') : uiText('common.ui.location') }}</dt>
@@ -70,6 +72,12 @@ const { text: uiText } = useLanguageStore();
                     <dt class="font-medium">{{ uiText('interviews.ui.preparation') }}</dt>
                     <dd><RichTextContent :value="entry.instructions_document ?? entry.instructions" /></dd>
                 </div>
+                <div v-if="entry.description" class="sm:col-span-2">
+                    <dt class="font-medium">{{ uiText('candidate.profile.description') }}</dt><dd class="whitespace-pre-line wrap-anywhere">{{ entry.description }}</dd>
+                </div>
+                <div v-if="entry.candidate_message" class="sm:col-span-2">
+                    <dt class="font-medium">{{ uiText('interviews.form.candidateMessage') }}</dt><dd class="whitespace-pre-line wrap-anywhere">{{ entry.candidate_message }}</dd>
+                </div>
                 <div v-if="entry.proposed_at"><dt class="font-medium">{{ language.text('interviews.proposedTime') }}</dt><dd><time :datetime="entry.proposed_at">{{ moment(entry.proposed_at) }}</time></dd></div>
             </dl>
             <div v-if="responsive(entry)" class="mt-4 flex flex-wrap gap-2">
@@ -78,9 +86,9 @@ const { text: uiText } = useLanguageStore();
                 <button type="button" :class="button" @click="proposing = entry.id; date = ''">{{ uiText('interviews.ui.propose-another-time') }}</button>
             </div>
             <form v-if="proposing === entry.id" class="mt-3 flex flex-wrap items-end gap-2" @submit.prevent="respond(entry, InterviewResponse.RescheduleRequested)">
-                <label class="text-sm font-medium">{{ language.text('interviews.proposedDateTime') }}
-                    <input v-model="date" type="datetime-local" :class="input" required>
-                </label>
+                <FormField :label="language.text('interviews.proposedDateTime')" required>
+                  <FormInput v-model="date" type="datetime-local" :class="input" />
+                </FormField>
                 <button :class="primary" :disabled="saving">{{ uiText('interviews.ui.send-proposal') }}</button>
                 <button type="button" :class="button" @click="proposing = null">{{ uiText('editor.cancel') }}</button>
             </form>

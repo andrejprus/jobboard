@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { ScreeningQuestionType } from '@/generated/enums';
 import { computed, onScopeDispose, ref, useId, watch } from 'vue';
-import { submitApplication } from '@/modules/jobs/api';
+import { submitApplication } from '@/modules/jobs/api/candidateJobs';
 import { listResumes } from '@/modules/resumes/api';
 import { FormCheckbox, FormErrorSummary, FormField } from '@/components/forms';
 import { richTextPlain } from '@/components/forms/richTextContent';
 import { validationErrors } from '@/components/forms/validationErrors';
 import UiModal from '@/components/overlays/UiModal.vue';
 import UiButton from '@/components/ui/UiButton.vue';
+import UiProgress from '@/components/feedback/UiProgress.vue';
+import { useUploadProgress } from '@/composables/useUploadProgress';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
 import type { ApplicationSubmissionResponse, CandidateResume, PublicJob } from '@/types/openapi.generated';
@@ -45,6 +47,7 @@ const letter = ref<string | Record<string, unknown> | null>('');
 const answers = ref<Record<string, string | number | boolean | string[] | null>>(Object.create(null));
 const confirmed = ref(false);
 const busy = ref(false);
+const uploadProgress = useUploadProgress();
 const errors = ref<Record<string, string[]>>({});
 const failure = ref('');
 let attempt: { content: string; file: File | null; key: string } | undefined;
@@ -145,9 +148,12 @@ async function submit() {
 
     busy.value = true;
     try {
-        const { data } = await submitApplication(props.job.id, form, {
+        const request = {
             headers: { 'Idempotency-Key': requestKey(form) }, signal: lifetime.signal,
-        });
+        };
+        const { data } = upload
+            ? await uploadProgress.send((onUploadProgress) => submitApplication(props.job.id, form, { ...request, onUploadProgress }))
+            : await submitApplication(props.job.id, form, request);
         if (!lifetime.signal.aborted) emit('submitted', data);
     } catch (error) {
         if (lifetime.signal.aborted) return;
@@ -191,9 +197,10 @@ async function submit() {
                 :description="t('jobs.application.disclosure', undefined, { company: job.company.name })" required :disabled="busy">
                 <FormCheckbox v-model="confirmed" :label="t('jobs.application.confirmation')" />
             </FormField>
+            <UiProgress v-if="uploadProgress.active.value" :value="uploadProgress.percent.value" :label="t('resumes.library.uploading')" show-value />
             <div class="flex flex-wrap justify-end gap-3">
                 <UiButton variant="secondary" :disabled="busy" @click="open = false">{{ t('editor.cancel') }}</UiButton>
-                <UiButton type="submit" :disabled="busy" data-test="send-application">{{ t(busy ? 'jobs.ui.submitting' : 'jobs.ui.submit-application') }}</UiButton>
+                <UiButton type="submit" :disabled="busy" :loading="busy && !uploadProgress.active.value" data-test="send-application">{{ t(busy ? 'jobs.ui.submitting' : 'jobs.ui.submit-application') }}</UiButton>
             </div>
         </form>
     </UiModal>

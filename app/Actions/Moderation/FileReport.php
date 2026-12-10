@@ -7,8 +7,8 @@ use App\Models\Jobs\JobListing;
 use App\Models\Messaging\Message;
 use App\Models\Moderation\Report;
 use App\Models\Users\User;
-use App\Services\Settings\CandidateVisibility;
 use App\Services\CompanyTeams\CompanyAccess;
+use App\Services\Settings\CandidateVisibility;
 use Illuminate\Support\Facades\Gate;
 
 final class FileReport

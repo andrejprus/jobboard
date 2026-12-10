@@ -157,6 +157,11 @@ return [
         'cancelled' => ['label' => 'Atcelts'],
         'completed' => ['label' => 'Pabeigts'],
     ],
+    'interview_type' => [
+        'online' => ['label' => 'Tiešsaistē'],
+        'phone' => ['label' => 'Pa tālruni'],
+        'onsite' => ['label' => 'Klātienē'],
+    ],
     'job_admin_sort' => [
         'id' => ['label' => 'ID'],
         'title' => ['label' => 'Virsraksts'],
@@ -270,6 +275,16 @@ return [
         'hidden' => ['label' => 'Slēpts'],
         'rejected' => ['label' => 'Noraidīts'],
         'corrections_requested' => ['label' => 'Pieprasīti labojumi'],
+    ],
+    'notification_category' => [
+        'applications' => ['label' => 'Pieteikumi'],
+        'jobs' => ['label' => 'Vakances'],
+        'messages' => ['label' => 'Ziņas'],
+        'interviews' => ['label' => 'Intervijas'],
+        'recommendations' => ['label' => 'Ieteikumi'],
+        'saved_searches' => ['label' => 'Saglabātie meklējumi'],
+        'security' => ['label' => 'Drošība'],
+        'system' => ['label' => 'Sistēma'],
     ],
     'offer_action' => [
         'submit' => ['label' => 'Iesniegt apstiprināšanai'],

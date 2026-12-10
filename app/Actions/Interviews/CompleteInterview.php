@@ -18,7 +18,8 @@ final readonly class CompleteInterview
     public function handle(RecruitmentScope $scope, int $id): RecruitmentInterview
     {
         return DB::transaction(function () use ($scope, $id) {
-            $record = $this->query->companyInterviews($scope, CompanyAccess::INTERVIEWS_MANAGE)->lockForUpdate()->findOrFail($id);
+            $record = $this->query->companyInterviews($scope, CompanyAccess::INTERVIEWS_MANAGE)
+                ->with('interviewers:id,name')->lockForUpdate()->findOrFail($id);
             ApiProblem::when(
                 $record->starts_at->isFuture() || $record->status === InterviewStatus::Cancelled,
                 409,
@@ -27,7 +28,8 @@ final readonly class CompleteInterview
 
             if ($record->status !== InterviewStatus::Completed) {
                 $record->update(['status' => InterviewStatus::Completed, 'proposed_at' => null]);
-                RecruitmentActivity::record($scope->company->id, $scope->actor->id, 'interview.completed', 'interview', $record->id);
+                RecruitmentActivity::record($scope->company->id, $scope->actor->id, 'interview.completed', 'interview', $record->id,
+                    ['status' => InterviewStatus::Completed->value]);
             }
 
             return $record;

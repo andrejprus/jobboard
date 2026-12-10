@@ -7,6 +7,8 @@ return [
         'stage_in_use' => 'Move candidates out of any stage before removing it.',
         'unknown_stage' => 'Choose a stage configured for this company.',
         'assignee' => 'Choose an active recruiter permitted to work on this vacancy.',
+        'transition' => 'This stage is unavailable for the current application status.',
+        'terminal' => 'This application is closed and cannot be moved.',
         'withdrawn' => 'This application was withdrawn.',
     ],
     'interview' => [

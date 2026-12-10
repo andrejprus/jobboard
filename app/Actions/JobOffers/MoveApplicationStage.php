@@ -3,6 +3,7 @@
 namespace App\Actions\JobOffers;
 
 use App\Actions\AtsPipeline\TransitionApplicationStage;
+use App\Enums\Applications\ApplicationStatus;
 use App\Exceptions\ApiProblem;
 use App\Models\Applications\Application;
 use App\Queries\Applications\ApplicationQuery;
@@ -22,7 +23,8 @@ final readonly class MoveApplicationStage
     {
         return DB::transaction(function () use ($scope, $application, $stageKey, $closingReason, $reasonCode) {
             $record = ApplicationQuery::cards($scope, CompanyAccess::APPLICATIONS_MANAGE)->lockForUpdate()->findOrFail($application);
-            ApiProblem::when($record->withdrawn_at !== null, 409, 'recruitment_validation.pipeline.withdrawn');
+            ApiProblem::when($record->withdrawn_at !== null || $record->recruitmentStatus() === ApplicationStatus::Withdrawn,
+                409, 'recruitment_validation.pipeline.withdrawn');
             $stages = RecruitmentStage::forCompany($scope->company->id);
             $stage = $stages->firstWhere('key', $stageKey);
             if ($stage === null) {
@@ -48,6 +50,14 @@ final readonly class MoveApplicationStage
                 return $record;
             }
 
+            if (! RecruitmentStage::allowsManualMove($record)) {
+                ApiProblem::unless($status === ApplicationStatus::Viewed, 409, 'recruitment_validation.pipeline.terminal');
+                TransitionApplicationStage::recordView($record, $scope->company->id, $scope->actor->id, $previous);
+                $record->setAttribute('stage_key', $previous);
+
+                return $record;
+            }
+            ApiProblem::unless(RecruitmentStage::allowsManualStatus($record, $status), 409, 'recruitment_validation.pipeline.transition');
             OfferLifecycle::assertManualStageAllowed($record, $scope->company->id, $status);
             TransitionApplicationStage::record(
                 $record, $scope->company->id, $scope->actor->id, $previous, $stage['key'], $status,

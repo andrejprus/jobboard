@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signIn } from './helpers';
+import { signIn, horizontalOverflow } from './helpers';
 
 test('workspace toolbars and account menus fit at 320 pixels', { tag: '@visual-modernization' }, async ({ browser, baseURL }) => {
     for (const [account, path] of [['seeker', '/candidate'], ['employer', '/employer'], ['admin', '/admin']]) {
@@ -18,7 +18,7 @@ test('workspace toolbars and account menus fit at 320 pixels', { tag: '@visual-m
                     expect(area.height).toBeGreaterThanOrEqual(44);
                 }
             }
-            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+            expect(await horizontalOverflow(page)).toBe(0);
             await toggle.click();
             await expect(page.getByTestId('user-menu')).toBeVisible();
             expect((await page.getByTestId('logout').boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -51,6 +51,7 @@ test('public contact keeps data on a failed submission and delivers to the admin
     const submit = page.getByRole('button', { name: 'Send Message', exact: true });
     await submit.click();
     await expect(email).toHaveAttribute('aria-invalid', 'true');
+    await expect(email).toBeFocused();
     await expect(page.getByText('Check this email address.')).toBeVisible();
     await expect(message).toHaveValue('Test message for the administrator from the public contact page.');
     await page.unroute(endpoint);
@@ -58,6 +59,12 @@ test('public contact keeps data on a failed submission and delivers to the admin
     await submit.click();
     await delivered;
     await expect(page.getByRole('status')).toContainText('Thank you');
+    await expect(page.getByRole('heading', { name: 'Message received' })).toBeVisible();
+    const another = page.getByRole('button', { name: 'Send another message' });
+    await expect(another).toBeFocused();
+    await another.press('Enter');
+    await expect(name).toBeFocused();
+    await expect(message).toHaveValue('');
 
     const admin = await browser.newPage({ baseURL });
     try {
@@ -84,7 +91,7 @@ test('the recruitment board scrolls using the keyboard on a narrow screen', { ta
     await expect(board).toBeFocused();
     await page.keyboard.press('ArrowRight');
     await expect.poll(() => board.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    expect(await horizontalOverflow(page)).toBe(0);
 });
 
 test('registration explains a missing terms preview and allows a retry', { tag: '@visual-modernization' }, async ({ page }) => {
@@ -144,6 +151,8 @@ test('the admin content editor opens within the viewport and publishes from its 
     expect(res.ok()).toBe(true);
     expect((await res.json()).data.title).toBe('Browser fixture content');
 
-    await page.getByRole('row').filter({ hasText: 'Browser fixture content' }).getByRole('button', { name: 'Edit', exact: true }).click();
+    const card = page.getByRole('listitem').filter({ hasText: 'Browser fixture content' });
+    await card.locator('summary').click();
+    await card.getByRole('button', { name: 'Edit', exact: true }).click();
     await expect(page.getByRole('dialog').getByRole('textbox', { name: 'Slug' })).toHaveAttribute('readonly', '');
 });

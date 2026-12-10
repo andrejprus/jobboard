@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Companies\Public;
 
+use App\Http\Requests\Media\ImageVariantRequest;
+use App\Http\Responses\ImageVariant;
 use App\Http\Responses\PrivateFileResponse;
 use App\Models\Companies\Company;
 use App\Queries\Companies\CompanyCatalog;
@@ -10,9 +12,14 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class CompanyMediaController
 {
-    public function __invoke(Company $company, string $file, CompanyCatalog $catalog): StreamedResponse
+    public function __invoke(ImageVariantRequest $request, Company $company, string $file, CompanyCatalog $catalog): StreamedResponse
     {
         $path = $catalog->publishedMedia($company, $file);
-        return PrivateFileResponse::inline($path, CompanyMedia::MIME_TYPES[pathinfo($file, PATHINFO_EXTENSION)]);
+
+        $width = $request->safe()->nullableInteger('w');
+
+        return $width === null
+            ? PrivateFileResponse::inline($path, CompanyMedia::MIME_TYPES[pathinfo($file, PATHINFO_EXTENSION)])
+            : ImageVariant::webp($path, $width);
     }
 }

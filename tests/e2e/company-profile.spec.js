@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { chooseCountry, signIn } from './helpers';
+import { chooseCountry, signIn, horizontalOverflow } from './helpers';
 import { jsonFrom, responseFor } from './employer-helpers';
 
 const officeImage = Buffer.from(
@@ -57,7 +57,7 @@ test('employer updates the public company profile and manages its office images 
         await expect(about).toHaveAttribute('aria-selected', 'true');
         await expect(profile.getByText('Professional training budget.')).toBeVisible();
         await expect(profile.getByRole('img', { name: 'Office photos 1' })).toHaveAttribute('src', image.url);
-        expect(await profile.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+        expect(await horizontalOverflow(profile)).toBe(0);
         const accessibility = await new AxeBuilder({ page: profile }).include('main')
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
         expect(accessibility.violations).toEqual([]);

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { pdfDocument, sessionHeaders, signIn } from './helpers';
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -12,8 +13,13 @@ test('mobile conversation opens separately and sends a protected attachment', as
     await expect(page.getByTestId('chat-thread')).toBeVisible();
     await expect(page.getByTestId('conversation-list')).toHaveCount(0);
     await expect(page.getByTestId('message')).toHaveCount(30);
-    await page.getByTestId('older-messages').click();
+    await page.getByTestId('chat-feed').evaluate((feed) => { feed.scrollTop = 0; });
     await expect(page.getByTestId('message')).toHaveCount(33);
+    await page.getByTestId('chat-context-toggle').click();
+    const details = page.getByRole('dialog', { name: 'Conversation details' });
+    await expect(details.getByRole('link', { name: 'Platform Engineer E2E' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('chat-context-toggle')).toBeFocused();
 
     await page.locator('#chat-attachment-input').setInputFiles({ name: 'reference.pdf', mimeType: 'application/pdf', buffer: pdfDocument() });
     const sent = page.waitForResponse((response) =>
@@ -40,5 +46,46 @@ test('mobile conversation opens separately and sends a protected attachment', as
 
     await page.getByTestId('chat-back').click();
     await expect(page.getByTestId('conversation-list')).toBeVisible();
+    await expect(page.getByTestId('conversation').first()).toBeFocused();
     await expect(page.getByTestId('unread-count')).toHaveCount(0);
+});
+
+test('a narrow phone keeps the conversation and composer inside the available width', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await signIn(page, 'seeker', '/candidate/messages');
+    await page.getByTestId('conversation').first().click();
+    const workspace = page.locator('.chat-workspace');
+    await expect(workspace.getByTestId('chat-feed')).toBeVisible();
+    await page.getByRole('textbox', { name: 'Message' }).fill('Checking the narrow layout');
+    await expect(workspace.getByTestId('send-message')).toBeInViewport();
+    expect(await workspace.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(320);
+    expect(await workspace.getByTestId('chat-feed').evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+});
+
+test.describe('desktop chat', () => {
+    test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+
+    test('shows the searchable inbox, message history and authorized hiring context together', async ({ page }) => {
+        await signIn(page, 'employer', '/employer/messages');
+        const inbox = page.getByTestId('conversation-list');
+        const thread = page.getByTestId('chat-thread');
+        const context = page.getByTestId('chat-context');
+        await expect(inbox).toBeVisible();
+        await expect(thread).toBeVisible();
+        await expect(context.getByRole('link', { name: 'Platform Engineer E2E' })).toHaveAttribute('href', /\/employer\/jobs\/\d+\?company_id=\d+/);
+        await expect(context.getByTestId('chat-candidate-profile')).toHaveAttribute('href', /\/employer\/candidates\/\d+\?company_id=\d+/);
+        await expect(inbox.locator('time').first()).toContainText(/\d{1,2}:\d{2}/);
+        const [left, center, right] = await Promise.all([inbox.boundingBox(), thread.boundingBox(), context.boundingBox()]);
+        expect(left.x + left.width).toBeLessThanOrEqual(center.x + 1);
+        expect(center.x + center.width).toBeLessThanOrEqual(right.x + 1);
+
+        const search = inbox.getByRole('searchbox');
+        await search.fill('no matching hiring thread');
+        await expect(inbox.getByTestId('conversation')).toHaveCount(0);
+        await search.fill('Platform Engineer E2E');
+        await expect(inbox.getByTestId('conversation')).toHaveCount(1);
+        await expect(thread.getByRole('region', { name: 'Message history' })).toBeVisible();
+        const accessibility = await new AxeBuilder({ page }).include('.chat-workspace').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+        expect(accessibility.violations).toEqual([]);
+    });
 });

@@ -5,6 +5,7 @@ namespace Tests\Feature\ApiPerformance\Search;
 use App\Models\Companies\CompanyProfile;
 use App\Models\Jobs\JobListing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 
@@ -51,6 +52,39 @@ final class JobDetailQueryTest extends TestCase
         $job->company->delete();
         foreach (['/api/v1/public/jobs', '/api/jobs'] as $path) {
             $this->getJson("{$path}/{$job->slug}")->assertNotFound();
+        }
+    }
+
+    public function test_detail_query_count_does_not_grow_with_additional_workplaces(): void
+    {
+        $job = JobListing::factory()->published()->create();
+        $details = $job->jobFormDetails()->create(['data' => ['location' => ['country' => 'LT']]]);
+        $region = $this->geographicRegion('LT', 'LT-VL', 'Vilniaus apskritis');
+        $workplaces = [];
+        for ($number = 1; $number <= 9; $number++) {
+            $city = $this->geographicCity($region, 'Fixture city '.$number);
+            $workplaces[] = ['country' => 'LT', 'region_id' => $region->id, 'city_id' => $city->id, 'city_name' => $city->name];
+        }
+        $paths = ["/api/v1/public/jobs/{$job->slug}", "/api/jobs/{$job->slug}"];
+        foreach ($paths as $path) {
+            $this->getJson($path)->assertOk();
+        }
+        DB::enableQueryLog();
+        try {
+            $baseline = [];
+            foreach ($paths as $path) {
+                DB::flushQueryLog();
+                $this->getJson($path)->assertOk()->assertJsonMissingPath('data.form.additional_locations');
+                $baseline[$path] = count(DB::getQueryLog());
+            }
+            $details->update(['data' => ['location' => ['country' => 'LT'], 'additional_locations' => $workplaces]]);
+            foreach ($paths as $path) {
+                DB::flushQueryLog();
+                $this->getJson($path)->assertOk()->assertJsonPath('data.form.additional_locations', $workplaces);
+                $this->assertCount($baseline[$path], DB::getQueryLog(), $path);
+            }
+        } finally {
+            DB::disableQueryLog();
         }
     }
 }

@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 
 final class RecruitmentStage
 {
+    public const WITHDRAWN_COLUMN = 'status:withdrawn';
+
     private const DEFAULTS = [
         'new' => ApplicationStatus::Pending,
         'review' => ApplicationStatus::Reviewed,
@@ -44,5 +46,39 @@ final class RecruitmentStage
 
         return $application->stage_key
             ?? ($stages->firstWhere('public_status', $application->status)['key'] ?? $first);
+    }
+
+    public static function boardKey(Application $application, Collection $stages): string
+    {
+        return $application->getAttribute('is_withdrawn') || $application->withdrawn_at !== null || $application->recruitmentStatus() === ApplicationStatus::Withdrawn
+            ? self::WITHDRAWN_COLUMN
+            : self::currentKey($application, $stages);
+    }
+
+    public static function allowsManualMove(Application $application): bool
+    {
+        return $application->withdrawn_at === null && ! $application->recruitmentStatus()->isTerminal();
+    }
+
+    public static function allowsManualStatus(Application $application, ApplicationStatus $target): bool
+    {
+        $current = $application->recruitmentStatus();
+
+        return match ($target) {
+            ApplicationStatus::OfferAccepted => in_array($current, [ApplicationStatus::Offer, ApplicationStatus::OfferAccepted], true),
+            ApplicationStatus::Hired => $current === ApplicationStatus::OfferAccepted,
+            ApplicationStatus::Withdrawn => false,
+            default => true,
+        };
+    }
+
+    public static function statusKey(string $key, ?ApplicationStatus $status): string
+    {
+        return match ($status) {
+            ApplicationStatus::Pending, ApplicationStatus::Sent => 'submitted',
+            ApplicationStatus::Reviewed, ApplicationStatus::Viewed => 'reviewing',
+            null => $key === 'shortlist' ? 'shortlisted' : 'custom',
+            default => $status->value,
+        };
     }
 }

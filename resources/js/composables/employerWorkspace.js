@@ -4,6 +4,9 @@ import { formatDate as localizedDate } from '@/localization/format';
 import { useLanguageStore } from '@/stores/language';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { employerApi } from '../api/employer';
+import { readFailure } from '@/api/errors';
+import { errorMessage } from '@/localization/apiErrors';
+import { useAuthStore } from '@/stores/auth';
 
 export const primaryButton = 'ui-button workspace-button';
 export const secondaryButton = 'ui-button workspace-button workspace-button-secondary';
@@ -21,13 +24,26 @@ export function useCompanyContext() {
 
 export function useWorkspaceData(path, options = {}) {
     const { companyId, params, scoped } = useCompanyContext();
+    const auth = useAuthStore();
+    const language = useLanguageStore();
     const data = ref(null);
     const meta = ref({});
     const response = ref(null);
     const loading = ref(true);
     const error = ref('');
+    const errorState = ref('error');
+    const stale = ref(false);
+    const refreshing = computed(() => loading.value && data.value !== null);
     const hasNext = computed(() => Boolean(response.value?.links?.next));
     let controller;
+    let loadedScope;
+
+    function clear() {
+        loadedScope = undefined;
+        data.value = null;
+        response.value = null;
+        meta.value = {};
+    }
 
     async function fetchPage(append, preserve = false) {
         const page = append ? (meta.value.current_page ?? 1) + 1 : 1;
@@ -35,12 +51,12 @@ export function useWorkspaceData(path, options = {}) {
         const active = new AbortController();
         controller = active;
         const endpoint = typeof path === 'function' ? path() : path;
-        if (!append && !preserve) {
-            data.value = null;
-            response.value = null;
-            meta.value = {};
-        }
+        const values = { ...params.value, ...options.filters?.() };
+        const scope = JSON.stringify([auth.user?.id, endpoint, values, options.locale?.() ?? language.current]);
+        if (scope !== loadedScope || (!append && !preserve)) clear();
         error.value = '';
+        errorState.value = 'error';
+        stale.value = false;
         if (!endpoint && !options.request) {
             loading.value = false;
             return;
@@ -49,15 +65,23 @@ export function useWorkspaceData(path, options = {}) {
         loading.value = true;
         try {
             const config = {
-                params: { ...params.value, ...options.filters?.(), ...(append ? { page } : {}) }, signal: active.signal,
+                params: { ...values, ...(append ? { page } : {}) }, signal: active.signal,
+                ...(preserve ? { fresh: true } : {}),
             };
             const result = options.request ? await options.request(config) : await employerApi.get(endpoint, config);
             if (controller !== active) return;
-            data.value = append ? [...data.value, ...result.data] : result.data;
+            data.value = append && data.value !== null ? [...data.value, ...result.data] : result.data;
             response.value = result;
             meta.value = result.meta ?? {};
+            loadedScope = scope;
         } catch (issue) {
-            if (controller === active && !active.signal.aborted) error.value = messageFor(issue);
+            if (controller === active && !active.signal.aborted) {
+                const failure = readFailure(issue);
+                errorState.value = failure.state;
+                stale.value = data.value !== null && failure.retain;
+                if (!stale.value) clear();
+                error.value = errorMessage(issue);
+            }
         } finally {
             if (controller === active) loading.value = false;
         }
@@ -66,10 +90,10 @@ export function useWorkspaceData(path, options = {}) {
     const load = () => fetchPage(false);
     const refresh = () => fetchPage(false, true);
     const loadNext = () => hasNext.value && !loading.value ? fetchPage(true) : undefined;
-    watch([companyId, () => typeof path === 'function' ? path() : path, () => options.filters?.(), () => options.locale?.()], load, { immediate: true });
+    watch([companyId, () => auth.user?.id, () => typeof path === 'function' ? path() : path, () => options.filters?.(), () => options.locale?.()], load, { immediate: true });
     onScopeDispose(() => controller?.abort());
 
-    return { data, meta, response, loading, error, load, refresh, hasNext, loadNext, params, scoped };
+    return { data, meta, response, loading, refreshing, error, errorState, stale, load, refresh, hasNext, loadNext, params, scoped };
 }
 
 export function useOperation() {

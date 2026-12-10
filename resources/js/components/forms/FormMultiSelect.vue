@@ -33,7 +33,7 @@ function clear() {
 
 <template>
     <div v-if="$slots.option" class="form-stack">
-        <FormCombobox v-bind="{ ...$attrs, ...control.attributes($attrs) }" name="" reset-on-select clearable
+        <FormCombobox v-bind="{ ...$attrs, ...control.attributes($attrs) }" name="" :data-validation-field="name" reset-on-select clearable
             :options="remaining" :satisfied="selected.length > 0" @select="select">
             <template #option="{ option }"><slot name="option" :option="option" /></template>
         </FormCombobox>

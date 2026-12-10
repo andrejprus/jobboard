@@ -1,5 +1,7 @@
 <script setup>
+import { FormErrorSummary, FormField, FormInput } from '@/components/forms';
 import FormSelect from '@/components/forms/FormSelect.vue';
+import { useFieldValidation } from '@/components/forms/validationErrors';
 import { JobCommand, JobPriority } from '@/generated/enums';
 import { jobActionLabels, jobPriorities } from '../utils/management';
 import { changeJobLifecycle, duplicateJob, saveMatchingRequirements } from '@/modules/jobs/api';
@@ -12,16 +14,19 @@ import UiStatCard from '@/components/charts/UiStatCard.vue';
 import { useLanguageStore } from '@/stores/language';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
-import { field, formatDate, humanize, panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
+import { formatDate, humanize, panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
 
 const route = useRoute();
 const router = useRouter();
 const { text: t } = useLanguageStore();
 const id = computed(() => route.params.id);
-const { data: job, loading, error, load, params, scoped } = useWorkspaceData(() => `/jobs/${id.value}`);
+const { data: job, loading, error, errorState, load, params, scoped } = useWorkspaceData(() => `/jobs/${id.value}`);
 const { data: details, load: loadDetails } = useWorkspaceData(() => `/jobs/${id.value}/recruitment`);
 const { data: recruiters, hasNext: moreRecruiters, loadNext: loadRecruiters, loading: recruitersBusy, error: recruiterError } = useWorkspaceData('/team/eligible', { filters: () => ({ job_id: id.value }) });
-const { saving, notice, problem, submit } = useOperation();
+const { saving, notice, problem, errors, submit } = useOperation();
+const validation = useFieldValidation(errors);
+const lifecycleErrors = computed(() => validation.pick('action', 'expires_at'));
+const recruitmentErrors = computed(() => validation.pick('priority', 'openings', 'assigned_to'));
 const form = reactive({ assigned_to: null, priority: JobPriority.Normal, openings: 1 });
 const expiresAt = ref('');
 const selectedAction = ref('');
@@ -78,7 +83,7 @@ function saveDetails() {
       <RouterLink v-if="job.actions?.includes('edit')" :to="scoped(`/employer/jobs/${id}/edit`)" :class="primaryButton">{{ t('common.ui.edit-vacancy') }}</RouterLink>
     </template>
   </PageHeader>
-  <WorkspaceStatus :loading="loading" :error="error" @retry="load">
+  <WorkspaceStatus layout="detail" :loading="loading" :error="error" :error-state="errorState" @retry="load">
     <div v-if="job" class="space-y-5">
       <div class="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
         <UiStatCard :label="t('employer.ui.views')" :value="job.views_count" /><UiStatCard :label="t('employer.ui.saved')" :value="details?.saves" />
@@ -99,31 +104,37 @@ function saveDetails() {
 
         <div class="space-y-5">
           <form v-if="actions.length" :class="panel" class="space-y-3" @submit.prevent="lifecycle">
-                <h2 class="font-semibold">{{ t('jobs.lifecycle.title') }}</h2>
-            <label class="block space-y-1 text-sm">
-              <span>{{ t('common.ui.action') }}</span>
-              <FormSelect v-model="selectedAction" required :placeholder="t('employer.ui.choose-an-action')"
+            <h2 class="font-semibold">{{ t('jobs.lifecycle.title') }}</h2>
+            <FormErrorSummary :errors="lifecycleErrors" focus-on-error />
+            <FormField name="action" :label="t('common.ui.action')" :loading="saving" :error="errors.action" required>
+              <FormSelect v-model="selectedAction" :placeholder="t('employer.ui.choose-an-action')"
                 :options="actions.map((value) => ({ value, label: t(jobActionLabels[value]) }))" />
-            </label>
-            <label v-if="selectedAction === JobCommand.Extend" class="block space-y-1 text-sm">
-              <span>{{ t('employer.ui.new-expiration') }}</span><input v-model="expiresAt" type="datetime-local" required :class="field">
-            </label>
+            </FormField>
+            <FormField name="expires_at" :error="errors.expires_at" :loading="saving" :label="t('employer.ui.new-expiration')" v-if="selectedAction === JobCommand.Extend" required>
+              <FormInput v-model="expiresAt" type="datetime-local" />
+            </FormField>
             <button type="submit" :class="primaryButton" :disabled="saving || !canRunAction">{{ t('common.ui.apply-action') }}</button>
           </form>
 
           <form v-if="details" :class="panel" class="space-y-3" @submit.prevent="saveDetails">
             <h2 class="font-semibold">{{ t('employer.ui.recruitment-targets') }}</h2>
             <p v-if="details.remaining !== null" class="text-sm text-secondary">{{ t('employer.ui.value1-open-positions', undefined, { value1: (details.remaining) }) }}</p>
-            <fieldset :disabled="!canAssign" class="grid gap-3 sm:grid-cols-2">
-              <label class="block space-y-1 text-sm"><span>{{ t('common.ui.priority') }}</span>
+            <FormErrorSummary :errors="recruitmentErrors" focus-on-error />
+            <fieldset :disabled="!canAssign || saving" class="grid gap-3 sm:grid-cols-2">
+              <FormField name="priority" :label="t('common.ui.priority')" :error="errors.priority" :loading="saving">
                 <FormSelect v-model="form.priority" :options="jobPriorities.map((value) => ({ value, label: t('common.priority.' + value) }))" />
-              </label>
-              <label class="block space-y-1 text-sm"><span>{{ t('employer.ui.number-of-openings') }}</span><input v-model.number="form.openings" type="number" min="1" max="10000" :class="field" required></label>
-              <label class="block space-y-1 text-sm sm:col-span-2"><span>{{ t('common.ui.responsible-recruiter') }}</span>
-                <select v-model="form.assigned_to" :class="field">
-                  <option :value="null">{{ t('employer.ui.unassigned') }}</option><option v-for="recruiter in recruiters ?? []" :key="recruiter.id" :value="recruiter.id">{{ recruiter.name }}</option>
-                </select>
-              </label>
+              </FormField>
+              <FormField :label="t('employer.ui.number-of-openings')" required name="openings" :error="errors.openings" :loading="saving">
+                <FormInput v-model.number="form.openings" type="number" min="1" max="10000" />
+              </FormField>
+              <FormField :label="t('common.ui.responsible-recruiter')" name="assigned_to" :error="errors.assigned_to" :loading="saving" class="sm:col-span-2">
+                <FormSelect v-model="form.assigned_to">
+                  <template #options>
+                    <option :value="null">{{ t('employer.ui.unassigned') }}</option>
+                    <option v-for="recruiter in recruiters ?? []" :key="recruiter.id" :value="recruiter.id">{{ recruiter.name }}</option>
+                  </template>
+                </FormSelect>
+              </FormField>
               <button v-if="moreRecruiters" type="button" :class="secondaryButton" :disabled="recruitersBusy" @click="loadRecruiters">
                 {{ t('jobs.search.next') }}
               </button>

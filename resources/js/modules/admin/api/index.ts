@@ -1,4 +1,4 @@
-import type { AdminDashboardResponse, ContactMessagePage, ContactMessageResponse, PlatformContentDraftInput,
+import type { AdminDashboardResponse, AdminUserExportInput, ContactMessagePage, ContactMessageResponse, PlatformContentDraftInput,
     PlatformContentRevisionPage, PlatformContentRevisionResponse, PlatformContentTransitionInput } from '@/types/openapi.generated';
 import { adminApi } from '@/api/admin';
 import type { RequestOptions } from '@/api/client';
@@ -15,8 +15,8 @@ export const downloadVerificationFile = (recordPath: `/${string}`, id: string | 
 export const executePrivacyDeletion = (path: `/${string}`, ...request: [input?: unknown, options?: RequestOptions]) =>
     adminApi.post(path, ...request);
 
-export const exportUsers = (...request: [input?: unknown, options?: RequestOptions]) =>
-    adminApi.post('/users/export', ...request);
+export const exportUsers = (input: AdminUserExportInput, options?: RequestOptions) =>
+    adminApi.post<Blob>('/users/export', input, options);
 
 export const listCatalog = (path: `/${string}`, ...request: [options?: RequestOptions]) =>
     adminApi.get(path, ...request);

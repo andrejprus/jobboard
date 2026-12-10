@@ -16,6 +16,9 @@ final class NotificationResource extends JsonResource
 
         return [
             'id' => $entry->id,
+            'category' => $entry->category,
+            'related_id' => $this->when(isset($entry->related_id), fn () => (int) $entry->related_id),
+            'related_slug' => $this->when(isset($entry->related_slug), fn () => $entry->related_slug),
             'action' => $this->when($activity, fn () => $entry->action),
             'subject_type' => $this->when($activity, fn () => $entry->subject_type),
             'subject_id' => $this->when($activity, fn () => $entry->subject_id),

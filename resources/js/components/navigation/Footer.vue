@@ -2,16 +2,21 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useLanguageStore } from '@/stores/language';
-import { usePlatformUiStore } from '@/stores/platformUi';
-import { footerNav } from '@/modules/public/nav';
+import { usePlatformUi } from '@/composables/usePlatformUi';
+import { changelogLink, footerGroups, publicLinks } from '@/modules/public/nav';
 import UiContainer from '@/components/ui/UiContainer.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import LanguageSelect from './LanguageSelect.vue';
 
 const { text: t } = useLanguageStore();
-const platform = usePlatformUiStore();
+const platform = usePlatformUi();
 const route = useRoute();
 const router = useRouter();
-const links = computed(() => footerNav.filter(({ to }) => to !== '/companies' || platform.settings.ui_company_navigation));
+const groups = computed(() => footerGroups.map(({ labelKey, links }) => ({
+    labelKey,
+    links: links.filter(({ to }) => to !== publicLinks.companies.to || platform.settings.ui_company_navigation),
+})));
 
 function currentValue(destination) {
     const section = router.resolve(destination).query.section;
@@ -21,20 +26,42 @@ function currentValue(destination) {
 </script>
 
 <template>
-  <footer class="mt-auto border-t border-subtle bg-surface">
-    <UiContainer size="page" class="grid gap-5 py-8 lg:flex lg:flex-wrap lg:items-start lg:justify-between">
-      <nav :aria-label="t('navigation.footer')">
-        <ul role="list" class="grid grid-cols-2 gap-x-4 gap-y-1 sm:flex sm:flex-wrap sm:gap-x-6">
-          <li v-for="item in links" :key="item.to" class="min-w-0">
-            <RouterLink :to="item.to" :lang="'lang' in item ? item.lang : undefined" :aria-current-value="currentValue(item.to)"
-              class="inline-flex min-h-11 items-center wrap-anywhere text-sm text-secondary hover:text-strong hover:underline">
-              {{ 'labelKey' in item ? t(item.labelKey) : item.label }}
-            </RouterLink>
-          </li>
-        </ul>
+  <footer class="site-footer mt-auto border-t border-subtle bg-surface-muted text-strong">
+    <UiContainer size="page" class="grid gap-6 py-8 lg:grid-cols-4 lg:gap-10 lg:py-10">
+      <div>
+        <RouterLink :to="publicLinks.home.to" class="inline-flex max-w-full items-center gap-3 rounded-md text-card-title font-bold">
+          <span class="grid size-11 shrink-0 place-items-center rounded-lg border border-info-line bg-info-surface text-primary">
+            <UiIcon :name="platform.settings.ui_brand_icon" size="navigation" />
+          </span>
+          <span class="min-w-0 wrap-anywhere">{{ t('common.brand.name') }}</span>
+        </RouterLink>
+      </div>
+      <nav :aria-label="t('navigation.footer')" class="grid grid-cols-2 gap-x-5 gap-y-5 sm:grid-cols-3 lg:col-span-3 lg:gap-x-8">
+        <div v-for="group in groups" :key="group.labelKey" class="min-w-0 last:col-span-2 sm:last:col-span-1">
+          <UiHeading as="h2" size="sm" class="mb-1 wrap-anywhere">{{ t(group.labelKey) }}</UiHeading>
+          <ul role="list" :class="{ 'grid grid-cols-2 gap-x-5 sm:block': group.labelKey === 'navigation.footer.aboutPlatform' }">
+            <li v-for="item in group.links" :key="item.to">
+              <RouterLink :to="item.to" :aria-current-value="currentValue(item.to)"
+                class="inline-flex min-h-11 max-w-full items-center rounded-sm py-1 text-sm text-secondary wrap-anywhere hover:text-primary hover:underline underline-offset-4">
+                <span>{{ t(item.labelKey) }}</span>
+              </RouterLink>
+            </li>
+          </ul>
+        </div>
       </nav>
-      <LanguageSelect footer />
-      <p class="text-meta text-muted lg:w-full">{{ t('navigation.footer.copyright') }}</p>
     </UiContainer>
+    <div class="border-t border-subtle bg-surface">
+      <UiContainer size="page" class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3">
+        <div class="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2">
+          <RouterLink :to="changelogLink.to" :lang="changelogLink.lang"
+            class="flex min-h-11 max-w-full items-center gap-2 rounded-md text-sm font-semibold text-primary hover:underline underline-offset-4">
+            <UiIcon name="history" />
+            <span class="min-w-0 wrap-anywhere">{{ changelogLink.label }}</span>
+          </RouterLink>
+          <LanguageSelect footer />
+        </div>
+        <p class="min-w-0 py-2 text-sm text-secondary wrap-anywhere">{{ t('navigation.footer.copyright') }}</p>
+      </UiContainer>
+    </div>
   </footer>
 </template>

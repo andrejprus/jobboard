@@ -16,6 +16,7 @@ final class UpdateResume
             $data['is_primary'] = $data['is_default'];
             unset($data['is_default']);
         }
+
         return DB::transaction(function () use ($resume, $data) {
             User::query()->lockForUpdate()->findOrFail($resume->user_id);
             $current = Resume::query()->where('user_id', $resume->user_id)->lockForUpdate()->findOrFail($resume->id);

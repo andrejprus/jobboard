@@ -2,9 +2,8 @@
 
 namespace App\Rules\Jobs;
 
-use App\Rules\BatchedIds;
-
 use App\Queries\JobCategories\NativeReferences;
+use App\Rules\BatchedIds;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Validator;
 

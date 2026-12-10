@@ -4,8 +4,11 @@ namespace Tests\Feature\Localization;
 
 use App\Enums\Applications\CandidateApplicationStatus;
 use App\Enums\Identity\AuthenticationAttempt;
+use App\Enums\Interviews\InterviewFormat;
+use App\Enums\Interviews\InterviewType;
 use App\Enums\Jobs\JobLifecycle;
 use App\Enums\Jobs\JobWorkMode;
+use App\Enums\Notifications\NotificationCategory;
 use App\Enums\TranslationManagement\TranslationStatus;
 use App\Services\Localization\EnumTranslationRegistry;
 use App\Services\Localization\EnumTranslationService;
@@ -89,6 +92,47 @@ final class EnumRegistryTest extends TestCase
         $this->assertTrue($visibilityByValue['private']['public']);
         $this->assertFalse($visibilityByValue['applications']['public']);
         $this->assertNull($registry->groupDetails('unknown_group'));
+    }
+
+    public function test_interview_type_has_registered_labels_without_changing_the_legacy_format(): void
+    {
+        $registry = app(EnumTranslationRegistry::class);
+        $details = $registry->groupDetails('interview_type');
+
+        $this->assertNotNull($details);
+        $this->assertSame(['online', 'phone', 'onsite'], array_column($details['cases'], 'value'));
+        $this->assertSame('enums.interview_type.onsite.label', $registry->translationKey(InterviewType::Onsite));
+        $this->assertSame('Gyvai', app(EnumTranslationService::class)->label(InterviewType::Onsite, 'lt'));
+        $this->assertSame('enums.interview_format.remote.label', $registry->translationKey(InterviewFormat::Remote));
+        $this->assertSame(InterviewFormat::Remote, InterviewType::Online->format());
+
+        DB::table('translation_versions')->insert([
+            'locale' => 'lt', 'version' => 1,
+            'entries' => json_encode(['enums.interview_type.onsite.label' => 'Susitikimas gyvai'], JSON_THROW_ON_ERROR),
+            'created_at' => now(),
+        ]);
+
+        $this->getJson('/api/v1/public/translations/lt?groups%5B%5D=enums')->assertOk()
+            ->assertJsonPath('data.entries', fn (array $entries) => ($entries['enums.interview_type.onsite.label'] ?? null) === 'Susitikimas gyvai');
+    }
+
+    public function test_notification_category_keeps_its_api_value_when_the_display_label_is_published(): void
+    {
+        $category = NotificationCategory::SavedSearches;
+        $key = 'enums.notification_category.saved_searches.label';
+        $registry = app(EnumTranslationRegistry::class);
+        $this->assertSame($key, $registry->translationKey($category));
+        $this->assertSame('Išsaugotos paieškos', app(EnumTranslationService::class)->label($category, 'lt'));
+
+        DB::table('translation_versions')->insert([
+            'locale' => 'lt', 'version' => 1,
+            'entries' => json_encode([$key => 'Paieškų pranešimai'], JSON_THROW_ON_ERROR),
+            'created_at' => now(),
+        ]);
+
+        $this->getJson('/api/v1/public/translations/lt?groups%5B%5D=enums')->assertOk()
+            ->assertJsonPath('data.entries', fn (array $entries) => ($entries[$key] ?? null) === 'Paieškų pranešimai');
+        $this->assertSame('saved_searches', $category->value);
     }
 
     public function test_public_options_use_published_label_and_retain_the_scalar_contract(): void

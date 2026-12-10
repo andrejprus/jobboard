@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\CandidateProfiles\Candidate;
 
 use App\Actions\CandidateProfiles\ManageProfileAvatar;
+use App\Http\Requests\CandidateProfiles\EmployerAvatarRequest;
 use App\Http\Requests\CandidateProfiles\StoreAvatarRequest;
 use App\Http\Requests\Companies\CompanyFilterRequest;
+use App\Http\Requests\Media\ImageVariantRequest;
 use App\Http\Resources\CandidateProfiles\Candidate\CandidatePrivateResource;
+use App\Http\Responses\ImageVariant;
 use App\Models\Companies\Company;
 use App\Queries\CandidateProfiles\CareerProfile;
 use App\Queries\CandidateProfiles\ProfileAssetQuery;
@@ -34,23 +37,23 @@ class ProfileAssetController
         return new CandidatePrivateResource($this->career->describe($user));
     }
 
-    public function avatar(Request $request, ProfileAssetQuery $assets): StreamedResponse
+    public function avatar(ImageVariantRequest $request, ProfileAssetQuery $assets): StreamedResponse
     {
-        return CareerFileStorage::read($assets->avatar($request->user()->id), inline: true);
+        return $this->avatarResponse($assets->avatar($request->user()->id), $request->safe()->nullableInteger('w'));
     }
 
-    public function publicAvatar(Request $request, int $candidate, ProfileAssetQuery $assets): StreamedResponse
+    public function publicAvatar(ImageVariantRequest $request, int $candidate, ProfileAssetQuery $assets): StreamedResponse
     {
         $candidateId = $assets->visibleUser(null, $candidate, 'avatar', $request->user('sanctum'));
 
-        return $this->withoutIndexing(CareerFileStorage::read($assets->avatar($candidateId), inline: true));
+        return $this->withoutIndexing($this->avatarResponse($assets->avatar($candidateId), $request->safe()->nullableInteger('w')));
     }
 
-    public function employerAvatar(CompanyFilterRequest $request, int $candidate, ProfileAssetQuery $assets): StreamedResponse
+    public function employerAvatar(EmployerAvatarRequest $request, int $candidate, ProfileAssetQuery $assets): StreamedResponse
     {
         $candidateId = $assets->visibleUser($this->employerCompany($request), $candidate, 'avatar');
 
-        return CareerFileStorage::read($assets->avatar($candidateId), inline: true);
+        return $this->avatarResponse($assets->avatar($candidateId), $request->safe()->nullableInteger('w'));
     }
 
     public function portfolio(Request $request, int $id, string $asset, ProfileAssetQuery $assets): StreamedResponse
@@ -84,6 +87,15 @@ class ProfileAssetController
     private function portfolioResponse(array $file): StreamedResponse
     {
         return CareerFileStorage::read($file, inline: $file['kind'] === 'image');
+    }
+
+    private function avatarResponse(array $asset, ?int $width): StreamedResponse
+    {
+        if ($width !== null && ($path = CareerFileStorage::inlineImagePath($asset)) !== null) {
+            return ImageVariant::webp($path, $width);
+        }
+
+        return CareerFileStorage::read($asset, inline: true);
     }
 
     private function withoutIndexing(StreamedResponse $response): StreamedResponse

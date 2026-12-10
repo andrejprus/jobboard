@@ -3,9 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Contracts\Console\Kernel;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Casts\AsEnumArrayObject;
 use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
+use Illuminate\Database\Eloquent\Model;
+use Pdo\Sqlite;
 
 $root = dirname(__DIR__, 2);
 $path = isset($argv[1]) ? realpath($argv[1]) : false;
@@ -18,7 +19,7 @@ require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
-$db = new Pdo\Sqlite('sqlite:'.$path, options: [Pdo\Sqlite::ATTR_OPEN_FLAGS => Pdo\Sqlite::OPEN_READONLY]);
+$db = new Sqlite('sqlite:'.$path, options: [Sqlite::ATTR_OPEN_FLAGS => Sqlite::OPEN_READONLY]);
 $db->exec('PRAGMA query_only = ON');
 if ($db->query('PRAGMA integrity_check')->fetchAll(PDO::FETCH_COLUMN) !== ['ok']
     || $db->query('PRAGMA foreign_key_check')->fetch() !== false) {
@@ -44,7 +45,7 @@ foreach (glob($root.'/app/Models/*/*.php') as $file) {
         continue;
     }
 
-    $model = new $class();
+    $model = new $class;
     $table = $model->getTable();
     foreach ($model->getCasts() as $column => $cast) {
         [$caster, $parameter] = array_pad(explode(':', $cast, 2), 2, null);
@@ -64,7 +65,7 @@ foreach (glob($root.'/app/Models/*/*.php') as $file) {
 }
 
 /** @param class-string<BackedEnum> $enum @return list<string> */
-function auditEnumColumn(Pdo\Sqlite $db, string $table, string $column, string $enum, bool $collection): array
+function auditEnumColumn(Sqlite $db, string $table, string $column, string $enum, bool $collection): array
 {
     $sqlColumn = sqliteIdentifier($column);
     $sqlTable = sqliteIdentifier($table);
@@ -95,7 +96,13 @@ function auditEnumColumn(Pdo\Sqlite $db, string $table, string $column, string $
     return $invalid > 0 ? ["{$table}.{$column}: {$invalid} distinct values outside {$enum}"] : [];
 }
 
-if ($errors !== [] || $checked === 0) {
+$passed = $errors === [] && $checked > 0;
+if (in_array('--json', $argv, true)) {
+    echo json_encode(['passed' => $passed, 'checked_columns' => $checked, 'errors' => $errors], JSON_THROW_ON_ERROR).PHP_EOL;
+    exit($passed ? 0 : 1);
+}
+
+if (! $passed) {
     fwrite(STDERR, implode("\n", $errors)."\n");
     exit(1);
 }

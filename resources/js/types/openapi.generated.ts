@@ -64,6 +64,34 @@ export type AdminPlatformSettings = PublicPlatformSettings & {
     "max_active_jobs_per_employer": number;
 };
 
+export type AdminUserExportInput = {
+    "justification": string;
+    "ids"?: Array<number>;
+};
+
+export type ApplicantProfessionalProfile = {
+    "skills": Array<{
+        "id": number;
+        "name": string;
+    }>;
+    "work_history": Array<{
+        "id": number;
+        "position"?: string | null;
+        "company"?: string | null;
+        "starts_at"?: string | null;
+        "ends_at"?: string | null;
+        "current"?: boolean | number | null;
+    }>;
+};
+
+export type ApplicantScheduledInterview = {
+    "id": number;
+    "status": "invited" | "accepted" | "declined" | "reschedule_requested" | "cancelled" | "completed";
+    "format": "remote" | "onsite" | "phone";
+    "starts_at": string;
+    "ends_at": string;
+};
+
 export type ApplicationDocument = {
     "version": number | null;
     "name": string | null;
@@ -259,6 +287,16 @@ export type CandidateEducationDetails = {
 
 export type CandidateEvidenceIds = Array<number>;
 
+export type CandidateInterviewPage = {
+    "data": Array<Interview>;
+    "links": PageLinks;
+    "meta": PageMeta;
+};
+
+export type CandidateInterviewResponse = {
+    "data": Interview;
+};
+
 export type CandidateJobSearchPage = {
     "data": Array<CandidateJobSearchResult>;
     "links": PageLinks;
@@ -274,6 +312,9 @@ export type CandidateNotification = {
     "title": string;
     "message": string;
     "message_document"?: Record<string, unknown> | null;
+    "category": string;
+    "related_id"?: number;
+    "related_slug"?: string;
     "read_at": string | null;
     "created_at": string | null;
 };
@@ -632,6 +673,83 @@ export type CandidateWorkPreferencesResponse = {
     };
 };
 
+export type ChatApplicationContext = {
+    "id": number;
+    "status": string;
+    "created_at": string | null;
+    "history": Array<{
+        "status": string;
+        "created_at": string | null;
+    }>;
+    "interviews": Array<{
+        "id": number;
+        "timezone": string;
+        "format": string;
+        "status": string;
+        "starts_at": string;
+        "ends_at": string;
+    }>;
+};
+
+export type ChatCandidateContext = {
+    "id": number;
+};
+
+export type ChatContextCompany = {
+    "id": number;
+    "name": string;
+    "logo": string | null;
+};
+
+export type ChatContextJob = EmployerConversationJob & {
+    "is_public": boolean;
+};
+
+export type ChatHistoryMessage = {
+    "id": number;
+    "conversation_id": number;
+    "sender_id": number;
+    "content": string | null;
+    "created_at": string | null;
+    "updated_at": string | null;
+    "read_at": string | null;
+    "client_nonce"?: string | null;
+    "sender": {
+        "id": number;
+        "name": string;
+    };
+    "attachments": Array<{
+        "id": number;
+        "name": string;
+        "mime": string;
+        "size_bytes": number;
+        "download_url": string;
+    }>;
+};
+
+export type ChatHistoryResponse = {
+    "data": Array<ChatHistoryMessage>;
+    "meta": {
+        "older_before": number | null;
+        "next_after": number | null;
+        "has_more_after": boolean;
+        "unread_count": number;
+    };
+    "context": {
+        "blocked_by_me": boolean;
+        "sending_allowed": boolean;
+        "contact": {
+            "id": number;
+            "name": string;
+            "avatar_url": string | null;
+        };
+        "company": ChatContextCompany | null;
+        "job": ChatContextJob | null;
+        "candidate": ChatCandidateContext | null;
+        "application": ChatApplicationContext | null;
+    };
+};
+
 export type CompanyInvitation = {
     "id": number;
     "company_id": number;
@@ -947,6 +1065,52 @@ export type EmployerApplication = {
     "assigned_to": number | null;
 };
 
+export type EmployerApplicationDetail = EmployerApplication & {
+    "cover_letter": string | null;
+    "cover_letter_document"?: Record<string, unknown> | null;
+    "has_resume": boolean;
+    "answers": Array<unknown> | Record<string, unknown>;
+    "closing_reason": string | null;
+    "closing_reason_code"?: string;
+    "closing_reason_name"?: string;
+    "notes": Array<{
+        "id": number;
+        "author_id": number | null;
+        "body": string;
+        "body_document"?: Record<string, unknown> | null;
+        "created_at": string | null;
+    }>;
+    "history": Array<{
+        "id": number;
+        "actor_id": number | null;
+        "from_stage": string | null;
+        "to_stage": string;
+        "public_status": string | null;
+        "closing_reason_code"?: string;
+        "closing_reason_name"?: string;
+        "created_at": string | null;
+    }>;
+    "can_manage": boolean;
+    "can_write_notes": boolean;
+    "can_score": boolean;
+    "can_view_offers": boolean;
+    "current_stage": RecruitmentPipelineStage;
+    "stages": Array<RecruitmentPipelineStage>;
+    "allowed_stage_keys": Array<string>;
+    "professional_profile": ApplicantProfessionalProfile | null;
+    "interviews": Array<ApplicantScheduledInterview>;
+};
+
+export type EmployerApplicationDetailResponse = {
+    "data": EmployerApplicationDetail;
+};
+
+export type EmployerApplicationPage = {
+    "data": Array<EmployerApplication>;
+    "links": PageLinks;
+    "meta": PageMeta;
+};
+
 export type EmployerApplicationResponse = {
     "data": EmployerApplication;
 };
@@ -1067,6 +1231,28 @@ export type EmployerFavoriteCandidatesPage = {
     "data": Array<EmployerSavedCandidate>;
 };
 
+export type EmployerInterview = Interview & {
+    "organizer_id": number | null;
+    "interviewers": Array<{
+        "id": number;
+        "name": string;
+    }>;
+};
+
+export type EmployerInterviewPage = {
+    "data": Array<EmployerInterview>;
+    "meta": {
+        "current_page": number;
+        "last_page": number;
+        "total": number;
+        "can_manage": boolean;
+    };
+};
+
+export type EmployerInterviewResponse = {
+    "data": EmployerInterview;
+};
+
 export type EmployerJob = PublicJob & {
     "lifecycle": string;
     "moderation_status": string;
@@ -1117,6 +1303,27 @@ export type EmployerJobManagementRow = {
 
 export type EmployerJobResponse = {
     "data": EmployerJob;
+};
+
+export type EmployerNotification = {
+    "id": string;
+    "action": string;
+    "subject_type": string;
+    "subject_id": number;
+    "actor": string | null;
+    "title"?: string;
+    "message"?: string;
+    "message_document"?: Record<string, unknown> | null;
+    "category": string;
+    "related_id"?: number;
+    "related_slug"?: string;
+    "read_at": string | null;
+    "created_at": string | null;
+};
+
+export type EmployerNotificationPage = {
+    "data": Array<EmployerNotification>;
+    "meta": CandidateNotificationMeta;
 };
 
 export type EmployerOffer = CandidateOffer & {
@@ -1237,6 +1444,89 @@ export type EmployerStartCandidateConversationResponse = {
         };
         "attachments": Array<Record<string, unknown>>;
     };
+};
+
+export type Interview = {
+    "id": number;
+    "application_id": number;
+    "title": string | null;
+    "interview_type": "online" | "phone" | "onsite";
+    "format": "remote" | "onsite" | "phone";
+    "status": "invited" | "accepted" | "declined" | "reschedule_requested" | "cancelled" | "completed";
+    "starts_at": string;
+    "ends_at": string;
+    "proposed_at": string | null;
+    "timezone": string;
+    "location": string | null;
+    "meeting_url": string | null;
+    "contact": string | null;
+    "description": string | null;
+    "candidate_message": string | null;
+    "instructions": string | null;
+    "instructions_document"?: Record<string, unknown>;
+    "job": InterviewJob | null;
+    "company": InterviewCompany | null;
+};
+
+export type InterviewCalendarResponse = {
+    "data": Array<{
+        "date": string;
+        "count": number;
+    }>;
+};
+
+export type InterviewCompany = {
+    "id": number;
+    "name": string;
+};
+
+export type InterviewHistoryPage = {
+    "data": Array<{
+        "id": number;
+        "action": string;
+        "created_at": string | null;
+        "actor": string | null;
+        "status": string | null;
+        "timezone": string | null;
+        "starts_at": string | null;
+        "ends_at": string | null;
+        "previous_starts_at": string | null;
+        "previous_ends_at": string | null;
+        "proposed_at": string | null;
+    }>;
+    "meta": {
+        "current_page": number;
+        "last_page": number;
+        "total": number;
+    };
+};
+
+export type InterviewJob = {
+    "id": number;
+    "title": string;
+};
+
+export type InterviewResponseInput = {
+    "status": "accepted" | "declined" | "reschedule_requested";
+    "proposed_at"?: string | null;
+};
+
+export type InterviewScheduleInput = {
+    "interview_type"?: "online" | "phone" | "onsite";
+    "format"?: "remote" | "onsite" | "phone";
+    "title"?: string | null;
+    "starts_at"?: string;
+    "ends_at"?: string;
+    "timezone"?: string | null;
+    "location"?: string | null;
+    "meeting_url"?: string | null;
+    "organizer_id"?: number | null;
+    "interviewers"?: Array<number>;
+    "contact"?: string | null;
+    "description"?: string | null;
+    "candidate_message"?: string | null;
+    "instructions"?: string | null;
+    "instructions_document"?: Record<string, unknown> | null;
 };
 
 export type JobCardApplication = {
@@ -1386,6 +1676,7 @@ export type JobEditorForm = {
     "education_level"?: string | null;
     "salary"?: Record<string, unknown> | Array<unknown> | null;
     "location"?: JobEditorLocation | Array<unknown> | null;
+    "additional_locations"?: JobEditorWorkplaces | null;
     "required_skill_ids"?: Array<unknown> | null;
     "preferred_skill_ids"?: Array<unknown> | null;
     "languages"?: Array<unknown> | null;
@@ -1413,6 +1704,15 @@ export type JobEditorPublishedJob = {
     "slug": string;
     "status": string;
 };
+
+export type JobEditorWorkplace = {
+    "country"?: string | null;
+    "region_id"?: number | null;
+    "city_id"?: number | null;
+    "city_name"?: string | null;
+};
+
+export type JobEditorWorkplaces = Array<JobEditorWorkplace>;
 
 export type JobRecruitmentChanges = {
     "assigned_to"?: number | null;
@@ -1500,6 +1800,40 @@ export type MachineTranslationTaskPage = {
 
 export type MachineTranslationTaskResponse = {
     "data": MachineTranslationTask;
+};
+
+export type NotificationPreferencesChanges = {
+    "in_app"?: {
+        "applications"?: boolean;
+        "jobs"?: boolean;
+        "messages"?: boolean;
+        "interviews"?: boolean;
+        "recommendations"?: boolean;
+        "saved_searches"?: boolean;
+        "security"?: boolean;
+        "system"?: boolean;
+    };
+    "email"?: {
+        "applications"?: boolean;
+    };
+};
+
+export type NotificationPreferencesResponse = {
+    "data": {
+        "in_app": {
+            "applications": boolean;
+            "jobs": boolean;
+            "messages": boolean;
+            "interviews": boolean;
+            "recommendations": boolean;
+            "saved_searches": boolean;
+            "security": boolean;
+            "system": boolean;
+        };
+        "email": {
+            "applications"?: boolean;
+        };
+    };
 };
 
 export type OnboardingResponse = {
@@ -1825,6 +2159,7 @@ export type PublicJobForm = {
     "application": Record<string, unknown> | Array<unknown>;
     "contact": Record<string, unknown> | Array<unknown> | null;
     "location": PublicJobLocation | Array<unknown>;
+    "additional_locations"?: Array<PublicJobWorkplace>;
 };
 
 export type PublicJobLocation = {
@@ -1843,6 +2178,13 @@ export type PublicJobPage = {
     "data": Array<PublicJob>;
     "links": PageLinks;
     "meta": PageMeta;
+};
+
+export type PublicJobWorkplace = {
+    "country": string;
+    "region_id"?: number | null;
+    "city_id": number;
+    "city_name": string;
 };
 
 export type PublicPlatformSettings = PlatformUiPreferences & {
@@ -1910,10 +2252,7 @@ export type RecruitmentPipelineCard = EmployerApplication & {
 };
 
 export type RecruitmentPipelineResponse = {
-    "data": Array<{
-        "key": string;
-        "name": string;
-        "public_status": string | null;
+    "data": Array<RecruitmentPipelineStage & {
         "count": number;
         "applications": Array<RecruitmentPipelineCard>;
     }>;
@@ -1924,6 +2263,25 @@ export type RecruitmentPipelineResponse = {
         "last_page": number;
         "total": number;
     };
+};
+
+export type RecruitmentPipelineStage = {
+    "key": string;
+    "name": string;
+    "public_status": string | null;
+    "status_key": string;
+};
+
+export type RecruitmentPipelineStagesInput = {
+    "stages": Array<{
+        "key": string;
+        "name": string;
+        "public_status"?: string | null;
+    }>;
+};
+
+export type RecruitmentPipelineStagesResponse = {
+    "data": Array<RecruitmentPipelineStage>;
 };
 
 export type ResumeAccessEvent = {
@@ -1991,6 +2349,10 @@ export type SavedJobSearchPage = {
 
 export type SavedJobSearchResponse = {
     "data": SavedJobSearch;
+};
+
+export type ScheduleInterviewInput = InterviewScheduleInput & {
+    "application_id": number;
 };
 
 export type SimilarJobsResponse = {
@@ -2120,6 +2482,10 @@ export type TwoFactorResponse = {
         "secret"?: string;
         "recovery_codes"?: Array<string>;
     };
+};
+
+export type UpdateInterviewInput = InterviewScheduleInput & {
+    "status"?: string;
 };
 
 export type WorkAchievementItems = Array<string>;

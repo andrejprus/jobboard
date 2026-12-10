@@ -163,7 +163,7 @@ watch(() => props.outboundRevision, async () => {
                                 </ul>
                                 <div class="flex flex-wrap items-center justify-between gap-x-3">
                                     <time :datetime="message.created_at" class="text-xs text-muted">{{ messageTime(message.created_at) }}</time>
-                                    <button v-if="reportsAvailable && !own(message)" type="button" class="min-h-8 rounded px-1 text-xs text-secondary underline hover:bg-surface-muted"
+                                    <button v-if="reportsAvailable && !own(message)" type="button" class="min-h-11 rounded px-2 text-xs text-secondary underline hover:bg-surface-muted"
                                         :aria-label="uiText('messages.ui.report-message')" @click="emit('report', message.id)">{{ uiText('messages.ui.report') }}</button>
                                 </div>
                             </div>

@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'startup' => [
+        'loading' => 'Laadimine',
+        'failed' => 'Lehte ei saanud avada.',
+        'retry' => 'Proovi uuesti',
+    ],
     'api' => [
         'unauthenticated' => 'Te pole sisse loginud.',
     ],
@@ -53,6 +58,7 @@ return [
         'could_not_relocate' => 'Avalikku dokumenti ei õnnestunud teisaldada.',
     ],
     'geography' => [
+        'country_outside_dataset' => 'Riiki :country selles geograafilises andmestikus ei ole.',
         'country_currency' => 'Riigi :country riigi- või valuutakood on vigane.',
         'region_code' => 'Halduspiirkonna kood :code on vigane.',
         'population' => 'Asula elanike arv on vigane.',

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { signIn } from './helpers';
+import { signIn, horizontalOverflow } from './helpers';
 
 const path = '/api/v1/admin/translation-workspace/provider-settings/deepl';
 const key = 'synthetic-browser-credential:fx';
@@ -58,7 +58,7 @@ test('stores, replaces, disables, removes and restores a masked DeepL credential
     await confirm.getByRole('button', { name: 'Confirm', exact: true }).click();
     expect(await state(await next)).toMatchObject({ enabled: initial.enabled, configured: initial.configured, has_stored_key: false, uses_environment: true });
     await expect(secret).toHaveValue('');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    expect(await horizontalOverflow(page)).toBe(0);
     const audit = await new AxeBuilder({ page }).include('#translation-provider-settings')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(audit.violations).toEqual([]);

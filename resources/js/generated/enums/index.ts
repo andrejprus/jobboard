@@ -279,6 +279,13 @@ export const InterviewStatus = {
 } as const;
 export type InterviewStatus = (typeof InterviewStatus)[keyof typeof InterviewStatus];
 
+export const InterviewType = {
+    Online: "online",
+    Phone: "phone",
+    Onsite: "onsite",
+} as const;
+export type InterviewType = (typeof InterviewType)[keyof typeof InterviewType];
+
 export const JobAdminSort = {
     Id: "id",
     Title: "title",
@@ -456,6 +463,18 @@ export const ModerationStatus = {
     CorrectionsRequested: "corrections_requested",
 } as const;
 export type ModerationStatus = (typeof ModerationStatus)[keyof typeof ModerationStatus];
+
+export const NotificationCategory = {
+    Applications: "applications",
+    Jobs: "jobs",
+    Messages: "messages",
+    Interviews: "interviews",
+    Recommendations: "recommendations",
+    SavedSearches: "saved_searches",
+    Security: "security",
+    System: "system",
+} as const;
+export type NotificationCategory = (typeof NotificationCategory)[keyof typeof NotificationCategory];
 
 export const OfferAction = {
     Submit: "submit",

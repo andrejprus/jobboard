@@ -2,9 +2,9 @@
 
 namespace App\Services\Certifications;
 
-use App\Services\Integrations\CareerFileStorage;
 use App\Rules\CareerFiles;
 use App\Rules\Fields;
+use App\Services\Integrations\CareerFileStorage;
 use Illuminate\Support\Arr;
 use SanderMuller\FluentValidation\FluentRule;
 

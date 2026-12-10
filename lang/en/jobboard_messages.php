@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'message_received' => 'New message',
     'alert_delete_forbidden' => 'You can only delete your own alerts.',
     'company_access_forbidden' => 'You do not have access to this company.',
     'company_selection_required' => 'Select a company to use this workspace.',

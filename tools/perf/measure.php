@@ -3,6 +3,15 @@
 
 declare(strict_types=1);
 
+use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+
 /**
  * In-process performance harness for the job board API.
  *
@@ -16,6 +25,7 @@ declare(strict_types=1);
  *   --label=<name>      label stored in the results (default "run"); names plans-<label>.txt
  *   --out=<file>        write the results as JSON (relative paths resolve against the project root)
  *   --runs=<n>          timed runs per endpoint after one warmup run (default 5); medians are reported
+ *   --job-scale=<n>     1 or 2. Scale the vacancy and application corpus (default 1)
  *   --explain           also write EXPLAIN QUERY PLAN of every distinct statement to docs/perf/plans-<label>.txt
  *   --endpoint=<text>   only endpoints whose name or path contains <text> (comma separated list allowed)
  *   --api=v1            use path_v1 instead of path; entries without a path_v1 are skipped
@@ -23,8 +33,8 @@ declare(strict_types=1);
  *   --dataset-only      build the dataset, print its summary and exit
  *   --dump-sql          print every SQL statement of every run (warmup and timed) to stderr
  *   --quiet             no progress output
+ *   --strict            fail on unexpected response status, isolation changes or missing output
  */
-
 if (PHP_SAPI !== 'cli') {
     fwrite(STDERR, "measure.php is a command line tool.\n");
     exit(1);
@@ -40,7 +50,7 @@ require __DIR__.'/dataset.php';
 
 // ---------------------------------------------------------------------------- options
 
-$opts = ['label' => 'run', 'out' => null, 'runs' => 5, 'explain' => false, 'endpoint' => null, 'api' => 'legacy', 'keep-db' => false, 'dataset-only' => false, 'dump-sql' => false, 'quiet' => false, 'help' => false];
+$opts = ['label' => 'run', 'out' => null, 'runs' => 5, 'job-scale' => '1', 'explain' => false, 'endpoint' => null, 'api' => 'legacy', 'keep-db' => false, 'dataset-only' => false, 'dump-sql' => false, 'quiet' => false, 'help' => false, 'strict' => false];
 foreach (array_slice($argv, 1) as $arg) {
     if (! preg_match('/^--([a-z-]+)(?:=(.*))?$/', $arg, $m) || ! array_key_exists($m[1], $opts)) {
         fwrite(STDERR, "Unknown argument: {$arg} (see --help)\n");
@@ -67,6 +77,11 @@ if (! in_array($opts['api'], ['legacy', 'v1'], true)) {
     fwrite(STDERR, "--api must be v1 (or omitted).\n");
     exit(2);
 }
+if (! in_array($opts['job-scale'], ['1', '2'], true)) {
+    fwrite(STDERR, "--job-scale must be 1 or 2.\n");
+    exit(2);
+}
+$jobScale = (int) $opts['job-scale'];
 $quiet = (bool) $opts['quiet'];
 $say = static function (string $line) use ($quiet): void {
     if (! $quiet) {
@@ -174,7 +189,7 @@ function perf_summarize_queries(array $queries): array
     ];
 }
 
-function perf_build_request(array $entry, string $path, ?array $query, ?array $body, ?string $token, array $ctx): Illuminate\Http\Request
+function perf_build_request(array $entry, string $path, ?array $query, ?array $body, ?string $token, array $ctx): Request
 {
     $server = ['HTTP_ACCEPT' => 'application/json', 'REMOTE_ADDR' => '127.0.0.1', 'HTTP_USER_AGENT' => 'jobboard-perf'];
     if ($token !== null) {
@@ -186,15 +201,15 @@ function perf_build_request(array $entry, string $path, ?array $query, ?array $b
     }
     $method = $entry['method'];
     if (isset($entry['files'])) {
-        return Illuminate\Http\Request::create($uri, $method, $body ?? [], [], ($entry['files'])($ctx), $server);
+        return Request::create($uri, $method, $body ?? [], [], ($entry['files'])($ctx), $server);
     }
     if ($body !== null && $method !== 'GET') {
         $server['CONTENT_TYPE'] = 'application/json';
 
-        return Illuminate\Http\Request::create($uri, $method, [], [], [], $server, json_encode($body, JSON_THROW_ON_ERROR));
+        return Request::create($uri, $method, [], [], [], $server, json_encode($body, JSON_THROW_ON_ERROR));
     }
 
-    return Illuminate\Http\Request::create($uri, $method, [], [], [], $server);
+    return Request::create($uri, $method, [], [], [], $server);
 }
 
 /**
@@ -203,9 +218,9 @@ function perf_build_request(array $entry, string $path, ?array $query, ?array $b
  * @param  array<string, mixed>  $state  shared listener state: capturing(bool), queries(list)
  * @return array<string, mixed>
  */
-function perf_run_once(Illuminate\Contracts\Http\Kernel $kernel, array &$state, Illuminate\Http\Request $request, ?Closure $setup, bool $explain): array
+function perf_run_once(Kernel $kernel, array &$state, Request $request, ?Closure $setup, bool $explain): array
 {
-    $db = Illuminate\Support\Facades\DB::connection();
+    $db = DB::connection();
     $db->beginTransaction();
     try {
         if ($setup !== null) {
@@ -252,7 +267,7 @@ function perf_run_once(Illuminate\Contracts\Http\Kernel $kernel, array &$state, 
  *
  * @return array<string, array{count: int, plan: list<array{depth: int, detail: string}>}>
  */
-function perf_explain(Illuminate\Database\Connection $db, array $queries): array
+function perf_explain(Connection $db, array $queries): array
 {
     $distinct = [];
     foreach ($queries as $q) {
@@ -313,7 +328,7 @@ $cleanup = static function () use (&$cleaned, $opts, $say, $paths): void {
 register_shutdown_function($cleanup);
 
 require $root.'/vendor/autoload.php';
-/** @var Illuminate\Foundation\Application $app */
+/** @var Application $app */
 $app = require $root.'/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 PerfDataset::assertIsolated($paths);
@@ -327,15 +342,15 @@ config([
     'filesystems.disks.local.root' => $paths['uploads'].'/private',
 ]);
 foreach (['public', 'local'] as $disk) {
-    Illuminate\Support\Facades\Storage::forgetDisk($disk);
-    if (! str_starts_with(Illuminate\Support\Facades\Storage::disk($disk)->path(''), $paths['uploads'].'/')) {
+    Storage::forgetDisk($disk);
+    if (! str_starts_with(Storage::disk($disk)->path(''), $paths['uploads'].'/')) {
         throw new RuntimeException("Refusing to benchmark with the unisolated {$disk} disk.");
     }
 }
-Illuminate\Support\Carbon::setTestNow(Illuminate\Support\Carbon::parse(PerfDataset::FIXED_NOW, 'UTC'));
+Carbon::setTestNow(Carbon::parse(PerfDataset::FIXED_NOW, 'UTC'));
 
 $say('Building dataset (seed '.PerfDataset::SEED.') ...');
-$ctx = PerfDataset::build($paths);
+$ctx = PerfDataset::build($paths, $jobScale);
 $say('Dataset ready in '.$ctx['build_ms'].' ms: '.$ctx['counts']['users'].' users, '.$ctx['counts']['job_listings'].' jobs, '.$ctx['counts']['applications'].' applications, '.$ctx['counts']['messages'].' messages');
 
 if ($opts['dataset-only']) {
@@ -346,7 +361,7 @@ if ($opts['dataset-only']) {
 
 $environment = [
     'php' => PHP_VERSION,
-    'sqlite' => Illuminate\Support\Facades\DB::selectOne('select sqlite_version() as v')->v,
+    'sqlite' => DB::selectOne('select sqlite_version() as v')->v,
     'laravel' => $app->version(),
     'os' => php_uname('s').' '.php_uname('r').' '.php_uname('m'),
     'opcache_cli' => (bool) filter_var(ini_get('opcache.enable_cli'), FILTER_VALIDATE_BOOL),
@@ -399,13 +414,13 @@ if ($selected === []) {
 
 /** @var array{capturing: bool, queries: list<array{sql: string, bindings: array, time: float}>} $state */
 $state = ['capturing' => false, 'queries' => []];
-Illuminate\Support\Facades\DB::listen(static function (Illuminate\Database\Events\QueryExecuted $event) use (&$state): void {
+DB::listen(static function (QueryExecuted $event) use (&$state): void {
     if ($state['capturing']) {
         $state['queries'][] = ['sql' => $event->sql, 'bindings' => $event->bindings, 'time' => (float) $event->time];
     }
 });
 
-$kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+$kernel = $app->make(Kernel::class);
 $results = [];
 $planText = [];
 $sanitize = static fn (string $text): string => str_replace([$paths['dir'], $root, sys_get_temp_dir()], ['<tmp>', '<root>', '<tmp>'], $text);
@@ -525,6 +540,7 @@ $report = [
         'app_tree_dirty_after' => $gitBefore['dirty_after'] === null ? null : array_values(array_filter(explode("\n", $gitBefore['dirty_after']))),
     ],
     'dataset' => [
+        'job_scale' => $jobScale,
         'unchanged_after_run' => $datasetUnchanged,
         'seed' => $ctx['seed'],
         'counts' => $ctx['counts'],
@@ -559,14 +575,18 @@ $report = [
 $encoded = json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 $encoded = str_replace([$paths['dir'], $root, sys_get_temp_dir()], ['<tmp>', '<root>', '<tmp>'], $encoded);
 
+$outputWritten = true;
 if ($opts['out'] !== null) {
     $out = (string) $opts['out'];
     $abs = preg_match('#^([A-Za-z]:[\\\\/]|/)#', $out) === 1 ? $out : $root.'/'.$out;
     if (! is_dir(dirname($abs)) && ! mkdir(dirname($abs), 0775, true) && ! is_dir(dirname($abs))) {
         fwrite(STDERR, "Cannot create the directory of --out.\n");
+        $outputWritten = false;
     } else {
-        file_put_contents($abs, $encoded."\n");
-        $say("Results written to {$out}");
+        $outputWritten = file_put_contents($abs, $encoded."\n") === strlen($encoded) + 1;
+        if ($outputWritten) {
+            $say("Results written to {$out}");
+        }
     }
 }
 if ($opts['explain']) {
@@ -585,4 +605,5 @@ $say(sprintf('%d endpoints, %d queries, %d duplicate statements, %d unexpected s
     $report['isolation']['live_database_sha1_unchanged'] ? 'unchanged' : 'CHANGED (the running site may write to it)', count($report['isolation']['storage_changes'])));
 
 $cleanup();
-exit(0);
+exit($opts['strict'] && (! $outputWritten || $report['unexpected_status'] !== [] || $report['server_errors'] !== []
+    || ! $report['isolation']['live_database_sha1_unchanged'] || $report['isolation']['storage_changes'] !== []) ? 1 : 0);

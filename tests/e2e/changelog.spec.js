@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signIn } from './helpers';
+import { signIn, horizontalOverflow } from './helpers';
 
 test('public page content and the changelog panels line up with the header', async ({ page }) => {
     for (const width of [1600, 390]) {
@@ -84,7 +84,7 @@ test('the public footer opens the Lithuanian change history without switching th
     expect(response?.ok()).toBe(true);
     await expect(history.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    expect(await horizontalOverflow(page)).toBe(0);
 });
 
 test('administrators can read the change history from the public site', async ({ page }) => {
@@ -138,7 +138,7 @@ test('finds a Lithuanian update with combined filters and restores a shared addr
     await expect(search).toHaveValue('');
     await expect(search).toBeFocused();
     await expect(journal.locator('time[datetime="2026-12-09"]')).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    expect(await horizontalOverflow(page)).toBe(0);
 
     await page.goto('/changelog?date=invalid&section=unknown&q=one&q=two');
     await expect(search).toHaveValue('');

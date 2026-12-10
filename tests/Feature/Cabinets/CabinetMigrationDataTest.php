@@ -2,9 +2,10 @@
 
 namespace Tests\Feature\Cabinets;
 
+use App\Enums\Notifications\NotificationCategory;
 use App\Models\Applications\Application;
-use App\Models\Messaging\Conversation;
 use App\Models\Jobs\JobListing;
+use App\Models\Messaging\Conversation;
 use App\Models\Messaging\Message;
 use App\Models\Skills\Skill;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
@@ -60,6 +61,27 @@ class CabinetMigrationDataTest extends TestCase
     private function rollbackOwnMigrations(): void
     {
         $this->artisan('migrate:rollback', ['--step' => count($this->ownMigrations()), '--force' => true])->assertSuccessful();
+    }
+
+    public function test_categorizing_notifications_keeps_existing_content_ids_and_read_state(): void
+    {
+        $migration = require database_path('migrations/2026_12_24_030400_categorize_cabinet_notifications.php');
+        $migration->down();
+        $owner = $this->employer();
+        $readAt = '2026-01-02 12:15:00';
+        $notice = ['user_id' => $owner->id, 'title' => 'Account update', 'message' => 'Review your account.', 'read_at' => $readAt];
+        $id = DB::table('cabinet_notifications')->insertGetId($notice);
+
+        $migration->up();
+
+        $this->assertDatabaseHas('cabinet_notifications', $notice + [
+            'id' => $id,
+            'category' => NotificationCategory::System->value,
+            'company_id' => null,
+            'related_id' => null,
+        ]);
+        $this->assertTrue(Schema::hasIndex('cabinet_notifications', ['user_id', 'category', 'id']));
+        $this->assertSame([], DB::select('pragma foreign_key_check'));
     }
 
     public function test_applying_the_migrations_keeps_every_row_constraint_and_trigger(): void

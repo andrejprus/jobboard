@@ -1,68 +1,50 @@
 <script setup>
-import { useLanguageStore } from '@/stores/language';
 import { useId } from 'vue';
-import { input } from '@/composables/candidateWorkspace.js';
-import FormError from '@/components/forms/FormError.vue';
+import { FormCheckbox, FormField, FormFileUpload, FormInput, FormMultiSelect, FormSelect, FormTextarea } from '@/components/forms';
 import { useFieldValidation } from '@/components/forms/validationErrors';
+import { useLanguageStore } from '@/stores/language';
 
 const props = defineProps({
     modelValue: { type: Object, required: true },
     fields: { type: Array, required: true },
     errors: { type: Object, default: () => ({}) },
+    disabled: Boolean,
+    readonly: Boolean,
+    loading: Boolean,
 });
 const emit = defineEmits(['update:modelValue']);
-const uid = useId();
+const prefix = useId();
 const validation = useFieldValidation(() => props.errors);
+const { text: t } = useLanguageStore();
 
-function change(field, event) {
-    const target = event.target;
-    let value = target.value;
-
-    if (field.type === 'checkbox') value = target.checked;
-    if (field.type === 'file') value = target.files[0] ?? null;
-    if (field.type === 'multi') value = [...target.selectedOptions].map((option) => Number(option.value));
-
-    emit('update:modelValue', { ...props.modelValue, [field.key]: value });
+function update(field, value) {
+    const next = field.type === 'multi' ? value.map(Number) : value;
+    emit('update:modelValue', { ...props.modelValue, [field.key]: next });
 }
-
-const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
     <div class="grid gap-4 sm:grid-cols-2">
-        <div v-for="field in fields" :key="field.key" :class="{ 'sm:col-span-2': field.type === 'textarea' }">
-          <label class="block text-sm font-medium text-strong">
-            <template v-if="field.type === 'checkbox'">
-                <input type="checkbox" class="mr-2 rounded border-control text-info" v-bind="validation.attrs(field.key)" :checked="modelValue[field.key]" @change="change(field, $event)">
-                {{ field.label }}
-            </template>
-            <template v-else>
-                {{ field.label }}
-                <textarea v-if="field.type === 'textarea'" :class="input" v-bind="validation.attrs(field.key)" rows="3" :maxlength="field.maxlength"
-                    :value="modelValue[field.key] ?? ''" :required="field.required" @input="change(field, $event)" />
-                <select v-else-if="field.type === 'select'" :class="input" v-bind="validation.attrs(field.key)"
-                    :value="modelValue[field.key] ?? ''" :required="field.required" @change="change(field, $event)">
-                    <option value="">{{ field.required ? uiText('candidate.ui.choose') : uiText('candidate.ui.not-specified') }}</option>
-                    <option v-for="option in field.options" :key="option.value" :value="option.value">{{ option.label }}</option>
-                </select>
-                <select v-else-if="field.type === 'multi'" class="form-control mt-1" multiple v-bind="validation.attrs(field.key)" @change="change(field, $event)">
-                    <option v-for="option in field.options" :key="option.value" :value="option.value"
-                        :selected="(modelValue[field.key] ?? []).includes(option.value)">{{ option.label }}</option>
-                </select>
-                <input v-else-if="field.type === 'file'" type="file" :class="input" :accept="field.accept" v-bind="validation.attrs(field.key)"
-                    :required="field.required" @change="change(field, $event)">
-                <input v-else :type="field.type === 'list' ? 'text' : (field.type ?? 'text')" :class="input" v-bind="validation.attrs(field.key)"
-                    :value="modelValue[field.key] ?? ''" :maxlength="field.maxlength" :min="field.min"
-                    :list="field.suggestions?.length ? `${uid}-${field.key}` : undefined"
-                    :max="field.max" :step="field.type === 'number' ? (field.step ?? 'any') : undefined"
-                    :required="field.required" :placeholder="field.type === 'list' ? uiText('candidate.ui.separate-items-with-commas') : undefined"
-                    @input="change(field, $event)">
-                <datalist v-if="field.suggestions?.length" :id="`${uid}-${field.key}`">
-                    <option v-for="suggestion in field.suggestions" :key="suggestion.value" :value="suggestion.value">{{ suggestion.label }}</option>
-                </datalist>
-            </template>
-          </label>
-          <FormError :id="validation.id(field.key)" :messages="validation.messages(field.key)" />
-        </div>
+        <FormField v-for="field in fields" :key="field.key" :id="`${prefix}-${field.key}`" :name="field.key"
+            :label="field.type === 'checkbox' ? undefined : field.label"
+            :description="field.description ?? (field.type === 'list' ? t('candidate.ui.separate-items-with-commas') : undefined)"
+            :required="field.required" :disabled="disabled || field.disabled" :readonly="readonly || field.readonly"
+            :loading="loading || field.loading" :error="validation.messages(field.key)" :class="{ 'sm:col-span-2': field.type === 'textarea' }">
+            <FormCheckbox v-if="field.type === 'checkbox'" :label="field.label" :model-value="Boolean(modelValue[field.key])" @update:model-value="update(field, $event)" />
+            <FormTextarea v-else-if="field.type === 'textarea'" :model-value="modelValue[field.key] ?? ''" :maxlength="field.maxlength" :rows="3"
+                @update:model-value="update(field, $event)" />
+            <FormSelect v-else-if="field.type === 'select'" :model-value="modelValue[field.key] ?? ''" :options="field.options"
+                :placeholder="field.required ? t('candidate.ui.choose') : t('candidate.ui.not-specified')" @update:model-value="update(field, $event)" />
+            <FormMultiSelect v-else-if="field.type === 'multi'" :model-value="modelValue[field.key] ?? []" :options="field.options"
+                @update:model-value="update(field, $event)" />
+            <FormFileUpload v-else-if="field.type === 'file'" :model-value="modelValue[field.key] ?? null" :accept="field.accept"
+                @update:model-value="update(field, $event)" />
+            <FormInput v-else :type="field.type === 'list' ? 'text' : (field.type ?? 'text')" :model-value="modelValue[field.key] ?? ''"
+                :maxlength="field.maxlength" :min="field.min" :max="field.max" :step="field.type === 'number' ? (field.step ?? 'any') : undefined"
+                :list="field.suggestions?.length ? `${prefix}-${field.key}-suggestions` : undefined" @update:model-value="update(field, $event)" />
+            <datalist v-if="field.suggestions?.length" :id="`${prefix}-${field.key}-suggestions`">
+                <option v-for="suggestion in field.suggestions" :key="suggestion.value" :value="suggestion.value">{{ suggestion.label }}</option>
+            </datalist>
+        </FormField>
     </div>
 </template>

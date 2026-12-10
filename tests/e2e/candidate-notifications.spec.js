@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { signIn } from './helpers';
+import { signIn, horizontalOverflow } from './helpers';
 
 test('a candidate filters unread notices by URL and clears their unread count on mobile', async ({ page, browser, baseURL }) => {
     const subjects = ['Review the candidate account', 'Prepare for your next application'];
@@ -11,8 +11,9 @@ test('a candidate filters unread notices by URL and clears their unread count on
     const account = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'seeker@example.com', exact: true }) });
     await account.getByRole('button', { name: 'Open', exact: true }).click();
     const details = page.getByRole('dialog', { name: 'Test Seeker' });
-    for (const subject of subjects) {
+    for (const [index, subject] of subjects.entries()) {
         await details.getByRole('combobox', { name: 'Action', exact: true }).selectOption('notify');
+        await details.getByRole('combobox', { name: 'Category', exact: true }).selectOption(index ? 'security' : 'system');
         await details.getByRole('textbox', { name: 'Title', exact: true }).fill(subject);
         await details.getByRole('textbox', { name: 'Message', exact: true }).fill('Open your JobBoard workspace to review this notice.');
         const sent = page.waitForResponse(response => response.request().method() === 'PATCH' && /\/api\/v1\/admin\/users\/\d+$/.test(response.url()));
@@ -25,6 +26,22 @@ test('a candidate filters unread notices by URL and clears their unread count on
     try {
         const inbox = await candidate.newPage();
         await signIn(inbox, 'seeker', '/candidate/notifications');
+        const bell = inbox.getByTestId('notification-bell');
+        await expect(bell).toHaveAccessibleName('Unread notifications: 2');
+        await bell.press('Enter');
+        const dropdown = inbox.getByTestId('notification-dropdown');
+        await expect(dropdown.getByRole('heading', { name: subjects[0], exact: true })).toBeVisible();
+        const placement = await dropdown.boundingBox();
+        expect(placement.x).toBeGreaterThanOrEqual(0);
+        expect(placement.x + placement.width).toBeLessThanOrEqual(320);
+        await inbox.keyboard.press('Escape');
+        await expect(dropdown).toHaveCount(0);
+        await expect(bell).toBeFocused();
+        const category = inbox.getByRole('combobox', { name: 'Category' });
+        await category.selectOption('messages');
+        await expect(inbox).toHaveURL(/category=messages/);
+        await expect(inbox.getByText('No notifications', { exact: true })).toBeVisible();
+        await category.selectOption('');
         const unread = inbox.getByRole('link', { name: 'Unread notifications', exact: true });
         await unread.click();
         await expect(inbox).toHaveURL(/\/candidate\/notifications\?unread=1$/);
@@ -49,16 +66,28 @@ test('a candidate filters unread notices by URL and clears their unread count on
         expect(await (await updated).json()).toEqual({ data: { read: true } });
         await expect(inbox.getByText('No unread notifications', { exact: true })).toBeVisible();
         await expect(inbox.getByText('All notifications marked as read.', { exact: true })).toBeVisible();
-        await expect(inbox.getByRole('link', { name: 'Unread notifications: 0', exact: true })).toBeVisible();
+        await expect(inbox.getByRole('button', { name: 'Unread notifications: 0', exact: true })).toBeVisible();
         await inbox.getByRole('button', { name: 'All notifications', exact: true }).click();
         await expect(inbox).toHaveURL(/\/candidate\/notifications$/);
         await expect(item(subjects[0])).toBeVisible();
         await expect(item(subjects[1]).getByRole('button', { name: 'Mark as read', exact: true })).toHaveCount(0);
+        await expect(item(subjects[1]).getByRole('link', { name: subjects[1], exact: true })).toHaveAttribute('href', '/account/security');
 
-        expect(await inbox.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+        expect(await horizontalOverflow(inbox)).toBe(0);
         const accessibility = await new AxeBuilder({ page: inbox }).include('main')
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
         expect(accessibility.violations).toEqual([]);
+        await inbox.getByRole('main').getByRole('link', { name: 'Notification settings' }).click();
+        const inApp = inbox.getByRole('group', { name: 'In-app notifications' });
+        await inApp.getByRole('checkbox', { name: 'System', exact: true }).uncheck();
+        await inbox.getByRole('button', { name: 'Save notifications', exact: true }).click();
+        await expect(inbox.getByText('Notification settings saved.', { exact: true })).toBeVisible();
+        await inbox.reload();
+        await expect(inApp.getByRole('checkbox', { name: 'System', exact: true })).not.toBeChecked();
+        await inbox.goto('/candidate/notifications');
+        await expect(item(subjects[1])).toBeVisible();
+        await expect(item(subjects[0])).toHaveCount(0);
+
     } finally {
         await candidate.close();
     }

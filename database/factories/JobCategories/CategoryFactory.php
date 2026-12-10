@@ -2,11 +2,12 @@
 
 namespace Database\Factories\JobCategories;
 
+use App\Models\JobCategories\Category;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\JobCategories\Category>
+ * @extends Factory<Category>
  */
 class CategoryFactory extends Factory
 {
@@ -18,6 +19,7 @@ class CategoryFactory extends Factory
     public function definition(): array
     {
         $name = $this->faker->unique()->word(); // Or use specific list in seeder
+
         return [
             'name' => ucfirst($name),
             'slug' => Str::slug($name),

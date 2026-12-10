@@ -23,7 +23,7 @@ const selectedList = ref(null);
 const deleting = ref(null);
 const name = ref('');
 const { saving, notice, problem, errors, submit } = useOperation();
-const { data: lists, meta, params, scoped, loading, error, load } = useWorkspaceData('/candidate-lists', {
+const { data: lists, meta, params, scoped, loading, error, errorState, load } = useWorkspaceData('/candidate-lists', {
     filters: () => ({ page: listPage.value }),
 });
 const members = useWorkspaceData(() => selectedList.value ? `/candidate-lists/${selectedList.value.id}` : null, {
@@ -98,7 +98,7 @@ function removeMember(candidate) {
         <UiButton type="submit" class="justify-self-start" :loading="saving" :loading-label="t('common.ui.loading')">{{ t('candidate.search.createList') }}</UiButton>
       </form>
       <div class="mt-4">
-        <WorkspaceStatus :loading="loading" :error="error" @retry="load">
+        <WorkspaceStatus :loading="loading" :error="error" :error-state="errorState" @retry="load">
           <ul v-if="lists?.length" class="grid gap-2">
             <li v-for="list in lists" :key="list.id" class="flex flex-wrap items-center gap-1">
               <UiButton class="min-w-0 flex-1 justify-start wrap-anywhere text-start"
@@ -115,7 +115,7 @@ function removeMember(candidate) {
     </section>
     <section v-if="selectedList" :class="panel" class="min-w-0 lg:col-span-2" :aria-label="selectedList.name">
       <UiHeading class="wrap-anywhere">{{ selectedList.name }}</UiHeading>
-      <WorkspaceStatus :loading="members.loading.value" :error="members.error.value" @retry="members.load">
+      <WorkspaceStatus :loading="members.loading.value" :error="members.error.value" :error-state="members.errorState.value" @retry="members.load">
         <ul v-if="members.data.value?.length" class="divide-y divide-subtle">
           <li v-for="candidate in members.data.value" :key="candidate.id" class="flex min-w-0 flex-wrap items-start gap-2">
             <CandidateSummary :candidate="candidate" class="min-w-0 flex-1 wrap-anywhere" />

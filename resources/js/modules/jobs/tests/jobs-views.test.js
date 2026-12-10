@@ -19,6 +19,13 @@ const page = (jobs, meta = {}) => ({ data: jobs, meta: { current_page: 1, last_p
 
 describe('JobIndex', () => {
     const lastSearch = () => api.get.mock.calls.filter(([url]) => url === '/jobs').at(-1)?.[1]?.params;
+    const mountSearch = () => mountPage(JobIndex, { path: '/jobs', stubs: { teleport: true } });
+    const openFilters = async (wrapper) => {
+        await wrapper.get('.job-filter-trigger button').trigger('click');
+        await vi.dynamicImportSettled();
+        await flushPromises();
+        return wrapper.get('.job-filter-form');
+    };
 
     it('loads page 1 with the filters and shows the jobs', async () => {
         respondByUrl(api.get, { ...options, '/jobs': page([makeJob(), makeJob({ id: 43, slug: 'other', title: 'Other' })]) });
@@ -49,13 +56,14 @@ describe('JobIndex', () => {
 
     it('sends date-filter values without translating them and disables salary sorting without comparability', async () => {
         respondByUrl(api.get, { ...options, '/jobs': page([]) });
-        const { wrapper } = await mountPage(JobIndex, { path: '/jobs' });
+        const { wrapper } = await mountSearch();
+        const form = await openFilters(wrapper);
 
-        const date = wrapper.get('#job-search-published');
+        const date = form.get('#job-search-published');
         expect(date.get('option[value="7"]').text()).toBe('Last 7 days');
         expect(wrapper.get('#job-search-sort option[value="salary_desc"]').attributes('disabled')).toBeDefined();
         await date.setValue('7');
-        await wrapper.get('.job-filter-form').trigger('submit');
+        await form.trigger('submit');
         await flushPromises();
         expect(lastSearch()).toEqual({ page: 1, published_within: '7' });
     });
@@ -66,15 +74,16 @@ describe('JobIndex', () => {
             '/v1/public/references/categories': ({ params }) => ({ data: [{ id: 1, name: params.locale === 'lt' ? 'Inžinerija' : 'Engineering' }] }),
             '/jobs': page([]),
         });
-        const { wrapper, pinia } = await mountPage(JobIndex, { path: '/jobs' });
-        const category = wrapper.get('#category');
-        await category.setValue('1');
-        await wrapper.get('.job-filter-form').trigger('submit');
+        const { wrapper, pinia } = await mountSearch();
+        const form = await openFilters(wrapper);
+        await form.get('#category').setValue('1');
+        await form.trigger('submit');
         await flushPromises();
         expect(lastSearch()).toEqual({ page: 1, category_id: '1' });
 
         useLanguageStore(pinia).current = 'lt';
         await flushPromises();
+        const category = (await openFilters(wrapper)).get('#category');
         expect(category.get('option:checked').text()).toBe('Inžinerija');
         expect(category.element.value).toBe('1');
     });

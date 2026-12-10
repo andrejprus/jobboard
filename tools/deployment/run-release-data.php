@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use Illuminate\Contracts\Console\Kernel;
 
 $expectedKeyHash = '__KEY_HASH__';
 $expectedBodyHash = '__BODY_HASH__';
@@ -30,7 +31,7 @@ try {
     $phase = 'bootstrap';
     require __DIR__.'/vendor/autoload.php';
     $app = require __DIR__.'/bootstrap/app.php';
-    $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+    $kernel = $app->make(Kernel::class);
     $kernel->bootstrap();
     if (! $app->isProduction() || config('database.default') !== 'sqlite') {
         throw new RuntimeException('Unexpected deployment environment');

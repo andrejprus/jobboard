@@ -2,11 +2,11 @@
 
 namespace Database\Factories\Moderation;
 
+use App\Enums\Moderation\ReportReason;
+use App\Enums\Moderation\ReportStatus;
 use App\Models\Jobs\JobListing;
 use App\Models\Moderation\Report;
 use App\Models\Users\User;
-use App\Enums\Moderation\ReportReason;
-use App\Enums\Moderation\ReportStatus;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

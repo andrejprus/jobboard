@@ -13,7 +13,7 @@ final readonly class ReadRecruitmentNotification
     public function run(RecruitmentNotificationAudience $audience, string $notification): void
     {
         if (str_starts_with($notification, 'notice-')) {
-            $this->personal->run($audience->actor, (int) substr($notification, strlen('notice-')));
+            $this->personal->run($audience->actor, (int) substr($notification, strlen('notice-')), $audience->company->id);
 
             return;
         }

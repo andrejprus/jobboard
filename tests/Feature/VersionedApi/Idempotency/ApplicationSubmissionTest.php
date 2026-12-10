@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\VersionedApi\Idempotency;
 
+use App\Enums\Resumes\ResumeTemplate;
 use App\Models\Applications\Application;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
@@ -65,7 +66,7 @@ final class ApplicationSubmissionTest extends TestCase
         Sanctum::actingAs($this->seeker());
         $apply = "/api/v1/candidate/jobs/{$job->id}/apply";
         $payload = ['job_id' => $job->id, 'confirmation' => '1'];
-        $file = fn () => UploadedFile::fake()->createWithContent('cv.pdf', ResumeDocument::toPdf(['name' => 'CV'], \App\Enums\Resumes\ResumeTemplate::Classic));
+        $file = fn () => UploadedFile::fake()->createWithContent('cv.pdf', ResumeDocument::toPdf(['name' => 'CV'], ResumeTemplate::Classic));
 
         $this->post($apply, [...$payload, 'resume_file' => $file()], ['Accept' => 'application/json'])
             ->assertUnprocessable()->assertJsonValidationErrors(['resume_file', 'cover_letter']);
@@ -93,7 +94,7 @@ final class ApplicationSubmissionTest extends TestCase
         Sanctum::actingAs($this->seeker());
         $apply = "/api/v1/candidate/jobs/{$job->id}/apply";
         $headers = ['Idempotency-Key' => 'retry:cv.1'];
-        $bytes = ResumeDocument::toPdf(['name' => 'Sample document'], \App\Enums\Resumes\ResumeTemplate::Classic);
+        $bytes = ResumeDocument::toPdf(['name' => 'Sample document'], ResumeTemplate::Classic);
         $first = $this->postJson($apply, [
             'resume' => UploadedFile::fake()->createWithContent('cv.PDF', $bytes),
         ], $headers)->assertCreated()->json('application');
@@ -102,7 +103,7 @@ final class ApplicationSubmissionTest extends TestCase
             'resume' => UploadedFile::fake()->createWithContent('document.pdf', $bytes),
         ], $headers)->assertCreated()->assertJsonPath('application', $first);
         $this->postJson($apply, [
-            'resume' => UploadedFile::fake()->createWithContent('cv.pdf', ResumeDocument::toPdf(['name' => 'Changed'], \App\Enums\Resumes\ResumeTemplate::Classic)),
+            'resume' => UploadedFile::fake()->createWithContent('cv.pdf', ResumeDocument::toPdf(['name' => 'Changed'], ResumeTemplate::Classic)),
         ], $headers)->assertConflict()->assertHeader('X-Error-Code', 'application_idempotency_conflict')
             ->assertJsonPath('message', __('api_errors.application_idempotency_conflict'));
         $this->postJson($apply, ['resume' => UploadedFile::fake()->createWithContent('cv.pdf', $bytes)])
@@ -236,7 +237,7 @@ final class ApplicationSubmissionTest extends TestCase
         Sanctum::actingAs($this->seeker());
         $apply = "/api/v1/candidate/jobs/{$job->id}/apply";
         $headers = ['Idempotency-Key' => 'retry-after-rollback'];
-        $bytes = ResumeDocument::toPdf(['name' => 'CV'], \App\Enums\Resumes\ResumeTemplate::Classic);
+        $bytes = ResumeDocument::toPdf(['name' => 'CV'], ResumeTemplate::Classic);
 
         DB::beginTransaction();
         try {

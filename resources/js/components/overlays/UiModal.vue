@@ -57,7 +57,7 @@ function keydown(event) {
     }
     if (event.key !== 'Tab') return;
 
-    const first = focusableIn(event.currentTarget).filter((element) => !element.closest('[hidden], [inert]'));
+    const first = focusableIn(event.currentTarget);
     const target = event.shiftKey && [first[0], event.currentTarget].includes(document.activeElement)
         ? first.at(-1)
         : !event.shiftKey && document.activeElement === first.at(-1) ? first[0] : null;

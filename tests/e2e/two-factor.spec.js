@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { sessionHeaders, signIn } from './helpers';
+import { sessionHeaders, signIn, horizontalOverflow } from './helpers';
 
 function authenticatorCode(secret) {
     const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
@@ -58,7 +58,7 @@ test('a candidate can enable a second factor, sign in with a recovery code and t
         await page.getByLabel('Verification code').fill(recovery[1]);
         await page.getByRole('button', { name: 'Turn off two-factor authentication' }).click();
         await expect(page.getByRole('status')).toHaveText('Two-factor authentication was turned off.');
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+        expect(await horizontalOverflow(page)).toBe(0);
     } finally {
         await other.close();
     }

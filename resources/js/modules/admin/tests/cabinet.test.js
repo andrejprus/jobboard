@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DOMWrapper } from '@vue/test-utils';
 import api from '@/api/client';
-import { platformUiDefaults } from '@/stores/platformUi';
+import { platformUiDefaults } from '@/composables/usePlatformUi';
 import { admin, flushPromises, mountApp } from '../../../../../tests/js/audiences/helpers';
 
 vi.mock('@/api/client', async (importOriginal) => ({
@@ -65,7 +65,7 @@ describe('admin screens', () => {
         expect(details.text()).toContain('Fixture Candidate');
         expect(details.text()).not.toContain('Change role');
         await details.find('select').setValue('block');
-        await details.find('label input').setValue('Confirmed duplicate spam account');
+        await details.get('input[name="reason"]').setValue('Confirmed duplicate spam account');
         await details.find('form').trigger('submit');
         await flushPromises();
 

@@ -2,11 +2,12 @@
 
 namespace Database\Factories\JobCategories;
 
+use App\Models\JobCategories\JobType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\JobCategories\JobType>
+ * @extends Factory<JobType>
  */
 class JobTypeFactory extends Factory
 {
@@ -18,6 +19,7 @@ class JobTypeFactory extends Factory
     public function definition(): array
     {
         $name = $this->faker->unique()->word();
+
         return [
             'name' => ucfirst($name),
             'slug' => Str::slug($name),

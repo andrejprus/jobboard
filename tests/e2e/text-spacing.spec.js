@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { horizontalOverflow } from './helpers';
 
 const paragraph = (text) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
 const listItem = (text) => ({ type: 'listItem', content: [paragraph(text)] });
@@ -53,14 +54,14 @@ test('reading text and lists have consistent spacing on narrow and wide pages', 
         const firstItem = await typography(page.getByText('First privacy setting'));
         const secondItem = await typography(page.getByText('Second privacy setting'));
         expect(secondItem.top - firstItem.bottom).toBeGreaterThanOrEqual(8);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        expect(await horizontalOverflow(page)).toBe(0);
 
         await page.addStyleTag({ content: userTextSpacing });
         const spacedFirst = await typography(page.getByText(/^The first paragraph/));
         const spacedSecond = await typography(page.getByText(/^The second paragraph/));
         expect(spacedFirst.ratio).toBe(1.5);
         expect(spacedSecond.top - spacedFirst.bottom).toBeGreaterThanOrEqual(32);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        expect(await horizontalOverflow(page)).toBe(0);
     }
 });
 
@@ -78,5 +79,5 @@ test('WCAG text spacing overrides preserve mobile changelog filtering and reflow
     await main.getByRole('button', { name: 'Išvalyti filtrus' }).click();
     await expect(query).toBeFocused();
     await expect(main.locator('ol ul li').first()).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    expect(await horizontalOverflow(page)).toBe(0);
 });

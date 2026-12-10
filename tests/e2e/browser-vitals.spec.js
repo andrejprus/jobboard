@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 const browserBundle = readFileSync(new URL('./web-vitals.iife.js', import.meta.resolve('web-vitals')), 'utf8');
+const budgets = JSON.parse(readFileSync(new URL('../../tools/perf/public-budgets.json', import.meta.url), 'utf8'));
 const metricNames = ['CLS', 'INP', 'LCP'];
 
 async function observeVitals(page) {
@@ -27,21 +28,64 @@ async function measureAfterMenuInteraction(page) {
     return readMetrics();
 }
 
-for (const path of ['/', '/jobs']) {
-    test(`measures public browser vitals at ${path}`, { tag: '@browser-vitals' }, async ({ page }) => {
+for (const route of ['/', '/jobs', '/jobs/:slug']) {
+    test(`measures public browser vitals at ${route}`, { tag: '@browser-vitals' }, async ({ page, request }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         await observeVitals(page);
 
+        let path = route;
+        if (route === '/jobs/:slug') {
+            const response = await request.get('/api/v1/public/jobs?per_page=1');
+            expect(response.ok()).toBe(true);
+            path = '/jobs/' + encodeURIComponent((await response.json()).data[0].slug);
+        }
         await page.goto(path);
+        await expect(page.getByRole('main')).toBeVisible();
         await expect(page.locator('main h1')).toBeVisible();
+        if (route !== '/jobs/:slug') await expect(page.getByTestId('job-card').first()).toBeVisible();
 
         const metrics = await measureAfterMenuInteraction(page);
         for (const name of metricNames) {
             expect(Number.isFinite(metrics[name])).toBe(true);
             expect(metrics[name]).toBeGreaterThanOrEqual(0);
+            expect(metrics[name]).toBeLessThanOrEqual(budgets.vitals[name]);
         }
 
-        console.log(JSON.stringify({ kind: 'lab', path, viewport: page.viewportSize(), metrics }));
+        const resources = await page.evaluate(() => {
+            const entries = performance.getEntriesByType('resource').map((entry) => ({
+                path: new URL(entry.name).pathname,
+                transferred: entry.transferSize,
+                decoded: entry.decodedBodySize,
+            }));
+            const javascript = entries.filter(({ path }) => path.endsWith('.js'));
+            const css = entries.filter(({ path }) => path.endsWith('.css'));
+            const api = entries.filter(({ path }) => path.startsWith('/api/'));
+            const decoded = (files) => files.reduce((total, entry) => total + entry.decoded, 0);
+            const navigation = performance.getEntriesByType('navigation')[0];
+            return {
+                requests: entries.length + 1,
+                apiRequests: api.length,
+                javascript: { bytes: decoded(javascript), files: javascript.map(({ path }) => path.split('/').pop()) },
+                css: { bytes: decoded(css), requests: css.length },
+                transfer: entries.reduce((total, entry) => total + entry.transferred, navigation.transferSize),
+                domElements: document.querySelectorAll('*').length,
+            };
+        });
+        console.log(JSON.stringify({ kind: 'lab', path: route, viewport: page.viewportSize(), metrics, resources }));
+        const budget = budgets.pages[route];
+        expect(resources.javascript.bytes).toBeLessThanOrEqual(budget.javascriptBytes);
+        expect(resources.css.bytes).toBeLessThanOrEqual(budgets.cssBytes);
+        expect(resources.transfer).toBeLessThanOrEqual(budget.transferBytes);
+        expect(resources.requests).toBeLessThanOrEqual(budget.requests);
+        expect(resources.apiRequests).toBeLessThanOrEqual(budget.apiRequests);
+        expect(resources.domElements).toBeLessThanOrEqual(budget.domElements);
+        expect(
+            resources.javascript.files.filter((name) =>
+                /(?:chatApi|employer-|candidateWorkspace|EmployerLayout|AdminLayout|ResumeBuilder|ResumePreview|UiChart|ChatView|FormRichTextEditor)/u.test(
+                    name,
+                ),
+            ),
+        ).toEqual([]);
         console.log('BROWSER VITALS VERIFIED');
     });
 }

@@ -35,10 +35,11 @@ export function formatCurrencyRange(min, max, currency, options, locale) {
 
 export function formatDate(value, options, locale) {
     if (value == null || value === '') return '';
-    const date = typeof value === 'string'
-        ? new Date(/^\d{4}-\d{2}-\d{2}$/u.test(value) ? `${value}T00:00:00` : value)
-        : new Date(value);
-    return Number.isNaN(date.valueOf()) ? '' : formatter(Intl.DateTimeFormat, locale, options).format(date);
+    const calendarDate = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/u.test(value);
+    const date = new Date(calendarDate ? `${value}T00:00:00Z` : value);
+    if (Number.isNaN(date.valueOf()) || (calendarDate && date.toISOString().slice(0, 10) !== value)) return '';
+    const formatOptions = calendarDate ? { ...options, timeZone: 'UTC' } : options;
+    return formatter(Intl.DateTimeFormat, locale, formatOptions).format(date);
 }
 
 export function formatRelative(value, unit, locale) {

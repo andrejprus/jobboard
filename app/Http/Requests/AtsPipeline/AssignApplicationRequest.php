@@ -3,7 +3,6 @@
 namespace App\Http\Requests\AtsPipeline;
 
 use App\Http\Requests\Recruitment\CompanyRecruitmentRequest;
-
 use SanderMuller\FluentValidation\FluentRule;
 
 final class AssignApplicationRequest extends CompanyRecruitmentRequest

@@ -16,3 +16,5 @@ Schedule::call(function (): void {
             ->where('retain_until', '<=', now())->delete();
     }
 })->name('prune-expired-talent-entries')->daily();
+
+require __DIR__.'/console/jobboard.php';

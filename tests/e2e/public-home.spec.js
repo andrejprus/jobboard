@@ -1,4 +1,13 @@
 import { expect, test } from '@playwright/test';
+import { checkPublicLocales, horizontalOverflow } from './helpers';
+
+test('active locales render the home search at 320 pixels', { tag: '@public-locale-sweep' }, async ({ page }) => {
+    await checkPublicLocales(page, '/', 'home.title', async (page, catalog) => {
+        const search = page.getByRole('form', { name: catalog['home.search.form'] });
+        await expect(search.getByLabel(catalog['home.search.keyword'])).toBeVisible();
+        await expect(search.getByRole('button', { name: catalog['navigation.browseJobs'] })).toBeVisible();
+    });
+});
 
 test('the public home searches by all selected filters and provides real shortcuts at narrow widths', async ({ page }) => {
     const outcome = await page.request.get('/api/v1/public/jobs?q=Platform%20Engineer%20E2E');
@@ -15,12 +24,8 @@ test('the public home searches by all selected filters and provides real shortcu
     await expect(page.getByText(`${home.total_jobs} open vacancies`, { exact: true }).first()).toBeVisible();
     await expect(page.getByText(`Hiring companies · ${home.total_hiring_companies}`, { exact: true })).toBeVisible();
 
-    const faq = page.getByRole('button', { name: 'Can I browse without an account?' });
-    await faq.focus();
-    await page.keyboard.press('Enter');
-    await expect(faq).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.getByText('Public vacancies and company pages are available without signing in.')).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    await expect(page.getByRole('link', { name: 'Open frequently asked questions' })).toHaveAttribute('href', '/faq');
+    expect(await horizontalOverflow(page)).toBe(0);
 
     const form = page.getByRole('form', { name: 'Vacancy search' });
     await form.getByLabel('Profession or skill').fill('Platform Engineer E2E');
@@ -130,8 +135,8 @@ test('a failed home overview leaves the search available and keeps the counters 
 test('opens the FAQ from the footer and from the public URL without a fragment', async ({ page }) => {
     await page.goto('/jobs');
     await page.getByRole('contentinfo').getByRole('link', { name: 'Frequently asked questions' }).click();
-    await expect(page).toHaveURL('/?section=faq');
-    const heading = page.getByRole('heading', { name: 'Frequently asked questions' });
+    await expect(page).toHaveURL('/faq');
+    const heading = page.getByRole('heading', { name: 'Frequently asked questions', level: 1 });
     await expect(heading).toBeFocused();
     await expect(heading).toBeInViewport();
 

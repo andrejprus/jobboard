@@ -4,6 +4,7 @@ import UiBadge from '@/components/data-display/UiBadge.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
+import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import { validationErrors } from '@/components/forms/validationErrors';
@@ -109,6 +110,7 @@ onScopeDispose(() => cancellation.abort());
         <UiAlert v-if="failure" variant="danger" :message="failure" announce />
         <UiAlert v-if="notice" variant="success" :message="notice" announce />
         <form v-if="settings.storage_ready" id="translation-provider-form" class="space-y-4" @submit.prevent="save">
+          <FormErrorSummary :errors="errors" focus-on-error />
           <FormCheckbox id="translation-provider-enabled" v-model="enabled" :disabled="busy" :label="t('admin.translations.providerEnable')" />
           <FormField id="translation-provider-key" name="password" :disabled="busy" :error="errors.password"
             :label="t('admin.translations.providerKey')" :description="settings.configured ? t('admin.translations.providerKeyHelp') : ''">

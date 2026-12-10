@@ -1,6 +1,7 @@
 <script setup>
+import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
+import { FormCheckbox } from '@/components/forms';
 import { CompanyPermission, TeamMemberRole } from '@/generated/enums';
-import FormError from '@/components/forms/FormError.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormMultiSelect from '@/components/forms/FormMultiSelect.vue';
@@ -19,10 +20,10 @@ import PageHeader from '@/components/layouts/PageHeader.vue';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
-import { field, humanize, panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
+import { humanize, panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
 
 const page = ref(1);
-const { data, meta, response, loading, error, load, params } = useWorkspaceData('/team', { filters: () => ({ page: page.value }) });
+const { data, meta, response, loading, error, errorState, load, params } = useWorkspaceData('/team', { filters: () => ({ page: page.value }) });
 const { data: jobs, hasNext: moreJobs, loadNext: loadJobs } = useWorkspaceData('/jobs', { filters: () => ({ per_page: 50 }) });
 const { saving, notice, problem, errors, submit } = useOperation();
 const validation = useFieldValidation(errors);
@@ -135,7 +136,7 @@ function transfer() {
 
 <template>
   <PageHeader :title="uiText('employer.ui.hiring-team')" :description="uiText('employer.team.intro')" />
-  <WorkspaceStatus :loading="loading" :error="error" @retry="load">
+  <WorkspaceStatus layout="list" :loading="loading" :error="error" :error-state="errorState" @retry="load">
     <div v-if="data" class="grid items-start gap-5 xl:layout-main-side">
       <section :class="panel" aria-labelledby="team-members">
         <h2 id="team-members" class="mb-3 font-semibold">{{ uiText('employer.ui.members') }}</h2>
@@ -163,42 +164,42 @@ function transfer() {
       </section>
 
       <form :class="panel" class="space-y-4" @submit.prevent="save">
+        <FormErrorSummary :errors="errors" focus-on-error />
         <h2 class="font-semibold">{{ editing ? uiText('employer.ui.edit-membership') : uiText('employer.team.invite') }}</h2>
-        <label class="block space-y-1 text-sm"><span>{{ uiText('employer.ui.employer-email') }}</span><input v-model="form.email" v-bind="validation.attrs('email')" type="email" required :disabled="Boolean(editing)" :class="field"></label>
-        <FormError :id="validation.id('email')" :messages="validation.messages('email')" />
-        <label class="block space-y-1 text-sm">
-          <span>{{ uiText('common.ui.role') }}</span>
-          <FormSelect v-model="form.role" v-bind="validation.attrs('role')" :options="roleOptions" required />
-        </label>
-        <FormError :id="validation.id('role')" :messages="validation.messages('role')" />
-        <label class="block space-y-1 text-sm"><span>{{ uiText('employer.ui.position') }}</span><input v-model="form.position" v-bind="validation.attrs('position')" type="text" maxlength="150" :class="field"></label>
-        <FormError :id="validation.id('position')" :messages="validation.messages('position')" />
-        <label class="block space-y-1 text-sm">
-          <span>{{ uiText('employer.team.department') }}</span>
-          <select v-model="form.department_id" v-bind="validation.attrs('department_id')" :class="field">
-            <option :value="null">{{ uiText('employer.team.noDepartment') }}</option>
-            <option v-for="department in availableDepartments" :key="department.id" :value="department.id">{{ department.name }}</option>
-          </select>
-        </label>
-        <FormError :id="validation.id('department_id')" :messages="validation.messages('department_id')" />
+        <FormField :label="uiText('employer.ui.employer-email')" required name="email" :error="validation.messages('email')" :loading="saving">
+          <FormInput v-model="form.email" type="email" :readonly="Boolean(editing)" />
+        </FormField>
+        <FormField name="role" :label="uiText('common.ui.role')" :error="validation.messages('role')" :loading="saving" required>
+          <FormSelect v-model="form.role" :options="roleOptions" />
+        </FormField>
+        <FormField :label="uiText('employer.ui.position')" name="position" :error="validation.messages('position')" :loading="saving">
+          <FormInput v-model="form.position" type="text" maxlength="150" />
+        </FormField>
+        <FormField :label="uiText('employer.team.department')" name="department_id" :error="validation.messages('department_id')" :loading="saving">
+          <FormSelect v-model="form.department_id">
+            <template #options>
+              <option :value="null">{{ uiText('employer.team.noDepartment') }}</option>
+              <option v-for="department in availableDepartments" :key="department.id" :value="department.id">{{ department.name }}</option>
+            </template>
+          </FormSelect>
+        </FormField>
         <UiButton v-if="!departments.length || nextDepartmentPage" variant="secondary" :disabled="loadingDepartments"
           @click="loadDepartments">{{ uiText('employer.team.loadDepartments') }}</UiButton>
-        <label class="block space-y-1 text-sm">
-          <span>{{ uiText('employer.ui.assigned-vacancies') }}</span>
-          <select v-model="form.job_ids" v-bind="validation.attrs('job_ids')" multiple :class="field" size="4">
-            <option v-for="job in jobs ?? []" :key="job.id" :value="job.id">{{ job.title }}</option>
-            <option v-for="job in (data.find((item) => item.id === editing)?.jobs ?? []).filter((item) => !jobs?.some((job) => job.id === item.id))" :key="job.id" :value="job.id">{{ job.title }}</option>
-          </select>
-        </label>
-        <FormError :id="validation.id('job_ids')" :messages="validation.messages('job_ids')" />
+        <FormField :label="uiText('employer.ui.assigned-vacancies')" name="job_ids" :error="validation.messages('job_ids')" :loading="saving">
+          <FormMultiSelect v-model="form.job_ids" :size="4">
+            <template #options>
+              <option v-for="job in jobs ?? []" :key="job.id" :value="job.id">{{ job.title }}</option>
+              <option v-for="job in (data.find((item) => item.id === editing)?.jobs ?? []).filter((item) => !jobs?.some((job) => job.id === item.id))" :key="job.id" :value="job.id">{{ job.title }}</option>
+            </template>
+          </FormMultiSelect>
+        </FormField>
         <UiButton v-if="moreJobs" variant="secondary" @click="loadJobs">{{ uiText('employer.team.moreJobs') }}</UiButton>
-        <label class="block space-y-1 text-sm">
-          <span>{{ uiText('employer.ui.additional-permissions') }}</span>
-          <FormMultiSelect v-model="form.permissions" v-bind="validation.attrs('permissions')" :options="permissionOptions" :size="4" />
-        </label>
-        <FormError :id="validation.id('permissions')" :messages="validation.messages('permissions')" />
-        <label v-if="editing" class="flex items-center gap-2 text-sm"><input v-model="form.active" v-bind="validation.attrs('active')" type="checkbox"> {{ uiText('employer.ui.active-membership') }}</label>
-        <FormError :id="validation.id('active')" :messages="validation.messages('active')" />
+        <FormField name="permissions" :label="uiText('employer.ui.additional-permissions')" :error="validation.messages('permissions')" :loading="saving">
+          <FormMultiSelect v-model="form.permissions" :options="permissionOptions" :size="4" />
+        </FormField>
+        <FormField v-if="editing" name="active" :error="validation.messages('active')" :loading="saving">
+          <FormCheckbox v-model="form.active" :label="uiText('employer.ui.active-membership')" />
+        </FormField>
         <OperationNotice :notice="notice" :problem="problem" />
         <div class="flex gap-2">
           <button type="submit" :class="primaryButton" :disabled="saving">{{ uiText(editing ? 'employer.ui.save-membership' : 'employer.team.createInvitation') }}</button>
@@ -219,7 +220,7 @@ function transfer() {
     <TeamActivityPanels v-if="data" :key="String(route.query.company_id ?? '')" class="mt-5" :revision="revision" />
   </WorkspaceStatus>
   <UiModal :open="Boolean(selectedAssignment)" :title="uiText('employer.team.assignments')" @close="selectedAssignment = null">
-    <WorkspaceStatus :loading="assignment.loading.value" :error="assignment.error.value" @retry="assignment.load">
+    <WorkspaceStatus :loading="assignment.loading.value" :error="assignment.error.value" :error-state="assignment.errorState.value" @retry="assignment.load">
       <p v-if="!assignment.data.value?.length" class="text-secondary">{{ uiText('candidate.ui.no-candidates-found') }}</p>
       <ul v-else class="space-y-3">
         <li v-for="item in assignment.data.value ?? []" :key="item.application_id">

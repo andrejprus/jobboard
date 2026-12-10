@@ -3,7 +3,6 @@
 namespace App\Queries\Analytics;
 
 use App\Enums\Reports\RecruitmentReportGroup;
-
 use App\Services\Recruitment\RecruitmentScope;
 
 final class RecruitmentAnalyticsQuery

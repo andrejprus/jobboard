@@ -2,11 +2,10 @@
 
 namespace App\Actions\Geography;
 
+use App\Exceptions\Geography\ImportGeographyPreview;
+use App\Services\Geography\ImportGeographyDataset;
 use App\Support\Geography\GeographyNames;
 use App\Support\Geography\ImportGeographyAttributes;
-use App\Services\Geography\ImportGeographyDataset;
-use App\Exceptions\Geography\ImportGeographyPreview;
-
 use Closure;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -17,9 +16,9 @@ final class ImportGeographyAction
 {
     private const LOOKUP_BATCH = 200;
 
-    public function run(?string $path = null, bool $dryRun = false, ?Closure $seed = null): array
+    public function run(?string $path = null, bool $dryRun = false, ?Closure $seed = null, ?string $country = null): array
     {
-        $dataset = new ImportGeographyDataset($path);
+        $dataset = new ImportGeographyDataset($path, $country);
 
         try {
             return DB::transaction(function () use ($dataset, $dryRun, $seed): array {

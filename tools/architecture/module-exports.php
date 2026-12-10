@@ -10,6 +10,7 @@ use App\Actions\Localization\UpdatePreferredLocale;
 use App\Actions\Notifications\SendCabinetNotification;
 use App\Data\Companies\CompanyData;
 use App\Data\Companies\CompanyRegistrationDetails;
+use App\Data\Notifications\NotificationContext;
 use App\Enums\Analytics\DashboardPeriod;
 use App\Enums\Applications\ApplicationStatus;
 use App\Enums\CandidateProfiles\JobSearchStatus;
@@ -28,6 +29,7 @@ use App\Enums\Localization\TranslationPermission;
 use App\Enums\Moderation\ModerationStatus;
 use App\Enums\Moderation\ReportStatus;
 use App\Enums\Notifications\CandidateActivityKind;
+use App\Enums\Notifications\NotificationCategory;
 use App\Enums\Reports\RecruitmentReportGroup;
 use App\Enums\Resumes\ResumeTemplate;
 use App\Enums\Resumes\ResumeVisibility;
@@ -125,7 +127,7 @@ return [
     ApplicationQuery::class => ['Analytics', 'AtsPipeline', 'JobOffers'],
     ApplicationStatus::class => ['Analytics', 'AtsPipeline', 'JobOffers', 'Jobs', 'Recruitment'],
     CandidateApplications::class => ['Candidates', 'Users'],
-    InterviewQuery::class => ['Analytics', 'Applications'],
+    InterviewQuery::class => ['Analytics', 'Applications', 'AtsPipeline'],
     Applications::class => ['JobOffers', 'Messaging'],
     ApplicationDocuments::class => ['AtsPipeline'],
     RecruitmentOffers::class => ['Candidates', 'Users'],
@@ -147,7 +149,7 @@ return [
     CandidateMatchEvidence::class => ['Candidates'],
     SkillNameFilter::class => ['Candidates', 'Jobs'],
     CareerProfile::class => ['Candidates'],
-    CandidateVisibility::class => ['Applications', 'CandidateProfiles', 'Candidates', 'Messaging', 'Moderation', 'Resumes', 'TalentPools'],
+    CandidateVisibility::class => ['Applications', 'AtsPipeline', 'CandidateProfiles', 'Candidates', 'Messaging', 'Moderation', 'Resumes', 'TalentPools'],
     ChatBlocks::class => ['Candidates'],
     ProfileAssets::class => ['Messaging'],
     CreateCandidateProfile::class => ['Identity'],
@@ -176,13 +178,15 @@ return [
     ReferenceEntries::class => ['TranslationManagement'],
     WriteReference::class => ['TranslationManagement'],
     WriteGeographyAction::class => ['TranslationManagement'],
-    ManagedLanguage::class => ['Applications', 'Candidates', 'ContentManagement', 'Identity', 'JobCategories', 'JobOffers', 'Reports', 'Resumes', 'TranslationManagement'],
+    ManagedLanguage::class => ['Applications', 'Candidates', 'ContentManagement', 'Identity', 'JobCategories', 'JobOffers', 'Messaging', 'Reports', 'Resumes', 'TranslationManagement'],
     PlatformContent::class => ['Identity'],
     JobDiscovery::class => ['Candidates'],
     ScreeningQuestions::class => ['Applications'],
     SearchTerms::class => ['Candidates'],
     CandidateActivity::class => ['Applications', 'Candidates', 'Resumes'],
-    SendCabinetNotification::class => ['Candidates', 'JobOffers', 'Users'],
+    SendCabinetNotification::class => ['Candidates', 'Interviews', 'JobOffers', 'Messaging', 'Users'],
+    NotificationContext::class => ['Candidates', 'Interviews', 'JobOffers', 'Messaging', 'Users'],
+    NotificationCategory::class => ['Candidates', 'Interviews', 'JobOffers', 'Messaging', 'Users'],
     RecruitmentActivity::class => ['AtsPipeline', 'Companies', 'CompanyTeams', 'Interviews', 'JobOffers', 'Jobs', 'Recruitment', 'Tasks'],
     RecruitmentScope::class => ['Analytics', 'Applications', 'AtsPipeline', 'Candidates', 'Interviews', 'JobOffers', 'TalentPools', 'Tasks'],
     ResumeFields::class => ['CandidateProfiles', 'Education'],

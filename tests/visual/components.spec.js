@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { horizontalOverflow } from '../e2e/helpers';
 
 const cases = [
     { story: 'ui-button--default', name: 'button', width: 760 },
@@ -37,6 +38,25 @@ test('Storybook uses responsive grid tokens and honors reduced motion', async ({
     await expect(page.locator('#storybook-root .ui-skeleton')).toHaveCSS('animation-name', 'none');
 });
 
+test('a loading form uses control-sized placeholders and fits a narrow screen', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 600 });
+    await page.goto('/iframe.html?id=ui-loading-state--form&viewMode=story');
+    await expect(page.getByRole('status')).toContainText('Loading');
+    const controls = page.locator('.ui-skeleton[data-shape="control"]');
+    await expect(controls).toHaveCount(4);
+    await expect(controls.first()).toHaveCSS('height', '44px');
+    expect(await horizontalOverflow(page)).toBe(0);
+});
+
+test('form error summary moves focus to the field and allows keyboard navigation to another error', async ({ page }) => {
+    await page.goto('/iframe.html?id=forms-formerrorsummary--focus-and-jump&viewMode=story');
+    const email = page.getByRole('textbox', { name: 'Recruiter email' });
+    await expect(email).toBeFocused();
+    await expect(email).toHaveAccessibleDescription('Enter the recruiter’s work email address.');
+    await page.getByRole('button', { name: 'Enter a vacancy title.' }).press('Enter');
+    await expect(page.getByRole('textbox', { name: 'Vacancy title' })).toBeFocused();
+});
+
 test('alert icons and calendar event counts remain available in forced colors', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
     await page.goto('/iframe.html?id=ui-alert--tones&viewMode=story');
@@ -52,10 +72,11 @@ test('alert icons and calendar event counts remain available in forced colors', 
 
     await page.goto('/iframe.html?id=ui-calendar--default&viewMode=story');
     const day = page.getByRole('button', { name: /^Monday.*18 May 2026$/ });
+    const cell = page.getByRole('gridcell', { selected: true }).filter({ has: day });
     await expect(day).toHaveAccessibleDescription('Recruiter screening');
-    await expect(day.locator('.ui-calendar-event-count')).toHaveText('1');
-    await expect(day.locator('.ui-calendar-event-count')).toBeVisible();
-    await expect(page.getByRole('gridcell', { selected: true })).toContainText('18');
+    await expect(cell.locator('.ui-calendar-event-count')).toHaveText('1');
+    await expect(cell.locator('.ui-calendar-event-count')).toBeVisible();
+    await expect(cell).toContainText('18');
 });
 
 test('a long notice keeps room for its text and dismissal at 320 pixels', async ({ page }) => {
@@ -202,6 +223,7 @@ test('compact buttons, menu items and table sorting expand their touch area with
         await expect(menuItem).toHaveCSS('min-block-size', '44px');
         expect((await menuItem.boundingBox()).width).toBeGreaterThanOrEqual(44);
 
+        await page.setViewportSize({ width: 680, height: 844 });
         await page.goto('/iframe.html?id=ui-data-table--default&viewMode=story');
         const sort = page.getByRole('button', { name: 'Vacancy', exact: true });
         await expect(sort).toHaveCSS('min-block-size', '44px');
@@ -234,7 +256,9 @@ test('a pointer can enter tooltip content and Escape dismisses it without moving
     await expect(tooltip).toBeVisible();
     const rtlAnchor = await trigger.boundingBox();
     const rtlTooltip = await tooltip.boundingBox();
-    expect(rtlTooltip.x + rtlTooltip.width / 2).toBeCloseTo(rtlAnchor.x + rtlAnchor.width / 2, 0);
+    const centered = rtlAnchor.x + (rtlAnchor.width - rtlTooltip.width) / 2;
+    const viewportRight = await page.evaluate(() => document.documentElement.getBoundingClientRect().right);
+    expect(rtlTooltip.x).toBeCloseTo(Math.min(Math.max(8, centered), viewportRight - rtlTooltip.width - 8), 0);
     await page.keyboard.press('Escape');
     await expect(tooltip).toBeHidden();
     await expect(trigger).toBeFocused();

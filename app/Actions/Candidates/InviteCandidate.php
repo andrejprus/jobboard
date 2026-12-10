@@ -3,7 +3,9 @@
 namespace App\Actions\Candidates;
 
 use App\Actions\Notifications\SendCabinetNotification;
+use App\Data\Notifications\NotificationContext;
 use App\Enums\Notifications\CandidateActivityKind;
+use App\Enums\Notifications\NotificationCategory;
 use App\Exceptions\ApiProblem;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
@@ -40,6 +42,7 @@ final readonly class InviteCandidate
                 $translator->get('jobboard_messages.invitation_title'),
                 $translator->get('jobboard_messages.invitation_body', ['company' => $company->name, 'job' => $job->title]),
                 "candidate-invite:{$company->id}:{$job->id}",
+                context: new NotificationContext(NotificationCategory::Jobs, $job->id),
             );
 
             return true;

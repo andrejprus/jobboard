@@ -6,8 +6,8 @@ use App\Actions\JobOffers\RespondToRecruitmentOffer;
 use App\Enums\JobOffers\OfferResponse;
 use App\Http\Requests\JobOffers\CandidateOfferListRequest;
 use App\Http\Requests\JobOffers\RespondRecruitmentOfferRequest;
-use App\Http\Resources\JobOffers\Candidate\RecruitmentOfferResource;
 use App\Http\Resources\JobOffers\Candidate\OfferSummaryResource;
+use App\Http\Resources\JobOffers\Candidate\RecruitmentOfferResource;
 use App\Queries\JobOffers\RecruitmentOffers;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 

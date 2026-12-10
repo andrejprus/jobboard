@@ -1,5 +1,6 @@
 import { AccountStatus, Cabinet, CandidateAdminStatus,
     CompanyVerificationStatus, JobLifecycle, ReportStatus } from '@/generated/enums';
+import { formatDate, formatNumber } from '@/localization/format';
 
 const column = (key, labelKey, sortable = false) => ({ key, labelKey, sortable });
 
@@ -38,7 +39,7 @@ export const catalogs = {
 export const recordFields = {
     id: 'admin.ui.id', first_name: 'common.firstName', last_name: 'common.lastName', locale: 'candidate.settings.language', country: 'geography.country', email: 'common.ui.email',
     name: 'common.ui.name', status: 'common.ui.status', created_at: 'admin.record.fields.created', last_activity_at: 'admin.record.fields.lastActivity', email_verified: 'auth.emailVerified',
-    two_factor_enabled: 'Two-factor enabled', role: 'common.ui.role', admin_level: 'admin.ui.administrator-level', reports_count: 'admin.record.fields.complaints',
+    two_factor_enabled: 'admin.record.fields.twoFactorEnabled', role: 'common.ui.role', admin_level: 'admin.ui.administrator-level', reports_count: 'admin.record.fields.complaints',
     administrative_actions_count: 'admin.record.fields.administrativeActions', jobs_count: 'admin.record.fields.vacancies', applications_count: 'navigation.admin.applications',
     category: 'admin.record.fields.professionCategory', visibility: 'admin.record.fields.profileVisibility', completion_percent: 'candidate.ui.profile-completeness', resume_count: 'admin.translations.groups.resumes', profile_updated_at: 'admin.record.fields.profileUpdated',
     website: 'company.editor.field.website', legal_name: 'company.editor.field.legal_name', registration_number: 'company.editor.field.registration_number', legal_address: 'company.editor.field.legal_address',
@@ -54,10 +55,10 @@ export const recordFields = {
 
 export function readableValue(key, value, language, enumGroup) {
     if (value === undefined || value === null || value === '') return '—';
-    if (key === 'completion_percent') return `${value}%`;
+    if (key === 'completion_percent') return formatNumber(Number(value) / 100, { style: 'percent' }, language.current);
     if (typeof value === 'boolean') return language.text(value ? 'jobs.ui.yes' : 'jobs.ui.no');
     if ((key.endsWith('_at') || key === 'hour') && Number.isFinite(Date.parse(value))) {
-        return new Intl.DateTimeFormat(language.current, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+        return formatDate(value, { dateStyle: 'medium', timeStyle: 'short' }, language.current);
     }
     const label = enumGroup && language.text(`enums.${enumGroup}.${value}.label`);
     if (label) return label;

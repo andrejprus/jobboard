@@ -1,0 +1,9 @@
+{
+    "notPath": [
+        "database/migrations/2026_01_28_095237_create_job_board_tables.php",
+        "database/migrations/2026_02_12_123911_create_resume_alerts_table.php",
+        "database/migrations/2026_02_12_123911_create_skills_tables.php",
+        "database/migrations/2026_02_16_103000_create_chat_tables.php",
+        "database/migrations/2026_12_21_082000_index_geography_city_search.php"
+    ]
+}

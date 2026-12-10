@@ -1,7 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { chooseCountry, sessionHeaders, signIn } from './helpers';
+import { checkPublicLocales, chooseCountry, sessionHeaders, signIn, horizontalOverflow } from './helpers';
 import { anonymousJob, jsonFrom, publishFixtureVacancy } from './employer-helpers';
+
+test('active locales render the company directory at 320 pixels', { tag: '@public-locale-sweep' }, async ({ page }) => {
+    await checkPublicLocales(page, '/companies?q=Tech+Corp', 'navigation.public.companies', async (page, catalog) => {
+        const filters = page.getByRole('form', { name: catalog['common.ui.apply-filters'] });
+        await expect(filters.getByRole('searchbox', { name: catalog['common.ui.search'], exact: true })).toHaveValue('Tech Corp');
+        await expect(page.getByRole('heading', { name: 'Tech Corp', exact: true })).toBeVisible();
+    });
+});
 
 test('company directory filters real companies, keeps the URL state and links to their vacancies', async ({ browser, page, request, baseURL }) => {
     await signIn(page, 'employer', '/employer');
@@ -43,7 +51,7 @@ test('company directory filters real companies, keeps the URL state and links to
         await expect(card.getByText('Lithuania', { exact: true })).toBeVisible();
         for (const width of [320, 360, 375, 390, 414, 480, 640, 768, 1024, 1280, 1440, 1920, 2560]) {
             await directory.setViewportSize({ width, height: 900 });
-            expect(await directory.evaluate(() => document.documentElement.scrollWidth), `Directory width ${width}`).toBe(width);
+            expect(await horizontalOverflow(directory), `Directory width ${width}`).toBe(0);
         }
         await directory.setViewportSize({ width: 320, height: 800 });
         const accessibility = await new AxeBuilder({ page: directory }).include('main')

@@ -3,12 +3,14 @@
 namespace App\Providers;
 
 use App\Http\Middleware\SystemHealth\RecordApiMetrics;
+use App\Http\Resources\Localization\PublicPageLanguages;
 use App\Services\Identity\Cabinets;
 use App\Services\Localization\ManagedLanguage;
 use App\Services\Localization\PublishedTranslationLoader;
 use App\Services\Localization\TranslationAccess;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -31,5 +33,6 @@ class AppServiceProvider extends ServiceProvider
         Relation::morphMap(config('model-types'));
         Cabinets::registerGates();
         DB::listen(RecordApiMetrics::recordQuery(...));
+        View::composer('app', PublicPageLanguages::class);
     }
 }

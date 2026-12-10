@@ -62,6 +62,7 @@ export function defaults() {
         salary: { min: null, max: null, currency: null, period: null, basis: SalaryTaxType.Unknown, negotiable: false, visible: true },
         location: { country: null, region_id: null, city_id: null, city_name: '', address: '', postal_code: '', latitude: null, longitude: null,
             remote_countries: [], relocation: false, visa_sponsorship: false },
+        additional_locations: [],
         required_skill_ids: [], preferred_skill_ids: [], languages: [], experience_min: null, experience_max: null, certificates: [],
         conditions: { weekly_hours: null, schedule: '', schedule_type: null, contract_type: null, starts_on: null, application_deadline: null,
             probation_months: null, probation_period: null, probation_period_unit: null, business_travel_required: null, travel_percent: null },
@@ -83,7 +84,7 @@ export function hydrate(form = {}) {
         contact: { ...initial.contact, ...form.contact },
     };
     for (const name of ['title', 'summary', 'hiring_process']) values[name] ??= '';
-    for (const name of [...Object.keys(taskLists), 'benefit_codes', 'required_skill_ids', 'preferred_skill_ids', 'languages', 'certificates', 'screening_questions']) {
+    for (const name of [...Object.keys(taskLists), 'benefit_codes', 'additional_locations', 'required_skill_ids', 'preferred_skill_ids', 'languages', 'certificates', 'screening_questions']) {
         if (!Array.isArray(values[name])) values[name] = [];
     }
     values.description ??= initial.description;
@@ -110,7 +111,7 @@ const descriptiveFields = ['summary', 'description', 'hiring_process', 'hiring_p
 const fieldsByStage = {
     basics: ['title', 'category_id', 'subcategory_id', 'job_type_id', 'language', 'work_format', 'career_level', 'department_id', 'recruiter_id', 'priority', 'openings'],
     description: descriptiveFields,
-    location: ['salary', 'location'],
+    location: ['salary', 'location', 'additional_locations'],
     qualifications: ['education_level', 'required_skill_ids', 'preferred_skill_ids', 'experience_min', 'experience_max', 'languages', 'certificates'],
     conditions: ['conditions', 'expires_on'],
     application: ['application', 'contact', 'screening_questions'],
@@ -181,6 +182,10 @@ export function validateStep(step, form, text) {
         if (form.work_format !== JobWorkMode.Remote && !form.location.country) {
             messages['location.country'] = [text('jobs.editor.validation.country')];
         }
+        form.additional_locations.forEach((place, index) => {
+            if (!place.country) messages[`additional_locations.${index}.country`] = [text('jobs.editor.validation.country')];
+            else if (!place.city_id) messages[`additional_locations.${index}.city_id`] = [text('geography.chooseCity')];
+        });
         const minimum = comparableSalary(form.salary.min);
         const maximum = comparableSalary(form.salary.max);
         for (const [name, value] of [['min', minimum], ['max', maximum]]) {

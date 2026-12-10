@@ -73,9 +73,19 @@ test('resume upload records the chosen language code from the public catalog', a
     await page.locator('form input[type=file]').setInputFiles({
         name: 'catalog-resume.pdf', mimeType: 'application/pdf', buffer: pdfDocument(),
     });
+    const upload = Promise.withResolvers();
+    await page.route((url) => url.pathname === '/api/v1/candidate/resumes', async (route) => {
+        if (route.request().method() === 'POST') await upload.promise;
+        await route.continue();
+    });
     const saved = page.waitForResponse((response) =>
         response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/v1/candidate/resumes');
     await page.getByRole('button', { name: 'Save resume', exact: true }).click();
+    try {
+        await expect(page.getByRole('progressbar', { name: 'Uploading resume' })).toBeVisible();
+    } finally {
+        upload.resolve();
+    }
     const response = await saved;
     expect(response.status(), await response.text()).toBe(201);
     expect((await response.json()).data.language).toBe('lt');

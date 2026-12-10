@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue';
+import { searchDebounceMs } from '@/composables/searchDebounce';
 import FormCombobox from '@/components/forms/FormCombobox.vue';
 import FormField from '@/components/forms/FormField.vue';
 import { loadReferencePage } from '@/api/references';
@@ -53,7 +54,7 @@ watch([opened, query, () => language.current, () => props.parentId], ([active, t
         } finally {
             if (!controller.signal.aborted) loading.value = false;
         }
-    }, term ? 250 : 0);
+    }, term ? searchDebounceMs : 0);
     onCleanup(() => { clearTimeout(timer); controller.abort(); });
 });
 

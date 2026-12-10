@@ -1,8 +1,16 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { signIn } from './helpers';
+import { checkPublicLocales, signIn, horizontalOverflow } from './helpers';
 
 const fixture = 'Platform Engineer E2E';
+
+test('active locales render public vacancy search at 320 pixels', { tag: '@public-locale-sweep' }, async ({ page }) => {
+    await checkPublicLocales(page, `/jobs?q=${encodeURIComponent(fixture)}&work_mode=hybrid`, 'jobs.search.title', async (page, catalog) => {
+        await expect(page.getByRole('searchbox', { name: catalog['home.search.keyword'] })).toHaveValue(fixture);
+        await expect(page.getByRole('button', { name: catalog['home.search.filters'], exact: true })).toBeVisible();
+        await expect(page.getByRole('heading', { name: fixture, exact: true })).toBeVisible();
+    });
+});
 
 test('desktop search restores URL filters and the quick preview through browser history', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -67,7 +75,7 @@ test('a narrow screen skips the preview request and can reset an empty search', 
     await expect(card).toBeVisible();
     await page.goBack();
     await expect(empty).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    expect(await horizontalOverflow(page)).toBe(0);
 });
 
 test('radius needs city coordinates and salary sorting needs both units', async ({ page }) => {
@@ -119,7 +127,7 @@ test('invalid search links report their errors and keep the keyword editable', a
     await expect(search).not.toHaveAttribute('aria-invalid', 'true');
 });
 
-test('mobile candidate opens the filter drawer and restores a saved search', async ({ page }) => {
+test('mobile candidate opens the filter drawer and restores a saved search', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 850 });
     await signIn(page, 'seeker', '/candidate/jobs?q=Platform+Engineer+E2E');
     await expect(page.getByRole('heading', { name: fixture, exact: true })).toBeVisible();
@@ -142,15 +150,16 @@ test('mobile candidate opens the filter drawer and restores a saved search', asy
 
     await page.getByRole('button', { name: 'Save search', exact: true }).click();
     const saveDialog = page.getByRole('dialog', { name: 'Save search' });
-    await saveDialog.getByLabel('Name this search').fill('Hybrid platform roles');
+    const savedSearch = `Hybrid platform roles (${testInfo.project.name})`;
+    await saveDialog.getByLabel('Name this search').fill(savedSearch);
     const saved = page.waitForResponse((response) =>
         response.url().endsWith('/api/v1/candidate/saved-searches') && response.request().method() === 'POST');
     await saveDialog.getByRole('button', { name: 'Save search', exact: true }).click();
     expect((await saved).status()).toBe(201);
     await expect(page.getByText('Search saved.', { exact: false })).toBeVisible();
     await page.getByRole('status').filter({ hasText: 'Search saved.' }).getByRole('link', { name: 'Saved searches' }).click();
-    await page.getByRole('link', { name: 'Hybrid platform roles' }).click();
+    await page.getByRole('link', { name: savedSearch, exact: true }).click();
     await expect(page).toHaveURL(/\/candidate\/jobs\?.*work_mode=hybrid/);
     await expect(page.getByRole('heading', { name: fixture, exact: true })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    expect(await horizontalOverflow(page)).toBe(0);
 });

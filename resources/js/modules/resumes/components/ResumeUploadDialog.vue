@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref } from '
 import { validationErrors } from '@/components/forms/validationErrors';
 import UiModal from '@/components/overlays/UiModal.vue';
 import UiProgress from '@/components/feedback/UiProgress.vue';
+import { useUploadProgress } from '@/composables/useUploadProgress';
 import UiButton from '@/components/ui/UiButton.vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormField from '@/components/forms/FormField.vue';
@@ -34,7 +35,7 @@ const visibility = ref(props.resume?.visibility ?? ResumeVisibility.Private);
 const defaultResume = ref(false);
 const file = ref<File | null>(null);
 const pending = ref(false);
-const progress = ref<number | null>(null);
+const uploadProgress = useUploadProgress();
 const errors = ref<Record<string, string[]>>({});
 const issue = ref('');
 const canceled = ref(false);
@@ -73,7 +74,6 @@ async function save() {
     if (!saveAvailable.value || pending.value) return;
     pending.value = true;
     canceled.value = false;
-    progress.value = null;
     errors.value = {};
     issue.value = '';
     const metadata: ResumeMetadata = { title: title.value, language: language.value, visibility: visibility.value };
@@ -93,13 +93,11 @@ async function save() {
                 input.set('file', document);
                 const controller = new AbortController();
                 transfer = controller;
-                await uploadResume(resumeId, input, {
+                await uploadProgress.send((onUploadProgress) => uploadResume(resumeId, input, {
                     headers: { 'Idempotency-Key': idempotencyKey(JSON.stringify(fields), document) },
                     signal: controller.signal,
-                    onUploadProgress: ({ loaded, total }) => {
-                        if (!controller.signal.aborted && total) progress.value = Math.min(100, Math.round(100 * loaded / total));
-                    },
-                });
+                    onUploadProgress,
+                }));
                 if (controller.signal.aborted) return;
             } else {
                 return;
@@ -151,11 +149,12 @@ async function save() {
                 </FormField>
                 <ResumeBuilder v-else v-model="content" v-model:template="template" v-model:step="step" :language="language" :errors="errors" :disabled="pending" />
             </template>
-            <UiProgress v-if="pending && fileUpload" :value="progress ?? undefined" :label="t('resumes.library.uploading')" show-value />
+            <UiProgress v-if="uploadProgress.active.value" :value="uploadProgress.percent.value" :label="t('resumes.library.uploading')" show-value />
             <p v-if="canceled" role="status" class="text-sm text-secondary">{{ t('resumes.library.uploadCanceled') }}</p>
             <p v-if="issue && !Object.keys(errors).length" role="alert" class="text-sm text-danger">{{ issue }}</p>
             <div class="flex flex-wrap gap-2">
-                <UiButton v-if="saveAvailable" type="submit" :disabled="pending">{{ t('resumes.ui.save-resume') }}</UiButton>
+                <UiButton v-if="saveAvailable" type="submit" :disabled="pending && fileUpload" :loading="pending && !fileUpload"
+                    :loading-label="t('common.saving')">{{ t(pending && !fileUpload ? 'common.saving' : 'resumes.ui.save-resume') }}</UiButton>
                 <UiButton v-if="pending && fileUpload" type="button" variant="secondary" :disabled="canceled" @click="cancelUpload">{{ t('resumes.library.cancelUpload') }}</UiButton>
                 <UiButton v-else type="button" variant="secondary" :disabled="pending" @click="emit('close')">{{ t('editor.cancel') }}</UiButton>
             </div>

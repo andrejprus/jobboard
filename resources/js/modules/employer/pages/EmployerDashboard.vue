@@ -1,6 +1,5 @@
 <script setup>
-import { computed } from 'vue';
-import UiChart from '@/components/charts/UiChart.vue';
+import { defineAsyncComponent, computed } from 'vue';
 import UiStatCard from '@/components/charts/UiStatCard.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
@@ -11,8 +10,10 @@ import { formatDate as localizedDate, formatNumber } from '@/localization/format
 import { useLanguageStore } from '@/stores/language';
 import { formatDate, humanize, panel, primaryButton, useWorkspaceData } from '@/composables/employerWorkspace';
 
-const { data, loading, error, load, scoped } = useWorkspaceData('/dashboard');
+const UiChart = defineAsyncComponent(() => import('@/components/charts/UiChart.vue'));
+
 const language = useLanguageStore();
+const { data, loading, error, errorState, load, scoped } = useWorkspaceData('/dashboard', { locale: () => language.current });
 const { text: t } = language;
 const number = (value) => formatNumber(value, undefined, language.current);
 const rate = (value) => value == null ? '—' : formatNumber(value / 100, { style: 'percent', maximumFractionDigits: 1 }, language.current);
@@ -92,7 +93,7 @@ function trend(field) {
     </template>
   </PageHeader>
 
-  <WorkspaceStatus :loading="loading" :error="error" @retry="load">
+  <WorkspaceStatus layout="dashboard" :loading="loading" :error="error" :error-state="errorState" @retry="load">
     <StateBlock v-if="data && !data.company" :title="t('employer.ui.create-a-company-workspace')" :message="t('employer.dashboard.companySetupHint')">
       <template #action><RouterLink :to="scoped('/employer/company')" :class="primaryButton">{{ t('employer.ui.set-up-company') }}</RouterLink></template>
     </StateBlock>

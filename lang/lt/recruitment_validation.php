@@ -7,6 +7,8 @@ return [
         'stage_in_use' => 'Prieš pašalindami etapą perkelkite iš jo visus kandidatus.',
         'unknown_stage' => 'Pasirinkite šiai įmonei nustatytą etapą.',
         'assignee' => 'Pasirinkite aktyvų atrankos specialistą, kuriam leidžiama dirbti su šia vakansija.',
+        'transition' => 'Šis etapas negalimas esant dabartinei paraiškos būsenai.',
+        'terminal' => 'Ši paraiška uždaryta ir jos perkelti negalima.',
         'withdrawn' => 'Ši paraiška buvo atsiimta.',
     ],
     'interview' => [

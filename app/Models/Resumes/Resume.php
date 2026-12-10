@@ -43,5 +43,4 @@ class Resume extends Model
     {
         return $this->hasManyThrough(ResumeGrant::class, ResumeVersion::class, 'resume_id', 'resume_version_id');
     }
-
 }

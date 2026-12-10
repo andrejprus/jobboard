@@ -15,6 +15,7 @@ return [
         'created' => 'Administraatorikonto :email loodi tasemega :level.',
     ],
     'geography' => [
+        'country' => 'Piira toiming ühe andmestiku riigiga ISO alpha-2 koodi järgi',
         'description' => 'Kontrolli ja impordi geograafiaandmestik ning koosta riikide kaupa muudatuste aruanne',
         'path' => 'Ettevalmistatud andmestiku kataloog või tühi töökataloog suvandi --refresh jaoks',
         'refresh' => 'Valmista algallikatest ette uus andmestik',
@@ -61,6 +62,7 @@ return [
         'description' => 'Mõõda otsetõlgete katvust paigaldatud failide ja SQLite’is avaldatud ülekirjutuste põhjal',
         'locale' => 'Piira ühe registreeritud lokaadiga',
         'missing' => 'Loetle puuduvad võtmed',
+        'strict' => 'Tagasta viga, kui valitud keeles puuduvad tõlked',
     ],
     'exchange' => [
         'locale' => 'Registreeritud sihtlokaat',
@@ -85,6 +87,8 @@ return [
         'json' => 'Kuva viited ja kontrollitulemused JSON-vormingus',
         'write_usage' => 'Loo lähtekoodi kasutuskohtade register',
         'check_usage' => 'Kontrolli loodud lähtekoodi kasutuskohtade registrit',
+        'all' => 'Kontrolli ka otsetõlgete katvust kõigis aktiivsetes keeltes',
+        'operation_conflict' => 'Valige keel või kogu kataloogile rakendatav toiming.',
     ],
     'resumes' => [
         'description' => 'Teisalda vanad CV-failid privaatsesse hoidlasse ning kontrolli kandideerimiste ja versioonide viiteid',

@@ -1,13 +1,15 @@
 <script setup lang="ts">
+import { defineAsyncComponent } from 'vue';
 import { enumLabel } from '@/components/forms/enumOptions';
 import { PublicEnumGroup, ResumeVisibility } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import { formatNumber } from '@/localization/format';
 import { button, card, day, link } from '@/composables/candidateWorkspace';
 import ResumeAccessHistory from '@/components/resumes/ResumeAccessHistory.vue';
-import ResumePreview from '@/components/resumes/ResumePreview.vue';
 import type { CandidateResume } from '@/types/openapi.generated';
 import { resumeVisibilityLabels } from '../presentation';
+
+const ResumePreview = defineAsyncComponent(() => import('@/components/resumes/ResumePreview.vue'));
 
 defineProps<{ resume: CandidateResume; saving: boolean }>();
 const emit = defineEmits(['edit', 'version', 'primary', 'copy', 'share', 'remove']);

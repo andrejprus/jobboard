@@ -38,7 +38,7 @@ async function mountLayout(Layout, { path, user, slots, attachTo } = {}) {
     const ctx = freshApp(user);
     await ctx.router.push(path);
     await ctx.router.isReady();
-    const wrapper = mount(Layout, { slots, attachTo, global: { plugins: [ctx.pinia, ctx.router] } });
+    const wrapper = mount(Layout, { slots, attachTo, global: { plugins: ctx.plugins } });
     await flushPromises();
     return { wrapper, ...ctx };
 }
@@ -101,13 +101,13 @@ describe('AdminLayout', () => {
         expect(section.get('[data-item="translations"]').attributes('href')).toBe('/admin/translations');
     });
 
-    it('has one skip link, one main#main, no public header or footer, a back-to-site link and a flash area', async () => {
+    it('has one skip link, one main#main, shared navigation, a back-to-site link and a flash area', async () => {
         const { wrapper } = await open('/admin/settings');
-        expect(wrapper.findAll('button[data-test="skip-link"]')).toHaveLength(1);
+        expect(wrapper.findAll('a[data-test="skip-link"][href="#main"]')).toHaveLength(1);
         expect(wrapper.findAll('main')).toHaveLength(1);
         expect(wrapper.find('main').attributes('id')).toBe('main');
-        expect(wrapper.find('footer').exists()).toBe(false);
-        expect(wrapper.find('nav[aria-label="Global"]').exists()).toBe(false);
+        expect(wrapper.findAll('footer.site-footer')).toHaveLength(1);
+        expect(wrapper.findAll('header[data-test="site-header"]')).toHaveLength(1);
         expect(wrapper.find('[data-test="back-to-site"]').attributes('href')).toBe('/');
         expect(wrapper.find('[data-test="flash-notice"]').exists()).toBe(true);
         expect(wrapper.find('main h1').exists()).toBe(true);
@@ -232,15 +232,18 @@ describe('AdminLayout', () => {
             user: admin,
             slots: { environment: '<span data-test="env">Staging</span>', 'system-status': '<span data-test="status">All systems normal</span>' },
         });
-        expect(wrapper.find('header [data-slot="environment"] [data-test="env"]').text()).toBe('Staging');
-        expect(wrapper.find('header [data-slot="system-status"] [data-test="status"]').text()).toBe('All systems normal');
+        expect(wrapper.find('.admin-topbar [data-slot="environment"] [data-test="env"]').text()).toBe('Staging');
+        expect(wrapper.find('.admin-topbar [data-slot="system-status"] [data-test="status"]').text()).toBe('All systems normal');
     });
 });
 
 describe('EmployerLayout', () => {
-    const open = (path = '/employer', user = USERS.employer, extra = {}) => {
+    const open = async (path = '/employer', user = USERS.employer, extra = {}) => {
         mockWorkspaceReads(user);
-        return mountApp({ path, user, ...extra });
+        const result = await mountApp({ path, user, ...extra });
+        await vi.dynamicImportSettled();
+        await flushPromises();
+        return result;
     };
 
     it('renders the hiring sections of nav.js in a light sidebar (development: everything)', async () => {
@@ -282,12 +285,12 @@ describe('EmployerLayout', () => {
         expect(wrapper.find('[data-test="employer-sidebar"] a[data-item="jobs"]').exists()).toBe(false);
     });
 
-    it('has a skip link, one main#main, no public header or footer, back-to-site, a flash area and a user menu', async () => {
+    it('has a skip link, one main#main, shared navigation, back-to-site, a flash area and a user menu', async () => {
         const { wrapper } = await open('/employer/settings', USERS.employer, { attachTo: document.body });
-        expect(wrapper.findAll('button[data-test="skip-link"]')).toHaveLength(1);
+        expect(wrapper.findAll('a[data-test="skip-link"][href="#main"]')).toHaveLength(1);
         expect(wrapper.findAll('main')).toHaveLength(1);
-        expect(wrapper.find('footer').exists()).toBe(false);
-        expect(wrapper.find('nav[aria-label="Global"]').exists()).toBe(false);
+        expect(wrapper.findAll('footer.site-footer')).toHaveLength(1);
+        expect(wrapper.findAll('header[data-test="site-header"]')).toHaveLength(1);
         expect(wrapper.find('[data-test="back-to-site"]').attributes('href')).toBe('/');
         expect(wrapper.find('[data-test="flash-notice"]').exists()).toBe(true);
 
@@ -348,7 +351,7 @@ describe('CandidateLayout', () => {
         const clean = (t) => t.replace('(Soon)', '').replace('Soon', '').trim();
         expect(texts(wrapper, '[data-test="tabs"] a[data-item]').map(clean)).toEqual(labelsOf(candidateNav));
         expect(texts(wrapper, '[data-test="bottom-bar"] a[data-item]').map(clean)).toEqual(mobileLabels);
-        expect(texts(wrapper, 'nav h2')).toEqual(candidateNav.map(itemLabel));
+        expect(texts(wrapper, '[data-test="tabs"] h2')).toEqual(candidateNav.map(itemLabel));
         // no sidebar
         expect(wrapper.find('aside[data-test]').exists()).toBe(false);
     });
@@ -377,10 +380,10 @@ describe('CandidateLayout', () => {
         const { wrapper } = await open('/candidate/settings');
         expect(wrapper.get('.candidate-header > .ui-container').attributes('data-size')).toBe('page');
         expect(wrapper.get('.candidate-workspace.ui-container').attributes('data-size')).toBe('page');
-        expect(wrapper.findAll('button[data-test="skip-link"]')).toHaveLength(1);
+        expect(wrapper.findAll('a[data-test="skip-link"][href="#main"]')).toHaveLength(1);
         expect(wrapper.findAll('main')).toHaveLength(1);
-        expect(wrapper.find('footer').exists()).toBe(false);
-        expect(wrapper.find('nav[aria-label="Global"]').exists()).toBe(false);
+        expect(wrapper.findAll('footer.site-footer')).toHaveLength(1);
+        expect(wrapper.findAll('header[data-test="site-header"]')).toHaveLength(1);
         expect(wrapper.find('[data-test="back-to-site"]').attributes('href')).toBe('/');
         expect(wrapper.find('[data-test="flash-notice"]').exists()).toBe(true);
         // the bottom bar is for phones only
@@ -439,23 +442,25 @@ describe('the three layouts are different tools, not one shell', () => {
         for (const name of ['Hiring', 'Company', 'Insights']) expect(headings(a.wrapper)).not.toContain(name);
 
         // navigation landmarks are labelled differently
-        const navLabels = (w) => w.findAll('nav').map((n) => n.attributes('aria-label'));
+        const navLabels = (w) => w.findAll('nav').filter((n) => !n.element.closest('header, footer')).map((n) => n.attributes('aria-label'));
         expect(navLabels(a.wrapper)).toEqual(['Admin navigation']);
         expect(navLabels(e.wrapper)).toEqual(['Employer navigation']);
         expect(navLabels(c.wrapper)).toEqual(['Candidate sections', 'Candidate sections (bottom bar)']);
 
-        // the only shared thing is the page language: <main id="main"> and the skip link
+        // The global navigation and focus target are shared by all workspaces.
         for (const { wrapper } of [a, e, c]) {
             expect(wrapper.findAll('main#main')).toHaveLength(1);
-            expect(wrapper.findAll('button[data-test="skip-link"]')).toHaveLength(1);
+            expect(wrapper.findAll('a[data-test="skip-link"][href="#main"]')).toHaveLength(1);
+            expect(wrapper.findAll('header[data-test="site-header"]')).toHaveLength(1);
+            expect(wrapper.findAll('footer.site-footer')).toHaveLength(1);
         }
     });
 
     it('a layout shows the notice the guard left: "not available for your account"', async () => {
-        const { router, flash, pinia } = freshApp(USERS.candidate);
+        const { router, flash, plugins } = freshApp(USERS.candidate);
         await router.push('/admin');
         expect(router.currentRoute.value.fullPath).toBe('/candidate');
-        const wrapper = mount((await import('@/App.vue')).default, { global: { plugins: [pinia, router] } });
+        const wrapper = mount((await import('@/App.vue')).default, { global: { plugins } });
         await flushPromises();
         const notice = wrapper.find('[data-test="flash-item"]');
         expect(notice.text()).toContain('That area is not available for your account');

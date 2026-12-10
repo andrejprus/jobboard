@@ -1,6 +1,7 @@
 import { createRouter, createMemoryHistory } from 'vue-router';
 import { createPinia, setActivePinia } from 'pinia';
 import { mount, flushPromises } from '@vue/test-utils';
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
 import App from '@/App.vue';
 import { routes, authGuard, sweepFlash } from '@/router';
 import { useAuthStore } from '@/stores/auth';
@@ -37,7 +38,9 @@ export function freshApp(user) {
     const pinia = createPinia();
     setActivePinia(pinia);
     useAuthStore().setUser(user ? structuredClone(user) : null);
-    return { pinia, router: appRouter(), auth: useAuthStore(), flash: useFlashStore() };
+    const router = appRouter();
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return { pinia, router, plugins: [pinia, router, [VueQueryPlugin, { queryClient }]], auth: useAuthStore(), flash: useFlashStore() };
 }
 
 // Real routes, real guard, real layouts, mounted through App.vue, at `path`.
@@ -45,7 +48,7 @@ export async function mountApp({ path, user, attachTo } = {}) {
     const ctx = freshApp(user);
     await ctx.router.push(path);
     await ctx.router.isReady();
-    const wrapper = mount(App, { attachTo, global: { plugins: [ctx.pinia, ctx.router] } });
+    const wrapper = mount(App, { attachTo, global: { plugins: ctx.plugins } });
     await flushPromises();
     return { wrapper, ...ctx };
 }

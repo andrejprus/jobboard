@@ -7,6 +7,8 @@ return [
         'stage_in_use' => 'Przed usunięciem etapu przenieś z niego wszystkich kandydatów.',
         'unknown_stage' => 'Wybierz etap skonfigurowany dla tej firmy.',
         'assignee' => 'Wybierz aktywnego rekrutera uprawnionego do pracy nad tą ofertą.',
+        'transition' => 'Ten etap jest niedostępny dla aktualnego statusu zgłoszenia.',
+        'terminal' => 'Zgłoszenie jest zamknięte i nie można go przenieść.',
         'withdrawn' => 'To zgłoszenie zostało wycofane.',
     ],
     'interview' => [

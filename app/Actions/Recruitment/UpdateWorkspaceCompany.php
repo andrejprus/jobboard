@@ -33,6 +33,7 @@ final class UpdateWorkspaceCompany
                 }
             }
             RecruitmentActivity::record($company->id, $scope->actor->id, 'company.updated', 'company', $company->id, ['fields' => array_keys($data)]);
+
             return $company;
         }, attempts: 3);
     }
