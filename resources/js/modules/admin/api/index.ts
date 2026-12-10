@@ -62,6 +62,9 @@ export const saveContent = (slug: string, locale: string, ...request: [input?: u
 export const saveManagedLanguage = (locale: string, ...request: [input?: unknown, options?: RequestOptions]) =>
     adminApi.put(`/languages/${locale}`, ...request);
 
+export const saveTranslatorGrant = (userId: number, input: { locales: string[]; domains: string[] }) =>
+    adminApi.put(`/translation-grants/${userId}`, input);
+
 export const updateAdminRecord = (path: `/${string}`, ...request: [input?: unknown, options?: RequestOptions]) =>
     adminApi.patch(path, ...request);
 

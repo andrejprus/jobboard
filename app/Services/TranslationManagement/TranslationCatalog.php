@@ -4,8 +4,10 @@ namespace App\Services\TranslationManagement;
 
 use App\Data\TranslationManagement\TranslationKey;
 use App\Enums\TranslationManagement\TranslationDomain;
+use App\Services\Localization\EnumTranslationRegistry;
 use App\Services\Localization\ManagedLanguage;
 use App\Services\Localization\UiLanguageCatalog;
+use stdClass;
 
 final class TranslationCatalog
 {
@@ -16,8 +18,10 @@ final class TranslationCatalog
     {
         return once(function (): array {
             $frontend = $this->ui->entries('en');
+            $backend = $this->languages->installedEntries('en');
             $definitions = [];
-            foreach ($this->languages->baseline() as $key => $value) {
+            $baseline = EnumTranslationRegistry::canonicalizeLegacyOverrides($this->languages->baseline());
+            foreach ($baseline as $key => $value) {
                 if (! ManagedLanguage::validTranslationKey($key) || ! is_string($value) || trim($value) === '') {
                     continue;
                 }
@@ -30,9 +34,13 @@ final class TranslationCatalog
                     'notifications' => TranslationDomain::Notifications,
                     'reports', 'documents', 'resumes' => TranslationDomain::Documents,
                     'seo' => TranslationDomain::Seo,
-                    default => isset($frontend[$key]) ? TranslationDomain::Frontend : TranslationDomain::Backend,
+                    default => match (true) {
+                        isset($frontend[$key], $backend[$key]) => TranslationDomain::Shared,
+                        isset($frontend[$key]) => TranslationDomain::Frontend,
+                        default => TranslationDomain::Backend,
+                    },
                 };
-                $definitions[$key] = new TranslationKey($key, $group, $domain, $value);
+                $definitions[$key] = new TranslationKey($key, $group, $domain, $value, isset($frontend[$key]));
             }
             ksort($definitions);
 
@@ -48,6 +56,15 @@ final class TranslationCatalog
     /** @return array<string, string> */
     public function shipped(string $locale): array
     {
-        return $this->languages->shippedEntries($locale);
+        return EnumTranslationRegistry::canonicalizeLegacyOverrides($this->languages->shippedEntries($locale));
+    }
+
+    /** @return array<string, string> */
+    public function published(?stdClass $version): array
+    {
+        return EnumTranslationRegistry::canonicalizeLegacyOverrides(array_filter(
+            $this->languages->entries($version),
+            static fn (mixed $value): bool => is_string($value) && trim($value) !== '',
+        ));
     }
 }

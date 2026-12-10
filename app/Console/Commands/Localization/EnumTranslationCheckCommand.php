@@ -5,6 +5,7 @@ namespace App\Console\Commands\Localization;
 use App\Services\Localization\EnumTranslationRegistry;
 use App\Services\Localization\ManagedLanguage;
 use Illuminate\Console\Command;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 final class EnumTranslationCheckCommand extends Command
@@ -22,13 +23,13 @@ final class EnumTranslationCheckCommand extends Command
         $stale = $registry->staleInstalledLabels();
 
         if ($this->option('active')) {
-            $codes = DB::table('managed_languages')->where('active', true)->orderBy('code')->pluck('code');
+            $codes = DB::table('managed_languages')->where('active', true)->orderBy('code')->pluck('code')->all();
             $keys = array_keys($registry->keys());
             $overrides = $languages->publicOverrides($codes);
             foreach ($codes as $code) {
                 $file = lang_path($code.'/enums.php');
-                $installed = is_file($file) ? \Illuminate\Support\Arr::dot(['enums' => require $file]) : [];
-                $entries = array_replace($installed, $overrides->get($code, []));
+                $installed = is_file($file) ? Arr::dot(['enums' => require $file]) : [];
+                $entries = array_replace($installed, EnumTranslationRegistry::canonicalizeLegacyOverrides($overrides->get($code, [])));
                 $missing[$code] = array_values(array_filter($keys, fn (string $key): bool => ! $registry->hasLabel($entries[$key] ?? null)));
                 if ($missing[$code] === []) {
                     unset($missing[$code]);

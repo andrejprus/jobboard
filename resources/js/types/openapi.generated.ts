@@ -1246,6 +1246,7 @@ export type PublicHomeJob = {
 export type PublicHomeResponse = {
     "data": {
         "total_jobs": number;
+        "total_hiring_companies": number;
         "latest_jobs": Array<PublicHomeJob>;
         "categories": Array<{
             "id": number;

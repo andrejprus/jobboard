@@ -7,6 +7,12 @@ seedInterfaceMessages(english);
 
 // jsdom has no scrolling; the router's scrollBehavior calls this (node-environment files have no window).
 if (typeof window !== 'undefined') window.scrollTo = vi.fn();
+if (typeof window !== 'undefined' && !globalThis.ResizeObserver) {
+    vi.stubGlobal('ResizeObserver', class {
+        observe() {}
+        disconnect() {}
+    });
+}
 
 // every mounted wrapper is unmounted after its test, so nothing keeps running between tests
 enableAutoUnmount(afterEach);

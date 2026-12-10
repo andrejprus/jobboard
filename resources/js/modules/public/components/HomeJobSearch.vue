@@ -8,6 +8,7 @@ import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import JobSearchCatalog from '@/components/jobs/JobSearchCatalog.vue';
 import { fetchGeography } from '@/modules/geography/api';
+import { jobSearchFiltersHash } from '@/modules/jobs/utils/searchFilters';
 import { useLanguageStore } from '@/stores/language';
 
 type Place = {
@@ -72,9 +73,14 @@ function clear() {
     term.value = '';
 }
 
-function search() {
+function updateLocation(input: string) {
+    if (place.value && input !== label.value) place.value = null;
+    term.value = input;
+}
+
+const query = computed(() => {
     const selected = place.value;
-    router.push({ name: 'jobs', query: {
+    return {
         q: q.value.trim() || undefined,
         category_id: category.value || undefined,
         employment_type: employment.value || undefined,
@@ -82,7 +88,11 @@ function search() {
         country_code: selected?.kind === 'country' ? selected.code : selected?.country?.code,
         region_id: selected?.kind === 'region' ? selected.id : selected?.region?.id,
         city_id: selected?.kind === 'city' ? selected.id : undefined,
-    } });
+    };
+});
+
+function search() {
+    void router.push({ name: 'jobs', query: query.value });
 }
 </script>
 
@@ -92,10 +102,10 @@ function search() {
             <FormField name="q" :label="t('home.search.keyword')">
                 <FormInput v-model="q" type="search" maxlength="150" :placeholder="t('home.search.keywordPrompt')" />
             </FormField>
-            <FormField :label="t('geography.location')" :error="failed ? t('common.reference.unavailable') : undefined">
+            <FormField name="location" :label="t('geography.location')" :error="failed ? t('common.reference.unavailable') : undefined">
                 <FormCombobox :model-value="activePlace" :selected-label="label" :options="options" :filter="false" aria-autocomplete="list"
                     :placeholder="t('home.search.locationPrompt')" :aria-busy="loading || undefined" maxlength="120" clearable
-                    @search="term = $event" @select="choose" @clear="clear">
+                    @search="updateLocation" @select="choose" @clear="clear">
                     <template #empty>
                         {{ loading ? t('jobs.search.loading') : !failed && term.trim().length >= 2 ? t('home.search.noLocations') : t('home.search.locationPrompt') }}
                     </template>
@@ -106,14 +116,20 @@ function search() {
                 {{ t('navigation.browseJobs') }}
             </UiButton>
         </div>
-        <div class="mt-3 sm:hidden">
-            <UiButton type="button" variant="ghost" :aria-expanded="filtersOpen" aria-controls="home-job-filters" @click="filtersOpen = !filtersOpen">
-                <template #leading><UiIcon name="filters" size="button" /></template>
-                {{ t('home.search.filters') }}
-            </UiButton>
-        </div>
         <div id="home-job-filters" class="mt-4 gap-3 border-t border-subtle pt-4 sm:grid-cols-3" :class="filtersOpen ? 'grid' : 'hidden sm:grid'">
             <JobSearchCatalog v-model:category="category" v-model:employment="employment" v-model:mode="mode" />
+        </div>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 sm:justify-end">
+            <div class="sm:hidden">
+                <UiButton type="button" variant="ghost" size="sm" :aria-expanded="filtersOpen" aria-controls="home-job-filters" @click="filtersOpen = !filtersOpen">
+                    <template #leading><UiIcon name="filters" size="button" /></template>
+                    {{ t('home.search.filters') }}
+                </UiButton>
+            </div>
+            <UiButton :to="{ name: 'jobs', query, hash: jobSearchFiltersHash }" variant="ghost" size="sm">
+                <template #leading><UiIcon name="advanced-search" size="button" /></template>
+                {{ t('home.search.advanced') }}
+            </UiButton>
         </div>
     </form>
 </template>

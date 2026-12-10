@@ -1,5 +1,6 @@
 <script setup>
 import { validationErrors } from '@/components/forms/validationErrors';
+import { AdminLevel } from '@/generated/enums';
 import { accessPrivateRecordResource, downloadVerificationFile, executePrivacyDeletion, loadAdminRecord, updateAdminRecord, updatePrivacyRequest } from '@/modules/admin/api';
 import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
@@ -31,7 +32,7 @@ const { data, loading, error: detailError, load } = useAdminQuery((signal) => lo
 const record = computed(() => data.value ?? props.row);
 const title = computed(() => record.value.name ?? record.value.title ?? `Record #${props.row.id}`);
 const heading = ref(null);
-const form = reactive({ action: '', note: '', role: 'candidate', admin_level: 'moderator', title: '', message: '', priority: 'normal', assignee_id: '' });
+const form = reactive({ action: '', note: '', role: 'candidate', admin_level: AdminLevel.Moderator, title: '', message: '', priority: 'normal', assignee_id: '' });
 const justification = ref('');
 const result = ref('');
 const failure = ref('');
@@ -307,7 +308,7 @@ onMounted(() => {
       </label>
       <label v-if="form.action === 'role' && form.role === 'admin'" class="font-medium">{{ t('admin.ui.administrator-level') }}
         <select v-model="form.admin_level" class="form-control mt-1">
-          <option v-for="level in ['owner', 'moderator', 'technical', 'analyst']" :key="level" :value="level">{{ readableValue('admin_level', level) }}</option>
+          <option v-for="level in Object.values(AdminLevel)" :key="level" :value="level">{{ t(`enums.admin_level.${level}.label`, readableValue('admin_level', level)) }}</option>
         </select>
       </label>
       <template v-if="form.action === 'notify'">

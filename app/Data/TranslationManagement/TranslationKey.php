@@ -11,6 +11,7 @@ final readonly class TranslationKey
         public string $group,
         public TranslationDomain $domain,
         public string $sourceText,
+        public bool $usesVueFormat,
     ) {}
 
     public function sourceHash(): string

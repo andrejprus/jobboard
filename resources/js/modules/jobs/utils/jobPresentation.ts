@@ -27,6 +27,12 @@ export function displayName(locale: string, type: 'language' | 'region', code: s
 
 type Translate = (key: string, fallback?: string, values?: Record<string, string>) => string;
 
+export function jobWorkLabels(type: string | null | undefined, format: string | null | undefined, t: Translate): string[] {
+    const formatKey = workFormatKey(format);
+    const legacyFormat = workFormatKey(type?.trim().toLowerCase());
+    return [formatKey && legacyFormat ? '' : type ?? '', formatKey ? t(formatKey) : ''].filter(Boolean);
+}
+
 export function formatJobSalary(
     source: unknown, legacy: string | null | undefined, currency: string | null | undefined,
     locale: string, t: Translate,

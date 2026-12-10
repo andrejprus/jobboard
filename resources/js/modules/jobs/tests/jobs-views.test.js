@@ -35,7 +35,7 @@ describe('JobIndex', () => {
         const jobCalls = api.get.mock.calls.filter(([url]) => url === '/jobs');
         expect(jobCalls).toHaveLength(1);
         expect(jobCalls[0][1].params.page).toBe(1);
-        expect(wrapper.text()).toContain('No jobs found matching your criteria.');
+        expect(wrapper.text()).toContain('No vacancies are open right now.');
     });
 
     it('re-queries from page 1 when the filters change', async () => {

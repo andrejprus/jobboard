@@ -10,22 +10,28 @@ import FormMultiSelect from '@/components/forms/FormMultiSelect.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import FormSkillsSelect from '@/components/forms/FormSkillsSelect.vue';
 import { useReferenceOptions } from '@/components/forms/formCatalog';
+import { useFieldValidation, validationErrors } from '@/components/forms/validationErrors';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
 import JobFilterLookup from './JobFilterLookup.vue';
 import JobSearchCatalog from '@/components/jobs/JobSearchCatalog.vue';
-import { fieldLabels, flagFilters, isSalarySort, listFilters, payPeriods, scalarFilters, withoutFilter, type FilterLabels, type FlagFilter, type SearchSelection } from '../utils/searchFilters';
+import { fieldLabels, flagFilters, isSalarySort, jobSearchFilterFormId, listFilters, payPeriods, scalarFilters, withoutFilter, type FilterKey, type FilterLabels, type FlagFilter, type ScalarFilter, type SearchSelection } from '../utils/searchFilters';
 
-const props = defineProps<{ filters: SearchSelection }>();
+const props = defineProps<{ filters: SearchSelection; errors?: ReturnType<typeof validationErrors>; externalSubmit?: boolean }>();
 const emit = defineEmits<{ apply: [filters: SearchSelection]; labels: [labels: FilterLabels] }>();
 const language = useLanguageStore();
 const { text: t } = language;
 const locale = () => language.current;
 const draft = ref<SearchSelection>({ ...props.filters });
+const { messages } = useFieldValidation(() => props.errors);
+const fieldError = (field: FilterKey) => draft.value[field] === props.filters[field] ? messages(field) : [];
 const parentId = ref<number | null>(null);
 const advanced = ref(false);
 const salaryOpen = ref(false);
-const labels = ref<FilterLabels>({});
+const locationOpen = ref(false);
+const radiusCity = ref<number>();
+const hasCoordinates = computed(() => radiusCity.value !== undefined && String(radiusCity.value) === draft.value.city_id);
+const labels = ref<Partial<Record<ScalarFilter, { value: string; label: string }>>>({});
 const normalized = (value: string | number | null | undefined) => value == null || value === '' ? undefined : String(value);
 const location = computed(() => ({ country: draft.value.country_code ?? null, region: draft.value.region_id ?? null, city: draft.value.city_id ?? null }));
 
@@ -71,15 +77,15 @@ watch(() => props.filters, (next) => {
     if (!next.salary_currency || !next.salary_period) salaryOpen.value ||= Boolean(next.salary_min || next.salary_max || isSalarySort(next.sort));
 }, { immediate: true });
 
-watch([storedSkills, locale], async ([serialized], _, onCleanup) => {
+watch([storedSkills, locale], async ([serialized, currentLocale], [, previousLocale], onCleanup) => {
     const ids = serialized ? serialized.split(',') : [];
     const available = new Map(skills.value.map((skill) => [String(skill.id), skill]));
     skills.value = ids.map((id) => available.get(id) ?? { id: Number(id), name: id });
-    if (!ids.some((id) => !available.has(id))) return;
+    if (!ids.length || (currentLocale === previousLocale && ids.every((id) => available.has(id)))) return;
     const controller = new AbortController();
     onCleanup(() => controller.abort());
     try {
-        const { data } = await loadReferencePage('skills', { params: { ids, per_page: 20, locale: locale() }, signal: controller.signal });
+        const { data } = await loadReferencePage('skills', { params: { ids, per_page: 20, locale: currentLocale }, signal: controller.signal });
         if (controller.signal.aborted) return;
         const names = new Map(data.data.map((skill) => [skill.id, skill.name]));
         skills.value = skills.value.map((skill) => ({ ...skill, name: names.get(skill.id) ?? skill.name }));
@@ -89,13 +95,18 @@ watch([storedSkills, locale], async ([serialized], _, onCleanup) => {
 }, { immediate: true });
 
 watchEffect(() => {
-    const next = { ...labels.value };
+    const next: FilterLabels = {};
+    for (const field of scalarFilters) {
+        const entry = labels.value[field];
+        if (entry) next[`${field}:${entry.value}`] = entry.label;
+    }
     const displayed = [
         ['salary_currency', currencyOptions.value],
         ['experience_level', experienceOptions.value], ['education_level', educationOptions.value],
     ] as const;
     for (const [field, options] of displayed) {
-        next[field] = options.find((option) => option.value === draft.value[field])?.label;
+        const value = draft.value[field];
+        if (value) next[`${field}:${value}`] = options.find((option) => option.value === value)?.label;
     }
     for (const language of languageOptions.value) next[`languages:${language.value}`] = language.label;
     for (const benefit of benefitOptions.value) next[`benefits:${benefit.value}`] = benefit.label;
@@ -103,9 +114,16 @@ watchEffect(() => {
     emit('labels', next);
 });
 
+function recordLabel(field: ScalarFilter, label?: string) {
+    const value = draft.value[field];
+    if (value && label) labels.value[field] = { value, label };
+}
+
 function setCatalog(selection: { parentId: number | null; category?: string; employment?: string; mode?: string }) {
     parentId.value = selection.parentId;
-    Object.assign(labels.value, { category_id: selection.category, employment_type: selection.employment, work_mode: selection.mode });
+    recordLabel('category_id', selection.category);
+    recordLabel('employment_type', selection.employment);
+    recordLabel('work_mode', selection.mode);
 }
 
 function updateLocation(selection: { country: string | null; region: number | null; city: number | null }) {
@@ -114,6 +132,18 @@ function updateLocation(selection: { country: string | null; region: number | nu
         country_code: normalized(selection.country), region_id: normalized(selection.region), city_id: normalized(selection.city),
         country: undefined, city: undefined, location: undefined,
     });
+}
+
+function resolveLocation(selection: {
+    country?: { name: string };
+    region?: { name: string };
+    city?: { id: number; name: string; latitude?: number | null; longitude?: number | null };
+}) {
+    recordLabel('country_code', selection.country?.name);
+    recordLabel('region_id', selection.region?.name);
+    recordLabel('city_id', selection.city?.name);
+    const city = selection.city;
+    radiusCity.value = city && Number.isFinite(city.latitude) && Number.isFinite(city.longitude) ? city.id : undefined;
 }
 
 function toggleFlag(field: FlagFilter, enabled: boolean) {
@@ -136,25 +166,26 @@ function apply() {
 </script>
 
 <template>
-    <form class="job-filter-form" :aria-label="t('home.search.filters')" @submit.prevent="apply">
+    <form :id="jobSearchFilterFormId" class="job-filter-form" :aria-label="t('home.search.filters')" @submit.prevent="apply">
         <div class="job-filter-group">
             <JobSearchCatalog v-model:category="category" v-model:employment="employment" v-model:mode="mode" @selection="setCatalog" />
             <JobFilterLookup v-if="!draft.category_id || parentId || draft.subcategory_id"
                 v-model="draft.subcategory_id" id="job-search-subcategory" kind="subcategories" :parent-id="parentId"
-                :label="t(fieldLabels.subcategory_id)" @label="labels.subcategory_id = $event" />
+                :label="t(fieldLabels.subcategory_id)" @label="recordLabel('subcategory_id', $event)" />
             <JobFilterLookup v-model="draft.profession_id" id="job-search-profession" kind="professions" :label="t(fieldLabels.profession_id)"
-                @label="labels.profession_id = $event" />
+                @label="recordLabel('profession_id', $event)" />
             <JobFilterLookup v-model="draft.company_id" id="job-search-company" kind="companies" :label="t(fieldLabels.company_id)"
-                @label="labels.company_id = $event" />
+                @label="recordLabel('company_id', $event)" />
         </div>
 
-        <details class="job-filter-group" :open="Boolean(draft.country_code || draft.radius_km)">
+        <details class="job-filter-group" :open="locationOpen || Boolean(draft.country_code || draft.city_id || draft.region_id || draft.radius_km)"
+            @toggle="locationOpen = ($event.target as HTMLDetailsElement).open">
             <summary>{{ t('geography.location') }}</summary>
             <div class="job-filter-group-fields">
-                <FormLocationSelect :model-value="location" :label="t('geography.location')" @update:model-value="updateLocation"
-                    @selection-change="labels.country_code = $event.country?.name; labels.region_id = $event.region?.name; labels.city_id = $event.city?.name" />
-                <FormField id="job-search-radius" :label="t(fieldLabels.radius_km)" :description="t('jobs.search.radiusHint')">
-                    <FormInput v-model="draft.radius_km" :disabled="!draft.city_id" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" />
+                <FormLocationSelect v-if="locationOpen || draft.country_code || draft.city_id || draft.region_id" :model-value="location"
+                    :label="t('geography.location')" @update:model-value="updateLocation" @selection-change="resolveLocation" />
+                <FormField id="job-search-radius" :label="t(fieldLabels.radius_km)" :description="t('jobs.search.radiusHint')" :error="fieldError('radius_km')">
+                    <FormInput v-model="draft.radius_km" :disabled="!hasCoordinates" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" />
                 </FormField>
                 <FormCheckbox v-for="field in ['relocation', 'visa_sponsorship'] as const" :key="field" :model-value="Boolean(draft[field])"
                     :label="t(fieldLabels[field])" @update:model-value="toggleFlag(field, $event)" />
@@ -165,15 +196,15 @@ function apply() {
             @toggle="salaryOpen = ($event.target as HTMLDetailsElement).open">
             <summary>{{ t('jobForm.ui.salary') }}</summary>
             <div class="job-filter-group-fields">
-                <FormField id="job-search-currency" :label="t(fieldLabels.salary_currency)" :required="Boolean(draft.salary_min || draft.salary_max)">
+                <FormField id="job-search-currency" :label="t(fieldLabels.salary_currency)" :required="Boolean(draft.salary_min || draft.salary_max)" :error="fieldError('salary_currency')">
                     <FormSelect :model-value="draft.salary_currency ?? ''" :options="currencyOptions" :placeholder="t('jobs.ui.any')"
                         @update:model-value="setSalaryUnit('salary_currency', $event)" />
                 </FormField>
-                <FormField id="job-search-period" :label="t(fieldLabels.salary_period)" :required="Boolean(draft.salary_min || draft.salary_max)">
+                <FormField id="job-search-period" :label="t(fieldLabels.salary_period)" :required="Boolean(draft.salary_min || draft.salary_max)" :error="fieldError('salary_period')">
                     <FormSelect :model-value="draft.salary_period ?? ''" :options="periods" :placeholder="t('jobs.ui.any')"
                         @update:model-value="setSalaryUnit('salary_period', $event)" />
                 </FormField>
-                <FormField v-for="field in ['salary_min', 'salary_max'] as const" :key="field" :id="'job-search-' + field" :label="t(fieldLabels[field])">
+                <FormField v-for="field in ['salary_min', 'salary_max'] as const" :key="field" :id="'job-search-' + field" :label="t(fieldLabels[field])" :error="fieldError(field)">
                     <FormInput v-model="draft[field]" :disabled="!draft.salary_currency || !draft.salary_period"
                         inputmode="decimal" maxlength="14" pattern="(?:0|[1-9][0-9]{0,8})(?:[.][0-9]{1,4})?" />
                 </FormField>
@@ -192,10 +223,10 @@ function apply() {
                     <FormSelect v-model="draft.education_level" :options="educationOptions" :placeholder="t('jobs.ui.any')" />
                 </FormField>
                 <FormSkillsSelect v-model="skillsModel" id="job-search-skills" :label="t(fieldLabels.skills)" :max-skills="20" />
-                <FormField id="job-search-languages" :label="t(fieldLabels.languages)" :description="t('jobs.search.multiple')">
+                <FormField id="job-search-languages" :label="t(fieldLabels.languages)" :description="t('jobs.search.multiple')" :error="fieldError('languages')">
                     <FormMultiSelect v-model="draft.languages" :options="languageOptions" :size="4" />
                 </FormField>
-                <FormField id="job-search-benefits" :label="t(fieldLabels.benefits)" :description="t('jobs.search.multiple')">
+                <FormField id="job-search-benefits" :label="t(fieldLabels.benefits)" :description="t('jobs.search.multiple')" :error="fieldError('benefits')">
                     <FormMultiSelect v-model="draft.benefits" :options="benefitOptions" :size="4" />
                 </FormField>
             </div>
@@ -214,6 +245,6 @@ function apply() {
 
         <p v-if="experience.error.value || education.error.value || currencies.error.value || languages.error.value || benefits.error.value"
             role="alert" class="text-sm text-danger">{{ t('common.reference.unavailable') }}</p>
-        <UiButton type="submit" class="w-full">{{ t('common.ui.apply-filters') }}</UiButton>
+        <UiButton v-if="!externalSubmit" type="submit" class="w-full">{{ t('common.ui.apply-filters') }}</UiButton>
     </form>
 </template>

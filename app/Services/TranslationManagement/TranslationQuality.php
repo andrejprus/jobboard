@@ -9,6 +9,8 @@ final class TranslationQuality
 {
     public const MAX_TEXT_LENGTH = 10_000;
 
+    private const MAX_LABEL_LENGTH = 200;
+
     public const MAX_COMMENT_LENGTH = 2_000;
 
     public const MAX_IMPORT_ENTRIES = 200;
@@ -28,8 +30,9 @@ final class TranslationQuality
             return [__('translations.errors.text_required')];
         }
 
-        if (mb_strlen($text) > self::MAX_TEXT_LENGTH) {
-            return [__('validation.max.string', ['attribute' => __('translations.fields.text'), 'max' => self::MAX_TEXT_LENGTH])];
+        $limit = $this->limit($definition);
+        if (mb_strlen($text) > $limit) {
+            return [__('validation.max.string', ['attribute' => __('translations.fields.text'), 'max' => $limit])];
         }
 
         if ($this->unsafe($text)) {
@@ -38,7 +41,8 @@ final class TranslationQuality
 
         $issues = [];
         $source = $definition->sourceText;
-        if ($this->parameters($source) !== $this->parameters($text)) {
+        if ($this->parameters($source) !== $this->parameters($text)
+            || ($definition->usesVueFormat && $this->hasUnparsedBraces($text))) {
             $issues[] = __('translations.errors.placeholders');
         }
         if (! $this->preservesPluralBranches($source, $text)) {
@@ -48,7 +52,23 @@ final class TranslationQuality
         return $issues;
     }
 
-    private function unsafe(string $text): bool
+    private function limit(TranslationKey $definition): int
+    {
+        $label = in_array($definition->group, ['actions', 'navigation'], true)
+            || ($definition->group === 'enums' && str_ends_with($definition->key, '.label'));
+
+        return $label
+            ? (int) config('translation-management.max_label_length', self::MAX_LABEL_LENGTH)
+            : self::MAX_TEXT_LENGTH;
+    }
+
+    private function hasUnparsedBraces(string $text): bool
+    {
+        // The Vue runtime interpolates only named tokens and evaluates plural branches.
+        return preg_match('/[{}]/', preg_replace('/\{[a-zA-Z0-9_-]+\}/', '', $text)) !== 0;
+    }
+
+    public function unsafe(string $text): bool
     {
         // Inspect encoded markup as well as the literal form while retaining the original plain text.
         $decoded = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
@@ -59,7 +79,7 @@ final class TranslationQuality
     /** @return list<string> */
     private function parameters(string $text): array
     {
-        preg_match_all('/(?<![\w\/]):[a-z][a-z0-9_]*|\{[a-z0-9_$-]+\}/iu', $text, $matches);
+        preg_match_all('/(?<![\w\/]):[a-z][a-z0-9_]*|\{[a-z0-9_-]+\}/iu', $text, $matches);
         $parameters = array_values(array_unique($matches[0]));
         sort($parameters, SORT_STRING);
 

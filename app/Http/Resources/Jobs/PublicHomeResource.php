@@ -12,6 +12,7 @@ final class PublicHomeResource extends JsonResource
     {
         return [
             'total_jobs' => $this->resource['total_jobs'],
+            'total_hiring_companies' => $this->resource['total_hiring_companies'],
             'latest_jobs' => HomeJobResource::collection($this->resource['latest_jobs']),
             'categories' => $this->resource['categories'],
             'companies' => CompanyListResource::collection($this->resource['companies']),

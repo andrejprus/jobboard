@@ -142,4 +142,25 @@ describe('interface language', () => {
         expect(language.current).toBe('en');
         expect(language.pending).toBeNull();
     });
+
+    it('revalidates only the groups affected by a publication and replaces removed entries', async () => {
+        api.get.mockResolvedValueOnce({ data: { data: active } }).mockResolvedValueOnce({ data: { data: {
+            groups: ['common', 'auth'],
+            group_revisions: [{ group: 'common', revision: 'abc' }, { group: 'auth', revision: 'one' }],
+            entries: { 'auth.signIn': 'Sign in', 'auth.staleFixture': 'Previous override' },
+        } } });
+        const language = useLanguageStore();
+        await language.prepare(['common', 'auth']);
+        api.get.mockResolvedValueOnce({ data: { data: { groups: [
+            { group: 'common', revision: 'abc' }, { group: 'auth', revision: 'two' },
+        ] } } }).mockResolvedValueOnce({ data: { data: {
+            groups: ['auth'], group_revisions: [{ group: 'auth', revision: 'two' }], entries: { 'auth.signIn': 'Enter' },
+        } } });
+
+        await language.revalidate();
+
+        expect(language.text('auth.signIn')).toBe('Enter');
+        expect(language.text('auth.staleFixture')).toBeUndefined();
+        expect(api.get).toHaveBeenLastCalledWith('/v1/public/translations/en', expect.objectContaining({ params: { groups: ['auth'] }, fresh: true }));
+    });
 });

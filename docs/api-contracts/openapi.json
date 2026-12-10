@@ -4376,6 +4376,964 @@
                 }
             }
         },
+        "/api/v1/admin/translation-grants/{user}": {
+            "put": {
+                "operationId": "audience_admin_translation-grants_update",
+                "summary": "audience.admin.translation-grants.update",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "localization",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:[0-9]+)$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "2XX": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-terminology/glossary": {
+            "get": {
+                "operationId": "audience_admin_translation-terminology_glossary",
+                "summary": "audience.admin.translation-terminology.glossary",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "localization",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "audience_admin_translation-terminology_store",
+                "summary": "audience.admin.translation-terminology.store",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "localization",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "2XX": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-terminology/glossary/{entry}": {
+            "patch": {
+                "operationId": "audience_admin_translation-terminology_update",
+                "summary": "audience.admin.translation-terminology.update",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "localization",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "entry",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:[0-9]+)$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "2XX": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "audience_admin_translation-terminology_destroy",
+                "summary": "audience.admin.translation-terminology.destroy",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "localization",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "entry",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:[0-9]+)$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "2XX": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-terminology/languages": {
+            "get": {
+                "operationId": "audience_admin_translation-terminology_languages",
+                "summary": "audience.admin.translation-terminology.languages",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "localization",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-terminology/memory": {
+            "post": {
+                "operationId": "audience_admin_translation-terminology_memory",
+                "summary": "audience.admin.translation-terminology.memory",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "localization",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "2XX": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace": {
+            "get": {
+                "operationId": "audience_admin_translation-workspace_index",
+                "summary": "audience.admin.translation-workspace.index",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": [
+                    "localization",
+                    "translation-management"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/bulk": {
+            "post": {
+                "operationId": "audience_admin_translation-workspace_bulk",
+                "summary": "audience.admin.translation-workspace.bulk",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": [
+                    "localization",
+                    "translation-management"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "2XX": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/drafts": {
+            "put": {
+                "operationId": "audience_admin_translation-workspace_draft",
+                "summary": "audience.admin.translation-workspace.draft",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": [
+                    "localization",
+                    "translation-management"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "2XX": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/enums": {
+            "get": {
+                "operationId": "audience_admin_translation-workspace_enums_index",
+                "summary": "audience.admin.translation-workspace.enums.index",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": [
+                    "localization",
+                    "translation-management"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/enums/{group}": {
+            "get": {
+                "operationId": "audience_admin_translation-workspace_enums_show",
+                "summary": "audience.admin.translation-workspace.enums.show",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": [
+                    "localization",
+                    "translation-management"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "group",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:[a-z][a-z0-9_]{0,80})$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/export": {
+            "get": {
+                "operationId": "audience_admin_translation-workspace_export",
+                "summary": "audience.admin.translation-workspace.export",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": [
+                    "localization",
+                    "translation-management"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/history": {
+            "get": {
+                "operationId": "audience_admin_translation-workspace_history",
+                "summary": "audience.admin.translation-workspace.history",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": [
+                    "localization",
+                    "translation-management"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/import": {
+            "post": {
+                "operationId": "audience_admin_translation-workspace_import",
+                "summary": "audience.admin.translation-workspace.import",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": [
+                    "localization",
+                    "translation-management"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "2XX": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/overview": {
+            "get": {
+                "operationId": "audience_admin_translation-workspace_overview",
+                "summary": "audience.admin.translation-workspace.overview",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": [
+                    "localization",
+                    "translation-management"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/{transition}": {
+            "post": {
+                "operationId": "audience_admin_translation-workspace_transition",
+                "summary": "audience.admin.translation-workspace.transition",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": [
+                    "localization",
+                    "translation-management"
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "transition",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:review|approve|reject|publish|restore|reset)$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "2XX": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
         "/api/v1/admin/translations/{locale}": {
             "get": {
                 "operationId": "audience_admin_translations_show",
@@ -25776,6 +26734,169 @@
                 }
             }
         },
+        "/api/v1/public/translations-manifest/{locale}": {
+            "get": {
+                "operationId": "audience_public_translations_manifest",
+                "summary": "audience.public.translations.manifest",
+                "tags": [
+                    "public"
+                ],
+                "x-jobboard-module": "localization",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "locale",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:(?:[a-z]{2,3}(?:-[A-Za-z]{3}){0,3}|[a-z]{4,8})(?:-[A-Za-z]{4})?(?:-[A-Za-z]{2}|-[0-9]{3})?(?:-(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3})){0,2})$"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/IfNoneMatch"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "ETag": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/Response304"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            },
+            "head": {
+                "operationId": "audience_public_translations_manifest_head",
+                "summary": "audience.public.translations.manifest",
+                "tags": [
+                    "public"
+                ],
+                "x-jobboard-module": "localization",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "locale",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:(?:[a-z]{2,3}(?:-[A-Za-z]{3}){0,3}|[a-z]{4,8})(?:-[A-Za-z]{4})?(?:-[A-Za-z]{2}|-[0-9]{3})?(?:-(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3})){0,2})$"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/IfNoneMatch"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Заголовки выбранного представления.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "ETag": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/Response304"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
         "/api/v1/public/translations/{locale}": {
             "get": {
                 "operationId": "audience_public_translations_show",
@@ -29421,6 +30542,9 @@
                             "total_jobs": {
                                 "type": "integer"
                             },
+                            "total_hiring_companies": {
+                                "type": "integer"
+                            },
                             "latest_jobs": {
                                 "type": "array",
                                 "items": {
@@ -29541,6 +30665,7 @@
                         },
                         "required": [
                             "total_jobs",
+                            "total_hiring_companies",
                             "latest_jobs",
                             "categories",
                             "companies",

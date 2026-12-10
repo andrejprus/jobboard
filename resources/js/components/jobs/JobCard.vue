@@ -12,7 +12,7 @@ import UiButton from '@/components/ui/UiButton.vue';
 import { statusLabel } from '@/composables/candidateWorkspace';
 import { formatDate } from '@/localization/format';
 import { relativeJobDate } from '@/modules/jobs/utils/jobDate';
-import { formatJobSalary, workFormatKey } from '@/modules/jobs/utils/jobPresentation';
+import { formatJobSalary, jobWorkLabels } from '@/modules/jobs/utils/jobPresentation';
 import { useLanguageStore } from '@/stores/language';
 import type { JobCardApplication } from '@/types/openapi.generated';
 import type { JobCardListing } from '@/modules/jobs/types/jobCard';
@@ -32,12 +32,10 @@ const { text: t } = language;
 const details = computed(() => ({ name: 'job-details', params: { slug: props.job.slug } }));
 const postedAt = computed(() => props.job.posted_at ?? props.job.created_at);
 const fullDate = computed(() => formatDate(postedAt.value, { dateStyle: 'medium' }, language.current));
-const workFormat = computed(() => {
-    const key = workFormatKey(props.job.card?.work_format);
-    return key ? t(key) : '';
-});
 const location = computed(() => props.job.location || [props.job.city, props.job.country].filter(Boolean).join(', '));
-const metadata = computed(() => [...new Set([location.value, props.job.type, workFormat.value, props.job.card?.experience?.label].filter(Boolean))]);
+const metadata = computed(() => [...new Set([
+    location.value, ...jobWorkLabels(props.job.type, props.job.card?.work_format, t), props.job.card?.experience?.label,
+].filter(Boolean))]);
 const skills = computed(() => (props.job.card?.primary_skills ?? props.job.skills ?? []).slice(0, 5));
 const favoriteLabel = computed(() => t(props.favorite ? 'jobs.card.removeFavorite' : 'jobs.card.saveFavorite'));
 const excerpt = computed(() => {

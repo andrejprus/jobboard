@@ -32,8 +32,13 @@ final readonly class PublicHomeQuery
             ->selectRaw('city AS name, country, COUNT(*) AS jobs_count')->groupBy('city', 'country')
             ->orderByDesc('jobs_count')->orderBy('city')->orderBy('country')->limit(8)->get();
 
+        $totals = (clone $available)->toBase()
+            ->selectRaw('COUNT(*) AS total_jobs, COUNT(DISTINCT company_id) AS total_hiring_companies')
+            ->first();
+
         return [
-            'total_jobs' => $available->count(),
+            'total_jobs' => (int) $totals->total_jobs,
+            'total_hiring_companies' => (int) $totals->total_hiring_companies,
             'latest_jobs' => $this->jobs->latestPublic(),
             'categories' => $categories,
             'companies' => $this->companies->hiring(),

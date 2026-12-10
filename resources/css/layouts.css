@@ -124,6 +124,8 @@
   }
 
   .job-search-columns {
+    --job-preview-available: 0;
+
     align-items: start;
   }
 
@@ -145,6 +147,12 @@
 
   .job-filter-group .form-choice {
     min-block-size: var(--ui-control-height);
+  }
+
+  .ui-dialog:has(.job-filter-form) .ui-dialog-footer {
+    position: sticky;
+    inset-block-end: 0;
+    background-color: var(--ui-color-surface);
   }
 
   .job-search-sidebar,
@@ -180,6 +188,10 @@
   }
 
   @container job-search (width >= 62rem) {
+    .job-search-columns {
+      --job-preview-available: 1;
+    }
+
     .job-search-columns[data-preview="true"] {
       grid-template-columns: minmax(var(--ui-grid-column-lg), 1fr) minmax(0, 2fr) minmax(var(--ui-layout-side-width), 1.15fr);
     }

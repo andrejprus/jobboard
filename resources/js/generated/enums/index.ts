@@ -11,6 +11,9 @@ export const AdminLevel = {
     Moderator: "moderator",
     Technical: "technical",
     Analyst: "analyst",
+    Translator: "translator",
+    TranslationReviewer: "translation_reviewer",
+    TranslationManager: "translation_manager",
 } as const;
 export type AdminLevel = (typeof AdminLevel)[keyof typeof AdminLevel];
 
@@ -78,6 +81,7 @@ export const BusinessModule = {
     Moderation: "moderation",
     Verification: "verification",
     Localization: "localization",
+    TranslationManagement: "translation-management",
     Settings: "settings",
     Security: "security",
     Audit: "audit",
@@ -387,6 +391,12 @@ export const LanguageProficiency = {
 } as const;
 export type LanguageProficiency = (typeof LanguageProficiency)[keyof typeof LanguageProficiency];
 
+export const LocaleDirection = {
+    LeftToRight: "ltr",
+    RightToLeft: "rtl",
+} as const;
+export type LocaleDirection = (typeof LocaleDirection)[keyof typeof LocaleDirection];
+
 export const LocationKind = {
     Country: "country",
     Region: "region",
@@ -682,6 +692,77 @@ export const TeamMemberRole = {
 } as const;
 export type TeamMemberRole = (typeof TeamMemberRole)[keyof typeof TeamMemberRole];
 
+export const TranslationDomain = {
+    Frontend: "frontend",
+    Backend: "backend",
+    Shared: "shared",
+    Enums: "enums",
+    Validation: "validation",
+    Emails: "emails",
+    Notifications: "notifications",
+    Documents: "documents",
+    Seo: "seo",
+    Vendor: "vendor",
+} as const;
+export type TranslationDomain = (typeof TranslationDomain)[keyof typeof TranslationDomain];
+
+export const TranslationExchangeFormat = {
+    Csv: "csv",
+    Xlsx: "xlsx",
+    Xliff: "xliff",
+    Zip: "zip",
+} as const;
+export type TranslationExchangeFormat = (typeof TranslationExchangeFormat)[keyof typeof TranslationExchangeFormat];
+
+export const TranslationPermission = {
+    View: "translations.view",
+    Create: "translations.create",
+    Edit: "translations.edit",
+    Review: "translations.review",
+    Approve: "translations.approve",
+    Publish: "translations.publish",
+    Restore: "translations.restore",
+    Import: "translations.import",
+    Export: "translations.export",
+    MachineTranslate: "translations.machine_translate",
+    ManageLanguages: "translations.manage_languages",
+    ManageGlossary: "translations.manage_glossary",
+    ManageProviders: "translations.manage_providers",
+    ManageSettings: "translations.manage_settings",
+} as const;
+export type TranslationPermission = (typeof TranslationPermission)[keyof typeof TranslationPermission];
+
+export const TranslationSource = {
+    LanguageFile: "language_file",
+    Manual: "manual",
+    Imported: "imported",
+    MachineTranslation: "machine_translation",
+    TranslationMemory: "translation_memory",
+} as const;
+export type TranslationSource = (typeof TranslationSource)[keyof typeof TranslationSource];
+
+export const TranslationStatus = {
+    Missing: "missing",
+    Draft: "draft",
+    MachineTranslated: "machine_translated",
+    NeedsReview: "needs_review",
+    Approved: "approved",
+    Published: "published",
+    Outdated: "outdated",
+    Rejected: "rejected",
+} as const;
+export type TranslationStatus = (typeof TranslationStatus)[keyof typeof TranslationStatus];
+
+export const TranslationTransition = {
+    Review: "review",
+    Approve: "approve",
+    Reject: "reject",
+    Publish: "publish",
+    Restore: "restore",
+    Reset: "reset",
+} as const;
+export type TranslationTransition = (typeof TranslationTransition)[keyof typeof TranslationTransition];
+
 export const UserAdminOperation = {
     Block: "block",
     Unblock: "unblock",
@@ -719,3 +800,12 @@ export const publicEnumChoices = {
 export const ApplicationStatusPipeline = [ApplicationStatus.Pending, ApplicationStatus.Viewed, ApplicationStatus.Reviewed, ApplicationStatus.Shortlisted, ApplicationStatus.Interview, ApplicationStatus.Offer, ApplicationStatus.OfferAccepted, ApplicationStatus.Hired, ApplicationStatus.Rejected, ApplicationStatus.Closed] as const;
 
 export const InterviewStatusUpcoming = [InterviewStatus.Invited, InterviewStatus.Accepted, InterviewStatus.RescheduleRequested] as const;
+
+export const translationTransitions = {
+    [TranslationTransition.Review]: { permission: TranslationPermission.Edit, statuses: [TranslationStatus.Draft, TranslationStatus.MachineTranslated] },
+    [TranslationTransition.Approve]: { permission: TranslationPermission.Approve, statuses: [TranslationStatus.NeedsReview] },
+    [TranslationTransition.Reject]: { permission: TranslationPermission.Review, statuses: [TranslationStatus.NeedsReview, TranslationStatus.Approved] },
+    [TranslationTransition.Publish]: { permission: TranslationPermission.Publish, statuses: [TranslationStatus.Approved] },
+    [TranslationTransition.Restore]: { permission: TranslationPermission.Restore, statuses: [TranslationStatus.Missing, TranslationStatus.Draft, TranslationStatus.MachineTranslated, TranslationStatus.NeedsReview, TranslationStatus.Approved, TranslationStatus.Published, TranslationStatus.Outdated, TranslationStatus.Rejected] },
+    [TranslationTransition.Reset]: { permission: TranslationPermission.Publish, statuses: [TranslationStatus.Missing, TranslationStatus.Draft, TranslationStatus.MachineTranslated, TranslationStatus.NeedsReview, TranslationStatus.Approved, TranslationStatus.Published, TranslationStatus.Outdated, TranslationStatus.Rejected] },
+} as const;

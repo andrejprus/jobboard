@@ -4,17 +4,17 @@ namespace App\Enums\Localization;
 
 use App\Enums\CandidateProfiles\JobSearchStatus;
 use App\Enums\CandidateProfiles\LanguageProficiency;
-use App\Enums\Resumes\ResumeTemplate;
-use App\Enums\Resumes\ResumeVisibility;
-use App\Enums\HasValues;
 use App\Enums\Jobs\JobSearchSort;
 use App\Enums\Jobs\JobWorkMode;
 use App\Enums\Jobs\SalaryPeriod;
+use App\Enums\Resumes\ResumeTemplate;
+use App\Enums\Resumes\ResumeVisibility;
+use ArchTech\Enums\Values;
 use BackedEnum;
 
 enum PublicEnumGroup: string
 {
-    use HasValues;
+    use Values;
 
     case JobSearchStatus = 'job_search_status';
     case JobSearchSort = 'job_search_sort';

@@ -14,6 +14,7 @@ BusinessModule::ContentManagement->mount('admin');
 BusinessModule::Geography->mount('admin');
 BusinessModule::JobCategories->mount('admin');
 BusinessModule::Localization->mount('admin');
+BusinessModule::TranslationManagement->mount('admin');
 BusinessModule::SystemHealth->mount('admin');
 BusinessModule::Security->mount('admin');
 BusinessModule::Audit->mount('admin');

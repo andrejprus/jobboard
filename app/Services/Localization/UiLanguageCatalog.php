@@ -24,9 +24,15 @@ final class UiLanguageCatalog
             $path = resource_path("js/localization/locales/{$locale}.json");
             $frontend = is_file($path) ? json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR) : [];
             $loader = app('translator')->getLoader();
-            $enums = ($loader instanceof PublishedTranslationManager ? $loader->filesOnly() : $loader)->load($locale, 'enums');
+            $files = $loader instanceof PublishedTranslationManager ? $loader->filesOnly() : $loader;
+            $enums = $files->load($locale, 'enums');
+            $translations = $files->load($locale, 'translations');
+            $frontendTranslations = [
+                'settings' => $translations['settings'] ?? [],
+                'fields' => Arr::only($translations['fields'] ?? [], ['fallback', 'localized_names']),
+            ];
 
-            return array_filter([...$frontend, ...Arr::dot(['enums' => $enums])], self::translated(...));
+            return array_filter([...$frontend, ...Arr::dot(['enums' => $enums, 'translations' => $frontendTranslations])], self::translated(...));
         });
     }
 

@@ -64,6 +64,8 @@ export const useLanguageStore = defineStore('language', () => {
     let load;
     let registryRequest;
     let selection;
+    let validation;
+    let lastValidation = 0;
     let inFlight;
     let preferenceWrite = Promise.resolve();
     const saved = savedLanguage();
@@ -85,22 +87,25 @@ export const useLanguageStore = defineStore('language', () => {
         setApiLocale(code);
     }
 
-    function rememberMessages(code, selectedGroups, entries) {
+    function rememberMessages(code, selectedGroups, entries, revisions = []) {
         const previous = catalogs.get(code);
-        const messages = { ...previous?.entries, ...entries };
+        const messages = Object.fromEntries(Object.entries(previous?.entries ?? {})
+            .filter(([key]) => !selectedGroups.includes(key.split('.')[0])));
+        Object.assign(messages, entries);
         i18n.global.setLocaleMessage(code, messageFunctions(messages, code));
-        catalogs.set(code, { groups: new Set([...(previous?.groups ?? []), ...selectedGroups]), entries: messages });
+        const versions = new Map(previous?.revisions);
+        for (const { group, revision } of revisions) versions.set(group, revision);
+        catalogs.set(code, { groups: new Set([...(previous?.groups ?? []), ...selectedGroups]), entries: messages, revisions: versions });
     }
 
-    async function fetchMessages(code, signal) {
-        const selectedGroups = missingGroups(code);
+    async function fetchMessages(code, signal, selectedGroups = missingGroups(code), fresh = false) {
         if (!selectedGroups.length) return;
-        const response = await localizationApi.translations(code, selectedGroups, signal);
+        const response = await localizationApi.translations(code, selectedGroups, signal, fresh);
         const result = response.data.data;
         const entries = result?.groups
             ? result.entries
             : { ...await bundledMessages(code, selectedGroups), ...result?.entries };
-        if (!signal.aborted) rememberMessages(code, selectedGroups, entries ?? {});
+        if (!signal.aborted) rememberMessages(code, selectedGroups, entries ?? {}, result?.group_revisions);
     }
 
     function updatePreference(user, code, signal) {
@@ -118,6 +123,7 @@ export const useLanguageStore = defineStore('language', () => {
         if (!has(code)) return Promise.resolve(false);
 
         selection?.abort();
+        validation?.abort();
         const controller = new AbortController();
         selection = controller;
         const user = account;
@@ -192,10 +198,33 @@ export const useLanguageStore = defineStore('language', () => {
     function refresh() {
         registryRequest?.abort();
         selection?.abort();
+        validation?.abort();
         pending.value = null;
         catalogs.clear();
         load = undefined;
         return initialize();
+    }
+
+    async function revalidate() {
+        const code = current.value;
+        if (selection || validation || !has(code) || Date.now() - lastValidation < 15_000) return;
+        const versions = catalogs.get(code)?.revisions;
+        if (!versions?.size) return;
+        const checkedGroups = groups.filter((group) => versions.has(group));
+        if (!checkedGroups.length) return;
+
+        const controller = new AbortController();
+        validation = controller;
+        lastValidation = Date.now();
+        try {
+            const response = await localizationApi.manifest(code, checkedGroups, controller.signal);
+            const updated = (response.data.data?.groups ?? [])
+                .filter(({ group, revision }) => checkedGroups.includes(group) && versions.get(group) !== revision)
+                .map(({ group }) => group);
+            if (!controller.signal.aborted) await fetchMessages(code, controller.signal, updated, true);
+        } finally {
+            validation = undefined;
+        }
     }
 
     async function prepare(requiredGroups, user = null) {
@@ -221,5 +250,5 @@ export const useLanguageStore = defineStore('language', () => {
         return message === key ? fallback?.replace?.(/\{([\w-]+)\}/gu, (token, name) => String(values[name] ?? token)) : message;
     }
 
-    return { languages, current, direction, pending, enabled, install, change, initialize, prepare, refresh, text };
+    return { languages, current, direction, pending, enabled, install, change, initialize, prepare, refresh, revalidate, text };
 });

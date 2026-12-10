@@ -45,7 +45,7 @@ final readonly class TranslationEntry
             return $this->latest?->source;
         }
         if ($this->publishedOverride !== null) {
-            return $this->latest?->source ?? TranslationSource::Imported;
+            return $this->latest->source ?? TranslationSource::Imported;
         }
 
         return $this->shippedText === null ? null : TranslationSource::LanguageFile;
@@ -54,7 +54,7 @@ final readonly class TranslationEntry
     public function countsAsTranslated(): bool
     {
         $text = $this->publicText();
-        if ($text === null) {
+        if ($text === null || ($this->publishedOverride !== null && $this->status() === TranslationStatus::Outdated)) {
             return false;
         }
 

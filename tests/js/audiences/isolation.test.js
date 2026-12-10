@@ -3,8 +3,7 @@
 //   - modules/admin, modules/candidate and modules/employer never import each other,
 //   - a layout imports only its own audience module, a module only its own layout,
 //   - components/** knows nothing about audiences, layouts or the registry,
-//   - modules/audiences (the registry) imports nothing, and every routes.js has no static import
-//     (so the public entry chunk never pulls a cabinet in).
+//   - the audience registry imports nothing, and route files lazy-load every cabinet view.
 // The scanner is itself tested below with synthetic violations, so a regex bug cannot make this vacuous.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -101,14 +100,15 @@ describe('audience isolation (the real tree)', () => {
         expect(offenders).toEqual([]);
     });
 
-    it('the audience registry has no import at all, and routes.js files have no static import (only lazy import() calls)', () => {
+    it('route files only import generated constants eagerly and keep views lazy', () => {
         const registry = read(path.join(JS, 'modules/audiences/index.js'));
         expect(registry).not.toMatch(/^\s*import\s/m);
         expect(specifiersOf(registry)).toEqual([]);
 
         for (const a of AUDIENCES) {
             const routes = read(path.join(JS, 'modules', a, 'routes.js'));
-            expect(routes, `${a}/routes.js`).not.toMatch(STATIC_IMPORT);
+            const withoutGeneratedConstants = routes.replace(/^import \{ TranslationPermission \} from '@\/generated\/enums';$/m, '');
+            expect(withoutGeneratedConstants, `${a}/routes.js`).not.toMatch(STATIC_IMPORT);
             expect(routes, `${a}/routes.js`).not.toMatch(/\bexport\s+.*\bfrom\b/);
             expect(specifiersOf(routes).length, `${a}/routes.js`).toBeGreaterThan(0);
         }

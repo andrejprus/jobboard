@@ -116,6 +116,16 @@ $schemas = array_map('schema', $core['schemas']);
 $publicEnumGroup = enumSchema(PublicEnumGroup::class);
 $schemas['PublicEnumGroupName']['properties']['group'] = $publicEnumGroup;
 $schemas['PublicEnumGroup']['properties']['group'] = $publicEnumGroup;
+$translationStatus = enumSchema(\App\Enums\TranslationManagement\TranslationStatus::class);
+$translationSource = enumSchema(\App\Enums\TranslationManagement\TranslationSource::class);
+$schemas['TranslationEntry']['properties']['domain'] = enumSchema(\App\Enums\TranslationManagement\TranslationDomain::class);
+$schemas['TranslationEntry']['properties']['status'] = $translationStatus;
+$schemas['TranslationEntry']['properties']['source'] = ['anyOf' => [$translationSource, ['type' => 'null']]];
+$translationRevision = &$schemas['TranslationRevisionResponse']['properties']['data']['properties'];
+$translationRevision['status'] = $translationStatus;
+$translationRevision['previous_status'] = $translationStatus;
+$translationRevision['source'] = $translationSource;
+unset($translationRevision);
 foreach (['PublicJob', 'EmployerJob'] as $name) {
     if (isset($schemas[$name]['properties']['status'])) {
         $schemas[$name]['properties']['status'] = enumSchema(\App\Enums\Jobs\JobStatus::class);

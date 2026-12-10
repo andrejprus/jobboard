@@ -15,6 +15,9 @@ const language = useLanguageStore()
 const auth = useAuthStore()
 language.install(app)
 router.beforeResolve((route) => language.prepare(routeLanguageGroups(route), auth.user))
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void language.revalidate().catch(() => undefined);
+});
 setSessionExpiredHandler(() => {
     auth.setUser(null);
     useFlashStore().push('auth.failure.expired', 'warning', true);

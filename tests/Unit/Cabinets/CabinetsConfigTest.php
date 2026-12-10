@@ -4,6 +4,7 @@ namespace Tests\Unit\Cabinets;
 
 use App\Enums\Identity\AdminLevel;
 use App\Enums\Identity\Cabinet;
+use App\Enums\Localization\TranslationPermission;
 use App\Models\Users\User;
 use App\Services\Identity\Cabinets;
 use Illuminate\Support\Facades\Gate;
@@ -18,6 +19,11 @@ class CabinetsConfigTest extends TestCase
         'admin.pii', 'admin.messages.review',
     ];
 
+    private function adminAbilities(): array
+    {
+        return [...self::ADMIN_ABILITIES, ...TranslationPermission::values()];
+    }
+
     private function user(string $role, bool $admin = false, ?string $level = null): User
     {
         return (new User)->forceFill(['id' => 1, 'role' => $role, 'is_admin' => $admin, 'admin_level' => $level]);
@@ -25,7 +31,7 @@ class CabinetsConfigTest extends TestCase
 
     public function test_the_admin_catalogue_holds_exactly_the_documented_abilities(): void
     {
-        $this->assertEqualsCanonicalizing(self::ADMIN_ABILITIES, config('cabinets.admin.abilities'));
+        $this->assertEqualsCanonicalizing($this->adminAbilities(), config('cabinets.admin.abilities'));
         $this->assertEqualsCanonicalizing(['admin.pii', 'admin.messages.review', 'admin.users.delete'], config('cabinets.admin.sensitive'));
     }
 
@@ -51,7 +57,7 @@ class CabinetsConfigTest extends TestCase
             $this->assertSame($abilities, array_values(array_unique($abilities)), $level->value);
         }
 
-        $this->assertEqualsCanonicalizing(self::ADMIN_ABILITIES, Cabinets::levelAbilities(AdminLevel::Owner));
+        $this->assertEqualsCanonicalizing($this->adminAbilities(), Cabinets::levelAbilities(AdminLevel::Owner));
 
         foreach ([AdminLevel::Moderator, AdminLevel::Technical, AdminLevel::Analyst] as $level) {
             $this->assertSame([], array_intersect(config('cabinets.admin.sensitive'), Cabinets::levelAbilities($level)), $level->value);
@@ -70,7 +76,7 @@ class CabinetsConfigTest extends TestCase
         $this->assertSame(config('cabinets.candidate.abilities'), Cabinets::abilitiesFor($this->user('seeker')));
         $this->assertSame(config('cabinets.employer.abilities'), Cabinets::abilitiesFor($this->user('employer')));
         $this->assertSame(Cabinets::levelAbilities(AdminLevel::Moderator), Cabinets::abilitiesFor($this->user('employer', true, 'moderator')));
-        $this->assertEqualsCanonicalizing(self::ADMIN_ABILITIES, Cabinets::abilitiesFor($this->user('seeker', true, 'owner')));
+        $this->assertEqualsCanonicalizing($this->adminAbilities(), Cabinets::abilitiesFor($this->user('seeker', true, 'owner')));
 
         // Fail closed: an admin without a (known) level and an account without a role hold nothing.
         $this->assertSame([], Cabinets::abilitiesFor($this->user('employer', true)));
@@ -90,7 +96,7 @@ class CabinetsConfigTest extends TestCase
         $owner = $this->user('employer', true, 'owner');
         $analyst = $this->user('employer', true, 'analyst');
 
-        foreach (self::ADMIN_ABILITIES as $ability) {
+        foreach ($this->adminAbilities() as $ability) {
             $this->assertTrue(Gate::forUser($owner)->allows($ability), $ability);
             $this->assertFalse(Gate::forUser($candidate)->allows($ability), $ability);
             $this->assertFalse(Gate::forUser($employer)->allows($ability), $ability);

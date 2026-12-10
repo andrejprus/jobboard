@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
@@ -5,6 +6,22 @@ import ts from 'typescript';
 const requiredLocales = ['de', 'en', 'es', 'et', 'fr', 'it', 'lt', 'lv', 'pl', 'pt', 'ru', 'uk'];
 const localeKey = /^[a-z][\w-]*(?:\.[\w-]+)+$/;
 const reservedSegments = new Set(['constructor', 'prototype', '__proto__']);
+
+export function phpCatalogs(root, catalogsOnly = false) {
+    const args = [path.join(import.meta.dirname, 'audit-php.php'), root];
+    if (catalogsOnly) args.push('--catalogs-only');
+    const result = spawnSync(process.env.PHP_BIN || 'php', args, { encoding: 'utf8' });
+    if (result.status !== 0) {
+        throw new Error(result.error?.message || result.stderr?.trim() || result.stdout?.trim()
+            || `Process ended with ${result.signal ?? result.status}`);
+    }
+    return JSON.parse(result.stdout);
+}
+
+export function phpFrontendEntries(messages) {
+    return Object.entries(messages ?? {}).filter(([key]) => key.startsWith('enums.') || key.startsWith('translations.settings.')
+        || key === 'translations.fields.fallback' || key === 'translations.fields.localized_names');
+}
 
 export function isLocaleKey(key) {
     return localeKey.test(key) && !key.split('.').some((segment) => reservedSegments.has(segment));

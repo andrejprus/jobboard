@@ -2,6 +2,8 @@
 
 namespace App\Enums\TranslationManagement;
 
+use App\Enums\Localization\TranslationPermission;
+
 enum TranslationTransition: string
 {
     case Review = 'review';
@@ -11,13 +13,14 @@ enum TranslationTransition: string
     case Restore = 'restore';
     case Reset = 'reset';
 
-    public function ability(): string
+    public function permission(): TranslationPermission
     {
         return match ($this) {
-            self::Review, self::Reject => 'translations.review',
-            self::Approve => 'translations.approve',
-            self::Publish, self::Reset => 'translations.publish',
-            self::Restore => 'translations.restore',
+            self::Review => TranslationPermission::Edit,
+            self::Reject => TranslationPermission::Review,
+            self::Approve => TranslationPermission::Approve,
+            self::Publish, self::Reset => TranslationPermission::Publish,
+            self::Restore => TranslationPermission::Restore,
         };
     }
 }

@@ -1,0 +1,47 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { signIn } from './helpers';
+
+test('manages glossary terms and searches memory from the admin panel on a narrow screen', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await signIn(page, 'admin', '/admin/translation-terminology');
+    await expect(page.getByRole('heading', { name: 'Translation terminology' })).toBeVisible();
+    await page.getByRole('combobox', { name: 'Target language' }).selectOption('lt');
+
+    await page.getByRole('button', { name: 'Add term' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Add term' });
+    await dialog.getByRole('combobox', { name: 'Source language' }).selectOption('en');
+    await dialog.getByRole('textbox', { name: 'Source term', exact: true }).fill('Interview panel');
+    await dialog.getByRole('textbox', { name: 'Preferred translation' }).fill('Pokalbio komisija');
+    await dialog.getByRole('textbox', { name: 'Notes' }).fill('Recruitment glossary browser fixture');
+    await dialog.getByRole('checkbox', { name: 'Required term' }).check();
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+
+    const glossary = page.getByRole('tabpanel', { name: 'Glossary' });
+    const row = glossary.getByRole('row').filter({ hasText: 'Interview panel' });
+    await expect(row.getByText('Pokalbio komisija', { exact: true })).toBeVisible();
+    await glossary.getByRole('searchbox', { name: 'Search terms' }).fill('INTERVIEW PANEL');
+    await glossary.getByRole('button', { name: 'Search', exact: true }).click();
+    await expect(row).toBeVisible();
+
+    await row.getByRole('button', { name: 'Edit', exact: true }).click();
+    const edit = page.getByRole('dialog', { name: 'Edit term' });
+    await edit.getByRole('textbox', { name: 'Preferred translation' }).fill('Atrankos komisija');
+    await edit.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(row.getByText('Atrankos komisija', { exact: true })).toBeVisible();
+
+    await row.getByRole('button', { name: 'Delete', exact: true }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(glossary.getByText('No matching glossary terms.').first()).toBeVisible();
+
+    await page.getByRole('tab', { name: 'Translation memory' }).click();
+    const memory = page.getByRole('tabpanel', { name: 'Translation memory' });
+    await memory.getByRole('textbox', { name: 'Find a reviewed translation' }).fill('No approved translation fixture');
+    await memory.getByRole('button', { name: 'Search', exact: true }).click();
+    await expect(memory.getByText('No reviewed translations match this text.').first()).toBeVisible();
+
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    const audit = await new AxeBuilder({ page }).include('main')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(audit.violations).toEqual([]);
+});

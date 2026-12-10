@@ -7,6 +7,8 @@ import { candidateRoutes } from '@/modules/candidate/routes'
 import { employerRoutes } from '@/modules/employer/routes'
 import { LEGACY_REDIRECTS, homePath, legacyTarget } from '@/modules/audiences'
 import { homeSectionHashes, legalDocuments } from '@/modules/public/nav'
+import { jobSearchFiltersHash } from '@/modules/jobs/utils/searchFilters'
+import { TranslationPermission } from '@/generated/enums'
 
 // meta.requiresAuth: any logged-in user; meta.cabinet: only users of that cabinet ('admin' |
 // 'employer' | 'candidate', implies auth, set once on the cabinet's root route and inherited by
@@ -108,6 +110,9 @@ export async function authGuard(to) {
     // another cabinet's area: back to the user's own home, with a one-time notice
     if (to.meta.cabinet && to.meta.cabinet !== auth.cabinet) return notAvailable(auth);
     if (to.meta.role && auth.user.role !== to.meta.role) return notAvailable(auth);
+    if (to.name === 'admin.dashboard') {
+        return !auth.can('admin.overview') && auth.can(TranslationPermission.View) ? { name: 'admin.translations' } : true;
+    }
 
     // an ability the server did not grant; the cabinet home itself is never ability-gated, so this cannot loop
     if (to.meta.ability && !auth.can(to.meta.ability)) return notAvailable(auth);
@@ -118,6 +123,7 @@ export async function authGuard(to) {
 export function scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition;
     if (to.name === 'home' && homeSectionHashes.includes(to.hash)) return { el: to.hash };
+    if (to.name === 'jobs' && to.hash === jobSearchFiltersHash) return false;
     // The vacancy page focuses and scrolls to these sections after its data loads.
     if (to.name === 'job-details' && ['#apply', '#report'].includes(to.hash)) return false;
     return { top: 0 };

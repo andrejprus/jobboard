@@ -2,6 +2,7 @@
 
 namespace App\Services\Localization;
 
+use App\Enums\Localization\LocaleDirection;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Arr;
@@ -14,6 +15,9 @@ use stdClass;
 
 final class ManagedLanguage
 {
+    /** @var array<string, string>|null */
+    private ?array $configuredFallbacks = null;
+
     public const CODE = '(?:[a-z]{2,3}(?:-[A-Za-z]{3}){0,3}|[a-z]{4,8})(?:-[A-Za-z]{4})?(?:-[A-Za-z]{2}|-[0-9]{3})?(?:-(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3})){0,2}';
 
     public const MAX_CODE_LENGTH = 42;
@@ -43,11 +47,11 @@ final class ManagedLanguage
         $language = array_shift($subtags);
         foreach ($subtags as $subtag) {
             if (preg_match('/\A[a-z]{4}\z/', $subtag)) {
-                return in_array($subtag, self::RTL_SCRIPTS, true) ? 'rtl' : 'ltr';
+                return in_array($subtag, self::RTL_SCRIPTS, true) ? LocaleDirection::RightToLeft->value : LocaleDirection::LeftToRight->value;
             }
         }
 
-        return in_array($language, self::RTL_LANGUAGES, true) ? 'rtl' : 'ltr';
+        return in_array($language, self::RTL_LANGUAGES, true) ? LocaleDirection::RightToLeft->value : LocaleDirection::LeftToRight->value;
     }
 
     public function adminCatalog(): Collection
@@ -58,7 +62,8 @@ final class ManagedLanguage
     public function publicCatalog(int $page): Paginator
     {
         return DB::table('managed_languages')->where('active', true)
-            ->orderByDesc('is_default')->orderBy('code')->simplePaginate(50, ['code', 'name', 'is_default'], page: $page);
+            ->orderByDesc('is_default')->orderBy('sort_order')->orderBy('code')
+            ->simplePaginate(50, ['code', 'name', 'native_name', 'labels', 'is_default', 'direction'], page: $page);
     }
 
     public function requireAvailable(string $locale, bool $public = false): void
@@ -82,7 +87,9 @@ final class ManagedLanguage
         $this->requireAvailable($locale, public: true);
 
         if ($groups !== null) {
-            return $this->groupedPayload($locale, $groups);
+            $payload = $this->groupedPayload($locale, $groups);
+
+            return [...$payload, 'group_revisions' => $this->groupRevisions((array) $payload['entries'], $groups)];
         }
 
         $payload = $this->translationPayload($locale);
@@ -109,8 +116,18 @@ final class ManagedLanguage
 
         $entries = [];
         foreach ($catalogs as $code => $catalog) {
-            $overrides = array_filter($this->entries($versions->get($code)), UiLanguageCatalog::translated(...));
+            $overrides = EnumTranslationRegistry::canonicalizeLegacyOverrides(
+                array_filter($this->entries($versions->get($code)), UiLanguageCatalog::translated(...)),
+            );
             $entries = array_replace($entries, $catalog, array_intersect_key($overrides, $publicKeys));
+        }
+
+        if (in_array('enums', $groups, true)) {
+            foreach (EnumTranslationRegistry::publicLegacyAliases() as $legacy => $canonical) {
+                if (isset($entries[$canonical])) {
+                    $entries[$legacy] = $entries[$canonical];
+                }
+            }
         }
 
         return [
@@ -120,17 +137,30 @@ final class ManagedLanguage
     }
 
     /** @return list<string> */
-    public function fallbacks(string $locale, ?string $default = null): array
+    public function fallbacks(string $locale, ?string $default = null, ?array $configured = null): array
     {
         $codes = ['en', config('app.fallback_locale'), $default];
+        $configured ??= $this->configuredFallbacks ??= DB::table('managed_languages')->where('active', true)->whereNotNull('fallback_locale')
+            ->pluck('fallback_locale', 'code')->all();
+        $explicit = [];
+        for ($entry = $locale; isset($configured[$entry]) && ! isset($explicit[$entry]); $entry = $configured[$entry]) {
+            $explicit[$entry] = $configured[$entry];
+        }
         $parent = '';
         foreach (explode('-', $locale) as $subtag) {
             $parent = $parent === '' ? $subtag : $parent.'-'.$subtag;
             $codes[] = $parent;
         }
+        array_pop($codes);
+        $codes = [...$codes, ...array_reverse(array_values($explicit)), $locale];
 
         // A selected locale takes precedence if it also appears as a configured fallback.
         return array_values(array_reverse(array_unique(array_reverse(array_filter($codes, 'is_string')))));
+    }
+
+    public function clearFallbackCache(): void
+    {
+        $this->configuredFallbacks = null;
     }
 
     /**
@@ -140,7 +170,9 @@ final class ManagedLanguage
     public function publicOverrides(array $locales): Collection
     {
         return $this->latestVersions(collect($locales), public: true)
-            ->map(fn (stdClass $version): array => array_filter($this->entries($version), self::validTranslationKey(...), ARRAY_FILTER_USE_KEY))
+            ->map(fn (stdClass $version): array => EnumTranslationRegistry::canonicalizeLegacyOverrides(
+                array_filter($this->entries($version), self::validTranslationKey(...), ARRAY_FILTER_USE_KEY),
+            ))
             ->filter();
     }
 
@@ -162,11 +194,12 @@ final class ManagedLanguage
     /** @param Collection<string, array> $overrides */
     public function configureTranslator(Translator $translator, string $locale, ?string $default, Collection $overrides): void
     {
+        $fallbacks = $this->fallbacks($locale, $default);
         $translator->determineLocalesUsing(fn (array $locales): array => array_reverse(
-            $this->fallbacks($locales[0] ?? $locale, $default),
+            ($locales[0] ?? $locale) === $locale ? $fallbacks : $this->fallbacks($locales[0], $default),
         ));
 
-        app(PublishedTranslationLoader::class)->prime($this->fallbacks($locale, $default), $overrides);
+        app(PublishedTranslationLoader::class)->prime($fallbacks, $overrides);
     }
 
     private function translationPayload(string $locale, ?int $number = null): array
@@ -205,16 +238,24 @@ final class ManagedLanguage
         $this->requireAvailable($locale, public: true);
         $groups ??= $this->ui->groups();
         $payload = $this->groupedPayload($locale, $groups);
-        $entries = (array) $payload['entries'];
+
+        return ['locale' => $locale, 'version' => $payload['version'], 'groups' => $this->groupRevisions((array) $payload['entries'], $groups)];
+    }
+
+    /** @param array<string, string> $entries @param list<string> $groups */
+    private function groupRevisions(array $entries, array $groups): array
+    {
+        $catalogs = array_fill_keys($groups, []);
+        foreach ($entries as $key => $entry) {
+            $catalogs[Str::before($key, '.')][$key] = $entry;
+        }
         $versions = [];
-        foreach ($groups as $group) {
-            $prefix = $group.'.';
-            $lines = array_filter($entries, static fn (string $key): bool => str_starts_with($key, $prefix), ARRAY_FILTER_USE_KEY);
+        foreach ($catalogs as $group => $lines) {
             ksort($lines);
             $versions[] = ['group' => $group, 'revision' => hash('sha256', json_encode($lines, JSON_THROW_ON_ERROR))];
         }
 
-        return ['locale' => $locale, 'version' => $payload['version'], 'groups' => $versions];
+        return $versions;
     }
 
     public function coverage(stdClass $language): array
@@ -267,7 +308,10 @@ final class ManagedLanguage
             $catalog[$group] = $files->load($locale, $group);
         }
 
-        return array_filter(Arr::dot($catalog), 'is_string');
+        $entries = array_filter(Arr::dot($catalog), UiLanguageCatalog::translated(...));
+        unset($entries['validation.custom.attribute-name.rule-name']);
+
+        return $entries;
     }
 
     private function coverageFor(stdClass $language, array $baseline, array $available): array
@@ -277,6 +321,13 @@ final class ManagedLanguage
         return [
             'code' => $language->code, 'name' => $language->name,
             'active' => (bool) $language->active, 'is_default' => (bool) $language->is_default,
+            'native_name' => $language->native_name ?? null,
+            'direction' => $language->direction ?? null,
+            'fallback_locale' => $language->fallback_locale ?? null,
+            'sort_order' => (int) ($language->sort_order ?? 0),
+            'is_required' => (bool) ($language->is_required ?? false),
+            'activated_at' => $language->activated_at ?? null,
+            'labels' => isset($language->labels) ? json_decode($language->labels, true, flags: JSON_THROW_ON_ERROR) : [],
             'translation_percent' => round(100 * (1 - count($missing) / max(1, count($baseline))), 1),
             'missing' => array_keys($missing),
         ];

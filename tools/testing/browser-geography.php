@@ -12,7 +12,7 @@ return [
     ],
     'LT/cities.json' => [
         ['country_code' => 'LT', 'region_code' => 'LT-VL', 'name' => 'Vilnius', 'type' => 'city',
-            'source' => 'fixture', 'external_id' => 'vilnius'],
+            'source' => 'fixture', 'external_id' => 'vilnius', 'latitude' => 54.6872, 'longitude' => 25.2797],
         ['country_code' => 'LT', 'region_code' => 'LT-SA', 'name' => 'Šiauliai', 'type' => 'city',
             'source' => 'fixture', 'external_id' => 'siauliai'],
     ],

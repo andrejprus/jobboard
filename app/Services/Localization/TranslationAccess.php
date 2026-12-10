@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\DB;
 
 final class TranslationAccess
 {
+    /** @var array<int, object|null> */
+    private array $grants = [];
+
     public static function allows(User $actor, string $locale, ?string $domain = null): bool
     {
         if (! $actor->can(TranslationPermission::View->value)) {
@@ -19,8 +22,7 @@ final class TranslationAccess
             return true;
         }
 
-        $userId = $actor->id;
-        $grant = once(static fn () => DB::table('translator_grants')->where('user_id', $userId)->first());
+        $grant = app(self::class)->grant($actor->id);
         if ($grant === null) {
             return false;
         }
@@ -35,5 +37,19 @@ final class TranslationAccess
     public static function assert(User $actor, string $locale, ?string $domain = null): void
     {
         abort_unless(self::allows($actor, $locale, $domain), 403);
+    }
+
+    public function clear(): void
+    {
+        $this->grants = [];
+    }
+
+    private function grant(int $userId): ?object
+    {
+        if (! array_key_exists($userId, $this->grants)) {
+            $this->grants[$userId] = DB::table('translator_grants')->where('user_id', $userId)->first();
+        }
+
+        return $this->grants[$userId];
     }
 }

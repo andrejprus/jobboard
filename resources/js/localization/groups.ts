@@ -3,7 +3,7 @@ import type { RouteLocationNormalized } from 'vue-router';
 const common = ['common', 'components', 'navigation', 'errors', 'editor', 'jobs', 'offers'];
 
 const dashboards: Readonly<Record<string, readonly string[] | undefined>> = {
-    admin: ['admin', 'dashboard', 'auth', 'candidate', 'company', 'geography', 'settings'],
+    admin: ['admin', 'dashboard', 'auth', 'candidate', 'company', 'geography', 'settings', 'translations'],
     candidate: ['candidate', 'dashboard', 'auth', 'company', 'interviews', 'geography', 'applications', 'resumes', 'messages', 'notifications', 'settings', 'enums'],
     employer: ['employer', 'dashboard', 'auth', 'candidate', 'company', 'jobForm', 'interviews', 'geography', 'applications', 'messages', 'notifications', 'settings', 'resumes'],
 };
@@ -28,7 +28,10 @@ export function routeLanguageGroups(route: Pick<RouteLocationNormalized, 'name' 
     const audience = typeof route.meta.cabinet === 'string' ? dashboards[route.meta.cabinet] : undefined;
     const page = audience ?? (typeof route.name === 'string' ? publicGroups[route.name] : undefined) ?? ['auth', 'geography'];
 
-    return [...new Set([...common, ...page, ...(route.name === 'candidate.jobs' ? jobSearchGroups : []), ...(route.name === 'admin.translations' ? ['enums'] : [])])];
+    const enumRoutes = ['admin.translations', 'admin.users', 'admin.languages', 'admin.translation-terminology'];
+    const enumGroups = typeof route.name === 'string' && enumRoutes.includes(route.name) ? ['enums'] : [];
+
+    return [...new Set([...common, ...page, ...(route.name === 'candidate.jobs' ? jobSearchGroups : []), ...enumGroups])];
 }
 
 export const commonLanguageGroups = [...common, 'auth', 'geography'];

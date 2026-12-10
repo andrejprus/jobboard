@@ -90,6 +90,12 @@ foreach (glob($root.'/lang/*', GLOB_ONLYDIR) as $directory) {
     $catalogs[$locale] = $messages;
 }
 
+if (in_array('--catalogs-only', $argv, true)) {
+    echo json_encode(compact('catalogs', 'errors', 'findings'), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), "\n";
+
+    exit(0);
+}
+
 $english = $catalogs['en'] ?? [];
 $frameworkKeys = [];
 foreach (glob(dirname(__DIR__, 2).'/vendor/laravel/framework/src/Illuminate/Translation/lang/en/*.php') as $path) {

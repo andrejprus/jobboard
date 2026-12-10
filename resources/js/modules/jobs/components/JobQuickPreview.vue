@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, shallowRef, watch } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -10,11 +10,17 @@ import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
 import type { PublicJob } from '@/types/openapi.generated';
 import { publicJobs } from '../api/publicJobs';
+import { formatJobSalary, jobWorkLabels } from '../utils/jobPresentation';
 
 const props = defineProps<{ slug: string }>();
 const emit = defineEmits<{ close: [] }>();
-const { text: t } = useLanguageStore();
+const language = useLanguageStore();
+const { text: t } = language;
+const heading = ref<HTMLElement>();
+defineExpose({ focus: () => heading.value?.focus() });
 const job = shallowRef<PublicJob>();
+const pay = computed(() => formatJobSalary(job.value?.form?.salary, job.value?.salary_range, job.value?.currency, language.current, t));
+const work = computed(() => jobWorkLabels(job.value?.type, job.value?.form?.work_format, t));
 const error = ref('');
 const pending = ref(true);
 const retry = ref(0);
@@ -38,7 +44,7 @@ watch([() => props.slug, retry], async ([slug], _, onCleanup) => {
 <template>
     <aside class="job-quick-preview job-search-panel" aria-labelledby="job-preview-heading">
         <div class="flex items-start justify-between gap-2">
-            <h2 id="job-preview-heading" class="text-card-title">{{ t('jobs.search.preview') }}</h2>
+            <h2 id="job-preview-heading" ref="heading" tabindex="-1" class="text-card-title">{{ t('jobs.search.preview') }}</h2>
             <UiIconButton variant="ghost" size="sm" :label="t('common.ui.close')" @click="emit('close')"><UiIcon name="close" /></UiIconButton>
         </div>
         <StateBlock v-if="pending" state="loading" />
@@ -50,8 +56,8 @@ watch([() => props.slug, retry], async ([slug], _, onCleanup) => {
             </div>
             <ul class="flex flex-wrap gap-2" role="list">
                 <li v-if="job.location"><UiBadge :label="job.location">{{ job.location }}</UiBadge></li>
-                <li v-if="job.type"><UiBadge variant="info">{{ job.type }}</UiBadge></li>
-                <li v-if="job.salary_range"><UiBadge variant="success">{{ job.salary_range }}</UiBadge></li>
+                <li v-for="label in work" :key="label"><UiBadge variant="info">{{ label }}</UiBadge></li>
+                <li v-if="pay"><UiBadge variant="success">{{ pay }}</UiBadge></li>
             </ul>
             <p class="whitespace-pre-line text-sm text-secondary">{{ job.form?.summary || richTextPlain(job.form?.description || job.description).slice(0, 1200) }}</p>
             <UiButton :to="{ name: 'job-details', params: { slug: job.slug } }">{{ t('jobs.ui.view-details') }}</UiButton>

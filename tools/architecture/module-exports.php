@@ -14,6 +14,7 @@ use App\Enums\CandidateProfiles\JobSearchStatus;
 use App\Enums\CandidateProfiles\LanguageProficiency;
 use App\Enums\Companies\CompanyVerificationStatus;
 use App\Enums\Identity\AdminLevel;
+use App\Enums\Localization\TranslationPermission;
 use App\Enums\Identity\Cabinet;
 use App\Enums\Identity\UserRole;
 use App\Enums\Interviews\InterviewStatus;
@@ -71,7 +72,10 @@ use App\Services\Identity\BrowserSessions;
 use App\Services\Integrations\CareerFileStorage;
 use App\Services\JobCategories\ReferenceCatalog;
 use App\Services\Jobs\JobDrafts;
+use App\Services\Localization\EnumTranslationRegistry;
 use App\Services\Localization\ManagedLanguage;
+use App\Services\Localization\TranslationAccess;
+use App\Services\Localization\UiLanguageCatalog;
 use App\Services\Notifications\CandidateActivity;
 use App\Services\Notifications\RecruitmentActivity;
 use App\Services\Recruitment\RecruitmentScope;
@@ -124,7 +128,7 @@ return [
     RecruitmentStage::class => ['JobOffers'],
     TransitionApplicationStage::class => ['JobOffers'],
     AdminHistory::class => ['Candidates', 'Companies', 'Jobs', 'Moderation', 'Users'],
-    AuditLogger::class => ['Applications', 'Candidates', 'Companies', 'ContentManagement', 'Geography', 'JobCategories', 'Jobs', 'Localization', 'Moderation', 'Settings', 'Skills', 'Users', 'Verification'],
+    AuditLogger::class => ['Applications', 'Candidates', 'Companies', 'ContentManagement', 'Geography', 'JobCategories', 'Jobs', 'Localization', 'Moderation', 'Settings', 'Skills', 'TranslationManagement', 'Users', 'Verification'],
     MetaSanitizer::class => ['Security'],
     PreferenceRanking::class => ['Jobs'],
     DirectoryPreferenceFilters::class => ['Candidates'],
@@ -155,7 +159,7 @@ return [
     CareerFileStorage::class => ['CandidateProfiles', 'Certifications'],
     NativeReferences::class => ['Candidates', 'Jobs', 'Skills'],
     ReferenceCatalog::class => ['Administration', 'AtsPipeline', 'CandidateMatching', 'CandidateProfiles', 'Candidates', 'Jobs', 'JobOffers'],
-    ManagedLanguage::class => ['Applications', 'Candidates', 'Identity', 'JobCategories', 'JobOffers', 'Reports', 'Resumes'],
+    ManagedLanguage::class => ['Applications', 'Candidates', 'Identity', 'JobCategories', 'JobOffers', 'Reports', 'Resumes', 'TranslationManagement'],
     JobDiscovery::class => ['Candidates'],
     ScreeningQuestions::class => ['Applications'],
     SearchTerms::class => ['Candidates'],
@@ -169,7 +173,11 @@ return [
     SecurityEventRecorder::class => ['Identity', 'Users'],
     SecurityEventType::class => ['Identity', 'Users'],
     BrowserSessions::class => ['Users'],
-    AdminLevel::class => ['Users'],
+    AdminLevel::class => ['Localization', 'Users'],
+    EnumTranslationRegistry::class => ['TranslationManagement'],
+    TranslationAccess::class => ['TranslationManagement'],
+    TranslationPermission::class => ['TranslationManagement'],
+    UiLanguageCatalog::class => ['TranslationManagement'],
     Cabinet::class => ['Candidates', 'Users'],
     CandidatePrivacy::class => ['CandidateProfiles', 'Candidates', 'Jobs', 'Users'],
     ProfileSkills::class => ['CandidateProfiles'],

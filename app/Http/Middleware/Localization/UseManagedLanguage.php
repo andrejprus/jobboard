@@ -4,6 +4,7 @@ namespace App\Http\Middleware\Localization;
 
 use App\Services\Localization\ManagedLanguage;
 use App\Services\Localization\PublishedTranslationLoader;
+use App\Services\Localization\TranslationAccess;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -39,7 +40,9 @@ final class UseManagedLanguage
             return $response;
         } finally {
             Lang::setLoaded([]);
+            $this->languages->clearFallbackCache();
             app(PublishedTranslationLoader::class)->clear();
+            app(TranslationAccess::class)->clear();
             Lang::determineLocalesUsing(static fn (array $locales): array => $locales);
             app()->setLocale($previous);
         }

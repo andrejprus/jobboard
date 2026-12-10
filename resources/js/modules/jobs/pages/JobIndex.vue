@@ -18,11 +18,12 @@ import JobFilterChips from '../components/JobFilterChips.vue';
 import JobFilterDrawer from '../components/JobFilterDrawer.vue';
 import JobFilters from '../components/JobFilters.vue';
 import JobList from '@/components/jobs/JobList.vue';
+import JobSearchEmptyState from '@/components/jobs/JobSearchEmptyState.vue';
 import JobQuickPreview from '../components/JobQuickPreview.vue';
 import JobResultsHeader from '../components/JobResultsHeader.vue';
 import JobSearchBar from '../components/JobSearchBar.vue';
 import SavedSearchDialog from '../components/SavedSearchDialog.vue';
-import { listFilters, searchPage, searchQuery, searchSelection, withoutFilter, type FilterKey, type FilterLabels, type SearchParams, type SearchSelection, type SearchSort } from '../utils/searchFilters';
+import { activeFilterLabels, hasFilters, jobSearchFiltersHash, jobSearchFiltersId, listFilters, searchPage, searchQuery, searchSelection, withoutFilter, type FilterKey, type FilterLabels, type SearchParams, type SearchSelection, type SearchSort } from '../utils/searchFilters';
 
 type Listing = PublicJob & { is_favorite?: boolean };
 
@@ -30,11 +31,17 @@ const props = defineProps<{ candidate?: boolean }>();
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
-const { text: t } = useLanguageStore();
+const language = useLanguageStore();
+const { text: t } = language;
 const drawer = ref(false);
+const filterTrigger = ref<HTMLElement>();
+const filterPanel = ref<HTMLElement>();
+const columns = ref<HTMLElement>();
+const previewPanel = ref<InstanceType<typeof JobQuickPreview>>();
+const widePreview = ref(false);
 const saveOpen = ref(false);
 const notice = ref(false);
-const labels = ref<FilterLabels>({});
+const labels = shallowRef<FilterLabels>({});
 const filters = shallowRef<SearchSelection>(searchSelection(route.query));
 const page = computed(() => searchPage(route.query));
 const preview = computed(() => typeof route.query.preview === 'string' ? route.query.preview : undefined);
@@ -42,28 +49,61 @@ const jobs = shallowRef<Listing[]>([]);
 const meta = shallowRef<PageMeta>({});
 const loading = ref(true);
 const error = ref('');
-const fieldErrors = ref<string[]>([]);
+const fieldErrors = shallowRef<ReturnType<typeof validationErrors>>({});
+const fieldMessages = computed(() => [...new Set(Object.values(fieldErrors.value).flat())]);
 const retry = ref(0);
 const previewTrigger = shallowRef<HTMLElement>();
 const sort = computed<SearchSort>({
     get: () => filters.value.sort ?? JobSearchSort.Relevance,
     set: (value) => apply({ ...filters.value, sort: value === JobSearchSort.Relevance ? undefined : value }),
 });
-const visiblePreview = computed(() => !loading.value && !error.value && jobs.value.some((job) => job.slug === preview.value)
+const visiblePreview = computed(() => widePreview.value && !loading.value && !error.value && jobs.value.some((job) => job.slug === preview.value)
     ? preview.value : undefined);
 const canSave = computed(() => props.candidate || auth.isSeeker || !auth.isAuthenticated);
 
+watch(columns, (element, _, onCleanup) => {
+    if (!element) return;
+    const observed = element;
+    function measure() {
+        widePreview.value = getComputedStyle(observed).getPropertyValue('--job-preview-available').trim() === '1';
+        if (drawer.value && !filterTrigger.value?.getClientRects().length) {
+            drawer.value = false;
+            void nextTick(() => filterPanel.value?.focus());
+        }
+    }
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    onCleanup(() => observer.disconnect());
+}, { flush: 'post' });
+
+watch([() => route.hash, filterTrigger, filterPanel], ([hash, trigger, panel]) => {
+    if (hash !== jobSearchFiltersHash || !trigger || !panel) return;
+    if (trigger.getClientRects().length) {
+        drawer.value = true;
+    } else {
+        panel.focus({ preventScroll: true });
+        panel.scrollIntoView({ block: 'start' });
+    }
+}, { flush: 'post' });
+
 watch(() => JSON.stringify(searchSelection(route.query)), (serialized) => {
     filters.value = JSON.parse(serialized) as SearchSelection;
+    labels.value = activeFilterLabels(filters.value, {}, labels.value);
     notice.value = false;
 });
 
-watch([filters, page, retry, () => props.candidate], async ([selection, currentPage, revision, candidate], _, onCleanup) => {
+function updateLabels(resolved: FilterLabels) {
+    labels.value = activeFilterLabels(filters.value, resolved, labels.value);
+}
+
+watch([filters, page, retry, () => props.candidate, () => language.current], async ([selection, currentPage, revision, candidate], _, onCleanup) => {
     const controller = new AbortController();
     onCleanup(() => controller.abort());
     loading.value = true;
     error.value = '';
-    fieldErrors.value = [];
+    fieldErrors.value = {};
     const params: SearchParams = { ...selection, page: currentPage };
 
     try {
@@ -78,7 +118,7 @@ watch([filters, page, retry, () => props.candidate], async ([selection, currentP
     } catch (reason) {
         if (!controller.signal.aborted) {
             error.value = errorMessage(reason, t('jobs.store.listFailed'));
-            fieldErrors.value = [...new Set(Object.values(validationErrors(reason)).flat())];
+            fieldErrors.value = validationErrors(reason);
         }
     } finally {
         if (!controller.signal.aborted) loading.value = false;
@@ -86,8 +126,23 @@ watch([filters, page, retry, () => props.candidate], async ([selection, currentP
 }, { immediate: true });
 
 function apply(selection: SearchSelection) {
-    drawer.value = false;
-    void router.push({ path: route.path, query: searchQuery(selection) });
+    if (drawer.value) changeDrawer(false);
+    return router.push({ path: route.path, query: searchQuery(selection) });
+}
+
+async function reset() {
+    const fromDrawer = drawer.value;
+    await apply({});
+    if (!fromDrawer) focusResults();
+}
+
+function focusResults() {
+    document.getElementById('job-search-results')?.focus();
+}
+
+function changeDrawer(open: boolean) {
+    drawer.value = open;
+    if (!open) void nextTick(() => filterTrigger.value?.querySelector('button')?.focus());
 }
 
 function remove(key: FilterKey, value?: string) {
@@ -108,12 +163,14 @@ async function changePreview(slug?: string) {
     const target = slug === preview.value ? undefined : slug;
     await router.push({ path: route.path, query: searchQuery(filters.value, page.value, target) });
     await nextTick();
-    if (!target) previewTrigger.value?.focus();
+    if (target) previewPanel.value?.focus();
+    else if (previewTrigger.value?.isConnected) previewTrigger.value.focus();
+    else focusResults();
 }
 
 async function goToPage(next: number) {
     await router.push({ path: route.path, query: searchQuery(filters.value, next) });
-    document.getElementById('job-search-results')?.scrollIntoView?.({ block: 'start' });
+    focusResults();
 }
 </script>
 
@@ -126,9 +183,9 @@ async function goToPage(next: number) {
                     <UiIcon name="favorites" size="button" />{{ t('candidate.ui.save-search') }}
                 </UiButton>
             </div>
-            <JobSearchBar :keyword="filters.q ?? ''" @search="apply({ ...filters, q: $event || undefined })" />
-            <JobFilterChips :filters="filters" :labels="labels" @remove="remove" @reset="apply({})" />
-            <div class="job-filter-trigger">
+            <JobSearchBar :keyword="filters.q ?? ''" :errors="fieldErrors.q" @search="apply({ ...filters, q: $event || undefined })" />
+            <JobFilterChips :filters="filters" :labels="labels" @remove="remove" @reset="reset" />
+            <div ref="filterTrigger" class="job-filter-trigger">
                 <UiButton variant="secondary" :aria-expanded="drawer" @click="drawer = true">
                     <UiIcon name="filters" size="button" />{{ t('home.search.filters') }}
                 </UiButton>
@@ -139,31 +196,27 @@ async function goToPage(next: number) {
             </p>
         </header>
 
-        <div class="job-search-columns mt-5" :data-preview="Boolean(visiblePreview)">
-            <aside class="job-search-sidebar job-search-panel" :aria-label="t('home.search.filters')">
+        <div ref="columns" class="job-search-columns mt-5" :data-preview="Boolean(visiblePreview)">
+            <aside :id="jobSearchFiltersId" ref="filterPanel" tabindex="-1" class="job-search-sidebar job-search-panel" :aria-label="t('home.search.filters')">
                 <h2 class="mb-4 text-card-title">{{ t('home.search.filters') }}</h2>
-                <JobFilters v-if="!drawer" :filters="filters" @apply="apply" @labels="labels = $event" />
+                <JobFilters v-if="!drawer" :filters="filters" :errors="fieldErrors" @apply="apply" @labels="updateLabels" />
             </aside>
 
             <section class="min-w-0 space-y-4" aria-labelledby="job-search-results">
                 <JobResultsHeader v-model="sort" :total="loading || error ? null : meta.total ?? 0"
                     :salary-comparable="Boolean(filters.salary_currency && filters.salary_period)" />
                 <StateBlock v-if="loading" state="loading" :title="t('jobs.search.loading')" />
-                <StateBlock v-else-if="error" state="error" :message="error" :action-label="fieldErrors.length ? '' : t('jobs.search.retry')" @action="retry += 1">
+                <StateBlock v-else-if="error" state="error" :message="error" :action-label="fieldMessages.length ? '' : t('jobs.search.retry')" @action="retry += 1">
                     <p>{{ error }}</p>
-                    <ul v-if="fieldErrors.length" class="mt-2 space-y-1">
-                        <li v-for="message in fieldErrors" :key="message">{{ message }}</li>
+                    <ul v-if="fieldMessages.length" class="mt-2 space-y-1">
+                        <li v-for="message in fieldMessages" :key="message">{{ message }}</li>
                     </ul>
-                    <template v-if="fieldErrors.length" #action>
-                        <UiButton variant="secondary" @click="apply({})">{{ t('jobs.search.reset') }}</UiButton>
+                    <template v-if="fieldMessages.length" #action>
+                        <UiButton variant="secondary" @click="reset">{{ t('jobs.search.reset') }}</UiButton>
                     </template>
                 </StateBlock>
-                <StateBlock v-else-if="!jobs.length" :title="t('jobs.search.empty')" :message="t('candidate.discovery.searchHint')">
-                    <template v-if="Object.keys(filters).length" #action>
-                        <UiButton variant="secondary" @click="apply({})">{{ t('jobs.search.reset') }}</UiButton>
-                    </template>
-                </StateBlock>
-                <JobList v-else :jobs="jobs" :preview="visiblePreview" quick-preview @preview="changePreview" />
+                <JobSearchEmptyState v-else-if="!jobs.length" :filtered="hasFilters(filters)" @reset="reset" />
+                <JobList v-else :jobs="jobs" :preview="visiblePreview" :quick-preview="widePreview" @preview="changePreview" />
 
                 <div v-if="!loading && !error && (meta.last_page ?? 1) > 1" class="space-y-2">
                     <p class="text-center text-sm text-secondary">{{ t('jobs.search.page', undefined, { page, total: meta.last_page }) }}</p>
@@ -173,10 +226,10 @@ async function goToPage(next: number) {
                 </div>
             </section>
 
-            <JobQuickPreview v-if="visiblePreview" :slug="visiblePreview" @close="changePreview()" />
+            <JobQuickPreview v-if="visiblePreview" ref="previewPanel" :slug="visiblePreview" @close="changePreview()" />
         </div>
-        <JobFilterDrawer v-model:open="drawer">
-            <JobFilters v-if="drawer" :filters="filters" @apply="apply" @labels="labels = $event" />
+        <JobFilterDrawer :open="drawer" :filtered="hasFilters(filters)" @update:open="changeDrawer" @reset="reset">
+            <JobFilters v-if="drawer" :filters="filters" :errors="fieldErrors" external-submit @apply="apply" @labels="updateLabels" />
         </JobFilterDrawer>
         <SavedSearchDialog v-model:open="saveOpen" :filters="filters" :candidate="Boolean(candidate || auth.isSeeker)" :redirect="route.fullPath"
             @saved="notice = true" />

@@ -27,15 +27,18 @@ jobs:
           coverage: none
           tools: composer:v2
       - run: composer install --no-interaction --prefer-dist
+      - run: composer audit --locked --abandoned=report --no-interaction
       - name: Configure Laravel test environment
         run: |
           cp .env.example .env
           php artisan key:generate --env=testing --force
       - run: npm ci --strict-peer-deps --ignore-scripts
+      - run: npm audit --omit=dev
       - run: npm run lint
       - run: npm run check:format
       - run: npm run audit:dependencies
       - run: composer enums:check
+      - run: php artisan enums:check
       - run: npm run check:types
       - run: composer validation:check
       - run: python3 -m unittest discover -s tools/geography -p 'test_*.py'

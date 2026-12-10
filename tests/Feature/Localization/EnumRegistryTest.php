@@ -6,10 +6,12 @@ use App\Enums\Applications\CandidateApplicationStatus;
 use App\Enums\Identity\AuthenticationAttempt;
 use App\Enums\Jobs\JobLifecycle;
 use App\Enums\Jobs\JobWorkMode;
+use App\Enums\TranslationManagement\TranslationStatus;
 use App\Services\Localization\EnumTranslationRegistry;
 use App\Services\Localization\EnumTranslationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Process;
 use Tests\TestCase;
 
 final class EnumRegistryTest extends TestCase
@@ -38,6 +40,29 @@ final class EnumRegistryTest extends TestCase
         $options = $translator->localizedOptions('work_mode', 'en');
         $this->assertSame(['office', 'hybrid', 'remote'], array_column($options, 'value'));
         $this->assertSame('enums.work_mode.office.label', $options[0]['translation_key']);
+        $this->assertSame('Reviewed and ready for publication.', $translator->description(TranslationStatus::Approved, 'en'));
+        $this->assertNull($translator->description(JobWorkMode::Office, 'ru'));
+    }
+
+    public function test_admin_metadata_can_load_only_the_requested_branch(): void
+    {
+        $registry = app(EnumTranslationRegistry::class);
+        $groups = $registry->groupSummaries();
+        $this->assertArrayNotHasKey('cases', $groups['translation_status']);
+        $this->assertSame('TranslationManagement', $groups['translation_status']['module']);
+        $this->assertFalse($groups['translation_status']['public']);
+
+        $statuses = $registry->groupDetails('translation_status');
+        $statusesByValue = array_column($statuses['cases'], null, 'value');
+        $this->assertSame('enums.translation_status.approved.description', $statusesByValue['approved']['description_key']);
+        $this->assertSame('success', $statusesByValue['approved']['color']);
+        $this->assertSame('success', $statusesByValue['approved']['icon']);
+
+        $visibility = $registry->groupDetails('resume_visibility');
+        $visibilityByValue = array_column($visibility['cases'], null, 'value');
+        $this->assertTrue($visibilityByValue['private']['public']);
+        $this->assertFalse($visibilityByValue['applications']['public']);
+        $this->assertNull($registry->groupDetails('unknown_group'));
     }
 
     public function test_public_options_use_published_label_and_retain_the_scalar_contract(): void
@@ -54,6 +79,21 @@ final class EnumRegistryTest extends TestCase
         $this->getJson('/api/v1/public/enums/admin_level')->assertNotFound();
     }
 
+    public function test_an_explicit_locale_resolves_its_own_override_without_changing_the_app_locale(): void
+    {
+        DB::table('translation_versions')->insert([
+            'locale' => 'lt', 'version' => 1,
+            'entries' => json_encode(['enums.work_mode.office.label' => 'Darbas biure'], JSON_THROW_ON_ERROR),
+            'created_at' => now(),
+        ]);
+        $before = app()->getLocale();
+        $translator = app(EnumTranslationService::class);
+
+        $this->assertSame('Darbas biure', $translator->label(JobWorkMode::Office, 'lt'));
+        $this->assertSame('Darbas biure', $translator->localizedOptions('work_mode', 'lt')[0]['label']);
+        $this->assertSame($before, app()->getLocale());
+    }
+
     public function test_explicit_canonical_override_wins_over_the_historical_key(): void
     {
         $entries = [
@@ -66,5 +106,32 @@ final class EnumRegistryTest extends TestCase
         $this->assertSame('New label', $normalized['enums.work_mode.office.label']);
         $this->assertArrayNotHasKey('enums.work_mode.office', $normalized);
         $this->assertSame('Keep', $normalized['common.ui.cancel']);
+    }
+
+    public function test_active_locale_coverage_credits_its_own_override_and_reports_other_keys(): void
+    {
+        DB::table('managed_languages')->insert(['code' => 'sv', 'name' => 'Svenska', 'active' => true, 'fallback_locale' => 'en']);
+        DB::table('translation_versions')->insert([
+            'locale' => 'sv', 'version' => 1,
+            'entries' => json_encode(['enums.work_mode.office.label' => 'På kontoret'], JSON_THROW_ON_ERROR),
+            'created_at' => now(),
+        ]);
+
+        $this->artisan('enums:check', ['--active' => true])
+            ->expectsOutputToContain('sv: missing enums.work_mode.remote.label')
+            ->doesntExpectOutput('sv: missing enums.work_mode.office.label')
+            ->assertFailed();
+    }
+
+    public function test_sync_uses_the_canonical_typescript_generator(): void
+    {
+        $command = [PHP_BINARY, base_path('tools/enums/generate.php'), '--check'];
+        Process::fake(fn () => Process::result('Enum TypeScript is current'));
+
+        $this->artisan('enums:sync', ['--check' => true])
+            ->expectsOutputToContain('Enum TypeScript is current')
+            ->assertSuccessful();
+
+        Process::assertRan(fn ($process) => $process->command === $command);
     }
 }

@@ -6,6 +6,7 @@ import { routes, authGuard, sweepFlash } from '@/router';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/api/client';
 import { useFlashStore } from '@/stores/flash';
+import { TranslationPermission } from '@/generated/enums';
 import { seeker, employer } from '../helpers';
 
 export { flushPromises, seeker, employer };
@@ -13,7 +14,7 @@ export { flushPromises, seeker, employer };
 export const ADMIN_ABILITIES = [
     'admin.overview', 'admin.users', 'admin.companies', 'admin.jobs', 'admin.moderation',
     'admin.quality', 'admin.security', 'admin.technical', 'admin.settings', 'admin.audit',
-    'admin.candidates', 'admin.references', 'admin.languages',
+    'admin.candidates', 'admin.references', 'admin.languages', ...Object.values(TranslationPermission),
 ];
 
 // the three audiences as /api/user describes them

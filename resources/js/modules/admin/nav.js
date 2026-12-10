@@ -1,11 +1,12 @@
 import { workspaceLinks } from '../../components/navigation/workspaceLinks.ts';
+import { TranslationPermission } from '../../generated/enums/index.ts';
 
 export const navSections = [
     {
         id: 'overview',
         label: 'Overview',
         items: [
-            { id: 'dashboard', icon: 'dashboard', label: 'Dashboard', to: '/admin', exact: true, status: 'ready' },
+            { id: 'dashboard', icon: 'dashboard', label: 'Dashboard', to: '/admin', exact: true, status: 'ready', ability: 'admin.overview' },
         ],
     },
     {
@@ -27,7 +28,9 @@ export const navSections = [
             { id: 'verification', icon: 'verification', label: 'Verification', to: '/admin/verification', status: 'ready', ability: 'admin.companies' },
             { id: 'references', icon: 'portfolio', label: 'Reference data', to: '/admin/references', status: 'ready', ability: 'admin.references' },
             { id: 'geography', icon: 'website', label: 'Geography', to: '/admin/geography', status: 'ready', ability: 'admin.references' },
-            { id: 'translations', icon: 'languages', label: 'Translations', to: '/admin/translations', status: 'ready', ability: 'admin.languages' },
+            { id: 'translations', icon: 'languages', label: 'Translations', to: '/admin/translations', status: 'ready', ability: TranslationPermission.View },
+            { id: 'languages', icon: 'website', label: 'Languages', to: '/admin/languages', status: 'ready', ability: TranslationPermission.ManageLanguages },
+            { id: 'translation-terminology', icon: 'documents', labelKey: 'translations.settings.terminology.title', to: '/admin/translation-terminology', status: 'ready', ability: TranslationPermission.View },
             { id: 'content', icon: 'documents', label: 'Content', to: '/admin/content', status: 'ready', ability: 'admin.moderation' },
             { id: 'contact-messages', icon: 'email', label: 'Contact messages', to: '/admin/contact-messages', status: 'ready', ability: 'admin.moderation' },
         ],

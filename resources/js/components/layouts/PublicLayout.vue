@@ -144,7 +144,9 @@ onUnmounted(() => window.removeEventListener('resize', closeMobileAfterResize));
           </template>
           <template v-else>
             <RouterLink :to="guestLinks.login.to" class="hidden rounded-md px-3 py-2 text-sm font-semibold text-strong lg:inline-flex">{{ t(guestLinks.login.labelKey) }}</RouterLink>
-            <UiButton :to="guestLinks.register.to" class="hidden lg:inline-flex">{{ t(guestLinks.register.labelKey) }}</UiButton>
+            <span class="hidden lg:inline-flex">
+              <UiButton :to="guestLinks.register.to">{{ t(guestLinks.register.labelKey) }}</UiButton>
+            </span>
           </template>
           <button ref="mobileToggle" type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-secondary lg:hidden"
             :aria-label="t('navigation.menu.open')" aria-haspopup="dialog" :aria-expanded="mobileMenuOpen" @click="mobileMenuOpen = true">

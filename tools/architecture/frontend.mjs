@@ -6,6 +6,7 @@ import { parse } from 'vue/compiler-sfc';
 import { navSections as admin } from '../../resources/js/modules/admin/nav.js';
 import { navSections as candidate } from '../../resources/js/modules/candidate/nav.js';
 import { navSections as employer } from '../../resources/js/modules/employer/nav.js';
+import { phpCatalogs, phpFrontendEntries } from '../localization/catalogs.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const frontend = path.join(root, 'resources/js');
@@ -143,8 +144,10 @@ const compositeRoles = new Map([
     ['combobox', 'FormCombobox'],
     ['listbox', 'FormSelect, FormCombobox or FormMultiSelect'],
 ]);
-const english = JSON.parse(read(path.join(frontend, 'localization/locales/en.json')));
-const russian = JSON.parse(read(path.join(frontend, 'localization/locales/ru.json')));
+const { catalogs: php } = phpCatalogs(root, true);
+const locale = (code) => ({ ...JSON.parse(read(path.join(frontend, `localization/locales/${code}.json`))), ...Object.fromEntries(phpFrontendEntries(php[code])) });
+const english = locale('en');
+const russian = locale('ru');
 
 function templateIn(file, rootNode) {
     const sourcePath = relative(file);

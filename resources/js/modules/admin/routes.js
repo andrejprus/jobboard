@@ -1,10 +1,12 @@
+import { TranslationPermission } from '@/generated/enums';
+
 export const adminRoutes = [
     {
         path: '/admin',
         component: () => import('@/components/layouts/AdminLayout.vue'),
         meta: { cabinet: 'admin', requiresAuth: true },
         children: [
-            { path: '', name: 'admin.dashboard', component: () => import('./pages/AdminDashboardView.vue'), props: { page: 'dashboard' } },
+            { path: '', name: 'admin.dashboard', component: () => import('./pages/AdminDashboardView.vue'), props: { page: 'dashboard' }, meta: { ability: 'admin.overview' } },
             { path: 'users', name: 'admin.users', component: () => import('./pages/AdminCatalogView.vue'), props: { page: 'users' }, meta: { ability: 'admin.users' } },
             { path: 'candidates', name: 'admin.candidates', component: () => import('./pages/AdminCatalogView.vue'), props: { page: 'candidates' }, meta: { ability: 'admin.candidates' } },
             { path: 'companies', name: 'admin.companies', component: () => import('./pages/AdminCatalogView.vue'), props: { page: 'companies' }, meta: { ability: 'admin.companies' } },
@@ -14,8 +16,9 @@ export const adminRoutes = [
             { path: 'verification', name: 'admin.verification', component: () => import('./pages/AdminCatalogView.vue'), props: { page: 'verification' }, meta: { ability: 'admin.companies' } },
             { path: 'references', name: 'admin.references', component: () => import('./pages/AdminReferenceView.vue'), props: { page: 'references' }, meta: { ability: 'admin.references' } },
             { path: 'geography', name: 'admin.geography', component: () => import('./pages/AdminGeographyView.vue'), meta: { ability: 'admin.references' } },
-            { path: 'translations', name: 'admin.translations', component: () => import('./pages/AdminTranslationWorkspace.vue'), meta: { ability: 'translations.view' } },
-            { path: 'languages', name: 'admin.languages', component: () => import('./pages/AdminLanguageView.vue'), props: { page: 'translations' }, meta: { ability: 'admin.languages' } },
+            { path: 'translations', name: 'admin.translations', component: () => import('./pages/AdminTranslationWorkspace.vue'), meta: { ability: TranslationPermission.View } },
+            { path: 'languages', name: 'admin.languages', component: () => import('./pages/AdminLanguageView.vue'), props: { page: 'translations' }, meta: { ability: TranslationPermission.ManageLanguages } },
+            { path: 'translation-terminology', name: 'admin.translation-terminology', component: () => import('./pages/AdminTranslationTerminology.vue'), meta: { ability: TranslationPermission.View } },
             { path: 'content', name: 'admin.content', component: () => import('./pages/AdminContentView.vue'), props: { page: 'content' }, meta: { ability: 'admin.moderation' } },
             { path: 'contact-messages', name: 'admin.contact-messages', component: () => import('./pages/AdminContactMessagesView.vue'), meta: { ability: 'admin.moderation' } },
             { path: 'analytics', name: 'admin.analytics', component: () => import('./pages/AdminDashboardView.vue'), props: { page: 'analytics' }, meta: { ability: 'admin.overview' } },

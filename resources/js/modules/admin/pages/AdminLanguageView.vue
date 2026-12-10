@@ -1,27 +1,43 @@
 <script setup>
 import UiButton from '@/components/ui/UiButton.vue';
-import { listManagedLanguages, loadTranslation, publishTranslation, saveManagedLanguage } from '@/modules/admin/api';
-import { onMounted, reactive, ref } from 'vue';
+import FormCheckbox from '@/components/forms/FormCheckbox.vue';
+import FormField from '@/components/forms/FormField.vue';
+import FormInput from '@/components/forms/FormInput.vue';
+import FormSelect from '@/components/forms/FormSelect.vue';
+import { LocaleDirection, TranslationDomain, TranslationPermission } from '@/generated/enums';
+import { listManagedLanguages, loadTranslation, publishTranslation, saveManagedLanguage, saveTranslatorGrant } from '@/modules/admin/api';
+import { computed, onMounted, reactive, ref } from 'vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { errorMessage } from '@/localization/apiErrors';
+import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
-import { useCopy } from '../../../localization/cabinets/admin';
 import { useAdminQuery } from '../composables/useAdminQuery';
 import { download } from '../download';
 
-const copy = useCopy();
+const auth = useAuthStore();
 const languages = useAdminQuery((signal) => listManagedLanguages({ signal }));
 const interfaceLanguage = useLanguageStore();
+const { text: uiText } = interfaceLanguage;
+const canImportLegacy = computed(() => auth.can('admin.languages'));
+const canManageAccess = computed(() => auth.can(TranslationPermission.ManageSettings));
 const selected = ref(null);
 const translation = ref(null);
 const importText = ref('');
 const importFile = ref(null);
 const newLanguage = ref(false);
-const model = reactive({ code: '', name: '', active: true, is_default: false });
+const model = reactive({});
 const busy = ref(false);
 const error = ref('');
+const grant = reactive({ userId: null, locales: [], domains: [] });
+const grantError = ref('');
+const grantSaved = ref(false);
+const grantBusy = ref(false);
+const directionOptions = computed(() => Object.values(LocaleDirection).map((value) => ({ value, label: uiText(`enums.locale_direction.${value}.label`) })));
+const domainOptions = computed(() => Object.values(TranslationDomain).map((value) => ({ value, label: uiText(`enums.translation_domain.${value}.label`) })));
+const fallbackOptions = computed(() => (languages.data.value ?? []).filter((row) => row.active && row.code !== model.code)
+    .map((row) => ({ value: row.code, label: row.native_name ?? row.name })));
 const columns = [
     { key: 'code', labelKey: 'admin.ui.locale' }, { key: 'name', labelKey: 'candidate.settings.language' }, { key: 'active', labelKey: 'common.ui.status' },
     { key: 'translation_percent', labelKey: 'admin.ui.coverage' }, { key: 'edit', labelKey: 'admin.ui.manage' },
@@ -33,9 +49,13 @@ function edit(row) {
     error.value = '';
     translation.value = null;
     importText.value = '';
-    Object.assign(model, { code: row.code ?? '', name: row.name ?? '', active: row.active ?? true, is_default: row.is_default ?? false });
+    Object.assign(model, {
+        code: row.code ?? '', name: row.name ?? '', native_name: row.native_name ?? '', active: row.active ?? Boolean(row.code),
+        is_default: row.is_default ?? false, direction: row.direction ?? null, fallback_locale: row.fallback_locale ?? null,
+        sort_order: row.sort_order ?? 0, is_required: row.is_required ?? !row.code, labels: { ...row.labels },
+    });
 
-    if (row.code) readVersion();
+    if (row.code && canImportLegacy.value) readVersion();
 }
 
 async function run(action) {
@@ -63,14 +83,31 @@ function readVersion(version) {
 function saveLanguage() {
     return run(async () => {
         const { code, ...settings } = model;
-        const response = await saveManagedLanguage(encodeURIComponent(code), settings);
+        const labels = Object.fromEntries(Object.entries(settings.labels).filter(([, label]) => label.trim()));
+        const response = await saveManagedLanguage(encodeURIComponent(code), { ...settings, labels });
         selected.value = response.data;
         newLanguage.value = false;
         await Promise.all([languages.load(), interfaceLanguage.refresh()]);
-        const translations = await loadTranslation(encodeURIComponent(code));
-        translation.value = translations.data;
-        importText.value = JSON.stringify(translations.data.entries, null, 2);
+        if (canImportLegacy.value) {
+            const translations = await loadTranslation(encodeURIComponent(code));
+            translation.value = translations.data;
+            importText.value = JSON.stringify(translations.data.entries, null, 2);
+        }
     });
+}
+
+async function saveAccess() {
+    grantSaved.value = false;
+    grantError.value = '';
+    grantBusy.value = true;
+    try {
+        await saveTranslatorGrant(grant.userId, { locales: grant.locales, domains: grant.domains });
+        grantSaved.value = true;
+    } catch (failure) {
+        grantError.value = errorMessage(failure);
+    } finally {
+        grantBusy.value = false;
+    }
 }
 
 async function readFile(event) {
@@ -112,12 +149,11 @@ function exportTranslations() {
 
 onMounted(languages.load);
 
-const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
   <section class="mx-auto max-w-screen-2xl space-y-4">
-    <PageHeader :title="copy.pages.translations.title" :description="copy.pages.translations.description">
+    <PageHeader :title="uiText('translations.settings.title')" :description="uiText('translations.settings.description')">
       <template #actions><UiButton :disabled="busy" type="button" @click="edit({})">{{ uiText('common.ui.add-language') }}</UiButton></template>
     </PageHeader>
     <UiDataTable :columns="columns" :rows="languages.data.value ?? []" :loading="languages.loading.value" :error="languages.error.value" :caption="uiText('admin.ui.managed-languages')" row-key="code" @retry="languages.load">
@@ -126,14 +162,31 @@ const { text: uiText } = useLanguageStore();
       <template #cell-edit="{ row }"><UiButton :disabled="busy" type="button" variant="secondary" size="sm" @click="edit(row)">{{ uiText('admin.ui.manage') }}</UiButton></template>
     </UiDataTable>
     <div v-if="selected" class="ui-surface space-y-5 p-5">
-      <form class="flex flex-wrap items-end gap-4 text-sm" @submit.prevent="saveLanguage">
-        <label class="font-medium">{{ uiText('admin.ui.locale') }}<input v-model.trim="model.code" required :disabled="!newLanguage" maxlength="42" dir="ltr" spellcheck="false" class="form-control mt-1 w-28" /></label>
-        <label class="font-medium">{{ uiText('admin.ui.language-name') }}<input v-model.trim="model.name" required maxlength="80" class="form-control mt-1" /></label>
-        <label class="mb-2 flex items-center gap-2"><input v-model="model.active" type="checkbox" class="rounded" />{{ uiText('common.ui.active') }}</label>
-        <label class="mb-2 flex items-center gap-2"><input v-model="model.is_default" type="checkbox" class="rounded" />{{ uiText('admin.ui.default-language') }}</label>
+      <form class="space-y-4" @submit.prevent="saveLanguage">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <FormField :label="uiText('admin.ui.locale')"><FormInput v-model.trim="model.code" required :disabled="!newLanguage" maxlength="42" dir="ltr" spellcheck="false" /></FormField>
+          <FormField :label="uiText('admin.ui.language-name')"><FormInput v-model.trim="model.name" required maxlength="80" /></FormField>
+          <FormField :label="uiText('translations.settings.native_name')"><FormInput v-model.trim="model.native_name" maxlength="80" /></FormField>
+          <FormField :label="uiText('translations.settings.direction')"><FormSelect v-model="model.direction" :options="directionOptions" :placeholder="uiText('translations.settings.automatic')" :empty-value="null" /></FormField>
+          <FormField :label="uiText('translations.fields.fallback')"><FormSelect v-model="model.fallback_locale" :options="fallbackOptions" :placeholder="uiText('translations.settings.automatic')" :empty-value="null" /></FormField>
+          <FormField :label="uiText('translations.settings.sort_order')"><FormInput v-model="model.sort_order" required type="number" min="0" max="10000" /></FormField>
+        </div>
+        <div class="flex flex-wrap gap-4">
+          <FormCheckbox v-model="model.active" :label="uiText('common.ui.active')" />
+          <FormCheckbox v-model="model.is_default" :label="uiText('admin.ui.default-language')" />
+          <FormCheckbox v-model="model.is_required" :label="uiText('translations.settings.required')" />
+        </div>
+        <details>
+          <summary class="cursor-pointer font-medium">{{ uiText('translations.fields.localized_names') }}</summary>
+          <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <FormField v-for="row in languages.data.value ?? []" :key="row.code" :label="row.native_name ?? row.name">
+              <FormInput v-model.trim="model.labels[row.code]" maxlength="80" />
+            </FormField>
+          </div>
+        </details>
         <UiButton :disabled="busy" type="submit" variant="secondary">{{ uiText('candidate.settings.saveLanguage') }}</UiButton>
       </form>
-      <StateBlock v-if="busy && !translation && !newLanguage" state="loading" />
+      <StateBlock v-if="canImportLegacy && busy && !translation && !newLanguage" state="loading" />
       <form v-if="translation" class="space-y-3 border-t border-subtle pt-4 text-sm" @submit.prevent="importTranslations">
         <div class="flex flex-wrap items-end gap-3">
           <label class="font-medium">{{ uiText('offers.version') }}
@@ -158,5 +211,21 @@ const { text: uiText } = useLanguageStore();
       </form>
       <p v-if="error" role="alert" class="text-sm text-danger">{{ error }}</p>
     </div>
+    <details v-if="canManageAccess" class="ui-surface space-y-4 p-5">
+      <summary class="cursor-pointer font-semibold">{{ uiText('translations.settings.translator_access') }}</summary>
+      <form class="space-y-4" @submit.prevent="saveAccess">
+        <FormField :label="uiText('translations.settings.account_id')"><FormInput v-model="grant.userId" type="number" min="1" required /></FormField>
+        <p>{{ uiText('translations.settings.any_scope') }}</p>
+        <fieldset class="flex flex-wrap gap-3"><legend>{{ uiText('translations.settings.locales') }}</legend>
+          <FormCheckbox v-for="row in languages.data.value ?? []" :key="row.code" v-model="grant.locales" :value="row.code" :label="row.native_name ?? row.name" />
+        </fieldset>
+        <fieldset class="flex flex-wrap gap-3"><legend>{{ uiText('translations.settings.domains') }}</legend>
+          <FormCheckbox v-for="option in domainOptions" :key="option.value" v-model="grant.domains" :value="option.value" :label="option.label" />
+        </fieldset>
+        <UiButton type="submit" :disabled="grantBusy">{{ uiText('translations.settings.save_access') }}</UiButton>
+        <p v-if="grantError" role="alert" class="text-sm text-danger">{{ grantError }}</p>
+        <p v-if="grantSaved" role="status">{{ uiText('translations.settings.access_saved') }}</p>
+      </form>
+    </details>
   </section>
 </template>

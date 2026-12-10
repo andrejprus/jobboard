@@ -14,6 +14,13 @@ final class AdminLanguageResource extends JsonResource
             'name' => $this->resource['name'],
             'active' => $this->resource['active'],
             'is_default' => $this->resource['is_default'],
+            'native_name' => $this->resource['native_name'],
+            'direction' => $this->resource['direction'],
+            'fallback_locale' => $this->resource['fallback_locale'],
+            'sort_order' => $this->resource['sort_order'],
+            'is_required' => $this->resource['is_required'],
+            'activated_at' => \App\Http\Resources\Support\ApiDate::iso($this->resource['activated_at']),
+            'labels' => (object) $this->resource['labels'],
             'translation_percent' => $this->resource['translation_percent'],
             'missing' => $this->resource['missing'],
         ];

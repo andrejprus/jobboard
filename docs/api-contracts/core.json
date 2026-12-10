@@ -2,6 +2,12 @@
   "operations": {
     "audience.public.enums.index": {"method": "GET", "uri": "api/v1/public/enums", "schema": "PublicEnumGroupIndex"},
     "audience.public.enums.show": {"method": "GET", "uri": "api/v1/public/enums/{enumGroup}", "schema": "PublicEnumGroupResponse"},
+    "audience.public.translations.manifest": {"method": "GET", "uri": "api/v1/public/translations-manifest/{locale}", "schema": "TranslationManifestResponse", "description": "Возвращает версии выбранных групп для активной локали. Учитывает цепочку резервных языков. Поддерживает If-None-Match."},
+    "audience.public.translations.show": {"method": "GET", "uri": "api/v1/public/translations/{locale}", "schema": "PublicTranslationsResponse", "description": "Отдаёт опубликованные переводы. При запросе groups включает эффективный словарь и версии каждой группы."},
+    "audience.admin.translation-workspace.index": {"method": "GET", "uri": "api/v1/admin/translation-workspace", "schema": "TranslationEntryPage", "middleware": ["can:translations.view"]},
+    "audience.admin.translation-workspace.draft": {"method": "PUT", "uri": "api/v1/admin/translation-workspace/drafts", "request": "TranslationDraftInput", "schema": "TranslationRevisionResponse", "middleware": ["can:translations.edit"]},
+    "audience.admin.translation-workspace.transition": {"method": "POST", "uri": "api/v1/admin/translation-workspace/{transition}", "request": "TranslationTransitionInput", "schema": "TranslationRevisionResponse", "description": "Право зависит от перехода и области переводчика. Устаревшая редакция возвращает 409."},
+    "audience.admin.translation-workspace.import": {"method": "POST", "uri": "api/v1/admin/translation-workspace/import", "schema": "TranslationImportResponse", "middleware": ["can:translations.import"]},
     "account.register.candidate": {"method": "POST", "uri": "api/v1/account/register/candidate"},
     "account.register.employer": {"method": "POST", "uri": "api/v1/account/register/employer"},
     "account.login": {"method": "POST", "uri": "api/v1/account/login", "request": "CredentialLoginRequest"},
@@ -120,6 +126,15 @@
     "audience.admin.privacy-requests.execute": {"method": "POST", "uri": "api/v1/admin/privacy-requests/{privacyRequest}/execute", "schema": "AccountDeletionResponse", "middleware": ["can:admin.users.delete"]}
   },
   "schemas": {
+    "TranslationGroupRevision": {"group": "string", "revision": "string"},
+    "TranslationManifestResponse": {"data": {"locale": "string", "version": "integer", "groups": ["@TranslationGroupRevision"]}},
+    "PublicTranslationsResponse": {"data": {"locale": "string", "version": "integer", "entries": "object", "groups?": ["string", 24], "group_revisions?": ["@TranslationGroupRevision", 24]}},
+    "TranslationEntryPage": {"data": ["@TranslationEntry"], "meta": "object"},
+    "TranslationEntry": {"locale": "string", "key": "string", "group": "string", "domain": "string", "status": "string", "source": "string|null", "source_text": "string", "text": "string|null", "published_text": "string|null", "revision": "integer"},
+    "TranslationRevisionResponse": {"data": {"locale": "string", "key": "string", "text": "string|null", "previous_text": "string|null", "status": "string", "previous_status": "string", "source": "string", "source_hash": "string", "revision": "integer"}},
+    "TranslationDraftInput": {"locale": "string", "key": "string", "text": "string", "expected_revision": "integer", "comment?": "string|null"},
+    "TranslationTransitionInput": {"locale": "string", "key": "string", "expected_revision": "integer", "comment?": "string|null", "restore_revision?": "integer"},
+    "TranslationImportResponse": {"data": {"dry_run": "boolean", "valid": "integer", "invalid": "integer", "imported": "integer", "issues": "object"}},
     "PublicEnumGroupIndex": {"data": ["@PublicEnumGroupName"]},
     "PublicEnumGroupName": {"group": "string"},
     "PublicEnumGroupResponse": {"data": "@PublicEnumGroup"},
@@ -231,7 +246,7 @@
     "SavedJobSearchResponse": {"data": {"id": "integer", "title": "string", "filters": "object", "created_at": "string|null"}},
     "PublicJobPage": {"data": ["@PublicJob", 10], "links": "@PageLinks", "meta": "@PageMeta"},
     "PublicHomeResponse": {"data": {
-      "total_jobs": "integer", "latest_jobs": ["@PublicHomeJob", 6],
+      "total_jobs": "integer", "total_hiring_companies": "integer", "latest_jobs": ["@PublicHomeJob", 6],
       "categories": [{"id": "integer", "name": "string", "jobs_count": "integer"}, 6],
       "companies": [{"id": "integer", "name": "string", "slug": "string", "logo": "string|null", "description": "string|null", "website": "string|null", "verified": "boolean", "jobs_count": "integer"}, 4],
       "cities": [{"name": "string", "country": "string", "jobs_count": "integer"}, 8]

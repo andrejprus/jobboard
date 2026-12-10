@@ -1,6 +1,10 @@
 import { JobSearchSort, SalaryPeriod } from '@/generated/enums';
 import type { LocationQuery, LocationQueryRaw } from 'vue-router';
 
+export const jobSearchFiltersId = 'job-search-filters';
+export const jobSearchFiltersHash = `#${jobSearchFiltersId}`;
+export const jobSearchFilterFormId = 'job-search-filter-form';
+
 export const scalarFilters = [
     'q', 'profession_id', 'category_id', 'subcategory_id', 'company_id',
     'country_code', 'region_id', 'city_id', 'radius_km', 'country', 'city', 'location',
@@ -20,7 +24,25 @@ export type SearchSort = JobSearchSort;
 export type SearchFilters = Partial<Record<ScalarFilter, string> & Record<ListFilter, string[]> & Record<FlagFilter, '1'>>;
 export type SearchSelection = SearchFilters & { sort?: SearchSort };
 export type SearchParams = SearchSelection & { page: number };
-export type FilterLabels = Partial<Record<FilterKey | `${ListFilter}:${string}`, string>>;
+export type FilterLabels = Partial<Record<`${ScalarFilter | ListFilter}:${string}`, string>>;
+
+export function activeFilterLabels(selection: SearchSelection, resolved: FilterLabels, previous: FilterLabels): FilterLabels {
+    const labels: FilterLabels = {};
+    for (const field of [...scalarFilters, ...listFilters]) {
+        const values = selection[field];
+        for (const value of Array.isArray(values) ? values : values ? [values] : []) {
+            const key = `${field}:${value}` as const;
+            const label = resolved[key] ?? previous[key];
+            if (label) labels[key] = label;
+        }
+    }
+    return labels;
+}
+
+export function hasFilters(selection: SearchSelection): boolean {
+    return [...scalarFilters, ...flagFilters].some((field) => Boolean(selection[field]))
+        || listFilters.some((field) => Boolean(selection[field]?.length));
+}
 
 export const fieldLabels: Record<FilterKey, string> = {
     q: 'common.ui.search', profession_id: 'candidate.search.profession', category_id: 'common.ui.category',

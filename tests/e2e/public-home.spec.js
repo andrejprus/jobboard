@@ -13,6 +13,7 @@ test('the public home searches by all selected filters and provides real shortcu
     await expect(page.getByRole('heading', { name: 'Latest vacancies' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Companies hiring now' })).toBeVisible();
     await expect(page.getByText(`${home.total_jobs} open vacancies`, { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(`Hiring companies · ${home.total_hiring_companies}`, { exact: true })).toBeVisible();
 
     const faq = page.getByRole('button', { name: 'Can I browse without an account?' });
     await faq.focus();
@@ -43,6 +44,84 @@ test('the public home searches by all selected filters and provides real shortcu
     await expect(page.getByRole('heading', { name: job.title, exact: true })).toBeVisible();
 
     await page.goto('/');
-    await page.getByRole('link', { name: /^Vilnius, LT/ }).click();
+    await page.getByRole('link', { name: /^Vilnius, Lithuania/ }).click();
     await expect(page.getByRole('heading', { name: job.title, exact: true })).toBeVisible();
+});
+
+test('advanced search retains the current filters and opens the controls for the viewport', async ({ page }) => {
+    for (const width of [390, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto('/');
+        const form = page.getByRole('form', { name: 'Vacancy search' });
+        const keyword = form.getByLabel('Profession or skill');
+        await expect(keyword).toHaveAttribute('maxlength', '150');
+        await keyword.fill('Platform Engineer E2E');
+        const revealFilters = form.getByRole('button', { name: 'Search filters' });
+        if (width < 640) {
+            await revealFilters.click();
+        } else {
+            await expect(revealFilters).toBeHidden();
+        }
+        await form.getByLabel('Work format').selectOption('hybrid');
+        await form.getByRole('link', { name: 'Advanced search' }).click();
+        await expect(page).toHaveURL(/\/jobs\?.*#job-search-filters$/);
+        const parameters = new URL(page.url()).searchParams;
+        expect(parameters.get('q')).toBe('Platform Engineer E2E');
+        expect(parameters.get('work_mode')).toBe('hybrid');
+        const filters = width < 640
+            ? page.getByRole('dialog', { name: 'Search filters' })
+            : page.locator('#job-search-filters');
+        await expect(filters).toBeVisible();
+        await expect(filters.getByLabel('Work format')).toHaveValue('hybrid');
+        if (width >= 640) {
+            await expect(filters).toBeFocused();
+        } else {
+            await page.keyboard.press('Escape');
+            await expect(page.getByRole('button', { name: 'Search filters' })).toBeFocused();
+        }
+    }
+});
+
+test('editing a selected location clears the previous geographic filter', async ({ page }) => {
+    await page.goto('/');
+    const form = page.getByRole('form', { name: 'Vacancy search' });
+    const location = form.getByRole('combobox', { name: 'Location' });
+    await location.fill('Vilnius');
+    await form.getByRole('option', { name: /^Vilnius,/ }).click();
+    await location.fill('Berlin');
+    await form.getByRole('button', { name: 'Browse jobs' }).click();
+    await expect(page).toHaveURL(/\/jobs$/);
+});
+
+test('location suggestions work for countries and regions as well as cities', async ({ page }) => {
+    for (const [query, label, region] of [
+        ['Lithuania', 'Lithuania', false],
+        ['Vilnius County', 'Vilnius County, Lithuania', true],
+    ]) {
+        await page.goto('/');
+        const form = page.getByRole('form', { name: 'Vacancy search' });
+        await form.getByRole('combobox', { name: 'Location' }).fill(query);
+        await form.getByRole('option', { name: label, exact: true }).click();
+        await form.getByRole('button', { name: 'Browse jobs' }).click();
+        await expect(page).toHaveURL(/\/jobs\?/);
+        const parameters = new URL(page.url()).searchParams;
+        expect(parameters.get('country_code')).toBe('LT');
+        expect(parameters.has('region_id')).toBe(region);
+        expect(parameters.has('city_id')).toBe(false);
+    }
+});
+
+test('a failed home overview leaves the search available and keeps the counters empty until a successful retry', async ({ page }) => {
+    const overview = /\/api\/v1\/public\/home(?:\?|$)/;
+    await page.route(overview, (route) => route.fulfill({ status: 503, json: { message: 'Overview temporarily unavailable.' } }));
+    await page.goto('/');
+    await expect(page.getByRole('form', { name: 'Vacancy search' })).toBeVisible();
+    await expect(page.getByText('Overview temporarily unavailable.')).toBeVisible();
+    await expect(page.getByText(/Hiring companies · \d/)).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Frequently asked questions' })).toBeVisible();
+
+    await page.unroute(overview);
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.getByText(/Hiring companies · \d/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Companies hiring now' })).toBeVisible();
 });

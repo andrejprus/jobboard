@@ -103,7 +103,7 @@ describe('Footer', () => {
     it('links to the main pages', async () => {
         const { wrapper } = await mountPage(Footer);
         const hrefs = wrapper.findAll('a').map((a) => a.attributes('href'));
-        expect(hrefs).toEqual(expect.arrayContaining(['/', '/jobs', '/companies', '/about', '/contact']));
+        expect(hrefs).toEqual(expect.arrayContaining(['/jobs', '/companies', '/about', '/contact']));
         expect(wrapper.text()).not.toContain('GitHub');
         expect(wrapper.text()).toContain('Job Board, Inc.');
     });

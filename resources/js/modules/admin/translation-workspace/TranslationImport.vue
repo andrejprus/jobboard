@@ -1,44 +1,57 @@
 <script setup lang="ts">
-import { onScopeDispose, ref, watch } from 'vue';
+import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import { errorMessage } from '@/localization/apiErrors';
 import { formatNumber } from '@/localization/format';
 import FormField from '@/components/forms/FormField.vue';
 import FormFileUpload from '@/components/forms/FormFileUpload.vue';
+import FormSelect from '@/components/forms/FormSelect.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiModal from '@/components/overlays/UiModal.vue';
 import { workspaceApi } from './api';
 import type { ImportResult } from './api';
+import { availableFormat, fileTypes, formatOptions, jsonFormat } from './exchange';
+import type { WorkspaceFormat } from './exchange';
 
 const props = defineProps<{ locale: string }>();
 const emit = defineEmits<{ close: []; imported: [amount: number] }>();
 const language = useLanguageStore();
 const { text: t } = language;
 const content = ref('');
-const file = ref<File | null>(null);
+const file = shallowRef<File | null>(null);
+const format = ref<WorkspaceFormat>(jsonFormat);
 const busy = ref(false);
 const result = ref<ImportResult | null>(null);
 const failure = ref('');
 const cancellation = new AbortController();
-const maxFileBytes = 2_000_000;
+const maxFileBytes = 2 * 1024 * 1024;
 const maxEntries = 500;
+const hasInput = computed(() => format.value === jsonFormat ? Boolean(content.value.trim()) : file.value !== null);
 
-watch(content, () => {
+watch([content, file, format], () => {
     result.value = null;
     failure.value = '';
 }, { flush: 'sync' });
 
-watch(file, async (selected) => {
-    if (!selected) return;
+function changeFormat(value: unknown) {
+    if (!availableFormat(value)) return;
+    format.value = value;
+    file.value = null;
+    content.value = '';
+}
+
+async function readFile(selected: unknown) {
+    file.value = selected instanceof File ? selected : null;
+    if (!(selected instanceof File) || format.value !== jsonFormat) return;
     try {
         const text = await selected.text();
         if (file.value === selected && !cancellation.signal.aborted) content.value = text;
     } catch {
         if (!cancellation.signal.aborted) failure.value = t('admin.languages.readFailed');
     }
-});
+}
 
 function parse(source: string): Record<string, string> | null {
     try {
@@ -54,15 +67,22 @@ function parse(source: string): Record<string, string> | null {
 
 async function submit(dryRun: boolean) {
     if (busy.value || (!dryRun && (!result.value?.dry_run || result.value.invalid))) return;
-    const entries = parse(content.value);
-    if (!entries) {
+    const type = format.value;
+    const selectedFile = file.value;
+    const entries = type === jsonFormat ? parse(content.value) : null;
+    if (type === jsonFormat && !entries) {
         failure.value = t('admin.translations.invalidImport');
         return;
     }
     busy.value = true;
     failure.value = '';
     try {
-        const response = await workspaceApi.importDrafts(props.locale, entries, dryRun, { signal: cancellation.signal });
+        const options = { signal: cancellation.signal };
+        const request = entries
+            ? workspaceApi.importDrafts(props.locale, entries, dryRun, options)
+            : type !== jsonFormat && selectedFile && workspaceApi.importFile(props.locale, type, selectedFile, dryRun, options);
+        const response = request && await request;
+        if (!response) return;
         if (cancellation.signal.aborted) return;
         result.value = response.data;
         if (!dryRun && response.data.imported > 0) emit('imported', response.data.imported);
@@ -77,13 +97,17 @@ onScopeDispose(() => cancellation.abort());
 </script>
 
 <template>
-  <UiModal open size="lg" :busy="busy" :title="t('admin.translations.import')" :description="t('admin.translations.importHelp')" @close="$emit('close')">
+  <UiModal open size="lg" :busy="busy" :title="t('admin.translations.import')"
+    :description="t(format === jsonFormat ? 'admin.translations.importHelp' : 'admin.translations.importFileHelp')" @close="$emit('close')">
     <div class="space-y-4">
       <p class="text-sm text-secondary"><bdi>{{ locale }}</bdi></p>
-      <FormField id="translation-import-file" :label="t('admin.ui.load-translation-file')" :disabled="busy">
-        <FormFileUpload v-model="file" accept=".json,application/json" :max-size="maxFileBytes" />
+      <FormField id="translation-import-format" :label="t('admin.translations.fileFormat')" :disabled="busy">
+        <FormSelect :model-value="format" :options="formatOptions" @update:model-value="changeFormat" />
       </FormField>
-      <FormField id="translation-import-content" :label="t('admin.ui.translations-json')" :disabled="busy">
+      <FormField id="translation-import-file" :label="t('admin.ui.load-translation-file')" :disabled="busy">
+        <FormFileUpload :key="format" :accept="fileTypes[format]" :max-size="maxFileBytes" @update:model-value="readFile" />
+      </FormField>
+      <FormField v-if="format === jsonFormat" id="translation-import-content" :label="t('admin.ui.translations-json')" :disabled="busy">
         <FormTextarea v-model="content" rows="8" dir="ltr" spellcheck="false" />
       </FormField>
       <UiAlert v-if="failure" variant="danger" :message="failure" announce />
@@ -102,7 +126,7 @@ onScopeDispose(() => cancellation.abort());
     </div>
     <template #footer>
       <UiButton variant="secondary" :disabled="busy" @click="$emit('close')">{{ t('components.dialog.close') }}</UiButton>
-      <UiButton variant="secondary" :loading="busy" :disabled="!content.trim()" @click="submit(true)">{{ t('admin.translations.validateImport') }}</UiButton>
+      <UiButton variant="secondary" :loading="busy" :disabled="!hasInput" @click="submit(true)">{{ t('admin.translations.validateImport') }}</UiButton>
       <UiButton :disabled="busy || !result?.dry_run || result.invalid > 0 || !result.valid" @click="submit(false)">{{ t('admin.translations.importDrafts') }}</UiButton>
     </template>
   </UiModal>

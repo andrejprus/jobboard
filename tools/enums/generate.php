@@ -2,9 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Enums\Localization\PublicEnumGroup;
 use App\Enums\Applications\ApplicationStatus;
 use App\Enums\Interviews\InterviewStatus;
+use App\Enums\Localization\PublicEnumGroup;
+use App\Enums\TranslationManagement\TranslationStatus;
+use App\Enums\TranslationManagement\TranslationTransition;
+use App\Services\Localization\EnumTranslationRegistry;
 use Spatie\TypeScriptTransformer\TypeScriptTransformer;
 use Spatie\TypeScriptTransformer\TypeScriptTransformerConfigFactory;
 use Spatie\TypeScriptTransformer\Writers\FlatModuleWriter;
@@ -18,7 +21,7 @@ $writer = new FlatModuleWriter('index.ts');
 $transformer = TypeScriptTransformer::create(TypeScriptTransformerConfigFactory::create()
     ->outputDirectory($root.'/resources/js')
     ->transformDirectories($root.'/app/Enums')
-    ->transformer(new ConstObjectTransformer())
+    ->transformer(new ConstObjectTransformer)
     ->writer($writer));
 [$types] = $transformer->resolveState();
 $names = array_map(static fn ($type) => $type->getName(), $types->all());
@@ -47,18 +50,28 @@ foreach ([
     $output .= "\nexport const {$name} = [".implode(', ', $members)."] as const;\n";
 }
 
-foreach (glob($root.'/lang/*', GLOB_ONLYDIR) as $directory) {
-    $file = $directory.'/enums.php';
-    $catalog = is_file($file) ? require $file : [];
-    foreach (PublicEnumGroup::cases() as $group) {
-        foreach ($group->choices() as $case) {
-            $label = $catalog[$group->value][strtolower((string) $case->value)] ?? null;
-            if (! is_string($label) || trim($label) === '') {
-                fwrite(STDERR, basename($directory).': missing '.$group->translationKey($case)."\n");
-                exit(1);
-            }
-        }
+$output .= "\nexport const translationTransitions = {\n";
+foreach (TranslationTransition::cases() as $transition) {
+    $permission = $transition->permission()->name;
+    $statuses = array_filter(TranslationStatus::cases(), static fn ($status) => $status->can($transition));
+    $members = array_map(static fn ($status): string => 'TranslationStatus.'.$status->name, $statuses);
+    $output .= "    [TranslationTransition.{$transition->name}]: { permission: TranslationPermission.{$permission}, statuses: [".implode(', ', $members)."] },\n";
+}
+$output .= "} as const;\n";
+
+$registry = new EnumTranslationRegistry(require $root.'/config/enum-translations.php');
+$unclassified = $registry->unclassified($root.'/app/Enums');
+$missing = $registry->missingInstalledLabels($root.'/lang');
+foreach ($unclassified as $class) {
+    fwrite(STDERR, "Unclassified enum: {$class}\n");
+}
+foreach ($missing as $locale => $keys) {
+    foreach ($keys as $key) {
+        fwrite(STDERR, "{$locale}: missing {$key}\n");
     }
+}
+if ($unclassified !== [] || $missing !== []) {
+    exit(1);
 }
 
 if (in_array('--check', $argv, true)) {

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Localization;
 
+use App\Enums\Identity\AdminLevel;
 use App\Services\Localization\ManagedLanguage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -39,6 +40,32 @@ final class TranslationRuntimeTest extends TestCase
         $this->getJson($url, ['If-None-Match' => $etag])->assertOk()->assertJsonPath('data.version', 1);
         $entries = $this->getJson('/api/v1/public/translations/lt?groups[]=navigation')->assertOk()->json('data.entries');
         $this->assertSame('Skelbiami darbai', $entries['navigation.public.jobs']);
+    }
+
+    public function test_language_manager_persists_metadata_and_protects_fallbacks_and_activation(): void
+    {
+        $this->actingAs($this->admin(AdminLevel::TranslationManager));
+        $this->putJson('/api/v1/admin/languages/ar', [
+            'name' => 'Arabic', 'native_name' => 'العربية', 'active' => false,
+            'direction' => 'rtl', 'fallback_locale' => 'lt', 'sort_order' => 80,
+            'is_required' => false, 'labels' => ['lt' => 'Arabų'],
+        ])->assertOk()->assertJsonPath('data.direction', 'rtl')->assertJsonPath('data.labels.lt', 'Arabų');
+
+        $this->putJson('/api/v1/admin/languages/ar', [
+            'name' => 'Arabic', 'active' => true, 'is_required' => false,
+        ])->assertUnprocessable()->assertJsonValidationErrors('active');
+        $this->getJson('/api/v1/public/translations/ar?groups[]=navigation')->assertNotFound();
+
+        $this->putJson('/api/v1/admin/languages/lt', [
+            'name' => 'Lietuvių', 'active' => true, 'fallback_locale' => 'lv',
+        ])->assertOk();
+        $this->putJson('/api/v1/admin/languages/lv', [
+            'name' => 'Latviešu', 'active' => true, 'fallback_locale' => 'lt',
+        ])->assertUnprocessable()->assertJsonValidationErrors('fallback_locale');
+        $this->putJson('/api/v1/admin/languages/lv', ['name' => 'Latviešu', 'active' => false])
+            ->assertUnprocessable()->assertJsonValidationErrors('active');
+
+        $this->putJson('/api/v1/admin/translations/lt', ['entries' => ['navigation.public.jobs' => 'Sveiki']])->assertForbidden();
     }
 
     private function putPublication(string $locale, int $version, array $entries): void

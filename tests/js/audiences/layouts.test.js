@@ -6,6 +6,8 @@ import CandidateLayout from '@/components/layouts/CandidateLayout.vue';
 import EmployerLayout from '@/components/layouts/EmployerLayout.vue';
 import { focusableIn } from '@/composables/useDisclosure';
 import english from '@/localization/locales/en.json';
+import { phpCatalogs, phpFrontendEntries } from '../../../tools/localization/catalogs.mjs';
+import { seedInterfaceMessages } from '@/localization/messages';
 import { navSections as adminNav } from '@/modules/admin/nav';
 import { navSections as candidateNav } from '@/modules/candidate/nav';
 import { navSections as employerNav } from '@/modules/employer/nav';
@@ -16,11 +18,15 @@ vi.mock('@/api/client', async (importOriginal) => ({
     default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() },
 }));
 
-beforeEach(() => mockWorkspaceReads(USERS.candidate));
+const messages = { ...english, ...Object.fromEntries(phpFrontendEntries(phpCatalogs(process.cwd(), true).catalogs.en)) };
+beforeEach(() => {
+    seedInterfaceMessages(messages);
+    mockWorkspaceReads(USERS.candidate);
+});
 afterEach(() => vi.unstubAllEnvs());
 
 const texts = (wrapper, selector) => wrapper.findAll(selector).map((el) => el.text());
-const itemLabel = (item) => item.labelKey ? english[item.labelKey] : item.label;
+const itemLabel = (item) => item.labelKey ? messages[item.labelKey] : item.label;
 const labelsOf = (nav) => nav.flatMap((s) => s.items.map(itemLabel));
 const readySectionsOf = (nav) => nav.filter((s) => s.label && s.items.some((i) => i.status === 'ready')).map((s) => s.label);
 const readyLabelsOf = (nav) => nav.flatMap((s) => s.items.filter((i) => i.status === 'ready').map(itemLabel));

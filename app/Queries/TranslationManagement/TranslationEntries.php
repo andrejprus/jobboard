@@ -53,6 +53,7 @@ final class TranslationEntries
      */
     public function history(User $actor, string $locale, string $key, int $page): LengthAwarePaginator
     {
+        TranslationAccess::assert($actor, $locale);
         $this->languages->requireAvailable($locale);
         $definition = $this->catalog->definition($key);
         abort_if($definition === null, 404);
@@ -60,6 +61,51 @@ final class TranslationEntries
 
         return TranslationRevision::query()->where('locale', $locale)->where('key', $key)
             ->latest('revision')->paginate(25, page: $page);
+    }
+
+    /** @return array{locale: string, version: int, entries: array<string, string>} */
+    public function export(User $actor, string $locale): array
+    {
+        TranslationAccess::assert($actor, $locale);
+        $this->languages->requireAvailable($locale);
+        $version = $this->languages->latest($locale);
+        $raw = $this->catalog->published($version) + $this->catalog->shipped($locale);
+        $allowed = [];
+        $entries = [];
+        foreach ($this->catalog->definitions() as $key => $definition) {
+            $domain = $definition->domain->value;
+            $allowed[$domain] ??= TranslationAccess::allows($actor, $locale, $domain);
+            if ($allowed[$domain] && isset($raw[$key])) {
+                $entries[$key] = $raw[$key];
+            }
+        }
+
+        return ['locale' => $locale, 'version' => $version->version ?? 0, 'entries' => $entries];
+    }
+
+    /**
+     * The caller resolves the language and domain grants before requesting registry keys.
+     *
+     * @param  Collection<int, string>  $locales
+     * @param  list<string>  $keys
+     * @return array<string, array<string, TranslationEntry>>
+     */
+    public function byKeys(Collection $locales, array $keys): array
+    {
+        $publications = $this->latestPublications($locales);
+        $revisions = $this->latestRevisions($locales, $keys)
+            ->groupBy('locale')->map(fn (Collection $rows): Collection => $rows->keyBy('key'));
+        $definitions = array_intersect_key($this->catalog->definitions(), array_fill_keys($keys, true));
+
+        return $locales->mapWithKeys(function (string $locale) use ($definitions, $publications, $revisions): array {
+            $shipped = $this->catalog->shipped($locale);
+            $published = $this->catalog->published($publications->get($locale));
+
+            return [$locale => array_map(static fn (TranslationKey $definition): TranslationEntry => new TranslationEntry(
+                $definition, $locale, $revisions[$locale][$definition->key] ?? null,
+                $shipped[$definition->key] ?? null, $published[$definition->key] ?? null,
+            ), $definitions)];
+        })->all();
     }
 
     /** @return array<string, mixed> */
@@ -79,9 +125,9 @@ final class TranslationEntries
         $domains = [];
         $keys = [];
 
-        $totals = $languages->values()->map(function ($language) use ($publications, $revisions, &$groups, &$domains, &$keys): array {
+        $totals = $languages->values()->map(function ($language) use ($actor, $publications, $revisions, &$groups, &$domains, &$keys): array {
             $known = $this->records(
-                auth()->user(), $language->code, $this->languages->entries($publications->get($language->code)),
+                $actor, $language->code, $this->catalog->published($publications->get($language->code)),
                 $revisions->get($language->code, collect()),
             );
             $statuses = $known->countBy(fn (TranslationEntry $entry) => $entry->status()->value);
@@ -103,10 +149,10 @@ final class TranslationEntries
                 'is_default' => (bool) $language->is_default,
                 'total' => $known->count(),
                 'translated' => $known->filter(fn (TranslationEntry $entry) => $entry->countsAsTranslated())->count(),
-                ...array_map(fn (int $value) => $value, array_replace(
+                ...array_replace(
                     array_fill_keys(array_column(TranslationStatus::cases(), 'value'), 0),
                     $statuses->all(),
-                )),
+                ),
                 'enum_missing' => $known->filter(fn (TranslationEntry $entry) => $entry->definition->domain === TranslationDomain::Enums && ! $entry->countsAsTranslated())->count(),
                 'coverage' => $counts->all(),
             ];
@@ -136,7 +182,7 @@ final class TranslationEntries
             fn (string $domain): bool => TranslationAccess::allows($actor, $locale, $domain),
         );
         $shipped = $this->catalog->shipped($locale);
-        $published ??= $this->languages->entries($this->languages->latest($locale));
+        $published ??= $this->catalog->published($this->languages->latest($locale));
         $revisions = ($revisions ?? $this->latestRevisions(collect([$locale])))->keyBy('key');
 
         return collect($this->catalog->definitions())
@@ -157,11 +203,12 @@ final class TranslationEntries
             ->get(['versions.locale', 'versions.entries'])->keyBy('locale');
     }
 
-    /** @return Collection<int, TranslationRevision> */
-    private function latestRevisions(Collection $locales): Collection
+    /** @param list<string>|null $keys @return Collection<int, TranslationRevision> */
+    private function latestRevisions(Collection $locales, ?array $keys = null): Collection
     {
         $latest = TranslationRevision::query()->selectRaw('MAX(revision) AS revision, locale, key')
-            ->whereIn('locale', $locales)->groupBy(['locale', 'key']);
+            ->whereIn('locale', $locales)->when($keys !== null, fn ($query) => $query->whereIn('key', $keys))
+            ->groupBy(['locale', 'key']);
 
         return TranslationRevision::query()->joinSub($latest, 'latest', fn ($join) => $join
             ->on('translation_revisions.locale', '=', 'latest.locale')

@@ -1,5 +1,7 @@
 import { adminApi } from '@/api/admin';
 import type { RequestOptions } from '@/api/client';
+import type { IconName } from '@/components/icons/registry';
+import type { TranslationDomain, TranslationExchangeFormat, TranslationSource, TranslationStatus, TranslationTransition } from '@/generated/enums';
 
 interface Result<T> {
     data: T;
@@ -18,12 +20,14 @@ export interface TranslationLanguage {
     translated: number;
     missing: number;
     draft: number;
+    machine_translated: number;
     needs_review: number;
     approved: number;
     published: number;
     outdated: number;
     rejected: number;
     enum_missing: number;
+    coverage: Record<string, { total: number; translated: number }>;
 }
 
 export interface Overview {
@@ -31,7 +35,7 @@ export interface Overview {
     active_languages: number;
     inactive_languages: number;
     groups: string[];
-    domains: string[];
+    domains: TranslationDomain[];
     languages: TranslationLanguage[];
 }
 
@@ -39,12 +43,13 @@ export interface TranslationRow {
     key: string;
     locale: string;
     group: string;
-    domain: string;
+    domain: TranslationDomain;
     source_text: string;
     text: string | null;
-    status: string;
+    published_text: string | null;
+    status: TranslationStatus;
     revision: number;
-    source: string | null;
+    source: TranslationSource | null;
     comment: string | null;
     updated_at: string | null;
     updated_by: number | null;
@@ -52,9 +57,35 @@ export interface TranslationRow {
     published_at: string | null;
 }
 
-export interface TranslationRevision extends TranslationRow {
+export interface TranslationRevision extends Omit<TranslationRow, 'group' | 'domain' | 'source_text' | 'published_text'> {
     previous_text: string | null;
-    previous_status: string | null;
+    previous_status: TranslationStatus | null;
+}
+
+export interface EnumGroup {
+    group: string;
+    module: string;
+    class: string;
+}
+
+interface EnumCase {
+    name: string;
+    value: string | number;
+    translation_key: string;
+    description_key: string | null;
+    color: string;
+    icon: IconName | null;
+    public: boolean;
+    label: string | null;
+    description: string | null;
+    status: TranslationStatus;
+    missing_languages: string[];
+    translated_languages: number;
+    total_languages: number;
+}
+
+interface EnumGroupDetails extends EnumGroup {
+    cases: EnumCase[];
 }
 
 export interface Filters {
@@ -74,7 +105,8 @@ export interface EditRequest {
     comment?: string;
 }
 
-export type Transition = 'review' | 'approve' | 'reject' | 'publish' | 'restore' | 'reset';
+export type Transition = TranslationTransition;
+export type BulkTransition = Exclude<Transition, typeof TranslationTransition.Restore>;
 
 export interface ImportResult {
     valid: number;
@@ -87,16 +119,36 @@ export interface ImportResult {
 export const workspaceApi = {
     overview: (signal: AbortSignal) =>
         adminApi.get<Result<Overview>>('/translation-workspace/overview', { signal, cache: false }),
+    enumGroups: (locale: string, signal: AbortSignal) =>
+        adminApi.get<Result<EnumGroup[]>>('/translation-workspace/enums', { params: { locale }, signal, cache: false }),
+    enumCases: (locale: string, group: string, signal: AbortSignal) =>
+        adminApi.get<Result<EnumGroupDetails>>(`/translation-workspace/enums/${encodeURIComponent(group)}`, { params: { locale }, signal, cache: false }),
     rows: (params: Filters, signal: AbortSignal) =>
         adminApi.get<Page<TranslationRow>>('/translation-workspace', { params, signal, cache: false }),
     history: (locale: string, key: string, page: number, signal: AbortSignal) =>
         adminApi.get<Page<TranslationRevision>>('/translation-workspace/history', { params: { locale, key, page }, signal, cache: false }),
     save: (request: EditRequest & { text: string }, options: RequestOptions) =>
-        adminApi.put<Result<TranslationRow>>('/translation-workspace/drafts', request, options),
+        adminApi.put<Result<TranslationRevision>>('/translation-workspace/drafts', request, options),
     transition: (action: Transition, request: EditRequest & { restore_revision?: number }, options: RequestOptions) =>
-        adminApi.post<Result<TranslationRow>>(`/translation-workspace/${action}`, request, options),
+        adminApi.post<Result<TranslationRevision>>(`/translation-workspace/${action}`, request, options),
+    bulk: (locale: string, transition: BulkTransition, items: Omit<EditRequest, 'locale' | 'comment'>[], options: RequestOptions) =>
+        adminApi.post<Result<TranslationRevision[]>>('/translation-workspace/bulk', { locale, transition, items }, options),
     importDrafts: (locale: string, entries: Record<string, string>, dryRun: boolean, options: RequestOptions) =>
         adminApi.post<Result<ImportResult>>('/translation-workspace/import', { locale, entries, dry_run: dryRun }, options),
+    importFile(locale: string, format: TranslationExchangeFormat, file: File, dryRun: boolean, options: RequestOptions) {
+        const body = new FormData();
+        body.set('locale', locale);
+        body.set('format', format);
+        body.set('file', file);
+        body.set('dry_run', dryRun ? '1' : '0');
+        return adminApi.post<Result<ImportResult>>('/translation-workspace/exchange/import', body, options);
+    },
     published: (locale: string, options: RequestOptions) =>
-        adminApi.get<Result<{ entries: Record<string, string>; version: number }>>(`/translations/${encodeURIComponent(locale)}`, { ...options, cache: false }),
+        adminApi.get<Result<{ entries: Record<string, string>; version: number }>>('/translation-workspace/export', {
+            ...options, params: { locale }, cache: false,
+        }),
+    exportFile: (locale: string, format: TranslationExchangeFormat, group: string, options: RequestOptions) =>
+        adminApi.get<Blob>('/translation-workspace/exchange/export', {
+            ...options, params: { locale, format, ...(group && { group }) }, responseType: 'blob', cache: false,
+        }),
 };

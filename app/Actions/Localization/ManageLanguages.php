@@ -31,11 +31,12 @@ final class ManageLanguages
             $record = $existing ?? new ManagedLocale;
             $fallback = array_key_exists('fallback_locale', $data) ? $data['fallback_locale'] : $record->fallback_locale;
             $this->validateFallback($locale, $fallback, (bool) $data['active']);
-            if ($data['active'] && ! $record->active && ($data['is_required'] ?? $record->is_required)) {
+            if ($data['active'] && ! $record->active && (array_key_exists('is_required', $data) || $record->is_required)) {
                 $readiness = $this->languages->coverage((object) ['code' => $locale, 'name' => $data['name'], 'active' => false, 'is_default' => false]);
                 $critical = array_filter($readiness['missing'], static fn (string $key): bool => str_starts_with($key, 'validation.')
                     || str_starts_with($key, 'auth.') || str_starts_with($key, 'navigation.') || str_starts_with($key, 'security.'));
-                if ($critical !== [] || $readiness['translation_percent'] < config('translation-management.required_coverage', 95)) {
+                $required = $data['is_required'] ?? $record->is_required;
+                if ($critical !== [] || ($required && $readiness['translation_percent'] < config('translation-management.required_coverage', 95))) {
                     throw ValidationException::withMessages(['active' => [__('translations.errors.coverage')]]);
                 }
             }
@@ -47,7 +48,11 @@ final class ManageLanguages
                     ? ($data['direction'] === null ? null : LocaleDirection::from($data['direction']))
                     : $record->direction,
                 'activated_at' => $data['active'] ? ($record->activated_at ?? now()) : null,
-            ])->save();
+            ]);
+            if (array_key_exists('labels', $data)) {
+                $record->replaceTranslations('labels', $data['labels']);
+            }
+            $record->save();
 
             $this->audit->record('language.saved', null, ['locale' => $locale, 'active' => (bool) $data['active'], 'is_default' => $default]);
 

@@ -19,7 +19,7 @@ describe('employer workspace', () => {
         const secondNotices = deferred();
         const fallback = api.get.getMockImplementation();
         api.get.mockImplementation(async (path, config) => {
-            const isSecondCompany = config?.params?.company_id === '7';
+            const isSecondCompany = String(config?.params?.company_id) === '7';
             if (path === '/v1/employer/companies') return { data: { default_company_id: 11, data: [
                 { id: 11, name: 'Acme Corp', abilities: ['jobs.view'], can_create_jobs: false },
                 { id: 7, name: 'Second company', abilities: ['jobs.view', 'jobs.manage'], can_create_jobs: true },

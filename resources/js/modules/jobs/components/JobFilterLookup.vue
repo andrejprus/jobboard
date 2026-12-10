@@ -56,7 +56,7 @@ watch([value, () => language.current, () => props.parentId], async ([id], _, onC
     try {
         const rows = await fetchChoices({ id }, controller.signal);
         if (!controller.signal.aborted) {
-            selectedLabel.value = rows[0]?.name;
+            selectedLabel.value = rows.find((row) => String(row.id) === id)?.name;
             emit('label', selectedLabel.value);
         }
     } catch {

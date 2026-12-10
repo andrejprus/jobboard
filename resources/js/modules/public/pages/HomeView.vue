@@ -12,6 +12,7 @@ import { errorMessage } from '@/localization/apiErrors';
 import { formatNumber } from '@/localization/format';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
+import { displayName } from '@/modules/jobs/utils/jobPresentation';
 import type { PublicHomeResponse } from '@/types/openapi.generated';
 import HomeJobSearch from '../components/HomeJobSearch.vue';
 import { loadPublicHome } from '../api';
@@ -26,17 +27,23 @@ const error = ref('');
 const revision = ref(0);
 const number = (value: number) => formatNumber(value, undefined, language.current);
 const vacancies = (value: number) => t('home.jobsCount', undefined, { value1: number(value) });
+const hiringCompanies = (value: number) => t('home.hiringCompaniesCount', undefined, { value1: number(value) });
+const countryName = (country: string) => displayName(language.current, 'region', country);
 
-watch([() => language.current, revision], async ([, attempt], _, onCleanup) => {
+watch([() => language.current, revision], async ([locale, attempt], [previousLocale], onCleanup) => {
     const request = new AbortController();
     onCleanup(() => request.abort());
+    if (locale !== previousLocale) overview.value = null;
     loading.value = true;
     error.value = '';
     try {
         const response = await loadPublicHome({ signal: request.signal, fresh: attempt > 0 });
         if (!request.signal.aborted) overview.value = response.data.data;
     } catch (reason) {
-        if (!request.signal.aborted) error.value = errorMessage(reason, t('home.dataError'));
+        if (!request.signal.aborted) {
+            overview.value = null;
+            error.value = errorMessage(reason, t('home.dataError'));
+        }
     } finally {
         if (!request.signal.aborted) loading.value = false;
     }
@@ -52,18 +59,20 @@ const questions = computed(() => [
 <template>
     <div>
         <section class="border-b border-subtle bg-surface-muted" aria-labelledby="home-title">
-            <UiContainer class="space-y-5 py-6 sm:py-8">
-                <div class="flex flex-wrap items-end justify-between gap-3">
-                    <div class="min-w-0">
-                        <UiHeading id="home-title" as="h1" size="xl" class="wrap-anywhere">{{ t('home.title') }}</UiHeading>
-                        <p class="mt-2 text-body text-secondary">{{ t('home.description') }}</p>
-                    </div>
-                    <p v-if="overview" class="inline-flex items-center gap-2 text-caption font-medium text-secondary">
-                        <UiIcon name="jobs" class="text-primary" />
-                        {{ vacancies(overview.total_jobs) }}
-                    </p>
+            <UiContainer class="grid items-end gap-4 py-6 sm:gap-5 sm:py-8 md:grid-cols-2">
+                <div class="min-w-0">
+                    <UiHeading id="home-title" as="h1" size="xl" class="wrap-anywhere">{{ t('home.title') }}</UiHeading>
+                    <p class="mt-2 text-body text-secondary">{{ t('home.description') }}</p>
                 </div>
-                <HomeJobSearch />
+                <HomeJobSearch class="md:col-span-2 md:row-start-2" />
+                <ul v-if="overview" role="list" class="flex flex-wrap gap-2 text-caption text-secondary md:col-start-2 md:row-start-1 md:justify-end">
+                    <li class="inline-flex items-center gap-2 rounded-md border border-subtle bg-surface px-3 py-2">
+                        <UiIcon name="jobs" class="text-primary" />{{ vacancies(overview.total_jobs) }}
+                    </li>
+                    <li class="inline-flex items-center gap-2 rounded-md border border-subtle bg-surface px-3 py-2">
+                        <UiIcon name="companies" class="text-primary" />{{ hiringCompanies(overview.total_hiring_companies) }}
+                    </li>
+                </ul>
             </UiContainer>
         </section>
 
@@ -83,22 +92,37 @@ const questions = computed(() => [
             </section>
 
             <template v-if="overview">
-                <section v-if="overview.categories.length" aria-labelledby="home-categories">
-                    <UiHeading id="home-categories" as="h2" class="mb-4">{{ t('home.categories') }}</UiHeading>
-                    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        <li v-for="category in overview.categories" :key="category.id">
-                            <RouterLink :to="{ name: 'jobs', query: { category_id: category.id } }"
-                                class="flex h-full items-start gap-3 rounded-lg border border-subtle bg-surface p-4 hover:border-control">
-                                <span class="rounded-md bg-info-surface p-2 text-info"><UiIcon name="jobs" size="navigation" /></span>
-                                <span class="min-w-0 flex-1">
-                                    <span class="block wrap-anywhere font-semibold text-strong">{{ category.name }}</span>
-                                    <span class="block text-caption text-muted">{{ vacancies(category.jobs_count) }}</span>
-                                </span>
-                                <UiIcon name="forward" class="mt-1 text-muted" />
-                            </RouterLink>
-                        </li>
-                    </ul>
-                </section>
+                <div v-if="overview.categories.length || overview.cities.length" class="grid gap-6 lg:grid-cols-2">
+                    <section v-if="overview.categories.length" class="ui-surface p-4 sm:p-5" aria-labelledby="home-categories">
+                        <UiHeading id="home-categories" as="h2" class="mb-3">{{ t('home.categories') }}</UiHeading>
+                        <ul role="list" class="divide-y divide-subtle">
+                            <li v-for="category in overview.categories" :key="category.id">
+                                <RouterLink :to="{ name: 'jobs', query: { category_id: category.id } }"
+                                    class="workspace-action flex min-h-11 items-center gap-3 rounded-md py-2 hover:bg-surface-muted">
+                                    <UiIcon name="jobs" class="text-info" />
+                                    <span class="min-w-0 flex-1 wrap-anywhere font-semibold text-strong">{{ category.name }}</span>
+                                    <span class="text-end text-caption text-secondary">{{ vacancies(category.jobs_count) }}</span>
+                                </RouterLink>
+                            </li>
+                        </ul>
+                    </section>
+
+                    <section v-if="overview.cities.length" class="ui-surface p-4 sm:p-5" aria-labelledby="home-cities">
+                        <UiHeading id="home-cities" as="h2" class="mb-3">{{ t('home.cities') }}</UiHeading>
+                        <ul role="list" class="divide-y divide-subtle">
+                            <li v-for="city in overview.cities" :key="JSON.stringify([city.country, city.name])">
+                                <RouterLink :to="{ name: 'jobs', query: { city: city.name, country: city.country } }"
+                                    class="workspace-action flex min-h-11 items-center gap-3 rounded-md py-2 hover:bg-surface-muted">
+                                    <UiIcon name="location" class="text-info" />
+                                    <span class="min-w-0 flex-1 wrap-anywhere font-semibold text-strong">
+                                        {{ city.name }}<span class="font-normal text-muted">, {{ countryName(city.country) }}</span>
+                                    </span>
+                                    <span class="text-end text-caption text-secondary">{{ vacancies(city.jobs_count) }}</span>
+                                </RouterLink>
+                            </li>
+                        </ul>
+                    </section>
+                </div>
 
                 <section v-if="overview.companies.length" aria-labelledby="home-companies">
                     <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -117,21 +141,6 @@ const questions = computed(() => [
                                     <span class="block wrap-anywhere font-semibold text-strong">{{ company.name }}</span>
                                     <span class="block text-caption text-muted">{{ vacancies(company.jobs_count) }}</span>
                                 </span>
-                            </RouterLink>
-                        </li>
-                    </ul>
-                </section>
-
-                <section v-if="overview.cities.length" aria-labelledby="home-cities">
-                    <UiHeading id="home-cities" as="h2" class="mb-4">{{ t('home.cities') }}</UiHeading>
-                    <ul class="flex flex-wrap gap-2">
-                        <li v-for="city in overview.cities" :key="JSON.stringify([city.country, city.name])">
-                            <RouterLink :to="{ name: 'jobs', query: { city: city.name, country: city.country } }"
-                                class="workspace-action inline-flex max-w-full items-center gap-2 rounded-lg border border-subtle bg-surface px-3 py-2 text-caption hover:border-control">
-                                <UiIcon name="location" class="text-info" />
-                                <span class="wrap-anywhere font-semibold text-strong">{{ city.name }}<span class="font-normal text-muted">, {{ city.country }}</span></span>
-                                <span class="sr-only">{{ vacancies(city.jobs_count) }}</span>
-                                <span aria-hidden="true" class="rounded bg-canvas px-2 text-muted">{{ number(city.jobs_count) }}</span>
                             </RouterLink>
                         </li>
                     </ul>

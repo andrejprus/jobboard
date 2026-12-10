@@ -68,6 +68,7 @@ final class JobSearchCenterTest extends TestCase
         $center = City::factory()->for($country)->create(['latitude' => 54.69, 'longitude' => 25.28, 'region_id' => null]);
         $neighbor = City::factory()->for($country)->create(['latitude' => 54.60, 'longitude' => 25.14, 'region_id' => null]);
         $far = City::factory()->for($country)->create(['latitude' => 55.70, 'longitude' => 21.14, 'region_id' => null]);
+        $withoutCoordinates = City::factory()->for($country)->create(['latitude' => null, 'longitude' => null, 'region_id' => null]);
 
         $nearby = $this->vacancy([], ['location' => ['country' => 'XY', 'city_id' => $neighbor->id]]);
         $this->vacancy([], ['location' => ['country' => 'XY', 'city_id' => $far->id]]);
@@ -76,6 +77,30 @@ final class JobSearchCenterTest extends TestCase
         $this->getJson(self::PUBLIC_JOBS."?country_code=XY&city_id={$center->id}&radius_km=20")
             ->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $nearby->id);
         $this->getJson(self::PUBLIC_JOBS.'?radius_km=20')->assertUnprocessable()->assertJsonValidationErrors('radius_km');
+        $this->getJson(self::PUBLIC_JOBS."?country_code=XY&city_id={$withoutCoordinates->id}&radius_km=20")
+            ->assertUnprocessable()->assertJsonValidationErrors('radius_km');
+    }
+
+    public function test_relevance_and_latest_use_stable_bounded_pages(): void
+    {
+        $exact = $this->vacancy([], ['summary' => 'Exact title']);
+        $exact->update(['title' => 'Platform engineer', 'published_at' => now()->subDays(3)]);
+        $partial = $this->vacancy([], ['summary' => 'Title contains search']);
+        $partial->update(['title' => 'Senior platform engineer', 'published_at' => now()->subDays(2)]);
+        $recent = JobListing::factory()->count(10)->create([
+            'title' => 'Engineering vacancy',
+            'description' => 'Apply as a platform engineer',
+            'published_at' => now()->subDay(),
+        ]);
+        $query = self::PUBLIC_JOBS.'?q=platform+engineer';
+
+        $this->getJson($query)->assertOk()->assertJsonCount(10, 'data')
+            ->assertJsonPath('meta.total', 12)->assertJsonPath('meta.last_page', 2)
+            ->assertJsonPath('data.0.id', $exact->id)->assertJsonPath('data.1.id', $partial->id);
+        $this->getJson($query.'&sort=latest')->assertOk()->assertJsonCount(10, 'data')
+            ->assertJsonPath('data.0.id', $recent->last()->id);
+        $this->getJson($query.'&sort=latest&page=2')->assertOk()->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.id', $partial->id)->assertJsonPath('data.1.id', $exact->id);
     }
 
     public function test_structured_filters_match_active_references_and_all_selected_values(): void

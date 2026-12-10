@@ -61,7 +61,7 @@ describe.each(Object.entries(MODULES))('%s route tree', (audience, module) => {
         // each of them is a literal `component: () => import('...')` in the file (so the check below sees every one)
         expect(source.match(/component:\s*\(\)\s*=>\s*import\(/g)?.length).toBe(withComponent.length);
 
-        const specifiers = specifiersOf(source);
+        const specifiers = specifiersOf(source).filter((specifier) => specifier !== '@/generated/enums');
         expect(specifiers.length).toBe(withComponent.length);
         for (const specifier of specifiers) {
             const target = resolveOnDisk(specifier, routesFile);
@@ -153,7 +153,7 @@ describe('the pages the brief names', () => {
 
     it('has the route paths of the target model', () => {
         const paths = (audience) => Object.keys(tree(audience)).map((p) => p.replace(`/${audience}`, '') || '').sort();
-        expect(paths('admin')).toEqual(['', '/analytics', '/applications', '/audit-log', '/backup', '/candidates', '/companies', '/contact-messages', '/content', '/geography', '/jobs', '/moderation', '/monitoring', '/references', '/settings', '/translations', '/users', '/verification'].sort());
+        expect(paths('admin')).toEqual(['', '/analytics', '/applications', '/audit-log', '/backup', '/candidates', '/companies', '/contact-messages', '/content', '/geography', '/jobs', '/languages', '/moderation', '/monitoring', '/references', '/settings', '/translation-terminology', '/translations', '/users', '/verification'].sort());
         expect(paths('candidate')).toEqual(['', '/applications', '/favorites', '/interviews', '/jobs', '/messages', '/notifications', '/offers', '/preferences', '/privacy', '/profile', '/recommendations', '/resumes', '/saved-searches', '/settings', '/statistics'].sort());
         expect(paths('employer')).toEqual(expect.arrayContaining(['', '/alerts', '/analytics', '/calendar', '/candidate-search', '/candidates', '/company', '/jobs', '/jobs/:id/matches', '/jobs/new', '/messages', '/notifications', '/pipeline', '/reports', '/settings', '/tasks', '/talent-pool', '/team']));
     });
