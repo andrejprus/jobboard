@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { chooseCountry, currentAccount, sessionHeaders, signIn } from './helpers';
 
 for (const audience of ['candidate', 'employer']) {
     test(`${audience} registration uses its actual account and company workflow`, async ({ page }) => {
+        await page.setViewportSize({ width: 320, height: 900 });
         const geographyCookies = [];
         page.on('response', (response) => {
             if (/\/api\/v1\/(countries|regions|cities)(?:[/?]|$)/.test(response.url())) {
@@ -26,14 +28,20 @@ for (const audience of ['candidate', 'employer']) {
         if (audience === 'employer') {
             await page.getByLabel('Company name').fill('Workflow Test Company');
             await chooseCountry(page, 'Registration country', 'Lithuania');
-            await page.locator('#phone').fill('+37060012345');
+            await expect(page.locator('#phone')).not.toHaveAttribute('required', '');
         }
         await page.getByRole('checkbox', { name: /accept the JobBoard terms/i }).check();
         await expect(page.getByRole('checkbox', { name: /updates and offers/i })).not.toBeChecked();
+        await expect(page.getByRole('progressbar', { name: 'Passphrase strength' })).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+        const accessibility = await new AxeBuilder({ page }).include('main')
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+        expect(accessibility.violations).toEqual([]);
         const request = page.waitForRequest((request) => request.url().endsWith(`/api/v1/auth/register/${audience}`));
         await page.getByRole('button', { name: /create account/i }).click();
         const submitted = (await request).postDataJSON();
         expect(submitted.country_code).toBe('LT');
+        expect(submitted.terms_version).toMatch(/^[a-f0-9]{64}$/);
         if (audience === 'candidate') {
             expect(submitted.region_id).toEqual(expect.any(Number));
             expect(submitted.city_id).toEqual(expect.any(Number));
@@ -62,6 +70,25 @@ test('sign-in restores a permitted destination and sign-out closes the protected
     await expect(page).toHaveURL('/');
     await page.goto('/candidate/resumes');
     await expect(page).toHaveURL(/\/login\?redirect=/);
+});
+
+test('a guest can reset a password and sign in with the new passphrase', async ({ page }) => {
+    const email = 'password-recovery@example.test';
+    const passphrase = 'time to choose a memorable phrase';
+    await page.goto(`/reset-password/${'a'.repeat(64)}?email=${encodeURIComponent(email)}`);
+    await expect(page.getByLabel('Email address')).toHaveValue(email);
+    await page.locator('#password').fill(passphrase);
+    await page.getByRole('button', { name: 'Show password' }).first().press('Enter');
+    await expect(page.locator('#password')).toHaveAttribute('type', 'text');
+    await page.getByRole('button', { name: 'Hide password' }).press('Enter');
+    await page.locator('#password_confirmation').fill(passphrase);
+    await page.getByRole('button', { name: 'Save new password' }).click();
+    await expect(page.getByRole('status').filter({ hasText: /reset/i })).toBeVisible();
+    await page.getByRole('link', { name: 'Back to sign in' }).click();
+    await page.getByLabel('Email address').fill(email);
+    await page.locator('#password').fill(passphrase);
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(page).not.toHaveURL(/\/login/);
 });
 
 test('own session controls invalidate another browser session', async ({ browser, page }) => {

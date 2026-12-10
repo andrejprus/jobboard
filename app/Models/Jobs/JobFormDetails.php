@@ -62,7 +62,9 @@ class JobFormDetails extends Model
                 'career_level', json_extract(job_form_details.data, '$.career_level'),
                 'required_skill_ids', json_extract(job_form_details.data, '$.required_skill_ids'),
                 'salary', json_extract(job_form_details.data, '$.salary'),
-                'application_deadline', json_extract(job_form_details.data, '$.conditions.application_deadline')
+                'application_deadline', json_extract(job_form_details.data, '$.conditions.application_deadline'),
+                'application_method', json_extract(job_form_details.data, '$.application.method'),
+                'external_application_url', json_extract(job_form_details.data, '$.application.external_url')
             ) AS data
             SQL);
     }

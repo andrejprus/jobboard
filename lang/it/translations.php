@@ -2,6 +2,8 @@
 
 return [
     'errors' => [
+        'provider_credential_required' => 'Inserisci una chiave di autenticazione DeepL prima di attivare il fornitore.',
+        'provider_storage_unavailable' => 'Le impostazioni del fornitore non sono disponibili al momento.',
         'import_invalid' => 'I dati di importazione non sono validi.',
         'unknown_key' => 'Chiave di traduzione sconosciuta.',
         'unsafe_content' => 'Usa testo semplice e sicuro.',
@@ -17,13 +19,35 @@ return [
         'fallback_cycle' => 'Le lingue di riserva non possono formare un ciclo.',
         'invalid_translator' => 'Scegli un account di traduttore o revisore.',
     ],
+    'machine' => [
+        'errors' => [
+            'budget_exceeded' => 'Il limite di caratteri è stato superato.',
+            'protected_revision' => 'Una revisione già verificata o pubblicata è protetta.',
+            'provider_unavailable' => 'Il fornitore selezionato non è disponibile.',
+            'invalid_state' => 'Questa operazione non è disponibile nello stato attuale.',
+            'no_candidates' => 'Non sono state trovate traduzioni idonee.',
+            'unsupported_locale' => 'Il fornitore non supporta questa lingua.',
+            'unsafe_key' => 'Questa chiave non rientra nell’ambito di traduzione consentito.',
+            'provider_error' => 'Il fornitore non ha potuto completare la richiesta.',
+            'invalid_output' => 'Il fornitore ha restituito una traduzione non valida.',
+            'source_changed' => 'Il testo di origine è cambiato dopo la conferma.',
+            'revision_changed' => 'La traduzione è cambiata dopo la conferma.',
+            'not_in_memory' => 'Non è stata trovata una corrispondenza revisionata nella memoria.',
+            'invalid_parameters' => 'I parametri della traduzione non sono validi.',
+        ],
+    ],
     'fields' => [
+        'provider_password' => 'Chiave di autenticazione DeepL',
         'text' => 'Traduzione',
         'fallback' => 'Lingua di riserva',
         'localized_names' => 'Nomi localizzati',
     ],
     'settings' => [
         'terminology' => [
+            'include_similar' => 'Includi corrispondenze simili',
+            'match' => 'Corrispondenza',
+            'exact_match' => 'Corrispondenza esatta',
+            'similar_match' => 'Corrispondenza simile ({score}%)',
             'no_target' => 'Questo account non ha lingue di destinazione disponibili.',
             'details' => 'Dettagli del termine',
             'alternatives_display' => 'Traduzioni alternative',

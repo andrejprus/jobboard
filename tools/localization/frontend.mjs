@@ -85,7 +85,12 @@ function inspectScript(content, file, lineOffset, position, localeMessages, used
         findings.push({ code: 'dynamic-reference', file, line, pattern: describeDynamic(node) });
     }
     function walk(node) {
-        if (ts.isStringLiteralLike(node) && localeMessages.has(node.text)) usedKeys.add(node.text);
+        if (ts.isStringLiteralLike(node) && localeMessages.has(node.text)) {
+            const line = position || lineOffset + source.getLineAndCharacterOfPosition(node.getStart(source)).line;
+            const locations = usedKeys.get(node.text) ?? [];
+            locations.push({ file, line, kind: 'static' });
+            usedKeys.set(node.text, locations);
+        }
         if (ts.isCallExpression(node) && node.arguments[0] && translationCall(node.expression, node.arguments[0])) {
             const line = position || lineOffset + source.getLineAndCharacterOfPosition(node.getStart(source)).line;
             inspectReference(node.arguments[0], line);
@@ -130,7 +135,7 @@ function inspectVue(content, file, inspect, errors, findings) {
 }
 
 export function scanFrontend(root, directory, english, errors, findings) {
-    const usedKeys = new Set();
+    const usedKeys = new Map();
     const activeFindings = [];
     for (const source of files(directory)) {
         const file = path.relative(root, source).split(path.sep).join('/');
@@ -148,5 +153,5 @@ export function scanFrontend(root, directory, english, errors, findings) {
     for (const key of english.keys()) {
         if (!usedKeys.has(key) && !wildcards.some((pattern) => pattern.test(key))) findings.push({ code: 'unused-candidate', source: 'vue', key });
     }
-    return { staticReferences: usedKeys.size, dynamicPatterns: [...dynamic].sort() };
+    return { staticReferences: usedKeys.size, dynamicPatterns: [...dynamic].sort(), usage: usedKeys };
 }

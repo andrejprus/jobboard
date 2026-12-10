@@ -67,7 +67,7 @@ final class RegistrationRequest extends FormRequest
 
     public function rules(): array
     {
-        $country = fn () => Fields::countryCode()->required()->bail()->exists('countries', 'code',
+        $country = fn () => Fields::countryCode()->bail()->exists('countries', 'code',
             fn (Exists $rule) => $rule->where('is_active', true));
         $rules = [
             'first_name' => Fields::text(100)->required(),
@@ -81,10 +81,11 @@ final class RegistrationRequest extends FormRequest
             ),
             'password' => Passwords::rules(),
             'preferred_locale' => Fields::text(SupportedLocale::MAX_LENGTH)->required()->bail()->rule(SupportedLocale::rule()),
-            'country_code' => $country(),
+            'country_code' => $this->isEmployerRegistration() ? $country()->required() : $country()->nullable(),
             'region_id' => Fields::id()->nullable()->rule(Rule::prohibitedIf($this->isEmployerRegistration())),
             'city_id' => Fields::id()->nullable()->rule(Rule::prohibitedIf($this->isEmployerRegistration())),
             'terms_accepted' => FluentRule::field()->required()->rule('accepted'),
+            'terms_version' => Fields::text(64)->nullable()->rule('regex:/^[a-f0-9]{64}$/D'),
             'marketing_consent' => FluentRule::boolean()->sometimes(),
         ];
         if ($this->route('signup_audience') === null) {
@@ -93,12 +94,12 @@ final class RegistrationRequest extends FormRequest
         if ($this->isEmployerRegistration()) {
             $rules += [
                 'company_name' => Fields::text(150)->required(),
-                'company_country' => $country(),
+                'company_country' => $country()->required(),
                 'company_region_id' => Fields::id()->nullable(),
                 'company_city_id' => Fields::id()->nullable(),
                 'company_registration_number' => Fields::text(64)->nullable()->bail()->rule(new ValidCompanyRegistrationNumber),
                 'work_email' => Fields::email()->nullable()->rule('string'),
-                'phone' => Fields::text(32)->required()->rule(new ValidPhoneNumber(
+                'phone' => Fields::text(32)->nullable()->rule(new ValidPhoneNumber(
                     is_string($this->input('company_country')) ? $this->input('company_country') : null
                 )),
             ];
@@ -123,10 +124,10 @@ final class RegistrationRequest extends FormRequest
             }
 
             $place = ValidLocationHierarchy::check(
-                $input[$prefix === '' ? 'country_code' : 'company_country'], $region, $city,
+                $input[$prefix === '' ? 'country_code' : 'company_country'] ?? null, $region, $city,
             );
             foreach ($place['errors'] as $field => $message) {
-                $validator->errors()->add($prefix.$field, $message);
+                $validator->errors()->add($field === 'country' ? ($prefix === '' ? 'country_code' : 'company_country') : $prefix.$field, $message);
             }
         }];
     }
@@ -144,6 +145,6 @@ final class RegistrationRequest extends FormRequest
     {
         $cabinet = $this->isEmployerRegistration() ? Cabinet::Employer : Cabinet::Candidate;
 
-        return RegistrationData::fromValidated($this->validated(), $cabinet);
+        return RegistrationData::fromValidated($this->validated(), $cabinet, $this->routeIs('auth.register.*'));
     }
 }

@@ -38,6 +38,9 @@ final class TranslationQuality
         if ($this->unsafe($text)) {
             return [__('translations.errors.unsafe_content')];
         }
+        if ($definition->dictionaryField !== null) {
+            return [];
+        }
 
         $issues = [];
         $source = $definition->sourceText;
@@ -54,6 +57,10 @@ final class TranslationQuality
 
     private function limit(TranslationKey $definition): int
     {
+        if ($definition->dictionaryField !== null) {
+            return $definition->dictionaryField->textLimit();
+        }
+
         $label = in_array($definition->group, ['actions', 'navigation'], true)
             || ($definition->group === 'enums' && str_ends_with($definition->key, '.label'));
 

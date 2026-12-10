@@ -1,14 +1,20 @@
 <script setup>
+import { computed } from 'vue';
 import { ProbationPeriodUnit } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import { FormCheckbox, FormDatePicker, FormNumberInput, FormSelect } from '@/components/forms';
 import { UiHeading } from '@/components/ui';
 import JobField from '@/components/jobs/JobField.vue';
 import { enumRows, optionRows } from '../../schemas/jobFormFields';
+import { deadlineInputValue, deadlineTimestamp } from '../../utils/jobDates';
 
 const props = defineProps({ form: Object, options: Object, errors: Object });
 
 const { text: uiText } = useLanguageStore();
+const deadline = computed({
+    get: () => deadlineInputValue(props.form.conditions.application_deadline),
+    set: (value) => { props.form.conditions.application_deadline = deadlineTimestamp(value); },
+});
 
 function updateTravel(required) {
     props.form.conditions.business_travel_required = required;
@@ -23,7 +29,7 @@ const probationLimit = () => props.options.probation_limits?.[props.form.conditi
     <UiHeading as="h2" size="md">{{ uiText('company.public.field.work_conditions') }}</UiHeading>
     <div class="grid gap-4 sm:grid-cols-2">
       <JobField v-model="form.conditions.weekly_hours" name="conditions.weekly_hours" :label="uiText('jobForm.ui.hours-per-week')"
-        :control="FormNumberInput" :min="1" :max="168" step="any" :errors="errors" />
+        :control="FormNumberInput" :max="168" step="any" :errors="errors" />
       <JobField v-model="form.conditions.schedule" name="conditions.schedule" :label="uiText('jobForm.ui.work-schedule')" :maxlength="150" :errors="errors" />
       <JobField v-model="form.conditions.schedule_type" name="conditions.schedule_type" :label="uiText('jobForm.fields.scheduleType')" :control="FormSelect"
         :options="enumRows(options.schedule_types, uiText)" :errors="errors" />
@@ -31,8 +37,8 @@ const probationLimit = () => props.options.probation_limits?.[props.form.conditi
         name="conditions.contract_type" :label="uiText('jobForm.ui.contract-type')" :control="FormSelect"
         :options="optionRows(options.references.contract_types, 'code')" :errors="errors" />
       <JobField v-model="form.conditions.starts_on" name="conditions.starts_on" :label="uiText('jobForm.ui.expected-start-date')" :control="FormDatePicker" :errors="errors" />
-      <JobField v-model="form.conditions.application_deadline" name="conditions.application_deadline" :label="uiText('jobForm.ui.application-deadline')"
-        :control="FormDatePicker" :errors="errors" />
+      <JobField v-model="deadline" name="conditions.application_deadline" :label="uiText('jobForm.ui.application-deadline')"
+        type="datetime-local" :errors="errors" />
       <JobField v-model="form.expires_on" name="expires_on" :label="uiText('jobForm.fields.expiresOn')"
         :description="uiText('jobForm.fields.expiryHint')" :control="FormDatePicker" :errors="errors" />
       <JobField v-model="form.conditions.probation_period" name="conditions.probation_period" :label="uiText('jobForm.fields.probation')"

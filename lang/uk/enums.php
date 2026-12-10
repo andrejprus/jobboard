@@ -469,7 +469,12 @@ return [
         'xlsx' => ['label' => 'XLSX'],
         'zip' => ['label' => 'ZIP'],
     ],
+    'dictionary_translation_field' => [
+        'name' => ['label' => 'Назва'],
+        'description' => ['label' => 'Опис'],
+    ],
     'translation_domain' => [
+        'dictionaries' => ['label' => 'Переклади довідників'],
         'frontend' => ['label' => 'Вебінтерфейс'],
         'backend' => ['label' => 'Серверний застосунок'],
         'shared' => ['label' => 'Спільні повідомлення'],
@@ -503,6 +508,23 @@ return [
         'imported' => ['label' => 'Імпортовано'],
         'machine_translation' => ['label' => 'Машинний переклад'],
         'translation_memory' => ['label' => 'Пам’ять перекладів'],
+    ],
+    'translation_provider' => [
+        'memory' => ['label' => 'Пам’ять перекладів'],
+        'deepl' => ['label' => 'DeepL'],
+    ],
+    'translation_task_status' => [
+        'preview' => ['label' => 'Перегляд'],
+        'ready' => ['label' => 'Готово до запуску'],
+        'processing' => ['label' => 'Виконується'],
+        'paused' => ['label' => 'Призупинено'],
+        'completed' => ['label' => 'Завершено'],
+        'failed' => ['label' => 'Не виконано'],
+    ],
+    'translation_task_selection' => [
+        'missing' => ['label' => 'Відсутні'],
+        'outdated' => ['label' => 'Застарілі'],
+        'selected' => ['label' => 'Вибрані ключі'],
     ],
     'translation_status' => [
         'missing' => ['label' => 'Відсутній'],

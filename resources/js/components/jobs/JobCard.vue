@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { JobStatus } from '@/generated/enums';
-import { computed } from 'vue';
-import type { RouteLocationRaw } from 'vue-router';
+import { computed, useId } from 'vue';
+import { useRouter, type RouteLocationRaw } from 'vue-router';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
@@ -27,6 +27,8 @@ const props = defineProps<{
     favoriteDisabled?: boolean;
 }>();
 const emit = defineEmits<{ favorite: [] }>();
+const titleId = useId();
+const router = useRouter();
 const language = useLanguageStore();
 const { text: t } = language;
 const details = computed(() => ({ name: 'job-details', params: { slug: props.job.slug } }));
@@ -34,7 +36,7 @@ const postedAt = computed(() => props.job.posted_at ?? props.job.created_at);
 const fullDate = computed(() => formatDate(postedAt.value, { dateStyle: 'medium' }, language.current));
 const location = computed(() => props.job.location || [props.job.city, props.job.country].filter(Boolean).join(', '));
 const metadata = computed(() => [...new Set([
-    location.value, ...jobWorkLabels(props.job.type, props.job.card?.work_format, t), props.job.card?.experience?.label,
+    ...jobWorkLabels(props.job.type, props.job.card?.work_format, t), props.job.card?.experience?.label,
 ].filter(Boolean))]);
 const skills = computed(() => (props.job.card?.primary_skills ?? props.job.skills ?? []).slice(0, 5));
 const favoriteLabel = computed(() => t(props.favorite ? 'jobs.card.removeFavorite' : 'jobs.card.saveFavorite'));
@@ -44,34 +46,48 @@ const excerpt = computed(() => {
 });
 
 const pay = computed(() => formatJobSalary(props.job.card?.salary, props.job.salary_range, props.job.currency, language.current, t));
+const applicationLink = computed(() => {
+    const destination = { ...details.value, hash: '#apply' };
+    return props.favoriteLink && !props.job.card?.external_application && !props.application
+        ? { name: 'login', query: { redirect: router.resolve(destination).href } }
+        : destination;
+});
+const mayApply = computed(() => props.showApply && !props.application && props.job.status !== JobStatus.Closed
+    && !props.job.card?.application_deadline_passed);
+const applyLabel = computed(() => props.job.card?.external_application ? 'jobs.detail.applyExternally'
+    : props.favoriteLink ? 'jobs.ui.log-in-to-apply' : 'jobs.ui.apply');
 </script>
 
 <template>
     <article data-test="job-card" class="group flex h-full min-w-0 flex-col gap-3 rounded-lg border bg-surface p-5 shadow-sm hover:border-control"
-        :class="selected ? 'border-primary ring-1 ring-primary' : 'border-subtle'">
+        :aria-labelledby="titleId" :class="selected ? 'border-primary ring-1 ring-primary' : 'border-subtle'">
         <header class="flex items-start gap-3">
-            <UiAvatar v-if="job.company?.name" :name="job.company.name" :src="job.company.logo ?? ''" :initials="job.company.name.charAt(0)" decorative />
+            <UiAvatar :name="job.company?.name" :src="job.company?.logo ?? ''" decorative>
+                <UiIcon v-if="!job.company?.name" name="companies" size="navigation" />
+            </UiAvatar>
             <div class="min-w-0 flex-1 wrap-anywhere">
-                <UiHeading as="h3" class="group-hover:text-primary">
+                <UiHeading :id="titleId" as="h3" class="group-hover:text-primary">
                     <RouterLink :to="details">{{ job.title }}</RouterLink>
                 </UiHeading>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-secondary">
                     <span v-if="job.company?.name">{{ job.company.name }}</span>
-                    <UiStatusBadge v-if="typeof job.company?.verified === 'boolean'" :status="job.company.verified ? 'verified' : 'unverified'"
-                        :label="t(job.company.verified ? 'common.status.verified' : 'common.status.unverified')" :dot="false" />
+                    <UiStatusBadge v-if="job.company?.verified === true" status="verified" :label="t('common.status.verified')" :dot="false" />
                 </div>
             </div>
             <UiIconButton v-if="favoriteLink || favorite !== undefined" data-test="job-favorite" variant="ghost" :to="favoriteLink"
                 :label="favoriteLabel + ' · ' + job.title" :title="favoriteLabel" :aria-pressed="favoriteLink ? undefined : favorite"
-                :disabled="favoriteDisabled" :class="{ 'bg-info-surface text-info': favorite }" @click="emit('favorite')">
+                :disabled="favoriteDisabled" :class="{ 'bg-info-surface text-info': favorite }" @click="!favoriteLink && emit('favorite')">
                 <UiIcon name="favorites" size="button" />
             </UiIconButton>
         </header>
 
-        <div class="flex flex-wrap gap-2 wrap-anywhere">
-            <UiBadge v-for="value in metadata" :key="value" size="sm">{{ value }}</UiBadge>
-            <UiBadge size="lg" :variant="pay ? 'success' : 'neutral'" data-test="job-salary">{{ pay || t('jobs.salary.unspecified') }}</UiBadge>
-        </div>
+        <ul v-if="location || metadata.length" class="flex flex-wrap gap-x-3 gap-y-1 text-sm text-secondary wrap-anywhere" role="list">
+            <li v-if="location" class="flex min-w-0 items-center gap-1">
+                <UiIcon name="location" class="shrink-0" /><span>{{ location }}</span>
+            </li>
+            <li v-for="value in metadata" :key="value" class="min-w-0">{{ value }}</li>
+        </ul>
+        <div v-if="pay" class="wrap-anywhere"><UiBadge size="lg" variant="success" data-test="job-salary">{{ pay }}</UiBadge></div>
 
         <ul v-if="skills.length" class="flex flex-wrap gap-2 wrap-anywhere" role="list" :aria-label="t('common.ui.skills')">
             <li v-for="skill in skills" :key="skill.id" class="min-w-0"><UiBadge variant="info" size="sm">{{ skill.name }}</UiBadge></li>
@@ -91,9 +107,9 @@ const pay = computed(() => formatJobSalary(props.job.card?.salary, props.job.sal
                     {{ t('jobs.ui.view-details') }} <UiIcon name="forward" />
                 </RouterLink>
                 <slot name="actions" />
-                <UiButton v-if="application || (showApply && job.status !== JobStatus.Closed && !job.card?.application_deadline_passed)" :to="{ ...details, hash: '#apply' }"
-                    :variant="application ? 'secondary' : 'primary'" data-test="job-apply">
-                    {{ t(application ? 'jobs.card.viewApplication' : 'jobs.ui.apply') }}
+                <UiButton v-if="application" :to="applicationLink" variant="secondary" data-test="job-apply">{{ t('jobs.card.viewApplication') }}</UiButton>
+                <UiButton v-else-if="mayApply" :to="applicationLink" :variant="favoriteLink ? 'secondary' : 'primary'" data-test="job-apply">
+                    {{ t(applyLabel) }}
                 </UiButton>
             </div>
         </footer>

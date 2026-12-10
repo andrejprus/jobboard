@@ -1,5 +1,6 @@
 import { ApplicationMethod, JobContactVisibility, JobPriority, JobWorkMode, SalaryTaxType } from '@/generated/enums';
 import { onSiteWorkFormatCode } from '../utils/jobPresentation';
+import { isCalendarDate } from '../utils/jobDates';
 import { richTextPlain, safeRichTextUrl } from '@/components/forms/richTextContent';
 
 export const steps = [
@@ -18,6 +19,39 @@ export const taskLists = {
     preferred_qualifications: 'jobs.editor.preferredQualifications',
     benefits: 'jobForm.benefits.additional',
 };
+
+export const jobDescriptionLimits = {
+    summary: 500,
+    descriptionMin: 50,
+    descriptionMax: 30000,
+    listCount: 50,
+    listItem: 500,
+    hiringProcess: 5000,
+};
+
+const workModes = Object.values(JobWorkMode);
+export function canonicalWorkMode(value) {
+    return value === onSiteWorkFormatCode ? JobWorkMode.Office : workModes.find((mode) => mode === value);
+}
+
+export function workModeRows(rows = [], current) {
+    const accepted = new Map();
+    for (const row of rows) {
+        const code = canonicalWorkMode(row.code);
+        if (code && !accepted.has(code)) accepted.set(code, { ...row, code });
+    }
+    const historical = rows.find((row) => row.code === current);
+    if (historical && !canonicalWorkMode(current)) accepted.set(current, historical);
+    return optionRows([...accepted.values()], 'code', canonicalWorkMode(current) ?? current);
+}
+
+export function draftPayload(form) {
+    const workMode = canonicalWorkMode(form.work_format);
+    if (!workMode) return form;
+    const payload = { ...form, work_mode: workMode };
+    delete payload.work_format;
+    return payload;
+}
 
 export function defaults() {
     return {
@@ -57,7 +91,9 @@ export function hydrate(form = {}) {
     for (const setting of ['resume_required', 'resume_upload_allowed', 'cover_letter_required']) {
         values.application[setting] = [true, 1, '1'].includes(values.application[setting] ?? initial.application[setting]);
     }
-    if (!Object.hasOwn(form, 'expires_on')) values.expires_on = form.conditions?.application_deadline ?? null;
+    if (!Object.hasOwn(form, 'expires_on') && isCalendarDate(values.conditions.application_deadline)) {
+        values.expires_on = values.conditions.application_deadline;
+    }
     if (values.conditions.probation_period == null && values.conditions.probation_months != null) {
         values.conditions.probation_period = values.conditions.probation_months;
         values.conditions.probation_period_unit = 'months';
@@ -92,12 +128,37 @@ export function lines(value) {
 
 export const documentText = richTextPlain;
 
+function validateDescription(form, text) {
+    const limits = jobDescriptionLimits;
+    const errors = {};
+    const length = (value) => [...value.trim()].length;
+    if (length(form.summary) > limits.summary) errors.summary = [text('jobForm.errors.summaryMax')];
+    const description = length(documentText(form.description));
+    if (description < limits.descriptionMin) errors.description = [text('jobs.editor.validation.description')];
+    if (description > limits.descriptionMax) errors.description = [text('jobForm.errors.descriptionMax')];
+    for (const field of Object.keys(taskLists)) {
+        const entries = form[field];
+        if (entries.length > limits.listCount) {
+            errors[field] = [text('jobForm.errors.listCount')];
+            continue;
+        }
+        entries.forEach((value, index) => {
+            if (length(value) > limits.listItem) errors[`${field}.${index}`] = [text('jobForm.errors.listItemMax')];
+        });
+    }
+    if (length(documentText(form.hiring_process_document ?? form.hiring_process)) > limits.hiringProcess) {
+        errors.hiring_process_document = [text('jobForm.errors.hiringMax')];
+    }
+    return errors;
+}
+
 function comparableSalary(value) {
     const match = /^(\d{1,10})(?:\.(\d{1,4}))?$/.exec(String(value ?? ''));
     return match ? BigInt(match[1] + (match[2] ?? '').padEnd(4, '0')) : null;
 }
 
 export function validateStep(step, form, text) {
+    if (step === 'description') return validateDescription(form, text);
     const messages = {};
     if (step === 'basics') {
         const titleLength = [...form.title.trim()].length;
@@ -111,14 +172,6 @@ export function validateStep(step, form, text) {
         }
         if (!Number.isInteger(Number(form.openings)) || form.openings < 1 || form.openings > 1000) {
             messages.openings = [text('jobs.editor.validation.openings')];
-        }
-    }
-    if (step === 'description') {
-        const length = [...documentText(form.description).trim()].length;
-        if (length < 50) messages.description = [text('jobs.editor.validation.description')];
-        if (length > 30000) messages.description = [text('jobForm.errors.descriptionMax')];
-        if ([...documentText(form.hiring_process_document ?? form.hiring_process).trim()].length > 5000) {
-            messages.hiring_process_document = [text('jobForm.errors.hiringMax')];
         }
     }
     if (step === 'location') {
@@ -143,8 +196,8 @@ export function validateStep(step, form, text) {
     if (step === 'conditions') {
         const conditions = form.conditions;
         const deadline = conditions.application_deadline;
-        if (form.expires_on && deadline && form.expires_on < deadline) messages.expires_on = [text('jobForm.errors.expiryOrder')];
-        if (conditions.starts_on && deadline && conditions.starts_on < deadline) {
+        if (isCalendarDate(deadline) && form.expires_on && form.expires_on < deadline) messages.expires_on = [text('jobForm.errors.expiryOrder')];
+        if (isCalendarDate(deadline) && conditions.starts_on && conditions.starts_on < deadline) {
             messages['conditions.starts_on'] = [text('jobForm.errors.startOrder')];
         }
         if (conditions.probation_period != null && conditions.probation_period !== '' && !conditions.probation_period_unit) {

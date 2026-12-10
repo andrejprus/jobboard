@@ -15,6 +15,8 @@ use App\Enums\CandidateProfiles\LanguageProficiency;
 use App\Enums\Companies\CompanyVerificationStatus;
 use App\Enums\Identity\AdminLevel;
 use App\Enums\Localization\TranslationPermission;
+use App\Enums\TranslationManagement\TranslationStatus;
+use App\Enums\TranslationManagement\TranslationTransition;
 use App\Enums\Identity\Cabinet;
 use App\Enums\Identity\UserRole;
 use App\Enums\Interviews\InterviewStatus;
@@ -38,6 +40,7 @@ use App\Queries\Applications\ApplicationQuery;
 use App\Queries\Applications\CandidateApplications;
 use App\Queries\Audit\AdminHistory;
 use App\Queries\CandidateProfiles\CareerProfile;
+use App\Queries\ContentManagement\PlatformContent;
 use App\Queries\Companies\CompanyCatalog;
 use App\Queries\Geography\GeographicReferences;
 use App\Queries\Geography\SearchLocationsQuery;
@@ -159,7 +162,8 @@ return [
     CareerFileStorage::class => ['CandidateProfiles', 'Certifications'],
     NativeReferences::class => ['Candidates', 'Jobs', 'Skills'],
     ReferenceCatalog::class => ['Administration', 'AtsPipeline', 'CandidateMatching', 'CandidateProfiles', 'Candidates', 'Jobs', 'JobOffers'],
-    ManagedLanguage::class => ['Applications', 'Candidates', 'Identity', 'JobCategories', 'JobOffers', 'Reports', 'Resumes', 'TranslationManagement'],
+    ManagedLanguage::class => ['Applications', 'Candidates', 'ContentManagement', 'Identity', 'JobCategories', 'JobOffers', 'Reports', 'Resumes', 'TranslationManagement'],
+    PlatformContent::class => ['Identity'],
     JobDiscovery::class => ['Candidates'],
     ScreeningQuestions::class => ['Applications'],
     SearchTerms::class => ['Candidates'],
@@ -176,7 +180,9 @@ return [
     AdminLevel::class => ['Localization', 'Users'],
     EnumTranslationRegistry::class => ['TranslationManagement'],
     TranslationAccess::class => ['TranslationManagement'],
-    TranslationPermission::class => ['TranslationManagement'],
+    TranslationPermission::class => ['ContentManagement', 'TranslationManagement'],
+    TranslationStatus::class => ['ContentManagement'],
+    TranslationTransition::class => ['ContentManagement'],
     UiLanguageCatalog::class => ['TranslationManagement'],
     Cabinet::class => ['Candidates', 'Users'],
     CandidatePrivacy::class => ['CandidateProfiles', 'Candidates', 'Jobs', 'Users'],

@@ -16,14 +16,26 @@ export interface TermInput {
 }
 export type Term = Omit<TermInput, 'notes'> & { id: number; notes: string | null };
 export interface TermPage extends Result<Term[]> { meta: { current_page: number; last_page: number; total: number } }
-export interface MemoryRow { key: string; domain: TranslationDomain; source_text: string; target_text: string }
+export interface MemorySearch {
+    target_locale: string;
+    source_text: string;
+    domain: TranslationDomain | null;
+    include_similar?: boolean;
+}
+interface MemoryText {
+    key: string;
+    domain: TranslationDomain;
+    source_text: string;
+    target_text: string;
+}
+export type MemoryRow = MemoryText & ({ match?: never; score?: never } | { match: 'exact' | 'similar'; score: number });
 
 const root = '/translation-terminology';
 export const terminologyApi = {
     languages: (signal: AbortSignal) => adminApi.get<Result<Locale[]>>(`${root}/languages`, { signal, cache: false }),
-    glossary: (params: { target_locale: string; q: string; page: number }, signal: AbortSignal) =>
+    glossary: (params: { target_locale: string; q?: string; source_key?: string; page: number }, signal: AbortSignal) =>
         adminApi.get<TermPage>(`${root}/glossary`, { params, signal, cache: false }),
-    memory: (input: { target_locale: string; source_text: string; domain: TranslationDomain | null }, signal: AbortSignal) =>
+    memory: (input: MemorySearch, signal: AbortSignal) =>
         adminApi.post<Result<MemoryRow[]>>(`${root}/memory`, input, { signal }),
     save: (input: TermInput, id: number | null) => id === null
         ? adminApi.post<Result<Term>>(`${root}/glossary`, input)

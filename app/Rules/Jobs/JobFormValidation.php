@@ -18,7 +18,9 @@ use App\Rules\Geography\ValidLocationHierarchy;
 use App\Rules\ValidSalaryRange;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\ContentManagement\RichTextDocument;
+use App\Support\Jobs\ApplicationDeadline;
 use App\Support\MinorUnits;
+use Carbon\CarbonInterface;
 use CommerceGuys\Addressing\AddressFormat\AddressFormatRepository;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +32,7 @@ final class JobFormValidation
     public const DESCRIPTION_MAX_LENGTH = 30_000;
 
     private const FIELDS = [
-        'title', 'category_id', 'subcategory_id', 'job_type_id', 'language', 'work_format', 'career_level',
+        'title', 'category_id', 'subcategory_id', 'job_type_id', 'language', 'work_mode', 'work_format', 'career_level',
         'department_id', 'recruiter_id', 'priority', 'openings', 'summary', 'description',
         'responsibilities', 'requirements', 'preferred_qualifications', 'benefits', 'benefit_codes', 'hiring_process', 'hiring_process_document',
         'education_level', 'salary', 'location', 'required_skill_ids', 'preferred_skill_ids', 'languages',
@@ -40,6 +42,7 @@ final class JobFormValidation
     public static function draft(array $form): array
     {
         $form = RuleSet::from(self::draftRules())->validate(['form' => self::normalize($form)])['form'];
+        self::assertSkillLists($form);
 
         return self::prepareValidatedDraft($form);
     }
@@ -51,6 +54,7 @@ final class JobFormValidation
 
     public static function prepareValidatedDraft(array $form): array
     {
+        unset($form['work_mode']);
         $form = self::documents($form, complete: false);
         $errors = [];
         self::location($form, $errors, complete: false);
@@ -61,7 +65,8 @@ final class JobFormValidation
         return $form;
     }
 
-    public static function publication(array $form, Company $company, User $actor, ?JobListing $job, bool $publish): array
+    /** @return array{form: array, countryName: ?string} */
+    public static function publication(array $form, Company $company, User $actor, ?JobListing $job, bool $publish, CarbonInterface $now): array
     {
         $previous = $job === null ? [] : JobFormDetails::forJob($job)->data ?? [];
         $dates = ['expires_on', 'conditions.starts_on', 'conditions.application_deadline'];
@@ -75,16 +80,22 @@ final class JobFormValidation
         }
         $rules = JobFormRules::schema(self::FIELDS, complete: true, futureDates: $dates);
         $valid = RuleSet::from($rules)->validate(['form' => self::normalize($form)])['form'];
+        unset($valid['work_mode']);
+        self::assertSkillLists($valid);
         $form = self::documents($valid, complete: true);
         $errors = [];
         self::references($form, $company, $actor, $job, $previous, $errors);
-        self::ranges($form, $errors);
+        $country = self::location($form, $errors);
+        $checkCurrentTime = in_array('conditions.application_deadline', $dates, true);
+        $deadlineChanged = Arr::get($form, 'conditions.application_deadline') !== Arr::get($previous, 'conditions.application_deadline');
+        $earliestDeadline = $checkCurrentTime ? $now : ($deadlineChanged ? $job?->published_at : null);
+        self::ranges($form, $errors, $earliestDeadline, editingOpenJob: $checkCurrentTime && ! $publish);
         self::screening($form['screening_questions'] ?? [], $errors);
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
 
-        return $form;
+        return ['form' => $form, 'countryName' => $country?->name];
     }
 
     private static function documents(array $validated, bool $complete): array
@@ -110,7 +121,10 @@ final class JobFormValidation
 
     public static function normalize(array $form): array
     {
-        if (($form['work_format'] ?? null) === JobWorkMode::Office->value) {
+        $mode = $form['work_mode'] ?? null;
+        if (is_string($mode) && ($mode = JobWorkMode::tryFrom($mode)) !== null) {
+            $form['work_format'] = $mode->referenceCode();
+        } elseif (($form['work_format'] ?? null) === JobWorkMode::Office->value) {
             $form['work_format'] = JobWorkMode::Office->referenceCode();
         }
 
@@ -147,6 +161,12 @@ final class JobFormValidation
             $value = $form['salary'][$key] ?? null;
             if (is_float($value) || is_int($value)) {
                 $form['salary'][$key] = MinorUnits::decimalText($value);
+            }
+        }
+        foreach (['experience_min', 'experience_max'] as $key) {
+            $value = $form[$key] ?? null;
+            if (is_string($value) && ($years = filter_var($value, FILTER_VALIDATE_INT)) !== false) {
+                $form[$key] = $years;
             }
         }
 
@@ -227,17 +247,18 @@ final class JobFormValidation
             $attribute = substr($field, 0, strrpos($field, '.'));
             $errors[$field] = __('validation.exists', ['attribute' => __('validation.attributes')[$attribute]]);
         }
-
-        self::location($form, $errors);
     }
 
-    private static function location(array $form, array &$errors, bool $complete = true): void
+    private static function location(array &$form, array &$errors, bool $complete = true): ?Country
     {
         $place = $form['location'] ?? [];
         ['country' => $country, 'region' => $region, 'city' => $city, 'errors' => $hierarchy] =
             ValidLocationHierarchy::check($place['country'] ?? null, $place['region_id'] ?? null, $place['city_id'] ?? null);
         foreach ($hierarchy as $field => $message) {
             $errors['form.location.'.$field] = $message;
+        }
+        if ($city !== null) {
+            $form['location']['city_name'] = $city->name;
         }
 
         if ($complete && $form['work_format'] !== JobWorkMode::Remote->referenceCode() && $hierarchy === []) {
@@ -272,9 +293,11 @@ final class JobFormValidation
                 }
             }
         }
+
+        return $country;
     }
 
-    private static function ranges(array $form, array &$errors): void
+    private static function ranges(array $form, array &$errors, ?CarbonInterface $earliestDeadline, bool $editingOpenJob): void
     {
         $salary = $form['salary'] ?? [];
         if (isset($salary['min'], $salary['max']) && ! ValidSalaryRange::allows($salary['min'], $salary['max'])) {
@@ -291,7 +314,7 @@ final class JobFormValidation
         if (! empty($salary['currency']) && ! self::referenceCode('currencies', $salary['currency'])) {
             $errors['form.salary.currency'] = __('jobboard_validation.currency');
         }
-        if (isset($form['experience_min'], $form['experience_max']) && (float) $form['experience_min'] > (float) $form['experience_max']) {
+        if (isset($form['experience_min'], $form['experience_max']) && $form['experience_min'] > $form['experience_max']) {
             $errors['form.experience_max'] = __('jobboard_validation.experience_max');
         }
         if (isset($form['location']['latitude']) xor isset($form['location']['longitude'])) {
@@ -299,12 +322,18 @@ final class JobFormValidation
             $errors['form.location.'.$key] = __('jobboard_validation.coordinate_pair');
         }
         $conditions = $form['conditions'] ?? [];
-        if (isset($conditions['starts_on'], $conditions['application_deadline'])
-            && $conditions['starts_on'] < $conditions['application_deadline']) {
-            $errors['form.conditions.starts_on'] = __('jobboard_validation.deadline_order');
-        }
-        if (isset($form['expires_on'], $conditions['application_deadline']) && $form['expires_on'] < $conditions['application_deadline']) {
-            $errors['form.expires_on'] = __('jobboard_validation.expiry_after_deadline');
+        if (isset($conditions['application_deadline']) && ($deadline = ApplicationDeadline::instant($conditions['application_deadline'])) !== null) {
+            if ($earliestDeadline !== null && $deadline->lessThan($earliestDeadline)) {
+                $errors['form.conditions.application_deadline'] = $editingOpenJob
+                    ? __('jobboard_validation.application_deadline_in_past')
+                    : __('jobboard_validation.application_deadline_before_publication');
+            }
+            if (isset($conditions['starts_on']) && $deadline->greaterThan(ApplicationDeadline::endOfDay($conditions['starts_on']))) {
+                $errors['form.conditions.starts_on'] = __('jobboard_validation.deadline_order');
+            }
+            if (isset($form['expires_on']) && $deadline->greaterThan(ApplicationDeadline::endOfDay($form['expires_on']))) {
+                $errors['form.expires_on'] = __('jobboard_validation.expiry_after_deadline');
+            }
         }
         $unit = isset($conditions['probation_period_unit']) ? ProbationPeriodUnit::from($conditions['probation_period_unit']) : null;
         $period = $conditions['probation_period'] ?? null;
@@ -321,9 +350,13 @@ final class JobFormValidation
         if (($form['application']['method'] ?? null) === ApplicationMethod::External->value && empty($form['application']['external_url'])) {
             $errors['form.application.external_url'] = __('jobboard_validation.external_application');
         }
-        $skills = array_merge($form['required_skill_ids'] ?? [], $form['preferred_skill_ids'] ?? []);
+    }
+
+    public static function assertSkillLists(array $form): void
+    {
+        $skills = [...($form['required_skill_ids'] ?? []), ...($form['preferred_skill_ids'] ?? [])];
         if (count($skills) > 50 || count($skills) !== count(array_unique($skills))) {
-            $errors['form.preferred_skill_ids'] = __('jobboard_validation.skills_limit');
+            throw ValidationException::withMessages(['form.preferred_skill_ids' => __('jobboard_validation.skills_limit')]);
         }
     }
 
@@ -346,10 +379,6 @@ final class JobFormValidation
 
     public static function referenceCode(string $kind, string $code): ?object
     {
-        if ($kind === 'countries') {
-            return Country::query()->where(['code' => strtoupper($code), 'is_active' => true])->first();
-        }
-
         return DB::table('reference_entries')->where(['kind' => $kind, 'active' => true])->whereRaw('LOWER(code) = ?', [mb_strtolower($code)])->first();
     }
 }

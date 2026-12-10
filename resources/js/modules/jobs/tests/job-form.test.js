@@ -4,8 +4,9 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { h } from 'vue';
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
 import api from '@/api/client';
+import { useAuthStore } from '@/stores/auth';
 import JobFormView from '@/modules/jobs/pages/JobFormView.vue';
-import { defaults } from '@/modules/jobs/schemas/jobFormFields';
+import { defaults, validateStep } from '@/modules/jobs/schemas/jobFormFields';
 
 vi.mock('@/api/client', async (original) => ({
     ...(await original()),
@@ -31,7 +32,7 @@ const apiUrl = '/v1/employer/job-form';
 const landing = { render: () => h('p', 'Vacancy published') };
 let wrapper;
 
-async function render(path = '/employer/jobs/new?company_id=2') {
+async function render(path = '/employer/jobs/new?company_id=2', user = null) {
     const router = createRouter({ history: createMemoryHistory(), routes: [
         { path: '/employer/jobs/new', component: JobFormView },
         { path: '/employer/jobs/:id/edit', component: JobFormView },
@@ -40,7 +41,9 @@ async function render(path = '/employer/jobs/new?company_id=2') {
     ] });
     await router.push(path);
     await router.isReady();
-    wrapper = mount({ render: () => h(RouterView) }, { global: { plugins: [router, createPinia()] }, attachTo: document.body });
+    const pinia = createPinia();
+    useAuthStore(pinia).setUser(user);
+    wrapper = mount({ render: () => h(RouterView) }, { global: { plugins: [router, pinia] }, attachTo: document.body });
     await flushPromises();
 
     return router;
@@ -67,6 +70,44 @@ afterEach(() => {
 });
 
 describe('structured vacancy editor', () => {
+    it('offers only companies where the employer can create a vacancy and reloads the company scope', async () => {
+        const second = { id: 8, name: 'Research company' };
+        api.get.mockImplementation(async (path, { params } = {}) => {
+            if (path === '/v1/employer/companies') return { data: { data: [
+                { ...selectedOptions.company, can_create_jobs: true },
+                { ...second, can_create_jobs: true },
+                { id: 10, name: 'View only', can_create_jobs: false },
+            ] } };
+            const company = Number(params?.company_id) === second.id ? second : selectedOptions.company;
+            return { data: { data: { ...selectedOptions, company } } };
+        });
+
+        const router = await render('/employer/jobs/new?company_id=2', { id: 1, role: 'employer' });
+        const company = wrapper.get('#job-form-company_id');
+        expect(company.findAll('option').map((entry) => entry.text())).not.toContain('View only');
+        await company.setValue('8');
+        await flushPromises();
+        expect(router.currentRoute.value.query.company_id).toBe('8');
+        expect(api.get).toHaveBeenLastCalledWith(apiUrl + '/options', expect.objectContaining({ params: { company_id: '8' } }));
+        expect(wrapper.get('#job-form-company_id').element.value).toBe('8');
+    });
+
+    it('reports the description step bounds without dropping the entered text', () => {
+        const form = {
+            ...defaults(), summary: 'š'.repeat(501),
+            responsibilities: Array.from({ length: 51 }, (_, index) => String(index)),
+            preferred_qualifications: ['a'.repeat(501)],
+            hiring_process: 'a'.repeat(5001),
+        };
+        const messages = validateStep('description', form, (key) => key);
+        expect(messages).toHaveProperty('summary');
+        expect(messages).toHaveProperty('responsibilities');
+        expect(messages).toHaveProperty(['preferred_qualifications.0']);
+        expect(messages).toHaveProperty('hiring_process_document');
+        expect(form.summary).toHaveLength(501);
+        expect(form.responsibilities).toHaveLength(51);
+    });
+
     it('keeps saved selections and adds the next page of company options', async () => {
         const options = { ...selectedOptions, departments: [], recruiters: [], next_page: 2 };
         const department = { id: 501, name: 'Research' };
@@ -101,16 +142,18 @@ describe('structured vacancy editor', () => {
         api.patch.mockImplementation(async (_path, payload) => ({ data: { data: {
             id: 31, company_id: 2, job_id: null, status: 'draft', revision: 2, form: payload.form, updated_at: '2026-12-09T12:01:00Z',
         } } }));
-        const router = await render();
+        const router = await render('/employer/jobs/new');
         await wrapper.get('#job-form-title').setValue('Platform engineer');
         expect(wrapper.get('[data-test="job-draft-status"]').text()).toBe('Unsaved changes');
 
         await vi.advanceTimersByTimeAsync(900);
         await flushPromises();
         expect(api.post).toHaveBeenCalledWith(apiUrl + '/drafts', expect.objectContaining({
-            job_id: null, form: expect.objectContaining({ title: 'Platform engineer', category_id: null }),
+            job_id: null, form: expect.objectContaining({ title: 'Platform engineer', category_id: null, work_mode: 'office' }),
         }), { params: { company_id: '2' } });
         expect(router.currentRoute.value.query.draft_id).toBe('31');
+        expect(router.currentRoute.value.query.company_id).toBe('2');
+        expect(wrapper.get('[data-editor-mode]').attributes('data-editor-mode')).toBe('creation');
         expect(wrapper.get('[data-test="job-draft-status"]').text()).toBe('Draft saved');
 
         await wrapper.get('#job-form-title').setValue('Senior platform engineer');

@@ -7,7 +7,6 @@ use App\Services\Localization\PublishedTranslationLoader;
 use App\Services\Localization\TranslationAccess;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\AcceptHeader;
@@ -19,8 +18,7 @@ final class UseManagedLanguage
 
     public function handle(Request $request, Closure $next): Response
     {
-        $supported = DB::table('managed_languages')->where('active', true)
-            ->orderByDesc('is_default')->orderBy('code')->pluck('code')->all();
+        $supported = $this->languages->activeLanguages()->pluck('code')->all();
         $default = $supported[0] ?? null;
         $previous = app()->getLocale();
         $locale = $this->preferredLanguage($request, $supported) ?? $previous;

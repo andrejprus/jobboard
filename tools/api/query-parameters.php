@@ -1,5 +1,28 @@
 <?php
 
+use App\Enums\CandidateProfiles\LanguageProficiency;
+use App\Enums\Candidates\CandidateSearchMode;
+use App\Enums\Candidates\SkillProficiency;
+use App\Enums\Geography\LocationKind;
+use App\Enums\Geography\LocationSort;
+use App\Enums\Jobs\JobAdminSort;
+use App\Enums\Jobs\JobDateFilter;
+use App\Enums\Jobs\JobLifecycle;
+use App\Enums\Jobs\JobManagementSort;
+use App\Enums\Jobs\JobPriority;
+use App\Enums\Jobs\JobSearchSort;
+use App\Enums\Jobs\JobStatus;
+use App\Enums\Jobs\JobWorkMode;
+use App\Enums\Jobs\SalaryPeriod;
+use App\Enums\Moderation\ModerationStatus;
+use App\Enums\Reports\ExportFormat;
+use App\Enums\Reports\RecruitmentMetric;
+use App\Enums\Reports\RecruitmentReportGroup;
+use App\Enums\System\SortDirection;
+use App\Enums\TranslationManagement\TranslationDomain;
+use App\Enums\TranslationManagement\TranslationExchangeFormat;
+use App\Enums\TranslationManagement\TranslationStatus;
+
 $id = ['type' => 'integer', 'minimum' => 1];
 $text = static fn (int $length): array => ['type' => 'string', 'maxLength' => $length];
 $backed = static fn (string $class): array => enumSchema($class);
@@ -12,8 +35,8 @@ $place = ['country_code' => $country, 'region_id' => $id, 'city_id' => $id];
 $placeNames = ['country' => $text(100), 'city' => $text(100)];
 $geo = [
     'q' => $text(120), 'locale' => ['type' => 'string', 'description' => 'Код языка выдачи.'],
-    'id' => $id, 'code' => $country, 'kind' => $backed(\App\Enums\Geography\LocationKind::class),
-    'sort' => [...$backed(\App\Enums\Geography\LocationSort::class), 'description' => 'default учитывает порядок в справочнике. name сортирует по нормализованному названию.'],
+    'id' => $id, 'code' => $country, 'kind' => $backed(LocationKind::class),
+    'sort' => [...$backed(LocationSort::class), 'description' => 'default учитывает порядок в справочнике. name сортирует по нормализованному названию.'],
     ...$boundedPage, 'page' => [...$id, 'maximum' => 10000],
 ];
 
@@ -44,14 +67,14 @@ $jobSearch = [
     'category_id' => $id, 'subcategory_id' => $id, 'profession_id' => $id, 'company_id' => $id,
     'type' => [...$id, 'description' => 'Прежний идентификатор типа занятости.'],
     'employment_type' => [...$id, 'description' => 'Идентификатор активного типа занятости.'],
-    'work_mode' => $backed(\App\Enums\Jobs\JobWorkMode::class),
+    'work_mode' => $backed(JobWorkMode::class),
     'radius_km' => [...$id, 'maximum' => 500, 'description' => 'Радиус от города с координатами, в пределах выбранной страны.'],
     'salary_min' => $jobAmount, 'salary_max' => $jobAmount,
     'salary_currency' => ['type' => 'string', 'pattern' => '^[A-Z]{3}$'],
-    'salary_period' => $backed(\App\Enums\Jobs\SalaryPeriod::class),
+    'salary_period' => $backed(SalaryPeriod::class),
     'experience_level' => $text(80), 'education_level' => $text(80),
-    'published_within' => $backed(\App\Enums\Jobs\JobDateFilter::class),
-    'sort' => [...$backed(\App\Enums\Jobs\JobSearchSort::class),
+    'published_within' => $backed(JobDateFilter::class),
+    'sort' => [...$backed(JobSearchSort::class),
         'description' => 'Для сортировки по зарплате нужны единые валюта и период оплаты. Скрытые суммы не участвуют.'],
     ...$jobFlags, ...$jobLists,
 ];
@@ -95,6 +118,19 @@ return [
     'audience.public.companies.index' => [...$page, 'q' => $text(100), 'id' => $id],
     'audience.public.companies.show' => $page,
     'audience.public.languages.index' => $page,
+    'audience.public.translations.manifest' => ['groups[]' => ['type' => 'array', 'minItems' => 1, 'maxItems' => 24, 'uniqueItems' => true, 'items' => $text(64)]],
+    'audience.admin.translation-workspace.index' => [
+        ...$boundedPage, 'locale' => $text(42), 'group' => $text(64), 'q' => $text(160),
+        'domain' => $backed(TranslationDomain::class),
+        'status' => $backed(TranslationStatus::class),
+    ],
+    'audience.admin.translation-workspace.exchange.export' => [
+        'locale' => $text(42), 'format' => $backed(TranslationExchangeFormat::class),
+        'group' => $text(64), ...$page,
+    ],
+    'audience.admin.translation-workspace.audit' => ['locale' => $text(42), 'domain' => $backed(TranslationDomain::class)],
+    'audience.admin.translation-workspace.machine.index' => [...$page, 'locale' => $text(42)],
+    'audience.admin.content.revisions' => $page,
     'audience.public.references.index' => [...$boundedPage, 'locale' => $text(42), 'parent_id' => $id,
         'ids[]' => ['type' => 'array', 'maxItems' => 20, 'uniqueItems' => true, 'items' => $id],
         'q' => [...$text(100), 'description' => 'Поиск по коду, основному названию и его переводам.']],
@@ -119,18 +155,18 @@ return [
     'audience.candidate.applications.index' => [...$page, 'job_id' => $id],
     'audience.employer.applications.index' => [...$boundedPage, 'job_id' => $id, 'search' => $text(150)],
     'audience.employer.jobs.index' => [...$boundedPage, 'company_id' => $id,
-        'status' => $backed(\App\Enums\Jobs\JobStatus::class),
-        'lifecycle' => $backed(\App\Enums\Jobs\JobLifecycle::class),
+        'status' => $backed(JobStatus::class),
+        'lifecycle' => $backed(JobLifecycle::class),
         'view' => ['type' => 'string', 'enum' => ['management']],
         'search' => $text(150), 'department_id' => $id, 'recruiter_id' => $id,
-        'priority' => $backed(\App\Enums\Jobs\JobPriority::class),
-        'sort' => $backed(\App\Enums\Jobs\JobManagementSort::class),
-        'direction' => $backed(\App\Enums\System\SortDirection::class)],
+        'priority' => $backed(JobPriority::class),
+        'sort' => $backed(JobManagementSort::class),
+        'direction' => $backed(SortDirection::class)],
     'audience.employer.jobs.bulk-actions' => ['company_id' => $id],
     'audience.employer.jobs.recruitment.update' => ['company_id' => $id],
     'audience.employer.candidate-search' => [
         ...$page, ...$place, ...$placeNames, 'company_id' => $id, 'search' => $text(255),
-        'search_mode' => $backed(\App\Enums\Candidates\CandidateSearchMode::class), 'headline' => $text(150), 'specialization' => $text(150),
+        'search_mode' => $backed(CandidateSearchMode::class), 'headline' => $text(150), 'specialization' => $text(150),
         'compare_ids[]' => ['type' => 'array', 'minItems' => 2, 'maxItems' => 4, 'uniqueItems' => true, 'items' => $id],
         'profession' => $text(100), 'qualification' => $text(100), 'language' => $text(100),
         'education' => $text(150), 'certificate' => $text(150), 'work_format' => $text(150),
@@ -139,8 +175,8 @@ return [
         'experience' => ['type' => 'number', 'minimum' => 0, 'maximum' => 100],
         'experience_max' => ['type' => 'number', 'minimum' => 0, 'maximum' => 100],
         'employment_type_id' => $id,
-        'skill_level' => $backed(\App\Enums\Candidates\SkillProficiency::class),
-        'language_level' => $backed(\App\Enums\CandidateProfiles\LanguageProficiency::class),
+        'skill_level' => $backed(SkillProficiency::class),
+        'language_level' => $backed(LanguageProficiency::class),
         'relocate' => ['type' => 'integer', 'enum' => [0, 1]],
         'has_resume' => ['type' => 'integer', 'enum' => [0, 1], 'description' => 'Наличие резюме с действующим прямым разрешением выбранной компании.'],
         'has_portfolio' => ['type' => 'integer', 'enum' => [0, 1]],
@@ -152,7 +188,7 @@ return [
             'description' => 'Точная десятичная сумма в единицах валюты. Число дробных знаков определяется ISO 4217.',
         ],
         'currency' => ['type' => 'string', 'pattern' => '^[A-Za-z]{3}$', 'description' => 'Код валюты ISO 4217. Обязателен вместе с salary_max.'],
-        'salary_period' => [...$backed(\App\Enums\Jobs\SalaryPeriod::class), 'default' => 'monthly'],
+        'salary_period' => [...$backed(SalaryPeriod::class), 'default' => 'monthly'],
     ],
     'audience.employer.candidate-lists.index' => [...$page, 'company_id' => $id],
     'audience.employer.candidate-lists.show' => [...$page, 'company_id' => $id],
@@ -162,13 +198,13 @@ return [
     'audience.employer.candidate-lists.members.destroy' => ['company_id' => $id],
     'audience.employer.reports' => [
         'job_id' => $id, 'from' => $date, 'to' => $date,
-        'format' => $backed(\App\Enums\Reports\ExportFormat::class), 'group' => $backed(\App\Enums\Reports\RecruitmentReportGroup::class),
-        'metrics[]' => ['type' => 'array', 'uniqueItems' => true, 'items' => $backed(\App\Enums\Reports\RecruitmentMetric::class)],
+        'format' => $backed(ExportFormat::class), 'group' => $backed(RecruitmentReportGroup::class),
+        'metrics[]' => ['type' => 'array', 'uniqueItems' => true, 'items' => $backed(RecruitmentMetric::class)],
     ],
     'audience.admin.jobs.index' => [
         ...$boundedPage, ...$placeNames, 'search' => $text(255), 'company' => $id, 'category' => $id,
-        'status' => $backed(\App\Enums\Jobs\JobLifecycle::class),
-        'moderation_status' => $backed(\App\Enums\Moderation\ModerationStatus::class),
-        'sort' => $backed(\App\Enums\Jobs\JobAdminSort::class), 'direction' => $backed(\App\Enums\System\SortDirection::class),
+        'status' => $backed(JobLifecycle::class),
+        'moderation_status' => $backed(ModerationStatus::class),
+        'sort' => $backed(JobAdminSort::class), 'direction' => $backed(SortDirection::class),
     ],
 ];

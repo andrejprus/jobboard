@@ -21,7 +21,7 @@ final class ContentController
 
     public function update(SavePlatformContentRequest $request, string $slug, string $locale, SavePlatformContent $content): PlatformContentResource
     {
-        return new PlatformContentResource($content->handle($slug, $locale, $request->contentData()));
+        return new PlatformContentResource($content->handle($request->user(), $slug, $locale, $request->contentData()));
     }
 
     public function publicShow(ShowPlatformContentRequest $request, string $slug, PlatformContent $content): JsonResponse

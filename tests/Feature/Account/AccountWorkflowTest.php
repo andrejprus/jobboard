@@ -5,6 +5,7 @@ namespace Tests\Feature\Account;
 use App\Models\Users\User;
 use App\Notifications\Identity\ResetPasswordMail;
 use App\Notifications\Identity\VerifyEmailMail;
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -48,7 +49,7 @@ class AccountWorkflowTest extends TestCase
         $headers = $this->spaHeaders();
         $payload = $this->registration();
         $this->withHeaders($headers)->postJson(self::PREFIX.'/register/employer', $payload)->assertUnprocessable()
-            ->assertJsonValidationErrors(['company_name', 'company_country', 'phone']);
+            ->assertJsonValidationErrors(['company_name', 'company_country']);
 
         $response = $this->withHeaders($headers)->postJson(self::PREFIX.'/register/employer', [
             ...$payload,
@@ -69,12 +70,51 @@ class AccountWorkflowTest extends TestCase
     {
         Notification::fake();
         $response = $this->withHeaders($this->spaHeaders())->postJson(self::PREFIX.'/register/employer', [
-            ...$this->registration(), 'company_name' => 'New company', 'company_country' => 'LT', 'phone' => '+37060000000',
+            ...$this->registration(), 'company_name' => 'New company', 'company_country' => 'LT',
         ])->assertCreated();
 
         $this->assertDatabaseHas('company_profiles', [
-            'company_id' => $response->json('user.company.id'), 'registration_number' => null, 'email' => null,
+            'company_id' => $response->json('user.company.id'), 'registration_number' => null, 'email' => null, 'phone' => null,
         ]);
+    }
+
+    public function test_registration_stores_only_the_current_published_terms_and_allows_an_empty_candidate_country(): void
+    {
+        Notification::fake();
+        $headers = $this->spaHeaders();
+        $registration = $this->registration();
+        unset($registration['country_code']);
+        $route = '/api/v1/auth/register/candidate';
+        DB::table('platform_content')->insert([
+            'slug' => 'terms', 'locale' => 'en', 'title' => 'Fixture terms', 'body' => 'The first test revision.',
+            'published_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $old = $this->getJson('/api/v1/public/content/terms?locale=en')->assertOk()->json('data.version');
+        $this->assertMatchesRegularExpression('/^[a-f0-9]{64}$/D', $old ?? '');
+        $this->withHeaders($headers)->postJson($route, $registration)
+            ->assertUnprocessable()->assertJsonValidationErrors('terms_accepted');
+
+        DB::table('platform_content')->where(['slug' => 'terms', 'locale' => 'en'])->update(['body' => 'The second test revision.']);
+        $this->withHeaders($headers)->postJson($route, [...$registration, 'terms_version' => $old])
+            ->assertUnprocessable()->assertJsonValidationErrors('terms_accepted');
+        $this->assertDatabaseCount('users', 0);
+
+        $latest = $this->getJson('/api/v1/public/content/terms?locale=en')->assertOk()->json('data.version');
+        $response = $this->withHeaders($headers)->postJson($route, [...$registration, 'terms_version' => $latest])->assertCreated();
+        $this->assertDatabaseHas('users', [
+            'id' => $response->json('user.id'), 'country_code' => null, 'terms_version' => $latest, 'marketing_opt_in' => false,
+        ]);
+    }
+
+    public function test_configured_breach_check_rejects_a_compromised_passphrase(): void
+    {
+        config(['identity.check_compromised_passwords' => true]);
+        $this->mock(UncompromisedVerifier::class)
+            ->shouldReceive('verify')->once()->with(['value' => 'only words in this phrase', 'threshold' => 0])->andReturn(false);
+        $this->withHeaders($this->spaHeaders())->postJson(self::PREFIX.'/register/candidate', [
+            ...$this->registration(), 'password' => 'only words in this phrase', 'password_confirmation' => 'only words in this phrase',
+        ])->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->assertDatabaseCount('users', 0);
     }
 
     public function test_registration_rejects_case_insensitive_duplicate_emails_and_oversize_password_bytes(): void
@@ -117,7 +157,9 @@ class AccountWorkflowTest extends TestCase
         $this->get($url.'&changed=1')->assertForbidden();
         $this->assertNull($user->fresh()->email_verified_at);
 
-        $this->get($url)->assertRedirect('/email/verified');
+        $this->get('/email/verified')->assertOk()->assertDontSee('name="email-verification"', escape: false);
+        $this->get($url)->assertRedirect('/email/verified')->assertSessionHas('identity_email_verified', true);
+        $this->get('/email/verified')->assertOk()->assertSee('name="email-verification"', escape: false)->assertHeader('Referrer-Policy', 'no-referrer');
         $this->assertNotNull($user->fresh()->email_verified_at);
         $this->assertNull($other->fresh()->email_verified_at);
         $this->assertGuest('web');

@@ -2,6 +2,8 @@
 
 return [
     'errors' => [
+        'provider_credential_required' => 'Pirms pakalpojuma iespējošanas ievadiet DeepL autentifikācijas atslēgu.',
+        'provider_storage_unavailable' => 'Pakalpojuma iestatījumi īslaicīgi nav pieejami.',
         'import_invalid' => 'Nederīgi importa dati.',
         'unknown_key' => 'Nezināma tulkojuma atslēga.',
         'unsafe_content' => 'Izmantojiet drošu vienkāršu tekstu.',
@@ -17,13 +19,35 @@ return [
         'fallback_cycle' => 'Rezerves valodas nevar veidot ciklu.',
         'invalid_translator' => 'Izvēlieties tulkotāja vai tulkojumu pārbaudītāja kontu.',
     ],
+    'machine' => [
+        'errors' => [
+            'budget_exceeded' => 'Rakstzīmju limits ir pārsniegts.',
+            'protected_revision' => 'Esoša pārskatīta vai publicēta redakcija ir aizsargāta.',
+            'provider_unavailable' => 'Atlasītais pakalpojuma sniedzējs nav pieejams.',
+            'invalid_state' => 'Šī darbība pašreizējā statusā nav pieejama.',
+            'no_candidates' => 'Nav atrasti atbilstoši tulkojumi.',
+            'unsupported_locale' => 'Pakalpojuma sniedzējs neatbalsta šo valodu.',
+            'unsafe_key' => 'Atslēga ir ārpus atļautā tulkošanas tvēruma.',
+            'provider_error' => 'Pakalpojuma sniedzējs nevarēja izpildīt pieprasījumu.',
+            'invalid_output' => 'Pakalpojuma sniedzējs atgrieza nederīgu tulkojumu.',
+            'source_changed' => 'Avota teksts pēc apstiprināšanas ir mainījies.',
+            'revision_changed' => 'Tulkojums pēc apstiprināšanas ir mainījies.',
+            'not_in_memory' => 'Tulkošanas atmiņā nav atrasta pārskatīta atbilstība.',
+            'invalid_parameters' => 'Tulkojuma parametri nav derīgi.',
+        ],
+    ],
     'fields' => [
+        'provider_password' => 'DeepL autentifikācijas atslēga',
         'text' => 'Tulkojums',
         'fallback' => 'Rezerves valoda',
         'localized_names' => 'Lokalizētie nosaukumi',
     ],
     'settings' => [
         'terminology' => [
+            'include_similar' => 'Iekļaut līdzīgas atbilstības',
+            'match' => 'Atbilstība',
+            'exact_match' => 'Precīza atbilstība',
+            'similar_match' => 'Līdzīga atbilstība ({score} %)',
             'no_target' => 'Šim kontam nav pieejamu mērķvalodu.',
             'details' => 'Termina informācija',
             'alternatives_display' => 'Alternatīvas',

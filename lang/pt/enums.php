@@ -469,7 +469,12 @@ return [
         'xlsx' => ['label' => 'XLSX'],
         'zip' => ['label' => 'ZIP'],
     ],
+    'dictionary_translation_field' => [
+        'name' => ['label' => 'Nome'],
+        'description' => ['label' => 'Descrição'],
+    ],
     'translation_domain' => [
+        'dictionaries' => ['label' => 'Traduções dos catálogos'],
         'frontend' => ['label' => 'Interface web'],
         'backend' => ['label' => 'Aplicação do servidor'],
         'shared' => ['label' => 'Mensagens partilhadas'],
@@ -503,6 +508,23 @@ return [
         'imported' => ['label' => 'Importado'],
         'machine_translation' => ['label' => 'Tradução automática'],
         'translation_memory' => ['label' => 'Memória de tradução'],
+    ],
+    'translation_provider' => [
+        'memory' => ['label' => 'Memória de tradução'],
+        'deepl' => ['label' => 'DeepL'],
+    ],
+    'translation_task_status' => [
+        'preview' => ['label' => 'Pré-visualização'],
+        'ready' => ['label' => 'Pronta'],
+        'processing' => ['label' => 'Em processamento'],
+        'paused' => ['label' => 'Em pausa'],
+        'completed' => ['label' => 'Concluída'],
+        'failed' => ['label' => 'Falhada'],
+    ],
+    'translation_task_selection' => [
+        'missing' => ['label' => 'Em falta'],
+        'outdated' => ['label' => 'Desatualizadas'],
+        'selected' => ['label' => 'Chaves selecionadas'],
     ],
     'translation_status' => [
         'missing' => ['label' => 'Em falta'],

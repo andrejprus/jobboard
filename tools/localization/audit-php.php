@@ -40,6 +40,11 @@ function sourceFiles(string $directory): iterable
     }
 }
 
+function relativePath(string $file, string $root): string
+{
+    return str_replace(DIRECTORY_SEPARATOR, '/', substr($file, strlen($root) + 1));
+}
+
 function catalogEntries(Expr\Array_ $array, string $prefix, string $file, array &$messages, array &$errors, array &$findings): void
 {
     $seen = [];
@@ -85,7 +90,7 @@ foreach (glob($root.'/lang/*', GLOB_ONLYDIR) as $directory) {
     $locale = basename($directory);
     $messages = [];
     foreach (glob($directory.'/*.php') as $path) {
-        readCatalog($parser, $path, substr($path, strlen($root) + 1), $messages, $errors, $findings);
+        readCatalog($parser, $path, relativePath($path, $root), $messages, $errors, $findings);
     }
     $catalogs[$locale] = $messages;
 }
@@ -118,21 +123,39 @@ function translationArgument(Node $node): ?Expr
     return null;
 }
 
-function inspectReference(string $key, string $file, int $line, array $known, array &$usedKeys, array &$errors): void
+function inspectReference(string $key, string $file, int $line, array $known, array &$usedKeys, array &$errors, array &$findings): void
 {
     if (isset($known[$key])) {
-        $usedKeys[$key] = true;
+        $usedKeys[$key][] = ['file' => $file, 'line' => $line, 'kind' => 'static'];
+    } elseif (preg_match('/^[\w-]+::[a-z][\w-]*(?:\.[\w-]+)+$/D', $key)) {
+        $usedKeys[$key][] = ['file' => $file, 'line' => $line, 'kind' => 'static'];
+        $findings[] = ['code' => 'vendor-reference', 'source' => 'php', 'file' => $file, 'line' => $line, 'key' => $key];
     } elseif (preg_match('/^[a-z][\w-]*(?:\.[\w-]+)+$/D', $key)) {
         $members = array_filter(array_keys($known), static fn (string $entry) => str_starts_with($entry, $key.'.'));
         if ($members === []) {
             $errors[] = ['code' => 'unknown-reference', 'source' => 'php', 'file' => $file, 'line' => $line, 'key' => $key];
         }
         foreach ($members as $member) {
-            $usedKeys[$member] = true;
+            $usedKeys[$member][] = ['file' => $file, 'line' => $line, 'kind' => 'group'];
         }
     } elseif (preg_match('/\p{L}{2}/u', $key)) {
         $errors[] = ['code' => 'literal-key', 'source' => 'php', 'file' => $file, 'line' => $line, 'value' => $key];
     }
+}
+
+function translationPattern(Node $expression): string
+{
+    if ($expression instanceof Scalar\String_ || $expression instanceof Node\InterpolatedStringPart) {
+        return $expression->value;
+    }
+    if ($expression instanceof Expr\BinaryOp\Concat) {
+        return translationPattern($expression->left).translationPattern($expression->right);
+    }
+    if ($expression instanceof Scalar\InterpolatedString) {
+        return implode('', array_map(translationPattern(...), $expression->parts));
+    }
+
+    return '*';
 }
 
 function literalOutput(Node $node): ?Scalar\String_
@@ -156,20 +179,21 @@ function literalOutput(Node $node): ?Scalar\String_
 
 foreach ([$root.'/app', $root.'/routes'] as $directory) {
     foreach (sourceFiles($directory) as $path) {
-        $file = substr($path, strlen($root) + 1);
+        $file = relativePath($path, $root);
         $nodes = $parser->parse(file_get_contents($path));
         $calls = $finder->find($nodes, static fn (Node $node) => $node instanceof Expr\FuncCall
             || $node instanceof Expr\StaticCall || $node instanceof Expr\MethodCall);
         foreach ($calls as $call) {
             $key = translationArgument($call);
             if ($key instanceof Scalar\String_) {
-                inspectReference($key->value, $file, $key->getStartLine(), $known, $usedKeys, $errors);
+                inspectReference($key->value, $file, $key->getStartLine(), $known, $usedKeys, $errors, $findings);
             } elseif ($key !== null) {
-                $prefix = $key instanceof Expr\BinaryOp\Concat && $key->left instanceof Scalar\String_ ? $key->left->value : '';
+                $pattern = translationPattern($key);
+                $prefix = explode('*', $pattern, 2)[0];
                 if ($prefix !== '') {
                     $dynamicPrefixes[$prefix] = true;
                 }
-                $findings[] = ['code' => 'dynamic-reference', 'source' => 'php', 'file' => $file, 'line' => $key->getStartLine(), 'pattern' => $prefix.'*'];
+                $findings[] = ['code' => 'dynamic-reference', 'source' => 'php', 'file' => $file, 'line' => $key->getStartLine(), 'pattern' => $pattern];
             }
 
             $literal = literalOutput($call);
@@ -184,12 +208,12 @@ foreach (sourceFiles($root.'/resources/views') as $path) {
     if (! str_ends_with($path, '.blade.php')) {
         continue;
     }
-    $file = substr($path, strlen($root) + 1);
+    $file = relativePath($path, $root);
     $contents = file_get_contents($path);
-    preg_match_all('/(?:\b(?:__|trans|trans_choice)|@(?:lang|choice))\(\s*([\'"])([\w.-]+)\1/', $contents, $matches, PREG_OFFSET_CAPTURE);
+    preg_match_all('/(?:\b(?:__|trans|trans_choice)|@(?:lang|choice))\(\s*([\'"])((?:[\w-]+::)?[\w.-]+)\1/', $contents, $matches, PREG_OFFSET_CAPTURE);
     foreach ($matches[2] as [$key, $offset]) {
         $line = substr_count(substr($contents, 0, $offset), "\n") + 1;
-        inspectReference($key, $file, $line, $known, $usedKeys, $errors);
+        inspectReference($key, $file, $line, $known, $usedKeys, $errors, $findings);
     }
     $markup = preg_replace_callback('~\{\{.*?\}\}|\{!!.*?!!\}~s', static fn (array $match) => preg_replace('/[^\r\n]/', ' ', $match[0]), $contents);
     preg_match_all('/>([^<{}@]*\p{L}{2}[^<{}@]*)</u', $markup, $matches, PREG_OFFSET_CAPTURE);
@@ -205,4 +229,5 @@ foreach ($english as $key => $_message) {
     }
 }
 
-echo json_encode(compact('catalogs', 'errors', 'findings'), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), "\n";
+$references = $usedKeys;
+echo json_encode(compact('catalogs', 'errors', 'findings', 'references'), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), "\n";

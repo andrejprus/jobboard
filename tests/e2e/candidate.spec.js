@@ -84,6 +84,17 @@ test('keeps favorite and application state visible on shared vacancy cards', asy
     expect(audit.violations).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 
+    const stateRequests = [];
+    const recordStateRequest = (request) => {
+        if (new URL(request.url()).pathname === '/api/v1/candidate/jobs/card-states') stateRequests.push(request.url());
+    };
+    page.on('request', recordStateRequest);
+    await page.goto('/candidate');
+    await expect(card.getByTestId('job-application-status')).toContainText('Pending');
+    await expect(card.getByRole('button', { name: /^Remove from favorites/ })).toBeEnabled();
+    expect(stateRequests).toHaveLength(1);
+    page.off('request', recordStateRequest);
+
     await page.goto(`/companies/${job.company.slug}`);
     await expect(card.getByTestId('job-application-status')).toContainText('Pending');
     await expect(card.getByRole('button', { name: /^Remove from favorites/ })).toBeEnabled();

@@ -87,10 +87,12 @@ final class ManageLanguages
         return DB::transaction(function () use ($data, $locale, $actor, $requestedVersion) {
             $this->languages->requireAvailable($locale);
 
-            $version = ($this->languages->latest($locale)->version ?? 0) + 1;
+            $current = $this->languages->latest($locale);
+            $version = ($current->version ?? 0) + 1;
+            $entries = $data['entries'] + $this->languages->vendorOverrides($current);
             DB::table('translation_versions')->insert([
                 'locale' => $locale, 'version' => $version,
-                'entries' => json_encode((object) $data['entries'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                'entries' => json_encode((object) $entries, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
                 'actor_id' => $actor->id, 'created_at' => now(),
             ]);
             $this->audit->record('language.imported', null, ['locale' => $locale, 'version' => $version, 'key_count' => count($data['entries'])]);

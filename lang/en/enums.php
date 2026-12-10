@@ -469,7 +469,12 @@ return [
         'xlsx' => ['label' => 'XLSX'],
         'zip' => ['label' => 'ZIP'],
     ],
+    'dictionary_translation_field' => [
+        'name' => ['label' => 'Name'],
+        'description' => ['label' => 'Description'],
+    ],
     'translation_domain' => [
+        'dictionaries' => ['label' => 'Dictionary translations'],
         'frontend' => ['label' => 'Web interface'],
         'backend' => ['label' => 'Server application'],
         'shared' => ['label' => 'Shared messages'],
@@ -503,6 +508,23 @@ return [
         'imported' => ['label' => 'Imported'],
         'machine_translation' => ['label' => 'Machine translation'],
         'translation_memory' => ['label' => 'Translation memory'],
+    ],
+    'translation_provider' => [
+        'memory' => ['label' => 'Translation memory'],
+        'deepl' => ['label' => 'DeepL'],
+    ],
+    'translation_task_status' => [
+        'preview' => ['label' => 'Preview'],
+        'ready' => ['label' => 'Ready'],
+        'processing' => ['label' => 'Processing'],
+        'paused' => ['label' => 'Paused'],
+        'completed' => ['label' => 'Completed'],
+        'failed' => ['label' => 'Failed'],
+    ],
+    'translation_task_selection' => [
+        'missing' => ['label' => 'Missing'],
+        'outdated' => ['label' => 'Outdated'],
+        'selected' => ['label' => 'Selected keys'],
     ],
     'translation_status' => [
         'missing' => ['label' => 'Missing'],

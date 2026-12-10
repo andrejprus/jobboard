@@ -3,8 +3,8 @@
 namespace App\Http\Resources\Candidates;
 
 use App\Http\Resources\Applications\Candidate\ApplicationResource;
-use App\Http\Resources\Jobs\Candidate\DiscoveryJobResource;
 use App\Http\Resources\JobOffers\Candidate\OfferSummaryResource;
+use App\Http\Resources\Jobs\Candidate\DiscoveryJobResource;
 use App\Http\Resources\Support\ApiDate;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -28,7 +28,11 @@ final class CandidateDashboardResource extends JsonResource
             'recommendations' => DiscoveryJobResource::collection($data['recommendations']),
             'favorites' => DiscoveryJobResource::collection($data['favorites']),
             'saved_matches' => DiscoveryJobResource::collection($data['saved_matches']),
-            'application_invitations' => $data['application_invitations']->map->only(['id', 'slug', 'title', 'company'])->all(),
+            'application_invitations' => $data['application_invitations']->map(fn ($entry) => [
+                ...$entry->only(['id', 'slug', 'title']),
+                'company' => $entry->company->name,
+                'vacancy' => new DiscoveryJobResource($entry),
+            ])->all(),
             'interview_invitations' => $data['interview_invitations']->map(fn ($entry) => [
                 'id' => $entry->id,
                 'starts_at' => ApiDate::iso($entry->starts_at),

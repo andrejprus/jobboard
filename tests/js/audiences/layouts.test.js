@@ -28,7 +28,7 @@ afterEach(() => vi.unstubAllEnvs());
 const texts = (wrapper, selector) => wrapper.findAll(selector).map((el) => el.text());
 const itemLabel = (item) => item.labelKey ? messages[item.labelKey] : item.label;
 const labelsOf = (nav) => nav.flatMap((s) => s.items.map(itemLabel));
-const readySectionsOf = (nav) => nav.filter((s) => s.label && s.items.some((i) => i.status === 'ready')).map((s) => s.label);
+const readySectionsOf = (nav) => nav.filter((s) => (s.label || s.labelKey) && s.items.some((i) => i.status === 'ready')).map(itemLabel);
 const readyLabelsOf = (nav) => nav.flatMap((s) => s.items.filter((i) => i.status === 'ready').map(itemLabel));
 const keydown = (key, init = {}) => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...init }));
 
@@ -55,7 +55,7 @@ describe('AdminLayout', () => {
 
     it('renders the grouped sections of nav.js in a sidebar (development: everything, with "Soon" on planned items)', async () => {
         const { wrapper } = await open();
-        expect(texts(wrapper, '[data-test="admin-sidebar"] [data-section] h2')).toEqual(['Overview', 'Control', 'Quality & Trust', 'Insight & Security', 'Platform']);
+        expect(texts(wrapper, '[data-test="admin-sidebar"] [data-section] h2')).toEqual(['Overview', 'Control', 'Quality & Trust', 'Languages and translations', 'Insight & Security', 'Platform']);
         expect(texts(wrapper, '[data-test="admin-sidebar"] nav a[data-item]').map((t) => t.replace('Soon', '').trim())).toEqual(labelsOf(adminNav));
         // planned items carry the badge, ready ones do not
         const soon = wrapper.findAll('[data-test="soon-badge"]');
@@ -90,6 +90,14 @@ describe('AdminLayout', () => {
         await users.router.push('/admin/audit-log');
         await flushPromises();
         expect(users.wrapper.findAll('[data-item][aria-current]').map((a) => a.attributes('data-item'))).toEqual(['audit-log']);
+    });
+
+    it('groups the translation workspace and shows only permitted localization destinations', async () => {
+        const { wrapper } = await open('/admin/users', { ...admin, abilities: ['admin.users', 'translations.view'] });
+        const section = wrapper.get('[data-section="localization"]');
+        expect(section.get('h2').text()).toBe('Languages and translations');
+        expect(section.findAll('[data-item]').map((item) => item.attributes('data-item'))).toEqual(['translations', 'translation-terminology']);
+        expect(section.get('[data-item="translations"]').attributes('href')).toBe('/admin/translations');
     });
 
     it('has one skip link, one main#main, no public header or footer, a back-to-site link and a flash area', async () => {

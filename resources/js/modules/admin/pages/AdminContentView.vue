@@ -1,17 +1,22 @@
 <script setup>
 import { validationErrors } from '@/components/forms/validationErrors';
-import { listContent, saveContent } from '@/modules/admin/api';
-import { onMounted, reactive, ref } from 'vue';
+import { contentRevisions, listContent, saveContentDraft, transitionContent } from '@/modules/admin/api';
+import { computed, onMounted, onScopeDispose, reactive, ref } from 'vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
 import UiModal from '@/components/overlays/UiModal.vue';
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
-import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormRichTextEditor from '@/components/forms/FormRichTextEditor.vue';
+import RichTextContent from '@/components/data-display/RichTextContent.vue';
+import { TranslationTransition, translationTransitions } from '@/generated/enums';
 import { errorMessage } from '@/localization/apiErrors';
+import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { useCopy } from '../../../localization/cabinets/admin';
 import { useAdminQuery } from '../composables/useAdminQuery';
@@ -20,28 +25,61 @@ const copy = useCopy();
 const editing = ref(false);
 const newContent = ref(false);
 const language = useLanguageStore();
+const auth = useAuthStore();
 const busy = ref(false);
 const error = ref('');
 const saved = ref(false);
 const fieldErrors = ref({});
 const page = ref(1);
 const form = reactive({});
+const revisions = ref([]);
+const historyPage = ref(1);
+const historyMeta = ref(null);
+const current = ref(null);
+const dirty = computed(() => current.value !== null && (form.title !== current.value.title || JSON.stringify(form.body) !== JSON.stringify(current.value.body_document ?? current.value.body)));
+const preview = ref(null);
+const confirmation = ref(false);
+const request = new AbortController();
+
+function allowed(operation) {
+    return operation === TranslationTransition.Review || auth.can(translationTransitions[operation].permission);
+}
+
+const actions = computed(() => current.value === null ? [] : [TranslationTransition.Review, TranslationTransition.Approve, TranslationTransition.Reject, TranslationTransition.Publish]
+    .filter((operation) => allowed(operation) && translationTransitions[operation].statuses.includes(current.value.status)));
 const { data, meta, loading, error: resultError, load } = useAdminQuery((signal) => listContent({ params: { page: page.value }, signal }));
 const columns = [
     { key: 'title', labelKey: 'common.ui.title' }, { key: 'slug', labelKey: 'admin.ui.slug' }, { key: 'locale', labelKey: 'admin.ui.locale' },
     { key: 'published_at', labelKey: 'common.ui.status' }, { key: 'edit', labelKey: 'common.ui.edit' },
 ];
 
-function edit(row = {}) {
+function useRevision(row) {
+    current.value = row;
+    form.title = row.title;
+    form.body = row.body_document ?? row.body;
+}
+
+function edit(row = {}, newTranslation = false) {
+    if (busy.value) return;
     newContent.value = !row.slug;
+    if (newTranslation) newContent.value = true;
     error.value = '';
     saved.value = false;
     fieldErrors.value = {};
+    current.value = null;
+    revisions.value = [];
+    historyPage.value = 1;
+    historyMeta.value = null;
+    preview.value = null;
     Object.assign(form, {
         slug: row.slug ?? '', locale: row.locale ?? language.current, title: row.title ?? '',
-        body: row.body_document ?? row.body ?? '', published: !!row.published_at,
+        body: row.body_document ?? row.body ?? '',
     });
     editing.value = true;
+    if (row.slug && !newTranslation) void run(async () => {
+        await loadHistory();
+        if (revisions.value[0]) useRevision(revisions.value[0]);
+    });
 }
 
 function showPage(next) {
@@ -49,18 +87,13 @@ function showPage(next) {
     load();
 }
 
-async function save() {
+async function run(action) {
     if (busy.value) return;
     busy.value = true;
     error.value = '';
     fieldErrors.value = {};
     try {
-        const { slug, locale, title, body, published } = form;
-        const content = typeof body === 'string' ? { body } : { body_document: body };
-        await saveContent(encodeURIComponent(slug), encodeURIComponent(locale), { title, published, ...content });
-        editing.value = false;
-        saved.value = true;
-        await load();
+        await action();
     } catch (failure) {
         fieldErrors.value = validationErrors(failure);
         error.value = errorMessage(failure);
@@ -69,7 +102,41 @@ async function save() {
     }
 }
 
+async function loadHistory(pageNumber = 1) {
+    const result = await contentRevisions(form.slug, form.locale, { params: { page: pageNumber }, signal: request.signal });
+    revisions.value = result.data;
+    historyPage.value = pageNumber;
+    historyMeta.value = result.meta;
+}
+
+function save() {
+    return run(async () => {
+        const { slug, locale, title, body } = form;
+        const content = typeof body === 'string' ? { body } : { body_document: body };
+        const { data } = await saveContentDraft(slug, locale, { title, ...content, expected_revision: current.value?.version ?? 0 }, { signal: request.signal });
+        useRevision(data);
+        newContent.value = false;
+        saved.value = true;
+        await Promise.all([load(), loadHistory()]);
+    });
+}
+
+function move(operation, historicalVersion) {
+    confirmation.value = false;
+    return run(async () => {
+        const { data } = await transitionContent(form.slug, form.locale, operation, {
+            expected_revision: current.value.version,
+            ...(historicalVersion !== undefined && { restore_revision: historicalVersion }),
+        }, { signal: request.signal });
+        useRevision(data);
+        preview.value = null;
+        saved.value = true;
+        await Promise.all([load(), loadHistory()]);
+    });
+}
+
 onMounted(load);
+onScopeDispose(() => request.abort());
 
 const { text: uiText } = useLanguageStore();
 </script>
@@ -101,13 +168,36 @@ const { text: uiText } = useLanguageStore();
           :error="fieldErrors.body_document ?? fieldErrors.body" :disabled="busy" required>
           <FormRichTextEditor v-model="form.body" format="json" />
         </FormField>
-        <FormCheckbox v-model="form.published" :label="uiText('common.ui.published')" :disabled="busy" />
+        <p v-if="current" class="sm:col-span-2 text-sm text-secondary">{{ uiText(`enums.translation_status.${current.status}.label`) }}</p>
         <UiAlert v-if="error" variant="danger" :message="error" class="sm:col-span-2" announce />
         <div class="flex flex-wrap justify-end gap-2 sm:col-span-2">
           <UiButton variant="secondary" :disabled="busy" @click="editing = false">{{ uiText('editor.cancel') }}</UiButton>
           <UiButton type="submit" :loading="busy" :loading-label="uiText('components.loading')">{{ uiText('admin.ui.save-content') }}</UiButton>
+          <UiButton v-for="operation in actions" :key="operation" variant="secondary" :disabled="busy || dirty"
+            @click="operation === TranslationTransition.Publish ? confirmation = true : move(operation)">{{ uiText(`enums.translation_transition.${operation}.label`) }}</UiButton>
         </div>
       </form>
+      <section v-if="current" class="mt-5 space-y-3 border-t border-subtle pt-4">
+        <details>
+          <summary class="cursor-pointer font-semibold">{{ uiText('admin.content.history') }}</summary>
+          <ul class="mt-3 space-y-2">
+            <li v-for="revision in revisions" :key="revision.version" class="flex flex-wrap items-center gap-2">
+              <span>{{ uiText('common.ui.version-value1', undefined, { value1: revision.version }) }} · {{ uiText(`enums.translation_status.${revision.status}.label`) }}</span>
+              <UiButton size="sm" variant="ghost" :disabled="busy" @click="preview = revision">{{ uiText('common.ui.preview') }}</UiButton>
+              <UiButton v-if="revision.version !== current.version && allowed(TranslationTransition.Restore)" size="sm" variant="secondary" :disabled="busy || dirty"
+                @click="move(TranslationTransition.Restore, revision.version)">{{ uiText('admin.translations.restoreDraft') }}</UiButton>
+            </li>
+          </ul>
+          <UiPagination :page="historyPage" :last-page="historyMeta?.last_page ?? 1" :disabled="busy" @update:page="(next) => run(() => loadHistory(next))" />
+        </details>
+        <UiButton variant="ghost" :disabled="dirty || busy" @click="edit({ slug: form.slug }, true)">{{ uiText('admin.content.addTranslation') }}</UiButton>
+        <article v-if="preview" :lang="preview.locale" dir="auto" class="space-y-2 rounded-lg border border-subtle p-4">
+          <UiHeading as="h3" size="sm">{{ preview.title }}</UiHeading>
+          <RichTextContent :value="preview.body_document ?? preview.body" />
+        </article>
+      </section>
     </UiModal>
+    <UiConfirmDialog v-if="confirmation" open :title="uiText('admin.content.publishTitle')" :description="uiText('admin.content.publishDescription')"
+      :confirm-label="uiText('admin.translations.publish')" @cancel="confirmation = false" @confirm="move(TranslationTransition.Publish)" />
   </section>
 </template>

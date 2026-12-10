@@ -63,14 +63,13 @@ const canSave = computed(() => props.candidate || auth.isSeeker || !auth.isAuthe
 
 watch(columns, (element, _, onCleanup) => {
     if (!element) return;
-    const observed = element;
-    function measure() {
-        widePreview.value = getComputedStyle(observed).getPropertyValue('--job-preview-available').trim() === '1';
+    const measure = () => {
+        widePreview.value = getComputedStyle(element).getPropertyValue('--job-preview-available').trim() === '1';
         if (drawer.value && !filterTrigger.value?.getClientRects().length) {
             drawer.value = false;
             void nextTick(() => filterPanel.value?.focus());
         }
-    }
+    };
 
     measure();
     const observer = new ResizeObserver(measure);

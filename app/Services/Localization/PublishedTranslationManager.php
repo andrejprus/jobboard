@@ -22,7 +22,15 @@ final class PublishedTranslationManager extends TranslationLoaderManager
 
     public function filesOnly(): FileLoader
     {
-        return new FileLoader($this->files, $this->paths);
+        $files = new FileLoader($this->files, $this->paths);
+        foreach ($this->namespaces() as $namespace => $hint) {
+            $files->addNamespace($namespace, $hint);
+        }
+        foreach ($this->jsonPaths() as $path) {
+            $files->addJsonPath($path);
+        }
+
+        return $files;
     }
 
     public function isolated(array $locales, Collection $publications): self
@@ -36,7 +44,21 @@ final class PublishedTranslationManager extends TranslationLoaderManager
 
     protected function getTranslationsForTranslationLoaders(string $locale, string $group, ?string $namespace = null): array
     {
-        return $this->isolated?->loadTranslations($locale, $group)
+        return $this->isolated?->loadTranslations($locale, $group, $namespace)
             ?? parent::getTranslationsForTranslationLoaders($locale, $group, $namespace);
+    }
+
+    public function load($locale, $group, $namespace = null): array
+    {
+        $lines = parent::load($locale, $group, $namespace);
+        if (! is_string($namespace)
+            || ! isset($this->hints[$namespace])
+            || $this->isUnsafePathSegment($locale)
+            || $this->isUnsafePathSegment($group)
+            || ! VendorTranslationCatalog::allows($namespace, $group)) {
+            return $lines;
+        }
+
+        return array_replace_recursive($lines, $this->getTranslationsForTranslationLoaders($locale, $group, $namespace));
     }
 }

@@ -469,7 +469,12 @@ return [
         'xlsx' => ['label' => 'XLSX'],
         'zip' => ['label' => 'ZIP'],
     ],
+    'dictionary_translation_field' => [
+        'name' => ['label' => 'Nimi'],
+        'description' => ['label' => 'Kirjeldus'],
+    ],
     'translation_domain' => [
+        'dictionaries' => ['label' => 'Teatmete tõlked'],
         'frontend' => ['label' => 'Veebiliides'],
         'backend' => ['label' => 'Serverirakendus'],
         'shared' => ['label' => 'Ühised teated'],
@@ -503,6 +508,23 @@ return [
         'imported' => ['label' => 'Imporditud'],
         'machine_translation' => ['label' => 'Masintõlge'],
         'translation_memory' => ['label' => 'Tõlkemälu'],
+    ],
+    'translation_provider' => [
+        'memory' => ['label' => 'Tõlkemälu'],
+        'deepl' => ['label' => 'DeepL'],
+    ],
+    'translation_task_status' => [
+        'preview' => ['label' => 'Eelvaade'],
+        'ready' => ['label' => 'Valmis alustama'],
+        'processing' => ['label' => 'Töötlemisel'],
+        'paused' => ['label' => 'Peatatud'],
+        'completed' => ['label' => 'Lõpetatud'],
+        'failed' => ['label' => 'Ebaõnnestunud'],
+    ],
+    'translation_task_selection' => [
+        'missing' => ['label' => 'Puuduvad'],
+        'outdated' => ['label' => 'Vananenud'],
+        'selected' => ['label' => 'Valitud võtmed'],
     ],
     'translation_status' => [
         'missing' => ['label' => 'Puudub'],

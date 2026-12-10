@@ -55,7 +55,8 @@ function clean() {
 try {
     run(php, ['artisan', 'migrate', '--force']);
     run(php, ['tools/testing/seed-browser.php']);
-    run(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', path.join(fixture, 'public/build')]);
+    // Test builds write to independent fixture directories and can overlap with the workspace build.
+    run(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--bypass-lock', '--outDir', path.join(fixture, 'public/build')]);
     copyFileSync(path.join(root, 'public/favicon.png'), path.join(fixture, 'public/favicon.png'));
     run(php, ['artisan', 'config:cache'], runtimeEnv);
     run(php, ['artisan', 'route:cache'], runtimeEnv);

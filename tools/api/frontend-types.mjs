@@ -9,9 +9,12 @@ const pending = new Set([
     'CandidateActivityStatsResponse', 'CandidateDashboardResponse', 'CandidateJobSearchPage', 'CandidateOfferInboxResponse', 'CandidateOfferPage', 'CandidateOfferResponse', 'CandidatePrivateProfileResponse', 'CandidateProfileEntryPage', 'CandidateProfileEntryResponse', 'CandidateResumePage', 'CandidateResumeResponse', 'CandidateWorkPreferencesResponse', 'EmployerApplicationResponse', 'ResumeAccessHistoryResponse', 'ResumeMetadata', 'WorkExperienceOrderRequest', 'WorkExperienceOrderResponse',
     'ContactMessagePage', 'ContactMessageRequest', 'ContactMessageResponse', 'ContactReceiptResponse',
     'CompanyInvitationIssuedResponse', 'CompanyInvitationPreviewResponse', 'CompanyInvitationRequest', 'CompanyMemberResponse', 'CompanyTeamDepartmentPage', 'CompanyMediaResponse', 'CompanyProfileChanges', 'EmployerCompanyResponse', 'BulkJobActionRequest', 'BulkJobActionResponse', 'EmployerJobManagementPage', 'EmployerJobResponse', 'JobRecruitmentChanges', 'JobRecruitmentResponse', 'EmployerOfferResponse', 'JobCardStatesResponse', 'JobEditorDraftResponse',
-    'EmployerAddCandidateSearchListMembers', 'EmployerCandidateSearchListResponse', 'EmployerCreateCandidateSearchList',
+    'JobEditorFormInput', 'EmployerAddCandidateSearchListMembers', 'EmployerCandidateSearchListResponse', 'EmployerCreateCandidateSearchList',
     'EmployerFavoriteCandidatesPage', 'EmployerSavedSearchRequest', 'EmployerSavedSearchResponse',
     'PublicCompanyResponse', 'PublicHomeResponse', 'PublicJobPage', 'PublicReferencePage', 'SavedJobSearchResponse', 'SimilarJobsResponse', 'TwoFactorResponse',
+    'MachineTranslationPreviewInput', 'MachineTranslationProvidersResponse', 'MachineTranslationTaskPage', 'MachineTranslationTaskResponse',
+    'TranslationAuditResponse', 'TranslationProviderSettingsInput', 'TranslationProviderSettingsResponse', 'PlatformContentDraftInput',
+    'PlatformContentRevisionPage', 'PlatformContentRevisionResponse', 'PlatformContentTransitionInput', 'PublishedLegalContentResponse',
 ]);
 const aliases = [];
 

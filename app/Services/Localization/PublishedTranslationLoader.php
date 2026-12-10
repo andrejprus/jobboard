@@ -22,14 +22,14 @@ final class PublishedTranslationLoader implements TranslationLoader
         $this->publications = [];
     }
 
-    public function loadTranslations(string $locale, string $group): array
+    public function loadTranslations(string $locale, string $group, ?string $namespace = null): array
     {
         if ($group === '*') {
             return [];
         }
 
         $lines = [];
-        $prefix = $group.'.';
+        $prefix = ($namespace === null || $namespace === '*' ? '' : $namespace.'::').$group.'.';
         foreach ($this->publications[$locale] ?? [] as $key => $value) {
             if (str_starts_with($key, $prefix) && UiLanguageCatalog::translated($value)) {
                 Arr::set($lines, substr($key, strlen($prefix)), $value);

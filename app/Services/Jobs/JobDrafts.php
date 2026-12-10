@@ -12,6 +12,7 @@ use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use App\Queries\Geography\GeographicReferences;
 use App\Queries\Geography\SearchLocationsQuery;
+use App\Rules\Jobs\JobFormValidation;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\ContentManagement\RichTextDocument;
 use App\Support\Geography\GeographyNames;
@@ -75,6 +76,7 @@ final readonly class JobDrafts
 
             return [$existing, false];
         }
+        JobFormValidation::assertSkillLists($data);
         $now = now();
         $new = [
             'company_id' => $this->company->id,
@@ -119,6 +121,7 @@ final readonly class JobDrafts
             $new['hiring_process_document'] = null;
         }
         $data = array_replace($previous, $new);
+        JobFormValidation::assertSkillLists($data);
         $updated = $this->query()->where(['id' => $draft->id, 'status' => JobDraftStatus::Draft, 'revision' => $revision])->update([
             'revision' => $revision + 1,
             ...SalaryAmounts::jobForm($data),
@@ -173,7 +176,7 @@ final readonly class JobDrafts
             'city_id' => $city?->id,
             'city_name' => $job->city,
         ];
-        if (! array_key_exists('expires_on', $form)) {
+        if (! array_key_exists('expires_on', $form) && ! isset($form['conditions']['application_deadline'])) {
             $form['conditions']['application_deadline'] = $job->expires_at?->toDateString();
         }
 

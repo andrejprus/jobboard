@@ -26,13 +26,20 @@ export const navSections = [
         items: [
             { id: 'moderation', icon: 'security', label: 'Moderation', to: '/admin/moderation', status: 'ready', ability: 'admin.moderation' },
             { id: 'verification', icon: 'verification', label: 'Verification', to: '/admin/verification', status: 'ready', ability: 'admin.companies' },
-            { id: 'references', icon: 'portfolio', label: 'Reference data', to: '/admin/references', status: 'ready', ability: 'admin.references' },
-            { id: 'geography', icon: 'website', label: 'Geography', to: '/admin/geography', status: 'ready', ability: 'admin.references' },
+            { id: 'contact-messages', icon: 'email', label: 'Contact messages', to: '/admin/contact-messages', status: 'ready', ability: 'admin.moderation' },
+        ],
+    },
+    {
+        id: 'localization',
+        labelKey: 'navigation.admin.section.localization',
+        items: [
             { id: 'translations', icon: 'languages', label: 'Translations', to: '/admin/translations', status: 'ready', ability: TranslationPermission.View },
+            { id: 'translation-dictionaries', icon: 'portfolio', labelKey: 'admin.translations.dictionaries.title', to: '/admin/translation-dictionaries', status: 'ready', ability: TranslationPermission.View },
             { id: 'languages', icon: 'website', label: 'Languages', to: '/admin/languages', status: 'ready', ability: TranslationPermission.ManageLanguages },
             { id: 'translation-terminology', icon: 'documents', labelKey: 'translations.settings.terminology.title', to: '/admin/translation-terminology', status: 'ready', ability: TranslationPermission.View },
+            { id: 'references', icon: 'portfolio', label: 'Reference data', to: '/admin/references', status: 'ready', ability: 'admin.references' },
+            { id: 'geography', icon: 'website', label: 'Geography', to: '/admin/geography', status: 'ready', ability: 'admin.references' },
             { id: 'content', icon: 'documents', label: 'Content', to: '/admin/content', status: 'ready', ability: 'admin.moderation' },
-            { id: 'contact-messages', icon: 'email', label: 'Contact messages', to: '/admin/contact-messages', status: 'ready', ability: 'admin.moderation' },
         ],
     },
     {

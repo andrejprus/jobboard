@@ -4,9 +4,11 @@ import { computed, onScopeDispose, ref } from 'vue';
 import { FormInput, FormNumberInput, FormSelect } from '@/components/forms';
 import { UiButton, UiHeading } from '@/components/ui';
 import { errorMessage } from '@/localization/apiErrors';
+import { JobWorkMode } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import JobField from '@/components/jobs/JobField.vue';
-import { enumRows, optionRows } from '../../schemas/jobFormFields';
+import { canonicalWorkMode, enumRows, optionRows, workModeRows } from '../../schemas/jobFormFields';
+import { onSiteWorkFormatCode } from '../../utils/jobPresentation';
 
 const props = defineProps({
     form: { type: Object, required: true },
@@ -17,6 +19,10 @@ const props = defineProps({
 const choices = computed(() => props.options.references);
 const category = computed(() => choices.value.categories.find((entry) => entry.id === props.form.category_id));
 const subcategories = computed(() => (choices.value.subcategories ?? []).filter((entry) => category.value?.registry_id && entry.parent_id === category.value.registry_id));
+const mode = computed({
+    get: () => canonicalWorkMode(props.form.work_format) ?? props.form.work_format,
+    set: (value) => { props.form.work_format = value === JobWorkMode.Office ? onSiteWorkFormatCode : value; },
+});
 const { text: t } = useLanguageStore();
 const departmentName = ref('');
 const adding = ref(false);
@@ -69,8 +75,7 @@ async function addDepartment() {
 <template>
   <section class="grid gap-4">
     <UiHeading as="h2" size="md">{{ t('common.ui.vacancy-details') }}</UiHeading>
-    <p class="text-sm text-secondary">{{ options.company.name }}</p>
-    <JobField v-model="form.title" name="title" :label="t('jobForm.ui.job-title')" :errors="errors" :maxlength="150" required />
+    <JobField v-model="form.title" name="title" :label="t('jobForm.ui.job-title')" :errors="errors" :minlength="3" :maxlength="150" required />
     <div class="grid gap-4 sm:grid-cols-2">
       <JobField v-model="form.category_id" name="category_id" :label="t('common.ui.professional-category')" :errors="errors"
         :control="FormSelect" :options="optionRows(choices.categories)" required @update:model-value="form.subcategory_id = null" />
@@ -80,8 +85,8 @@ async function addDepartment() {
         :control="FormSelect" :options="optionRows(choices.employment_types)" required />
       <JobField v-model="form.language" name="language" :label="t('jobForm.ui.vacancy-language')" :errors="errors"
         :control="FormSelect" :options="optionRows(choices.languages, 'code')" required />
-      <JobField v-model="form.work_format" name="work_format" :label="t('jobForm.ui.work-format')" :errors="errors"
-        :control="FormSelect" :options="optionRows(choices.work_formats, 'code', form.work_format)" required />
+      <JobField v-model="mode" name="work_format" :label="t('jobForm.ui.work-format')" :errors="errors"
+        :control="FormSelect" :options="workModeRows(choices.work_formats, form.work_format)" required />
       <JobField v-model="form.career_level" name="career_level" :label="t('jobForm.ui.career-level')" :errors="errors"
         :control="FormSelect" :options="optionRows(choices.experience_levels, 'code', form.career_level)" required />
       <JobField v-model="form.openings" name="openings" :label="t('jobForm.ui.open-positions')" :errors="errors"

@@ -1,0 +1,153 @@
+<script setup lang="ts">
+import { computed, defineAsyncComponent, ref, watch } from 'vue';
+import { useQuery } from '@tanstack/vue-query';
+import { TranslationStatus } from '@/generated/enums';
+import { useAuthStore } from '@/stores/auth';
+import { useLanguageStore } from '@/stores/language';
+import { errorMessage } from '@/localization/apiErrors';
+import FormField from '@/components/forms/FormField.vue';
+import FormInput from '@/components/forms/FormInput.vue';
+import FormSelect from '@/components/forms/FormSelect.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
+import StateBlock from '@/components/feedback/StateBlock.vue';
+import UiBadge from '@/components/data-display/UiBadge.vue';
+import UiDataTable from '@/components/tables/UiDataTable.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import UiCard from '@/components/ui/UiCard.vue';
+import type { TranslationRow } from '../translation-workspace/api';
+import { dictionaryFieldLabels, dictionaryTranslationApi, type DictionaryEntry, type DictionaryField, type DictionaryTarget } from '../translation-workspace/dictionaries';
+import { statusTone } from '../translation-workspace/presentation';
+
+const DictionaryTranslationEditor = defineAsyncComponent(() => import('../translation-workspace/DictionaryTranslationEditor.vue'));
+
+const auth = useAuthStore();
+const language = useLanguageStore();
+const { text: t } = language;
+const kind = ref('');
+const locale = ref('');
+const search = ref('');
+const query = ref('');
+const page = ref(1);
+const selected = ref<{ target: DictionaryTarget; row: TranslationRow } | null>(null);
+const viewer = computed(() => (auth.user as { id: number } | null)?.id);
+
+const metadata = useQuery({
+    queryKey: computed(() => ['admin', viewer.value, language.current, 'dictionary-translation-metadata'] as const),
+    queryFn: ({ signal }) => dictionaryTranslationApi.metadata(signal),
+    gcTime: 0,
+    retry: false,
+});
+const entries = useQuery({
+    queryKey: computed(() => ['admin', viewer.value, language.current, 'dictionary-translations', kind.value, locale.value, query.value, page.value] as const),
+    queryFn: ({ signal, queryKey: [, , , , selectedKind, locale, q, page] }) =>
+        dictionaryTranslationApi.entries(selectedKind, { locale, ...(q && { q }), page }, signal),
+    enabled: computed(() => Boolean(kind.value && locale.value)),
+    gcTime: 0,
+    retry: false,
+});
+
+const nameLabels: Readonly<Record<string, string>> = {
+    countries: 'geography.countries',
+    regions: 'geography.regions',
+    cities: 'geography.cities',
+};
+const kindLabel = (value: string) => t(nameLabels[value] ?? `admin.references.kinds.${value}`, value);
+const fieldLabel = (field: DictionaryField) => t(dictionaryFieldLabels[field]);
+const statusLabel = (status: TranslationStatus) => t(`enums.translation_status.${status}.label`, status);
+const groups = computed(() => metadata.data.value?.data.kinds ?? []);
+const locales = computed(() => metadata.data.value?.data.locales ?? []);
+const kindOptions = computed(() => groups.value.map(({ id }) => ({ value: id, label: kindLabel(id) })));
+const localeOptions = computed(() => locales.value.map(({ code, name }) => ({ value: code, label: `${name} (${code})` })));
+const fields = computed(() => groups.value.find(({ id }) => id === kind.value)?.fields ?? []);
+const columns = computed(() => [
+    { key: 'source', labelKey: 'admin.translations.source' },
+    ...fields.value.map((field) => ({ key: field, labelKey: dictionaryFieldLabels[field] })),
+]);
+const entry = (row: unknown) => row as DictionaryEntry;
+const fieldEntry = (row: unknown, field: DictionaryField) => entry(row).fields[field];
+const fieldStatus = (row: unknown, field: DictionaryField) => fieldEntry(row, field)?.status ?? TranslationStatus.Missing;
+
+watch([groups, locales], ([kinds, languages]) => {
+    if (!kinds.some(({ id }) => id === kind.value)) kind.value = kinds[0]?.id ?? '';
+    if (!languages.some(({ code }) => code === locale.value)) {
+        locale.value = languages.find(({ is_default }) => is_default)?.code ?? languages[0]?.code ?? '';
+    }
+}, { immediate: true });
+watch([kind, locale, query], () => { page.value = 1; }, { flush: 'sync' });
+
+function find() {
+    query.value = search.value.trim();
+    page.value = 1;
+}
+function clear() {
+    search.value = '';
+    find();
+}
+function open(row: unknown, field: DictionaryField) {
+    const record = entry(row);
+    const translation = record.fields[field];
+    if (!translation) return;
+    selected.value = { target: { kind: kind.value, entry: record.id, field }, row: translation };
+}
+</script>
+
+<template>
+  <section class="mx-auto max-w-screen-2xl min-w-0 space-y-5">
+    <PageHeader :title="t('admin.translations.dictionaries.title')" :description="t('admin.translations.dictionaries.description')" />
+    <StateBlock v-if="metadata.isPending.value" state="loading" />
+    <StateBlock v-else-if="metadata.error.value" state="error" :message="errorMessage(metadata.error.value)"
+      :action-label="t('common.retry')" @action="metadata.refetch()" />
+    <StateBlock v-else-if="!locales.length" :title="t('admin.translations.noLanguages')" />
+    <StateBlock v-else-if="!groups.length" :title="t('admin.translations.empty')" />
+    <template v-else>
+      <UiCard as="section" :aria-label="t('admin.ui.catalog-filters')">
+        <form class="space-y-3" @submit.prevent="find">
+          <div class="grid gap-3 sm:grid-cols-2">
+            <FormField id="dictionary-translation-kind" :label="t('admin.translations.dictionaries.kind')">
+              <FormSelect v-model="kind" :options="kindOptions" />
+            </FormField>
+            <FormField id="dictionary-translation-locale" :label="t('candidate.settings.language')">
+              <FormSelect v-model="locale" :options="localeOptions" />
+            </FormField>
+          </div>
+          <div class="flex flex-wrap items-end gap-3">
+            <FormField id="dictionary-translation-search" class="min-w-0 flex-1" :label="t('admin.translations.dictionaries.search')">
+              <FormInput v-model="search" type="search" maxlength="100" />
+            </FormField>
+            <UiButton type="submit" variant="secondary">{{ t('common.ui.search') }}</UiButton>
+            <UiButton v-if="search || query" variant="ghost" @click="clear">{{ t('admin.translations.clearFilters') }}</UiButton>
+          </div>
+        </form>
+      </UiCard>
+      <UiDataTable v-model:page="page" :columns="columns" :rows="entries.data.value?.data ?? []" row-key="id"
+        :caption="t('admin.translations.dictionaries.title')" :last-page="entries.data.value?.meta.last_page ?? 1"
+        :total="entries.data.value?.meta.total" :loading="entries.isPending.value && entries.isFetching.value"
+        :error="entries.error.value ? errorMessage(entries.error.value) : ''" :empty-title="t('admin.translations.empty')"
+        :empty-message="t('admin.translations.emptyHelp')" @retry="entries.refetch()">
+        <template #cell-source="{ row }">
+          <div class="min-w-0 space-y-1">
+            <bdi class="block wrap-anywhere font-semibold">{{ entry(row).name }}</bdi>
+            <bdi class="block break-all text-sm text-secondary">{{ entry(row).code }}</bdi>
+            <p v-if="entry(row).parent_id !== null && entry(row).parent_kind" class="wrap-anywhere text-sm text-secondary">
+              {{ t('admin.translations.dictionaries.parent') }}
+              <bdi>{{ kindLabel(entry(row).parent_kind!) }} #{{ entry(row).parent_id }}</bdi>
+            </p>
+          </div>
+        </template>
+        <template v-for="field in fields" :key="field" #[`cell-${field}`]="{ row }">
+          <div v-if="fieldEntry(row, field)" class="min-w-0 space-y-2">
+            <UiBadge :variant="statusTone(fieldStatus(row, field))">{{ statusLabel(fieldStatus(row, field)) }}</UiBadge>
+            <p v-if="fieldEntry(row, field)?.text" :lang="locale" dir="auto" class="line-clamp-3 whitespace-pre-wrap wrap-anywhere">
+              {{ fieldEntry(row, field)?.text }}
+            </p>
+            <p v-else class="text-sm text-secondary">{{ t('admin.translations.noValue') }}</p>
+            <UiButton variant="secondary" size="sm"
+              :aria-label="t('admin.translations.dictionaries.editField', undefined, { field: fieldLabel(field), name: entry(row).name })"
+              @click="open(row, field)">{{ t('common.ui.open') }}</UiButton>
+          </div>
+        </template>
+      </UiDataTable>
+    </template>
+    <DictionaryTranslationEditor v-if="selected" :target="selected.target" :row="selected.row" @close="selected = null" @updated="entries.refetch()" />
+  </section>
+</template>

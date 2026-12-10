@@ -2,6 +2,8 @@
 
 return [
     'errors' => [
+        'provider_credential_required' => 'Enne teenuse lubamist sisesta DeepL-i autentimisvõti.',
+        'provider_storage_unavailable' => 'Teenusepakkuja seaded pole ajutiselt saadaval.',
         'import_invalid' => 'Vigased impordiandmed.',
         'unknown_key' => 'Tundmatu tõlkevõti.',
         'unsafe_content' => 'Kasutage turvalist lihtteksti.',
@@ -17,13 +19,35 @@ return [
         'fallback_cycle' => 'Varukeelte seosed ei tohi moodustada tsüklit.',
         'invalid_translator' => 'Valige tõlkija või tõlgete ülevaataja konto.',
     ],
+    'machine' => [
+        'errors' => [
+            'budget_exceeded' => 'Tähemärkide limiit on ületatud.',
+            'protected_revision' => 'Olemasolev üle vaadatud või avaldatud redaktsioon on kaitstud.',
+            'provider_unavailable' => 'Valitud teenusepakkuja pole saadaval.',
+            'invalid_state' => 'Seda toimingut ei saa praeguses olekus teha.',
+            'no_candidates' => 'Sobivaid tõlkeid ei leitud.',
+            'unsupported_locale' => 'Teenusepakkuja ei toeta seda keelt.',
+            'unsafe_key' => 'See võti jääb lubatud tõlkeulatusest välja.',
+            'provider_error' => 'Teenusepakkuja ei saanud päringut lõpule viia.',
+            'invalid_output' => 'Teenusepakkuja tagastas kehtetu tõlke.',
+            'source_changed' => 'Lähtetekst muutus pärast kinnitamist.',
+            'revision_changed' => 'Tõlge muutus pärast kinnitamist.',
+            'not_in_memory' => 'Tõlkemälust ei leitud üle vaadatud vastet.',
+            'invalid_parameters' => 'Tõlkeparameetrid on vigased.',
+        ],
+    ],
     'fields' => [
+        'provider_password' => 'DeepL-i autentimisvõti',
         'text' => 'Tõlge',
         'fallback' => 'Varukeel',
         'localized_names' => 'Lokaliseeritud nimetused',
     ],
     'settings' => [
         'terminology' => [
+            'include_similar' => 'Kaasa sarnased vasted',
+            'match' => 'Vaste',
+            'exact_match' => 'Täpne vaste',
+            'similar_match' => 'Sarnane vaste ({score}%)',
             'no_target' => 'Sellel kontol pole ühtki sihtkeelt.',
             'details' => 'Termini üksikasjad',
             'alternatives_display' => 'Alternatiivid',

@@ -2,6 +2,8 @@
 
 return [
     'errors' => [
+        'provider_credential_required' => 'Enter a DeepL authentication key before enabling this provider.',
+        'provider_storage_unavailable' => 'Provider settings are temporarily unavailable.',
         'import_invalid' => 'Invalid import data.',
         'unknown_key' => 'Unknown translation key.',
         'unsafe_content' => 'Use safe plain text.',
@@ -17,13 +19,35 @@ return [
         'fallback_cycle' => 'Fallback languages cannot form a cycle.',
         'invalid_translator' => 'Choose a translator or translation reviewer account.',
     ],
+    'machine' => [
+        'errors' => [
+            'budget_exceeded' => 'The character budget is exceeded.',
+            'protected_revision' => 'An existing reviewed or published revision is protected.',
+            'provider_unavailable' => 'The selected provider is unavailable.',
+            'invalid_state' => 'This operation is unavailable in the current state.',
+            'no_candidates' => 'No eligible translations were found.',
+            'unsupported_locale' => 'The provider does not support this language.',
+            'unsafe_key' => 'This key is outside the permitted translation scope.',
+            'provider_error' => 'The provider could not complete the request.',
+            'invalid_output' => 'The provider returned an invalid translation.',
+            'source_changed' => 'The source text changed after confirmation.',
+            'revision_changed' => 'The translation changed after confirmation.',
+            'not_in_memory' => 'No reviewed match was found in the translation memory.',
+            'invalid_parameters' => 'The translation parameters are invalid.',
+        ],
+    ],
     'fields' => [
+        'provider_password' => 'DeepL authentication key',
         'text' => 'Translation',
         'fallback' => 'Fallback language',
         'localized_names' => 'Localized names',
     ],
     'settings' => [
         'terminology' => [
+            'include_similar' => 'Include similar matches',
+            'match' => 'Match',
+            'exact_match' => 'Exact match',
+            'similar_match' => 'Similar match ({score}%)',
             'no_target' => 'No target languages are available to this account.',
             'details' => 'Term details',
             'alternatives_display' => 'Alternatives',

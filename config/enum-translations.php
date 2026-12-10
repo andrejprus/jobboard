@@ -74,10 +74,15 @@ use App\Enums\Settings\ProfileAudience;
 use App\Enums\System\SortDirection;
 use App\Enums\Tasks\TaskPriority;
 use App\Enums\Tasks\TaskStatus;
+use App\Enums\TranslationManagement\DictionaryTranslationField;
 use App\Enums\TranslationManagement\TranslationDomain;
 use App\Enums\TranslationManagement\TranslationExchangeFormat;
+use App\Enums\TranslationManagement\TranslationProvider;
 use App\Enums\TranslationManagement\TranslationSource;
 use App\Enums\TranslationManagement\TranslationStatus;
+use App\Enums\TranslationManagement\TranslationTaskItemStatus;
+use App\Enums\TranslationManagement\TranslationTaskSelection;
+use App\Enums\TranslationManagement\TranslationTaskStatus;
 use App\Enums\TranslationManagement\TranslationTransition;
 use App\Enums\Users\AccountStatus;
 use App\Enums\Users\PrivacyRequestKind;
@@ -156,11 +161,15 @@ return [
         'task_priority' => TaskPriority::class,
         'task_status' => TaskStatus::class,
         'team_member_role' => TeamMemberRole::class,
+        'dictionary_translation_field' => DictionaryTranslationField::class,
         'translation_domain' => TranslationDomain::class,
         'translation_exchange_format' => TranslationExchangeFormat::class,
         'translation_permission' => TranslationPermission::class,
+        'translation_provider' => TranslationProvider::class,
         'translation_source' => TranslationSource::class,
         'translation_status' => TranslationStatus::class,
+        'translation_task_selection' => TranslationTaskSelection::class,
+        'translation_task_status' => TranslationTaskStatus::class,
         'translation_transition' => TranslationTransition::class,
         'user_admin_operation' => UserAdminOperation::class,
         'user_catalog_sort' => UserCatalogSort::class,
@@ -173,6 +182,7 @@ return [
         DeviceTokenAbility::class => 'Машинные строки области API-токена.',
         MatchingSalaryPeriod::class => 'Машинные значения старого контракта сопоставления зарплаты.',
         PublicEnumGroup::class => 'Машинные ключи групп публичного API.',
+        TranslationTaskItemStatus::class => 'Внутренние состояния строк пакета перевода.',
     ],
     'descriptions' => [
         TranslationStatus::class => [TranslationStatus::MachineTranslated->value, TranslationStatus::Approved->value, TranslationStatus::Outdated->value],

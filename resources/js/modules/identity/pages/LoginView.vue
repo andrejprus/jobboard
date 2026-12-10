@@ -10,6 +10,7 @@ import { safeRedirect } from '@/router/redirect';
 import { useAuthStore } from '@/stores/auth';
 import AuthFeedback from '@/components/feedback/AuthFeedback.vue';
 import FormPasswordInput from '@/components/forms/FormPasswordInput.vue';
+import AuthPanel from '../components/AuthPanel.vue';
 
 const auth = useAuthStore();
 const route = useRoute();
@@ -49,13 +50,8 @@ const { text: t } = useLanguageStore();
 </script>
 
 <template>
-  <section class="mx-auto w-full max-w-md space-y-6 p-6 sm:p-8">
-    <div>
-      <h1 class="text-page-title text-strong">{{ t('auth.signInTitle') }}</h1>
-      <p class="mt-1 text-sm text-muted">{{ t('auth.signInDescription') }}</p>
-    </div>
-
-    <form class="space-y-4" @submit.prevent="signIn">
+  <AuthPanel :title="t('auth.signInTitle')" :description="t('auth.signInDescription')" icon="login">
+    <form class="space-y-4" :aria-busy="submitting || undefined" @submit.prevent="signIn">
       <AuthFeedback />
       <FormField id="email" name="email" :label="t('common.email')" :error="auth.errors.email" required>
         <FormEmailInput v-model.trim="form.email" autocomplete="username" autocapitalize="none" autocorrect="off" :spellcheck="false" maxlength="255" />
@@ -68,12 +64,12 @@ const { text: t } = useLanguageStore();
         <FormInput v-model.trim="code" autocomplete="one-time-code" autocapitalize="none" :spellcheck="false" maxlength="40" />
       </FormField>
       <p class="text-sm"><RouterLink to="/forgot-password" class="font-semibold text-primary hover:underline">{{ t('auth.forgotPassword') }}</RouterLink></p>
-      <UiButton class="w-full" type="submit" data-test="login-submit" :disabled="submitting">{{ submitting ? t('auth.signingIn') : t('auth.signIn') }}</UiButton>
+      <UiButton class="w-full" type="submit" data-test="login-submit" :loading="submitting">{{ submitting ? t('auth.signingIn') : t('auth.signIn') }}</UiButton>
     </form>
 
-    <p class="text-sm text-muted">
+    <template #footer>
       {{ t('auth.newHere') }}
       <RouterLink :to="{ name: 'register', query: route.query }" class="font-semibold text-primary hover:underline">{{ t('auth.createAnAccount') }}</RouterLink>
-    </p>
-  </section>
+    </template>
+  </AuthPanel>
 </template>

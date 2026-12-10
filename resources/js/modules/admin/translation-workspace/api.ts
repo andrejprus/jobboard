@@ -44,7 +44,13 @@ export interface TranslationRow {
     locale: string;
     group: string;
     domain: TranslationDomain;
+    namespace?: string | null;
+    source_locale?: string | null;
     source_text: string;
+    source_hash?: string;
+    message_format?: string;
+    usage_locations?: { file: string; line: number; kind: string }[];
+    reference_status?: string;
     text: string | null;
     published_text: string | null;
     status: TranslationStatus;
@@ -105,6 +111,11 @@ export interface EditRequest {
     comment?: string;
 }
 
+export interface CsvColumnMapping {
+    keyColumn: string;
+    textColumn: string;
+}
+
 export type Transition = TranslationTransition;
 export type BulkTransition = Exclude<Transition, typeof TranslationTransition.Restore>;
 
@@ -135,12 +146,16 @@ export const workspaceApi = {
         adminApi.post<Result<TranslationRevision[]>>('/translation-workspace/bulk', { locale, transition, items }, options),
     importDrafts: (locale: string, entries: Record<string, string>, dryRun: boolean, options: RequestOptions) =>
         adminApi.post<Result<ImportResult>>('/translation-workspace/import', { locale, entries, dry_run: dryRun }, options),
-    importFile(locale: string, format: TranslationExchangeFormat, file: File, dryRun: boolean, options: RequestOptions) {
+    importFile(locale: string, format: TranslationExchangeFormat, file: File, dryRun: boolean, options: RequestOptions, columns?: CsvColumnMapping) {
         const body = new FormData();
         body.set('locale', locale);
         body.set('format', format);
         body.set('file', file);
         body.set('dry_run', dryRun ? '1' : '0');
+        if (columns) {
+            body.set('key_column', columns.keyColumn);
+            body.set('text_column', columns.textColumn);
+        }
         return adminApi.post<Result<ImportResult>>('/translation-workspace/exchange/import', body, options);
     },
     published: (locale: string, options: RequestOptions) =>

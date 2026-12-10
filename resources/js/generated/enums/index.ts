@@ -220,6 +220,12 @@ export const DeviceTokenAbility = {
 } as const;
 export type DeviceTokenAbility = (typeof DeviceTokenAbility)[keyof typeof DeviceTokenAbility];
 
+export const DictionaryTranslationField = {
+    Name: "name",
+    Description: "description",
+} as const;
+export type DictionaryTranslationField = (typeof DictionaryTranslationField)[keyof typeof DictionaryTranslationField];
+
 export const DigestFrequency = {
     Off: "off",
     Daily: "daily",
@@ -701,6 +707,7 @@ export const TranslationDomain = {
     Emails: "emails",
     Notifications: "notifications",
     Documents: "documents",
+    Dictionaries: "dictionaries",
     Seo: "seo",
     Vendor: "vendor",
 } as const;
@@ -732,6 +739,12 @@ export const TranslationPermission = {
 } as const;
 export type TranslationPermission = (typeof TranslationPermission)[keyof typeof TranslationPermission];
 
+export const TranslationProvider = {
+    Memory: "memory",
+    DeepL: "deepl",
+} as const;
+export type TranslationProvider = (typeof TranslationProvider)[keyof typeof TranslationProvider];
+
 export const TranslationSource = {
     LanguageFile: "language_file",
     Manual: "manual",
@@ -752,6 +765,31 @@ export const TranslationStatus = {
     Rejected: "rejected",
 } as const;
 export type TranslationStatus = (typeof TranslationStatus)[keyof typeof TranslationStatus];
+
+export const TranslationTaskItemStatus = {
+    Pending: "pending",
+    Completed: "completed",
+    Skipped: "skipped",
+    Failed: "failed",
+} as const;
+export type TranslationTaskItemStatus = (typeof TranslationTaskItemStatus)[keyof typeof TranslationTaskItemStatus];
+
+export const TranslationTaskSelection = {
+    Missing: "missing",
+    Outdated: "outdated",
+    Selected: "selected",
+} as const;
+export type TranslationTaskSelection = (typeof TranslationTaskSelection)[keyof typeof TranslationTaskSelection];
+
+export const TranslationTaskStatus = {
+    Preview: "preview",
+    Ready: "ready",
+    Processing: "processing",
+    Paused: "paused",
+    Completed: "completed",
+    Failed: "failed",
+} as const;
+export type TranslationTaskStatus = (typeof TranslationTaskStatus)[keyof typeof TranslationTaskStatus];
 
 export const TranslationTransition = {
     Review: "review",

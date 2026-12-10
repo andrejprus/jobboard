@@ -469,7 +469,12 @@ return [
         'xlsx' => ['label' => 'XLSX'],
         'zip' => ['label' => 'ZIP'],
     ],
+    'dictionary_translation_field' => [
+        'name' => ['label' => 'Название'],
+        'description' => ['label' => 'Описание'],
+    ],
     'translation_domain' => [
+        'dictionaries' => ['label' => 'Переводы справочников'],
         'frontend' => ['label' => 'Веб-интерфейс'],
         'backend' => ['label' => 'Серверное приложение'],
         'shared' => ['label' => 'Общие сообщения'],
@@ -503,6 +508,23 @@ return [
         'imported' => ['label' => 'Импортировано'],
         'machine_translation' => ['label' => 'Машинный перевод'],
         'translation_memory' => ['label' => 'Память переводов'],
+    ],
+    'translation_provider' => [
+        'memory' => ['label' => 'Память переводов'],
+        'deepl' => ['label' => 'DeepL'],
+    ],
+    'translation_task_status' => [
+        'preview' => ['label' => 'Предпросмотр'],
+        'ready' => ['label' => 'Готово к запуску'],
+        'processing' => ['label' => 'Выполняется'],
+        'paused' => ['label' => 'Приостановлено'],
+        'completed' => ['label' => 'Завершено'],
+        'failed' => ['label' => 'Не выполнено'],
+    ],
+    'translation_task_selection' => [
+        'missing' => ['label' => 'Отсутствующие'],
+        'outdated' => ['label' => 'Устаревшие'],
+        'selected' => ['label' => 'Выбранные ключи'],
     ],
     'translation_status' => [
         'missing' => ['label' => 'Отсутствует'],

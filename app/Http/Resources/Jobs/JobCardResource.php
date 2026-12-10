@@ -2,10 +2,12 @@
 
 namespace App\Http\Resources\Jobs;
 
+use App\Enums\Jobs\ApplicationMethod;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
 use App\Services\JobCategories\ReferenceCatalog;
+use App\Support\Jobs\ApplicationDeadline;
 use App\Support\MinorUnits;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -22,6 +24,7 @@ final class JobCardResource extends JsonResource
         $skills = $this->relationLoaded('skills') ? $this->skills : collect();
         $required = array_map('intval', $data['required_skill_ids'] ?? []);
         $priority = array_flip($required);
+        $applicationUrl = $data['external_application_url'] ?? null;
 
         return [
             'work_format' => $data['work_format'] ?? null,
@@ -34,7 +37,9 @@ final class JobCardResource extends JsonResource
             'salary' => self::salary($form),
             'summary' => $data['summary'] ?? null,
             'is_new' => $postedAt !== null && $postedAt->betweenIncluded(now()->subDays(JobListing::NEW_DAYS), now()),
-            'application_deadline_passed' => isset($data['application_deadline']) && $data['application_deadline'] < today()->toDateString(),
+            'application_deadline_passed' => isset($data['application_deadline']) && ApplicationDeadline::hasPassed($data['application_deadline']),
+            'external_application' => ($data['application_method'] ?? null) === ApplicationMethod::External->value
+                && is_string($applicationUrl) && preg_match('~^https?://~i', $applicationUrl) === 1,
             'primary_skills' => $skills->sortBy(fn (Skill $skill) => $priority[$skill->id] ?? count($priority))
                 ->take(5)->values()->map(fn (Skill $skill) => ['id' => $skill->id, 'name' => $skill->name])->all(),
         ];

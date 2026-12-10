@@ -67,8 +67,8 @@ test('employer searches, reviews, assigns and pauses vacancies in the management
     await expect(page).toHaveURL(new RegExp(`/employer/jobs/${first.id}/edit\\?intent=publish`));
     const republished = responseFor(page, 'POST', '/api/v1/employer/job-form/drafts');
     await page.getByRole('button', { name: 'Publish vacancy', exact: true }).click();
-    expect((await republished).status()).toBe(201);
-    await expect(page).toHaveURL(new RegExp(`/employer/jobs/${first.id}$`));
+    const { data: publicationDraft } = await jsonFrom(await republished, 201);
+    await expect(page).toHaveURL((url) => url.pathname === `/employer/jobs/${first.id}` && url.searchParams.get('company_id') === String(publicationDraft.company_id));
     await expect(page.getByRole('heading', { name: 'Operations E2E Alpha', exact: true })).toBeVisible();
 
     await page.goto('/employer/jobs?search=Operations%20E2E&per_page=1&sort=title&direction=asc');

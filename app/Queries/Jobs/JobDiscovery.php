@@ -28,7 +28,13 @@ final class JobDiscovery
     {
         return JobListing::query()->available()->whereKey($jobIds)->select('job_listings.id')
             ->addSelect(['is_favorite' => FavoriteJobs::forUser($user)->selectRaw('1')->whereColumn('job_id', 'job_listings.id')])
-            ->with(['applications' => fn ($applications) => $applications->where('user_id', $user->id)->select('id', 'job_id', 'status')])
+            ->with(['applications' => fn ($applications) => $applications
+                ->where('applications.user_id', $user->id)
+                ->join('job_listings as state_job', 'state_job.id', '=', 'applications.job_id')
+                ->leftJoin('recruitment_cases as state_case', fn ($case) => $case
+                    ->on('state_case.application_id', '=', 'applications.id')
+                    ->on('state_case.company_id', '=', 'state_job.company_id'))
+                ->select('applications.id', 'applications.job_id', 'applications.status', 'applications.withdrawn_at', 'state_case.public_status')])
             ->orderBy('job_listings.id')->get();
     }
 

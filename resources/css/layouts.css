@@ -149,10 +149,14 @@
     min-block-size: var(--ui-control-height);
   }
 
-  .ui-dialog:has(.job-filter-form) .ui-dialog-footer {
-    position: sticky;
-    inset-block-end: 0;
-    background-color: var(--ui-color-surface);
+  .ui-dialog:has(.job-filter-form) .ui-dialog-panel {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    block-size: 100%;
+  }
+
+  .ui-dialog:has(.job-filter-form) .ui-dialog-body {
+    overflow: auto;
   }
 
   .job-search-sidebar,
@@ -257,7 +261,7 @@
     }
   }
 
-  .job-detail-page:has(.job-detail-mobile-action) :is(a, button, select, input, textarea) {
+  .job-detail-page:has(.job-detail-mobile-action) :is(a, button, select, input, textarea, summary, [tabindex="-1"]) {
     @variant max-lg {
       scroll-margin-block-end: calc(var(--ui-control-height) + var(--ui-space-5) + env(safe-area-inset-bottom, 0px));
     }
@@ -275,5 +279,9 @@
     @variant lg {
       display: none;
     }
+  }
+
+  .job-detail-page:has(.job-detail-apply:focus-within, .job-detail-report:focus-within) .job-detail-mobile-action {
+    visibility: hidden;
   }
 }

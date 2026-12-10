@@ -15,6 +15,7 @@ const PATH = `/jobs/${SLUG}`;
 function serve({ job = makeJob(), applications = [] } = {}) {
     respondByUrl(api.get, {
         [`/jobs/${SLUG}`]: job instanceof Error ? job : { data: job },
+        [`/v1/public/jobs/${SLUG}/similar`]: { data: [] },
         '/v1/candidate/applications': applications instanceof Error ? applications : { data: applications },
         '/v1/candidate/resumes': { data: [] },
     });
@@ -106,6 +107,23 @@ describe('JobShow (job details page)', () => {
         expect(wrapper.find('a[href="tel:+37060000000"]').exists()).toBe(true);
         expect(wrapper.find('[data-test="job-benefits"]').exists()).toBe(false);
         expect(wrapper.find('[data-test="job-hiring-process"]').exists()).toBe(false);
+        expect(wrapper.get('header').text()).toContain('Vilnius, Lithuania');
+        expect(wrapper.get('#job-compensation').text()).toBe('Salary and compensation');
+        expect(wrapper.get('#job-schedule').text()).toBe('Work schedule');
+        expect(wrapper.get('#job-work-format').text()).toBe('Work format');
+    });
+
+    it('omits empty sections and headings on a vacancy with sparse data', async () => {
+        serve({ job: makeJob({
+            description: ' ', salary_range: null, skills: [], location: null, type: null,
+            company: { id: 11, name: 'Acme Corp' },
+            form: { responsibilities: [' '], salary: null, location: { address: ' ' }, conditions: { schedule: ' ' }, contact: null },
+        }) });
+        const { wrapper } = await mountJob({ path: PATH });
+        for (const id of ['description', 'responsibilities', 'skills', 'conditions', 'compensation', 'schedule', 'work-format', 'location', 'contacts', 'company', 'similar']) {
+            expect(wrapper.find(`#job-${id}`).exists(), id).toBe(false);
+        }
+        expect(wrapper.get('header').text()).toContain('Acme Corp');
     });
 
     it('checks application status only for the vacancy being shown', async () => {
@@ -127,6 +145,37 @@ describe('JobShow (job details page)', () => {
         await failure.get('button').trigger('click');
         await flushPromises();
         expect(wrapper.get('[data-test="applied"] a').attributes('href')).toBe('/candidate/applications');
+    });
+
+    it('does not open a deep-linked application while its status is unavailable', async () => {
+        serve({ applications: networkError() });
+        const { wrapper } = await mountJob({ path: PATH + '#apply', user: seeker, attachTo: document.body });
+        await vi.dynamicImportSettled();
+        await flushPromises();
+        expect(wrapper.find('[data-test="apply-form"]').exists()).toBe(false);
+        const failure = wrapper.get('[data-test="application-lookup-error"]');
+        expect(document.activeElement).toBe(failure.get('button').element);
+        wrapper.unmount();
+    });
+
+    it('uses the public employer URL for an external application', async () => {
+        serve({ job: makeJob({ form: { application: { method: 'external', external_url: 'https://acme.example/apply' } } }) });
+        const { wrapper } = await mountJob({ path: PATH + '#apply' });
+        const external = wrapper.get('[data-test="apply-panel"] a');
+        expect(external.attributes('href')).toBe('https://acme.example/apply');
+        expect(external.attributes('rel')).toContain('noopener');
+        expect(wrapper.find('[data-test="apply-form"]').exists()).toBe(false);
+    });
+
+    it('clears private application status when the signed-in seeker changes on the page', async () => {
+        serve({ applications: [{ id: 8, status: 'interview' }] });
+        const { wrapper, auth } = await mountJob({ path: PATH, user: seeker });
+        expect(wrapper.get('[data-test="applied"]').text()).toContain('Interview');
+        serve();
+        auth.setUser({ ...seeker, id: 19 });
+        await flushPromises();
+        expect(wrapper.find('[data-test="applied"]').exists()).toBe(false);
+        expect(wrapper.get('[data-test="open-application"]').text()).toContain('Apply');
     });
 
     it('regression: job details page shows the job and lets a seeker apply', async () => {

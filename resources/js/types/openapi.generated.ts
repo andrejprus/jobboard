@@ -216,6 +216,7 @@ export type CandidateDashboardResponse = {
             "slug": string;
             "title": string;
             "company": string;
+            "vacancy"?: DiscoveryJob;
         }>;
         "interview_invitations": Array<{
             "id": number;
@@ -1011,6 +1012,7 @@ export type JobCardFacts = {
     "summary": string | null;
     "is_new": boolean;
     "application_deadline_passed"?: boolean;
+    "external_application"?: boolean;
     "primary_skills": Array<{
         "id": number;
         "name": string;
@@ -1108,6 +1110,10 @@ export type JobEditorForm = {
     "expires_on"?: string | null;
 };
 
+export type JobEditorFormInput = JobEditorForm & {
+    "work_mode"?: "office" | "hybrid" | "remote";
+};
+
 export type JobEditorLocation = PublicJobLocation & {
     "latitude"?: number | string | null;
     "longitude"?: number | string | null;
@@ -1139,6 +1145,74 @@ export type JobRecruitmentResponse = {
     };
 };
 
+export type MachineTranslationError = {
+    "key": string;
+    "code": string;
+};
+
+export type MachineTranslationPreviewInput = {
+    "locale": string;
+    "provider": "memory" | "deepl";
+    "selection": "missing" | "outdated" | "selected";
+    "domain"?: "frontend" | "backend" | "shared" | "enums" | "validation" | "emails" | "notifications" | "documents" | "dictionaries" | "seo" | "vendor" | null;
+    "group"?: string | null;
+    "keys"?: Array<string>;
+};
+
+export type MachineTranslationProvider = {
+    "id": "memory" | "deepl";
+    "label_key": string;
+    "configured": boolean;
+    "external": boolean;
+    "requires_review": boolean;
+    "max_batch": number;
+    "max_characters": number;
+};
+
+export type MachineTranslationProvidersResponse = {
+    "data": Array<MachineTranslationProvider>;
+};
+
+export type MachineTranslationTask = {
+    "id": number;
+    "locale": string;
+    "provider": "memory" | "deepl";
+    "selection": "missing" | "outdated" | "selected";
+    "status": "preview" | "ready" | "processing" | "paused" | "completed" | "failed";
+    "total": number;
+    "completed": number;
+    "skipped": number;
+    "failed": number;
+    "remaining": number;
+    "truncated": boolean;
+    "estimated_characters": number;
+    "characters": number;
+    "uncertain_characters": number;
+    "external": boolean;
+    "estimated_cost": null;
+    "errors": Array<MachineTranslationError>;
+    "can_confirm": boolean;
+    "can_process": boolean;
+    "can_pause": boolean;
+    "can_resume": boolean;
+    "can_retry": boolean;
+    "created_at": string;
+    "updated_at": string;
+};
+
+export type MachineTranslationTaskPage = {
+    "data": Array<MachineTranslationTask>;
+    "meta": {
+        "current_page": number;
+        "last_page": number;
+        "total": number;
+    };
+};
+
+export type MachineTranslationTaskResponse = {
+    "data": MachineTranslationTask;
+};
+
 export type PageLink = {
     "url": string | null;
     "label": string;
@@ -1162,6 +1236,44 @@ export type PageMeta = {
     "per_page": number;
     "to": number | null;
     "total": number;
+};
+
+export type PlatformContentDraftInput = {
+    "title": string;
+    "body"?: string | null;
+    "body_document"?: Record<string, unknown> | null;
+    "expected_revision": number;
+};
+
+export type PlatformContentRevision = {
+    "slug": string;
+    "locale": string;
+    "title": string;
+    "body": string;
+    "body_document": Record<string, unknown> | null;
+    "version": number;
+    "status": "missing" | "draft" | "machine_translated" | "needs_review" | "approved" | "published" | "outdated" | "rejected";
+    "actor_id": number | null;
+    "created_at": string;
+    "published_at": string | null;
+};
+
+export type PlatformContentRevisionPage = {
+    "data": Array<PlatformContentRevision>;
+    "meta": {
+        "current_page": number;
+        "last_page": number;
+        "total": number;
+    };
+};
+
+export type PlatformContentRevisionResponse = {
+    "data": PlatformContentRevision;
+};
+
+export type PlatformContentTransitionInput = {
+    "expected_revision": number;
+    "restore_revision"?: number;
 };
 
 export type PublicCompanyProfile = {
@@ -1379,6 +1491,17 @@ export type PublicReferencePage = {
     };
 };
 
+export type PublishedLegalContentResponse = {
+    "data": {
+        "title": string;
+        "slug": string;
+        "locale": string;
+        "body": string;
+        "body_document": Record<string, unknown> | null;
+        "version"?: string;
+    };
+};
+
 export type ResumeAccessEvent = {
     "id": number;
     "company": string | null;
@@ -1447,6 +1570,58 @@ export type SubmittedApplicationJob = {
     "location": string | null;
     "status": string;
     "company": ApplicationRecipient | null;
+};
+
+export type TranslationAuditCounts = {
+    "total": number;
+    "translated": number;
+    "missing": number;
+    "outdated": number;
+    "published": number;
+};
+
+export type TranslationAuditDomain = {
+    "domain": "frontend" | "backend" | "shared" | "enums" | "validation" | "emails" | "notifications" | "documents" | "dictionaries" | "seo" | "vendor";
+    "total": number;
+    "translated": number;
+    "missing": number;
+    "outdated": number;
+    "published": number;
+};
+
+export type TranslationAuditPublication = {
+    "version": number;
+    "published_at": string | null;
+    "translated_keys": number;
+};
+
+export type TranslationAuditResponse = {
+    "data": {
+        "locale": string;
+        "counts": TranslationAuditCounts;
+        "domains": Array<TranslationAuditDomain>;
+        "registry_available": boolean;
+        "unreferenced_candidates": number | null;
+        "publications": Array<TranslationAuditPublication>;
+    };
+};
+
+export type TranslationProviderSettingsInput = {
+    "enabled": boolean;
+    "password"?: string | null;
+};
+
+export type TranslationProviderSettingsResponse = {
+    "data": {
+        "provider": string;
+        "storage_ready": boolean;
+        "enabled": boolean;
+        "configured": boolean;
+        "uses_environment": boolean;
+        "has_stored_key": boolean;
+        "environment_configured": boolean;
+        "managed": boolean;
+    };
 };
 
 export type TwoFactorResponse = {

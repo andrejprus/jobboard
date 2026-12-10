@@ -76,6 +76,19 @@ class JobFormWorkflowTest extends TestCase
             ->assertJsonValidationErrors('form.work_format');
     }
 
+    public function test_closed_work_mode_accepts_office_and_rejects_noncanonical_values(): void
+    {
+        $employer = $this->employer();
+        $this->actingAs($employer);
+        $form = $this->complete();
+        unset($form['work_format']);
+
+        $this->postJson(self::API.'/drafts', ['form' => [...$form, 'work_mode' => 'field_based']])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.work_mode');
+        $this->postJson(self::API.'/drafts', ['form' => [...$form, 'work_mode' => 'office']])
+            ->assertCreated()->assertJsonPath('data.form.work_format', 'onsite')->assertJsonMissingPath('data.form.work_mode');
+    }
+
     public function test_editor_pages_company_departments_and_eligible_recruiters_and_resolves_current_choices(): void
     {
         $owner = $this->employer(['name' => 'A Company Owner']);
@@ -200,6 +213,97 @@ class JobFormWorkflowTest extends TestCase
             ]);
     }
 
+    public function test_a_selected_city_uses_its_catalog_name_instead_of_the_request_label(): void
+    {
+        Sanctum::actingAs($this->employer());
+        $region = $this->geographicRegion('LT', 'LT-KU', 'Kauno apskritis');
+        $city = $this->geographicCity($region, 'Kaunas');
+        $form = $this->complete();
+        $form['work_format'] = 'onsite';
+        $form['location'] = ['country' => 'LT', 'region_id' => $region->id, 'city_id' => $city->id, 'city_name' => 'Vilnius'];
+        $draft = $this->postJson(self::API.'/drafts', ['form' => $form])->assertCreated()
+            ->assertJsonPath('data.form.location.city_name', 'Kaunas')->json('data.id');
+        DB::enableQueryLog();
+        $job = $this->postJson(self::API.'/drafts/'.$draft.'/publish', ['revision' => 1])->assertOk()->json('data.published_job');
+        $queries = array_column(DB::getQueryLog(), 'query');
+        DB::disableQueryLog();
+        foreach (['countries', 'regions', 'cities'] as $table) {
+            $reads = array_filter($queries, fn (string $sql) => str_contains($sql, 'from "'.$table.'"'));
+            $this->assertCount(1, $reads, $table);
+        }
+        $this->getJson('/api/v1/public/jobs/'.$job['slug'])->assertOk()
+            ->assertJsonPath('data.city', 'Kaunas')->assertJsonPath('data.form.location.city_name', 'Kaunas');
+    }
+
+    public function test_application_deadline_is_an_exact_instant_and_does_not_end_publication(): void
+    {
+        $this->travelTo(now()->setTime(12, 0));
+        Sanctum::actingAs($this->employer());
+        $form = $this->complete();
+        $form['conditions'] = ['starts_on' => today()->toDateString(), 'application_deadline' => now()->subMinute()->toIso8601String()];
+        $draft = $this->postJson(self::API.'/drafts', ['form' => $form])->assertCreated()->json('data.id');
+        $url = self::API.'/drafts/'.$draft;
+        $this->postJson($url.'/publish', ['revision' => 1])->assertUnprocessable()
+            ->assertJsonValidationErrors('form.conditions.application_deadline');
+
+        $deadline = now()->addMinutes(30)->setTimezone('Europe/Vilnius')->toIso8601String();
+        $this->patchJson($url, ['revision' => 1, 'form' => ['conditions' => ['application_deadline' => $deadline]]])
+            ->assertOk()->assertJsonPath('data.form.conditions.application_deadline', $deadline);
+        $job = $this->postJson($url.'/publish', ['revision' => 2])->assertOk()->json('data.published_job');
+        $this->assertNull(JobListing::findOrFail($job['id'])->expires_at);
+
+        $public = '/api/v1/public/jobs/'.$job['slug'];
+        $catalog = '/api/v1/public/jobs?q=Platform%20engineer';
+        $this->getJson($public)->assertOk()->assertJsonPath('data.accepts_applications', true);
+        $this->getJson($catalog)->assertOk()->assertJsonPath('data.0.card.application_deadline_passed', false);
+        $this->travel(31)->minutes();
+        $this->getJson($public)->assertOk()->assertJsonPath('data.accepts_applications', false);
+        $this->getJson($catalog)->assertOk()->assertJsonPath('data.0.card.application_deadline_passed', true);
+        $edit = $this->postJson(self::API.'/drafts', ['job_id' => $job['id'], 'form' => ['conditions' => [
+            'application_deadline' => now()->subSeconds(30)->toIso8601String(),
+        ]]])->assertCreated()->json('data.id');
+        $errors = $this->postJson(self::API.'/drafts/'.$edit.'/publish', ['revision' => 1, 'intent' => 'save'])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.conditions.application_deadline')->json('errors');
+        $this->assertSame(['Choose an application deadline in the future.'], $errors['form.conditions.application_deadline']);
+
+        Sanctum::actingAs($this->seeker());
+        $this->postJson('/api/v1/candidate/jobs/'.$job['id'].'/apply')->assertUnprocessable();
+        $this->assertDatabaseCount('applications', 0);
+    }
+
+    public function test_editor_rejects_malformed_deadlines_and_fractional_years_and_accepts_positive_working_hours(): void
+    {
+        Sanctum::actingAs($this->employer());
+        foreach (['2027-02-29', '2028-02-29T24:00:00Z', '2028-02-29T12:00', 'tomorrow'] as $invalid) {
+            $this->postJson(self::API.'/drafts', ['form' => ['conditions' => ['application_deadline' => $invalid]]])
+                ->assertUnprocessable()->assertJsonValidationErrors('form.conditions.application_deadline');
+        }
+        $this->postJson(self::API.'/drafts', ['form' => ['experience_min' => 0.5, 'experience_max' => true, 'conditions' => ['weekly_hours' => 0]]])
+            ->assertUnprocessable()->assertJsonValidationErrors(['form.experience_min', 'form.experience_max', 'form.conditions.weekly_hours']);
+        $this->postJson(self::API.'/drafts', ['form' => [
+            'experience_min' => '0', 'experience_max' => 60,
+            'conditions' => ['weekly_hours' => 0.5, 'application_deadline' => '2028-02-29T12:00:00.000Z'],
+        ]])->assertCreated()
+            ->assertJsonPath('data.form.experience_min', 0)->assertJsonPath('data.form.conditions.weekly_hours', 0.5);
+    }
+
+    public function test_drafts_enforce_a_single_limit_and_unique_skills_across_both_lists(): void
+    {
+        Sanctum::actingAs($this->employer());
+        foreach ([
+            ['required_skill_ids' => [1], 'preferred_skill_ids' => [1]],
+            ['required_skill_ids' => range(1, 49), 'preferred_skill_ids' => [50, 51]],
+        ] as $form) {
+            $this->postJson(self::API.'/drafts', ['form' => $form])
+                ->assertUnprocessable()->assertJsonValidationErrors('form.preferred_skill_ids');
+        }
+        $draft = $this->postJson(self::API.'/drafts', ['form' => ['required_skill_ids' => [1]]])->assertCreated()->json('data.id');
+        $url = self::API.'/drafts/'.$draft;
+        $this->patchJson($url, ['revision' => 1, 'form' => ['preferred_skill_ids' => [1]]])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.preferred_skill_ids');
+        $this->getJson($url)->assertOk()->assertJsonPath('data.revision', 1)->assertJsonMissingPath('data.form.preferred_skill_ids');
+    }
+
     public function test_public_projection_hides_salary_amount_and_private_contact_fields(): void
     {
         $owner = $this->employer();
@@ -217,6 +321,27 @@ class JobFormWorkflowTest extends TestCase
         $this->assertNull($projection['contact']);
         $this->assertArrayNotHasKey('recruiter_id', $projection);
         $this->assertSame('3500.25', JobFormDetails::find($jobId)->data['salary']['min']);
+    }
+
+    public function test_single_salary_bounds_are_stored_at_the_currency_precision(): void
+    {
+        Sanctum::actingAs($this->employer());
+        foreach ([
+            ['min', '0', 'JPY', 0],
+            ['max', '1000.125', 'KWD', 1000125],
+        ] as [$bound, $amount, $currency, $minor]) {
+            $form = $this->complete();
+            $form['salary'] = [$bound => $amount, 'currency' => $currency, 'period' => 'hourly', 'visible' => true];
+            $draft = $this->postJson(self::API.'/drafts', ['form' => $form])->assertCreated()->json('data.id');
+            $job = $this->postJson(self::API.'/drafts/'.$draft.'/publish', ['revision' => 1])->assertOk()->json('data.published_job');
+            $details = JobFormDetails::findOrFail($job['id']);
+            $this->assertSame($minor, $details->{'salary_'.$bound.'_minor'});
+            $this->assertNull($details->{$bound === 'min' ? 'salary_max_minor' : 'salary_min_minor'});
+            $this->getJson('/api/v1/public/jobs/'.$job['slug'])->assertOk()
+                ->assertJsonPath('data.form.salary.'.$bound, $amount);
+        }
+        $this->postJson(self::API.'/drafts', ['form' => ['salary' => ['min' => '1000.01', 'currency' => 'JPY']]])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.salary.min');
     }
 
     public function test_cabinet_details_show_formatting_and_public_detail_follows_plain_legacy_updates(): void
@@ -346,6 +471,22 @@ class JobFormWorkflowTest extends TestCase
         $this->postJson(self::API.'/drafts', ['form' => ['application' => ['method' => 'external', 'external_url' => 'javascript:open()']]])
             ->assertUnprocessable()->assertJsonValidationErrors('form.application.external_url');
         $this->assertDatabaseCount('job_form_drafts', 0);
+    }
+
+    public function test_description_keeps_supported_formatting_and_drops_inline_styles(): void
+    {
+        Sanctum::actingAs($this->employer());
+        $form = $this->complete();
+        $form['description']['content'][0]['attrs'] = ['style' => 'color:red'];
+        $form['description']['content'][0]['content'][0]['marks'] = [
+            ['type' => 'bold'],
+            ['type' => 'link', 'attrs' => ['href' => 'https://example.test/jobs', 'style' => 'color:red']],
+        ];
+
+        $this->postJson(self::API.'/drafts', ['form' => $form])->assertCreated()
+            ->assertJsonMissingPath('data.form.description.content.0.attrs.style')
+            ->assertJsonPath('data.form.description.content.0.content.0.marks.0.type', 'bold')
+            ->assertJsonPath('data.form.description.content.0.content.0.marks.1.attrs', ['href' => 'https://example.test/jobs']);
     }
 
     private function complete(): array

@@ -1731,6 +1731,375 @@
                 }
             }
         },
+        "/api/v1/admin/content/{slug}/{locale}/draft": {
+            "put": {
+                "operationId": "audience_admin_content_draft",
+                "summary": "audience.admin.content.draft",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "content-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:[a-z0-9][a-z0-9-]{0,79})$"
+                        }
+                    },
+                    {
+                        "name": "locale",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:(?:[a-z]{2,3}(?:-[A-Za-z]{3}){0,3}|[a-z]{4,8})(?:-[A-Za-z]{4})?(?:-[A-Za-z]{2}|-[0-9]{3})?(?:-(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3})){0,2})$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PlatformContentDraftInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlatformContentRevisionResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/content/{slug}/{locale}/revisions": {
+            "get": {
+                "operationId": "audience_admin_content_revisions",
+                "summary": "audience.admin.content.revisions",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "content-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:[a-z0-9][a-z0-9-]{0,79})$"
+                        }
+                    },
+                    {
+                        "name": "locale",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:(?:[a-z]{2,3}(?:-[A-Za-z]{3}){0,3}|[a-z]{4,8})(?:-[A-Za-z]{4})?(?:-[A-Za-z]{2}|-[0-9]{3})?(?:-(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3})){0,2})$"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000000,
+                            "default": 1
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlatformContentRevisionPage"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/content/{slug}/{locale}/revisions/{transition}": {
+            "post": {
+                "operationId": "audience_admin_content_transition",
+                "summary": "audience.admin.content.transition",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "content-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:[a-z0-9][a-z0-9-]{0,79})$"
+                        }
+                    },
+                    {
+                        "name": "locale",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:(?:[a-z]{2,3}(?:-[A-Za-z]{3}){0,3}|[a-z]{4,8})(?:-[A-Za-z]{4})?(?:-[A-Za-z]{2}|-[0-9]{3})?(?:-(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3})){0,2})$"
+                        }
+                    },
+                    {
+                        "name": "transition",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "review",
+                                "approve",
+                                "reject",
+                                "publish",
+                                "restore"
+                            ],
+                            "pattern": "^(?:review|approve|reject|publish|restore)$"
+                        }
+                    }
+                ],
+                "description": "Создаёт редакцию. Дополнительное право на перевод зависит от выбранного перехода. Проверяет актуальность expected_revision.",
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PlatformContentTransitionInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlatformContentRevisionResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
         "/api/v1/admin/dashboard": {
             "get": {
                 "operationId": "audience_admin_dashboard",
@@ -4779,10 +5148,349 @@
                 "tags": [
                     "admin"
                 ],
-                "x-jobboard-module": [
-                    "localization",
-                    "translation-management"
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000000,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50
+                        }
+                    },
+                    {
+                        "name": "locale",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 42
+                        }
+                    },
+                    {
+                        "name": "group",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 64
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 160
+                        }
+                    },
+                    {
+                        "name": "domain",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "frontend",
+                                "backend",
+                                "shared",
+                                "enums",
+                                "validation",
+                                "emails",
+                                "notifications",
+                                "documents",
+                                "dictionaries",
+                                "seo",
+                                "vendor"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "missing",
+                                "draft",
+                                "machine_translated",
+                                "needs_review",
+                                "approved",
+                                "published",
+                                "outdated",
+                                "rejected"
+                            ]
+                        }
+                    }
                 ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TranslationEntryPage"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/audit": {
+            "get": {
+                "operationId": "audience_admin_translation-workspace_audit",
+                "summary": "audience.admin.translation-workspace.audit",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "locale",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 42
+                        }
+                    },
+                    {
+                        "name": "domain",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "frontend",
+                                "backend",
+                                "shared",
+                                "enums",
+                                "validation",
+                                "emails",
+                                "notifications",
+                                "documents",
+                                "dictionaries",
+                                "seo",
+                                "vendor"
+                            ]
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TranslationAuditResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/bulk": {
+            "post": {
+                "operationId": "audience_admin_translation-workspace_bulk",
+                "summary": "audience.admin.translation-workspace.bulk",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "2XX": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/dictionaries": {
+            "get": {
+                "operationId": "audience_admin_translation-workspace_dictionaries_options",
+                "summary": "audience.admin.translation-workspace.dictionaries.options",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/RequestId"
@@ -4824,23 +5532,272 @@
                 }
             }
         },
-        "/api/v1/admin/translation-workspace/bulk": {
-            "post": {
-                "operationId": "audience_admin_translation-workspace_bulk",
-                "summary": "audience.admin.translation-workspace.bulk",
+        "/api/v1/admin/translation-workspace/dictionaries/{kind}": {
+            "get": {
+                "operationId": "audience_admin_translation-workspace_dictionaries_index",
+                "summary": "audience.admin.translation-workspace.dictionaries.index",
                 "tags": [
                     "admin"
                 ],
-                "x-jobboard-module": [
-                    "localization",
-                    "translation-management"
-                ],
+                "x-jobboard-module": "translation-management",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/RequestId"
                     },
                     {
                         "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "kind",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:categories|subcategories|professions|positions|skills|industries|currencies|languages|language_levels|education_levels|experience_levels|employment_types|work_formats|contract_types|benefits|rejection_reasons|countries|regions|cities)$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/dictionaries/{kind}/{entry}/{field}": {
+            "put": {
+                "operationId": "audience_admin_translation-workspace_dictionaries_draft",
+                "summary": "audience.admin.translation-workspace.dictionaries.draft",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "kind",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:categories|subcategories|professions|positions|skills|industries|currencies|languages|language_levels|education_levels|experience_levels|employment_types|work_formats|contract_types|benefits|rejection_reasons|countries|regions|cities)$"
+                        }
+                    },
+                    {
+                        "name": "entry",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:[1-9][0-9]{0,17})$"
+                        }
+                    },
+                    {
+                        "name": "field",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:name|description)$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "2XX": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/dictionaries/{kind}/{entry}/{field}/history": {
+            "get": {
+                "operationId": "audience_admin_translation-workspace_dictionaries_history",
+                "summary": "audience.admin.translation-workspace.dictionaries.history",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "kind",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:categories|subcategories|professions|positions|skills|industries|currencies|languages|language_levels|education_levels|experience_levels|employment_types|work_formats|contract_types|benefits|rejection_reasons|countries|regions|cities)$"
+                        }
+                    },
+                    {
+                        "name": "entry",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:[1-9][0-9]{0,17})$"
+                        }
+                    },
+                    {
+                        "name": "field",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:name|description)$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/Success"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/dictionaries/{kind}/{entry}/{field}/{transition}": {
+            "post": {
+                "operationId": "audience_admin_translation-workspace_dictionaries_transition",
+                "summary": "audience.admin.translation-workspace.dictionaries.transition",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "kind",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:categories|subcategories|professions|positions|skills|industries|currencies|languages|language_levels|education_levels|experience_levels|employment_types|work_formats|contract_types|benefits|rejection_reasons|countries|regions|cities)$"
+                        }
+                    },
+                    {
+                        "name": "entry",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:[1-9][0-9]{0,17})$"
+                        }
+                    },
+                    {
+                        "name": "field",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:name|description)$"
+                        }
+                    },
+                    {
+                        "name": "transition",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:review|approve|reject|publish|restore)$"
+                        }
                     }
                 ],
                 "security": [
@@ -4889,10 +5846,7 @@
                 "tags": [
                     "admin"
                 ],
-                "x-jobboard-module": [
-                    "localization",
-                    "translation-management"
-                ],
+                "x-jobboard-module": "translation-management",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/RequestId"
@@ -4909,9 +5863,55 @@
                         "DeviceToken": []
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TranslationDraftInput"
+                            }
+                        }
+                    }
+                },
                 "responses": {
-                    "2XX": {
-                        "$ref": "#/components/responses/Success"
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TranslationRevisionResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Response401"
@@ -4947,10 +5947,7 @@
                 "tags": [
                     "admin"
                 ],
-                "x-jobboard-module": [
-                    "localization",
-                    "translation-management"
-                ],
+                "x-jobboard-module": "translation-management",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/RequestId"
@@ -4999,10 +5996,7 @@
                 "tags": [
                     "admin"
                 ],
-                "x-jobboard-module": [
-                    "localization",
-                    "translation-management"
-                ],
+                "x-jobboard-module": "translation-management",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/RequestId"
@@ -5053,6 +6047,302 @@
                 }
             }
         },
+        "/api/v1/admin/translation-workspace/exchange/export": {
+            "get": {
+                "operationId": "audience_admin_translation-workspace_exchange_export",
+                "summary": "audience.admin.translation-workspace.exchange.export",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "locale",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 42
+                        }
+                    },
+                    {
+                        "name": "format",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "csv",
+                                "xlsx",
+                                "xliff",
+                                "zip"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "group",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 64
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000000,
+                            "default": 1
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Файл опубликованных переводов.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-Translation-Page": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-Translation-Pages": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "text/csv": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            },
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            },
+                            "application/xliff+xml": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            },
+                            "application/zip": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/exchange/import": {
+            "post": {
+                "operationId": "audience_admin_translation-workspace_exchange_import",
+                "summary": "audience.admin.translation-workspace.exchange.import",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "locale",
+                                    "format",
+                                    "file",
+                                    "dry_run"
+                                ],
+                                "properties": {
+                                    "locale": {
+                                        "type": "string",
+                                        "maxLength": 42
+                                    },
+                                    "format": {
+                                        "type": "string",
+                                        "enum": [
+                                            "csv",
+                                            "xlsx",
+                                            "xliff",
+                                            "zip"
+                                        ]
+                                    },
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary",
+                                        "description": "Один файл размером до 2 МиБ."
+                                    },
+                                    "dry_run": {
+                                        "type": "integer",
+                                        "enum": [
+                                            0,
+                                            1
+                                        ]
+                                    },
+                                    "key_column": {
+                                        "type": "string",
+                                        "maxLength": 120,
+                                        "description": "Заголовок столбца ключей CSV. Передаётся вместе с text_column."
+                                    },
+                                    "text_column": {
+                                        "type": "string",
+                                        "maxLength": 120,
+                                        "description": "Заголовок столбца переводов CSV. Передаётся вместе с key_column."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TranslationImportResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
         "/api/v1/admin/translation-workspace/export": {
             "get": {
                 "operationId": "audience_admin_translation-workspace_export",
@@ -5060,10 +6350,7 @@
                 "tags": [
                     "admin"
                 ],
-                "x-jobboard-module": [
-                    "localization",
-                    "translation-management"
-                ],
+                "x-jobboard-module": "translation-management",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/RequestId"
@@ -5112,10 +6399,7 @@
                 "tags": [
                     "admin"
                 ],
-                "x-jobboard-module": [
-                    "localization",
-                    "translation-management"
-                ],
+                "x-jobboard-module": "translation-management",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/RequestId"
@@ -5164,10 +6448,7 @@
                 "tags": [
                     "admin"
                 ],
-                "x-jobboard-module": [
-                    "localization",
-                    "translation-management"
-                ],
+                "x-jobboard-module": "translation-management",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/RequestId"
@@ -5185,8 +6466,930 @@
                     }
                 ],
                 "responses": {
-                    "2XX": {
-                        "$ref": "#/components/responses/Success"
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TranslationImportResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/machine/preview": {
+            "post": {
+                "operationId": "audience_admin_translation-workspace_machine_preview",
+                "summary": "audience.admin.translation-workspace.machine.preview",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MachineTranslationPreviewInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MachineTranslationTaskResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/machine/providers": {
+            "get": {
+                "operationId": "audience_admin_translation-workspace_machine_providers",
+                "summary": "audience.admin.translation-workspace.machine.providers",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MachineTranslationProvidersResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/machine/tasks": {
+            "get": {
+                "operationId": "audience_admin_translation-workspace_machine_index",
+                "summary": "audience.admin.translation-workspace.machine.index",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000000,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "locale",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 42
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MachineTranslationTaskPage"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/machine/tasks/{task}": {
+            "get": {
+                "operationId": "audience_admin_translation-workspace_machine_show",
+                "summary": "audience.admin.translation-workspace.machine.show",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "task",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:[1-9][0-9]{0,17})$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MachineTranslationTaskResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/machine/tasks/{task}/confirm": {
+            "post": {
+                "operationId": "audience_admin_translation-workspace_machine_confirm",
+                "summary": "audience.admin.translation-workspace.machine.confirm",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "task",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:[1-9][0-9]{0,17})$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MachineTranslationTaskResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/machine/tasks/{task}/pause": {
+            "post": {
+                "operationId": "audience_admin_translation-workspace_machine_pause",
+                "summary": "audience.admin.translation-workspace.machine.pause",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "task",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:[1-9][0-9]{0,17})$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MachineTranslationTaskResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/machine/tasks/{task}/process": {
+            "post": {
+                "operationId": "audience_admin_translation-workspace_machine_process",
+                "summary": "audience.admin.translation-workspace.machine.process",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "task",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:[1-9][0-9]{0,17})$"
+                        }
+                    }
+                ],
+                "description": "Обрабатывает одну порцию задания. Результаты поступают в очередь проверки перевода.",
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MachineTranslationTaskResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/machine/tasks/{task}/resume": {
+            "post": {
+                "operationId": "audience_admin_translation-workspace_machine_resume",
+                "summary": "audience.admin.translation-workspace.machine.resume",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "task",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:[1-9][0-9]{0,17})$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MachineTranslationTaskResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/machine/tasks/{task}/retry": {
+            "post": {
+                "operationId": "audience_admin_translation-workspace_machine_retry",
+                "summary": "audience.admin.translation-workspace.machine.retry",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "task",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:[1-9][0-9]{0,17})$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MachineTranslationTaskResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Response401"
@@ -5222,10 +7425,7 @@
                 "tags": [
                     "admin"
                 ],
-                "x-jobboard-module": [
-                    "localization",
-                    "translation-management"
-                ],
+                "x-jobboard-module": "translation-management",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/RequestId"
@@ -5267,6 +7467,370 @@
                 }
             }
         },
+        "/api/v1/admin/translation-workspace/provider-settings/deepl": {
+            "get": {
+                "operationId": "audience_admin_translation-workspace_provider-settings_deepl_show",
+                "summary": "audience.admin.translation-workspace.provider-settings.deepl.show",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TranslationProviderSettingsResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "audience_admin_translation-workspace_provider-settings_deepl_update",
+                "summary": "audience.admin.translation-workspace.provider-settings.deepl.update",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TranslationProviderSettingsInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TranslationProviderSettingsResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "audience_admin_translation-workspace_provider-settings_deepl_remove",
+                "summary": "audience.admin.translation-workspace.provider-settings.deepl.remove",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TranslationProviderSettingsResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/translation-workspace/provider-settings/deepl/restore-environment": {
+            "post": {
+                "operationId": "audience_admin_translation-workspace_provider-settings_deepl_restore-environment",
+                "summary": "audience.admin.translation-workspace.provider-settings.deepl.restore-environment",
+                "tags": [
+                    "admin"
+                ],
+                "x-jobboard-module": "translation-management",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TranslationProviderSettingsResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
         "/api/v1/admin/translation-workspace/{transition}": {
             "post": {
                 "operationId": "audience_admin_translation-workspace_transition",
@@ -5274,10 +7838,7 @@
                 "tags": [
                     "admin"
                 ],
-                "x-jobboard-module": [
-                    "localization",
-                    "translation-management"
-                ],
+                "x-jobboard-module": "translation-management",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/RequestId"
@@ -5291,10 +7852,19 @@
                         "required": true,
                         "schema": {
                             "type": "string",
+                            "enum": [
+                                "review",
+                                "approve",
+                                "reject",
+                                "publish",
+                                "restore",
+                                "reset"
+                            ],
                             "pattern": "^(?:review|approve|reject|publish|restore|reset)$"
                         }
                     }
                 ],
+                "description": "Право зависит от перехода и области переводчика. Устаревшая редакция возвращает 409.",
                 "security": [
                     {
                         "BrowserSession": []
@@ -5303,9 +7873,55 @@
                         "DeviceToken": []
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TranslationTransitionInput"
+                            }
+                        }
+                    }
+                },
                 "responses": {
-                    "2XX": {
-                        "$ref": "#/components/responses/Success"
+                    "200": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TranslationRevisionResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Response401"
@@ -6014,6 +8630,17 @@
                         "$ref": "#/components/parameters/Csrf"
                     }
                 ],
+                "description": "Создаёт аккаунт соискателя и браузерную сессию. Требует согласие с актуальной опубликованной редакцией правил.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CandidateRegistrationInput"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "201": {
                         "$ref": "#/components/responses/Success"
@@ -6055,6 +8682,17 @@
                         "$ref": "#/components/parameters/Csrf"
                     }
                 ],
+                "description": "Создаёт аккаунт работодателя, принадлежащую ему компанию и браузерную сессию. Телефон и рабочая почта необязательны.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EmployerRegistrationInput"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "201": {
                         "$ref": "#/components/responses/Success"
@@ -24191,7 +26829,43 @@
                 ],
                 "responses": {
                     "200": {
-                        "$ref": "#/components/responses/Success"
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublishedLegalContentResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "$ref": "#/components/responses/Response404"
@@ -26759,9 +29433,25 @@
                         }
                     },
                     {
+                        "name": "groups[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 24,
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "string",
+                                "maxLength": 64
+                            }
+                        }
+                    },
+                    {
                         "$ref": "#/components/parameters/IfNoneMatch"
                     }
                 ],
+                "description": "Возвращает версии выбранных групп для активной локали. Учитывает цепочку резервных языков. Поддерживает If-None-Match.",
                 "responses": {
                     "200": {
                         "description": "Операция выполнена.",
@@ -26796,7 +29486,9 @@
                         },
                         "content": {
                             "application/json": {
-                                "schema": {}
+                                "schema": {
+                                    "$ref": "#/components/schemas/TranslationManifestResponse"
+                                }
                             },
                             "application/vnd.jobboard.v1+json": {
                                 "schema": {
@@ -26846,9 +29538,25 @@
                         }
                     },
                     {
+                        "name": "groups[]",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 24,
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "string",
+                                "maxLength": 64
+                            }
+                        }
+                    },
+                    {
                         "$ref": "#/components/parameters/IfNoneMatch"
                     }
                 ],
+                "description": "Возвращает версии выбранных групп для активной локали. Учитывает цепочку резервных языков. Поддерживает If-None-Match.",
                 "responses": {
                     "200": {
                         "description": "Заголовки выбранного представления.",
@@ -26940,6 +29648,7 @@
                         "$ref": "#/components/parameters/IfNoneMatch"
                     }
                 ],
+                "description": "Отдаёт опубликованные переводы. При запросе groups включает эффективный словарь и версии каждой группы.",
                 "responses": {
                     "200": {
                         "description": "Операция выполнена.",
@@ -26974,7 +29683,9 @@
                         },
                         "content": {
                             "application/json": {
-                                "schema": {}
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicTranslationsResponse"
+                                }
                             },
                             "application/vnd.jobboard.v1+json": {
                                 "schema": {
@@ -27042,6 +29753,7 @@
                         "$ref": "#/components/parameters/IfNoneMatch"
                     }
                 ],
+                "description": "Отдаёт опубликованные переводы. При запросе groups включает эффективный словарь и версии каждой группы.",
                 "responses": {
                     "200": {
                         "description": "Заголовки выбранного представления.",
@@ -27981,6 +30693,1186 @@
             }
         },
         "schemas": {
+            "TranslationGroupRevision": {
+                "type": "object",
+                "properties": {
+                    "group": {
+                        "type": "string"
+                    },
+                    "revision": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "group",
+                    "revision"
+                ]
+            },
+            "TranslationManifestResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "locale": {
+                                "type": "string"
+                            },
+                            "version": {
+                                "type": "integer"
+                            },
+                            "groups": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/TranslationGroupRevision"
+                                }
+                            }
+                        },
+                        "required": [
+                            "locale",
+                            "version",
+                            "groups"
+                        ]
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "PublicTranslationsResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "locale": {
+                                "type": "string"
+                            },
+                            "version": {
+                                "type": "integer"
+                            },
+                            "entries": {
+                                "type": "object"
+                            },
+                            "groups": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "maxItems": 24
+                            },
+                            "group_revisions": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/TranslationGroupRevision"
+                                },
+                                "maxItems": 24
+                            }
+                        },
+                        "required": [
+                            "locale",
+                            "version",
+                            "entries"
+                        ]
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "TranslationEntryPage": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TranslationEntry"
+                        }
+                    },
+                    "meta": {
+                        "type": "object"
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta"
+                ]
+            },
+            "TranslationEntry": {
+                "type": "object",
+                "properties": {
+                    "locale": {
+                        "type": "string"
+                    },
+                    "key": {
+                        "type": "string"
+                    },
+                    "group": {
+                        "type": "string"
+                    },
+                    "domain": {
+                        "type": "string",
+                        "enum": [
+                            "frontend",
+                            "backend",
+                            "shared",
+                            "enums",
+                            "validation",
+                            "emails",
+                            "notifications",
+                            "documents",
+                            "dictionaries",
+                            "seo",
+                            "vendor"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "missing",
+                            "draft",
+                            "machine_translated",
+                            "needs_review",
+                            "approved",
+                            "published",
+                            "outdated",
+                            "rejected"
+                        ]
+                    },
+                    "source": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "language_file",
+                                    "manual",
+                                    "imported",
+                                    "machine_translation",
+                                    "translation_memory"
+                                ]
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "source_text": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "published_text": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "revision": {
+                        "type": "integer"
+                    },
+                    "namespace": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "source_locale": {
+                        "type": "string"
+                    },
+                    "source_hash": {
+                        "type": "string"
+                    },
+                    "message_format": {
+                        "type": "string",
+                        "enum": [
+                            "plain_text",
+                            "laravel_message",
+                            "laravel_plural",
+                            "vue_message"
+                        ]
+                    },
+                    "usage_locations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TranslationUsageLocation"
+                        }
+                    },
+                    "reference_status": {
+                        "type": "string",
+                        "enum": [
+                            "static",
+                            "dynamic",
+                            "unknown"
+                        ]
+                    }
+                },
+                "required": [
+                    "locale",
+                    "key",
+                    "group",
+                    "domain",
+                    "status",
+                    "source",
+                    "source_text",
+                    "text",
+                    "published_text",
+                    "revision",
+                    "namespace",
+                    "source_locale",
+                    "source_hash",
+                    "message_format",
+                    "usage_locations",
+                    "reference_status"
+                ]
+            },
+            "TranslationUsageLocation": {
+                "type": "object",
+                "properties": {
+                    "file": {
+                        "type": "string"
+                    },
+                    "line": {
+                        "type": "integer"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "static",
+                            "group",
+                            "dynamic"
+                        ]
+                    }
+                },
+                "required": [
+                    "file",
+                    "line",
+                    "kind"
+                ]
+            },
+            "TranslationAuditCounts": {
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "translated": {
+                        "type": "integer"
+                    },
+                    "missing": {
+                        "type": "integer"
+                    },
+                    "outdated": {
+                        "type": "integer"
+                    },
+                    "published": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "total",
+                    "translated",
+                    "missing",
+                    "outdated",
+                    "published"
+                ]
+            },
+            "TranslationAuditDomain": {
+                "type": "object",
+                "properties": {
+                    "domain": {
+                        "type": "string",
+                        "enum": [
+                            "frontend",
+                            "backend",
+                            "shared",
+                            "enums",
+                            "validation",
+                            "emails",
+                            "notifications",
+                            "documents",
+                            "dictionaries",
+                            "seo",
+                            "vendor"
+                        ]
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "translated": {
+                        "type": "integer"
+                    },
+                    "missing": {
+                        "type": "integer"
+                    },
+                    "outdated": {
+                        "type": "integer"
+                    },
+                    "published": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "domain",
+                    "total",
+                    "translated",
+                    "missing",
+                    "outdated",
+                    "published"
+                ]
+            },
+            "TranslationAuditPublication": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "integer"
+                    },
+                    "published_at": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "translated_keys": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "version",
+                    "published_at",
+                    "translated_keys"
+                ]
+            },
+            "TranslationAuditResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "locale": {
+                                "type": "string"
+                            },
+                            "counts": {
+                                "$ref": "#/components/schemas/TranslationAuditCounts"
+                            },
+                            "domains": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/TranslationAuditDomain"
+                                }
+                            },
+                            "registry_available": {
+                                "type": "boolean"
+                            },
+                            "unreferenced_candidates": {
+                                "anyOf": [
+                                    {
+                                        "type": "integer"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "publications": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/TranslationAuditPublication"
+                                }
+                            }
+                        },
+                        "required": [
+                            "locale",
+                            "counts",
+                            "domains",
+                            "registry_available",
+                            "unreferenced_candidates",
+                            "publications"
+                        ]
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "MachineTranslationProvider": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "enum": [
+                            "memory",
+                            "deepl"
+                        ]
+                    },
+                    "label_key": {
+                        "type": "string"
+                    },
+                    "configured": {
+                        "type": "boolean"
+                    },
+                    "external": {
+                        "type": "boolean"
+                    },
+                    "requires_review": {
+                        "type": "boolean"
+                    },
+                    "max_batch": {
+                        "type": "integer"
+                    },
+                    "max_characters": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "label_key",
+                    "configured",
+                    "external",
+                    "requires_review",
+                    "max_batch",
+                    "max_characters"
+                ]
+            },
+            "MachineTranslationProvidersResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MachineTranslationProvider"
+                        }
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "MachineTranslationPreviewInput": {
+                "type": "object",
+                "properties": {
+                    "locale": {
+                        "type": "string"
+                    },
+                    "provider": {
+                        "type": "string",
+                        "enum": [
+                            "memory",
+                            "deepl"
+                        ]
+                    },
+                    "selection": {
+                        "type": "string",
+                        "enum": [
+                            "missing",
+                            "outdated",
+                            "selected"
+                        ]
+                    },
+                    "domain": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "frontend",
+                                    "backend",
+                                    "shared",
+                                    "enums",
+                                    "validation",
+                                    "emails",
+                                    "notifications",
+                                    "documents",
+                                    "dictionaries",
+                                    "seo",
+                                    "vendor"
+                                ]
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "group": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "keys": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "maxItems": 200,
+                        "minItems": 1,
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "locale",
+                    "provider",
+                    "selection"
+                ],
+                "if": {
+                    "properties": {
+                        "selection": {
+                            "const": "selected"
+                        }
+                    }
+                },
+                "then": {
+                    "required": [
+                        "keys"
+                    ]
+                },
+                "else": {
+                    "not": {
+                        "required": [
+                            "keys"
+                        ]
+                    }
+                }
+            },
+            "MachineTranslationError": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "key",
+                    "code"
+                ]
+            },
+            "MachineTranslationTask": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "locale": {
+                        "type": "string"
+                    },
+                    "provider": {
+                        "type": "string",
+                        "enum": [
+                            "memory",
+                            "deepl"
+                        ]
+                    },
+                    "selection": {
+                        "type": "string",
+                        "enum": [
+                            "missing",
+                            "outdated",
+                            "selected"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "preview",
+                            "ready",
+                            "processing",
+                            "paused",
+                            "completed",
+                            "failed"
+                        ]
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "completed": {
+                        "type": "integer"
+                    },
+                    "skipped": {
+                        "type": "integer"
+                    },
+                    "failed": {
+                        "type": "integer"
+                    },
+                    "remaining": {
+                        "type": "integer"
+                    },
+                    "truncated": {
+                        "type": "boolean"
+                    },
+                    "estimated_characters": {
+                        "type": "integer"
+                    },
+                    "characters": {
+                        "type": "integer"
+                    },
+                    "uncertain_characters": {
+                        "type": "integer"
+                    },
+                    "external": {
+                        "type": "boolean"
+                    },
+                    "estimated_cost": {
+                        "type": "null"
+                    },
+                    "errors": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MachineTranslationError"
+                        }
+                    },
+                    "can_confirm": {
+                        "type": "boolean"
+                    },
+                    "can_process": {
+                        "type": "boolean"
+                    },
+                    "can_pause": {
+                        "type": "boolean"
+                    },
+                    "can_resume": {
+                        "type": "boolean"
+                    },
+                    "can_retry": {
+                        "type": "boolean"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "updated_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "locale",
+                    "provider",
+                    "selection",
+                    "status",
+                    "total",
+                    "completed",
+                    "skipped",
+                    "failed",
+                    "remaining",
+                    "truncated",
+                    "estimated_characters",
+                    "characters",
+                    "uncertain_characters",
+                    "external",
+                    "estimated_cost",
+                    "errors",
+                    "can_confirm",
+                    "can_process",
+                    "can_pause",
+                    "can_resume",
+                    "can_retry",
+                    "created_at",
+                    "updated_at"
+                ]
+            },
+            "MachineTranslationTaskPage": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MachineTranslationTask"
+                        }
+                    },
+                    "meta": {
+                        "type": "object",
+                        "properties": {
+                            "current_page": {
+                                "type": "integer"
+                            },
+                            "last_page": {
+                                "type": "integer"
+                            },
+                            "total": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "current_page",
+                            "last_page",
+                            "total"
+                        ]
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta"
+                ]
+            },
+            "MachineTranslationTaskResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/MachineTranslationTask"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "TranslationProviderSettingsInput": {
+                "type": "object",
+                "properties": {
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "password": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "maxLength": 512,
+                        "writeOnly": true
+                    }
+                },
+                "required": [
+                    "enabled"
+                ]
+            },
+            "TranslationProviderSettingsResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "provider": {
+                                "type": "string",
+                                "const": "deepl"
+                            },
+                            "storage_ready": {
+                                "type": "boolean"
+                            },
+                            "enabled": {
+                                "type": "boolean"
+                            },
+                            "configured": {
+                                "type": "boolean"
+                            },
+                            "uses_environment": {
+                                "type": "boolean"
+                            },
+                            "has_stored_key": {
+                                "type": "boolean"
+                            },
+                            "environment_configured": {
+                                "type": "boolean"
+                            },
+                            "managed": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "provider",
+                            "storage_ready",
+                            "enabled",
+                            "configured",
+                            "uses_environment",
+                            "has_stored_key",
+                            "environment_configured",
+                            "managed"
+                        ]
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "PlatformContentRevision": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "locale": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "body": {
+                        "type": "string"
+                    },
+                    "body_document": {
+                        "anyOf": [
+                            {
+                                "type": "object"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "version": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "missing",
+                            "draft",
+                            "machine_translated",
+                            "needs_review",
+                            "approved",
+                            "published",
+                            "outdated",
+                            "rejected"
+                        ]
+                    },
+                    "actor_id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "published_at": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "slug",
+                    "locale",
+                    "title",
+                    "body",
+                    "body_document",
+                    "version",
+                    "status",
+                    "actor_id",
+                    "created_at",
+                    "published_at"
+                ]
+            },
+            "PlatformContentRevisionPage": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PlatformContentRevision"
+                        }
+                    },
+                    "meta": {
+                        "type": "object",
+                        "properties": {
+                            "current_page": {
+                                "type": "integer"
+                            },
+                            "last_page": {
+                                "type": "integer"
+                            },
+                            "total": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "current_page",
+                            "last_page",
+                            "total"
+                        ]
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta"
+                ]
+            },
+            "PlatformContentRevisionResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/PlatformContentRevision"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "PlatformContentDraftInput": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string"
+                    },
+                    "body": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "body_document": {
+                        "anyOf": [
+                            {
+                                "type": "object"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "expected_revision": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "title",
+                    "expected_revision"
+                ]
+            },
+            "PlatformContentTransitionInput": {
+                "type": "object",
+                "properties": {
+                    "expected_revision": {
+                        "type": "integer"
+                    },
+                    "restore_revision": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "expected_revision"
+                ]
+            },
+            "TranslationRevisionResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "locale": {
+                                "type": "string"
+                            },
+                            "key": {
+                                "type": "string"
+                            },
+                            "text": {
+                                "anyOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "previous_text": {
+                                "anyOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": [
+                                    "missing",
+                                    "draft",
+                                    "machine_translated",
+                                    "needs_review",
+                                    "approved",
+                                    "published",
+                                    "outdated",
+                                    "rejected"
+                                ]
+                            },
+                            "previous_status": {
+                                "type": "string",
+                                "enum": [
+                                    "missing",
+                                    "draft",
+                                    "machine_translated",
+                                    "needs_review",
+                                    "approved",
+                                    "published",
+                                    "outdated",
+                                    "rejected"
+                                ]
+                            },
+                            "source": {
+                                "type": "string",
+                                "enum": [
+                                    "language_file",
+                                    "manual",
+                                    "imported",
+                                    "machine_translation",
+                                    "translation_memory"
+                                ]
+                            },
+                            "source_hash": {
+                                "type": "string"
+                            },
+                            "revision": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "locale",
+                            "key",
+                            "text",
+                            "previous_text",
+                            "status",
+                            "previous_status",
+                            "source",
+                            "source_hash",
+                            "revision"
+                        ]
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "TranslationDraftInput": {
+                "type": "object",
+                "properties": {
+                    "locale": {
+                        "type": "string"
+                    },
+                    "key": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "expected_revision": {
+                        "type": "integer"
+                    },
+                    "comment": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "locale",
+                    "key",
+                    "text",
+                    "expected_revision"
+                ]
+            },
+            "TranslationTransitionInput": {
+                "type": "object",
+                "properties": {
+                    "locale": {
+                        "type": "string"
+                    },
+                    "key": {
+                        "type": "string"
+                    },
+                    "expected_revision": {
+                        "type": "integer"
+                    },
+                    "comment": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "restore_revision": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "locale",
+                    "key",
+                    "expected_revision"
+                ]
+            },
+            "TranslationImportResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "dry_run": {
+                                "type": "boolean"
+                            },
+                            "valid": {
+                                "type": "integer"
+                            },
+                            "invalid": {
+                                "type": "integer"
+                            },
+                            "imported": {
+                                "type": "integer"
+                            },
+                            "issues": {
+                                "type": "object"
+                            }
+                        },
+                        "required": [
+                            "dry_run",
+                            "valid",
+                            "invalid",
+                            "imported",
+                            "issues"
+                        ]
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
             "PublicEnumGroupIndex": {
                 "type": "object",
                 "properties": {
@@ -28442,6 +32334,212 @@
                 },
                 "required": [
                     "password"
+                ]
+            },
+            "RegistrationAccountInput": {
+                "type": "object",
+                "properties": {
+                    "first_name": {
+                        "type": "string"
+                    },
+                    "last_name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "password": {
+                        "type": "string"
+                    },
+                    "password_confirmation": {
+                        "type": "string"
+                    },
+                    "preferred_locale": {
+                        "type": "string"
+                    },
+                    "terms_accepted": {
+                        "type": "boolean"
+                    },
+                    "terms_version": {
+                        "type": "string"
+                    },
+                    "marketing_consent": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "first_name",
+                    "last_name",
+                    "email",
+                    "password",
+                    "password_confirmation",
+                    "preferred_locale",
+                    "terms_accepted",
+                    "terms_version"
+                ]
+            },
+            "CandidateRegistrationInput": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/RegistrationAccountInput"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "country_code": {
+                                "anyOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "region_id": {
+                                "anyOf": [
+                                    {
+                                        "type": "integer"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "city_id": {
+                                "anyOf": [
+                                    {
+                                        "type": "integer"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": []
+                    }
+                ]
+            },
+            "EmployerRegistrationInput": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/RegistrationAccountInput"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "country_code": {
+                                "type": "string"
+                            },
+                            "company_name": {
+                                "type": "string"
+                            },
+                            "company_country": {
+                                "type": "string"
+                            },
+                            "company_region_id": {
+                                "anyOf": [
+                                    {
+                                        "type": "integer"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "company_city_id": {
+                                "anyOf": [
+                                    {
+                                        "type": "integer"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "company_registration_number": {
+                                "anyOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "phone": {
+                                "anyOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "work_email": {
+                                "anyOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "country_code",
+                            "company_name",
+                            "company_country"
+                        ]
+                    }
+                ]
+            },
+            "PublishedLegalContentResponse": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "title": {
+                                "type": "string"
+                            },
+                            "slug": {
+                                "type": "string"
+                            },
+                            "locale": {
+                                "type": "string"
+                            },
+                            "body": {
+                                "type": "string"
+                            },
+                            "body_document": {
+                                "anyOf": [
+                                    {
+                                        "type": "object"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "version": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "title",
+                            "slug",
+                            "locale",
+                            "body",
+                            "body_document"
+                        ]
+                    }
+                },
+                "required": [
+                    "data"
                 ]
             },
             "TwoFactorCodeRequest": {
@@ -30726,6 +34824,9 @@
                     "application_deadline_passed": {
                         "type": "boolean"
                     },
+                    "external_application": {
+                        "type": "boolean"
+                    },
                     "primary_skills": {
                         "type": "array",
                         "items": {
@@ -31157,7 +35258,7 @@
                     "form": {
                         "anyOf": [
                             {
-                                "$ref": "#/components/schemas/JobEditorForm"
+                                "$ref": "#/components/schemas/JobEditorFormInput"
                             },
                             {
                                 "type": "array"
@@ -31205,7 +35306,7 @@
                     "form": {
                         "anyOf": [
                             {
-                                "$ref": "#/components/schemas/JobEditorForm"
+                                "$ref": "#/components/schemas/JobEditorFormInput"
                             },
                             {
                                 "type": "array"
@@ -31535,7 +35636,8 @@
                             {
                                 "type": "null"
                             }
-                        ]
+                        ],
+                        "description": "При записи принимаются только целые годы от 0 до 60. В старых записях может возвращаться дробное значение."
                     },
                     "experience_max": {
                         "anyOf": [
@@ -31548,7 +35650,8 @@
                             {
                                 "type": "null"
                             }
-                        ]
+                        ],
+                        "description": "При записи принимаются только целые годы от 0 до 60. В старых записях может возвращаться дробное значение."
                     },
                     "certificates": {
                         "anyOf": [
@@ -31622,6 +35725,28 @@
                 },
                 "required": []
             },
+            "JobEditorFormInput": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/JobEditorForm"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "work_mode": {
+                                "type": "string",
+                                "description": "Established discovery API work-mode shortcuts backed by codes in the editable catalog.\n",
+                                "enum": [
+                                    "office",
+                                    "hybrid",
+                                    "remote"
+                                ]
+                            }
+                        },
+                        "required": []
+                    }
+                ]
+            },
             "JobEditorLocation": {
                 "allOf": [
                     {
@@ -31675,7 +35800,8 @@
                             {
                                 "type": "null"
                             }
-                        ]
+                        ],
+                        "description": "Число часов больше 0 и до 168 включительно."
                     },
                     "schedule": {
                         "anyOf": [
@@ -31725,7 +35851,8 @@
                             {
                                 "type": "null"
                             }
-                        ]
+                        ],
+                        "description": "Крайний срок подачи отклика в ISO 8601 со смещением или Z. Прежняя дата YYYY-MM-DD действует до конца дня."
                     },
                     "probation_months": {
                         "anyOf": [
@@ -37115,6 +41242,9 @@
                                         },
                                         "company": {
                                             "type": "string"
+                                        },
+                                        "vacancy": {
+                                            "$ref": "#/components/schemas/DiscoveryJob"
                                         }
                                     },
                                     "required": [

@@ -28,6 +28,9 @@ import { batchLabels, eligible, statusCodes, statusTone } from '../translation-w
 const TranslationEditor = defineAsyncComponent(() => import('../translation-workspace/TranslationEditor.vue'));
 const TranslationImport = defineAsyncComponent(() => import('../translation-workspace/TranslationImport.vue'));
 const TranslationExport = defineAsyncComponent(() => import('../translation-workspace/TranslationExport.vue'));
+const TranslationMachine = defineAsyncComponent(() => import('../translation-workspace/TranslationMachine.vue'));
+const TranslationAudit = defineAsyncComponent(() => import('../translation-workspace/TranslationAudit.vue'));
+const TranslationProviderSettings = defineAsyncComponent(() => import('../translation-workspace/TranslationProviderSettings.vue'));
 const EnumTranslationTree = defineAsyncComponent(() => import('../translation-workspace/EnumTranslationTree.vue'));
 
 const auth = useAuthStore();
@@ -41,6 +44,9 @@ const filters = reactive({ q: '', domain: '', group: '', status: '' });
 const selected = ref<TranslationRow | null>(null);
 const importing = ref(false);
 const exporting = ref(false);
+const machine = ref(false);
+const audit = ref(false);
+const providerSettings = ref(false);
 const enumTreeOpen = ref(false);
 const enumEditorKey = ref('');
 const selectedKeys = ref<string[]>([]);
@@ -198,6 +204,13 @@ async function openEnumEditor(key: string) {
   <section class="mx-auto max-w-screen-2xl min-w-0 space-y-5">
     <PageHeader :title="t('navigation.admin.translations')" :description="t('admin.translations.description')">
       <template #actions>
+        <UiButton v-if="auth.can(TranslationPermission.View)" variant="secondary" :disabled="!locale" @click="audit = true">
+          {{ t('admin.translations.audit') }}
+        </UiButton>
+        <UiButton v-if="auth.can(TranslationPermission.ManageProviders)" variant="secondary" @click="providerSettings = true">
+          <template #leading><UiIcon name="settings" /></template>
+          {{ t('admin.translations.providerSettings') }}
+        </UiButton>
         <UiButton v-if="auth.can(TranslationPermission.ManageLanguages)" variant="secondary" :to="{ name: 'admin.languages' }">
           <template #leading><UiIcon name="languages" /></template>
           {{ t('navigation.admin.languages') }}
@@ -209,6 +222,10 @@ async function openEnumEditor(key: string) {
         <UiButton v-if="auth.can(TranslationPermission.Export)" variant="secondary" :disabled="!locale" @click="exporting = true">
           <template #leading><UiIcon name="download" /></template>
           {{ t('admin.translations.export') }}
+        </UiButton>
+        <UiButton v-if="auth.can(TranslationPermission.MachineTranslate)" variant="secondary" :disabled="!locale" @click="machine = true">
+          <template #leading><UiIcon name="languages" /></template>
+          {{ t('admin.translations.machine.title') }}
         </UiButton>
       </template>
     </PageHeader>
@@ -337,7 +354,7 @@ async function openEnumEditor(key: string) {
           </div>
         </template>
         <template #cell-source_text="{ row }">
-          <p lang="en" dir="auto" class="line-clamp-3 whitespace-pre-wrap wrap-anywhere">{{ translation(row).source_text }}</p>
+          <p :lang="translation(row).source_locale ?? 'en'" dir="auto" class="line-clamp-3 whitespace-pre-wrap wrap-anywhere">{{ translation(row).source_text }}</p>
         </template>
         <template #cell-text="{ row }">
           <p v-if="translation(row).text" :lang="translation(row).locale" dir="auto" class="line-clamp-3 whitespace-pre-wrap wrap-anywhere">{{ translation(row).text }}</p>
@@ -358,6 +375,10 @@ async function openEnumEditor(key: string) {
     <TranslationEditor v-if="selected" :row="selected" :languages="languages" @close="selected = null" @updated="update" @next="advance" />
     <TranslationImport v-if="importing && locale" :locale="locale" @close="importing = false" @imported="imported" />
     <TranslationExport v-if="exporting && locale" :locale="locale" :groups="summary?.groups ?? []" @close="exporting = false" />
+    <TranslationMachine v-if="machine && locale" :locale="locale" :group="filters.group" :domain="filters.domain" :selected-keys="selectedKeys"
+      @close="machine = false" @updated="refreshWorkspace" />
+    <TranslationAudit v-if="audit && locale" :locale="locale" :domain="filters.domain" @close="audit = false" />
+    <TranslationProviderSettings v-if="providerSettings" @close="providerSettings = false" />
     <UiConfirmDialog v-if="bulkConfirmation" open :title="t(batchLabels[bulkConfirmation])"
       :description="t('admin.translations.batchDescription', undefined, { count: count(selectionCount) })" :loading="bulkWorking"
       :close-on-confirm="false" @confirm="applyBatch" @cancel="bulkConfirmation = null" />

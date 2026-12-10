@@ -30,7 +30,8 @@ final class TranslationCoverageCommand extends Command
         $published = $languages->publicOverrides($codes->all());
         $rows = [];
         foreach ($codes as $code) {
-            $direct = ($published->get($code, []) + $catalog->shipped($code));
+            $overrides = $selected === null ? $published->get($code, []) : $catalog->published($languages->latest($code));
+            $direct = $overrides + $catalog->shipped($code);
             $missing = array_keys(array_diff_key($definitions, $direct));
             $rows[] = [
                 'locale' => $code,

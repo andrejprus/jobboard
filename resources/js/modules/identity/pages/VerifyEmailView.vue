@@ -6,17 +6,25 @@ import UiButton from '@/components/ui/UiButton.vue';
 import { safeRedirect } from '@/router/redirect';
 import { useAuthStore } from '@/stores/auth';
 import AuthFeedback from '@/components/feedback/AuthFeedback.vue';
+import UiAlert from '@/components/feedback/UiAlert.vue';
+import AuthPanel from '../components/AuthPanel.vue';
 
 const props = defineProps({ verified: Boolean });
 const route = useRoute();
 const auth = useAuthStore();
 const sending = ref(false);
 const message = ref('');
+const verifiedLink = ref(false);
 const next = computed(() => safeRedirect(route.query.next, auth.homePath));
+const confirmed = computed(() => Boolean(auth.user?.email_verified_at) || verifiedLink.value);
 auth.clearErrors();
 
 onMounted(() => {
-    if (props.verified && auth.isAuthenticated) auth.fetchUser();
+    if (!props.verified) return;
+    const marker = document.querySelector('meta[name="email-verification"][content="complete"]');
+    verifiedLink.value = Boolean(marker);
+    marker?.remove();
+    if (auth.isAuthenticated) auth.fetchUser();
 });
 
 async function resend() {
@@ -36,20 +44,17 @@ const { text: t } = useLanguageStore();
 </script>
 
 <template>
-  <section class="mx-auto w-full max-w-md space-y-5 p-6 sm:p-8">
-    <template v-if="verified || auth.user?.email_verified_at">
-      <h1 class="text-page-title text-strong">{{ t('auth.emailVerified') }}</h1>
-      <p class="text-sm text-muted">{{ t('auth.verificationComplete') }}</p>
-    </template>
-    <template v-else>
-      <h1 class="text-page-title text-strong">{{ t('auth.verifyEmail') }}</h1>
+  <AuthPanel :title="confirmed ? t('auth.emailVerified') : t('auth.verifyEmail')" :icon="confirmed ? 'success' : 'email'">
+    <p v-if="confirmed" class="text-sm text-muted" role="status">{{ t('auth.verificationComplete') }}</p>
+    <template v-else-if="auth.isAuthenticated">
       <p class="text-sm text-muted">{{ t('auth.checkEmail', undefined, { email: auth.user?.email ?? '' }) }}</p>
       <AuthFeedback />
-      <p v-if="message" class="rounded-md bg-success-surface p-3 text-sm text-success" role="status">{{ message }}</p>
-      <UiButton type="button" :disabled="sending" @click="resend">{{ sending ? t('common.sending') : t('auth.resend') }}</UiButton>
+      <UiAlert v-if="message" variant="success" :message="message" announce />
+      <UiButton type="button" :loading="sending" @click="resend">{{ sending ? t('common.sending') : t('auth.resend') }}</UiButton>
     </template>
-    <p class="text-sm">
+    <p v-else class="text-sm text-muted">{{ t('auth.signInDescription') }}</p>
+    <template #footer>
       <RouterLink :to="auth.isAuthenticated ? next : '/login'" class="font-semibold text-primary hover:underline">{{ auth.isAuthenticated ? t('auth.continue') : t('auth.signIn') }}</RouterLink>
-    </p>
-  </section>
+    </template>
+  </AuthPanel>
 </template>

@@ -30,6 +30,7 @@ final class UiLanguageCatalog
             $frontendTranslations = [
                 'settings' => $translations['settings'] ?? [],
                 'fields' => Arr::only($translations['fields'] ?? [], ['fallback', 'localized_names']),
+                'machine' => ['errors' => $translations['machine']['errors'] ?? []],
             ];
 
             return array_filter([...$frontend, ...Arr::dot(['enums' => $enums, 'translations' => $frontendTranslations])], self::translated(...));

@@ -7,6 +7,7 @@ use App\Enums\Jobs\ApplicationMethod;
 use App\Enums\Jobs\JobContactVisibility;
 use App\Enums\Jobs\JobPriority;
 use App\Enums\Jobs\JobScheduleType;
+use App\Enums\Jobs\JobWorkMode;
 use App\Enums\Jobs\ProbationPeriodUnit;
 use App\Enums\Jobs\SalaryPeriod;
 use App\Enums\Jobs\SalaryTaxType;
@@ -45,6 +46,7 @@ final class JobFormRules
                 fn ($rule) => $rule->rule(Rule::exists('reference_entries', 'id')->where('kind', 'subcategories')->where('active', true))),
             'job_type_id' => $presence(Fields::id())->when($complete, fn ($rule) => $rule->rule(NativeReferences::exists('job_types', 'employment_types'))),
             'language' => $presence($locale()),
+            'work_mode' => FluentRule::enum(JobWorkMode::class)->sometimes()->required(),
             'work_format' => $presence($referenceCode()),
             'career_level' => $presence($referenceCode()),
             'department_id' => Fields::id()->nullable(),
@@ -90,18 +92,18 @@ final class JobFormRules
                 'level' => $presence(FluentRule::enum(LanguageProficiency::class)),
                 'required' => $bool(),
             ])),
-            'experience_min' => $bounds(0, 60),
-            'experience_max' => $bounds(0, 60),
+            'experience_min' => FluentRule::integer(strict: true)->between(0, 60)->nullable(),
+            'experience_max' => FluentRule::integer(strict: true)->between(0, 60)->nullable(),
             'conditions' => FluentRule::array([
                 'weekly_hours', 'schedule', 'schedule_type', 'contract_type', 'starts_on', 'application_deadline',
                 'probation_months', 'probation_period', 'probation_period_unit', 'business_travel_required', 'travel_percent',
             ])->nullable()->children([
-                'weekly_hours' => $bounds(1, 168),
+                'weekly_hours' => FluentRule::numeric()->positive()->max(168)->nullable(),
                 'schedule' => Fields::text(150)->nullable(),
                 'schedule_type' => FluentRule::enum(JobScheduleType::class)->nullable(),
                 'contract_type' => Fields::text(80)->nullable(),
                 'starts_on' => $date('conditions.starts_on'),
-                'application_deadline' => $date('conditions.application_deadline'),
+                'application_deadline' => FluentRule::field()->nullable()->rule(new ValidApplicationDeadline),
                 'probation_months' => FluentRule::integer()->between(0, 24)->nullable(),
                 'probation_period' => FluentRule::integer()->between(0, ProbationPeriodUnit::Days->maximum())->nullable(),
                 'probation_period_unit' => FluentRule::enum(ProbationPeriodUnit::class)->nullable(),

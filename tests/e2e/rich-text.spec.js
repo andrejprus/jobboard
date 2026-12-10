@@ -68,10 +68,18 @@ test('an administrator can publish formatted terms that appear in registration',
     await page.getByLabel('Locale').fill('en');
     await page.getByLabel('Title').fill('Terms for browser verification');
     await bold(page, page.getByRole('textbox', { name: 'Content', exact: true }), text);
-    await page.getByRole('checkbox', { name: 'Published' }).check();
-    const saved = responseFor(page, 'PUT', '/api/v1/admin/content/terms/en');
+    const saved = responseFor(page, 'PUT', '/api/v1/admin/content/terms/en/draft');
     await page.getByRole('button', { name: 'Save content' }).click();
-    expect((await jsonFrom(await saved)).data.body).toBe(text);
+    expect((await jsonFrom(await saved, 201)).data.body).toBe(text);
+    for (const [label, action] of [['Request review', 'review'], ['Approve', 'approve']]) {
+        const transition = responseFor(page, 'POST', `/api/v1/admin/content/terms/en/revisions/${action}`);
+        await page.getByRole('button', { name: label, exact: true }).click();
+        expect((await transition).status()).toBe(201);
+    }
+    await page.getByRole('button', { name: 'Publish', exact: true }).click();
+    const publish = responseFor(page, 'POST', '/api/v1/admin/content/terms/en/revisions/publish');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Publish', exact: true }).click();
+    expect((await publish).status()).toBe(201);
 
     const guest = await browser.newContext({ baseURL });
     try {

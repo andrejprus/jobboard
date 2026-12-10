@@ -9,6 +9,7 @@ use Database\Seeders\DatabaseSeeder;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Hash;
 
 $fixture = getenv('JOBBOARD_E2E_FIXTURE');
 if (! $fixture || ! str_starts_with(basename($fixture), 'jobboard-e2e-')) {
@@ -38,6 +39,14 @@ $app->make(DatabaseSeeder::class)->setContainer($app)->__invoke();
 DB::table('managed_languages')->insertOrIgnore([
     'code' => 'ru', 'name' => 'Русский', 'active' => true, 'is_default' => false,
     'created_at' => now(), 'updated_at' => now(),
+]);
+DB::table('platform_content')->insert([
+    'slug' => 'terms', 'locale' => 'en', 'title' => 'Fixture terms of use', 'body' => 'Terms for the browser test environment.',
+    'published_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+]);
+User::factory()->create(['email' => 'password-recovery@example.test']);
+DB::table('password_reset_tokens')->insert([
+    'email' => 'password-recovery@example.test', 'token' => Hash::make(str_repeat('a', 64)), 'created_at' => now(),
 ]);
 
 $candidate = User::where('email', 'seeker@example.com')->firstOrFail();

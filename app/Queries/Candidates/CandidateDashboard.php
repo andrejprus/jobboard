@@ -3,7 +3,6 @@
 namespace App\Queries\Candidates;
 
 use App\Enums\Notifications\CandidateActivityKind;
-use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use App\Queries\Applications\CandidateApplications;
 use App\Queries\CandidateProfiles\CareerProfile;
@@ -43,7 +42,13 @@ final class CandidateDashboard
         $favoriteJobs = (clone $favorites)->withoutEagerLoads()->latest()->orderByDesc('id')->limit(4)->get();
         $savedJobs = (clone $savedMatches)->withoutEagerLoads()
             ->orderByRaw('COALESCE(job_listings.published_at, job_listings.created_at) DESC')->orderByDesc('id')->limit(4)->get();
-        (new Collection([...$recommendationJobs, ...$favoriteJobs, ...$savedJobs]))->load($favorites->getEagerLoads());
+        $invitations = DB::table('candidate_activity_events')
+            ->where('user_id', $user->id)->where('kind', CandidateActivityKind::ApplicationInvite)
+            ->select('subject_id')->selectRaw('MAX(id) AS last_invitation_id')->groupBy('subject_id');
+        $invitedJobs = JobDiscovery::query($user)->withoutEagerLoads()
+            ->joinSub($invitations, 'invitations', 'invitations.subject_id', '=', 'job_listings.id')
+            ->orderByDesc('invitations.last_invitation_id')->limit(5)->get();
+        (new Collection([...$recommendationJobs, ...$favoriteJobs, ...$savedJobs, ...$invitedJobs]))->load($favorites->getEagerLoads());
 
         $latest = $user->applications()->with(['job:id,title,slug,location,status,company_id', 'job.company:id,name'])
             ->latest()->orderByDesc('id')->limit(5)->get();
@@ -56,13 +61,6 @@ final class CandidateDashboard
             ->whereIn('recruitment_interviews.status', ['invited', 'accepted', 'reschedule_requested']);
         $offers = $this->offers->candidateSummaries($user);
         $notifications = $this->notifications->for($user);
-        $invitedJobs = JobListing::query()->available()
-            ->join('candidate_activity_events as event', 'event.subject_id', '=', 'job_listings.id')
-            ->join('companies', 'companies.id', '=', 'job_listings.company_id')
-            ->where('event.user_id', $user->id)->where('event.kind', CandidateActivityKind::ApplicationInvite)
-            ->groupBy('job_listings.id', 'job_listings.slug', 'job_listings.title', 'companies.name')
-            ->orderByRaw('MAX(event.id) DESC')->limit(5)
-            ->get(['job_listings.id', 'job_listings.slug', 'job_listings.title', 'companies.name as company']);
 
         return [
             'completion' => $career['completion'],

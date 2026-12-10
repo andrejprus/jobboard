@@ -14,6 +14,7 @@ use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
+use App\Support\Jobs\ApplicationDeadline;
 use App\Support\SalaryAmounts;
 use Database\Factories\Jobs\JobListingFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -184,7 +185,7 @@ class JobListing extends Model
 
     public function acceptsApplications(?string $deadline): bool
     {
-        return $this->isAvailable() && ($deadline === null || $deadline >= today()->toDateString());
+        return $this->isAvailable() && ($deadline === null || ! ApplicationDeadline::hasPassed($deadline));
     }
 
     /** Approved public jobs plus jobs the legacy owner may preview. */

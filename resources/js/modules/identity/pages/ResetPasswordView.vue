@@ -7,7 +7,9 @@ import FormEmailInput from '@/components/forms/FormEmailInput.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useAuthStore } from '@/stores/auth';
 import AuthFeedback from '@/components/feedback/AuthFeedback.vue';
-import FormPasswordInput from '@/components/forms/FormPasswordInput.vue';
+import UiAlert from '@/components/feedback/UiAlert.vue';
+import AuthPanel from '../components/AuthPanel.vue';
+import PasswordSetupFields from '../components/PasswordSetupFields.vue';
 
 const auth = useAuthStore();
 const route = useRoute();
@@ -41,25 +43,21 @@ const { text: t } = useLanguageStore();
 </script>
 
 <template>
-  <section class="mx-auto w-full max-w-md space-y-6 p-6 sm:p-8">
-    <h1 class="text-page-title text-strong">{{ t('auth.newPasswordTitle') }}</h1>
-    <p v-if="success" class="rounded-md bg-success-surface p-3 text-sm text-success" role="status">{{ success }}</p>
-    <p v-else-if="!validToken" class="rounded-md bg-danger-surface p-3 text-sm text-danger" role="alert">
-      {{ t('auth.incompleteReset') }} <RouterLink to="/forgot-password" class="font-semibold underline">{{ t('auth.newResetLink') }}</RouterLink>.
-    </p>
-    <form v-else class="space-y-4" @submit.prevent="reset">
+  <AuthPanel :title="t('auth.newPasswordTitle')" icon="password">
+    <UiAlert v-if="success" variant="success" :message="success" announce />
+    <UiAlert v-else-if="!validToken" variant="danger" :message="t('auth.incompleteReset')" announce>
+      <template #actions><RouterLink to="/forgot-password" class="font-semibold underline">{{ t('auth.newResetLink') }}</RouterLink></template>
+    </UiAlert>
+    <form v-else class="space-y-4" :aria-busy="submitting || undefined" @submit.prevent="reset">
       <AuthFeedback />
       <FormField id="email" name="email" :label="t('common.email')" :error="auth.errors.email" required>
         <FormEmailInput v-model.trim="form.email" autocomplete="username" autocapitalize="none" autocorrect="off" :spellcheck="false" maxlength="255" />
       </FormField>
-      <FormField id="password" name="password" :label="t('auth.newPassword')" :description="t('auth.passwordMinimum')" :error="auth.errors.password" required>
-        <FormPasswordInput v-model="form.password" minlength="12" maxlength="72" autocomplete="new-password" />
-      </FormField>
-      <FormField id="password_confirmation" name="password_confirmation" :label="t('auth.confirmNewPassword')" required>
-        <FormPasswordInput v-model="form.password_confirmation" minlength="12" maxlength="72" autocomplete="new-password" />
-      </FormField>
-      <UiButton class="w-full" type="submit" :disabled="submitting">{{ submitting ? t('common.saving') : t('auth.saveNewPassword') }}</UiButton>
+      <PasswordSetupFields v-model:password="form.password" v-model:confirmation="form.password_confirmation"
+        :label="t('auth.newPassword')" :confirmation-label="t('auth.confirmNewPassword')"
+        :error="auth.errors.password" :confirmation-error="auth.errors.password_confirmation" />
+      <UiButton class="w-full" type="submit" :loading="submitting">{{ submitting ? t('common.saving') : t('auth.saveNewPassword') }}</UiButton>
     </form>
-    <p class="text-sm"><RouterLink to="/login" class="font-semibold text-primary hover:underline">{{ t('auth.backToSignIn') }}</RouterLink></p>
-  </section>
+    <template #footer><RouterLink to="/login" class="font-semibold text-primary hover:underline">{{ t('auth.backToSignIn') }}</RouterLink></template>
+  </AuthPanel>
 </template>

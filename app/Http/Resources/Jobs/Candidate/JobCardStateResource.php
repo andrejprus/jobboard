@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Jobs\Candidate;
 
+use App\Enums\Applications\ApplicationStatus;
 use App\Models\Jobs\JobListing;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -18,7 +19,7 @@ final class JobCardStateResource extends JsonResource
             'is_favorite' => (bool) $this->is_favorite,
             'application' => $application === null ? null : [
                 'id' => $application->id,
-                'status' => $application->status->value,
+                'status' => ($application->withdrawn_at !== null ? ApplicationStatus::Withdrawn : $application->recruitmentStatus())->value,
             ],
         ];
     }

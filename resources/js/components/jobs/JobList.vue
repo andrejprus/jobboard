@@ -6,27 +6,41 @@ import { useJobCardStates } from '@/modules/jobs/composables/useJobCardStates';
 import type { JobCardListing } from '@/modules/jobs/types/jobCard';
 import JobCard from './JobCard.vue';
 
-const props = defineProps<{ jobs: JobCardListing[]; preview?: string; quickPreview?: boolean; columns?: 2 | 3 }>();
+const props = defineProps<{
+    jobs: JobCardListing[];
+    preview?: string;
+    quickPreview?: boolean;
+    columns?: 2 | 3;
+    cardStates?: ReturnType<typeof useJobCardStates>;
+    hideStateFeedback?: boolean;
+}>();
 const emit = defineEmits<{ preview: [slug: string]; favoriteChange: [id: number, saved: boolean] }>();
 const { text: t } = useLanguageStore();
 const { viewer, login, states, pending, busy, stateError, favoriteError, retry, toggleFavorite } =
-    useJobCardStates(() => props.jobs.map((job) => job.id), (id, saved) => emit('favoriteChange', id, saved));
+    props.cardStates ?? useJobCardStates(() => props.jobs.map((job) => job.id));
+
+async function changeFavorite(id: number) {
+    const saved = await toggleFavorite(id);
+    if (saved !== undefined) emit('favoriteChange', id, saved);
+}
 </script>
 
 <template>
     <div class="min-w-0 space-y-3">
-        <p v-if="pending" class="sr-only" role="status">{{ t('jobs.card.loadingState') }}</p>
-        <div v-if="stateError" class="flex flex-wrap items-center gap-2">
-            <p class="text-sm text-danger" role="alert">{{ stateError }}</p>
-            <UiButton variant="secondary" size="sm" @click="retry++">{{ t('jobs.search.retry') }}</UiButton>
-        </div>
-        <p v-if="favoriteError" class="text-sm text-danger" role="alert">{{ favoriteError }}</p>
+        <template v-if="!hideStateFeedback">
+            <p v-if="pending" class="sr-only" role="status">{{ t('jobs.card.loadingState') }}</p>
+            <div v-if="stateError" class="flex flex-wrap items-center gap-2">
+                <p class="text-sm text-danger" role="alert">{{ stateError }}</p>
+                <UiButton variant="secondary" size="sm" @click="retry++">{{ t('jobs.search.retry') }}</UiButton>
+            </div>
+            <p v-if="favoriteError" class="text-sm text-danger" role="alert">{{ favoriteError }}</p>
+        </template>
         <ul class="grid min-w-0 gap-4" :class="{ 'sm:grid-cols-2': columns, 'lg:grid-cols-3': columns === 3 }" role="list">
             <li v-for="job in jobs" :key="job.id" class="min-w-0">
-                <JobCard :job="job" :selected="job.slug === preview" :show-apply="Boolean(login || viewer)"
+                <JobCard :job="job" :selected="job.slug === preview" :show-apply="Boolean(login || (viewer && states.has(job.id)))"
                     :favorite="viewer ? states.get(job.id)?.is_favorite ?? job.is_favorite ?? false : undefined"
                     :favorite-link="login" :favorite-disabled="Boolean(viewer && (busy !== null || !states.has(job.id)))"
-                    :application="states.get(job.id)?.application" @favorite="toggleFavorite(job.id)">
+                    :application="states.get(job.id)?.application" @favorite="changeFavorite(job.id)">
                     <template v-if="quickPreview" #actions>
                         <div class="job-preview-trigger">
                             <UiButton variant="secondary" :aria-pressed="job.slug === preview" @click="emit('preview', job.slug)">

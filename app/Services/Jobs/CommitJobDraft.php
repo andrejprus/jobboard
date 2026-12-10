@@ -18,8 +18,8 @@ use App\Rules\Jobs\JobFormValidation;
 use App\Services\Audit\AuditLogger;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\ContentManagement\RichTextDocument;
+use App\Support\Jobs\ApplicationDeadline;
 use App\Support\Jobs\ScreeningQuestions;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -55,7 +55,8 @@ final readonly class CommitJobDraft
                 JobPublication::assertAllowed($company, $job?->id);
             }
 
-            $data = JobFormValidation::publication(JobDrafts::data($draft), $company, $actor, $job, $publish);
+            $now = now();
+            ['form' => $data, 'countryName' => $countryName] = JobFormValidation::publication(JobDrafts::data($draft), $company, $actor, $job, $publish, $now);
             $new = $job === null;
             $job ??= $company->jobs()->make([
                 'slug' => Str::slug($data['title']).'-'.Str::lower(Str::random(10)),
@@ -65,7 +66,7 @@ final readonly class CommitJobDraft
             $legacy = $new && $draft->copied_from_id !== null
                 ? $company->jobs()->find($draft->copied_from_id)
                 : $job;
-            $fields = $this->projection($data);
+            $fields = $this->projection($data, $countryName);
             if ($legacy !== null && (bool) ($data['salary']['visible'] ?? true)
                 && ! isset($data['salary']['min']) && ! isset($data['salary']['max'])
                 && ! isset($existingDetails['salary']['min']) && ! isset($existingDetails['salary']['max'])) {
@@ -83,7 +84,7 @@ final readonly class CommitJobDraft
             $job->fill($fields);
             if ($publish) {
                 $job->fill([
-                    'status' => JobStatus::Active, 'published_at' => $job->published_at ?? now(),
+                    'status' => JobStatus::Active, 'published_at' => $job->published_at ?? $now,
                     'is_draft' => false, 'closed_at' => null, 'paused_at' => null,
                 ]);
             }
@@ -116,19 +117,18 @@ final readonly class CommitJobDraft
         }, attempts: 5);
     }
 
-    private function projection(array $data): array
+    private function projection(array $data, ?string $country): array
     {
         $location = $data['location'] ?? [];
-        $country = isset($location['country']) ? JobFormValidation::referenceCode('countries', $location['country'])?->name : null;
-        $city = ! empty($location['city_id'])
-            ? DB::table('cities')->where('id', $location['city_id'])->value('name')
-            : ($location['city_name'] ?? null);
+        $city = $location['city_name'] ?? null;
         $place = array_filter([$city, $country]);
         $salary = $data['salary'] ?? [];
         $publishedSalary = ! empty($salary['visible']) && (isset($salary['min']) || isset($salary['max']));
         $format = $data['work_format'];
         $firstLanguage = collect($data['languages'] ?? [])->first(fn ($language) => ($language['required'] ?? true));
-        $expires = array_key_exists('expires_on', $data) ? $data['expires_on'] : ($data['conditions']['application_deadline'] ?? null);
+        $deadline = $data['conditions']['application_deadline'] ?? null;
+        $legacyExpiry = $deadline !== null && ApplicationDeadline::isDateOnly($deadline) ? $deadline : null;
+        $expires = array_key_exists('expires_on', $data) ? $data['expires_on'] : $legacyExpiry;
         $salaryPeriod = isset($salary['period']) ? SalaryPeriod::from($salary['period']) : null;
 
         return [
@@ -139,7 +139,7 @@ final readonly class CommitJobDraft
             'country' => $country, 'city' => $city,
             'salary_range' => $publishedSalary ? self::salaryText($salary) : null,
             'currency' => $publishedSalary ? $salary['currency'] : null,
-            'expires_at' => $expires === null ? null : Carbon::parse($expires)->endOfDay(),
+            'expires_at' => $expires === null ? null : ApplicationDeadline::endOfDay($expires),
             'screening_questions' => ScreeningQuestions::publicDefinition($data['screening_questions'] ?? []),
             'matching_requirements' => array_filter([
                 'minimum_experience_years' => $data['experience_min'] ?? null,

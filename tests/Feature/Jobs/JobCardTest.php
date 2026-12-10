@@ -24,6 +24,7 @@ final class JobCardTest extends TestCase
         $form = $job->jobFormDetails()->create(['data' => [
             'work_format' => 'hybrid', 'career_level' => 'senior', 'summary' => 'Short public summary',
             'contact' => ['visibility' => 'private', 'email' => 'private@example.test'],
+            'application' => ['method' => 'external', 'external_url' => 'https://example.test/apply'],
             'salary' => ['visible' => true, 'min' => '2500.01', 'max' => '3000', 'currency' => 'EUR', 'period' => 'monthly', 'basis' => 'gross'],
         ]]);
         $slug = $job->company->slug;
@@ -38,11 +39,13 @@ final class JobCardTest extends TestCase
                 ->assertJsonPath($path.'.card.experience.label', 'Senior')
                 ->assertJsonPath($path.'.card.summary', 'Short public summary')
                 ->assertJsonPath($path.'.card.is_new', true)
+                ->assertJsonPath($path.'.card.external_application', true)
                 ->assertJsonPath($path.'.card.salary.min', '2500.01')
                 ->assertJsonPath($path.'.card.salary.period', 'monthly')
                 ->assertJsonPath($path.'.card.salary.basis', 'gross')
                 ->assertJsonPath($path.'.card.primary_skills.0.name', 'Test skill')
                 ->assertJsonMissingPath($path.'.card.contact')
+                ->assertJsonMissingPath($path.'.card.external_application_url')
                 ->assertJsonMissingPath($path.'.application');
         }
 
@@ -69,5 +72,38 @@ final class JobCardTest extends TestCase
             ->assertJsonPath('data.1', ['id' => $foreign->id, 'is_favorite' => false, 'application' => null]);
         $this->getJson(self::STATES.'?'.http_build_query(['job_ids' => range(1, 21)]))
             ->assertUnprocessable()->assertJsonValidationErrors('job_ids');
+    }
+
+    public function test_freshness_uses_publication_date_instead_of_the_age_of_the_record(): void
+    {
+        $this->freezeTime();
+        $published = JobListing::factory()->create(['title' => 'Freshness new', 'created_at' => now()->subMonth(), 'published_at' => now()->subDay()]);
+        $previous = JobListing::factory()->create(['title' => 'Freshness old', 'published_at' => now()->subDays(JobListing::NEW_DAYS + 1)]);
+
+        $this->getJson('/api/v1/public/jobs?q=Freshness')->assertOk()
+            ->assertJsonPath('data.0.id', $published->id)->assertJsonPath('data.0.card.is_new', true)
+            ->assertJsonPath('data.1.id', $previous->id)->assertJsonPath('data.1.card.is_new', false);
+    }
+
+    public function test_card_states_use_current_candidate_visible_progress_and_withdrawal(): void
+    {
+        $candidate = User::factory()->seeker()->create();
+        $job = JobListing::factory()->create();
+        $application = Application::factory()->for($candidate)->for($job, 'job')->create(['status' => 'pending']);
+        DB::table('recruitment_cases')->insert([
+            'application_id' => $application->id,
+            'company_id' => $job->company_id,
+            'stage_key' => 'interview',
+            'public_status' => 'interview',
+            'stage_changed_at' => now(),
+        ]);
+        $query = self::STATES.'?'.http_build_query(['job_ids' => [$job->id]]);
+
+        $this->actingAs($candidate)->getJson($query)->assertOk()
+            ->assertJsonPath('data.0.application.status', 'interview')
+            ->assertJsonMissingPath('data.0.application.stage_key');
+        $application->update(['withdrawn_at' => now()]);
+        $this->getJson($query)->assertOk()
+            ->assertJsonPath('data.0.application.status', 'withdrawn');
     }
 }

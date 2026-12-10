@@ -39,7 +39,7 @@ describe('job listing cards', () => {
             ] },
         });
         api.put.mockResolvedValue({ data: { data: { is_favorite: true } } });
-        const { wrapper } = await mountPage(JobList, { props: { jobs }, user: seeker });
+        const { wrapper } = await mountPage(JobList, { props: { jobs }, user: { ...seeker, abilities: ['applications.own'] } });
 
         expect(api.get).toHaveBeenCalledTimes(1);
         expect(api.get).toHaveBeenCalledWith('/v1/candidate/jobs/card-states', expect.objectContaining({ params: { job_ids: [42, 55] } }));

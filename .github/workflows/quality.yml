@@ -33,17 +33,18 @@ jobs:
           cp .env.example .env
           php artisan key:generate --env=testing --force
       - run: npm ci --strict-peer-deps --ignore-scripts
-      - run: npm audit --omit=dev
+      - run: npm audit
       - run: npm run lint
       - run: npm run check:format
       - run: npm run audit:dependencies
       - run: composer enums:check
       - run: php artisan enums:check
+      - run: php vendor/bin/pint --test app/Actions/TranslationManagement app/Services/TranslationManagement app/Http/Controllers/TranslationManagement app/Http/Requests/TranslationManagement app/Http/Resources/TranslationManagement app/Actions/Localization app/Services/Localization app/Console/Commands/Localization app/Http/Resources/Localization tests/Feature/Localization
       - run: npm run check:types
       - run: composer validation:check
       - run: python3 -m unittest discover -s tools/geography -p 'test_*.py'
       - run: python3 tools/geography/verify.py
-      - run: npm run check:localization
+      - run: php artisan translations:check --check-usage
       - run: php tools/api/openapi.php --check
       - run: npm run check:api-types
       - run: php tools/perf/inventory.php | diff -u docs/perf/api-endpoints.json -

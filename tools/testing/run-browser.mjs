@@ -6,6 +6,8 @@ const options = process.argv.slice(2);
 const shardCount = 4;
 const isolatedGroups = [
     { tag: '@public-locale-sweep', output: 'shard-public-locales' },
+    { tag: 'translation-(workspace|terminology)\\.spec\\.js', output: 'shard-translations' },
+    { tag: 'translation-(machine|editor-context|provider-settings)\\.spec\\.js', output: 'shard-translation-editor' },
     { tag: 'job-search-center\\.spec\\.js', output: 'shard-job-search' },
     { tag: 'public-home\\.spec\\.js', output: 'shard-public-home' },
     { tag: '@two-factor', output: 'shard-two-factor' },

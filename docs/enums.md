@@ -6,7 +6,7 @@
 
 1. Опишите набор случаев и используйте его в модели, валидации, выборках и правилах переходов.
 2. Для отображаемых случаев внесите переводы и при необходимости семантический цвет и идентификатор `UiIcon`.
-3. Выполните `php artisan enums:discover`, `php artisan enums:check` и `php artisan enums:sync`. `composer enums:check` проверяет актуальность сгенерированного TypeScript в CI.
+3. Выполните `php artisan enums:discover`, `php artisan enums:check`, `php artisan enums:sync` и `php artisan translations:sync`. `composer enums:check` проверяет актуальность сгенерированного TypeScript в CI. Проверка `translations:check --check-usage` сверяет реестр обнаруженных ссылок.
 4. Для активированных из панели локалей дополнительно выполните `php artisan enums:check --active --json`. Итог указывает недостающие и исторические ключи. История сохраняется.
 
 `EnumTranslationService` получает текст через Laravel Translator. Для явно указанной локали используется изолированный переводчик. Публичный список групп и вариантов ограничивает `PublicEnumGroup`. Административное дерево перечисляет группы и лениво загружает случаи. `config/enum-translations.php` перечисляет технические исключения с объяснениями. [Модернизация типизации](reports/enum-modernization.md) · [API](translation-api.md)

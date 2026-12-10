@@ -21,6 +21,7 @@ final class VerificationController
     {
         $verification->verify($id, $hash);
 
-        return redirect('/email/verified')->header('Referrer-Policy', 'no-referrer')->header('Cache-Control', 'no-store');
+        return redirect('/email/verified')->with('identity_email_verified', true)
+            ->header('Referrer-Policy', 'no-referrer')->header('Cache-Control', 'no-store');
     }
 }

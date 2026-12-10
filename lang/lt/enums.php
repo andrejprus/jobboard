@@ -469,7 +469,12 @@ return [
         'xlsx' => ['label' => 'XLSX'],
         'zip' => ['label' => 'ZIP'],
     ],
+    'dictionary_translation_field' => [
+        'name' => ['label' => 'Pavadinimas'],
+        'description' => ['label' => 'Aprašymas'],
+    ],
     'translation_domain' => [
+        'dictionaries' => ['label' => 'Žinynų vertimai'],
         'frontend' => ['label' => 'Žiniatinklio sąsaja'],
         'backend' => ['label' => 'Serverio programa'],
         'shared' => ['label' => 'Bendri pranešimai'],
@@ -503,6 +508,23 @@ return [
         'imported' => ['label' => 'Importuota'],
         'machine_translation' => ['label' => 'Mašininis vertimas'],
         'translation_memory' => ['label' => 'Vertimo atmintis'],
+    ],
+    'translation_provider' => [
+        'memory' => ['label' => 'Vertimų atmintis'],
+        'deepl' => ['label' => 'DeepL'],
+    ],
+    'translation_task_status' => [
+        'preview' => ['label' => 'Peržiūra'],
+        'ready' => ['label' => 'Parengta'],
+        'processing' => ['label' => 'Vykdoma'],
+        'paused' => ['label' => 'Pristabdyta'],
+        'completed' => ['label' => 'Baigta'],
+        'failed' => ['label' => 'Nepavyko'],
+    ],
+    'translation_task_selection' => [
+        'missing' => ['label' => 'Trūkstami'],
+        'outdated' => ['label' => 'Pasenę'],
+        'selected' => ['label' => 'Pasirinkti raktai'],
     ],
     'translation_status' => [
         'missing' => ['label' => 'Trūksta'],

@@ -51,4 +51,24 @@ final class JobDetailTest extends TestCase
         $this->getJson($url)->assertOk()->assertJsonPath('data.is_public', true)
             ->assertJsonPath('data.accepts_applications', false)->assertJsonPath('data.form.contact.email', 'work@example.test');
     }
+
+    public function test_an_active_public_vacancy_stops_accepting_applications_after_its_own_deadline(): void
+    {
+        $this->freezeTime();
+        $job = JobListing::factory()->create();
+        $details = $job->jobFormDetails()->create(['data' => [
+            'conditions' => ['application_deadline' => today()->toDateString()],
+            'contact' => ['visibility' => 'private', 'name' => 'Private contact', 'phone' => '+37060000000'],
+        ]]);
+        $url = '/api/v1/public/jobs/'.$job->slug;
+
+        $this->getJson($url)->assertOk()->assertJsonPath('data.accepts_applications', true)->assertJsonPath('data.form.contact', null);
+
+        $details->update(['data' => [
+            ...$details->data,
+            'conditions' => ['application_deadline' => today()->subDay()->toDateString()],
+        ]]);
+        $this->getJson($url)->assertOk()->assertJsonPath('data.status', 'active')->assertJsonPath('data.is_public', true)
+            ->assertJsonPath('data.accepts_applications', false)->assertJsonPath('data.form.contact', null);
+    }
 }

@@ -16,11 +16,14 @@ final class SavePlatformContentRequest extends FormRequest
 
     public function rules(): array
     {
+        $draft = $this->routeIs('audience.admin.content.draft');
+
         return [
             'title' => FluentRule::string()->required()->max(150),
             'body' => FluentRule::string()->nullable()->requiredWithout('body_document')->max(self::BODY_LIMIT),
             'body_document' => FluentRule::array(['type', 'content'])->nullable(),
-            'published' => FluentRule::boolean()->required(),
+            'published' => $draft ? FluentRule::field()->missing() : FluentRule::boolean()->required(),
+            'expected_revision' => $draft ? FluentRule::integer()->min(0)->required() : FluentRule::field()->missing(),
         ];
     }
 

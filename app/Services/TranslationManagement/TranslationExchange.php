@@ -4,6 +4,7 @@ namespace App\Services\TranslationManagement;
 
 use App\Actions\TranslationManagement\ImportTranslationDrafts;
 use App\Data\TranslationManagement\TranslationImportData;
+use App\Enums\Localization\TranslationPermission;
 use App\Enums\TranslationManagement\TranslationExchangeFormat;
 use App\Models\Users\User;
 use App\Queries\TranslationManagement\TranslationEntries;
@@ -11,6 +12,8 @@ use App\Services\Localization\TranslationAccess;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
+use Generator;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use JsonException;
 use RuntimeException;
@@ -21,6 +24,10 @@ final class TranslationExchange
 {
     public const MAX_INPUT_KIB = 2048;
 
+    public const MAX_COLUMN_NAME_LENGTH = 120;
+
+    public const JSON_FORMAT = 'json';
+
     private const MAX_INPUT_BYTES = self::MAX_INPUT_KIB * 1024;
 
     private const XLIFF_NS = 'urn:oasis:names:tc:xliff:document:2.0';
@@ -29,6 +36,8 @@ final class TranslationExchange
 
     private const CSV_FIELD = '"(?:[^"]++|"")*+"|[^",\r\n]*+';
 
+    private const MAX_CSV_COLUMNS = 40;
+
     public function __construct(
         private readonly ImportTranslationDrafts $drafts,
         private readonly TranslationEntries $entries,
@@ -36,16 +45,61 @@ final class TranslationExchange
         private readonly TranslationSpreadsheet $spreadsheet,
     ) {}
 
-    /** @return array{dry_run: bool, valid: int, invalid: int, imported: int, issues: array<string, list<string>>} */
-    public function import(User $actor, string $locale, TranslationExchangeFormat $format, string $path, bool $dryRun): array
+    /** @return TranslationExchangeFormat|'json'|null */
+    public static function localFileFormat(string $path, ?string $option): TranslationExchangeFormat|string|null
     {
-        TranslationAccess::assert($actor, $locale);
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        $requested = $option === null ? $extension : strtolower($option);
+        $extension = $extension === 'xlf' ? TranslationExchangeFormat::Xliff->value : $extension;
+        $requested = $requested === 'xlf' ? TranslationExchangeFormat::Xliff->value : $requested;
+        if ($extension !== '' && $extension !== $requested) {
+            return null;
+        }
+
+        return $requested === self::JSON_FORMAT ? self::JSON_FORMAT : TranslationExchangeFormat::tryFrom($requested);
+    }
+
+    /** @return array{dry_run: bool, valid: int, invalid: int, imported: int, issues: array<string, list<string>>} */
+    public function import(
+        User $actor,
+        string $locale,
+        TranslationExchangeFormat $format,
+        string $path,
+        bool $dryRun,
+        ?string $keyColumn = null,
+        ?string $textColumn = null,
+    ): array {
+        $this->authorizeImport($actor, $locale);
+        if (($keyColumn === null) !== ($textColumn === null) || ($keyColumn !== null && $format !== TranslationExchangeFormat::Csv)) {
+            $this->invalid();
+        }
         $entries = match ($format) {
-            TranslationExchangeFormat::Csv => $this->parseCsv($this->readText($path)),
+            TranslationExchangeFormat::Csv => $this->parseCsv($this->readText($path), $keyColumn, $textColumn),
             TranslationExchangeFormat::Xlsx => $this->parseXlsx($path),
             TranslationExchangeFormat::Xliff => $this->parseXliff($this->readText($path), $locale),
             TranslationExchangeFormat::Zip => $this->parseZip($path, $locale),
         };
+
+        return $this->importDrafts($actor, $locale, $dryRun, $entries);
+    }
+
+    /** @return array{dry_run: bool, valid: int, invalid: int, imported: int, issues: array<string, list<string>>} */
+    public function importJson(User $actor, string $locale, string $path, bool $dryRun): array
+    {
+        $this->authorizeImport($actor, $locale);
+
+        return $this->importDrafts($actor, $locale, $dryRun, $this->parseJsonObject($this->readText($path)));
+    }
+
+    private function authorizeImport(User $actor, string $locale): void
+    {
+        Gate::forUser($actor)->authorize(TranslationPermission::Import->value);
+        TranslationAccess::assert($actor, $locale);
+    }
+
+    /** @param array<string, string> $entries @return array{dry_run: bool, valid: int, invalid: int, imported: int, issues: array<string, list<string>>} */
+    private function importDrafts(User $actor, string $locale, bool $dryRun, array $entries): array
+    {
         if ($entries === []) {
             $this->invalid();
         }
@@ -56,15 +110,7 @@ final class TranslationExchange
     /** @return array{contents: string, pages: int} */
     public function export(User $actor, string $locale, TranslationExchangeFormat $format, ?string $group, ?int $page): array
     {
-        $entries = $this->entries->export($actor, $locale)['entries'];
-        if ($group !== null) {
-            $entries = array_filter($entries, static fn (string $key): bool => str_starts_with($key, $group.'.'), ARRAY_FILTER_USE_KEY);
-        }
-        $pageSize = TranslationQuality::MAX_IMPORT_ENTRIES;
-        $pages = max(1, (int) ceil(count($entries) / $pageSize));
-        if ($page !== null) {
-            $entries = array_slice($entries, ($page - 1) * $pageSize, $pageSize, true);
-        }
+        [$entries, $pages] = $this->exportEntries($actor, $locale, $group, $page);
 
         return [
             'contents' => match ($format) {
@@ -79,34 +125,95 @@ final class TranslationExchange
         ];
     }
 
-    /** @return array<string, string> */
-    private function parseCsv(string $contents): array
+    /** @return array{contents: string, pages: int} */
+    public function exportJson(User $actor, string $locale, ?string $group, ?int $page): array
     {
-        $pattern = '~\G(?:\r\n|[\r\n]|('.self::CSV_FIELD.'),('.self::CSV_FIELD.')(?:\r\n|[\r\n]|\z))~';
-        $offset = 0;
-        $header = false;
-        $entries = [];
-        while ($offset < strlen($contents)) {
-            if (preg_match($pattern, $contents, $row, offset: $offset) !== 1) {
+        [$entries, $pages] = $this->exportEntries($actor, $locale, $group, $page);
+
+        return [
+            'contents' => json_encode((object) $entries, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT).PHP_EOL,
+            'pages' => $pages,
+        ];
+    }
+
+    /** @return array{array<string, string>, int} */
+    private function exportEntries(User $actor, string $locale, ?string $group, ?int $page): array
+    {
+        Gate::forUser($actor)->authorize(TranslationPermission::Export->value);
+        $entries = $this->entries->export($actor, $locale)['entries'];
+        if ($group !== null) {
+            $entries = array_filter($entries, static fn (string $key): bool => TranslationCatalog::groupOf($key) === $group, ARRAY_FILTER_USE_KEY);
+        }
+        $pageSize = TranslationQuality::MAX_IMPORT_ENTRIES;
+        $pages = max(1, (int) ceil(count($entries) / $pageSize));
+        if ($page !== null) {
+            $entries = array_slice($entries, ($page - 1) * $pageSize, $pageSize, true);
+        }
+
+        return [$entries, $pages];
+    }
+
+    /** @return array<string, string> */
+    private function parseCsv(string $contents, ?string $keyColumn, ?string $textColumn): array
+    {
+        $records = $this->csvRecords($contents);
+        if (! $records->valid()) {
+            $this->invalid();
+        }
+        $header = $records->current();
+
+        if ($keyColumn === null || $textColumn === null) {
+            if ($header !== self::CSV_HEADER) {
                 $this->invalid();
             }
-            $offset += strlen($row[0]);
-            if (! isset($row[1], $row[2])) {
-                continue;
-            }
-            $fields = [$this->decodeCsvField($row[1]), $this->decodeCsvField($row[2])];
-            if (! $header) {
-                if ($fields !== self::CSV_HEADER) {
-                    $this->invalid();
-                }
-                $header = true;
+            [$keyColumn, $textColumn] = self::CSV_HEADER;
+        } elseif ($keyColumn === $textColumn || count(array_unique($header, SORT_STRING)) !== count($header)
+            || array_any($header, static fn (string $name): bool => trim($name) === '' || mb_strlen($name) > self::MAX_COLUMN_NAME_LENGTH
+                || preg_match('/[\x00-\x1f\x7f]/', $name) !== 0)) {
+            $this->invalid();
+        }
+        $keyIndex = array_search($keyColumn, $header, true);
+        $textIndex = array_search($textColumn, $header, true);
+        if ($keyIndex === false || $textIndex === false) {
+            $this->invalid();
+        }
 
-                continue;
+        $records->next();
+        $entries = [];
+        while ($records->valid()) {
+            $row = $records->current();
+            if (count($row) !== count($header)) {
+                $this->invalid();
             }
-            $this->addEntry($entries, $fields[0], $fields[1]);
+            $this->addEntry($entries, $row[$keyIndex], $row[$textIndex]);
+            $records->next();
         }
 
         return $entries;
+    }
+
+    /** @return Generator<int, list<string>> */
+    private function csvRecords(string $contents): Generator
+    {
+        $pattern = '~\G('.self::CSV_FIELD.')(,|\r\n|[\r\n]|\z)~';
+        $offset = 0;
+        while ($offset < strlen($contents)) {
+            if (preg_match('~\G(?:\r\n|[\r\n])~', $contents, $newline, offset: $offset) === 1) {
+                $offset += strlen($newline[0]);
+
+                continue;
+            }
+            $row = [];
+            do {
+                if (count($row) >= self::MAX_CSV_COLUMNS || preg_match($pattern, $contents, $cell, offset: $offset) !== 1) {
+                    $this->invalid();
+                }
+                $row[] = $this->decodeCsvField($cell[1]);
+                $offset += strlen($cell[0]);
+            } while ($cell[2] === ',');
+
+            yield $row;
+        }
     }
 
     /** @param array<string, string> $entries */

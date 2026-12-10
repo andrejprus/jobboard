@@ -10,6 +10,7 @@
 | `PUT /admin/translation-grants/{user}` | Назначение локалей и областей переводчику или рецензенту. Требуется `translations.manage_settings`. |
 | `GET /admin/translation-workspace` | Таблица редакций. Принимает `locale`, `q`, `group`, `domain`, `status`, `page`, `per_page`. |
 | `GET /admin/translation-workspace/overview` | Покрытие по локалям, областям и статусам. |
+| `GET /admin/translation-workspace/audit` | Прямое покрытие, устаревшие ключи, недавние публикации и кандидаты на ручную проверку для `locale` и необязательной `domain`. Подчиняется назначенной области переводчика. |
 | `GET /admin/translation-workspace/history` | История по `locale` и `key`. |
 | `GET /admin/translation-workspace/enums[/{group}]` | Группы и разрешённые варианты с прямым покрытием. |
 | `PUT /admin/translation-workspace/drafts` | Черновик с `expected_revision`. |
@@ -17,10 +18,19 @@
 | `POST /admin/translation-workspace/bulk` | Атомарный переход для выбранных строк одного языка. |
 | `POST /admin/translation-workspace/import` | JSON с объектом `entries`, языком и признаком `dry_run`. |
 | `GET /admin/translation-workspace/export` | JSON выбранной локали по текущим публикациям и поставляемым значениям. |
-| `POST /admin/translation-workspace/exchange/import` | `multipart/form-data` с полями `locale`, `format`, `file`, `dry_run`. |
+| `POST /admin/translation-workspace/exchange/import` | `multipart/form-data` с полями `locale`, `format`, `file`, `dry_run`. Для CSV можно передать пару `key_column`, `text_column` с точными заголовками. |
 | `GET /admin/translation-workspace/exchange/export` | Поток файла по `locale`, `format`, необязательной `group` и номеру `page`. |
+| `GET /admin/translation-workspace/machine/providers` | Доступность провайдеров, размер порций и требование ревью. |
+| `GET /admin/translation-workspace/machine/tasks[/{task}]` | Собственные задания и сохранённый прогресс. Для списка доступны `locale` и `page`. |
+| `POST /admin/translation-workspace/machine/preview` | Предпросмотр по локали, провайдеру, типу выборки и области. Создаёт задание со статусом `preview` и возвращает `201`. |
+| `POST /admin/translation-workspace/machine/tasks/{task}/{action}` | `confirm`, `process`, `pause`, `resume`, `retry`. Обработка выполняет одну порцию и записывает перевод для ревью. |
+| `GET/PUT/DELETE /admin/translation-workspace/provider-settings/deepl` | Метаданные, замена или удаление настройки DeepL. `PUT` принимает `enabled` и необязательный `password` только на запись. |
+| `POST /admin/translation-workspace/provider-settings/deepl/restore-environment` | Возвращает управление настройке окружения и удаляет хранимое переопределение. |
+| `GET /admin/content/{slug}/{locale}/revisions` | Закрытая постраничная история управляемого контента и правовых страниц. |
+| `PUT /admin/content/{slug}/{locale}/draft` | Сохраняет черновик с `expected_revision`. Возвращает новую редакцию и `201`. |
+| `POST /admin/content/{slug}/{locale}/revisions/{transition}` | Применяет переход с ожиданием указанной редакции. Для возврата предыдущего текста используется `restore_revision`. |
 | `GET /admin/translation-terminology/languages` | Языки для выбора с флагом `available_as_target`. |
 | `GET/POST /admin/translation-terminology/glossary`, `PATCH/DELETE /admin/translation-terminology/glossary/{entry}` | Выдача и изменение терминов по языковым парам. |
 | `POST /admin/translation-terminology/memory` | Поиск по `target_locale`, `source_text` и необязательной `domain`. Текст передаётся в теле запроса. |
 
-Закрытые маршруты используют сессию, CSRF, ограничения частоты и предметные права. Ошибка конфликта редакции возвращает `409`, проверка формы возвращает `422`. `translations/{locale}` под `/admin` обслуживает прежний интерфейс снимков опубликованных строк и требует отдельного права владельца. [OpenAPI](api-contracts/openapi.json) · [Рабочий процесс](translation-workflow.md)
+Закрытые маршруты используют сессию, CSRF, ограничения частоты и предметные права. Ошибка конфликта редакции возвращает `409`, проверка формы возвращает `422`. `translations/{locale}` под `/admin` обслуживает прежний интерфейс снимков опубликованных строк и требует отдельного права владельца. Строки рабочего пространства включают язык и хеш исходника, формат, пространство имён, относительные положения обнаруженных ссылок и признак достоверности ссылки. Оболочка и машинные значения сохраняются. [OpenAPI](api-contracts/openapi.json) · [Рабочий процесс](translation-workflow.md)

@@ -94,7 +94,7 @@ test('registration explains a missing terms preview and allows a retry', { tag: 
     await expect(page.getByText('The registration terms could not be displayed.')).toBeVisible();
     await page.unroute(endpoint);
     await page.route(endpoint, (route) => route.fulfill({ json: { data: {
-        title: 'Test registration terms', body: 'Synthetic testing content.',
+        title: 'Test registration terms', body: 'Synthetic testing content.', version: 'a'.repeat(64),
     } } }));
     await page.getByRole('button', { name: 'Retry' }).click();
     await page.getByText('Test registration terms').click();
@@ -125,12 +125,22 @@ test('the admin content editor opens within the viewport and publishes from its 
     await slug.fill('a-ui-audit-fixture');
     await dialog.getByRole('textbox', { name: 'Title' }).fill('Browser fixture content');
     await dialog.locator('[contenteditable="true"]').fill('A published synthetic article for browser verification.');
-    await dialog.getByRole('checkbox', { name: 'Published' }).check();
     await dialog.getByRole('button', { name: 'Save content' }).click();
-    await expect(dialog).toHaveCount(0);
+    const editor = page.getByRole('dialog', { name: 'Public content' });
+    const publicContent = '/api/v1/public/content/a-ui-audit-fixture';
+    await expect(editor.getByRole('button', { name: 'Request review', exact: true })).toBeVisible();
+    expect((await page.request.get(publicContent, { headers: { Accept: 'application/json' } })).status()).toBe(404);
+    await editor.getByRole('button', { name: 'Request review', exact: true }).click();
+    await editor.getByRole('button', { name: 'Approve', exact: true }).click();
+    await editor.getByRole('button', { name: 'Publish', exact: true }).click();
+    const publication = page.waitForResponse((response) => response.url().endsWith('/revisions/publish') && response.request().method() === 'POST');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Publish', exact: true }).click();
+    expect((await publication).status()).toBe(201);
+    await editor.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(editor).toHaveCount(0);
     await expect(page.getByText('Content saved.')).toBeVisible();
     await expect(create).toBeFocused();
-    const res = await page.request.get('/api/v1/public/content/a-ui-audit-fixture', { headers: { Accept: 'application/json' } });
+    const res = await page.request.get(publicContent, { headers: { Accept: 'application/json' } });
     expect(res.ok()).toBe(true);
     expect((await res.json()).data.title).toBe('Browser fixture content');
 

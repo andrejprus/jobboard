@@ -15,6 +15,7 @@ class PublicTranslationsResource extends JsonResource
             'entries' => $this->resource['entries'],
             'groups' => $this->when(isset($this->resource['groups']), $this->resource['groups'] ?? null),
             'group_revisions' => $this->when(isset($this->resource['group_revisions']), $this->resource['group_revisions'] ?? null),
+            'plural_locales' => $this->when(! empty($this->resource['plural_locales']), (object) ($this->resource['plural_locales'] ?? [])),
         ];
     }
 }

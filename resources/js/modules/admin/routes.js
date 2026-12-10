@@ -17,6 +17,7 @@ export const adminRoutes = [
             { path: 'references', name: 'admin.references', component: () => import('./pages/AdminReferenceView.vue'), props: { page: 'references' }, meta: { ability: 'admin.references' } },
             { path: 'geography', name: 'admin.geography', component: () => import('./pages/AdminGeographyView.vue'), meta: { ability: 'admin.references' } },
             { path: 'translations', name: 'admin.translations', component: () => import('./pages/AdminTranslationWorkspace.vue'), meta: { ability: TranslationPermission.View } },
+            { path: 'translation-dictionaries', name: 'admin.translation-dictionaries', component: () => import('./pages/AdminDictionaryTranslations.vue'), meta: { ability: TranslationPermission.View } },
             { path: 'languages', name: 'admin.languages', component: () => import('./pages/AdminLanguageView.vue'), props: { page: 'translations' }, meta: { ability: TranslationPermission.ManageLanguages } },
             { path: 'translation-terminology', name: 'admin.translation-terminology', component: () => import('./pages/AdminTranslationTerminology.vue'), meta: { ability: TranslationPermission.View } },
             { path: 'content', name: 'admin.content', component: () => import('./pages/AdminContentView.vue'), props: { page: 'content' }, meta: { ability: 'admin.moderation' } },

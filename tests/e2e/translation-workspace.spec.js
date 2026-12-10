@@ -19,6 +19,10 @@ async function publicText(page) {
 test('reviews and publishes a localized translation from the administrator workspace', async ({ page }) => {
     await signIn(page, 'admin', workspace);
     await expect(page).toHaveURL(workspace);
+    const navigation = page.locator('[data-section="localization"]');
+    await expect(navigation.getByRole('heading', { name: 'Languages and translations' })).toBeVisible();
+    await expect(navigation.getByRole('link', { name: 'Translations', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(navigation.getByRole('link', { name: 'Reference data', exact: true })).toHaveAttribute('href', '/admin/references');
     await expect(page.getByRole('heading', { name: 'Translation overview' })).toBeVisible();
     await page.locator('#translation-language').selectOption(locale);
     await page.locator('#translation-search').fill(key);
@@ -128,8 +132,11 @@ test('imports a CSV as a draft and exports only published translations', async (
     const phrase = 'Raskite naujų karjeros galimybių';
     await importDialog.locator('input[type="file"]').setInputFiles({
         name: 'translations-lt.csv', mimeType: 'text/csv',
-        buffer: Buffer.from(`key,text\r\nnavigation.public.jobs,"${phrase}"\r\n`),
+        buffer: Buffer.from(`source,Target language,Message ID\r\nFind jobs,"${phrase}",navigation.public.jobs\r\n`),
     });
+    await importDialog.getByRole('textbox', { name: 'Key column header' }).fill('Message ID');
+    await expect(importDialog.getByRole('button', { name: 'Check entries' })).toBeDisabled();
+    await importDialog.getByRole('textbox', { name: 'Text column header' }).fill('Target language');
     const preview = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith('/exchange/import'));
     await importDialog.getByRole('button', { name: 'Check entries' }).click();
     expect((await (await preview).json()).data).toMatchObject({ valid: 1, invalid: 0, dry_run: true, imported: 0 });

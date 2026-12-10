@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onScopeDispose, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onMounted, onScopeDispose, ref, watch } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
@@ -22,16 +22,24 @@ import UiModal from '@/components/overlays/UiModal.vue';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import { workspaceApi } from './api';
 import type { EditRequest, Transition, TranslationLanguage, TranslationRevision, TranslationRow } from './api';
+import type { TranslationEditorAdapter } from './dictionaries';
 import { eligible, statusTone } from './presentation';
 
-const props = defineProps<{ row: TranslationRow; languages: TranslationLanguage[] }>();
+const TranslationPreview = defineAsyncComponent(() => import('./TranslationPreview.vue'));
+const TranslationSuggestions = defineAsyncComponent(() => import('./TranslationSuggestions.vue'));
+
+const props = defineProps<{ row: TranslationRow; languages?: TranslationLanguage[]; adapter?: TranslationEditorAdapter }>();
 const emit = defineEmits<{ close: []; updated: [publicChanged: boolean]; next: [] }>();
 const auth = useAuthStore();
 const language = useLanguageStore();
 const { text: t } = language;
 const record = ref<TranslationRow>(props.row);
+const sourceLocale = computed(() => record.value.source_locale ?? (props.adapter ? undefined : 'en'));
 const value = ref(props.row.text ?? '');
 const comment = ref('');
+const editor = ref<HTMLElement | null>(null);
+const suggestionsOpen = ref(false);
+const previewOpen = ref(false);
 const busy = ref(false);
 const errors = ref<Record<string, string[]>>({});
 const problem = ref('');
@@ -48,7 +56,7 @@ const canReview = computed(() => auth.can(translationTransitions[TranslationTran
 const canApprove = computed(() => auth.can(translationTransitions[TranslationTransition.Approve].permission) && eligible(record.value, TranslationTransition.Approve));
 const canReject = computed(() => auth.can(translationTransitions[TranslationTransition.Reject].permission) && eligible(record.value, TranslationTransition.Reject));
 const canPublish = computed(() => auth.can(translationTransitions[TranslationTransition.Publish].permission) && eligible(record.value, TranslationTransition.Publish));
-const canReset = computed(() => auth.can(translationTransitions[TranslationTransition.Reset].permission) && eligible(record.value, TranslationTransition.Reset));
+const canReset = computed(() => !props.adapter && auth.can(translationTransitions[TranslationTransition.Reset].permission) && eligible(record.value, TranslationTransition.Reset));
 const canRestore = computed(() => auth.can(translationTransitions[TranslationTransition.Restore].permission));
 const mayComment = computed(() => mayEdit.value || canApprove.value || canReject.value || canPublish.value || canReset.value || canRestore.value);
 const allowSave = computed(() => mayEdit.value && value.value.trim() !== '' && !busy.value && dirty.value);
@@ -56,17 +64,17 @@ const renderedPlaceholders = computed(() => [...new Set(record.value.source_text
 const views = computed(() => [
     { id: 'edit', label: t('common.ui.edit') },
     { id: 'history', label: t('admin.translations.history') },
-    { id: 'compare', label: t('admin.translations.compareLanguages') },
+    ...(!props.adapter ? [{ id: 'compare', label: t('admin.translations.compareLanguages') }] : []),
 ]);
 const statusLabel = (status: TranslationStatus) => t(`enums.translation_status.${status}.label`, status);
 const compareOptions = computed(() => [
     { value: '', label: t('admin.translations.chooseLanguage') },
-    ...props.languages.filter(({ code }) => code !== record.value.locale).map(({ code, name }) => ({ value: code, label: `${name} (${code})` })),
+    ...(props.languages ?? []).filter(({ code }) => code !== record.value.locale).map(({ code, name }) => ({ value: code, label: `${name} (${code})` })),
 ]);
 
 const history = useQuery({
-    queryKey: computed(() => ['admin', (auth.user as { id: number } | null)?.id, language.current, 'translation-history', record.value.locale, record.value.key, historyPage.value] as const),
-    queryFn: ({ signal, queryKey: [, , , , locale, key, page] }) => workspaceApi.history(locale, key, page, signal),
+    queryKey: computed(() => ['admin', (auth.user as { id: number } | null)?.id, language.current, props.adapter ? 'dictionary-translation-history' : 'translation-history', record.value.locale, record.value.key, historyPage.value] as const),
+    queryFn: ({ signal, queryKey: [, , , , locale, key, page] }) => (props.adapter ?? workspaceApi).history(locale, key, page, signal),
     enabled: computed(() => tab.value === 'history'),
     gcTime: 0,
     retry: false,
@@ -74,7 +82,7 @@ const history = useQuery({
 const comparison = useQuery({
     queryKey: computed(() => ['admin', (auth.user as { id: number } | null)?.id, language.current, 'translation-comparison', record.value.key, comparisonLocale.value] as const),
     queryFn: ({ signal, queryKey: [, , , , key, locale] }) => workspaceApi.rows({ locale, q: key, per_page: 30 }, signal),
-    enabled: computed(() => tab.value === 'compare' && Boolean(comparisonLocale.value)),
+    enabled: computed(() => !props.adapter && tab.value === 'compare' && Boolean(comparisonLocale.value)),
     gcTime: 0,
     retry: false,
 });
@@ -100,7 +108,7 @@ function requestPayload(): EditRequest {
         ...(comment.value.trim() ? { comment: comment.value.trim() } : {}),
     };
 }
-async function run(operation: () => Promise<{ data: TranslationRevision }>, successKey: string, next = false, publicChanged = false) {
+async function run(operation: () => Promise<{ data: TranslationRevision | TranslationRow }>, successKey: string, next = false, publicChanged = false) {
     if (busy.value) return;
     busy.value = true;
     errors.value = {};
@@ -109,7 +117,7 @@ async function run(operation: () => Promise<{ data: TranslationRevision }>, succ
     try {
         const { data } = await operation();
         if (cancellation.signal.aborted) return;
-        record.value = {
+        record.value = 'published_text' in data ? data : {
             ...record.value,
             ...data,
             published_text: publicChanged ? data.text : record.value.published_text,
@@ -132,11 +140,11 @@ async function run(operation: () => Promise<{ data: TranslationRevision }>, succ
 }
 function save(next = false) {
     if (!allowSave.value) return;
-    return run(() => workspaceApi.save({ ...requestPayload(), text: value.value }, { signal: cancellation.signal }), 'admin.translations.draftSaved', next);
+    return run(() => (props.adapter ?? workspaceApi).save({ ...requestPayload(), text: value.value }, { signal: cancellation.signal }), 'admin.translations.draftSaved', next);
 }
 function transition(action: Transition, restore?: number) {
     if (changedText.value) return;
-    return run(() => workspaceApi.transition(action, { ...requestPayload(), ...(restore ? { restore_revision: restore } : {}) },
+    return run(() => (props.adapter ?? workspaceApi).transition(action, { ...requestPayload(), ...(restore ? { restore_revision: restore } : {}) },
         { signal: cancellation.signal }), 'admin.translations.changeSaved', false, action === TranslationTransition.Publish || action === TranslationTransition.Reset);
 }
 function confirm() {
@@ -146,7 +154,31 @@ function confirm() {
 function shortcuts(event: KeyboardEvent) {
     if (tab.value !== 'edit' || !(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 's') return;
     event.preventDefault();
-    void save(event.shiftKey);
+    void save(event.shiftKey && !props.adapter);
+}
+function targetField() {
+    return editor.value?.querySelector<HTMLTextAreaElement>('#translation-text');
+}
+function useMemory(text: string) {
+    if (!mayEdit.value || busy.value) return;
+    value.value = text;
+    void nextTick(() => targetField()?.focus());
+}
+function insertTerm(term: string) {
+    if (!mayEdit.value || busy.value) return;
+    const field = targetField();
+    const start = field?.selectionStart ?? value.value.length;
+    const end = field?.selectionEnd ?? start;
+    const before = value.value.slice(0, start);
+    const after = value.value.slice(end);
+    const leading = start === end && /[\p{L}\p{M}\p{N}]$/u.test(before) ? ' ' : '';
+    const trailing = start === end && /^[\p{L}\p{M}\p{N}]/u.test(after) ? ' ' : '';
+    const inserted = leading + term + trailing;
+    value.value = before + inserted + after;
+    void nextTick(() => {
+        field?.focus();
+        field?.setSelectionRange(start + inserted.length, start + inserted.length);
+    });
 }
 
 onMounted(() => window.addEventListener('beforeunload', beforeUnload));
@@ -158,6 +190,8 @@ watch(() => props.row, (row) => {
     record.value = row;
     value.value = row.text ?? '';
     comment.value = '';
+    suggestionsOpen.value = false;
+    previewOpen.value = false;
     historyPage.value = 1;
     message.value = '';
     errors.value = {};
@@ -167,7 +201,7 @@ watch(() => props.row, (row) => {
 
 <template>
   <UiModal open size="lg" :title="t('admin.translations.editor')" :busy="busy" :close-on-backdrop="false" @close="requestClose">
-    <div class="space-y-4" data-test="translation-editor" @keydown="shortcuts">
+    <div ref="editor" class="space-y-4" data-test="translation-editor" @keydown="shortcuts">
       <div class="flex flex-wrap items-center gap-3">
         <bdi class="min-w-0 break-all text-sm text-secondary">{{ record.key }}</bdi>
         <UiBadge :variant="statusTone(record.status)">{{ statusLabel(record.status) }}</UiBadge>
@@ -180,14 +214,39 @@ watch(() => props.row, (row) => {
           <div class="space-y-4">
             <section class="space-y-1">
               <UiHeading as="h3" size="sm">{{ t('admin.translations.source') }}</UiHeading>
-              <p lang="en" dir="auto" class="whitespace-pre-wrap wrap-anywhere">{{ record.source_text }}</p>
+              <p :lang="sourceLocale" dir="auto" class="whitespace-pre-wrap wrap-anywhere">{{ record.source_text }}</p>
               <p v-if="renderedPlaceholders.length" class="text-sm text-secondary">
                 {{ t('admin.translations.parameters') }} <bdi>{{ renderedPlaceholders.join(', ') }}</bdi>
               </p>
+              <details v-if="!adapter" class="space-y-2 text-sm text-secondary" data-test="translation-usage">
+                <summary class="cursor-pointer font-medium">{{ t('admin.translations.sourceDetails') }}</summary>
+                <dl class="flex flex-wrap gap-3">
+                  <div>
+                    <dt>{{ t('admin.translations.sourceLanguage') }}</dt>
+                    <dd><bdi>{{ sourceLocale }}</bdi></dd>
+                  </div>
+                  <div v-if="record.message_format">
+                    <dt>{{ t('admin.translations.messageFormat') }}</dt>
+                    <dd><bdi>{{ record.message_format }}</bdi></dd>
+                  </div>
+                  <div v-if="record.namespace">
+                    <dt>{{ t('admin.translations.namespace') }}</dt>
+                    <dd><bdi>{{ record.namespace }}</bdi></dd>
+                  </div>
+                </dl>
+                <p class="font-medium">{{ t('admin.translations.usageLocations') }}</p>
+                <ul v-if="record.usage_locations?.length" class="space-y-1">
+                  <li v-for="location in record.usage_locations" :key="`${location.file}:${location.line}:${location.kind}`">
+                    <bdi class="break-all">{{ location.file }}:{{ location.line }}</bdi>
+                    <span v-if="location.kind === 'dynamic'" class="ms-2">{{ t('admin.translations.dynamicUsage') }}</span>
+                  </li>
+                </ul>
+                <p v-else>{{ t('admin.translations.noUsageLocations') }}</p>
+              </details>
             </section>
             <form class="space-y-4" @submit.prevent="save()">
               <FormField id="translation-text" name="text" :label="t('admin.translations.target')" :error="errors.text" :disabled="busy" :readonly="!mayEdit">
-                <FormTextarea v-model="value" dir="auto" rows="5" maxlength="4000" />
+                <FormTextarea v-model="value" dir="auto" rows="5" :maxlength="adapter ? undefined : 4000" />
               </FormField>
               <FormField v-if="mayComment" id="translation-comment" name="comment" :label="t('editor.scorecardComment')" :error="errors.comment" :disabled="busy">
                 <FormTextarea v-model="comment" rows="2" maxlength="2000" dir="auto" />
@@ -196,7 +255,7 @@ watch(() => props.row, (row) => {
                 <UiButton type="submit" :disabled="!allowSave" data-test="translation-save">
                   {{ t('offers.save') }}
                 </UiButton>
-                <UiButton variant="secondary" :disabled="!allowSave" aria-keyshortcuts="Control+Shift+S Meta+Shift+S" @click="save(true)">
+                <UiButton v-if="!adapter" variant="secondary" :disabled="!allowSave" aria-keyshortcuts="Control+Shift+S Meta+Shift+S" @click="save(true)">
                   {{ t('admin.translations.saveNext') }}
                 </UiButton>
                 <UiButton variant="secondary" :disabled="busy || value === record.source_text" @click="value = record.source_text">
@@ -205,9 +264,25 @@ watch(() => props.row, (row) => {
               </div>
             </form>
             <p v-if="dirty" class="text-sm text-warning" role="status">{{ t('admin.translations.unsaved') }}</p>
-            <section v-if="value" class="space-y-2 rounded-lg border border-subtle bg-canvas p-4">
+            <section v-if="!adapter" class="space-y-3">
+              <UiButton variant="secondary" :aria-expanded="suggestionsOpen" aria-controls="translation-suggestions"
+                data-test="translation-suggestions-open" @click="suggestionsOpen = !suggestionsOpen">
+                {{ t('admin.translations.suggestions') }}
+              </UiButton>
+              <div v-show="suggestionsOpen" id="translation-suggestions">
+                <TranslationSuggestions v-if="suggestionsOpen" :row="record" :editable="mayEdit" :busy="busy" @use="useMemory" @insert="insertTerm" />
+              </div>
+            </section>
+            <section v-if="value.trim()" class="space-y-2 rounded-lg border border-subtle bg-canvas p-4">
               <UiHeading as="h3" size="sm">{{ t('common.ui.preview') }}</UiHeading>
               <p :lang="record.locale" dir="auto" class="whitespace-pre-wrap wrap-anywhere">{{ value }}</p>
+              <UiButton variant="secondary" :aria-expanded="previewOpen" aria-controls="translation-context-preview"
+                data-test="translation-preview-open" @click="previewOpen = !previewOpen">
+                {{ t('admin.translations.previewContext') }}
+              </UiButton>
+              <div v-show="previewOpen" id="translation-context-preview">
+                <TranslationPreview v-if="previewOpen" :row="record" :text="value" />
+              </div>
             </section>
             <section v-if="record.published_text && record.published_text !== value" class="space-y-2 rounded-lg border border-subtle p-4">
               <UiHeading as="h3" size="sm">{{ t('admin.translations.publishedText') }}</UiHeading>

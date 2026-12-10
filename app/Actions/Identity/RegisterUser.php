@@ -10,6 +10,7 @@ use App\Enums\Identity\UserRole;
 use App\Exceptions\ApiProblem;
 use App\Models\Settings\PlatformSetting;
 use App\Models\Users\User;
+use App\Queries\ContentManagement\PlatformContent;
 use App\Services\Identity\AuthenticationAttempts;
 use App\Support\Identity\AccountEmail;
 use Illuminate\Auth\Events\Registered;
@@ -25,6 +26,7 @@ final class RegisterUser
         private readonly AuthenticationAttempts $attempts,
         private readonly CreateCandidateProfile $createProfile,
         private readonly CreateCompany $createCompany,
+        private readonly PlatformContent $content,
     ) {}
 
     public function __invoke(#[\SensitiveParameter] RegistrationData $data, ?string $ip): User
@@ -40,6 +42,15 @@ final class RegisterUser
                     $this->rejectDuplicate();
                 }
 
+                if ($data->requiresTermsVersion || $data->termsVersion !== null) {
+                    $terms = $this->content->findPublished('terms', $data->locale);
+                    if ($terms === null || $data->termsVersion !== $terms->version) {
+                        throw ValidationException::withMessages([
+                            'terms_accepted' => [__('jobboard_validation.terms_version_changed')],
+                        ]);
+                    }
+                }
+
                 $user = new User([
                     'name' => $data->firstName.' '.$data->lastName,
                     'email' => $email,
@@ -50,8 +61,9 @@ final class RegisterUser
                     'first_name' => $data->firstName,
                     'last_name' => $data->lastName,
                     'preferred_locale' => $data->locale,
-                    'country_code' => strtoupper($data->country),
+                    'country_code' => $data->country,
                     'terms_accepted_at' => now(),
+                    'terms_version' => $data->termsVersion,
                     'marketing_opt_in' => $data->marketingConsent,
                 ])->save();
 

@@ -2,6 +2,8 @@
 
 return [
     'errors' => [
+        'provider_credential_required' => 'Prieš įjungdami teikėją įveskite „DeepL“ autentifikavimo raktą.',
+        'provider_storage_unavailable' => 'Teikėjo nuostatos laikinai nepasiekiamos.',
         'import_invalid' => 'Netinkami importuojami duomenys.',
         'unknown_key' => 'Nežinomas vertimo raktas.',
         'unsafe_content' => 'Įveskite saugų paprastą tekstą.',
@@ -17,13 +19,35 @@ return [
         'fallback_cycle' => 'Atsarginės kalbos negali sudaryti ciklo.',
         'invalid_translator' => 'Pasirinkite vertėjo arba vertimų tikrintojo paskyrą.',
     ],
+    'machine' => [
+        'errors' => [
+            'budget_exceeded' => 'Viršytas ženklų limitas.',
+            'protected_revision' => 'Esama peržiūrėta arba paskelbta redakcija yra apsaugota.',
+            'provider_unavailable' => 'Pasirinktas teikėjas nepasiekiamas.',
+            'invalid_state' => 'Esant dabartinei būsenai šis veiksmas nepasiekiamas.',
+            'no_candidates' => 'Tinkamų vertimų nerasta.',
+            'unsupported_locale' => 'Teikėjas nepalaiko šios kalbos.',
+            'unsafe_key' => 'Šis raktas nepatenka į leidžiamą vertimo apimtį.',
+            'provider_error' => 'Teikėjas negalėjo įvykdyti užklausos.',
+            'invalid_output' => 'Teikėjas grąžino netinkamą vertimą.',
+            'source_changed' => 'Patvirtinus originalo tekstas pasikeitė.',
+            'revision_changed' => 'Patvirtinus vertimas pasikeitė.',
+            'not_in_memory' => 'Vertimų atmintyje nerasta peržiūrėto atitikmens.',
+            'invalid_parameters' => 'Netinkami vertimo parametrai.',
+        ],
+    ],
     'fields' => [
+        'provider_password' => '„DeepL“ autentifikavimo raktas',
         'text' => 'Vertimas',
         'fallback' => 'Atsarginė kalba',
         'localized_names' => 'Lokalizuoti pavadinimai',
     ],
     'settings' => [
         'terminology' => [
+            'include_similar' => 'Rodyti panašius atitikmenis',
+            'match' => 'Atitikmuo',
+            'exact_match' => 'Tikslus atitikmuo',
+            'similar_match' => 'Panašus atitikmuo ({score} %)',
             'no_target' => 'Šiai paskyrai nepriskirta vertimo kalbų.',
             'details' => 'Termino informacija',
             'alternatives_display' => 'Alternatyvos',

@@ -59,7 +59,7 @@ final readonly class DeleteCandidateAccount
                 'email' => 'deleted-'.$account->id.'-'.Str::random(24).'@account.invalid',
                 'password' => Str::random(48), 'remember_token' => null, 'email_verified_at' => null,
                 'first_name' => null, 'last_name' => null, 'preferred_locale' => null, 'country_code' => null,
-                'marketing_opt_in' => false, 'terms_accepted_at' => null, 'last_login_at' => null,
+                'marketing_opt_in' => false, 'terms_accepted_at' => null, 'terms_version' => null, 'last_login_at' => null,
                 'two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_last_step' => null,
                 'two_factor_confirmed_at' => null, 'two_factor_version' => null,
                 'blocked_at' => $account->blocked_at ?? $now, 'blocked_reason' => null, 'account_deleted_at' => $now,

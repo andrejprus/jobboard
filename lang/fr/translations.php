@@ -2,6 +2,8 @@
 
 return [
     'errors' => [
+        'provider_credential_required' => 'Saisissez une clé d’authentification DeepL avant d’activer ce prestataire.',
+        'provider_storage_unavailable' => 'Les paramètres du prestataire sont temporairement indisponibles.',
         'import_invalid' => 'Les données d’importation sont invalides.',
         'unknown_key' => 'Clé de traduction inconnue.',
         'unsafe_content' => 'Utilisez du texte brut sans balisage dangereux.',
@@ -17,13 +19,35 @@ return [
         'fallback_cycle' => 'Les langues de repli ne peuvent pas former de cycle.',
         'invalid_translator' => 'Choisissez un compte de traducteur ou de réviseur.',
     ],
+    'machine' => [
+        'errors' => [
+            'budget_exceeded' => 'Le plafond de caractères est dépassé.',
+            'protected_revision' => 'Une révision existante révisée ou publiée est protégée.',
+            'provider_unavailable' => 'Le prestataire sélectionné est indisponible.',
+            'invalid_state' => 'Cette opération est indisponible dans cet état.',
+            'no_candidates' => 'Aucune traduction éligible n’a été trouvée.',
+            'unsupported_locale' => 'Le prestataire ne prend pas en charge cette langue.',
+            'unsafe_key' => 'Cette clé est hors du périmètre de traduction autorisé.',
+            'provider_error' => 'Le prestataire n’a pas pu traiter la demande.',
+            'invalid_output' => 'Le prestataire a renvoyé une traduction invalide.',
+            'source_changed' => 'Le texte source a changé après la confirmation.',
+            'revision_changed' => 'La traduction a changé après la confirmation.',
+            'not_in_memory' => 'Aucune correspondance révisée dans la mémoire de traduction.',
+            'invalid_parameters' => 'Les paramètres de traduction sont invalides.',
+        ],
+    ],
     'fields' => [
+        'provider_password' => 'Clé d’authentification DeepL',
         'text' => 'Traduction',
         'fallback' => 'Langue de repli',
         'localized_names' => 'Noms localisés',
     ],
     'settings' => [
         'terminology' => [
+            'include_similar' => 'Inclure les correspondances similaires',
+            'match' => 'Correspondance',
+            'exact_match' => 'Correspondance exacte',
+            'similar_match' => 'Correspondance similaire ({score} %)',
             'no_target' => 'Aucune langue cible n’est accessible à ce compte.',
             'details' => 'Détails du terme',
             'alternatives_display' => 'Autres traductions',

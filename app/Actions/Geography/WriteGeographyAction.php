@@ -43,6 +43,20 @@ final class WriteGeographyAction
         return $this->locations->detail($kind, $saved->getKey(), true);
     }
 
+    /** @param array<string, mixed> $labels */
+    public function publishNameTranslations(string $kind, int $id, array $labels): void
+    {
+        $model = SearchLocationsQuery::MODELS[$kind];
+        $record = $model::query()->lockForUpdate()->findOrFail($id);
+        $record->forceFill([
+            'labels' => $labels,
+            'search_aliases' => GeographyNames::aliases([
+                $record->name, $record->native_name, ...array_values(array_filter($labels, is_string(...))), ...($record->alternate_names ?? []),
+            ]),
+        ])->save();
+        DB::afterCommit(GeographyNames::invalidateCache(...));
+    }
+
     private function checkParents(string $kind, Model $record, array $data): void
     {
         if ($kind === 'country') {

@@ -2,6 +2,7 @@
 
 use App\Enums\Localization\TranslationPermission;
 use App\Enums\TranslationManagement\TranslationTransition;
+use App\Http\Controllers\TranslationManagement\TranslationAuditController;
 use App\Http\Controllers\TranslationManagement\TranslationWorkspaceController;
 use Illuminate\Support\Facades\Route;
 
@@ -9,6 +10,7 @@ Route::prefix('translation-workspace')->name('translation-workspace.')->group(fu
     Route::middleware('can:'.TranslationPermission::View->value)->group(function (): void {
         Route::get('/', [TranslationWorkspaceController::class, 'index'])->name('index');
         Route::get('/overview', [TranslationWorkspaceController::class, 'overview'])->name('overview');
+        Route::get('/audit', TranslationAuditController::class)->name('audit');
         Route::get('/history', [TranslationWorkspaceController::class, 'history'])->name('history');
         Route::get('/enums', [TranslationWorkspaceController::class, 'enumGroups'])->name('enums.index');
         Route::get('/enums/{group}', [TranslationWorkspaceController::class, 'enumGroup'])

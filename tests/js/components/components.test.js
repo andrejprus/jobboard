@@ -30,11 +30,44 @@ describe('JobCard', () => {
         expect(wrapper.classes()).toContain('group');
     });
 
-    it('shows the company logo and a salary placeholder', async () => {
-        const job = makeJob({ salary_range: null, company: { id: 1, name: 'Logo Inc', logo: '/logo.png' } });
+    it('falls back to a monogram and leaves unverified and unpaid cards free of badges', async () => {
+        const job = makeJob({ salary_range: null, company: { id: 1, name: 'Logo Inc', logo: '/logo.png', verified: false } });
         const { wrapper } = await mountPage(JobCard, { props: { job } });
         expect(wrapper.find('img').attributes('src')).toBe('/logo.png');
-        expect(wrapper.text()).toContain('Salary not specified');
+        await wrapper.get('img').trigger('error');
+        expect(wrapper.get('.ui-avatar').text()).toBe('LI');
+        expect(wrapper.text()).not.toMatch(/unverified|verified/i);
+        expect(wrapper.find('[data-test="job-salary"]').exists()).toBe(false);
+    });
+
+    it('shows the existing application instead of the apply action and keeps controls independent', async () => {
+        const job = makeJob({ company: { id: 1, name: 'Logo Inc', verified: true } });
+        const { wrapper } = await mountPage(JobCard, { props: {
+            job, favorite: true, showApply: true, application: { id: 42, status: 'interview' },
+        } });
+        expect(wrapper.get('[data-test="job-application-status"]').text()).toContain('Interview');
+        expect(wrapper.get('[data-test="job-apply"]').text()).toBe('View application');
+        expect(wrapper.text()).toContain('Verified');
+        expect(wrapper.find('a button, a a, button a, button button').exists()).toBe(false);
+        await wrapper.get('[data-test="job-favorite"]').trigger('click');
+        expect(wrapper.emitted('favorite')).toHaveLength(1);
+    });
+
+    it('sends guests to sign in only for applications submitted on the platform', async () => {
+        const job = makeJob();
+        const { wrapper } = await mountPage(JobCard, { props: {
+            job, favoriteLink: { name: 'login' }, showApply: true,
+        } });
+        const apply = wrapper.get('[data-test="job-apply"]');
+        expect(apply.text()).toBe('Log in to apply');
+        const redirect = new URL(apply.attributes('href'), 'https://jobboard.test');
+        expect(redirect.pathname).toBe('/login');
+        expect(redirect.searchParams.get('redirect')).toBe('/jobs/senior-laravel-developer#apply');
+        await wrapper.setProps({ job: { ...job, card: { external_application: true } } });
+        expect(apply.text()).toBe('Apply on the company website');
+        expect(apply.attributes('href')).toBe('/jobs/senior-laravel-developer#apply');
+        await wrapper.setProps({ job: { ...job, card: { application_deadline_passed: true } } });
+        expect(wrapper.find('[data-test="job-apply"]').exists()).toBe(false);
     });
 
     it('regression: job card adds an ellipsis only when the description was cut', async () => {

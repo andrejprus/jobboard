@@ -1,4 +1,5 @@
-import type { AdminDashboardResponse, ContactMessagePage, ContactMessageResponse } from '@/types/openapi.generated';
+import type { AdminDashboardResponse, ContactMessagePage, ContactMessageResponse, PlatformContentDraftInput,
+    PlatformContentRevisionPage, PlatformContentRevisionResponse, PlatformContentTransitionInput } from '@/types/openapi.generated';
 import { adminApi } from '@/api/admin';
 import type { RequestOptions } from '@/api/client';
 
@@ -56,8 +57,14 @@ export const loadTranslation = (locale: string, ...request: [options?: RequestOp
 export const publishTranslation = (locale: string, ...request: [input: { entries: Record<string, string> }, options?: RequestOptions]) =>
     adminApi.put(`/translations/${locale}`, ...request);
 
-export const saveContent = (slug: string, locale: string, ...request: [input?: unknown, options?: RequestOptions]) =>
-    adminApi.put(`/content/${slug}/${locale}`, ...request);
+export const contentRevisions = (slug: string, locale: string, options?: RequestOptions) =>
+    adminApi.get<PlatformContentRevisionPage>(`/content/${encodeURIComponent(slug)}/${encodeURIComponent(locale)}/revisions`, { ...options, cache: false });
+
+export const saveContentDraft = (slug: string, locale: string, input: PlatformContentDraftInput, options?: RequestOptions) =>
+    adminApi.put<PlatformContentRevisionResponse>(`/content/${encodeURIComponent(slug)}/${encodeURIComponent(locale)}/draft`, input, options);
+
+export const transitionContent = (slug: string, locale: string, operation: string, input: PlatformContentTransitionInput, options?: RequestOptions) =>
+    adminApi.post<PlatformContentRevisionResponse>(`/content/${encodeURIComponent(slug)}/${encodeURIComponent(locale)}/revisions/${encodeURIComponent(operation)}`, input, options);
 
 export const saveManagedLanguage = (locale: string, ...request: [input?: unknown, options?: RequestOptions]) =>
     adminApi.put(`/languages/${locale}`, ...request);

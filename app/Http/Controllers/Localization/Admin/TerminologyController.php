@@ -15,6 +15,8 @@ use App\Http\Resources\Support\CompactPageCollection;
 use App\Models\Localization\GlossaryEntry;
 use App\Queries\Localization\TerminologyQuery;
 use App\Queries\TranslationManagement\TranslationMemoryQuery;
+use App\Services\Localization\TranslationAccess;
+use App\Services\TranslationManagement\TranslationCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -27,14 +29,27 @@ final class TerminologyController
             ->response()->header('Cache-Control', 'private, no-store');
     }
 
-    public function glossary(ListTerminologyRequest $request, TerminologyQuery $query): JsonResponse
+    public function glossary(ListTerminologyRequest $request, TerminologyQuery $query, TranslationCatalog $catalog): JsonResponse
     {
+        $actor = $request->user();
+        $locale = $request->validated('target_locale');
+        $sourceKey = $request->validated('source_key');
+        $sourceText = null;
+        if ($sourceKey !== null) {
+            TranslationAccess::assert($actor, $locale);
+            $definition = $catalog->definition($sourceKey);
+            abort_if($definition === null, 404);
+            TranslationAccess::assert($actor, $locale, $definition->domain->value);
+            $sourceText = $definition->sourceText;
+        }
+
         $page = $query->glossary(
-            $request->user(),
-            $request->validated('target_locale'),
+            $actor,
+            $locale,
             $request->validated('source_locale'),
             $request->validated('q'),
             $request->pageNumber(),
+            $sourceText,
         );
 
         return (new CompactPageCollection($page, TerminologyGlossaryResource::class))->response()->header('Cache-Control', 'private, no-store');
@@ -67,6 +82,7 @@ final class TerminologyController
             $request->validated('target_locale'),
             $request->validated('source_text'),
             $domain === null ? null : TranslationDomain::from($domain),
+            $request->safe()->boolean('include_similar'),
         );
 
         return TerminologyMemoryResource::collection($results)->response()->header('Cache-Control', 'private, no-store');

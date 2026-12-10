@@ -469,7 +469,12 @@ return [
         'xlsx' => ['label' => 'XLSX'],
         'zip' => ['label' => 'ZIP'],
     ],
+    'dictionary_translation_field' => [
+        'name' => ['label' => 'Nosaukums'],
+        'description' => ['label' => 'Apraksts'],
+    ],
     'translation_domain' => [
+        'dictionaries' => ['label' => 'Uzziņu datu tulkojumi'],
         'frontend' => ['label' => 'Tīmekļa saskarne'],
         'backend' => ['label' => 'Servera lietotne'],
         'shared' => ['label' => 'Kopīgie ziņojumi'],
@@ -503,6 +508,23 @@ return [
         'imported' => ['label' => 'Importēts'],
         'machine_translation' => ['label' => 'Mašīntulkošana'],
         'translation_memory' => ['label' => 'Tulkošanas atmiņa'],
+    ],
+    'translation_provider' => [
+        'memory' => ['label' => 'Tulkošanas atmiņa'],
+        'deepl' => ['label' => 'DeepL'],
+    ],
+    'translation_task_status' => [
+        'preview' => ['label' => 'Priekšskatījums'],
+        'ready' => ['label' => 'Gatavs'],
+        'processing' => ['label' => 'Apstrādē'],
+        'paused' => ['label' => 'Pauzēts'],
+        'completed' => ['label' => 'Pabeigts'],
+        'failed' => ['label' => 'Neizdevās'],
+    ],
+    'translation_task_selection' => [
+        'missing' => ['label' => 'Trūkstošie'],
+        'outdated' => ['label' => 'Novecojušie'],
+        'selected' => ['label' => 'Atlasītās atslēgas'],
     ],
     'translation_status' => [
         'missing' => ['label' => 'Trūkst'],

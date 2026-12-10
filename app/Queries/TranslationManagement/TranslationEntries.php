@@ -83,6 +83,16 @@ final class TranslationEntries
         return ['locale' => $locale, 'version' => $version->version ?? 0, 'entries' => $entries];
     }
 
+    /** @return Collection<string, TranslationEntry> */
+    public function auditRecords(User $actor, string $locale, ?TranslationDomain $domain): Collection
+    {
+        TranslationAccess::assert($actor, $locale, $domain?->value);
+        $this->languages->requireAvailable($locale);
+
+        return $this->records($actor, $locale)
+            ->filter(static fn (TranslationEntry $entry): bool => $domain === null || $entry->definition->domain === $domain);
+    }
+
     /**
      * The caller resolves the language and domain grants before requesting registry keys.
      *

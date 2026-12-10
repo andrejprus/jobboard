@@ -28,7 +28,7 @@ export function routeLanguageGroups(route: Pick<RouteLocationNormalized, 'name' 
     const audience = typeof route.meta.cabinet === 'string' ? dashboards[route.meta.cabinet] : undefined;
     const page = audience ?? (typeof route.name === 'string' ? publicGroups[route.name] : undefined) ?? ['auth', 'geography'];
 
-    const enumRoutes = ['admin.translations', 'admin.users', 'admin.languages', 'admin.translation-terminology'];
+    const enumRoutes = ['admin.translations', 'admin.users', 'admin.languages', 'admin.translation-terminology', 'admin.translation-dictionaries', 'admin.content'];
     const enumGroups = typeof route.name === 'string' && enumRoutes.includes(route.name) ? ['enums'] : [];
 
     return [...new Set([...common, ...page, ...(route.name === 'candidate.jobs' ? jobSearchGroups : []), ...enumGroups])];

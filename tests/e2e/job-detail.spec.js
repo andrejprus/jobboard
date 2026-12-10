@@ -14,7 +14,11 @@ test('a vacancy presents its sections, related vacancies and mobile actions', as
 
     const breadcrumbs = page.getByRole('navigation', { name: 'Vacancy navigation' });
     await expect(breadcrumbs.getByText(job.title)).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByTestId('job-detail-header').getByText('Vilnius, Lithuania')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Responsibilities' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Salary and compensation' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Work schedule' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Work format' })).toBeVisible();
     await expect(page.getByText('Monday to Friday')).toBeVisible();
     await expect(page.getByText('C1', { exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'hiring@example.test' })).toBeVisible();
@@ -65,4 +69,20 @@ test('a vacancy presents its sections, related vacancies and mobile actions', as
     const accessibility = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(accessibility.violations).toEqual([]);
+});
+
+test('a vacancy deep link focuses the sign-in action for a report on a narrow screen', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const answer = await page.request.get('/api/v1/public/jobs?q=Platform+Engineer+E2E');
+    expect(answer.ok()).toBe(true);
+    const { data: [job] } = await answer.json();
+    const path = '/jobs/' + job.slug + '#report';
+    await page.goto(path);
+    const report = page.getByRole('link', { name: 'Report vacancy', exact: true });
+    await expect(report).toBeFocused();
+    const link = new URL(await report.getAttribute('href'), page.url());
+    expect(link.searchParams.get('redirect')).toBe(path);
+    await expect(page.getByTestId('guest').getByRole('link', { name: 'Register', exact: true })).toBeVisible();
+    await expect(page.getByTestId('job-mobile-apply')).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });

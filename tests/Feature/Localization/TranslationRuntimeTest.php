@@ -13,6 +13,19 @@ final class TranslationRuntimeTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_public_localization_operates_during_a_deployment_with_the_previous_language_schema(): void
+    {
+        $migration = require database_path('migrations/2026_12_24_020100_extend_translation_languages_and_access.php');
+        $migration->down();
+
+        $this->getJson('/api/v1/public/languages', ['Accept-Language' => 'lt'])
+            ->assertOk()->assertHeader('Content-Language', 'lt')->assertJsonPath('data.0.code', 'en');
+        $response = $this->getJson('/api/v1/public/translations/lt?groups[]=navigation');
+        $response->assertOk()->assertJsonPath('data.locale', 'lt');
+        $this->assertSame('Prisijungti', $response->json('data.entries')['navigation.login']);
+        $this->getJson('/api/v1/public/translations-manifest/lt?groups[]=navigation')->assertOk();
+    }
+
     public function test_lithuanian_files_precede_an_english_override_and_overrides_are_locale_specific(): void
     {
         $languages = app(ManagedLanguage::class);
@@ -40,6 +53,38 @@ final class TranslationRuntimeTest extends TestCase
         $this->getJson($url, ['If-None-Match' => $etag])->assertOk()->assertJsonPath('data.version', 1);
         $entries = $this->getJson('/api/v1/public/translations/lt?groups[]=navigation')->assertOk()->json('data.entries');
         $this->assertSame('Skelbiami darbai', $entries['navigation.public.jobs']);
+    }
+
+    public function test_grouped_plural_provenance_revalidates_even_when_the_local_publication_has_identical_text(): void
+    {
+        DB::table('managed_languages')->insert([
+            'code' => 'de-CH', 'name' => 'Deutsch (Schweiz)', 'active' => true, 'fallback_locale' => 'fr',
+        ]);
+        $key = 'notifications.unreadCount';
+        $dictionary = '/api/v1/public/translations/de-CH?groups[]=notifications';
+        $manifest = '/api/v1/public/translations-manifest/de-CH?groups[]=notifications';
+        $fallback = $this->getJson($dictionary)->assertOk();
+        $this->assertSame([$key => 'fr'], array_intersect_key($fallback->json('data.plural_locales') ?? [], [$key => true]));
+        $text = $fallback->json('data.entries')[$key];
+        $first = $this->getJson($manifest)->assertOk();
+        $etag = $first->headers->get('ETag');
+        $this->getJson($manifest, ['If-None-Match' => $etag])->assertNoContent(304);
+
+        $this->actingAs($this->admin());
+        $input = ['locale' => 'de-CH', 'key' => $key, 'expected_revision' => 0];
+        $workspace = '/api/v1/admin/translation-workspace';
+        $this->putJson($workspace.'/drafts', $input + ['text' => $text])->assertOk();
+        foreach (['review' => 1, 'approve' => 2, 'publish' => 3] as $transition => $revision) {
+            $this->postJson($workspace.'/'.$transition, [...$input, 'expected_revision' => $revision])->assertOk();
+        }
+
+        $fresh = $this->getJson($dictionary)->assertOk();
+        $this->assertSame($text, $fresh->json('data.entries')[$key]);
+        $this->assertArrayNotHasKey($key, $fresh->json('data.plural_locales') ?? []);
+        $updated = $this->getJson($manifest, ['If-None-Match' => $etag])->assertOk();
+        $this->assertNotSame($first->json('data.groups.0.revision'), $updated->json('data.groups.0.revision'));
+        $this->getJson('/api/v1/public/translations/de-CH')->assertOk()->assertJsonMissingPath('data.plural_locales');
+        $this->getJson('/api/v1/public/translations/de-CH?groups[]=navigation')->assertOk()->assertJsonMissingPath('data.plural_locales');
     }
 
     public function test_language_manager_persists_metadata_and_protects_fallbacks_and_activation(): void

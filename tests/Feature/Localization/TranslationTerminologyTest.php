@@ -4,6 +4,7 @@ namespace Tests\Feature\Localization;
 
 use App\Enums\Identity\AdminLevel;
 use App\Enums\TranslationManagement\TranslationDomain;
+use App\Services\TranslationManagement\Providers\MemoryProvider;
 use App\Services\TranslationManagement\TranslationCatalog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -86,6 +87,79 @@ final class TranslationTerminologyTest extends TestCase
         $this->postJson(self::API.'/memory', $lookup)->assertOk()->assertJsonCount(0, 'data');
     }
 
+    public function test_similar_memory_is_opt_in_and_sorts_exact_matches_before_newer_reviews(): void
+    {
+        $this->actingAs($this->admin());
+        $similar = 'auth.findJob';
+        $this->reviewed(self::KEY, 'Raskite skelbimus');
+        $this->reviewed($similar, 'Raskite darbą');
+        $input = ['target_locale' => 'lt', 'source_text' => 'Find Jobs', 'domain' => TranslationDomain::Frontend->value];
+
+        $this->postJson(self::API.'/memory', $input)->assertOk()->assertJsonCount(1, 'data')->assertJsonMissingPath('data.0.match');
+        $optIn = $input + ['include_similar' => true];
+        $response = $this->postJson(self::API.'/memory', $optIn)->assertOk()->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.key', self::KEY)->assertJsonPath('data.0.match', 'exact')->assertJsonPath('data.0.score', 100)
+            ->assertJsonPath('data.1.key', $similar)->assertJsonPath('data.1.match', 'similar')->assertJsonPath('data.1.target_text', 'Raskite darbą');
+        $this->assertLessThan(100, $response->json('data.1.score'));
+        $this->postJson(self::API.'/memory', [...$optIn, 'include_similar' => 'invalid'])->assertUnprocessable();
+        $this->postJson(self::API.'/memory', [...$optIn, 'source_text' => str_repeat('Find Jobs ', 40)])
+            ->assertOk()->assertJsonCount(0, 'data');
+        $this->postJson(self::API.'/memory', [...$optIn, 'target_locale' => 'de'])->assertOk()->assertJsonCount(0, 'data');
+
+        $translator = $this->admin(AdminLevel::Translator);
+        $this->grant($translator->id, 'lt', TranslationDomain::Validation);
+        $this->actingAs($translator)->postJson(self::API.'/memory', $optIn)->assertForbidden();
+        $this->postJson(self::API.'/memory', [...$optIn, 'domain' => null])->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    public function test_similar_memory_does_not_fall_back_to_older_review_after_new_review_is_outdated_or_rejected(): void
+    {
+        $actor = $this->admin();
+        $this->actingAs($actor);
+        $key = 'auth.findJob';
+        $this->reviewed($key, 'Ankstesnis vertimas');
+        $requested = app(TranslationCatalog::class)->definition(self::KEY);
+        $automatic = app(MemoryProvider::class)->translate($actor, 'lt', [self::KEY => $requested]);
+        $this->assertNull($automatic->results[self::KEY]->text);
+        $this->assertSame('not_in_memory', $automatic->results[self::KEY]->code);
+        $draft = ['locale' => 'lt', 'key' => $key, 'expected_revision' => 3];
+        $this->putJson('/api/v1/admin/translation-workspace/drafts', $draft + ['text' => 'Naujas vertimas'])->assertOk();
+        $lookup = ['target_locale' => 'lt', 'source_text' => 'Find Jobs', 'include_similar' => true];
+        $this->postJson(self::API.'/memory', $lookup)->assertOk()->assertJsonPath('data.0.target_text', 'Ankstesnis vertimas');
+        $this->postJson('/api/v1/admin/translation-workspace/review', [...$draft, 'expected_revision' => 4])->assertOk();
+        $this->postJson('/api/v1/admin/translation-workspace/approve', [...$draft, 'expected_revision' => 5])->assertOk();
+        $this->postJson(self::API.'/memory', $lookup)->assertOk()->assertJsonPath('data.0.target_text', 'Naujas vertimas');
+
+        $latestReview = DB::table('translation_revisions')->where('key', $key)->where('revision', 6);
+        $latestReview->update(['source_hash' => str_repeat('0', 64)]);
+        $this->postJson(self::API.'/memory', $lookup)->assertOk()->assertJsonCount(0, 'data');
+        $latestReview->update(['source_hash' => app(TranslationCatalog::class)->definition($key)->sourceHash()]);
+        $this->postJson('/api/v1/admin/translation-workspace/reject', [...$draft, 'expected_revision' => 6])->assertOk();
+        $this->postJson(self::API.'/memory', $lookup)->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    public function test_glossary_matches_whole_terms_for_a_catalog_key_in_the_allowed_domain(): void
+    {
+        $this->actingAs($this->admin());
+        $key = 'jobs.search.total';
+        foreach ([
+            ['source_locale' => 'en', 'source_term' => 'Vacancies', 'preferred_translation' => 'Laisvos darbo vietos'],
+            ['source_locale' => 'en', 'source_term' => 'Vacanc', 'preferred_translation' => 'Dalinis sutapimas'],
+            ['source_locale' => 'de', 'source_term' => 'Vacancies', 'preferred_translation' => 'Kitos kalbos įrašas'],
+        ] as $entry) {
+            $this->postJson(self::API.'/glossary', $entry + ['target_locale' => 'lt', 'context' => 'Search'])
+                ->assertCreated();
+        }
+        $context = self::API.'/glossary?target_locale=lt&source_key='.$key;
+        $this->getJson($context)->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.preferred_translation', 'Laisvos darbo vietos');
+        $this->getJson(self::API.'/glossary?target_locale=lt&source_key=jobs.unknownFixture')->assertNotFound();
+
+        $translator = $this->admin(AdminLevel::Translator);
+        $this->grant($translator->id, 'lt', TranslationDomain::Emails);
+        $this->actingAs($translator)->getJson($context)->assertForbidden();
+    }
+
     private function grant(int $userId, string $locale, TranslationDomain $domain): void
     {
         DB::table('translator_grants')->insert([
@@ -93,5 +167,14 @@ final class TranslationTerminologyTest extends TestCase
             'locales' => json_encode([$locale], JSON_THROW_ON_ERROR),
             'domains' => json_encode([$domain->value], JSON_THROW_ON_ERROR),
         ]);
+    }
+
+    private function reviewed(string $key, string $text): void
+    {
+        $entry = ['locale' => 'lt', 'key' => $key];
+        $workspace = '/api/v1/admin/translation-workspace';
+        $this->putJson($workspace.'/drafts', $entry + ['expected_revision' => 0, 'text' => $text])->assertOk();
+        $this->postJson($workspace.'/review', $entry + ['expected_revision' => 1])->assertOk();
+        $this->postJson($workspace.'/approve', $entry + ['expected_revision' => 2])->assertOk();
     }
 }

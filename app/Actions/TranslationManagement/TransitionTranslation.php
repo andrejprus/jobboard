@@ -58,7 +58,7 @@ final class TransitionTranslation
         });
     }
 
-    private function apply(User $actor, TranslationEntry $entry, TranslationTransition $transition, TranslationTransitionData $data): TranslationRevision
+    public function apply(User $actor, TranslationEntry $entry, TranslationTransition $transition, TranslationTransitionData $data, ?string $sourceHash = null): TranslationRevision
     {
         if ($transition === TranslationTransition::Reset) {
             $status = $entry->shippedText === null ? TranslationStatus::Missing : TranslationStatus::Published;
@@ -91,6 +91,6 @@ final class TransitionTranslation
             default => $latest->reviewer_id,
         };
 
-        return $this->writes->append($actor, $entry, $text, $status, $latest->source, $data->comment, $reviewer);
+        return $this->writes->append($actor, $entry, $text, $status, $latest->source, $data->comment, $reviewer, $sourceHash);
     }
 }

@@ -1,10 +1,14 @@
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { compareCatalogs, loadFrontendCatalogs, phpCatalogs, phpFrontendEntries } from './catalogs.mjs';
 import { scanFrontend } from './frontend.mjs';
 
 const { values } = parseArgs({
-    options: { root: { type: 'string' }, report: { type: 'boolean' }, php: { type: 'boolean' } },
+    options: {
+        root: { type: 'string' }, report: { type: 'boolean' }, php: { type: 'boolean' },
+        'write-usage': { type: 'boolean' }, 'check-usage': { type: 'boolean' },
+    },
 });
 const root = values.root ? path.resolve(values.root) : path.resolve(import.meta.dirname, '../..');
 const frontend = path.join(root, 'resources/js');
@@ -12,10 +16,14 @@ const errors = [];
 const findings = [];
 const catalogs = loadFrontendCatalogs(path.join(frontend, 'localization/locales'), errors);
 const coverage = {};
+let phpReferences = {};
+let phpSource = {};
 
-if (values.php) {
+if (values.php || values['write-usage'] || values['check-usage']) {
     try {
         const php = phpCatalogs(root);
+        phpReferences = php.references;
+        phpSource = php.catalogs.en ?? {};
         for (const [locale, messages] of Object.entries(php.catalogs)) {
             const frontendMessages = catalogs.get(locale);
             if (!frontendMessages) continue;
@@ -30,7 +38,43 @@ if (values.php) {
 }
 
 coverage.vue = compareCatalogs(catalogs, errors, findings);
-coverage.references = scanFrontend(root, frontend, catalogs.get('en') ?? new Map(), errors, findings);
+const english = catalogs.get('en') ?? new Map();
+const { usage, ...referenceCounts } = scanFrontend(root, frontend, english, errors, findings);
+coverage.references = referenceCounts;
+
+if ((values['write-usage'] || values['check-usage']) && errors.length === 0) {
+    const keys = new Set([...Object.keys(phpSource), ...Object.keys(phpReferences), ...english.keys()]);
+    const eligible = findings.filter(({ code, pattern }) => code === 'dynamic-reference' && /^(?:[\w-]+::)?[a-z][\w-]*\.[\w.*-]*\*/i.test(pattern));
+    const patterns = eligible.map(({ pattern, file, line }) => ({
+        match: new RegExp(`^${pattern.split('*').map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`),
+        location: { file, line, kind: 'dynamic' },
+    }));
+    const references = {};
+    for (const key of [...keys].sort()) {
+        const observed = [...(usage.get(key) ?? []), ...(phpReferences[key] ?? [])];
+        for (const { match, location } of patterns) {
+            if (match.test(key)) observed.push(location);
+        }
+        if (observed.length === 0) continue;
+
+        const unique = new Map(observed.map((item) => [`${item.file}:${item.line}:${item.kind}`, item]));
+        const importance = { static: 0, group: 1, dynamic: 2 };
+        references[key] = [...unique.values()].sort((a, b) => importance[a.kind] - importance[b.kind]
+            || (a.file < b.file ? -1 : a.file > b.file ? 1 : a.line - b.line)).slice(0, 20);
+    }
+
+    const generated = JSON.stringify({ schema: 1, references }) + '\n';
+    const relative = 'resources/localization/translation-usage.json';
+    const destination = path.join(root, relative);
+    if (values['write-usage']) {
+        mkdirSync(path.dirname(destination), { recursive: true });
+        const temporary = `${destination}.${process.pid}.tmp`;
+        writeFileSync(temporary, generated);
+        renameSync(temporary, destination);
+    } else if (!existsSync(destination) || readFileSync(destination, 'utf8') !== generated) {
+        errors.push({ code: 'stale-usage-registry', file: relative });
+    }
+}
 
 const totals = (items) => Object.fromEntries([...items.reduce((counts, { code }) =>
     counts.set(code, (counts.get(code) ?? 0) + 1), new Map())].sort(([left], [right]) => left.localeCompare(right)));

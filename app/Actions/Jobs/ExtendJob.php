@@ -3,12 +3,12 @@
 namespace App\Actions\Jobs;
 
 use App\Enums\Jobs\JobCommand;
-
 use App\Exceptions\ApiProblem;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use App\Services\Jobs\JobWrites;
+use App\Support\Jobs\ApplicationDeadline;
 use Carbon\CarbonInterface;
 
 final readonly class ExtendJob
@@ -24,7 +24,8 @@ final readonly class ExtendJob
 
             if ($form = JobFormDetails::forJob($current)) {
                 $details = $form->data;
-                if (array_key_exists('expires_on', $details)) {
+                $deadline = $details['conditions']['application_deadline'] ?? null;
+                if (array_key_exists('expires_on', $details) || ($deadline !== null && ! ApplicationDeadline::isDateOnly($deadline))) {
                     $details['expires_on'] = $expiresAt->toDateString();
                 } else {
                     $details['conditions']['application_deadline'] = $expiresAt->toDateString();

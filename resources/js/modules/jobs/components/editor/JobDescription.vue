@@ -1,0 +1,54 @@
+<script setup lang="ts">
+import { FormMultiSelect, FormRichTextEditor, FormTextarea } from '@/components/forms';
+import { UiHeading } from '@/components/ui';
+import JobField from '@/components/jobs/JobField.vue';
+import JobTextList from '@/components/jobs/JobTextList.vue';
+import { useLanguageStore } from '@/stores/language';
+import type { JobEditorOptions } from '../../types/editor';
+import { documentText, jobDescriptionLimits, optionRows, taskLists } from '../../schemas/jobFormFields';
+
+type RichText = Record<string, unknown> | string;
+type DescriptionFields = Record<keyof typeof taskLists, string[]> & {
+    summary: string;
+    description: RichText;
+    benefit_codes: string[];
+    hiring_process: string;
+    hiring_process_document: RichText | null;
+};
+defineProps<{ form: DescriptionFields; options: JobEditorOptions; errors: Record<string, string[]> }>();
+const emit = defineEmits<{ change: [fields: Partial<DescriptionFields>] }>();
+const { text: t } = useLanguageStore();
+
+function updateHiringProcess(value: RichText) {
+    emit('change', { hiring_process_document: value, hiring_process: documentText(value).trim() });
+}
+
+function updateList(field: keyof typeof taskLists | 'benefit_codes', value: unknown) {
+    if (Array.isArray(value) && value.every((item) => typeof item === 'string')) emit('change', { [field]: value });
+}
+</script>
+
+<template>
+  <section class="grid gap-4">
+    <UiHeading as="h2" size="md">{{ t('jobForm.ui.vacancy-description') }}</UiHeading>
+    <JobField :model-value="form.summary" name="summary" :label="t('jobForm.ui.summary')" :errors="errors"
+      :control="FormTextarea" :rows="3" :maxlength="jobDescriptionLimits.summary"
+      @update:model-value="(value) => typeof value === 'string' && emit('change', { summary: value })" />
+    <JobField name="description" :label="t('editor.description')" :description="t('editor.descriptionHint')" :errors="errors" required>
+      <FormRichTextEditor :model-value="form.description" format="json" @update:model-value="emit('change', { description: $event })" />
+    </JobField>
+    <JobField v-if="options.references.benefits?.length || form.benefit_codes.length" :model-value="form.benefit_codes" name="benefit_codes"
+      :label="t('company.public.field.benefits')" :errors="errors" :control="FormMultiSelect"
+      :options="optionRows(options.references.benefits, 'code', form.benefit_codes)" @update:model-value="updateList('benefit_codes', $event)" />
+    <div class="grid gap-4 sm:grid-cols-2">
+      <JobField v-for="(labelKey, name) in taskLists" :key="name" :name="name" :label="t(labelKey)"
+        :description="t('jobForm.requirements.listHint')" :errors="errors">
+        <JobTextList :model-value="form[name]" @update:model-value="updateList(name, $event)" />
+      </JobField>
+    </div>
+    <JobField name="hiring_process_document" :label="t('editor.hiringProcess')" :errors="errors">
+      <FormRichTextEditor format="json" :model-value="form.hiring_process_document ?? form.hiring_process"
+        @update:model-value="updateHiringProcess" />
+    </JobField>
+  </section>
+</template>

@@ -89,7 +89,9 @@ async function logout() {
 
       <nav :aria-label="language.text('navigation.adminArea', copy.layout.navLabel)" class="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
         <section v-for="section in sections" :key="section.id" class="admin-sidebar__section workspace-nav-section" :data-section="section.id">
-          <h2 class="admin-sidebar__heading workspace-nav-heading px-2">{{ language.text('navigation.admin.section.' + section.id, section.label) }}</h2>
+          <h2 class="admin-sidebar__heading workspace-nav-heading px-2">
+            {{ section.labelKey ? language.text(section.labelKey) : language.text('navigation.admin.section.' + section.id, section.label) }}
+          </h2>
           <ul role="list">
             <li v-for="item in section.items" :key="item.id">
               <RouterLink v-slot="{ href, navigate }" :to="item.to" custom>

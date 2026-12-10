@@ -18,6 +18,7 @@ final class ListTerminologyRequest extends PageRequest
             'target_locale' => FluentRule::string()->required()->regex(Fields::LOCALE_PATTERN)->exists('managed_languages', 'code'),
             'source_locale' => FluentRule::string()->nullable()->regex(Fields::LOCALE_PATTERN)->exists('managed_languages', 'code'),
             'q' => FluentRule::string()->nullable()->max(200),
+            'source_key' => FluentRule::string()->nullable()->max(200),
         ];
     }
 }

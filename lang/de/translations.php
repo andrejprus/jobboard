@@ -2,6 +2,8 @@
 
 return [
     'errors' => [
+        'provider_credential_required' => 'Geben Sie einen DeepL-Authentifizierungsschlüssel ein, bevor Sie den Anbieter aktivieren.',
+        'provider_storage_unavailable' => 'Die Anbietereinstellungen sind vorübergehend nicht verfügbar.',
         'import_invalid' => 'Ungültige Importdaten.',
         'unknown_key' => 'Unbekannter Übersetzungsschlüssel.',
         'unsafe_content' => 'Verwenden Sie sicheren Klartext.',
@@ -17,13 +19,35 @@ return [
         'fallback_cycle' => 'Ersatzsprachen dürfen keinen Zyklus bilden.',
         'invalid_translator' => 'Wählen Sie ein Konto für Übersetzung oder Prüfung.',
     ],
+    'machine' => [
+        'errors' => [
+            'budget_exceeded' => 'Das Zeichenlimit wurde überschritten.',
+            'protected_revision' => 'Eine vorhandene geprüfte oder veröffentlichte Fassung ist geschützt.',
+            'provider_unavailable' => 'Der gewählte Anbieter ist nicht verfügbar.',
+            'invalid_state' => 'Dieser Vorgang ist im aktuellen Zustand nicht verfügbar.',
+            'no_candidates' => 'Keine geeigneten Übersetzungen gefunden.',
+            'unsupported_locale' => 'Der Anbieter unterstützt diese Sprache nicht.',
+            'unsafe_key' => 'Dieser Schlüssel liegt außerhalb des erlaubten Übersetzungsbereichs.',
+            'provider_error' => 'Der Anbieter konnte die Anfrage nicht abschließen.',
+            'invalid_output' => 'Der Anbieter hat eine ungültige Übersetzung zurückgegeben.',
+            'source_changed' => 'Der Ausgangstext hat sich nach der Bestätigung geändert.',
+            'revision_changed' => 'Die Übersetzung hat sich nach der Bestätigung geändert.',
+            'not_in_memory' => 'Im Übersetzungsspeicher wurde keine geprüfte Entsprechung gefunden.',
+            'invalid_parameters' => 'Die Übersetzungsparameter sind ungültig.',
+        ],
+    ],
     'fields' => [
+        'provider_password' => 'DeepL-Authentifizierungsschlüssel',
         'text' => 'Übersetzung',
         'fallback' => 'Ersatzsprache',
         'localized_names' => 'Lokalisierte Namen',
     ],
     'settings' => [
         'terminology' => [
+            'include_similar' => 'Ähnliche Treffer einbeziehen',
+            'match' => 'Treffer',
+            'exact_match' => 'Genauer Treffer',
+            'similar_match' => 'Ähnlicher Treffer ({score} %)',
             'no_target' => 'Für dieses Konto sind keine Zielsprachen verfügbar.',
             'details' => 'Details zum Begriff',
             'alternatives_display' => 'Alternativen',

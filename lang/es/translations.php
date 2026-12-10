@@ -2,6 +2,8 @@
 
 return [
     'errors' => [
+        'provider_credential_required' => 'Introduce una clave de autenticación de DeepL antes de activar este proveedor.',
+        'provider_storage_unavailable' => 'La configuración del proveedor no está disponible temporalmente.',
         'import_invalid' => 'Los datos de importación no son válidos.',
         'unknown_key' => 'Clave de traducción desconocida.',
         'unsafe_content' => 'Use texto sin marcado inseguro.',
@@ -17,13 +19,35 @@ return [
         'fallback_cycle' => 'Los idiomas alternativos no pueden formar un ciclo.',
         'invalid_translator' => 'Seleccione una cuenta de traductor o revisor.',
     ],
+    'machine' => [
+        'errors' => [
+            'budget_exceeded' => 'Se ha superado el límite de caracteres.',
+            'protected_revision' => 'La revisión existente está protegida porque se ha revisado o publicado.',
+            'provider_unavailable' => 'El proveedor seleccionado no está disponible.',
+            'invalid_state' => 'Esta operación no está disponible en el estado actual.',
+            'no_candidates' => 'No se han encontrado traducciones aptas.',
+            'unsupported_locale' => 'El proveedor no admite este idioma.',
+            'unsafe_key' => 'Esta clave está fuera del ámbito de traducción permitido.',
+            'provider_error' => 'El proveedor no pudo completar la solicitud.',
+            'invalid_output' => 'El proveedor devolvió una traducción no válida.',
+            'source_changed' => 'El texto de origen cambió después de la confirmación.',
+            'revision_changed' => 'La traducción cambió después de la confirmación.',
+            'not_in_memory' => 'No se encontró una coincidencia revisada en la memoria de traducción.',
+            'invalid_parameters' => 'Los parámetros de traducción no son válidos.',
+        ],
+    ],
     'fields' => [
+        'provider_password' => 'Clave de autenticación de DeepL',
         'text' => 'Traducción',
         'fallback' => 'Idioma alternativo',
         'localized_names' => 'Nombres localizados',
     ],
     'settings' => [
         'terminology' => [
+            'include_similar' => 'Incluir coincidencias similares',
+            'match' => 'Coincidencia',
+            'exact_match' => 'Coincidencia exacta',
+            'similar_match' => 'Coincidencia similar ({score} %)',
             'no_target' => 'Esta cuenta no tiene idiomas de destino disponibles.',
             'details' => 'Detalles del término',
             'alternatives_display' => 'Alternativas',

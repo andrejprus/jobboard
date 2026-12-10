@@ -14,6 +14,9 @@
     @if (!empty($noIndex))
     <meta name="robots" content="noindex, follow" />
     @endif
+    @if (!empty($emailVerificationComplete))
+    <meta name="email-verification" content="complete" />
+    @endif
     @vite(['resources/css/app.css', 'resources/scss/app.scss', 'resources/js/app.js'])
   </head>
   <body>

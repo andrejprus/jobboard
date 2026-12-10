@@ -21,6 +21,8 @@ final class TranslationExchangeController
             TranslationExchangeFormat::from($request->validated('format')),
             $request->validated('file')->getPathname(),
             $request->safe()->boolean('dry_run'),
+            $request->validated('key_column'),
+            $request->validated('text_column'),
         );
 
         return (new TranslationImportResource($result))->response()->header('Cache-Control', 'private, no-store');

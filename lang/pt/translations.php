@@ -2,6 +2,8 @@
 
 return [
     'errors' => [
+        'provider_credential_required' => 'Introduza uma chave de autenticação DeepL antes de ativar este fornecedor.',
+        'provider_storage_unavailable' => 'As definições do fornecedor estão temporariamente indisponíveis.',
         'import_invalid' => 'Os dados de importação são inválidos.',
         'unknown_key' => 'Chave de tradução desconhecida.',
         'unsafe_content' => 'Utilize texto simples seguro.',
@@ -17,13 +19,35 @@ return [
         'fallback_cycle' => 'Os idiomas de recurso não podem formar um ciclo.',
         'invalid_translator' => 'Selecione uma conta de tradutor ou revisor.',
     ],
+    'machine' => [
+        'errors' => [
+            'budget_exceeded' => 'O limite de caracteres foi ultrapassado.',
+            'protected_revision' => 'Uma revisão já revista ou publicada está protegida.',
+            'provider_unavailable' => 'O fornecedor selecionado está indisponível.',
+            'invalid_state' => 'Esta operação não está disponível no estado atual.',
+            'no_candidates' => 'Não foram encontradas traduções elegíveis.',
+            'unsupported_locale' => 'O fornecedor não suporta este idioma.',
+            'unsafe_key' => 'Esta chave está fora do âmbito de tradução permitido.',
+            'provider_error' => 'O fornecedor não conseguiu concluir o pedido.',
+            'invalid_output' => 'O fornecedor devolveu uma tradução inválida.',
+            'source_changed' => 'O texto original mudou após a confirmação.',
+            'revision_changed' => 'A tradução mudou após a confirmação.',
+            'not_in_memory' => 'Não foi encontrada uma correspondência revista na memória de tradução.',
+            'invalid_parameters' => 'Os parâmetros de tradução são inválidos.',
+        ],
+    ],
     'fields' => [
+        'provider_password' => 'Chave de autenticação DeepL',
         'text' => 'Tradução',
         'fallback' => 'Idioma de recurso',
         'localized_names' => 'Nomes localizados',
     ],
     'settings' => [
         'terminology' => [
+            'include_similar' => 'Incluir correspondências semelhantes',
+            'match' => 'Correspondência',
+            'exact_match' => 'Correspondência exata',
+            'similar_match' => 'Correspondência semelhante ({score} %)',
             'no_target' => 'Esta conta não tem idiomas de destino disponíveis.',
             'details' => 'Detalhes do termo',
             'alternatives_display' => 'Alternativas',

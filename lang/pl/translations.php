@@ -2,6 +2,8 @@
 
 return [
     'errors' => [
+        'provider_credential_required' => 'Przed włączeniem dostawcy podaj klucz uwierzytelniający DeepL.',
+        'provider_storage_unavailable' => 'Ustawienia dostawcy są chwilowo niedostępne.',
         'import_invalid' => 'Nieprawidłowe dane importu.',
         'unknown_key' => 'Nieznany klucz tłumaczenia.',
         'unsafe_content' => 'Użyj bezpiecznego zwykłego tekstu.',
@@ -17,13 +19,35 @@ return [
         'fallback_cycle' => 'Języki zapasowe nie mogą tworzyć cyklu.',
         'invalid_translator' => 'Wybierz konto tłumacza lub recenzenta tłumaczeń.',
     ],
+    'machine' => [
+        'errors' => [
+            'budget_exceeded' => 'Przekroczono limit znaków.',
+            'protected_revision' => 'Istniejąca sprawdzona lub opublikowana wersja jest chroniona.',
+            'provider_unavailable' => 'Wybrany dostawca jest niedostępny.',
+            'invalid_state' => 'Operacja jest niedostępna w obecnym stanie.',
+            'no_candidates' => 'Nie znaleziono pasujących tłumaczeń.',
+            'unsupported_locale' => 'Dostawca nie obsługuje tego języka.',
+            'unsafe_key' => 'Klucz wykracza poza dozwolony zakres tłumaczeń.',
+            'provider_error' => 'Dostawca nie mógł wykonać żądania.',
+            'invalid_output' => 'Dostawca zwrócił nieprawidłowe tłumaczenie.',
+            'source_changed' => 'Tekst źródłowy zmienił się po potwierdzeniu.',
+            'revision_changed' => 'Tłumaczenie zmieniło się po potwierdzeniu.',
+            'not_in_memory' => 'W pamięci nie znaleziono sprawdzonego dopasowania.',
+            'invalid_parameters' => 'Parametry tłumaczenia są nieprawidłowe.',
+        ],
+    ],
     'fields' => [
+        'provider_password' => 'Klucz uwierzytelniający DeepL',
         'text' => 'Tłumaczenie',
         'fallback' => 'Język zapasowy',
         'localized_names' => 'Nazwy lokalizowane',
     ],
     'settings' => [
         'terminology' => [
+            'include_similar' => 'Uwzględnij podobne wyniki',
+            'match' => 'Dopasowanie',
+            'exact_match' => 'Dokładne dopasowanie',
+            'similar_match' => 'Podobne dopasowanie ({score}%)',
             'no_target' => 'Na tym koncie nie są dostępne żadne języki docelowe.',
             'details' => 'Szczegóły terminu',
             'alternatives_display' => 'Alternatywy',

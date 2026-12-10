@@ -14,13 +14,15 @@ import UiDataTable from '@/components/tables/UiDataTable.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { TranslationDomain, TranslationPermission } from '@/generated/enums';
 import { errorMessage } from '@/localization/apiErrors';
+import { formatNumber } from '@/localization/format';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { computed, onMounted, reactive, ref } from 'vue';
-import { terminologyApi, type Locale, type MemoryRow, type Term, type TermPage } from '../api/terminology';
+import { terminologyApi, type Locale, type MemoryRow, type MemorySearch, type Term, type TermPage } from '../api/terminology';
 import { useAdminQuery } from '../composables/useAdminQuery';
 
-const { text: t } = useLanguageStore();
+const language = useLanguageStore();
+const { text: t } = language;
 const auth = useAuthStore();
 const label = (key: string) => t(`translations.settings.terminology.${key}`);
 const canManage = computed(() => auth.can(TranslationPermission.ManageGlossary));
@@ -38,13 +40,17 @@ const termQuery = ref('');
 const page = ref(1);
 const text = ref('');
 const domain = ref<TranslationDomain | ''>('');
-const memoryInput = ref<{ target_locale: string; source_text: string; domain: TranslationDomain | null } | null>(null);
+const includeSimilar = ref(false);
+const memoryInput = ref<MemorySearch | null>(null);
 const results = useAdminQuery((signal: AbortSignal) => terminologyApi.glossary({ target_locale: target.value, q: termQuery.value, page: page.value }, signal));
 const resultMeta = computed(() => results.meta.value as TermPage['meta'] | null);
 const memory = useAdminQuery((signal: AbortSignal) => terminologyApi.memory(memoryInput.value!, signal));
 const memoryRows = computed(() => memoryInput.value?.target_locale === target.value ? (memory.data.value ?? []) as MemoryRow[] : []);
 const term = (row: unknown) => row as Term;
 const reviewed = (row: unknown) => row as MemoryRow;
+const memoryMatchLabel = (row: MemoryRow) => row.match === 'similar'
+    ? t('translations.settings.terminology.similar_match', undefined, { score: formatNumber(row.score, undefined, language.current) })
+    : label('exact_match');
 const editor = ref<{ id: number | null } | null>(null);
 const deleting = ref<Term | null>(null);
 const busy = ref(false);
@@ -60,6 +66,12 @@ const columns = computed(() => [
     { key: 'preferred_translation', label: label('preferred_translation') },
     { key: 'context', label: label('context') },
     ...(canManage.value ? [{ key: 'actions', label: t('admin.ui.manage') }] : []),
+]);
+const memoryColumns = computed(() => [
+    { key: 'source_text', label: label('source_term') },
+    { key: 'target_text', label: label('target_text') },
+    { key: 'domain', label: label('domain') },
+    ...(memoryInput.value?.include_similar ? [{ key: 'match', label: label('match') }] : []),
 ]);
 
 function glossaryPage(next = 1) {
@@ -85,7 +97,10 @@ function searchGlossary() {
 
 function searchMemory() {
     if (!target.value || !text.value.trim()) return;
-    memoryInput.value = { target_locale: target.value, source_text: text.value.trim(), domain: domain.value || null };
+    memoryInput.value = {
+        target_locale: target.value, source_text: text.value.trim(), domain: domain.value || null,
+        ...(includeSimilar.value && { include_similar: true }),
+    };
     void memory.load();
 }
 
@@ -200,9 +215,10 @@ onMounted(loadLanguages);
               <FormField :label="label('domain')">
                 <FormSelect v-model="domain" :options="domainOptions" :placeholder="label('all_domains')" />
               </FormField>
+              <FormCheckbox v-model="includeSimilar" :label="label('include_similar')" />
               <UiButton type="submit" :loading="memory.loading.value">{{ t('common.ui.search') }}</UiButton>
             </div>
-            <UiDataTable v-if="memoryInput" :columns="[{ key: 'source_text', label: label('source_term') }, { key: 'target_text', label: label('target_text') }, { key: 'domain', label: label('domain') }]"
+            <UiDataTable v-if="memoryInput" :columns="memoryColumns"
               :rows="memoryRows" row-key="key" :caption="label('memory')" :loading="memory.loading.value" :error="memory.error.value"
               :empty-title="label('empty_memory')" @retry="searchMemory">
               <template #cell-source_text="{ row }">
@@ -211,6 +227,7 @@ onMounted(loadLanguages);
               </template>
               <template #cell-target_text="{ row }"><span class="wrap-anywhere" :lang="target" dir="auto">{{ reviewed(row).target_text }}</span></template>
               <template #cell-domain="{ row }">{{ domainLabel(reviewed(row).domain) }}</template>
+              <template #cell-match="{ row }">{{ memoryMatchLabel(reviewed(row)) }}</template>
             </UiDataTable>
           </form>
         </template>

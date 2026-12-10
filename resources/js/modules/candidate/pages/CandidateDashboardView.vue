@@ -4,6 +4,8 @@ import { computed } from 'vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiStatCard from '@/components/charts/UiStatCard.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
+import JobList from '@/components/jobs/JobList.vue';
+import { useJobCardStates } from '@/modules/jobs/composables/useJobCardStates';
 import { formatNumber } from '@/localization/format';
 import CandidateActivityMetrics from '@/components/dashboard/CandidateActivityMetrics.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -52,6 +54,24 @@ const lists = computed(() => [
     { title: 'candidate.dashboard.savedSearchMatches', action: 'candidate.dashboard.viewSavedSearchMatches', items: data.value?.saved_matches, to: '/candidate/saved-searches', show: true },
     { title: 'navigation.candidate.favorites', action: 'candidate.dashboard.viewFavorites', items: data.value?.favorites, to: '/candidate/favorites', show: true },
 ].filter((list) => list.show));
+const invitedJobs = computed(() => (data.value?.application_invitations ?? []).map((invitation) => invitation.vacancy ?? ({
+    id: invitation.id, slug: invitation.slug, title: invitation.title, company: { name: invitation.company },
+})));
+const dashboardJobs = computed(() => [...invitedJobs.value, ...lists.value.flatMap((list) => list.items ?? [])]);
+const cardStates = useJobCardStates(() => [...new Set(dashboardJobs.value.map((job) => job.id))]);
+const firstList = computed(() => lists.value.find((list) => list.items?.length)?.title);
+
+function updateFavorites(id, saved) {
+    const dashboard = data.value;
+    const job = dashboardJobs.value.find((item) => item.id === id);
+    if (!dashboard || !job) return;
+    const rest = dashboard.favorites.filter((item) => item.id !== id);
+    data.value = {
+        ...dashboard,
+        favorites: saved ? [{ ...job, is_favorite: true }, ...rest].slice(0, 4) : rest,
+        stats: { ...dashboard.stats, favorites: Math.max(0, dashboard.stats.favorites + (saved ? 1 : -1)) },
+    };
+}
 </script>
 
 <template>
@@ -151,26 +171,17 @@ const lists = computed(() => [
             </section>
         </div>
 
-        <section v-if="data.application_invitations?.length" :class="card" class="mt-5">
+        <section v-if="invitedJobs.length" :class="card" class="mt-5 space-y-3">
             <h2 class="font-semibold text-strong">{{ t('candidate.ui.invitations-to-apply') }}</h2>
-            <ul class="mt-2 grid gap-3 md:grid-cols-3">
-                <li v-for="invitation in data.application_invitations" :key="invitation.id" class="min-w-0 wrap-anywhere text-sm">
-                    <RouterLink :to="{ name: 'job-details', params: { slug: invitation.slug } }" :class="link">{{ invitation.title }}</RouterLink>
-                    <p class="text-secondary">{{ invitation.company }}</p>
-                </li>
-            </ul>
+            <JobList :jobs="invitedJobs" :columns="3" :card-states="cardStates" @favorite-change="updateFavorites" />
         </section>
 
-        <div class="mt-5 grid gap-5 md:grid-cols-3">
-            <section v-for="list in lists" :key="list.title" :class="card">
-                <h2 class="font-semibold text-strong">{{ t(list.title) }}</h2>
+        <div class="mt-5 grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
+            <section v-for="list in lists" :key="list.title" :class="card" class="min-w-0">
+                <h2 class="text-card-title wrap-anywhere">{{ t(list.title) }}</h2>
                 <p v-if="!list.items?.length" class="mt-2 text-sm text-secondary">{{ t('candidate.ui.no-matching-vacancies-yet') }}</p>
-                <ul v-else class="mt-2 divide-y divide-subtle">
-                    <li v-for="job in list.items" :key="job.id" class="wrap-anywhere py-2 text-sm">
-                        <RouterLink :to="{ name: 'job-details', params: { slug: job.slug } }" :class="link">{{ job.title }}</RouterLink>
-                        <div class="text-secondary">{{ job.company.name }}</div>
-                    </li>
-                </ul>
+                <JobList v-else :jobs="list.items" :card-states="cardStates" :hide-state-feedback="Boolean(invitedJobs.length) || list.title !== firstList"
+                    class="mt-3" @favorite-change="updateFavorites" />
                 <RouterLink :to="list.to" :class="link" class="mt-4 inline-block text-sm">{{ t(list.action) }}</RouterLink>
             </section>
         </div>

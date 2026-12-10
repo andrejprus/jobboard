@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Cabinets\Candidate;
 
+use App\Enums\Notifications\CandidateActivityKind;
 use App\Models\Applications\Application;
 use App\Models\CandidateProfiles\Profile;
 use App\Models\JobOffers\RecruitmentOffer;
@@ -43,10 +44,10 @@ final class CandidateDashboardTest extends TestCase
             ['user_id' => $other->id, 'title' => 'Other account notice', 'message' => 'Other body', 'created_at' => now()],
         ]);
         foreach ([$candidate, $candidate, $other] as $account) {
-            CandidateActivity::record($account, \App\Enums\Notifications\CandidateActivityKind::ProfileView, $employer, $company);
-            CandidateActivity::record($account, \App\Enums\Notifications\CandidateActivityKind::ResumeView, $employer, $company);
+            CandidateActivity::record($account, CandidateActivityKind::ProfileView, $employer, $company);
+            CandidateActivity::record($account, CandidateActivityKind::ResumeView, $employer, $company);
         }
-        CandidateActivity::record($candidate, \App\Enums\Notifications\CandidateActivityKind::ResumeDownload, $employer, $company);
+        CandidateActivity::record($candidate, CandidateActivityKind::ResumeDownload, $employer, $company);
 
         Sanctum::actingAs($candidate);
         $this->getJson(self::API.'/dashboard')->assertOk()
@@ -102,5 +103,28 @@ final class CandidateDashboardTest extends TestCase
 
         $this->getJson(self::API.'/dashboard')->assertOk()->assertJsonPath('data.stats.saved_matches', 1)
             ->assertJsonPath('data.saved_matches.0.id', $published->id);
+    }
+
+    public function test_application_invitations_keep_the_summary_and_add_a_shared_vacancy_card(): void
+    {
+        $candidate = $this->seeker();
+        $other = $this->seeker();
+        $employer = $this->employer();
+        $job = JobListing::factory()->for($employer->company)->create();
+        $otherJob = JobListing::factory()->for($employer->company)->create();
+        $job->jobFormDetails()->create(['data' => ['summary' => 'Build hiring tools', 'work_format' => 'hybrid']]);
+
+        for ($invitation = 0; $invitation < 2; $invitation++) {
+            CandidateActivity::record($candidate, CandidateActivityKind::ApplicationInvite, $employer, $job->company, $job->id);
+        }
+        CandidateActivity::record($other, CandidateActivityKind::ApplicationInvite, $employer, $otherJob->company, $otherJob->id);
+
+        $this->actingAs($candidate)->getJson(self::API.'/dashboard')->assertOk()
+            ->assertJsonCount(1, 'data.application_invitations')
+            ->assertJsonPath('data.application_invitations.0.company', $job->company->name)
+            ->assertJsonPath('data.application_invitations.0.title', $job->title)
+            ->assertJsonPath('data.application_invitations.0.vacancy.id', $job->id)
+            ->assertJsonPath('data.application_invitations.0.vacancy.card.work_format', 'hybrid')
+            ->assertJsonPath('data.application_invitations.0.vacancy.card.summary', 'Build hiring tools');
     }
 }

@@ -6,6 +6,7 @@ import { sessionApi } from '@/modules/identity/api/session';
 import { nextPageParameters } from '@/api/pagination';
 import { commonLanguageGroups } from '@/localization/groups';
 import { bundledMessages, createInterfaceI18n, hasBundledMessages, messageFunctions } from '@/localization/messages';
+import { LocaleDirection } from '@/generated/enums';
 
 const localeCode = /^[a-z]{2,8}(?:-[a-zA-Z0-9]{2,8}){0,7}$/;
 
@@ -54,7 +55,7 @@ function browserLanguage(languages) {
 export const useLanguageStore = defineStore('language', () => {
     const languages = ref([]);
     const current = ref('en');
-    const direction = ref('ltr');
+    const direction = ref(LocaleDirection.LeftToRight);
     const pending = ref(null);
     const enabled = computed(() => languages.value.length > 1);
     const i18n = createInterfaceI18n();
@@ -81,31 +82,38 @@ export const useLanguageStore = defineStore('language', () => {
     function apply(code) {
         i18n.global.locale.value = code;
         current.value = code;
-        direction.value = languages.value.find((language) => language.code === code)?.direction === 'rtl' ? 'rtl' : 'ltr';
+        direction.value = languages.value.find((language) => language.code === code)?.direction === LocaleDirection.RightToLeft
+            ? LocaleDirection.RightToLeft : LocaleDirection.LeftToRight;
         document.documentElement.lang = code;
         document.documentElement.dir = direction.value;
         setApiLocale(code);
     }
 
-    function rememberMessages(code, selectedGroups, entries, revisions = []) {
+    function rememberMessages(code, selectedGroups, entries, revisions = [], pluralLocales = {}) {
         const previous = catalogs.get(code);
-        const messages = Object.fromEntries(Object.entries(previous?.entries ?? {})
-            .filter(([key]) => !selectedGroups.includes(key.split('.')[0])));
+        const untouched = ([key]) => !selectedGroups.includes(key.split('.')[0]);
+        const messages = Object.fromEntries(Object.entries(previous?.entries ?? {}).filter(untouched));
+        const origins = Object.fromEntries(Object.entries(previous?.pluralLocales ?? {}).filter(untouched));
         Object.assign(messages, entries);
-        i18n.global.setLocaleMessage(code, messageFunctions(messages, code));
+        Object.assign(origins, pluralLocales);
+        i18n.global.setLocaleMessage(code, messageFunctions(messages, code, origins));
         const versions = new Map(previous?.revisions);
         for (const { group, revision } of revisions) versions.set(group, revision);
-        catalogs.set(code, { groups: new Set([...(previous?.groups ?? []), ...selectedGroups]), entries: messages, revisions: versions });
+        catalogs.set(code, { groups: new Set([...(previous?.groups ?? []), ...selectedGroups]), entries: messages, revisions: versions, pluralLocales: origins });
     }
 
     async function fetchMessages(code, signal, selectedGroups = missingGroups(code), fresh = false) {
         if (!selectedGroups.length) return;
         const response = await localizationApi.translations(code, selectedGroups, signal, fresh);
         const result = response.data.data;
-        const entries = result?.groups
-            ? result.entries
-            : { ...await bundledMessages(code, selectedGroups), ...result?.entries };
-        if (!signal.aborted) rememberMessages(code, selectedGroups, entries ?? {}, result?.group_revisions);
+        if (result?.groups) {
+            if (!signal.aborted) rememberMessages(code, selectedGroups, result.entries, result.group_revisions, result.plural_locales);
+            return;
+        }
+
+        const bundled = await bundledMessages(code, selectedGroups);
+        for (const key of Object.keys(result?.entries ?? {})) delete bundled.plural_locales[key];
+        if (!signal.aborted) rememberMessages(code, selectedGroups, { ...bundled.entries, ...result?.entries }, undefined, bundled.plural_locales);
     }
 
     function updatePreference(user, code, signal) {
@@ -157,7 +165,8 @@ export const useLanguageStore = defineStore('language', () => {
     async function restoreBundled(code) {
         const selectedGroups = missingGroups(code);
         if (selectedGroups.length) {
-            rememberMessages(code, selectedGroups, await bundledMessages(code, selectedGroups));
+            const bundled = await bundledMessages(code, selectedGroups);
+            rememberMessages(code, selectedGroups, bundled.entries, undefined, bundled.plural_locales);
         }
         apply(code);
     }

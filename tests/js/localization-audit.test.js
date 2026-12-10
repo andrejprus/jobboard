@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,6 +34,43 @@ beforeEach(() => {
 afterEach(() => rmSync(fixture, { recursive: true, force: true }));
 
 describe('localization audit CLI', () => {
+    it('writes safe reproducible key locations for PHP and Vue and detects stale usage metadata', () => {
+        mkdirSync(join(fixture, 'lang/en'), { recursive: true });
+        mkdirSync(join(fixture, 'app'), { recursive: true });
+        write('lang/en/jobs.php', '<?php return ["applied" => "Application received", "prompt" => ["search" => ["label" => "Search", "hint" => "Enter a role"]]];');
+        const phpCalls = [
+            '__("jobs.applied");',
+            '__("jobs.prompt.".$name.".label");',
+            '__("demo-package::messages.greeting");',
+        ].join('\n');
+        write('app/Receipt.php', `<?php\n${phpCalls}\n`);
+        write('resources/js/Card.vue', [
+            '<script setup>',
+            'const label = (state) => language.text(`offers.status.${state}`);',
+            '</script>',
+            '<template><p>{{ $t("jobs.greeting", { name }) }}</p></template>',
+        ].join('\n'));
+
+        const generated = run('--php', '--write-usage');
+        expect(generated.status, generated.stderr).toBe(0);
+        const registry = JSON.parse(readFileSync(join(fixture, 'resources/localization/translation-usage.json'), 'utf8'));
+        expect(registry.schema).toBe(1);
+        expect(registry.references).toMatchObject({
+            'jobs.applied': [{ file: 'app/Receipt.php', line: 2, kind: 'static' }],
+            'jobs.greeting': [{ file: 'resources/js/Card.vue', line: 4, kind: 'static' }],
+            'offers.status.accepted': [{ file: 'resources/js/Card.vue', line: 2, kind: 'dynamic' }],
+            'jobs.prompt.search.label': [{ file: 'app/Receipt.php', line: 3, kind: 'dynamic' }],
+            'demo-package::messages.greeting': [{ file: 'app/Receipt.php', line: 4, kind: 'static' }],
+        });
+        expect(registry.references).not.toHaveProperty('jobs.retired');
+        expect(registry.references).not.toHaveProperty('jobs.prompt.search.hint');
+        expect(JSON.stringify(registry)).not.toContain(fixture);
+        expect(run('--php', '--check-usage').status).toBe(0);
+        write('app/Receipt.php', `<?php\n\n${phpCalls}\n`);
+        const stale = run('--php', '--check-usage');
+        expect(stale.status).toBe(1);
+        expect(stale.stderr).toContain('stale-usage-registry');
+    });
     it('passes a consistent catalog and permits reordering named parameters', () => {
         const en = { 'jobs.greeting': 'Dear {first} {last}', 'jobs.retired': 'Old vacancy' };
         const other = { 'jobs.greeting': '{last}, {first}', 'jobs.retired': 'Vacancy archive' };

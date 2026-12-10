@@ -10,7 +10,7 @@ const reservedSegments = new Set(['constructor', 'prototype', '__proto__']);
 export function phpCatalogs(root, catalogsOnly = false) {
     const args = [path.join(import.meta.dirname, 'audit-php.php'), root];
     if (catalogsOnly) args.push('--catalogs-only');
-    const result = spawnSync(process.env.PHP_BIN || 'php', args, { encoding: 'utf8' });
+    const result = spawnSync(process.env.PHP_BIN || 'php', args, { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
     if (result.status !== 0) {
         throw new Error(result.error?.message || result.stderr?.trim() || result.stdout?.trim()
             || `Process ended with ${result.signal ?? result.status}`);
@@ -20,6 +20,7 @@ export function phpCatalogs(root, catalogsOnly = false) {
 
 export function phpFrontendEntries(messages) {
     return Object.entries(messages ?? {}).filter(([key]) => key.startsWith('enums.') || key.startsWith('translations.settings.')
+        || key.startsWith('translations.machine.errors.')
         || key === 'translations.fields.fallback' || key === 'translations.fields.localized_names');
 }
 

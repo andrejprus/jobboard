@@ -25,9 +25,9 @@ const { id, unavailable } = control;
                 :id="id" :type="visible ? 'text' : 'password'" autocapitalize="none" autocorrect="off" :spellcheck="false" />
         </div>
         <button type="button" class="form-action" :disabled="unavailable" :aria-controls="id" :aria-pressed="visible"
+            :aria-label="visible ? hideLabel ?? t('auth.hidePassword') : showLabel ?? t('auth.showPassword')"
             @click="visible = !visible">
             <UiIcon :name="visible ? 'hide' : 'view'" size="button" />
-            {{ visible ? hideLabel ?? t('auth.hidePassword') : showLabel ?? t('auth.showPassword') }}
         </button>
     </div>
 </template>

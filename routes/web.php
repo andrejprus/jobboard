@@ -11,6 +11,11 @@ Route::get('/email/verify/{id}/{hash}', [VerificationController::class, 'verify'
     ->middleware(['signed:relative', 'throttle:10,1'])->name('verification.verify');
 
 Route::middleware(UseManagedLanguage::class)->group(function () {
+    Route::get('/email/verified', fn () => response()->view('app', [
+        'noIndex' => true,
+        'emailVerificationComplete' => session('identity_email_verified') === true,
+    ])->withHeaders(['Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer']));
+
     Route::get('/reset-password/{token}', fn () => response()->view('app', ['noIndex' => true])->withHeaders([
         'Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer',
     ]))->where('token', '[a-fA-F0-9]{64}')->name('password.reset');
@@ -21,6 +26,6 @@ Route::middleware(UseManagedLanguage::class)->group(function () {
         ->whereIn('cabinet', ['admin', 'candidate', 'employer', 'account', 'login', 'register', 'profile', 'chat', 'forgot-password', 'reset-password', 'verify-email'])
         ->where('path', '.*');
 
-// Only the API, cookie and storage prefixes and the health check bypass the SPA.
+    // Only the API, cookie and storage prefixes and the health check bypass the SPA.
     Route::view('/{any?}', 'app')->where('any', '^(?!(?:api|sanctum|storage)(?:/|$)|up$).*$');
 });

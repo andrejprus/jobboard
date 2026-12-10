@@ -25,12 +25,31 @@ export function displayName(locale: string, type: 'language' | 'region', code: s
     }
 }
 
+export function jobPlace(job: { form?: { location?: unknown } | null; city?: string | null; country?: string | null; location?: string | null }, locale: string): string {
+    const location = asJobRecord(job.form?.location);
+    const city = (typeof location.city_name === 'string' ? location.city_name.trim() : '') || job.city?.trim();
+    const country = (typeof location.country === 'string' ? location.country.trim() : '') || job.country?.trim() || '';
+    const countryName = /^[A-Z]{2}$/iu.test(country) ? displayName(locale, 'region', country.toUpperCase()) : country;
+    return [...new Set([city, countryName].filter(Boolean))].join(', ') || job.location?.trim() || '';
+}
+
+export function publicHttpUrl(value: unknown): string | null {
+    if (typeof value !== 'string' || !/^https?:\/\//i.test(value)) return null;
+    try {
+        const url = new URL(value);
+        return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? value : null;
+    } catch {
+        return null;
+    }
+}
+
 type Translate = (key: string, fallback?: string, values?: Record<string, string>) => string;
 
 export function jobWorkLabels(type: string | null | undefined, format: string | null | undefined, t: Translate): string[] {
     const formatKey = workFormatKey(format);
     const legacyFormat = workFormatKey(type?.trim().toLowerCase());
-    return [formatKey && legacyFormat ? '' : type ?? '', formatKey ? t(formatKey) : ''].filter(Boolean);
+    const labels = [formatKey && legacyFormat ? '' : type ?? '', formatKey ? t(formatKey) : ''];
+    return [...new Set(labels.filter(Boolean))];
 }
 
 export function formatJobSalary(

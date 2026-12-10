@@ -193,6 +193,7 @@ describe('LoginView', () => {
 });
 
 describe('registration forms', () => {
+    const version = 'a'.repeat(64);
     async function chooseCountry(wrapper, selector) {
         const input = wrapper.get(selector);
         await input.trigger('focus');
@@ -205,7 +206,7 @@ describe('registration forms', () => {
             if (path === '/v1/countries') return { data: { data: [{ id: 18, code: 'LT', name: 'Lithuania' }] } };
             if (path === '/v1/countries/LT/regions') return { data: { data: [] } };
             if (path === '/v1/public/languages') return { data: { data: [{ code: 'en', name: 'English', is_default: true }] } };
-            if (path === '/v1/public/content/terms') return { data: { data: { title: 'Terms of service', body: 'Fixture terms' } } };
+            if (path === '/v1/public/content/terms') return { data: { data: { title: 'Terms of service', body: 'Fixture terms', version } } };
             return { data: {} };
         });
     });
@@ -234,6 +235,8 @@ describe('registration forms', () => {
         expect(wrapper.find('#marketing_consent').element.checked).toBe(false);
         expect(wrapper.find('#company_name').exists()).toBe(false);
         expect(wrapper.find('#password').attributes('autocomplete')).toBe('new-password');
+        expect(wrapper.find('#country_code').attributes('required')).toBeUndefined();
+        expect(wrapper.findAll('[role="status"]').map((status) => status.text())).toContain('Long passphrase');
         expect(wrapper.find('#password_confirmation').attributes('autocomplete')).toBe('new-password');
         expect(wrapper.find('#email').attributes('autocorrect')).toBe('off');
         expect(wrapper.find('summary').text()).toBe('Terms of service');
@@ -248,7 +251,7 @@ describe('registration forms', () => {
             password: 'password long fixture',
             password_confirmation: 'password long fixture',
             preferred_locale: 'en', country_code: 'LT', region_id: null, city_id: null,
-            terms_accepted: true, marketing_consent: false,
+            terms_accepted: true, terms_version: version, marketing_consent: false,
         });
         expect(router.currentRoute.value.path).toBe('/email/verify');
         expect(router.currentRoute.value.query.next).toBe('/jobs/some-job');
@@ -260,11 +263,12 @@ describe('registration forms', () => {
             path: '/register/employer', props: { audience: 'employer' }, user: null,
         });
         expect(wrapper.find('legend').text()).toBe('Company details');
-        for (const selector of ['#company_name', '#company_country', '#phone']) {
+        for (const selector of ['#company_name', '#company_country']) {
             expect(wrapper.find(selector).attributes('required')).toBeDefined();
         }
         expect(wrapper.find('#company_registration_number').attributes('required')).toBeUndefined();
         expect(wrapper.find('#work_email').attributes('required')).toBeUndefined();
+        expect(wrapper.find('#phone').attributes('required')).toBeUndefined();
         await wrapper.find('#company_name').setValue('Fixture Works');
         await chooseCountry(wrapper, '#company_country');
         await wrapper.find('#company_registration_number').setValue('ABC-1234');
@@ -289,6 +293,25 @@ describe('registration forms', () => {
         expect(wrapper.find('[data-test="field-errors"] a').attributes('href')).toBe('#email');
         expect(wrapper.find('#email').attributes('aria-invalid')).toBe('true');
         expect(wrapper.find('#email').attributes('aria-describedby')).toContain('email-error');
+    });
+
+    it('requires renewed consent after the published terms change and preserves the form', async () => {
+        const { wrapper } = await mountPage(RegisterView, {
+            path: '/register/candidate', props: { audience: 'candidate' }, user: null,
+        });
+        const nextVersion = 'b'.repeat(64);
+        const previousGet = api.get.getMockImplementation();
+        api.get.mockImplementation((path, options) => path === '/v1/public/content/terms'
+            ? Promise.resolve({ data: { data: { title: 'New terms', version: nextVersion } } }) : previousGet(path, options));
+        api.post.mockRejectedValueOnce(httpError(422, { errors: { terms_accepted: ['Accept the current terms.'] } }));
+        await wrapper.get('#email').setValue('sam@example.com');
+        await wrapper.get('#terms_accepted').setValue(true);
+        await wrapper.get('form').trigger('submit');
+        await flushPromises();
+        expect(wrapper.get('#email').element.value).toBe('sam@example.com');
+        expect(wrapper.get('#terms_accepted').element.checked).toBe(false);
+        expect(wrapper.get('summary').text()).toBe('New terms');
+        expect(wrapper.get('#terms_accepted').attributes('aria-invalid')).toBe('true');
     });
 });
 

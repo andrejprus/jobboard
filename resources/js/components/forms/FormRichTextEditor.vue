@@ -18,7 +18,7 @@ const props = defineProps({
 });
 const language = useLanguageStore();
 const t = (key) => language.text(`editor.${key}`);
-const model = defineModel({ default: '' });
+const model = defineModel({ type: [String, Object], default: '' });
 const emit = defineEmits(['content-error']);
 const attrs = useAttrs();
 const control = useFormControl(props);

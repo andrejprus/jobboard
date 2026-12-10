@@ -4,7 +4,7 @@ import { JobDraftStatus, JobFormIntent } from '@/generated/enums';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
 import { jobEditorApi } from '../api/editor';
-import { fieldId, fieldStage, hydrate, steps, validateStep } from '../schemas/jobFormFields';
+import { draftPayload, fieldId, fieldStage, hydrate, steps, validateStep } from '../schemas/jobFormFields';
 
 const AUTOSAVE_MS = 850;
 
@@ -18,6 +18,7 @@ export function useJobForm() {
     const revision = ref(null);
     const draftStatus = ref('');
     const copiedFrom = ref(null);
+    const mode = ref('creation');
     const form = reactive(hydrate());
     const selectedSkills = ref([]);
     const stage = ref('basics');
@@ -31,10 +32,11 @@ export function useJobForm() {
     const savedSnapshot = ref('');
     const initialized = ref(false);
     const activeJob = computed(() => Number(route.params.id) || null);
-    const params = computed(() => route.query.company_id ? { company_id: route.query.company_id } : {});
+    const companyId = computed(() => route.query.company_id ?? options.value?.company.id);
+    const params = computed(() => companyId.value ? { company_id: String(companyId.value) } : {});
     const snapshot = computed(() => JSON.stringify(form));
     const dirty = computed(() => initialized.value && snapshot.value !== savedSnapshot.value);
-    const currentScope = computed(() => JSON.stringify([activeJob.value, params.value.company_id ?? null]));
+    const currentScope = computed(() => JSON.stringify([activeJob.value, route.query.company_id ?? null]));
     const editable = computed(() => !loading.value && options.value && (activeJob.value || options.value.can_create));
     const status = computed(() => {
         if (publishing.value) return t('jobs.editor.status.publishing');
@@ -69,7 +71,7 @@ export function useJobForm() {
     async function initialize({ refresh = false } = {}) {
         const scope = currentScope.value;
         const requestedDraft = Number(route.query.draft_id) || null;
-        if (!refresh && initialized.value && editorScope === scope && requestedDraft && requestedDraft === draftId.value) return;
+        if (!refresh && initialized.value && editorScope === scope && requestedDraft === draftId.value) return;
 
         clearTimeout(timer);
         controller?.abort();
@@ -93,7 +95,8 @@ export function useJobForm() {
                 : activeJob.value ? jobEditorApi.readJob(activeJob.value, context) : Promise.resolve({ data: null });
             const [catalog, record] = await Promise.all([jobEditorApi.options(context), hydrated]);
             if (signal.aborted) return;
-            if (record.data && (record.data.job_id ?? null) !== activeJob.value) {
+            if (record.data && ((record.data.job_id ?? null) !== activeJob.value
+                || (record.data.company_id != null && record.data.company_id !== catalog.data.company.id))) {
                 error.value = t('jobForm.errors.wrongDraft');
                 return;
             }
@@ -115,8 +118,9 @@ export function useJobForm() {
             optionsLocale = locale;
             options.value = catalog.data;
             accept(record.data);
+            mode.value = activeJob.value ? 'editing' : copiedFrom.value ? 'duplication' : requestedDraft ? 'draft' : 'creation';
             if (activeJob.value && route.query.intent === JobFormIntent.Publish) stage.value = 'preview';
-            editorScope = scope;
+            editorScope = JSON.stringify([activeJob.value, String(catalog.data.company.id)]);
             startNewSession();
             initialized.value = true;
         } catch (issue) {
@@ -158,7 +162,10 @@ export function useJobForm() {
     });
 
     function setErrors(validation) {
-        errors.value = Object.fromEntries(Object.entries(validation ?? {}).map(([key, messages]) => [key.replace(/^form\./, ''), messages]));
+        errors.value = Object.fromEntries(Object.entries(validation ?? {}).map(([key, messages]) => {
+            const field = key.replace(/^form\./, '');
+            return [field === 'work_mode' ? 'work_format' : field, messages];
+        }));
     }
 
     async function focusField(field) {
@@ -196,7 +203,7 @@ export function useJobForm() {
         if (draftId.value && !dirty.value) return draftId.value;
 
         const formData = snapshot.value;
-        const data = JSON.parse(formData);
+        const data = draftPayload(JSON.parse(formData));
         const context = { params: params.value };
         const current = () => controller === editor && !editor.signal.aborted && initialized.value;
         const operation = saveSnapshot(data, formData, context, current, report);
@@ -232,7 +239,7 @@ export function useJobForm() {
             savedAt.value = record.updated_at;
             savedSnapshot.value = formData;
             if (String(route.query.draft_id ?? '') !== String(record.id)) {
-                await router.replace({ query: { ...route.query, draft_id: String(record.id) } });
+                await router.replace({ query: { ...route.query, ...context.params, draft_id: String(record.id) } });
             }
             if (dirty.value) schedule();
             return record.id;
@@ -297,10 +304,20 @@ export function useJobForm() {
 
     if (typeof window !== 'undefined') window.addEventListener('beforeunload', warnBeforeUnload);
     const canLeave = () => !dirty.value || window.confirm(t('jobForm.errors.leave'));
+
+    async function changeCompany(id) {
+        if (activeJob.value || copiedFrom.value || publishing.value) return false;
+        if (Number(companyId.value) === id && options.value) return true;
+        const failure = await router.push({ path: route.path, query: { company_id: String(id) } });
+        return !failure;
+    }
+
     onBeforeRouteLeave(canLeave);
     onBeforeRouteUpdate((next) => {
         const sameDraft = next.query.draft_id === route.query.draft_id || String(next.query.draft_id ?? '') === String(draftId.value ?? '');
-        return (next.params.id === route.params.id && next.query.company_id === route.query.company_id && sameDraft) || canLeave();
+        const sameCompany = next.query.company_id === route.query.company_id
+            || (!route.query.company_id && next.query.company_id === String(options.value?.company.id));
+        return (next.params.id === route.params.id && sameCompany && sameDraft) || canLeave();
     });
     onScopeDispose(() => {
         clearTimeout(timer);
@@ -309,8 +326,8 @@ export function useJobForm() {
     });
 
     return {
-        options, form, selectedSkills, activeJob, draftId, draftStatus, copiedFrom, stage, loading, saving, publishing,
-        editable, dirty, status, error, errors, catalogError, params, persist, nextStep, publish, focusField,
+        options, form, selectedSkills, activeJob, draftId, draftStatus, copiedFrom, mode, stage, loading, saving, publishing,
+        editable, dirty, status, error, errors, catalogError, params, changeCompany, persist, nextStep, publish, focusField,
         reload: () => initialize({ refresh: true }),
     };
 }

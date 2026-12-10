@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Localization;
 
+use App\Http\Resources\Support\ApiDate;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -19,7 +20,7 @@ final class AdminLanguageResource extends JsonResource
             'fallback_locale' => $this->resource['fallback_locale'],
             'sort_order' => $this->resource['sort_order'],
             'is_required' => $this->resource['is_required'],
-            'activated_at' => \App\Http\Resources\Support\ApiDate::iso($this->resource['activated_at']),
+            'activated_at' => ApiDate::iso($this->resource['activated_at']),
             'labels' => (object) $this->resource['labels'],
             'translation_percent' => $this->resource['translation_percent'],
             'missing' => $this->resource['missing'],

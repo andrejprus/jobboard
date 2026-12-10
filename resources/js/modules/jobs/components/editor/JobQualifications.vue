@@ -47,8 +47,8 @@ const { text: uiText } = useLanguageStore();
     <JobField v-if="options.references.education_levels.length || form.education_level" v-model="form.education_level" name="education_level"
       :label="uiText('jobForm.ui.education-level')" :errors="errors" :control="FormSelect" :options="optionRows(options.references.education_levels, 'code')" />
     <div class="grid gap-4 sm:grid-cols-2">
-      <JobField v-model="form.experience_min" name="experience_min" :label="uiText('jobForm.ui.minimum-experience-in-years')" :errors="errors" :control="FormNumberInput" :min="0" :max="60" step="any" />
-      <JobField v-model="form.experience_max" name="experience_max" :label="uiText('jobForm.ui.maximum-experience-in-years')" :errors="errors" :control="FormNumberInput" :min="0" :max="60" step="any" />
+      <JobField v-model="form.experience_min" name="experience_min" :label="uiText('jobForm.ui.minimum-experience-in-years')" :errors="errors" :control="FormNumberInput" :min="0" :max="60" :step="1" />
+      <JobField v-model="form.experience_max" name="experience_max" :label="uiText('jobForm.ui.maximum-experience-in-years')" :errors="errors" :control="FormNumberInput" :min="0" :max="60" :step="1" />
     </div>
     <JobField name="certificates" :label="uiText('jobForm.ui.certificates')" :description="uiText('jobForm.qualifications.certificatesHint')" :errors="errors"><JobTextList v-model="form.certificates" /></JobField>
 

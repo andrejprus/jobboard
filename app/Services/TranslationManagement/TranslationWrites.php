@@ -71,13 +71,7 @@ final class TranslationWrites
             return [];
         }
 
-        $latest = TranslationRevision::query()->where('locale', $locale)->whereIn('key', array_keys($definitions))
-            ->selectRaw('MAX(revision) AS revision, key')->groupBy('key');
-        $revisions = TranslationRevision::query()->where('translation_revisions.locale', $locale)
-            ->joinSub($latest, 'latest', fn ($join) => $join
-                ->on('translation_revisions.key', '=', 'latest.key')
-                ->on('translation_revisions.revision', '=', 'latest.revision'))
-            ->get('translation_revisions.*')->keyBy('key');
+        $revisions = $this->latestRevisions($locale, array_keys($definitions));
         $shipped = $this->catalog->shipped($locale);
         $published = $this->catalog->published($this->languages->latest($locale));
 
@@ -87,12 +81,29 @@ final class TranslationWrites
         ), $definitions);
     }
 
+    /** @param list<string> $keys @return \Illuminate\Support\Collection<string, TranslationRevision> */
+    public function latestRevisions(string $locale, array $keys): \Illuminate\Support\Collection
+    {
+        if ($keys === []) {
+            return collect();
+        }
+
+        $latest = TranslationRevision::query()->where('locale', $locale)->whereIn('key', $keys)
+            ->selectRaw('MAX(revision) AS revision, key')->groupBy('key');
+
+        return TranslationRevision::query()->where('translation_revisions.locale', $locale)
+            ->joinSub($latest, 'latest', fn ($join) => $join
+                ->on('translation_revisions.key', '=', 'latest.key')
+                ->on('translation_revisions.revision', '=', 'latest.revision'))
+            ->get('translation_revisions.*')->keyBy('key');
+    }
+
     public function verifyRevision(TranslationEntry $entry, int $expected): void
     {
         ApiProblem::when(($entry->latest->revision ?? 0) !== $expected, 409, 'translations.errors.revision_conflict');
     }
 
-    public function append(User $actor, TranslationEntry $entry, ?string $text, TranslationStatus $status, TranslationSource $source, ?string $comment, ?int $reviewer): TranslationRevision
+    public function append(User $actor, TranslationEntry $entry, ?string $text, TranslationStatus $status, TranslationSource $source, ?string $comment, ?int $reviewer, ?string $sourceHash = null): TranslationRevision
     {
         $change = TranslationRevision::query()->create([
             'locale' => $entry->locale,
@@ -103,7 +114,7 @@ final class TranslationWrites
             'status' => $status,
             'previous_status' => $entry->status(),
             'source' => $source,
-            'source_hash' => $entry->definition->sourceHash(),
+            'source_hash' => $sourceHash ?? $entry->definition->sourceHash(),
             'actor_id' => $actor->id,
             'reviewer_id' => $reviewer,
             'comment' => $comment,

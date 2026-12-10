@@ -12,6 +12,7 @@ enum TranslationDomain: string
     case Emails = 'emails';
     case Notifications = 'notifications';
     case Documents = 'documents';
+    case Dictionaries = 'dictionaries';
     case Seo = 'seo';
     case Vendor = 'vendor';
 }

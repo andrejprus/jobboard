@@ -6,13 +6,13 @@ import { useLanguageStore } from '@/stores/language';
 import type { JobCardState } from '@/types/openapi.generated';
 import { addFavorite, listJobCardStates, removeFavorite } from '../api';
 
-export function useJobCardStates(jobIds: () => number[], onChange?: (id: number, saved: boolean) => void) {
+export function useJobCardStates(jobIds: () => number[]) {
     const auth = useAuthStore();
     const route = useRoute();
     const { text: t } = useLanguageStore();
     const viewer = computed(() => {
         const user = auth.user as { id: number } | null;
-        return auth.isSeeker ? user?.id ?? null : null;
+        return auth.isSeeker && auth.can('applications.own') ? user?.id ?? null : null;
     });
     const ids = computed(() => jobIds().join(','));
     const login = computed(() => auth.isAuthenticated ? undefined : { name: 'login', query: { redirect: route.fullPath } });
@@ -56,7 +56,7 @@ export function useJobCardStates(jobIds: () => number[], onChange?: (id: number,
             const current = states.value.get(id);
             const saved = response.data.is_favorite;
             if (current) states.value = new Map(states.value).set(id, { ...current, is_favorite: saved });
-            onChange?.(id, saved);
+            return saved;
         } catch (reason) {
             if (active && viewer.value === account) favoriteError.value = errorMessage(reason, t('jobs.search.favoriteFailed'));
         } finally {

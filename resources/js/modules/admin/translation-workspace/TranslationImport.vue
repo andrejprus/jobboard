@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue';
+import { TranslationExchangeFormat } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import { errorMessage } from '@/localization/apiErrors';
 import { formatNumber } from '@/localization/format';
 import FormField from '@/components/forms/FormField.vue';
 import FormFileUpload from '@/components/forms/FormFileUpload.vue';
+import FormInput from '@/components/forms/FormInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import FormTextarea from '@/components/forms/FormTextarea.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
@@ -22,15 +24,27 @@ const { text: t } = language;
 const content = ref('');
 const file = shallowRef<File | null>(null);
 const format = ref<WorkspaceFormat>(jsonFormat);
+const keyColumn = ref('');
+const textColumn = ref('');
 const busy = ref(false);
 const result = ref<ImportResult | null>(null);
 const failure = ref('');
 const cancellation = new AbortController();
 const maxFileBytes = 2 * 1024 * 1024;
-const maxEntries = 500;
-const hasInput = computed(() => format.value === jsonFormat ? Boolean(content.value.trim()) : file.value !== null);
+const maxEntries = 200;
+const isCsv = computed(() => format.value === TranslationExchangeFormat.Csv);
+const csvColumns = computed(() => {
+    const key = keyColumn.value.trim();
+    const text = textColumn.value.trim();
+    return isCsv.value && key && text && key !== text ? { keyColumn: key, textColumn: text } : undefined;
+});
+const hasInput = computed(() => {
+    if (format.value === jsonFormat) return Boolean(content.value.trim());
+    const mappingStarted = isCsv.value && Boolean(keyColumn.value.trim() || textColumn.value.trim());
+    return file.value !== null && (!mappingStarted || csvColumns.value !== undefined);
+});
 
-watch([content, file, format], () => {
+watch([content, file, format, keyColumn, textColumn], () => {
     result.value = null;
     failure.value = '';
 }, { flush: 'sync' });
@@ -40,6 +54,8 @@ function changeFormat(value: unknown) {
     format.value = value;
     file.value = null;
     content.value = '';
+    keyColumn.value = '';
+    textColumn.value = '';
 }
 
 async function readFile(selected: unknown) {
@@ -66,7 +82,7 @@ function parse(source: string): Record<string, string> | null {
 }
 
 async function submit(dryRun: boolean) {
-    if (busy.value || (!dryRun && (!result.value?.dry_run || result.value.invalid))) return;
+    if (busy.value || !hasInput.value || (!dryRun && (!result.value?.dry_run || result.value.invalid))) return;
     const type = format.value;
     const selectedFile = file.value;
     const entries = type === jsonFormat ? parse(content.value) : null;
@@ -80,7 +96,7 @@ async function submit(dryRun: boolean) {
         const options = { signal: cancellation.signal };
         const request = entries
             ? workspaceApi.importDrafts(props.locale, entries, dryRun, options)
-            : type !== jsonFormat && selectedFile && workspaceApi.importFile(props.locale, type, selectedFile, dryRun, options);
+            : type !== jsonFormat && selectedFile && workspaceApi.importFile(props.locale, type, selectedFile, dryRun, options, csvColumns.value);
         const response = request && await request;
         if (!response) return;
         if (cancellation.signal.aborted) return;
@@ -107,6 +123,17 @@ onScopeDispose(() => cancellation.abort());
       <FormField id="translation-import-file" :label="t('admin.ui.load-translation-file')" :disabled="busy">
         <FormFileUpload :key="format" :accept="fileTypes[format]" :max-size="maxFileBytes" @update:model-value="readFile" />
       </FormField>
+      <template v-if="isCsv">
+        <p id="translation-import-csv-help" class="text-sm text-secondary">{{ t('admin.translations.csvColumnHelp') }}</p>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <FormField id="translation-import-key-column" :label="t('admin.translations.csvKeyColumn')" :disabled="busy">
+            <FormInput v-model="keyColumn" aria-describedby="translation-import-csv-help" />
+          </FormField>
+          <FormField id="translation-import-text-column" :label="t('admin.translations.csvTextColumn')" :disabled="busy">
+            <FormInput v-model="textColumn" aria-describedby="translation-import-csv-help" />
+          </FormField>
+        </div>
+      </template>
       <FormField v-if="format === jsonFormat" id="translation-import-content" :label="t('admin.ui.translations-json')" :disabled="busy">
         <FormTextarea v-model="content" rows="8" dir="ltr" spellcheck="false" />
       </FormField>
