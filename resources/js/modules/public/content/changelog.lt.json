@@ -202,6 +202,10 @@
                 {
                     "id": "live-domain-root-verification",
                     "text": "Svetainė paskelbta pasirinktu adresu. Patikrinta, kad veikia pradinis puslapis, pakeitimų istorija ir darbo skelbimų paieška, o privatūs duomenys lieka apsaugoti."
+                },
+                {
+                    "id": "php-runtime-confirmation",
+                    "text": "Patvirtinus PHP versijos pakeitimą, dar kartą patikrinta, kad atsidaro pradinis puslapis ir pakeitimų istorija bei veikia darbo skelbimų katalogas."
                 }
             ]
         }
