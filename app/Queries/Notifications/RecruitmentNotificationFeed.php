@@ -4,6 +4,7 @@ namespace App\Queries\Notifications;
 
 use App\Data\Notifications\RecruitmentNotificationAudience;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
@@ -13,9 +14,18 @@ final class RecruitmentNotificationFeed
     public function paginate(RecruitmentNotificationAudience $audience, int $page): array
     {
         $entries = $this->feed($audience);
-        $unread = (clone $entries)->whereNull('reads.read_at')->count();
+        $unread = (clone $entries)->whereNull(DB::raw('COALESCE(notices.read_at, reads.read_at)'))->count();
 
         return [$entries->latest('feed.created_at')->orderByDesc('feed.id')->paginate(30, page: $page), $unread];
+    }
+
+    /** @return array{CursorPaginator, int} */
+    public function cursor(RecruitmentNotificationAudience $audience, int $limit, ?string $cursor): array
+    {
+        $entries = $this->feed($audience);
+        $unread = (clone $entries)->whereNull(DB::raw('COALESCE(notices.read_at, reads.read_at)'))->count();
+
+        return [$entries->latest('feed.created_at')->orderByDesc('feed.id')->cursorPaginate($limit, cursor: $cursor), $unread];
     }
 
     public function contains(RecruitmentNotificationAudience $audience, string $notification): bool
@@ -67,10 +77,19 @@ final class RecruitmentNotificationFeed
                     ->whereIn('job_id', (clone $audience->assignedTaskJobs)->select('id')))
                 ->selectRaw("'task-' || recruitment_tasks.id AS id, 'task.due' AS action, 'task' AS subject_type, recruitment_tasks.id AS subject_id, recruitment_tasks.due_at AS created_at, NULL AS actor"));
         }
+        $activity->unionAll(DB::table('cabinet_notifications')->where('user_id', $audience->actor->id)
+            ->selectRaw("'notice-' || id AS id, 'platform.notification' AS action, 'notification' AS subject_type, id AS subject_id, created_at, NULL AS actor"));
 
-        return DB::query()->fromSub($activity, 'feed')->leftJoin('recruitment_notification_reads as reads', function ($join) use ($audience) {
-            $join->on('reads.notification_key', '=', 'feed.id')
-                ->where('reads.user_id', $audience->actor->id)->where('reads.company_id', $audience->company->id);
-        })->select(['feed.*', 'reads.read_at']);
+        return DB::query()->fromSub($activity, 'feed')
+            ->leftJoin('recruitment_notification_reads as reads', function ($join) use ($audience) {
+                $join->on('reads.notification_key', '=', 'feed.id')
+                    ->where('reads.user_id', $audience->actor->id)->where('reads.company_id', $audience->company->id);
+            })
+            ->leftJoin('cabinet_notifications as notices', function ($join) use ($audience) {
+                $join->on('notices.id', '=', 'feed.subject_id')
+                    ->where('feed.subject_type', 'notification')->where('notices.user_id', $audience->actor->id);
+            })
+            ->select(['feed.*', 'notices.title', 'notices.message', 'notices.message_document'])
+            ->selectRaw('COALESCE(notices.read_at, reads.read_at) AS read_at');
     }
 }

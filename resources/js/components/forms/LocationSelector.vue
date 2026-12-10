@@ -6,7 +6,7 @@ import { fieldProps, formFieldKey, useFormControl } from '@/components/forms/for
 import UiButton from '@/components/ui/UiButton.vue';
 import { fetchGeography, geographyDetail, geographyPath } from '@/modules/geography/api';
 import { geographicName, useGeographyLabels } from '@/modules/geography/labels';
-import { useGeographyPage } from '@/modules/geography/useGeographyPage';
+import { useGeographyPage } from '@/modules/geography/composables/useGeographyPage';
 
 defineOptions({ inheritAttrs: false });
 const names = { country: 'countries', region: 'regions', city: 'cities' };

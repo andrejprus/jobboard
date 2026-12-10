@@ -1,0 +1,134 @@
+<script setup>
+import { ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
+import { FormField, FormInput } from '@/components/forms';
+import UiButton from '@/components/ui/UiButton.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import CandidateSummary from '@/components/data-display/CandidateSummary.vue';
+import StateBlock from '@/components/feedback/StateBlock.vue';
+import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
+import WorkspacePagination from '@/components/navigation/WorkspacePagination.vue';
+import OperationNotice from '@/components/feedback/OperationNotice.vue';
+import { panel, useOperation, useWorkspaceData } from '@/composables/employerWorkspace';
+import { useLanguageStore } from '@/stores/language';
+import { createCandidateList, deleteCandidateList, removeCandidateListMember } from '../api/workspace';
+
+const route = useRoute();
+const { text: t } = useLanguageStore();
+const listPage = ref(1);
+const memberPage = ref(1);
+const selectedList = ref(null);
+const deleting = ref(null);
+const name = ref('');
+const { saving, notice, problem, errors, submit } = useOperation();
+const { data: lists, meta, params, scoped, loading, error, load } = useWorkspaceData('/candidate-lists', {
+    filters: () => ({ page: listPage.value }),
+});
+const members = useWorkspaceData(() => selectedList.value ? `/candidate-lists/${selectedList.value.id}` : null, {
+    filters: () => ({ page: memberPage.value }),
+});
+
+watch(() => route.query.company_id, () => {
+    listPage.value = 1;
+    selectedList.value = null;
+    deleting.value = null;
+    name.value = '';
+    notice.value = '';
+    problem.value = '';
+});
+
+function selectList(list) {
+    selectedList.value = list;
+    memberPage.value = 1;
+}
+
+function create() {
+    const company = route.query.company_id;
+    submit(async () => {
+        const { data } = await createCandidateList({ name: name.value }, { params: params.value });
+        if (route.query.company_id !== company) return;
+        selectList(data);
+        name.value = '';
+        await load();
+    }, t('candidate.search.listCreated'));
+}
+
+function removeList() {
+    const list = deleting.value;
+    const company = route.query.company_id;
+    if (!list) return;
+    submit(async () => {
+        await deleteCandidateList(list.id, { params: params.value });
+        if (route.query.company_id !== company) return;
+        if (selectedList.value?.id === list.id) selectedList.value = null;
+        deleting.value = null;
+        if (listPage.value > 1 && lists.value?.length === 1) listPage.value--;
+        else await load();
+    });
+}
+
+function removeMember(candidate) {
+    const list = selectedList.value;
+    if (!list) return;
+    submit(async () => {
+        await removeCandidateListMember(list.id, candidate.id, { params: params.value });
+        if (selectedList.value !== list) return;
+        if (memberPage.value > 1 && members.data.value?.length === 1) memberPage.value--;
+        else await members.load();
+    });
+}
+</script>
+
+<template>
+  <PageHeader :title="t('candidate.search.lists')" :description="t('candidate.search.listIntro')">
+    <template #actions>
+      <UiButton :to="scoped('/employer/candidate-search')" variant="secondary">{{ t('navigation.employer.candidate-search') }}</UiButton>
+      <UiButton :to="scoped('/employer/favorite-candidates')" variant="secondary">{{ t('navigation.employer.favorite-candidates') }}</UiButton>
+    </template>
+  </PageHeader>
+  <OperationNotice :notice="notice" :problem="problem" />
+  <div class="grid min-w-0 items-start gap-4 lg:grid-cols-3">
+    <section :class="panel" class="min-w-0">
+      <form class="grid gap-3 border-b border-subtle pb-4" @submit.prevent="create">
+        <FormField id="candidate-list-name" :label="t('candidate.search.listName')" :error="errors.name">
+          <FormInput v-model.trim="name" maxlength="150" required />
+        </FormField>
+        <UiButton type="submit" class="justify-self-start" :loading="saving" :loading-label="t('common.ui.loading')">{{ t('candidate.search.createList') }}</UiButton>
+      </form>
+      <div class="mt-4">
+        <WorkspaceStatus :loading="loading" :error="error" @retry="load">
+          <ul v-if="lists?.length" class="grid gap-2">
+            <li v-for="list in lists" :key="list.id" class="flex flex-wrap items-center gap-1">
+              <UiButton class="min-w-0 flex-1 justify-start wrap-anywhere text-start"
+                :aria-pressed="selectedList?.id === list.id" :variant="selectedList?.id === list.id ? 'secondary' : 'ghost'"
+                @click="selectList(list)">{{ list.name }}</UiButton>
+              <UiButton variant="ghost" :aria-label="t('common.actions.removeNamed', undefined, { name: list.name })"
+                @click="deleting = list">{{ t('common.ui.remove') }}</UiButton>
+            </li>
+          </ul>
+          <StateBlock v-else :title="t('candidate.search.noLists')" />
+          <WorkspacePagination :page="listPage" :last-page="meta.last_page ?? 1" @page="listPage = $event" />
+        </WorkspaceStatus>
+      </div>
+    </section>
+    <section v-if="selectedList" :class="panel" class="min-w-0 lg:col-span-2" :aria-label="selectedList.name">
+      <UiHeading class="wrap-anywhere">{{ selectedList.name }}</UiHeading>
+      <WorkspaceStatus :loading="members.loading.value" :error="members.error.value" @retry="members.load">
+        <ul v-if="members.data.value?.length" class="divide-y divide-subtle">
+          <li v-for="candidate in members.data.value" :key="candidate.id" class="flex min-w-0 flex-wrap items-start gap-2">
+            <CandidateSummary :candidate="candidate" class="min-w-0 flex-1 wrap-anywhere" />
+            <UiButton class="m-2" variant="ghost" :aria-label="t('common.actions.removeNamed', undefined, { name: candidate.name })"
+              :disabled="saving" @click="removeMember(candidate)">{{ t('common.ui.remove') }}</UiButton>
+          </li>
+        </ul>
+        <StateBlock v-else :title="t('candidate.search.emptyList')" />
+        <WorkspacePagination :page="memberPage" :last-page="members.response.value?.last_page ?? 1" @page="memberPage = $event" />
+      </WorkspaceStatus>
+    </section>
+  </div>
+  <UiConfirmDialog :open="deleting !== null" :title="t('common.actions.removeNamed', undefined, { name: deleting?.name })"
+    :confirm-label="t('common.ui.remove')" :cancel-label="t('editor.cancel')" :close-on-confirm="false"
+    :loading="saving" @update:open="!$event && (deleting = null)" @confirm="removeList" />
+</template>

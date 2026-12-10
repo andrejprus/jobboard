@@ -146,18 +146,16 @@ class CabinetAccessMatrixTest extends TestCase
 
     public function test_the_audience_route_groups_are_mounted_with_their_cabinet_middleware(): void
     {
-        $routes = file_get_contents(base_path('routes/api.php'));
-
-        foreach (['candidate', 'employer', 'admin'] as $audience) {
-            $this->assertFileExists(base_path("routes/api/v1/audience/{$audience}.php"));
-            $this->assertMatchesRegularExpression(
-                "~Route::prefix\\('v1/{$audience}'\\)->middleware\\('role:{$audience}'\\)->name\\('audience\\.{$audience}\\.'\\)->group\\(base_path\\('routes/api/v1/audience/{$audience}\\.php'\\)\\);~",
-                $routes,
-            );
+        foreach (['public', 'candidate', 'employer', 'admin'] as $audience) {
+            $name = $audience === 'public' ? 'audience.public.jobs.index' : "audience.{$audience}.dashboard";
+            $route = \Illuminate\Support\Facades\Route::getRoutes()->getByName($name);
+            $this->assertNotNull($route, $name);
+            $this->assertStringStartsWith("api/v1/{$audience}/", $route->uri());
+            $this->assertContains('throttle:api-v1', $route->gatherMiddleware());
+            if ($audience !== 'public') {
+                $this->assertContains('auth:sanctum', $route->gatherMiddleware());
+                $this->assertContains("role:{$audience}", $route->gatherMiddleware());
+            }
         }
-
-        $this->assertFileExists(base_path('routes/api/v1/audience/public.php'));
-        $this->assertStringContainsString("Route::prefix('v1/public')->name('audience.public.')->group(base_path('routes/api/v1/audience/public.php'));", $routes);
-        $this->assertStringContainsString("Route::middleware(['auth:sanctum', EnsureAccountIsActive::class])->group(", $routes);
     }
 }

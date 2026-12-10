@@ -2,27 +2,31 @@
 
 namespace App\Http\Controllers\Jobs;
 
-use App\Actions\Jobs\ArchiveJob;
-use App\Actions\Jobs\CloseJob;
-use App\Actions\Jobs\CopyJob;
+use App\Actions\Jobs\ApplyBulkJobCommand;
+use App\Actions\Jobs\ApplyJobCommand;
 use App\Actions\Jobs\CreateJob;
 use App\Actions\Jobs\DeleteJob;
-use App\Actions\Jobs\ExtendJob;
-use App\Actions\Jobs\PauseJob;
-use App\Actions\Jobs\PublishJob;
 use App\Actions\Jobs\RecordJobView;
 use App\Actions\Jobs\UpdateJob;
 use App\Enums\Jobs\JobCommand;
+use App\Exceptions\ApiProblem;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Jobs\EmployerJobsRequest;
+use App\Http\Requests\Jobs\BulkJobActionRequest;
 use App\Http\Requests\Jobs\JobActionRequest;
 use App\Http\Requests\Jobs\JobContextRequest;
 use App\Http\Requests\Jobs\JobSearchRequest;
 use App\Http\Requests\Jobs\StoreJobRequest;
 use App\Http\Requests\Jobs\UpdateJobRequest;
+use App\Http\Resources\Jobs\HomeJobResource;
+use App\Http\Resources\Jobs\BulkJobActionResource;
 use App\Http\Resources\Jobs\JobEmployerResource;
-use App\Http\Resources\Jobs\JobResource;
+use App\Http\Resources\Jobs\JobManagementResource;
+use App\Http\Resources\Jobs\JobListResource;
+use App\Http\Resources\Jobs\JobPublicResource;
+use App\Http\Resources\Support\MessageResource;
 use App\Models\Jobs\JobListing;
+use App\Queries\Jobs\JobManagementQuery;
 use App\Queries\Jobs\JobQuery;
 use App\Services\CompanyTeams\CompanyAccess;
 use Illuminate\Http\JsonResponse;
@@ -36,7 +40,7 @@ class JobController extends Controller
     {
         $filters = $request->validated();
 
-        return JobResource::collection($query->search($filters, $request->location())->appends($filters));
+        return JobListResource::collection($query->search($filters, $request->location())->appends($filters));
     }
 
     public function store(StoreJobRequest $request, CreateJob $create): JsonResponse
@@ -54,80 +58,85 @@ class JobController extends Controller
         return (new JobEmployerResource($job))->response()->setStatusCode(201);
     }
 
-    public function publicShow(string $slug, JobQuery $query, RecordJobView $view): JobResource
+    public function publicShow(string $slug, JobQuery $query, RecordJobView $view): JobPublicResource
     {
         $job = $query->publiclyVisible($slug);
         $view->handle($job);
 
-        return new JobResource($job);
+        return new JobPublicResource($job);
     }
 
-    public function show(Request $request, string $slug, JobQuery $query, RecordJobView $view): JobResource
+    public function similar(string $slug, JobQuery $query): AnonymousResourceCollection
+    {
+        return HomeJobResource::collection($query->similarTo($slug));
+    }
+
+    public function show(Request $request, string $slug, JobQuery $query, RecordJobView $view): JobPublicResource
     {
         $job = $query->visibleTo($slug, $request->user('sanctum'));
         $view->handle($job);
 
-        return new JobResource($job);
+        return new JobPublicResource($job);
     }
 
-    public function employerIndex(EmployerJobsRequest $request, JobQuery $query): AnonymousResourceCollection
+    public function employerIndex(EmployerJobsRequest $request, JobQuery $query, JobManagementQuery $management): AnonymousResourceCollection
     {
         $user = $request->user();
         $company = CompanyAccess::resolve($user, $request->safe()->nullableInteger('company_id'));
-        abort_unless($company && CompanyAccess::hasAbility($user, $company, CompanyAccess::JOBS_VIEW), 403, __('jobboard_messages.company_access_forbidden'));
+        ApiProblem::unless($company && CompanyAccess::hasAbility($user, $company, CompanyAccess::JOBS_VIEW), 403, 'jobboard_messages.company_access_forbidden');
 
         $filters = $request->validated();
+        if (($filters['view'] ?? null) === 'management') {
+            return JobManagementResource::collection($management->page($user, $company, $filters)->appends($filters));
+        }
 
         return JobEmployerResource::collection($query->employerPage($user, $company, $filters)->appends($filters));
     }
 
-    public function employerShow(JobContextRequest $request, int $id, JobQuery $query): JobEmployerResource
+    public function employerShow(JobContextRequest $request, int $id, JobQuery $query, JobManagementQuery $management): JobEmployerResource
     {
         $job = $query->employerJob($id);
         $this->assertCompany($request->safe()->nullableInteger('company_id'), $job);
         Gate::authorize('view', $job);
+        if (CompanyAccess::allows($request->user(), $job->company, CompanyAccess::APPLICATIONS_VIEW, $job->id)) {
+            $job->loadCount('applications');
+        }
         $query->attachHistory($job);
+        $job->setAttribute('management_actions', $management->actionsFor($request->user(), $job));
 
         return new JobEmployerResource($job);
     }
 
-    public function update(UpdateJobRequest $request, string $id, JobQuery $query, UpdateJob $update): JsonResponse|JobResource
+    public function update(UpdateJobRequest $request, string $id, JobQuery $query, UpdateJob $update): JsonResponse|JobEmployerResource
     {
         $job = $query->forWrite($id);
         $this->assertCompany($request->safe()->nullableInteger('company_id'), $job);
         if (Gate::denies('update', $job)) {
-            return response()->json(['message' => __('jobboard_messages.job_edit_forbidden')], 403);
+            return (new MessageResource(__('jobboard_messages.job_edit_forbidden')))->response()->setStatusCode(403);
         }
 
         return new JobEmployerResource($update->handle($job, $request->user(), $request->jobData()));
     }
 
-    public function action(
-        JobActionRequest $request,
-        int $id,
-        JobQuery $query,
-        CopyJob $copy,
-        PublishJob $publish,
-        PauseJob $pause,
-        ExtendJob $extend,
-        CloseJob $close,
-        ArchiveJob $archive,
-    ): JsonResponse|JobEmployerResource {
+    public function action(JobActionRequest $request, int $id, JobQuery $query, ApplyJobCommand $update): JsonResponse|JobEmployerResource
+    {
         $job = $query->forWrite($id);
         $this->assertCompany($request->safe()->nullableInteger('company_id'), $job);
         Gate::authorize('update', $job);
-        $actor = $request->user();
         $command = $request->command();
-        $resource = new JobEmployerResource(match ($command) {
-            JobCommand::Copy => $copy->handle($job, $actor),
-            JobCommand::Publish => $publish->handle($job, $actor),
-            JobCommand::Pause => $pause->handle($job, $actor),
-            JobCommand::Extend => $extend->handle($job, $actor, $request->extensionDeadline()),
-            JobCommand::Close => $close->handle($job, $actor),
-            JobCommand::Archive => $archive->handle($job, $actor),
-        });
+        $deadline = $command === JobCommand::Extend ? $request->extensionDeadline() : null;
+        $updated = $update->handle($job, $request->user(), $command, $deadline)->loadMissing(JobQuery::RELATIONS);
+        $resource = new JobEmployerResource($updated);
 
         return $command === JobCommand::Copy ? $resource->response()->setStatusCode(201) : $resource;
+    }
+
+    public function bulkAction(BulkJobActionRequest $request, ApplyBulkJobCommand $update): BulkJobActionResource
+    {
+        $scope = $request->scope();
+        $number = $update->handle($scope->company, $scope->actor, $request->jobIds(), $request->command(), $request->deadline());
+
+        return new BulkJobActionResource($number);
     }
 
     public function destroy(JobContextRequest $request, string $id, JobQuery $query, DeleteJob $delete): JsonResponse
@@ -135,13 +144,13 @@ class JobController extends Controller
         $job = $query->forWrite($id);
         $this->assertCompany($request->safe()->nullableInteger('company_id'), $job);
         if (Gate::denies('update', $job)) {
-            return response()->json(['message' => __('jobboard_messages.job_delete_forbidden')], 403);
+            return (new MessageResource(__('jobboard_messages.job_delete_forbidden')))->response()->setStatusCode(403);
         }
         if (! $delete->handle($job, $request->user())) {
-            return response()->json(['message' => __('jobboard_messages.job_archive_required')], 409);
+            return (new MessageResource(__('jobboard_messages.job_archive_required')))->response()->setStatusCode(409);
         }
 
-        return response()->json(['message' => __('jobboard_messages.job_deleted')]);
+        return (new MessageResource(__('jobboard_messages.job_deleted')))->response();
     }
 
     private function assertCompany(?int $companyId, JobListing $job): void

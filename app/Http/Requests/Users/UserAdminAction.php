@@ -3,13 +3,17 @@
 namespace App\Http\Requests\Users;
 
 use App\Enums\Users\UserAdminOperation;
+use App\Services\ContentManagement\RichTextDocument;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\ValidationException;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
 
 final class UserAdminAction extends FormRequest
 {
     use HasFluentRules;
+
+    private const MESSAGE_LIMIT = 4000;
 
     protected function prepareForValidation(): void
     {
@@ -40,11 +44,29 @@ final class UserAdminAction extends FormRequest
                 ->nullable()
                 ->max(120),
             'message' => FluentRule::string()
-                ->requiredIf('action', 'notify')
+                ->when($this->input('message_document') === null, fn ($rule) => $rule->requiredIf('action', 'notify'))
                 ->nullable()
-                ->max(4000),
+                ->max(self::MESSAGE_LIMIT),
+            'message_document' => FluentRule::array(['type', 'content'])->nullable()->rule('prohibited_unless:action,notify'),
             'notification_key' => FluentRule::uuid()->nullable()->when($this->usesNotificationKey(), fn ($rule) => $rule->required()),
         ];
+    }
+
+    public function operationData(): array
+    {
+        $data = $this->validated();
+        if ($data['action'] !== UserAdminOperation::Notify->value) {
+            return $data;
+        }
+
+        $data = RichTextDocument::withPlainFields($data, ['message' => self::MESSAGE_LIMIT]);
+        if (! isset($data['message'])) {
+            throw ValidationException::withMessages([
+                'message_document' => __('validation.required', ['attribute' => __('validation.attributes.message')]),
+            ]);
+        }
+
+        return $data;
     }
 
     private function usesNotificationKey(): bool

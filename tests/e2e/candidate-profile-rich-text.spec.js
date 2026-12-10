@@ -1,0 +1,195 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { chooseCountry, currentAccount, pdfDocument, sessionHeaders, signIn } from './helpers';
+import { jsonFrom, responseFor } from './employer-helpers';
+
+async function enterBold(page, label, value) {
+    const editor = page.getByRole('textbox', { name: label, exact: true });
+    await editor.fill(value);
+    await editor.press('ControlOrMeta+a');
+    await page.locator('.form-field').filter({ has: editor }).getByRole('button', { name: 'Bold', exact: true }).click();
+    await expect(editor.locator('strong')).toHaveText(value);
+}
+
+test('candidate narrative format survives reload and appears in a public profile', async ({ page, browser, baseURL }) => {
+    const summary = 'Developer of accessible hiring tools';
+    const achievements = 'Improved accessibility in recruitment';
+    const recommendations = 'Recommended for collaborative leadership';
+    const description = 'Built tools to support hiring';
+    const responsibilities = 'Led design reviews';
+    await signIn(page, 'seeker', '/candidate/profile?section=professional');
+    await enterBold(page, 'Professional summary', summary);
+    await enterBold(page, 'Achievements', achievements);
+    await enterBold(page, 'Professional recommendations', recommendations);
+    const profileSaved = responseFor(page, 'PATCH', '/api/v1/candidate/profile');
+    await page.getByRole('button', { name: 'Save changes', exact: true }).click();
+    expect((await jsonFrom(await profileSaved)).data.profile.professional_summary).toBe(summary);
+    await page.reload();
+    await expect(page.getByRole('textbox', { name: 'Professional summary', exact: true }).locator('strong')).toHaveText(summary);
+
+    await page.getByRole('link', { name: 'Work history', exact: true }).click();
+    await page.getByRole('button', { name: 'Add position', exact: true }).click();
+    await page.getByRole('textbox', { name: 'Company name', exact: true }).fill('Browser fixture company');
+    await page.getByRole('textbox', { name: 'Job title', exact: true }).fill('Accessible software developer');
+    await page.getByLabel(/Start date/).fill('2020-03-01');
+    await enterBold(page, 'Description', description);
+    await enterBold(page, 'Responsibilities', responsibilities);
+    const workSaved = responseFor(page, 'POST', '/api/v1/candidate/profile/entries');
+    await page.getByRole('button', { name: 'Save position', exact: true }).click();
+    expect((await jsonFrom(await workSaved, 201)).data.details.responsibilities).toBe(responsibilities);
+    await expect(page.locator('.rich-text strong', { hasText: description })).toBeVisible();
+    await expect(page.locator('.rich-text strong', { hasText: responsibilities })).toBeVisible();
+
+    const account = await currentAccount(page);
+    await page.goto('/candidate/privacy');
+    await page.getByLabel('Profile audience').selectOption('public');
+    await page.getByLabel('Work history').selectOption('public');
+    const privacySaved = responseFor(page, 'PATCH', '/api/v1/candidate/privacy');
+    await page.getByRole('button', { name: 'Save privacy settings', exact: true }).click();
+    await jsonFrom(await privacySaved);
+
+    const guest = await browser.newContext({ baseURL });
+    try {
+        const visitor = await guest.newPage();
+        await visitor.goto(`/candidates/${account.id}`);
+        for (const text of [summary, achievements, recommendations, description, responsibilities]) {
+            await expect(visitor.locator('.rich-text strong', { hasText: text })).toBeVisible();
+        }
+        await expect(visitor.getByRole('heading', { name: 'Description', exact: true })).toBeVisible();
+        await expect(visitor.getByRole('heading', { name: 'Responsibilities', exact: true })).toBeVisible();
+        await expect(visitor.getByRole('heading', { name: 'Professional recommendations', exact: true })).toBeVisible();
+
+        await signIn(visitor, 'employer', `/employer/candidates/${account.id}`);
+        await expect(visitor.locator('.rich-text strong', { hasText: description })).toBeVisible();
+        await expect(visitor.locator('.rich-text strong', { hasText: responsibilities })).toBeVisible();
+
+        const { data: [company] } = await jsonFrom(await visitor.request.get('/api/v1/employer/companies', { headers: sessionHeaders(visitor) }));
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.getByLabel('Work history').selectOption('private');
+        const companySearch = page.getByLabel('Find a company');
+        await companySearch.fill(company.name);
+        await companySearch.press('Enter');
+        await page.getByRole('button', { name: `Hide from ${company.name}`, exact: true }).click();
+        const marketing = page.getByRole('checkbox', { name: 'Email me JobBoard updates and offers (optional)' });
+        await marketing.check();
+        const restricted = responseFor(page, 'PATCH', '/api/v1/candidate/privacy');
+        await page.getByRole('button', { name: 'Save privacy settings', exact: true }).click();
+        expect((await jsonFrom(await restricted)).data).toMatchObject({
+            field_visibility: { work_history: 'private' }, hidden_company_ids: [company.id], marketing_opt_in: true,
+        });
+        await visitor.reload();
+        await expect(visitor.getByText('Profile unavailable', { exact: true })).toBeVisible();
+        await visitor.goto(`/candidates/${account.id}`);
+        await expect(visitor.getByText('Profile unavailable', { exact: true })).toBeVisible();
+
+        const audit = await new AxeBuilder({ page }).include('main')
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+        expect(audit.violations).toEqual([]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+        await page.getByRole('button', { name: `${company.name} Remove from hidden companies`, exact: true }).click();
+        await page.getByLabel('Work history').selectOption('public');
+        await marketing.uncheck();
+        const restored = responseFor(page, 'PATCH', '/api/v1/candidate/privacy');
+        await page.getByRole('button', { name: 'Save privacy settings', exact: true }).click();
+        await jsonFrom(await restored);
+        await visitor.goto(`/employer/candidates/${account.id}`);
+        await expect(visitor.locator('.rich-text strong', { hasText: description })).toBeVisible();
+    } finally {
+        await guest.close();
+    }
+});
+
+test('candidate edits personal, contact and regional settings from a mobile profile', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await signIn(page, 'seeker', '/candidate/profile');
+    const main = page.getByRole('main');
+    const save = main.getByRole('button', { name: 'Save changes', exact: true });
+    const errors = main.getByRole('alert', { name: 'Please check the form and try again.' });
+    await main.getByLabel('First name', { exact: true }).fill('Aistė');
+    await main.getByLabel('Last name', { exact: true }).fill('Jonaitė');
+    const identify = responseFor(page, 'PATCH', '/api/v1/candidate/profile');
+    await save.click();
+    expect((await jsonFrom(await identify)).data.profile).toMatchObject({ first_name: 'Aistė', last_name: 'Jonaitė' });
+    await expect(main.getByRole('status')).toHaveText('Profile saved.');
+    await main.getByLabel('Profile photo', { exact: true }).setInputFiles({
+        name: 'portrait.png', mimeType: 'image/png',
+        buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aHzcAAAAASUVORK5CYII=', 'base64'),
+    });
+    const uploaded = responseFor(page, 'POST', '/api/v1/candidate/profile/avatar');
+    await main.getByRole('button', { name: 'Upload photo', exact: true }).click();
+    expect((await jsonFrom(await uploaded)).data.profile.avatar).toBe('/api/v1/candidate/profile/avatar');
+    await expect(main.getByRole('img', { name: 'Your profile photo' })).toBeVisible();
+
+    await main.getByRole('link', { name: 'Professional profile', exact: true }).click();
+    await expect(main.getByLabel('Professional headline')).toHaveAttribute('maxlength', '150');
+    const summary = main.getByRole('textbox', { name: 'Professional summary', exact: true });
+    await summary.fill('a'.repeat(5001));
+    await save.click();
+    await expect(errors).toContainText('Use 5000 characters or fewer.');
+    await errors.getByRole('link').click();
+    await expect(summary).toBeFocused();
+    await summary.fill('Platform engineer working on hiring software');
+    const professional = responseFor(page, 'PATCH', '/api/v1/candidate/profile');
+    await save.click();
+    await jsonFrom(await professional);
+
+    await main.getByRole('link', { name: 'Contacts and links', exact: true }).click();
+    const phone = main.getByLabel('International phone', { exact: true });
+    const github = main.getByLabel('GitHub', { exact: true });
+    await main.getByLabel('Professional email', { exact: true }).fill('professional@example.test');
+    await phone.fill('+370 600 00000');
+    await github.fill('https://github.com.example.test/aiste');
+    const rejected = responseFor(page, 'PATCH', '/api/v1/candidate/profile');
+    await save.click();
+    expect((await rejected).status()).toBe(422);
+    await errors.getByRole('link').click();
+    await expect(github).toBeFocused();
+    await expect(phone).toHaveValue('+370 600 00000');
+    await github.fill('https://github.com/aiste');
+    const contacts = responseFor(page, 'PATCH', '/api/v1/candidate/profile');
+    await save.click();
+    expect((await jsonFrom(await contacts)).data.profile).toMatchObject({
+        email: 'professional@example.test', phone: '+37060000000', github_url: 'https://github.com/aiste',
+    });
+
+    await main.getByRole('link', { name: 'Location and localization', exact: true }).click();
+    await chooseCountry(main, 'Country', 'Lithuania');
+    await chooseCountry(main, 'Region', 'Vilnius County');
+    await chooseCountry(main, 'City', 'Vilnius');
+    await main.getByLabel('Preferred language', { exact: true }).selectOption('lt');
+    const localized = responseFor(page, 'PATCH', '/api/v1/candidate/profile');
+    await save.click();
+    expect((await jsonFrom(await localized)).data.profile).toMatchObject({
+        country_code: 'LT', region_id: expect.any(Number), city_id: expect.any(Number), preferred_locale: 'lt',
+    });
+    await expect(page.locator('html')).toHaveAttribute('lang', 'lt');
+    await expect(main.getByRole('heading', { name: 'Vieta ir kalba', exact: true })).toBeVisible();
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'lt');
+    await expect(main.getByRole('heading', { name: 'Vieta ir kalba', exact: true })).toBeVisible();
+    const audit = await new AxeBuilder({ page }).include('main')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(audit.violations).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    await page.getByTestId('interface-language').selectOption('en');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
+
+test('a portfolio upload carries its formatted description with the attachment', async ({ page }) => {
+    const description = 'An offline accessible design project';
+    await signIn(page, 'seeker', '/candidate/profile?section=portfolio');
+    await page.getByRole('button', { name: 'Add project', exact: true }).click();
+    await page.getByRole('textbox', { name: 'Project title', exact: true }).fill('Portfolio browser fixture');
+    await enterBold(page, 'Project description', description);
+    await page.locator('input[type="file"][multiple]').setInputFiles({
+        name: 'portfolio.pdf', mimeType: 'application/pdf', buffer: pdfDocument(),
+    });
+    const saved = responseFor(page, 'POST', '/api/v1/candidate/profile/entries');
+    await page.getByRole('button', { name: 'Save project', exact: true }).click();
+    const { data } = await jsonFrom(await saved, 201);
+    expect(data.details.description).toBe(description);
+    expect(data.assets[0].name).toBe('portfolio.pdf');
+    await expect(page.locator('.rich-text strong', { hasText: description })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'portfolio.pdf', exact: true })).toBeVisible();
+});

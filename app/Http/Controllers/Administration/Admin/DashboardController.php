@@ -3,20 +3,21 @@
 namespace App\Http\Controllers\Administration\Admin;
 
 use App\Http\Requests\Administration\DashboardFiltersRequest;
+use App\Http\Resources\Administration\Admin\DashboardFiltersResource;
+use App\Http\Resources\Administration\Admin\DashboardResource;
 use App\Queries\Administration\DashboardOverview;
-use Illuminate\Http\JsonResponse;
 
 final class DashboardController
 {
-    public function filters(DashboardOverview $dashboard): JsonResponse
+    public function filters(DashboardOverview $dashboard): DashboardFiltersResource
     {
-        return response()->json(['data' => $dashboard->filters()]);
+        return new DashboardFiltersResource($dashboard->filters());
     }
 
-    public function __invoke(DashboardFiltersRequest $request, DashboardOverview $dashboard): JsonResponse
+    public function __invoke(DashboardFiltersRequest $request, DashboardOverview $dashboard): DashboardResource
     {
-        return response()->json(['data' => $dashboard->read(
+        return new DashboardResource($dashboard->read(
             $request->validated(), $request->location(), $request->user()->can('admin.technical'),
-        )]);
+        ));
     }
 }

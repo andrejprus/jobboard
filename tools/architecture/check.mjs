@@ -11,6 +11,7 @@ for (const [command, args] of [
     [process.env.PHP_BIN || 'php', ['tools/architecture/backend.php']],
     [process.env.PHP_BIN || 'php', ['tools/architecture/modules.php']],
     [process.execPath, ['tools/architecture/frontend.mjs']],
+    [process.execPath, ['tools/architecture/design-system.mjs']],
 ]) {
     const result = spawnSync(command, args, { cwd: root, stdio: 'inherit' });
     if (result.error) throw result.error;
@@ -34,9 +35,9 @@ const lazy = [
     'resources/js/layouts/AdminLayout.vue',
     'resources/js/layouts/CandidateLayout.vue',
     'resources/js/layouts/EmployerLayout.vue',
-    'resources/js/modules/employer/job-form/JobFormView.vue',
-    'resources/js/modules/candidate/components/ResumeBuilder.vue',
-    'resources/js/views/ChatView.vue',
+    'resources/js/modules/jobs/pages/JobFormView.vue',
+    'resources/js/modules/resumes/components/ResumeBuilder.vue',
+    'resources/js/modules/messaging/pages/ChatView.vue',
 ];
 for (const key of lazy) {
     const chunk = manifest[key];

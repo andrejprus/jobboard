@@ -1,0 +1,68 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { signIn } from './helpers';
+
+test('a vacancy presents its sections, related vacancies and mobile actions', async ({ context, page }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.addInitScript(() => Object.defineProperty(navigator, 'share', { configurable: true, value: undefined }));
+    await page.setViewportSize({ width: 390, height: 844 });
+    const answer = await page.request.get('/api/v1/public/jobs?q=Platform+Engineer+E2E');
+    expect(answer.ok()).toBe(true);
+    const { data: [job] } = await answer.json();
+    const path = '/jobs/' + job.slug;
+    await signIn(page, 'seeker', path);
+
+    const breadcrumbs = page.getByRole('navigation', { name: 'Vacancy navigation' });
+    await expect(breadcrumbs.getByText(job.title)).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('heading', { name: 'Responsibilities' })).toBeVisible();
+    await expect(page.getByText('Monday to Friday')).toBeVisible();
+    await expect(page.getByText('C1', { exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'hiring@example.test' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Similar vacancies' })).toBeVisible();
+
+    const sticky = page.getByTestId('job-mobile-apply');
+    await expect(sticky.getByRole('button')).toBeVisible();
+    expect((await sticky.boundingBox()).y).toBeLessThan(844);
+    await sticky.getByRole('button').click();
+    const applicationDialog = page.getByRole('dialog', { name: 'Apply for this job' });
+    await expect(applicationDialog.getByRole('heading', { level: 3 })).toBeFocused();
+    await expect(sticky).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(applicationDialog).toBeHidden();
+    await expect(page.getByTestId('apply-panel')).toBeFocused();
+
+    await page.getByTestId('job-copy-link').click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL(path, page.url()).href);
+    await expect(page.getByText('Link copied.', { exact: true })).toBeVisible();
+    await page.getByTestId('job-share').click();
+    const share = page.getByRole('dialog', { name: 'Share' });
+    await expect(share.getByLabel('Vacancy link')).toHaveValue(new URL(path, page.url()).href);
+    await page.keyboard.press('Escape');
+    await expect(share).toBeHidden();
+
+    const favorite = page.getByTestId('job-detail-favorite');
+    await expect(favorite).toBeEnabled();
+    const previous = await favorite.getAttribute('aria-pressed');
+    await favorite.click();
+    await expect(favorite).toHaveAttribute('aria-pressed', previous === 'true' ? 'false' : 'true');
+    await favorite.click();
+    await expect(favorite).toHaveAttribute('aria-pressed', previous);
+
+    const report = page.locator('#report');
+    await report.getByText('Report vacancy', { exact: true }).click();
+    await report.getByLabel('Reason').selectOption('misleading');
+    await report.getByLabel('Details').fill('Review the advertised responsibilities.');
+    const sent = page.waitForResponse((response) =>
+        response.url().endsWith('/api/v1/candidate/reports') && response.request().method() === 'POST');
+    await report.getByRole('button', { name: 'Send report' }).click();
+    expect((await sent).status()).toBe(201);
+    await expect(report.getByRole('status')).toBeVisible();
+
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(sticky).toBeHidden();
+    await expect(page.getByTestId('job-detail-sidebar').getByRole('heading', { name: 'Vacancy overview' })).toBeVisible();
+    const accessibility = await new AxeBuilder({ page }).include('main')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(accessibility.violations).toEqual([]);
+});

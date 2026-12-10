@@ -2,6 +2,7 @@
 
 return [
     'pipeline' => [
+        'closing_reason' => 'Wählen Sie einen aktiven Grund für eine geschlossene oder abgelehnte Bewerbung.',
         'first_stage' => 'Für die erste Phase muss der Bewerbungsstatus „Gesendet“ verwendet werden.',
         'stage_in_use' => 'Verschieben Sie vor dem Entfernen einer Phase alle Bewerbenden aus dieser Phase.',
         'unknown_stage' => 'Wählen Sie eine Phase, die für dieses Unternehmen eingerichtet wurde.',
@@ -25,6 +26,10 @@ return [
         'candidate_visibility' => 'Die bewerbende Person hat dieses Profil für das Unternehmen nicht freigegeben.',
     ],
     'team' => [
+        'department' => 'Diese Abteilung ist im ausgewählten Unternehmen nicht verfügbar.',
+        'pending_invitation' => 'Für dieses Konto gibt es bereits eine aktive Einladung.',
+        'invitation_unavailable' => 'Diese Einladung ist nicht mehr verfügbar.',
+        'transfer_target' => 'Wählen Sie einen aktiven Administrator mit bestätigter E-Mail-Adresse.',
         'employer_email' => 'Geben Sie die E-Mail-Adresse eines anderen aktiven Arbeitgeberkontos ein.',
         'duplicate_member' => 'Dieses Konto gehört bereits zum Team des Unternehmens.',
         'permissions' => 'Sie dürfen diese Berechtigungen nicht weitergeben.',

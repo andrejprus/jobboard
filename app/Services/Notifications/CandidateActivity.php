@@ -5,6 +5,7 @@ namespace App\Services\Notifications;
 use App\Models\Companies\Company;
 use App\Models\Users\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -29,9 +30,7 @@ final class CandidateActivity
             return;
         }
 
-        $events = DB::table('candidate_activity_events as event')
-            ->leftJoin('companies as company', 'company.id', '=', 'event.company_id')
-            ->where('event.user_id', $candidate->id)->whereIn('event.kind', ['resume_download', 'resume_view'])
+        $events = self::resumeEvents($candidate)
             ->whereIn('event.subject_id', $versions->pluck('id'))
             ->select(['event.subject_id', 'event.created_at', 'event.kind', 'company.name'])
             ->selectRaw("SUM(CASE WHEN event.kind = 'resume_download' THEN 1 ELSE 0 END) OVER (PARTITION BY subject_id) AS downloads")
@@ -43,8 +42,8 @@ final class CandidateActivity
 
         foreach ($versions as $version) {
             $entries = $history->get($version->id, collect());
-            $version->downloads = $entries->first()?->downloads ?? 0;
-            $version->views = $entries->first()?->views ?? 0;
+            $version->access_history_sum_downloads = $entries->first()?->downloads ?? 0;
+            $version->access_history_sum_views = $entries->first()?->views ?? 0;
             $version->access_history = $entries->map(fn ($entry) => [
                 'company' => $entry->name,
                 'kind' => $entry->kind,
@@ -53,14 +52,29 @@ final class CandidateActivity
         }
     }
 
+    public static function resumeEvents(User $candidate): Builder
+    {
+        return DB::table('candidate_activity_events as event')
+            ->leftJoin('companies as company', 'company.id', '=', 'event.company_id')
+            ->where('event.user_id', $candidate->id)->whereIn('event.kind', ['resume_download', 'resume_view']);
+    }
+
     public static function stats(User $candidate): array
     {
-        $events = DB::table('candidate_activity_events')->where('user_id', $candidate->id);
+        $counts = DB::table('candidate_activity_events')->where('user_id', $candidate->id)
+            ->selectRaw(<<<'SQL'
+                COUNT(DISTINCT CASE WHEN kind = 'profile_view' THEN actor_id END) AS profile_views,
+                COUNT(CASE WHEN kind = 'resume_view' THEN 1 END) AS resume_views,
+                COUNT(CASE WHEN kind = 'resume_download' THEN 1 END) AS resume_downloads,
+                COUNT(DISTINCT CASE WHEN kind = 'application_invite' THEN company_id END) AS companies_invited
+                SQL)
+            ->first();
 
         return [
-            'profile_views' => (clone $events)->where('kind', 'profile_view')->distinct()->count('actor_id'),
-            'resume_downloads' => (clone $events)->where('kind', 'resume_download')->count(),
-            'companies_invited' => $events->where('kind', 'application_invite')->distinct()->count('company_id'),
+            'profile_views' => (int) $counts->profile_views,
+            'resume_views' => (int) $counts->resume_views,
+            'resume_downloads' => (int) $counts->resume_downloads,
+            'companies_invited' => (int) $counts->companies_invited,
         ];
     }
 }

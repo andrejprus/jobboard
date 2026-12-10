@@ -7,7 +7,9 @@ use App\Actions\Users\RequestAccountData;
 use App\Enums\Users\PrivacyRequestKind;
 use App\Http\Requests\Support\PageRequest;
 use App\Http\Requests\Users\StorePrivacyRequest;
+use App\Http\Resources\Support\CompactPageCollection;
 use App\Http\Resources\Users\Candidate\AccountExportResource;
+use App\Http\Resources\Users\PrivacyRequestResource;
 use App\Queries\Users\PrivacyRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,20 +17,18 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AccountDataController
 {
-    public function requests(PageRequest $request, PrivacyRequests $privacy): JsonResponse
+    public function requests(PageRequest $request, PrivacyRequests $privacy): CompactPageCollection
     {
         $page = $privacy->paginate($request->user()->id, $request->pageNumber());
 
-        return response()->json(['data' => $page->items(), 'meta' => [
-            'current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total(),
-        ]]);
+        return new CompactPageCollection($page, PrivacyRequestResource::class);
     }
 
     public function create(StorePrivacyRequest $request, RequestAccountData $privacy): JsonResponse
     {
         [$entry, $created] = $privacy->handle($request->user(), PrivacyRequestKind::from($request->validated('kind')));
 
-        return response()->json(['data' => $entry], $created ? 201 : 200);
+        return (new PrivacyRequestResource($entry))->response()->setStatusCode($created ? 201 : 200);
     }
 
     public function export(Request $request, int $id, ExportCandidateData $account): StreamedResponse

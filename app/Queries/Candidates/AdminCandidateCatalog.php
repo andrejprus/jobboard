@@ -3,7 +3,9 @@
 namespace App\Queries\Candidates;
 
 use App\Filters\BooleanSearch;
+use App\Models\Users\User;
 use App\Queries\Audit\AdminHistory;
+use App\Queries\CandidateProfiles\CareerProfile;
 use App\Services\Users\AdminUsers;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -16,14 +18,27 @@ final class AdminCandidateCatalog
 
     public function paginate(array $filters, int $pageSize, int $page): LengthAwarePaginator
     {
-        return $this->query($filters)->paginate($pageSize, page: $page);
+        return $this->query($filters)->paginate($pageSize, page: $page)->through($this->prepare(...));
     }
 
     public function details(int $candidate): array
     {
         $user = $this->query([])->whereKey($candidate)->firstOrFail();
 
-        return ['candidate' => $user, 'history' => AdminHistory::for($user, ['candidate'])];
+        return ['candidate' => $this->prepare($user), 'history' => AdminHistory::for($user, ['candidate'])];
+    }
+
+    private function prepare(User $candidate): User
+    {
+        $profile = json_decode($candidate->profile_data ?? '{}', true, flags: JSON_THROW_ON_ERROR);
+        $settings = $candidate->settings?->data ?? [];
+        $candidate->profile_category = $profile['profession'] ?? $profile['specialization'] ?? null;
+        $candidate->profile_visibility = ($settings['profile_visibility'] ?? true) ? ($settings['profile_audience'] ?? 'public') : 'private';
+        $candidate->profile_completion_percent = CareerProfile::completion(
+            $profile, (bool) $candidate->skills_exists, explode(',', $candidate->entry_types ?? ''), (int) $candidate->resume_count > 0,
+        )['percent'];
+
+        return $candidate;
     }
 
     private function query(array $filters): Builder

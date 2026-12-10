@@ -3,6 +3,7 @@
 namespace App\Actions\JobOffers;
 
 use App\Data\JobOffers\OfferTerms;
+use App\Exceptions\ApiProblem;
 use App\Models\JobOffers\RecruitmentOffer;
 use App\Queries\JobOffers\RecruitmentOffers;
 use App\Services\JobOffers\OfferLifecycle;
@@ -20,7 +21,7 @@ final readonly class UpdateRecruitmentOffer
             $offer = RecruitmentOffers::forApplication($application, $scope->company->id)->findOrFail($offerId);
             OfferLifecycle::assertOpen($application);
             $this->offers->assertRevision($offer, $revision);
-            abort_unless($offer->status === 'draft', 409, __('recruitment_offers.invalid_state'));
+            ApiProblem::unless($offer->status === 'draft', 409, 'recruitment_offers.invalid_state');
             $fields = $this->offers->normalizeTerms($terms);
             if (! isset($fields['terms_document']) && $fields['terms'] !== $offer->terms) {
                 $fields['terms_document'] = null;

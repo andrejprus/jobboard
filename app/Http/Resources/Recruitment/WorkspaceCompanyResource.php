@@ -19,7 +19,7 @@ final class WorkspaceCompanyResource extends JsonResource
         ['company' => $company, 'profile' => $companyProfile, 'review' => $review] = $this->resource;
         $profile = (new CompanyWorkspaceResource($company, $companyProfile))->resolve($request);
         if (! $this->editable) {
-            $profile['profile'] = Arr::except($profile['profile'], ['legal_address', 'legal_name', 'registration_number', 'vat_number', 'email', 'phone']);
+            $profile['profile'] = Arr::except($profile['profile'], ['legal_address', 'office_address', 'legal_name', 'registration_number', 'vat_number', 'email', 'phone']);
         }
 
         return [

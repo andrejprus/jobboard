@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Localization;
 
+use App\Services\Localization\ManagedLanguage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -22,6 +23,32 @@ final class ManagedInterfaceLanguagesTest extends TestCase
         $this->assertSame('Lietuvių', $languages['lt']['name']);
         $this->assertSame('Українська', $languages['uk']['name']);
         $this->assertSame(['en'], $languages->where('is_default', true)->keys()->all());
+    }
+
+    public function test_public_catalog_pages_keep_the_default_first_and_exclude_disabled_languages(): void
+    {
+        $extra = array_map(fn (int $number) => [
+            'code' => 'zz'.chr(97 + intdiv($number, 26)).'-'.chr(97 + $number % 26).'x',
+            'name' => 'Extra '.$number,
+            'active' => $number !== 40,
+            'is_default' => false,
+        ], range(0, 40));
+        DB::table('managed_languages')->insert($extra);
+
+        $endpoint = '/api/v1/public/languages';
+        $first = $this->getJson($endpoint)->assertOk()->assertJsonCount(50, 'data')
+            ->assertJsonPath('data.0.code', 'en')->assertJsonMissingPath('meta');
+        $this->assertStringContainsString('page=2>; rel="next"', (string) $first->headers->get('Link'));
+        $second = $this->getJson($endpoint.'?page=2')->assertOk()->assertJsonCount(2, 'data')->assertHeaderMissing('Link');
+        $codes = [...array_column($first->json('data'), 'code'), ...array_column($second->json('data'), 'code')];
+        $this->assertCount(52, array_unique($codes));
+        $this->assertNotContains($extra[40]['code'], $codes);
+        $this->getJson($endpoint.'?page=0')->assertUnprocessable()->assertJsonValidationErrors('page');
+
+        $this->getJson($endpoint, ['If-None-Match' => $first->headers->get('ETag')])->assertStatus(304);
+        DB::table('managed_languages')->whereIn('code', array_column(array_slice($extra, 38), 'code'))->update(['active' => false]);
+        $this->getJson($endpoint, ['If-None-Match' => $first->headers->get('ETag')])
+            ->assertOk()->assertHeaderMissing('Link')->assertExactJson($first->json());
     }
 
     public function test_negotiation_uses_active_codes_and_preserves_a_custom_region(): void
@@ -63,6 +90,132 @@ final class ManagedInterfaceLanguagesTest extends TestCase
             ->assertJsonPath('data.entries', ['navigation.jobs' => 'Відкриті вакансії']);
     }
 
+    public function test_grouped_dictionary_combines_shared_catalog_and_managed_overrides(): void
+    {
+        $this->actingAs($this->admin())->putJson('/api/v1/admin/translations/uk', [
+            'entries' => [
+                'navigation.public.jobs' => 'Відкриті вакансії',
+                'navigation.custom' => 'Налаштування',
+                'validation.required' => 'Необхідне поле',
+            ],
+        ])->assertOk();
+
+        $entries = $this->getJson('/api/v1/public/translations/uk?groups[]=common&groups[]=navigation&groups[]=validation')
+            ->assertOk()->assertHeader('Content-Language', 'uk')
+            ->assertJsonPath('data.version', 1)->assertJsonPath('data.groups', ['common', 'navigation', 'validation'])->json('data.entries');
+        $this->assertSame('Відкриті вакансії', $entries['navigation.public.jobs']);
+        $this->assertSame('Адреса електронної пошти', $entries['common.email']);
+        $this->assertArrayNotHasKey('navigation.custom', $entries);
+        $this->assertArrayNotHasKey('validation.required', $entries);
+        $this->assertArrayNotHasKey('auth.signIn', $entries);
+    }
+
+    public function test_grouped_dictionary_resolves_shared_and_managed_fallback_values(): void
+    {
+        $this->actingAs($this->admin());
+        $this->putJson('/api/v1/admin/languages/lt', [
+            'name' => 'Lietuvių',
+            'active' => true,
+            'is_default' => true,
+        ])->assertOk();
+        $this->putJson('/api/v1/admin/translations/lt', [
+            'entries' => ['common.retry' => 'Bandykite iš naujo'],
+        ])->assertOk();
+        $this->putJson('/api/v1/admin/translations/fr', [
+            'entries' => ['navigation.public.jobs' => 'Postes ouverts'],
+        ])->assertOk();
+        $this->putJson('/api/v1/admin/languages/fr-Latn-CA', [
+            'name' => 'Français canadien',
+            'active' => true,
+        ])->assertOk();
+        $this->putJson('/api/v1/admin/languages/zz', [
+            'name' => 'Language fixture',
+            'active' => true,
+        ])->assertOk();
+
+        $entries = $this->getJson('/api/v1/public/translations/fr-Latn-CA?groups[]=navigation')
+            ->assertOk()->assertHeader('Content-Language', 'fr-Latn-CA')->json('data.entries');
+        $this->assertSame('Postes ouverts', $entries['navigation.public.jobs']);
+
+        $entries = $this->getJson('/api/v1/public/translations/zz?groups[]=common')
+            ->assertOk()->json('data.entries');
+        $this->assertSame('Bandykite iš naujo', $entries['common.retry']);
+    }
+
+    public function test_unknown_and_malformed_translation_groups_are_rejected(): void
+    {
+        $url = '/api/v1/public/translations/en';
+        foreach ([
+            '?groups=common' => 'groups',
+            '?groups[arbitrary]=common' => 'groups',
+            '?groups[]=unknown-module' => 'groups.0',
+            '?groups[]=common&groups[]=common' => 'groups.0',
+        ] as $query => $error) {
+            $this->getJson($url.$query)->assertUnprocessable()->assertJsonValidationErrors($error);
+        }
+    }
+
+    public function test_import_rejects_reserved_message_segments(): void
+    {
+        $this->actingAs($this->admin());
+        foreach (['navigation.__proto__.jobs', 'navigation.constructor.prototype'] as $key) {
+            $this->putJson('/api/v1/admin/translations/en', ['entries' => [$key => 'Fixture text']])
+                ->assertUnprocessable()->assertJsonValidationErrors('entries');
+        }
+    }
+
+    public function test_registry_negotiation_and_script_direction_support_new_locales(): void
+    {
+        $this->actingAs($this->admin());
+        foreach (['ar', 'ar-Latn-EG', 'az-Arab-IR'] as $locale) {
+            $this->putJson('/api/v1/admin/languages/'.$locale, ['name' => $locale, 'active' => true])->assertOk();
+        }
+
+        $header = ['Accept-Language' => 'az-Arab-IR'];
+        $langs = $this->getJson('/api/v1/public/languages', $header)
+            ->assertOk()->assertHeader('Content-Language', 'az-Arab-IR')->json('data');
+        $langs = array_column($langs, null, 'code');
+        $this->assertSame('rtl', $langs['ar']['direction']);
+        $this->assertSame('rtl', $langs['az-Arab-IR']['direction']);
+        $this->assertArrayNotHasKey('direction', $langs['ar-Latn-EG']);
+        $this->assertArrayNotHasKey('direction', $langs['en']);
+    }
+
+    public function test_variant_negotiation_preserves_exact_tags_and_applies_parent_overrides_to_laravel(): void
+    {
+        $this->actingAs($this->admin());
+        foreach (['ca-ES', 'ca-ES-valencia', 'lt-Latn-LT'] as $locale) {
+            $this->putJson('/api/v1/admin/languages/'.$locale, ['name' => $locale, 'active' => true])->assertOk();
+        }
+        $this->putJson('/api/v1/admin/translations/lt', [
+            'entries' => ['validation.between.numeric' => 'Tinkinta :attribute reikšmė nuo :min iki :max.'],
+        ])->assertOk();
+
+        $this->getJson('/api/v1/public/languages', ['Accept-Language' => 'ca-ES-valencia,en;q=0.5'])
+            ->assertOk()->assertHeader('Content-Language', 'ca-ES-valencia');
+
+        $response = $this->getJson('/api/v1/countries?per_page=51', ['Accept-Language' => 'lt-Latn-LT'])
+            ->assertUnprocessable()->assertHeader('Content-Language', 'lt-Latn-LT');
+        $this->assertStringContainsString('Tinkinta puslapio dydis reikšmė', $response->json('errors.per_page.0'));
+    }
+
+    public function test_explicit_recipient_translator_uses_overrides_without_changing_request_locale(): void
+    {
+        $this->actingAs($this->admin())->putJson('/api/v1/admin/languages/lt-Latn-LT', [
+            'name' => 'Lietuvių',
+            'active' => true,
+        ])->assertOk();
+        $this->putJson('/api/v1/admin/translations/lt', [
+            'entries' => ['notifications.fixture' => 'Pranešimas gavėjui'],
+        ])->assertOk();
+
+        $translator = app(ManagedLanguage::class)->translatorFor('lt-Latn-LT');
+
+        $this->assertSame('Pranešimas gavėjui', $translator->get('notifications.fixture'));
+        $this->assertSame('en', app()->getLocale());
+        $this->assertSame('notifications.fixture', __('notifications.fixture', [], 'lt'));
+    }
+
     public function test_admin_validation_override_merges_with_file_messages_and_does_not_leak(): void
     {
         $request = ['Accept-Language' => 'lt'];
@@ -94,11 +247,11 @@ final class ManagedInterfaceLanguagesTest extends TestCase
                 'min' => 1,
                 'max' => 50,
             ], $locale);
-            $this->getJson('/api/v1/countries?per_page=51', ['Accept-Language' => $locale])
+            $response = $this->getJson('/api/v1/countries?per_page=51', ['Accept-Language' => $locale])
                 ->assertUnprocessable()
                 ->assertHeader('Content-Language', $locale)
-                ->assertHeader('Vary', 'Accept-Language')
                 ->assertJsonPath('errors.per_page.0', $expected);
+            $this->assertContains('Accept-Language', $response->baseResponse->getVary());
         }
     }
 

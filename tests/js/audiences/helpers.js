@@ -4,7 +4,7 @@ import { mount, flushPromises } from '@vue/test-utils';
 import App from '@/App.vue';
 import { routes, authGuard, sweepFlash } from '@/router';
 import { useAuthStore } from '@/stores/auth';
-import api from '@/services/api';
+import api from '@/api/client';
 import { useFlashStore } from '@/stores/flash';
 import { seeker, employer } from '../helpers';
 
@@ -17,7 +17,7 @@ export const ADMIN_ABILITIES = [
 ];
 
 // the three audiences as /api/user describes them
-export const candidate = Object.freeze({ ...seeker, cabinet: 'candidate', abilities: [] });
+export const candidate = Object.freeze({ ...seeker, cabinet: 'candidate', abilities: ['applications.own', 'profile.own'] });
 export const employerUser = Object.freeze({ ...employer, cabinet: 'employer', abilities: [] });
 export const admin = Object.freeze({ id: 1, name: 'Ada Admin', email: 'ada@example.com', role: 'seeker', cabinet: 'admin', company: null, skills: [], abilities: ADMIN_ABILITIES });
 
@@ -62,7 +62,15 @@ export function mockWorkspaceReads(user) {
         if (url === '/jobs') return { data: { data: [], meta: { current_page: 1, last_page: 1, total: 0 } } };
         if (url === '/employer/applications') return { data: [] };
         if (url === '/conversations' || url === '/categories' || url === '/job-types') return { data: [] };
-        if (url === '/v1/public/languages' || url === '/v1/employer/companies') return { data: { data: [] } };
+        if (url === '/v1/public/languages') return { data: { data: [] } };
+        if (url === '/v1/employer/companies') return { data: {
+            default_company_id: user?.company?.id ?? null,
+            data: user?.company ? [{
+                ...user.company,
+                abilities: ['jobs.view', 'jobs.manage', 'candidates.search', 'applications.view', 'talent.manage', 'tasks.manage', 'team.manage', 'analytics.view', 'offers.view'],
+                can_create_jobs: true,
+            }] : [],
+        } };
         throw new Error(`No response fixture for ${url}`);
     });
 }

@@ -2,15 +2,14 @@
 
 namespace App\Services\AtsPipeline;
 
+use App\Enums\Applications\ApplicationStatus;
 use App\Models\Applications\Application;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 final class RecruitmentStage
 {
-    public const PUBLIC_STATUSES = [
-        'pending', 'viewed', 'reviewed', 'interview', 'offer', 'offer_accepted', 'hired', 'rejected', 'closed',
-    ];
+    public const PUBLIC_STATUSES = ApplicationStatus::PIPELINE;
 
     private const DEFAULTS = [
         ['key' => 'new', 'name' => 'New', 'public_status' => 'pending'],

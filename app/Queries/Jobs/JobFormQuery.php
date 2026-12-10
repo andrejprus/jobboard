@@ -3,7 +3,6 @@
 namespace App\Queries\Jobs;
 
 use App\Models\Companies\Company;
-use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use App\Rules\Jobs\JobFormValidation;
@@ -18,44 +17,48 @@ final readonly class JobFormQuery
 {
     public function __construct(private ReferenceCatalog $catalog) {}
 
-    public function options(Company $company, User $actor, string $locale): array
+    public function options(Company $company, User $actor, string $locale, int $page, ?int $department, ?int $recruiter): array
     {
         $reference = [];
         foreach ([
             'categories', 'subcategories', 'employment_types', 'work_formats', 'countries',
-            'currencies', 'languages', 'language_levels', 'education_levels', 'contract_types',
+            'currencies', 'languages', 'language_levels', 'education_levels', 'contract_types', 'experience_levels', 'benefits',
         ] as $kind) {
             $reference[$kind] = $this->catalog->entries($kind)->get()->map(static function (object $entry) use ($kind, $locale): array {
-                $labels = json_decode($entry->labels ?? '{}', true, flags: JSON_THROW_ON_ERROR);
                 $code = in_array($kind, ['countries', 'currencies'], true) ? strtoupper($entry->code) : $entry->code;
 
                 return [
                     'id' => $entry->id, 'registry_id' => $entry->registry_id,
-                    'parent_id' => $entry->parent_id, 'code' => $code, 'name' => $labels[$locale] ?? $entry->name,
+                    'parent_id' => $entry->parent_id, 'code' => $code,
+                    'name' => ReferenceCatalog::label($entry, $locale, config('app.fallback_locale')),
                 ];
             });
         }
 
         $reference += ['regions' => [], 'cities' => []];
 
-        $members = CompanyMember::query()->where(['company_id' => $company->id, 'active' => true])->pluck('user_id');
-        $recruiters = User::query()->employers()->whereNull('blocked_at')->whereIn('id', $members->push($company->user_id))
-            ->orderBy('name')->get()
-            ->filter(fn (User $staff) => CompanyAccess::hasAbility($staff, $company, CompanyAccess::APPLICATIONS_MANAGE))
-            ->values()->map(fn (User $staff) => $staff->only(['id', 'name']));
+        $departmentOptions = DB::table('job_form_departments')->where('company_id', $company->id)->select('id', 'name');
+        $recruiterOptions = CompanyAccess::eligibleStaff($company, null, CompanyAccess::APPLICATIONS_MANAGE)->toBase()->select('id', 'name');
+        $departments = (clone $departmentOptions)->orderBy('name')->orderBy('id')->simplePaginate(50, page: $page);
+        $recruiters = (clone $recruiterOptions)->orderBy('name')->orderBy('id')->simplePaginate(50, page: $page);
 
         return [
             'company' => $company->only(['id', 'name']),
             'can_create' => CompanyAccess::allows($actor, $company, CompanyAccess::JOBS_MANAGE),
             'can_manage_departments' => CompanyAccess::hasAbility($actor, $company, CompanyAccess::COMPANY_MANAGE),
             'references' => $reference,
-            'departments' => DB::table('job_form_departments')->where('company_id', $company->id)->orderBy('name')->get(['id', 'name']),
-            'recruiters' => $recruiters,
-            'career_levels' => JobFormValidation::CAREER_LEVELS,
+            'departments' => $departments->items(),
+            'recruiters' => $recruiters->items(),
+            'next_page' => $departments->hasMorePages() || $recruiters->hasMorePages() ? $page + 1 : null,
+            'selected_department' => $department === null ? null : $departmentOptions->find($department),
+            'selected_recruiter' => $recruiter === null ? null : $recruiterOptions->find($recruiter),
+            'career_levels' => $reference['experience_levels']->pluck('code')->all(),
             'priorities' => JobFormValidation::PRIORITIES,
             'salary_periods' => JobFormValidation::SALARY_PERIODS,
             'salary_bases' => JobFormValidation::SALARY_BASES,
             'contact_visibilities' => JobFormValidation::CONTACT_VISIBILITIES,
+            'schedule_types' => JobFormValidation::SCHEDULE_TYPES,
+            'probation_limits' => JobFormValidation::PROBATION_LIMITS,
             'question_types' => ScreeningQuestions::TYPES,
         ];
     }

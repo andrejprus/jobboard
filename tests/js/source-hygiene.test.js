@@ -5,6 +5,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { compile } from 'sass-embedded';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const JS = path.join(ROOT, 'resources/js');
@@ -16,7 +17,8 @@ function walk(dir) {
     });
 }
 
-const sources = walk(JS).filter((f) => /\.(js|vue)$/.test(f)).map((f) => ({ rel: path.relative(ROOT, f), text: fs.readFileSync(f, 'utf8') }));
+const sources = walk(JS).filter((f) => /\.(js|ts|vue)$/.test(f) && !f.split(path.sep).includes('tests'))
+    .map((f) => ({ rel: path.relative(ROOT, f), text: fs.readFileSync(f, 'utf8') }));
 const templates = sources.filter((s) => s.rel.endsWith('.vue'));
 
 describe('frontend sources', () => {
@@ -24,7 +26,7 @@ describe('frontend sources', () => {
         expect(sources.length).toBeGreaterThan(20);
         const offenders = [];
         for (const { rel, text } of sources) {
-            if (rel !== 'resources/js/services/api.js' && /from\s+['"]axios['"]/.test(text)) offenders.push(`${rel}: imports axios`);
+            if (!['resources/js/api/client.ts', 'resources/js/api/errors.ts'].includes(rel) && /^import\s+(?!type\b)[^;]+?from\s+['"]axios['"]/m.test(text)) offenders.push(`${rel}: imports axios`);
             // The language preference is an interface code, independent of cookie authentication.
             const withoutLanguagePreference = rel === 'resources/js/stores/language.js'
                 ? text.replace(/localStorage\.(?:getItem\('jobboard-locale'\)|setItem\('jobboard-locale', code\))/g, '')
@@ -45,9 +47,9 @@ describe('frontend sources', () => {
 });
 
 describe('Tailwind v4 setup', () => {
-    const css = fs.readFileSync(path.join(ROOT, 'resources/css/tailwind.css'), 'utf8');
+    const css = fs.readFileSync(path.join(ROOT, 'resources/css/app.css'), 'utf8');
 
-    it('regression: tailwind.css loads the forms and typography plugins and no template uses removed v3 classes', async () => {
+    it('regression: app.css loads the forms and typography plugins and no template uses removed v3 classes', async () => {
         expect(css).toContain("@import 'tailwindcss' source(none);");
         expect(css).toContain("@plugin '@tailwindcss/forms';");
         expect(css).toContain("@plugin '@tailwindcss/typography';");
@@ -70,8 +72,9 @@ describe('Tailwind v4 setup', () => {
         const out = compiler.build(['border-gray-300', 'rounded-md']);
         // @tailwindcss/forms gives text inputs a border, so `border-gray-300 rounded-md` inputs are no longer borderless
         expect(out).toMatch(/\[type=['"]?text['"]?\][^{]*\{[^}]*border-width:\s*1px/);
-        expect(out).toContain('border-color: var(--ui-color-border)');
-        expect(out).toMatch(/button:not\(:disabled\)[\s\S]*cursor: pointer/);
-        expect(out).toMatch(/::placeholder[\s\S]*color: var\(--ui-color-text-muted\)/);
+        const sass = compile(path.join(ROOT, 'resources/scss/app.scss')).css;
+        expect(sass).toContain('border-color: var(--ui-color-border)');
+        expect(sass).toMatch(/button:not\(:disabled\)[\s\S]*cursor: pointer/);
+        expect(sass).toMatch(/::placeholder[\s\S]*color: var\(--ui-color-text-muted\)/);
     });
 });

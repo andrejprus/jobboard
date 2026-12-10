@@ -75,8 +75,8 @@ class WorkPreferencesTest extends TestCase
         $county = $this->geographicRegion('LT', 'LT-VL', 'Vilniaus apskritis');
         $region = $county->id;
         $city = $this->geographicCity($county, 'Vilnius')->id;
-        $industry = $this->reference('industries', 'technology', 'Technology');
-        $this->reference('contract_types', 'permanent', 'Permanent');
+        $industry = $this->reference('industries', 'technology-fixture', 'Technology');
+        $this->reference('contract_types', 'permanent-fixture', 'Permanent');
         $employment = JobType::factory()->create();
         Sanctum::actingAs($candidate);
 
@@ -87,7 +87,7 @@ class WorkPreferencesTest extends TestCase
             'preferred_cities' => [$city],
             'preferred_employment_types' => [$employment->id],
             'preferred_work_modes' => ['hybrid'],
-            'preferred_contract_types' => ['permanent'],
+            'preferred_contract_types' => ['permanent-fixture'],
             'preferred_schedule' => 'Monday to Friday',
             'search_radius' => 28,
             'availability_date' => '2027-03-01',
@@ -262,6 +262,105 @@ class WorkPreferencesTest extends TestCase
             ->assertJsonPath('data.0.id', $nearby->id)
             ->assertJsonPath('data.1.id', $unknown->id)
             ->assertJsonPath('data.2.id', $outside->id);
+    }
+
+    public function test_empty_preferences_allow_recent_vacancies_until_the_candidate_pauses_recommendations(): void
+    {
+        Sanctum::actingAs($this->seeker());
+        $older = $this->job('Earlier vacancy', null, ['published_at' => now()->subDays(2)]);
+        $recent = $this->job('Recent vacancy', null, ['published_at' => now()->subDay()]);
+        $this->job('Closed vacancy', null, ['status' => 'closed', 'published_at' => now()]);
+
+        foreach ([null, 'open_to_offers', 'active_search'] as $status) {
+            $this->patchJson(self::API.'/preferences', ['job_search_status' => $status])->assertOk();
+            $this->getJson(self::API.'/recommendations')->assertOk()->assertJsonPath('meta.total', 2)
+                ->assertJsonPath('data.0.id', $recent->id)->assertJsonPath('data.1.id', $older->id);
+        }
+        foreach (['temporarily_unavailable', 'not_interested'] as $status) {
+            $this->patchJson(self::API.'/preferences', ['job_search_status' => $status])->assertOk();
+            $this->getJson(self::API.'/recommendations')->assertOk()->assertJsonPath('meta.total', 0);
+        }
+    }
+
+    public function test_blank_location_preferences_do_not_query_any_geographic_catalog(): void
+    {
+        Sanctum::actingAs($this->seeker());
+        DB::enableQueryLog();
+        try {
+            $this->getJson(self::API.'/preferences')->assertOk()->assertJsonPath('places', [
+                'countries' => [], 'regions' => [], 'cities' => [],
+            ]);
+            $geographicQueries = array_filter(DB::getQueryLog(), fn (array $entry) => preg_match('/from "(countries|regions|cities)"/', $entry['query']));
+            $this->assertSame([], array_values(array_column($geographicQueries, 'query')));
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+    }
+
+    public function test_catalog_industry_contract_and_required_business_travel_affect_recommendations(): void
+    {
+        $industry = $this->reference('industries', 'technology-careers-fixture', 'Technology Careers');
+        $this->reference('contract_types', 'permanent-careers-fixture', 'Permanent Careers');
+        $employer = $this->employer();
+        $company = $employer->company;
+        $company->publicProfile()->updateOrCreate([], ['industry' => 'Technology Careers']);
+        $match = $this->job('Engineer matching the settings', [
+            'conditions' => ['contract_type' => 'permanent-careers-fixture', 'business_travel_required' => false],
+        ], ['company_id' => $company->id]);
+        $travel = $this->job('Engineer travelling', [
+            'conditions' => ['contract_type' => 'Permanent Careers', 'business_travel_required' => true],
+        ], ['company_id' => $company->id]);
+        $neutral = $this->job('Engineer with unspecified type of contract', null);
+
+        Sanctum::actingAs($this->seeker());
+        $this->patchJson(self::API.'/preferences', [
+            'desired_job_title' => 'Engineer',
+            'preferred_industries' => [$industry], 'preferred_contract_types' => ['permanent-careers-fixture'],
+            'willing_to_travel' => false,
+        ])->assertOk();
+        $this->getJson(self::API.'/recommendations')->assertOk()->assertJsonPath('meta.total', 3)
+            ->assertJsonPath('data.0.id', $match->id)
+            ->assertJsonPath('data.1.id', $travel->id)
+            ->assertJsonPath('data.2.id', $neutral->id);
+
+        $this->patchJson(self::API.'/preferences', ['willing_to_travel' => true])->assertOk();
+        $this->getJson(self::API.'/recommendations')->assertOk()->assertJsonPath('data.0.id', $travel->id);
+    }
+
+    public function test_remote_country_limit_overrides_the_employers_listed_office_country(): void
+    {
+        $eligible = $this->job('Engineer can work from Lithuania', [
+            'work_format' => 'remote', 'location' => ['country' => 'DE', 'remote_countries' => ['LT']],
+        ]);
+        $this->job('Engineer can only work from Germany', [
+            'work_format' => 'remote', 'location' => ['country' => 'LT', 'remote_countries' => ['DE']],
+        ], ['country' => 'Lithuania']);
+        Sanctum::actingAs($this->seeker());
+        $this->patchJson(self::API.'/preferences', ['preferred_countries' => ['LT']])->assertOk();
+        $this->getJson(self::API.'/recommendations')->assertOk()->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', $eligible->id);
+    }
+
+    public function test_radius_uses_directory_coordinates_for_one_chosen_city_and_the_vacancy_city(): void
+    {
+        $region = $this->geographicRegion('LT', 'LT-VL', 'Vilniaus apskritis');
+        $center = $this->geographicCity($region, 'Vilnius');
+        $center->update(['latitude' => 54.68, 'longitude' => 25.28]);
+        $nearby = $this->geographicCity($region, 'Nearby');
+        $nearby->update(['latitude' => 54.70, 'longitude' => 25.29]);
+        $outside = $this->geographicCity($region, 'Distant');
+        $outside->update(['latitude' => 55.82, 'longitude' => 24.94]);
+        $near = $this->job('Engineer with city coordinates', ['location' => ['city_id' => $nearby->id]]);
+        $far = $this->job('Engineer outside the radius', ['location' => ['city_id' => $outside->id]]);
+        $unknown = $this->job('Engineer with unknown city', null);
+
+        Sanctum::actingAs($this->seeker());
+        $this->patchJson(self::API.'/preferences', [
+            'desired_job_title' => 'Engineer', 'preferred_cities' => [$center->id], 'search_radius' => 20,
+        ])->assertOk()->assertJsonPath('data.search_origin', null);
+        $this->getJson(self::API.'/recommendations')->assertOk()->assertJsonPath('data.0.id', $near->id)
+            ->assertJsonPath('data.1.id', $unknown->id)->assertJsonPath('data.2.id', $far->id);
     }
 
     private function job(string $title, ?array $form, array $attributes = []): JobListing

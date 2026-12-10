@@ -2,6 +2,7 @@
 
 return [
     'pipeline' => [
+        'closing_reason' => 'Valige suletud või tagasilükatud avalduse jaoks aktiivne põhjus.',
         'first_stage' => 'Esimeses etapis peab avalduse olek olema „Saadetud“.',
         'stage_in_use' => 'Enne etapi eemaldamist viige kõik kandidaadid sellest etapist välja.',
         'unknown_stage' => 'Valige selle ettevõtte jaoks seadistatud etapp.',
@@ -25,6 +26,10 @@ return [
         'candidate_visibility' => 'Kandidaat ei ole andnud ettevõttele sellele profiilile juurdepääsu.',
     ],
     'team' => [
+        'department' => 'See osakond pole valitud ettevõttes saadaval.',
+        'pending_invitation' => 'Sellel kontol on juba aktiivne kutse.',
+        'invitation_unavailable' => 'See kutse pole enam saadaval.',
+        'transfer_target' => 'Vali aktiivne kinnitatud e-posti aadressiga administraator.',
         'employer_email' => 'Kasutage mõne teise aktiivse tööandjakonto e-posti aadressi.',
         'duplicate_member' => 'See konto kuulub juba ettevõtte meeskonda.',
         'permissions' => 'Teil ei ole õigust neid õigusi edasi anda.',

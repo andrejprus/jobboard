@@ -15,6 +15,7 @@ final class TransitionApplicationStage
         string $stage,
         string $status,
         ?string $closingReason = null,
+        ?int $closingReasonReferenceId = null,
     ): void {
         $previousStatus = $application->public_status ?? $application->status;
         if ($previousStage === $stage && $previousStatus === $status) {
@@ -29,6 +30,7 @@ final class TransitionApplicationStage
             'stage_key' => $stage,
             'public_status' => $status,
             'closing_reason' => $closingReason,
+            'closing_reason_reference_id' => $closingReasonReferenceId,
             'stage_changed_at' => $changed,
             'updated_at' => $changed,
         ];
@@ -45,6 +47,7 @@ final class TransitionApplicationStage
             'from_stage' => $previousStage,
             'to_stage' => $stage,
             'public_status' => $previousStatus === $status ? null : $status,
+            'closing_reason_reference_id' => $closingReasonReferenceId,
             'created_at' => $changed,
         ]);
     }

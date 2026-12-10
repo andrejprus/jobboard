@@ -1,0 +1,14 @@
+@use '../abstracts/mixins' as ui;
+
+:is(button, a, input, select, textarea, summary, [tabindex='0']):focus-visible {
+  @include ui.focus-ring;
+}
+
+@media (pointer: coarse) {
+  :root, [data-theme] { --ui-hit-area-min: var(--ui-control-height); }
+
+  .workspace-navigation a, .workspace-action {
+    min-inline-size: var(--ui-control-height);
+    min-block-size: var(--ui-control-height);
+  }
+}

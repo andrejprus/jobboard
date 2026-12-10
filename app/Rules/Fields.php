@@ -2,6 +2,7 @@
 
 namespace App\Rules;
 
+use App\Services\Localization\ManagedLanguage;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\Rules\EmailRule;
 use SanderMuller\FluentValidation\Rules\FieldRule;
@@ -10,7 +11,7 @@ use SanderMuller\FluentValidation\Rules\StringRule;
 
 final class Fields
 {
-    public const LOCALE_PATTERN = '/^[a-z]{2,3}(?:-[a-zA-Z]{2,4})?$/D';
+    public const LOCALE_PATTERN = '/^'.ManagedLanguage::CODE.'$/D';
 
     public static function text(int $max): StringRule
     {
@@ -49,6 +50,6 @@ final class Fields
 
     public static function amount(): FieldRule
     {
-        return FluentRule::field()->rule('regex:/^(?:0|[1-9]\d{0,8})(?:\.\d{1,2})?$/D');
+        return FluentRule::field()->rule('regex:/^(?:0|[1-9]\d{0,8})(?:\.\d{1,4})?$/D');
     }
 }

@@ -7,22 +7,24 @@ use App\Models\Messaging\Message;
 use App\Models\Users\User;
 use App\Services\Messaging\ChatContext;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Pagination\CursorPaginator;
 
 final class ReadConversation
 {
-    /** @return Collection<int, Message> */
-    public function all(User $viewer, Conversation $conversation): Collection
+    /** @return CursorPaginator<int, Message> */
+    public function paginate(User $viewer, Conversation $conversation, int $limit, ?string $cursor): CursorPaginator
     {
-        $messages = $conversation->messages()->with(Message::DELIVERY_RELATIONS)->oldest()->oldest('id')->get();
-        $this->markRead($viewer->id, $conversation, $messages);
+        $page = $this->messages($conversation)->oldest()->oldest('id')->cursorPaginate($limit, cursor: $cursor);
+        $this->markRead($viewer->id, $conversation, $page->getCollection());
 
-        return $messages;
+        return $page;
     }
 
     /** @return array{Collection<int, Message>, array, array} */
     public function history(User $viewer, Conversation $conversation, ?int $before, ?int $after, int $limit): array
     {
-        $messages = $conversation->messages()->with(Message::DELIVERY_RELATIONS)
+        $messages = $this->messages($conversation, showOwnNonce: true)
             ->when($before !== null, fn ($query) => $query->where('messages.id', '<', $before))
             ->when($after !== null, fn ($query) => $query->where('messages.id', '>', $after)->oldest('messages.id'), fn ($query) => $query->latest('messages.id'))
             ->limit($limit + 1)->get();
@@ -44,6 +46,18 @@ final class ReadConversation
             ],
             ChatContext::for($viewer, $conversation),
         ];
+    }
+
+    /** @return HasMany<Message, Conversation> */
+    private function messages(Conversation $conversation, bool $showOwnNonce = false): HasMany
+    {
+        $fields = ['id', 'conversation_id', 'sender_id', 'content', 'created_at', 'updated_at', 'read_at'];
+        if ($showOwnNonce) {
+            $fields[] = 'client_nonce';
+        }
+
+        return $conversation->messages()->select($fields)
+            ->with(['sender:id,name', 'attachments:id,message_id,name,mime,size_bytes,position']);
     }
 
     /** @param Collection<int, Message> $messages */

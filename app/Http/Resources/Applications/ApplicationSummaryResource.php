@@ -18,11 +18,11 @@ class ApplicationSummaryResource extends JsonResource
             'status' => $this->withdrawn_at ? 'withdrawn' : $this->status,
             'created_at' => $this->created_at?->toIso8601String(),
             'resume_version_id' => $this->resume_version_id,
-            'job' => $this->whenLoaded('job', fn () => [
-                ...$this->job->only(['id', 'title', 'slug', 'location', 'status']),
-                'company' => $this->job->company->only(['id', 'name', 'slug']),
+            'job' => $this->whenLoaded('job', fn ($job) => [
+                ...$job->only(['id', 'title', 'slug', 'location', 'status']),
+                'company' => $job->relationLoaded('company') ? $job->company?->only(['id', 'name', 'slug']) : null,
             ]),
-            'user' => $this->whenLoaded('user', fn () => $this->user->only(['id', 'name'])),
+            'user' => $this->whenLoaded('user', fn ($user) => $user->only(['id', 'name'])),
         ];
     }
 }

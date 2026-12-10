@@ -1,0 +1,242 @@
+<script setup>
+import { deleteProfileEntry, listProfileEntries, reorderExperience, storeProfileEntry, updateProfileEntry } from '@/modules/candidate-profile/api';
+import { validationErrors } from '@/components/forms/validationErrors';
+import { computed, nextTick, ref } from 'vue';
+import StateBlock from '@/components/feedback/StateBlock.vue';
+import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
+import UiTimeline from '@/components/data-display/UiTimeline.vue';
+import ProfileEntryCard from './ProfileEntryCard.vue';
+import { useLanguageStore } from '@/stores/language';
+import { button, card, failure, primary, useCandidateResource } from '../../../../composables/candidateWorkspace';
+import CandidatePagination from '../../../../components/navigation/CandidatePagination.vue';
+import CandidateExperienceForm from './CandidateExperienceForm.vue';
+import EducationForm from './EducationForm.vue';
+import CertificationForm from './CertificationForm.vue';
+import SkillsEditor from './SkillsEditor.vue';
+import LanguageEditor from './LanguageEditor.vue';
+import PortfolioEditor from './PortfolioEditor.vue';
+import { certificateFields, educationFields, experienceFields, languageFields, narrativeLengthErrors, portfolioFields, skillFields } from './editorFields';
+
+const props = defineProps({
+    type: { type: String, required: true },
+    skills: { type: Array, default: () => [] },
+});
+const emit = defineEmits(['saved']);
+const { text: t } = useLanguageStore();
+const sections = {
+    work: { title: 'settings.ui.work-history', singular: 'candidate.records.item.work', component: CandidateExperienceForm, fields: experienceFields },
+    education: { title: 'candidate.records.section.education', singular: 'candidate.records.item.education', component: EducationForm, fields: educationFields },
+    certificate: { title: 'candidate.records.section.certificates', singular: 'candidate.records.item.certificate', component: CertificationForm, fields: certificateFields },
+    skill: { title: 'components.ui.professional-skills', singular: 'candidate.records.item.skill', component: SkillsEditor, fields: skillFields },
+    language: { title: 'candidate.records.section.languages', singular: 'candidate.records.item.language', component: LanguageEditor, fields: languageFields },
+    portfolio: { title: 'candidate.ui.portfolio', singular: 'candidate.records.item.portfolio', component: PortfolioEditor, fields: portfolioFields },
+};
+const category = computed(() => {
+    const section = sections[props.type];
+    return { ...section, title: t(section.title), singular: t(section.singular) };
+});
+const editor = ref(null);
+const draft = ref({});
+const errors = ref({});
+const problem = ref('');
+const notice = ref('');
+const pending = ref(false);
+const confirming = ref(null);
+const editorFields = computed(() => new Set([
+    ...category.value.fields.map(({ key }) => key), 'country_code', 'region_id', 'city_id', 'remove_document', 'remove_asset_ids',
+]));
+const { data: entries, meta, busy, error, refresh } = useCandidateResource((page) =>
+    listProfileEntries({ params: { type: props.type, page } }),
+);
+
+const editingSkills = computed(() => [...props.skills, ...(editor.value?.skills ?? [])]);
+const legacySkills = computed(() => props.type === 'skill' && meta.value.last_page === 1
+    ? props.skills.filter(({ id }) => !(entries.value ?? []).some((record) => record.details.skill_id === id)) : []);
+
+function start(record = null, defaults = {}) {
+    confirming.value = null;
+    errors.value = {};
+    problem.value = '';
+    notice.value = '';
+    editor.value = record ?? { id: null };
+    draft.value = { ...(props.type === 'portfolio' ? { visibility: 'private' } : {}), ...record?.details, ...defaults };
+}
+
+function multipart(type, values, editing) {
+    const payload = new FormData();
+    payload.set('type', type);
+    if (editing) payload.set('_method', 'PATCH');
+
+    const fields = {};
+    for (const [key, value] of Object.entries(values)) {
+        if (value instanceof File) {
+            payload.append(`data[${key}]`, value);
+        } else if (Array.isArray(value) && value.some((file) => file instanceof File)) {
+            value.forEach((file, index) => payload.append(`data[${key}][${index}]`, file));
+        } else {
+            fields[key] = value === '' ? null : value;
+        }
+    }
+    payload.set('data_json', JSON.stringify(fields));
+
+    return payload;
+}
+
+async function run(action, messageKey) {
+    if (pending.value) return;
+    pending.value = true;
+    errors.value = {};
+    problem.value = '';
+    notice.value = '';
+    try {
+        if (await action() !== false) notice.value = t(messageKey);
+    } catch (reason) {
+        const issues = validationErrors(reason);
+        errors.value = Object.fromEntries(Object.entries(issues)
+            .filter(([path]) => editorFields.value.has(path.split('.')[0].replace(/_document$/, ''))));
+        problem.value = failure(reason, t('errors.saveFailed'));
+    } finally {
+        pending.value = false;
+    }
+}
+
+async function save() {
+    const issues = narrativeLengthErrors(category.value.fields, draft.value, t);
+    if (Object.keys(issues).length) {
+        errors.value = issues;
+        problem.value = '';
+        notice.value = '';
+        return;
+    }
+
+    await run(async () => {
+        const editing = editor.value.id;
+        const path = editing ? `/profile/entries/${editing}` : '/profile/entries';
+        const values = { ...draft.value };
+        const attachments = Object.values(values).some((value) => value instanceof File || (Array.isArray(value) && value.some((file) => file instanceof File)));
+        if (attachments) {
+            await storeProfileEntry(path, multipart(props.type, values, editing));
+        } else {
+            const data = Object.fromEntries(Object.entries(values).map(([field, value]) => [field, value === '' ? null : value]));
+            if (editing) await updateProfileEntry(path, { data });
+            else await storeProfileEntry(path, { type: props.type, data });
+        }
+        editor.value = null;
+        await refresh(editing ? meta.value.current_page : 1);
+        emit('saved');
+    }, 'candidate.records.saved');
+}
+
+async function remove() {
+    await run(async () => {
+        const id = confirming.value;
+        await deleteProfileEntry(id);
+        if (editor.value?.id === id) editor.value = null;
+        confirming.value = null;
+        await refresh(entries.value?.length === 1 ? Math.max(1, meta.value.current_page - 1) : meta.value.current_page);
+        emit('saved');
+    }, 'candidate.records.removed');
+}
+
+function canMove(index, direction) {
+    return direction < 0 ? index > 0 || meta.value.current_page > 1
+        : index < entries.value.length - 1 || meta.value.current_page < meta.value.last_page;
+}
+
+async function move(index, direction) {
+    if (!canMove(index, direction)) return;
+    await run(async () => {
+        const entry = entries.value[index];
+        let neighbor = entries.value[index + direction];
+        let destination = meta.value.current_page;
+        if (!neighbor) {
+            destination += direction;
+            const response = await listProfileEntries({ params: { type: props.type, page: destination } });
+            neighbor = direction < 0 ? response.data.at(-1) : response.data[0];
+        }
+        if (!neighbor) {
+            await refresh();
+            problem.value = t('candidate.experience.changed');
+            return false;
+        }
+        const ids = direction < 0 ? [entry.id, neighbor.id] : [neighbor.id, entry.id];
+        await reorderExperience({ ids });
+        await refresh(destination);
+        await nextTick();
+        document.getElementById(`candidate-work-${entry.id}`)?.focus();
+    }, 'candidate.experience.orderSaved');
+}
+
+function assetRemoval(asset) {
+    const selected = draft.value.remove_asset_ids ?? [];
+    draft.value = { ...draft.value, remove_asset_ids: selected.includes(asset.id)
+        ? selected.filter((id) => id !== asset.id) : [...selected, asset.id] };
+}
+
+function fieldId(path) {
+    const key = path.split('.')[0].replace(/_document$/, '');
+    if (key === 'country_code') return 'candidate-entry-location';
+    if (key === 'region_id' || key === 'city_id') return `candidate-entry-location-${key.replace('_id', '')}`;
+    if (key === 'remove_asset_ids') return 'candidate-entry-assets';
+    return `candidate-entry-${key === 'duties' ? 'responsibilities' : key}`;
+}
+
+</script>
+
+<template>
+    <section :class="card" class="space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <h2 class="text-section-heading font-semibold text-strong">{{ category.title }}</h2>
+            <button type="button" :class="primary" :disabled="busy || pending" @click="start()">{{ t('candidate.ui.add-value1', undefined, { value1: (category.singular) }) }}</button>
+        </div>
+
+        <p v-if="problem && !editor" role="alert" class="text-sm text-danger">{{ problem }}</p>
+        <p v-if="notice" role="status" class="text-sm text-success">{{ notice }}</p>
+        <form v-if="editor" class="space-y-4 rounded-lg border border-subtle bg-canvas p-4" @submit.prevent="save">
+            <h3 class="font-semibold text-strong">{{ editor.id ? t('candidate.records.edit', undefined, { entry: category.singular }) : t('candidate.ui.add-value1', undefined, { value1: category.singular }) }}</h3>
+            <FormErrorSummary :errors="errors" :title="t('auth.failure.validation')"
+                :field-ids="Object.fromEntries(Object.keys(errors).map((key) => [key, fieldId(key)]))" focus-on-error />
+            <p v-if="problem && !Object.keys(errors).length" role="alert" class="text-sm text-danger">{{ problem }}</p>
+            <component :is="category.component" v-model="draft" :errors="errors" :busy="pending" :skills="editingSkills" :evidence="editor.evidence ?? []" />
+            <label v-if="editor.document_url" class="block text-sm text-secondary">
+                <input id="candidate-entry-remove_document" v-model="draft.remove_document" type="checkbox" class="mr-2">
+                {{ t('candidate.ui.remove-attached-certificate-document') }}
+            </label>
+            <fieldset v-if="editor.assets?.length" id="candidate-entry-assets" tabindex="-1" class="space-y-2">
+                <legend class="font-medium text-strong">{{ t('candidate.ui.existing-files') }}</legend>
+                <label v-for="asset in editor.assets" :key="asset.id" class="block text-sm text-secondary">
+                    <input type="checkbox" class="mr-2" :checked="draft.remove_asset_ids?.includes(asset.id)" @change="assetRemoval(asset)">
+                    {{ t('candidate.ui.remove-value1', undefined, { value1: (asset.name) }) }}
+                </label>
+            </fieldset>
+            <div class="flex flex-wrap gap-2">
+                <button :class="primary" :disabled="pending">{{ t('candidate.ui.save-value1', undefined, { value1: (category.singular) }) }}</button>
+                <button type="button" :class="button" :disabled="pending" @click="editor = null; problem = ''">{{ t('editor.cancel') }}</button>
+            </div>
+        </form>
+
+        <StateBlock v-if="busy" state="loading" />
+        <StateBlock v-else-if="error" state="error" :message="error" :action-label="t('jobs.search.retry')" @action="refresh()" />
+        <StateBlock v-else-if="!entries?.length && !legacySkills.length" :title="t('candidate.records.empty', undefined, { section: category.title })" />
+        <UiTimeline v-else-if="type === 'work'" :items="entries" :label="category.title">
+            <template #default="{ item, index }">
+                <ProfileEntryCard :id="`candidate-work-${item.id}`" tabindex="-1" :record="item" :category="category.singular" :busy="pending"
+                    :confirming="confirming === item.id" :can-move-up="canMove(index, -1)" :can-move-down="canMove(index, 1)"
+                    @move-up="move(index, -1)" @move-down="move(index, 1)" @edit="start(item)" @remove="confirming = item.id"
+                    @confirm="remove" @cancel="confirming = null" />
+            </template>
+        </UiTimeline>
+        <ol v-else class="space-y-3">
+            <li v-for="record in entries" :key="record.id">
+                <ProfileEntryCard :record="record" :category="category.singular" :skills="skills" :busy="pending"
+                    :confirming="confirming === record.id" @edit="start(record)" @remove="confirming = record.id"
+                    @confirm="remove" @cancel="confirming = null" />
+            </li>
+            <li v-for="skill in legacySkills" :key="`legacy-${skill.id}`" class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-subtle bg-canvas p-4">
+                <span class="font-medium">{{ skill.name }}</span>
+                <button type="button" :class="button" @click="start(null, { skill_id: skill.id })">{{ t('candidate.ui.add-skill-details') }}</button>
+            </li>
+        </ol>
+        <CandidatePagination :meta="meta" :busy="busy || pending" @page="refresh" />
+    </section>
+</template>

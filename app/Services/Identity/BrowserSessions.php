@@ -2,12 +2,38 @@
 
 namespace App\Services\Identity;
 
+use App\Exceptions\ApiProblem;
 use App\Models\Users\User;
+use Illuminate\Contracts\Session\Session;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 final class BrowserSessions
 {
+    private const CREDENTIAL_VERSION = 'identity.two_factor.version';
+
+    public function start(Session $session, User $user): void
+    {
+        $guard = Auth::guard('web');
+        $guard->login($user);
+        $session->regenerate();
+        $session->put('password_hash_web', $guard->hashPasswordForCookie($user->getAuthPassword()));
+        $session->put(self::CREDENTIAL_VERSION, $user->two_factor_version);
+    }
+
+    public function updateCredentialVersion(Session $session, User $user): void
+    {
+        Auth::guard('web')->setUser($user);
+        $session->regenerate(true);
+        $session->put(self::CREDENTIAL_VERSION, $user->two_factor_version);
+    }
+
+    public function isCurrent(Session $session, User $user): bool
+    {
+        return $user->two_factor_version === $session->get(self::CREDENTIAL_VERSION);
+    }
+
     public function isAvailable(): bool
     {
         return config('session.driver') === 'database';
@@ -35,14 +61,14 @@ final class BrowserSessions
         if ($session === null) {
             return false;
         }
-        abort_if($session->id === $current, 409, __('identity.end_current_session'));
+        ApiProblem::when($session->id === $current, 409, 'identity.end_current_session');
 
         return $this->query($user)->where('id', $session->id)->delete() === 1;
     }
 
     public function revokeOthers(User $user, ?string $current): int
     {
-        abort_if($current === null, 409, __('identity.current_browser_required'));
+        ApiProblem::when($current === null, 409, 'identity.current_browser_required');
 
         return $this->query($user)->where('id', '!=', $current)->delete();
     }

@@ -13,7 +13,7 @@ final class CandidateDiscovery
 {
     public function jobs(User $user, array $filters, array $location, int $page): LengthAwarePaginator
     {
-        return $this->jobPage(JobDiscovery::apply(JobDiscovery::query($user), $filters, $location), $page);
+        return JobDiscovery::search($user, $filters, $location)->paginate(12, page: $page);
     }
 
     public function recommendations(User $user, int $page): LengthAwarePaginator

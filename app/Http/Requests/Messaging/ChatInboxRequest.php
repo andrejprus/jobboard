@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Messaging;
 
+use App\Http\Requests\Support\FeedCursor;
 use App\Rules\Fields;
 use Illuminate\Foundation\Http\FormRequest;
 use SanderMuller\FluentValidation\FluentRule;
@@ -17,6 +18,9 @@ final class ChatInboxRequest extends FormRequest
             'include' => FluentRule::field()->missing(),
             'search' => Fields::text(150)->nullable(),
             'company_id' => Fields::id()->nullable(),
+            'limit' => Fields::perPage()->nullable(),
+            'cursor' => FeedCursor::rule(['updated_at' => FeedCursor::timestamp(...), 'id' => FeedCursor::positiveId(...)]),
+            'summary' => FluentRule::boolean()->nullable()->prohibits('cursor', 'search', 'limit'),
         ];
     }
 }

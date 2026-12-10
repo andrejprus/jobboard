@@ -9,10 +9,13 @@ use App\Actions\Resumes\RemoveResume;
 use App\Actions\Resumes\UpdateResume;
 use App\Actions\Resumes\UploadResume;
 use App\Data\Resumes\ResumeUploadData;
+use App\Http\Requests\Resumes\ResumeAccessHistoryRequest;
 use App\Http\Requests\Resumes\ResumeDocumentRequest;
 use App\Http\Requests\Resumes\ResumePreviewRequest;
 use App\Http\Requests\Resumes\StoreResumeRequest;
 use App\Http\Requests\Resumes\UpdateResumeRequest;
+use App\Http\Requests\Support\PageRequest;
+use App\Http\Resources\Resumes\Candidate\ResumeAccessHistoryResource;
 use App\Http\Resources\Resumes\Candidate\ResumeFileResponse;
 use App\Http\Resources\Resumes\Candidate\ResumeResource;
 use App\Models\Resumes\Resume;
@@ -28,9 +31,11 @@ class ResumeController
 {
     public function __construct(private readonly CandidateResumes $resumes) {}
 
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(PageRequest $request): AnonymousResourceCollection
     {
-        return ResumeResource::collection($this->resumes->all($request->user()));
+        $page = $this->resumes->page($request->user(), $request->pageNumber());
+
+        return ResumeResource::collection(! $request->safe()->has('page') && $page->lastPage() === 1 ? $page->getCollection() : $page);
     }
 
     public function store(StoreResumeRequest $request, UploadResume $upload): JsonResponse
@@ -71,6 +76,13 @@ class ResumeController
     public function download(ResumePreviewRequest $request, int $id, int $version, ResumeFileResponse $files): Response|StreamedResponse
     {
         return $files->download($this->resumes->version($this->owned($request, $id), $version), $request->preview());
+    }
+
+    public function accessHistory(ResumeAccessHistoryRequest $request, int $id, int $version): ResumeAccessHistoryResource
+    {
+        $document = $this->resumes->version($this->owned($request, $id), $version);
+
+        return new ResumeAccessHistoryResource($this->resumes->accessHistory($request->user(), $document, $request->validated('cursor')));
     }
 
     public function exportPdf(Request $request, int $id, int $version, ExportResumePdf $export, ResumeFileResponse $files): Response

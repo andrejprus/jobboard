@@ -3,23 +3,46 @@
 namespace App\Models\Interviews;
 
 use App\Models\Applications\Application;
+use App\Models\Companies\Company;
+use App\Models\Users\User;
+use Database\Factories\Interviews\RecruitmentInterviewFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class RecruitmentInterview extends Model
 {
+    /** @use HasFactory<RecruitmentInterviewFactory> */
+    use HasFactory;
+
     protected $fillable = [
         'application_id', 'company_id', 'organizer_id', 'starts_at', 'ends_at', 'proposed_at',
-        'timezone', 'format', 'location', 'contact', 'instructions', 'status',
+        'timezone', 'format', 'location', 'contact', 'instructions', 'instructions_document', 'status',
     ];
 
     protected function casts(): array
     {
-        return ['starts_at' => 'datetime', 'ends_at' => 'datetime', 'proposed_at' => 'datetime'];
+        return [
+            'starts_at' => 'datetime', 'ends_at' => 'datetime', 'proposed_at' => 'datetime',
+            'instructions_document' => 'array',
+        ];
     }
 
+    /** @return BelongsTo<Application, $this> */
     public function application(): BelongsTo
     {
         return $this->belongsTo(Application::class);
+    }
+
+    /** @return BelongsTo<Company, $this> */
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function organizer(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 }

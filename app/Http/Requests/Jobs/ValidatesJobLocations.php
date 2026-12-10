@@ -13,7 +13,9 @@ trait ValidatesJobLocations
     {
         return [function (Validator $validator): void {
             if ($validator->errors()->isEmpty()) {
-                $this->location = LocationFilters::resolve($validator->validated());
+                $filters = $validator->validated();
+                $this->location = LocationFilters::resolve($filters);
+                $this->validateSearchOptions($validator, $filters, $this->location);
             }
         }];
     }

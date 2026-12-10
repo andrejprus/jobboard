@@ -1,0 +1,162 @@
+<?php
+
+namespace Tests\Feature\JobCategories;
+
+use App\Models\JobCategories\Category;
+use App\Models\Skills\Skill;
+use App\Models\Skills\SkillSynonym;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+final class ReferenceCatalogTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_a_profession_links_to_a_native_category_and_exposes_localized_metadata(): void
+    {
+        $category = Category::factory()->create(['name' => 'Hospitality']);
+        Sanctum::actingAs($this->admin());
+        $categoryOption = $this->patchJson('/api/v1/admin/references/categories/'.$category->id, ['active' => true])
+            ->assertOk()->json('data');
+        $this->assertSame($category->id, $categoryOption['id']);
+        $this->assertIsInt($categoryOption['registry_id']);
+
+        $profession = $this->postJson('/api/v1/admin/references/professions', [
+            'code' => 'concierge', 'parent_id' => $categoryOption['registry_id'], 'sort_order' => 17,
+            'name' => 'Concierge', 'labels' => ['fr' => 'Personnel de conciergerie'],
+            'description' => 'Guest support', 'description_labels' => ['fr' => 'Assistance aux clients'],
+        ])->assertCreated()->assertJsonPath('data.description_labels.fr', 'Assistance aux clients')
+            ->assertJsonPath('data.parent_name', 'Hospitality')->json('data.id');
+
+        $this->getJson('/api/v1/public/references/professions?locale=fr-CA&q=conciergerie&parent_id='.$categoryOption['registry_id'])
+            ->assertOk()->assertJsonPath('data.0.id', $profession)
+            ->assertJsonPath('data.0.code', 'concierge')
+            ->assertJsonPath('data.0.name', 'Personnel de conciergerie')
+            ->assertJsonPath('data.0.description', 'Assistance aux clients')
+            ->assertJsonPath('data.0.parent_id', $categoryOption['registry_id'])
+            ->assertJsonPath('data.0.parent_kind', 'categories')
+            ->assertJsonPath('data.0.is_active', true)
+            ->assertJsonPath('data.0.sort_order', 17)
+            ->assertJsonStructure(['data' => [['created_at', 'updated_at']]]);
+
+        $this->getJson('/api/v1/public/references/professions?q=not-present')->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson('/api/v1/public/references/professions?q='.str_repeat('a', 101))->assertUnprocessable()
+            ->assertJsonValidationErrors('q');
+
+        $this->postJson('/api/v1/admin/references/positions', ['code' => 'night-concierge', 'name' => 'Night concierge', 'parent_id' => $profession])
+            ->assertCreated()->assertJsonPath('data.parent_id', $profession);
+        $this->patchJson('/api/v1/admin/references/categories/'.$category->id, ['active' => false])->assertOk();
+        $this->getJson('/api/v1/public/references/positions?parent_id='.$profession)->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson('/api/v1/public/references/professions')->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    public function test_geography_keeps_existing_codes_and_supplies_stable_codes_for_uncoded_entries(): void
+    {
+        $region = $this->geographicRegion('LT', 'LT-REFERENCE', 'Fixture region');
+        $city = $this->geographicCity($region, 'Fixture city');
+        $city->forceFill(['code' => null])->saveOrFail();
+
+        $this->getJson('/api/v1/public/references/regions?parent_id='.$region->country_id)
+            ->assertOk()->assertJsonFragment(['id' => $region->id, 'code' => 'lt-reference']);
+        $this->getJson('/api/v1/public/references/cities?parent_id='.$region->id)
+            ->assertOk()->assertJsonPath('data.0.code', 'city-'.$city->id)
+            ->assertJsonPath('data.0.parent_kind', 'regions')
+            ->assertJsonPath('data.0.is_active', true)
+            ->assertJsonStructure(['data' => [['created_at', 'updated_at']]]);
+    }
+
+    public function test_synonyms_are_read_from_the_canonical_skill_and_follow_parent_activity(): void
+    {
+        $skill = Skill::factory()->create(['name' => 'Job Skills']);
+        SkillSynonym::factory()->for($skill)->create(['name' => 'Terminology']);
+        $other = Skill::factory()->create();
+        SkillSynonym::factory()->for($other)->create(['name' => 'Independent terms']);
+
+        $this->getJson('/api/v1/public/references/skill_synonyms?parent_id='.$skill->id)
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.name', 'Terminology')
+            ->assertJsonPath('data.0.parent_id', $skill->id)->assertJsonPath('data.0.parent_kind', 'skills');
+
+        Sanctum::actingAs($this->admin());
+        $this->postJson('/api/v1/admin/references/skill_synonyms', ['name' => 'Unlinked'])->assertMethodNotAllowed();
+        $this->postJson('/api/v1/admin/references/application_statuses', ['name' => 'Unsupported status'])->assertMethodNotAllowed();
+        $this->patchJson('/api/v1/admin/references/skills/'.$skill->id, ['active' => false])->assertOk();
+        $this->getJson('/api/v1/public/references/skill_synonyms?parent_id='.$skill->id)->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    public function test_builtin_options_are_available_and_replay_preserves_administrator_values(): void
+    {
+        $this->assertDatabaseHas('reference_entries', ['kind' => 'languages', 'code' => 'fr']);
+        $this->assertDatabaseHas('reference_entries', ['kind' => 'currencies', 'code' => 'pln']);
+        $this->assertDatabaseHas('reference_entries', ['kind' => 'education_levels', 'code' => 'bachelor']);
+        $this->assertDatabaseHas('reference_entries', ['kind' => 'experience_levels', 'code' => 'senior']);
+        $this->assertDatabaseHas('reference_entries', ['kind' => 'rejection_reasons', 'code' => 'requirements_not_met']);
+
+        $category = Category::factory()->create(['name' => 'Hospitality', 'slug' => 'hospitality']);
+        $this->assertDatabaseMissing('reference_entries', ['kind' => 'categories', 'native_id' => $category->id]);
+
+        DB::table('reference_entries')->where(['kind' => 'currencies', 'code' => 'pln'])->update([
+            'name' => 'Polish currency', 'active' => false, 'sort_order' => 999,
+        ]);
+        (require database_path('migrations/2026_12_24_000800_normalize_reference_catalogs.php'))->up();
+
+        $this->assertDatabaseHas('reference_entries', [
+            'kind' => 'currencies', 'code' => 'pln', 'name' => 'Polish currency', 'active' => false, 'sort_order' => 999,
+        ]);
+        $this->assertDatabaseHas('reference_entries', ['kind' => 'categories', 'native_id' => $category->id, 'code' => 'hospitality']);
+        $this->assertSame(1, Category::query()->count());
+        $this->getJson('/api/v1/public/references/currencies?locale=pl')->assertOk()->assertJsonMissing(['code' => 'pln']);
+    }
+
+    public function test_currency_can_be_added_only_with_a_supported_iso_code(): void
+    {
+        Sanctum::actingAs($this->admin());
+
+        $this->postJson('/api/v1/admin/references/currencies', ['name' => 'Invalid', 'code' => 'zzz'])
+            ->assertUnprocessable()->assertJsonValidationErrors('code');
+        $this->postJson('/api/v1/admin/references/currencies', ['name' => 'Missing code'])
+            ->assertUnprocessable()->assertJsonValidationErrors('code');
+        $this->postJson('/api/v1/admin/references/currencies', ['name' => 'Indian rupee', 'code' => 'inr'])
+            ->assertCreated()->assertJsonPath('data.code', 'inr');
+    }
+
+    public function test_catalog_translation_and_parent_metadata_do_not_add_queries_per_row(): void
+    {
+        $category = Category::factory()->create();
+        Sanctum::actingAs($this->admin());
+        $parent = $this->patchJson('/api/v1/admin/references/categories/'.$category->id, ['active' => true])
+            ->assertOk()->json('data.registry_id');
+        $insertProfession = fn (int $number) => $this->postJson('/api/v1/admin/references/professions', [
+            'code' => 'auditor-'.$number, 'parent_id' => $parent,
+            'name' => 'Auditor '.$number, 'labels' => ['lt' => 'Auditorius '.$number],
+            'description_labels' => ['lt' => 'Patikros'],
+        ])->assertCreated();
+
+        $insertProfession(1);
+        $sqlCount = $this->readLocalizedProfessions($parent, 1);
+
+        foreach (range(2, 20) as $number) {
+            $insertProfession($number);
+        }
+
+        $this->assertSame($sqlCount, $this->readLocalizedProfessions($parent, 20));
+    }
+
+    private function readLocalizedProfessions(int $parent, int $count): int
+    {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        try {
+            $this->getJson('/api/v1/public/references/professions?locale=lt&q=auditorius&per_page=50&parent_id='.$parent)
+                ->assertOk()->assertJsonCount($count, 'data')
+                ->assertJsonPath('data.0.parent_kind', 'categories')->assertJsonPath('data.0.description', 'Patikros');
+
+            return count(DB::getQueryLog());
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+    }
+}

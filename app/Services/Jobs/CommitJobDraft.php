@@ -4,6 +4,7 @@ namespace App\Services\Jobs;
 
 use App\Enums\Jobs\JobFormIntent;
 use App\Enums\Jobs\JobStatus;
+use App\Exceptions\ApiProblem;
 use App\Models\Companies\Company;
 use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Jobs\JobFormDetails;
@@ -16,6 +17,7 @@ use App\Services\ContentManagement\RichTextDocument;
 use App\Support\Jobs\ScreeningQuestions;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
 final readonly class CommitJobDraft
@@ -28,28 +30,28 @@ final readonly class CommitJobDraft
 
         return DB::transaction(function () use ($company, $actor, $id, $revision, $publish): array {
             $actor = $actor->fresh();
+            $company = Company::query()->lockForUpdate()->findOrFail($company->id);
             abort_unless($actor && CompanyAccess::hasAbility($actor, $company, CompanyAccess::JOBS_MANAGE), 403);
             $drafts = new JobDrafts($company, $actor);
             $draft = $drafts->find($id, lock: true);
-            abort_if((int) $draft->revision !== $revision, 409, __('jobboard_messages.draft_edit_conflict'));
+            ApiProblem::when((int) $draft->revision !== $revision, 409, 'jobboard_messages.draft_edit_conflict');
             if ($draft->status === 'published') {
                 return JobDrafts::record($draft);
             }
 
             $job = $draft->job_id === null ? null : $drafts->editableJob($draft->job_id, lock: true);
             if ($job === null) {
-                abort_unless(CompanyAccess::allows($actor, $company, CompanyAccess::JOBS_MANAGE), 403);
-                abort_unless($publish, 422, __('jobboard_validation.job_publish_new'));
+                Gate::forUser($actor)->authorize('create', [JobListing::class, $company]);
+                ApiProblem::unless($publish, 422, 'jobboard_validation.job_publish_new');
             } else {
-                abort_unless(hash_equals($draft->source_fingerprint, JobDrafts::fingerprint($job)), 409, __('jobboard_messages.draft_job_conflict'));
-                abort_if($publish && $job->archived_at !== null, 422, __('jobboard_validation.job_archive_copy'));
+                ApiProblem::unless(hash_equals($draft->source_fingerprint, JobDrafts::fingerprint($job)), 409, 'jobboard_messages.draft_job_conflict');
             }
 
             if ($publish || $job?->isAvailable()) {
                 JobPublication::assertAllowed($company, $job?->id);
             }
 
-            $data = JobFormValidation::publication(JobDrafts::data($draft), $company, $actor, $job, $publish || $job?->isAvailable());
+            $data = JobFormValidation::publication(JobDrafts::data($draft), $company, $actor, $job, $publish);
             $new = $job === null;
             $job ??= $company->jobs()->make([
                 'slug' => Str::slug($data['title']).'-'.Str::lower(Str::random(10)),
@@ -71,8 +73,7 @@ final readonly class CommitJobDraft
                 && $legacy->city === null && $legacy->location !== null) {
                 $fields['location'] = $legacy->location;
             }
-            if (! $new && isset($data['conditions']['application_deadline'])
-                && $job->expires_at?->toDateString() === $data['conditions']['application_deadline']) {
+            if (! $new && $fields['expires_at'] !== null && $job->expires_at?->isSameDay($fields['expires_at'])) {
                 $fields['expires_at'] = $job->expires_at;
             }
             $job->fill($fields);
@@ -105,7 +106,7 @@ final readonly class CommitJobDraft
                 'data' => json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
                 'updated_at' => now(),
             ]);
-            abort_unless($committed === 1, 409, __('jobboard_messages.draft_publish_conflict'));
+            ApiProblem::unless($committed === 1, 409, 'jobboard_messages.draft_publish_conflict');
 
             return JobDrafts::record($drafts->find($id));
         }, attempts: 5);
@@ -123,7 +124,7 @@ final readonly class CommitJobDraft
         $publishedSalary = ! empty($salary['visible']) && (isset($salary['min']) || isset($salary['max']));
         $format = $data['work_format'] === 'onsite' ? 'onsite' : $data['work_format'];
         $firstLanguage = collect($data['languages'] ?? [])->first(fn ($language) => ($language['required'] ?? true));
-        $deadline = $data['conditions']['application_deadline'] ?? null;
+        $expires = array_key_exists('expires_on', $data) ? $data['expires_on'] : ($data['conditions']['application_deadline'] ?? null);
         $salaryPeriod = ['hourly' => 'hour', 'daily' => 'day', 'weekly' => 'week', 'monthly' => 'month', 'yearly' => 'year'];
 
         return [
@@ -134,7 +135,7 @@ final readonly class CommitJobDraft
             'country' => $country, 'city' => $city,
             'salary_range' => $publishedSalary ? self::salaryText($salary) : null,
             'currency' => $publishedSalary ? $salary['currency'] : null,
-            'expires_at' => $deadline === null ? null : Carbon::parse($deadline)->endOfDay(),
+            'expires_at' => $expires === null ? null : Carbon::parse($expires)->endOfDay(),
             'screening_questions' => ScreeningQuestions::publicDefinition($data['screening_questions'] ?? []),
             'matching_requirements' => array_filter([
                 'minimum_experience_years' => $data['experience_min'] ?? null,

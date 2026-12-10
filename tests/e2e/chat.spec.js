@@ -28,6 +28,16 @@ test('mobile conversation opens separately and sends a protected attachment', as
     expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
     const guest = await request.get(url, { headers: { Accept: 'application/json' } });
     expect(guest.status()).toBe(401);
+
+    const language = page.getByTestId('interface-language');
+    await language.selectOption('ru');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+    await page.locator('#chat-attachment-input').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('Notes') });
+    await expect(page.getByText('Файл «notes.txt» должен быть в формате PDF, DOCX, JPEG, PNG или WebP.', { exact: true })).toBeVisible();
+    await expect(file).toBeVisible();
+    await language.selectOption('en');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
     await page.getByTestId('chat-back').click();
     await expect(page.getByTestId('conversation-list')).toBeVisible();
     await expect(page.getByTestId('unread-count')).toHaveCount(0);

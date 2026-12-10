@@ -2,12 +2,14 @@
 
 namespace App\Actions\Resumes;
 
+use App\Exceptions\ApiProblem;
 use App\Models\Companies\Company;
 use App\Models\Resumes\Resume;
 use App\Models\Resumes\ResumeGrant;
 use App\Models\Resumes\ResumeVersion;
 use App\Models\Users\User;
 use App\Queries\Resumes\CandidateResumes;
+use App\Services\Settings\CandidateVisibility;
 use App\Services\Notifications\CandidateActivity;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -24,7 +26,10 @@ final class ManageResumeGrant
 
         return DB::transaction(function () use ($userId, $companyId, $versionId, $id) {
             $resume = $this->resumes->owned($userId, $id);
-            abort_unless(in_array($resume->visibility, Resume::DISCOVERABLE, true), 409, __('career_validation.resume_not_shareable'));
+            $company = Company::findOrFail($companyId);
+            $candidate = CandidateVisibility::withoutHiddenCompany(User::query()->whereKey($userId), $company);
+            ApiProblem::unless(CandidateVisibility::whereField($candidate, 'resume', $company)->exists(), 409, 'career_validation.resume_not_shareable');
+            ApiProblem::unless(in_array($resume->visibility, Resume::DISCOVERABLE, true), 409, 'career_validation.resume_not_shareable');
             $version = $resume->versions()->findOrFail($versionId);
 
             return ResumeGrant::query()->firstOrCreate([

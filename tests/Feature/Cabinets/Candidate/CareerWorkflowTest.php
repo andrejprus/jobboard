@@ -3,8 +3,10 @@
 namespace Tests\Feature\Cabinets\Candidate;
 
 use App\Models\Applications\Application;
-use App\Models\Messaging\Conversation;
 use App\Models\Jobs\JobListing;
+use App\Models\Messaging\Conversation;
+use App\Models\Resumes\Resume;
+use App\Models\Resumes\ResumeGrant;
 use App\Models\Skills\Skill;
 use App\Services\Notifications\CandidateActivity;
 use App\Services\Reports\ReportFile;
@@ -93,6 +95,25 @@ class CareerWorkflowTest extends TestCase
         Sanctum::actingAs($this->seeker());
         $this->get(self::API.'/resumes/'.$resumeId.'/versions/'.$versionId)->assertNotFound();
         $this->getJson(self::API.'/resumes')->assertExactJson(['data' => []]);
+    }
+
+    public function test_resume_language_supports_existing_metadata_and_checks_known_catalog_values(): void
+    {
+        Storage::fake('local');
+        Sanctum::actingAs($this->seeker());
+        $upload = ['title' => 'Resume', 'file' => $this->pdfUpload('resume.pdf')];
+        $id = $this->postJson(self::API.'/resumes', $upload + ['language' => 'en-GB'])
+            ->assertCreated()->assertJsonPath('data.language', 'en-GB')->json('data.id');
+
+        DB::table('reference_entries')->where(['kind' => 'languages', 'code' => 'en'])->update(['active' => false]);
+        $this->patchJson(self::API.'/resumes/'.$id, ['title' => 'Updated resume', 'language' => 'en-GB'])
+            ->assertOk()->assertJsonPath('data.language', 'en-GB');
+        $this->postJson(self::API.'/resumes', $upload + ['language' => 'en-GB'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['language']);
+        $this->patchJson(self::API.'/resumes/'.$id, ['language' => 'en'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['language']);
+        $this->postJson(self::API.'/resumes', $upload + ['language' => 'ja-JP'])
+            ->assertCreated()->assertJsonPath('data.language', 'ja-JP');
     }
 
     public function test_dashboard_and_withdrawal_use_only_the_signed_in_candidates_records(): void
@@ -223,8 +244,15 @@ class CareerWorkflowTest extends TestCase
         $request = $this->postJson(self::API.'/privacy/requests', ['kind' => 'export'])->assertCreated()->json('data.id');
         $this->postJson(self::API.'/privacy/requests', ['kind' => 'export'])->assertOk()->assertJsonPath('data.id', $request);
         $this->get(self::API.'/privacy/requests/'.$request.'/export')->assertNotFound();
+        $this->patchJson(self::API.'/privacy', [
+            'profile_audience' => 'private', 'field_visibility' => ['avatar' => 'private'], 'marketing_opt_in' => true,
+        ])->assertOk();
         DB::table('candidate_privacy_requests')->where('id', $request)->update(['status' => 'approved']);
-        $this->get(self::API.'/privacy/requests/'.$request.'/export')->assertDownload('jobboard-account.json');
+        $download = $this->get(self::API.'/privacy/requests/'.$request.'/export')->assertDownload('jobboard-account.json')
+            ->assertHeader('Cache-Control', 'no-store, private');
+        $archive = json_decode($download->streamedContent(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame('private', $archive['privacy']['field_visibility']['avatar']);
+        $this->assertTrue($archive['privacy']['marketing_opt_in']);
 
         Sanctum::actingAs($other);
         $this->get(self::API.'/privacy/requests/'.$request.'/export')->assertNotFound();
@@ -263,8 +291,8 @@ class CareerWorkflowTest extends TestCase
         }
 
         $this->assertCount(205, $payload['messages_sent']);
-        $this->assertSame("Sent message 1", $payload['messages_sent'][0]['content']);
-        $this->assertSame("Sent message 205", $payload['messages_sent'][204]['content']);
+        $this->assertSame('Sent message 1', $payload['messages_sent'][0]['content']);
+        $this->assertSame('Sent message 205', $payload['messages_sent'][204]['content']);
         $this->assertSame(['conversation_id', 'content', 'created_at'], array_keys($payload['messages_sent'][0]));
         $this->assertCount(2, $queries);
         foreach ($queries as $query) {
@@ -315,6 +343,40 @@ class CareerWorkflowTest extends TestCase
         $this->deleteJson($grantUrl.'/'.$grant)->assertNoContent();
         Sanctum::actingAs($employer);
         $this->get($download)->assertNotFound();
+    }
+
+    public function test_employer_resume_grants_are_paged_after_company_and_candidate_restrictions(): void
+    {
+        $owner = $this->seeker();
+        $other = $this->seeker();
+        $employer = $this->employer();
+        $foreign = $this->employer();
+        $makeResume = fn ($candidate) => Resume::query()->create([
+            'user_id' => $candidate->id, 'title' => 'Granted CV', 'language' => 'en', 'visibility' => 'discoverable',
+        ]);
+        $resume = $makeResume($owner);
+        $ids = [];
+
+        foreach (range(1, 51) as $number) {
+            $version = $resume->versions()->create([
+                'version' => $number, 'path' => 'fixture.pdf', 'original_name' => 'fixture.pdf', 'format' => 'pdf', 'size_bytes' => 100,
+            ]);
+            $ids[] = ResumeGrant::query()->create(['resume_version_id' => $version->id, 'company_id' => $employer->company->id])->id;
+        }
+
+        $otherVersion = $makeResume($other)->versions()->create([
+            'version' => 1, 'path' => 'other.pdf', 'original_name' => 'other.pdf', 'format' => 'pdf', 'size_bytes' => 100,
+        ]);
+        ResumeGrant::query()->create(['resume_version_id' => $otherVersion->id, 'company_id' => $employer->company->id]);
+        ResumeGrant::query()->create(['resume_version_id' => $version->id, 'company_id' => $foreign->company->id]);
+
+        Sanctum::actingAs($employer);
+        $list = '/api/v1/employer/candidates/'.$owner->id.'/resumes?company_id='.$employer->company->id;
+        $first = $this->getJson($list)->assertOk()->assertJsonCount(50, 'data')->assertJsonMissingPath('meta');
+        $this->assertSame(array_slice(array_reverse($ids), 0, 50), array_column($first->json('data'), 'id'));
+        $this->assertStringContainsString('company_id='.$employer->company->id.'&page=2>; rel="next"', (string) $first->headers->get('Link'));
+        $this->getJson($list.'&page=2')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $ids[0])->assertHeaderMissing('Link');
+        $this->getJson($list.'&page=-1')->assertUnprocessable()->assertJsonValidationErrors('page');
     }
 
     private function pdfUpload(string $name): UploadedFile

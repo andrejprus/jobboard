@@ -1,0 +1,113 @@
+<script setup>
+import { createJobDepartment, loadJobEditorChoicePage } from '@/modules/jobs/api';
+import { computed, onScopeDispose, ref } from 'vue';
+import { FormInput, FormNumberInput, FormSelect } from '@/components/forms';
+import { UiButton, UiHeading } from '@/components/ui';
+import { errorMessage } from '@/localization/apiErrors';
+import { useLanguageStore } from '@/stores/language';
+import JobField from './JobField.vue';
+import { enumRows, optionRows } from '../../schemas/jobFormFields';
+
+const props = defineProps({
+    form: { type: Object, required: true },
+    options: { type: Object, required: true },
+    errors: { type: Object, required: true },
+    params: { type: Object, required: true },
+});
+const choices = computed(() => props.options.references);
+const category = computed(() => choices.value.categories.find((entry) => entry.id === props.form.category_id));
+const subcategories = computed(() => (choices.value.subcategories ?? []).filter((entry) => category.value?.registry_id && entry.parent_id === category.value.registry_id));
+const { text: t } = useLanguageStore();
+const departmentName = ref('');
+const adding = ref(false);
+const departmentError = ref('');
+const loadingOptions = ref(false);
+const optionsError = ref(false);
+const optionRequest = new AbortController();
+onScopeDispose(() => optionRequest.abort());
+
+async function loadOptions() {
+    if (loadingOptions.value || !props.options.next_page) return;
+    loadingOptions.value = true;
+    optionsError.value = false;
+    const options = props.options;
+    const signal = optionRequest.signal;
+    try {
+        const { data } = await loadJobEditorChoicePage({
+            signal, params: { company_id: options.company.id, page: options.next_page },
+        });
+        if (signal.aborted) return;
+        for (const key of ['departments', 'recruiters']) {
+            const existing = new Set(options[key].map(({ id }) => id));
+            options[key].push(...data[key].filter(({ id }) => !existing.has(id)));
+        }
+        options.next_page = data.next_page;
+    } catch {
+        if (!signal.aborted) optionsError.value = true;
+    } finally {
+        loadingOptions.value = false;
+    }
+}
+
+async function addDepartment() {
+    if (adding.value) return;
+    adding.value = true;
+    departmentError.value = '';
+    try {
+        const { data } = await createJobDepartment({ name: departmentName.value }, { params: props.params });
+        props.options.departments.push(data);
+        props.form.department_id = data.id;
+        departmentName.value = '';
+    } catch (reason) {
+        departmentError.value = errorMessage(reason, t('errors.saveFailed'));
+    } finally {
+        adding.value = false;
+    }
+}
+</script>
+
+<template>
+  <section class="grid gap-4">
+    <UiHeading as="h2" size="md">{{ t('common.ui.vacancy-details') }}</UiHeading>
+    <p class="text-sm text-secondary">{{ options.company.name }}</p>
+    <JobField v-model="form.title" name="title" :label="t('jobForm.ui.job-title')" :errors="errors" :maxlength="150" required />
+    <div class="grid gap-4 sm:grid-cols-2">
+      <JobField v-model="form.category_id" name="category_id" :label="t('common.ui.professional-category')" :errors="errors"
+        :control="FormSelect" :options="optionRows(choices.categories)" required @update:model-value="form.subcategory_id = null" />
+      <JobField v-if="subcategories.length || form.subcategory_id" v-model="form.subcategory_id" name="subcategory_id"
+        :label="t('jobForm.ui.subcategory')" :errors="errors" :control="FormSelect" :options="optionRows(subcategories)" />
+      <JobField v-model="form.job_type_id" name="job_type_id" :label="t('jobForm.ui.employment-type')" :errors="errors"
+        :control="FormSelect" :options="optionRows(choices.employment_types)" required />
+      <JobField v-model="form.language" name="language" :label="t('jobForm.ui.vacancy-language')" :errors="errors"
+        :control="FormSelect" :options="optionRows(choices.languages, 'code')" required />
+      <JobField v-model="form.work_format" name="work_format" :label="t('jobForm.ui.work-format')" :errors="errors"
+        :control="FormSelect" :options="optionRows(choices.work_formats, 'code')" required />
+      <JobField v-model="form.career_level" name="career_level" :label="t('jobForm.ui.career-level')" :errors="errors"
+        :control="FormSelect" :options="optionRows(choices.experience_levels, 'code', form.career_level)" required />
+      <JobField v-model="form.openings" name="openings" :label="t('jobForm.ui.open-positions')" :errors="errors"
+        :control="FormNumberInput" :min="1" :max="1000" :step="1" required />
+      <JobField v-model="form.priority" name="priority" :label="t('jobForm.ui.recruitment-priority')" :errors="errors"
+        :control="FormSelect" :options="enumRows(options.priorities, t, 'common.priority.')" required />
+      <JobField v-model="form.department_id" name="department_id" :label="t('jobForm.ui.department')" :errors="errors"
+        :control="FormSelect" :options="optionRows(options.departments)" />
+      <JobField v-model="form.recruiter_id" name="recruiter_id" :label="t('common.ui.responsible-recruiter')" :errors="errors"
+        :control="FormSelect" :options="optionRows(options.recruiters)" />
+    </div>
+
+    <div v-if="options.next_page">
+      <UiButton variant="secondary" :loading="loadingOptions" @click="loadOptions">
+        {{ t('jobForm.moreCompanyOptions') }}
+      </UiButton>
+      <p v-if="optionsError" class="mt-2 text-sm text-danger" role="alert">{{ t('jobForm.companyOptionsUnavailable') }}</p>
+    </div>
+
+    <details v-if="options.can_manage_departments" class="rounded-md border border-subtle p-3">
+      <summary class="cursor-pointer text-sm font-semibold">{{ t('jobForm.ui.add-a-company-department') }}</summary>
+      <div class="mt-3 flex flex-wrap items-end gap-3">
+        <JobField v-model="departmentName" name="new_department" :label="t('jobForm.ui.department-name')" :control="FormInput" :maxlength="120" />
+        <UiButton variant="secondary" :disabled="departmentName.trim().length < 2" :loading="adding" @click="addDepartment">{{ t('jobForm.ui.add-department') }}</UiButton>
+      </div>
+      <p v-if="departmentError" class="mt-2 text-sm text-danger" role="alert">{{ departmentError }}</p>
+    </details>
+  </section>
+</template>

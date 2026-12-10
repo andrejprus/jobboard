@@ -19,14 +19,18 @@ final class AuthenticationAttempts
     {
         $source = 'auth:'.$action.':ip:'.hash('sha256', (string) $ip);
         $account = $this->accountKey($action, $email);
-        foreach ([$source => $perSource, $account => $perAccount] as $key => $limit) {
+        $limits = [$source => $perSource, $account => $perAccount];
+        foreach ($limits as $key => $limit) {
             if (RateLimiter::tooManyAttempts($key, $limit)) {
-                throw new TooManyRequestsHttpException(max(1, RateLimiter::availableIn($key)), 'Too many attempts. Try again shortly.');
+                throw new TooManyRequestsHttpException(max(1, RateLimiter::availableIn($key)), __('api_errors.rate_limited'));
             }
         }
 
-        RateLimiter::hit($source, $decaySeconds);
-        RateLimiter::hit($account, $decaySeconds);
+        foreach ($limits as $key => $limit) {
+            if (RateLimiter::hit($key, $decaySeconds) > $limit) {
+                throw new TooManyRequestsHttpException(max(1, RateLimiter::availableIn($key)), __('api_errors.rate_limited'));
+            }
+        }
     }
 
     public function clearAccount(string $action, string $email): void

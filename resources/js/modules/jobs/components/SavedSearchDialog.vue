@@ -1,0 +1,65 @@
+<script setup lang="ts">
+import { ref, watch } from 'vue';
+import FormField from '@/components/forms/FormField.vue';
+import FormInput from '@/components/forms/FormInput.vue';
+import { validationErrors } from '@/components/forms/validationErrors';
+import UiModal from '@/components/overlays/UiModal.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import { errorMessage } from '@/localization/apiErrors';
+import { useLanguageStore } from '@/stores/language';
+import { saveSearch } from '../api';
+import type { SearchSelection } from '../utils/searchFilters';
+
+const props = defineProps<{ filters: SearchSelection; candidate: boolean; redirect: string }>();
+const open = defineModel<boolean>('open', { required: true });
+const emit = defineEmits<{ saved: [] }>();
+const { text: t } = useLanguageStore();
+const title = ref('');
+const busy = ref(false);
+const error = ref('');
+const titleError = ref('');
+
+watch(open, (shown) => {
+    if (!shown) return;
+    title.value = props.filters.q?.slice(0, 100) ?? '';
+    error.value = '';
+    titleError.value = '';
+});
+
+async function submit() {
+    if (busy.value) return;
+    busy.value = true;
+    titleError.value = '';
+    error.value = '';
+    try {
+        await saveSearch({ ...props.filters, title: title.value.trim() });
+        open.value = false;
+        emit('saved');
+    } catch (reason) {
+        const errors = validationErrors(reason);
+        titleError.value = errors.title?.[0] ?? '';
+        if (!titleError.value) error.value = errorMessage(reason, t('jobs.search.saveFailed'));
+    } finally {
+        busy.value = false;
+    }
+}
+</script>
+
+<template>
+    <UiModal v-model:open="open" :title="t('candidate.ui.save-search')" :close-label="t('common.ui.close')" :busy="busy">
+        <form v-if="candidate" class="space-y-4" @submit.prevent="submit">
+            <FormField id="saved-job-search-title" :label="t('candidate.ui.name-this-search')" :error="titleError" required>
+                <FormInput v-model="title" maxlength="100" data-autofocus />
+            </FormField>
+            <p v-if="error" role="alert" class="text-sm text-danger">{{ error }}</p>
+            <div class="flex flex-wrap justify-end gap-2">
+                <UiButton variant="secondary" :disabled="busy" @click="open = false">{{ t('editor.cancel') }}</UiButton>
+                <UiButton type="submit" :loading="busy" :disabled="!title.trim()">{{ t('candidate.ui.save-search') }}</UiButton>
+            </div>
+        </form>
+        <div v-else class="space-y-4">
+            <p>{{ t('jobs.search.signInToSave') }}</p>
+            <RouterLink class="ui-button" data-variant="primary" :to="{ name: 'login', query: { redirect } }">{{ t('navigation.login') }}</RouterLink>
+        </div>
+    </UiModal>
+</template>

@@ -24,7 +24,7 @@ final class ResumeFileResponse
                 'Referrer-Policy' => 'no-referrer',
             ];
             if ($document->format === 'docx') {
-                $html = ResumeDocument::docxPreview($disk->path($document->path));
+                $html = ResumeDocument::docxPreview($disk->path($document->path), $document->language);
                 abort_if($html === null, 422, __('career_validation.resume_preview_unavailable'));
 
                 return response($html, 200, $previewHeaders);

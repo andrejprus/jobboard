@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Localization;
 
 use App\Rules\Fields;
+use App\Services\Localization\ManagedLanguage;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 use SanderMuller\FluentValidation\FluentRule;
@@ -28,7 +29,7 @@ final class ImportTranslationRequest extends FormRequest
             }
 
             foreach (array_keys($validator->validated()['entries']) as $key) {
-                if (strlen((string) $key) > 160 || ! preg_match('/^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)+$/', (string) $key)) {
+                if (! ManagedLanguage::validTranslationKey($key)) {
                     $validator->errors()->add('entries', __('admin_validation.dotted_translation_keys'));
 
                     return;

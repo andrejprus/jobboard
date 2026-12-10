@@ -1,0 +1,78 @@
+/* Media-query thresholds are compiled by Tailwind. Other utilities use runtime tokens. */
+@theme {
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+}
+
+@theme inline {
+  --color-canvas: var(--ui-color-canvas);
+  --color-surface: var(--ui-color-surface);
+  --color-surface-muted: var(--ui-color-surface-muted);
+  --color-strong: var(--ui-color-text);
+  --color-secondary: var(--ui-color-text-secondary);
+  --color-muted: var(--ui-color-text-muted);
+  --color-subtle: var(--ui-color-border);
+  --color-control: var(--ui-color-input-border);
+  --color-focus: var(--ui-color-focus);
+  --color-primary: var(--ui-color-primary);
+  --color-action-hover: var(--ui-color-primary-hover);
+  --color-action-active: var(--ui-color-primary-active);
+  --color-on-primary: var(--ui-color-on-primary);
+  --color-success: var(--ui-color-success);
+  --color-success-surface: var(--ui-color-success-bg);
+  --color-warning: var(--ui-color-warning);
+  --color-warning-surface: var(--ui-color-warning-bg);
+  --color-danger: var(--ui-color-danger);
+  --color-danger-surface: var(--ui-color-danger-bg);
+  --color-info: var(--ui-color-info);
+  --color-info-surface: var(--ui-color-info-bg);
+  --color-line-strong: var(--ui-color-border-emphasis);
+  --color-success-line: var(--ui-color-border-success);
+  --color-warning-line: var(--ui-color-border-warning);
+  --color-danger-line: var(--ui-color-border-danger);
+  --color-info-line: var(--ui-color-border-info);
+  --color-overlay: var(--ui-color-overlay);
+
+  --font-sans: var(--ui-font-family);
+  --spacing: var(--ui-space-unit);
+  --aspect-video: var(--ui-image-ratio-video);
+  --radius: var(--ui-radius-sm);
+  --radius-sm: var(--ui-radius-sm);
+  --radius-md: var(--ui-radius-sm);
+  --radius-lg: var(--ui-radius-md);
+  --radius-xl: var(--ui-radius-lg);
+  --radius-2xl: var(--ui-radius-xl);
+  --shadow-sm: var(--ui-shadow-card);
+  --shadow: var(--ui-shadow-card);
+  --shadow-ui-overlay: var(--ui-shadow-overlay);
+
+  --default-transition-duration: var(--ui-motion-fast);
+  --default-transition-timing-function: var(--ui-motion-ease);
+  --animate-spin: var(--ui-animation-spinner) var(--ui-motion-spin) linear infinite;
+  --animate-pulse: var(--ui-animation-skeleton) var(--ui-motion-skeleton) var(--ui-motion-ease) infinite alternate;
+
+  --text-display: var(--ui-font-display);
+  --text-display--line-height: var(--ui-line-heading);
+  --text-page-title: var(--ui-font-page);
+  --text-page-title--line-height: var(--ui-line-heading);
+  --text-section-heading: var(--ui-font-section);
+  --text-section-heading--line-height: var(--ui-line-heading);
+  --text-card-title: var(--ui-font-card);
+  --text-card-title--line-height: var(--ui-line-heading);
+  --text-body: var(--ui-font-body);
+  --text-body--line-height: var(--ui-line-body);
+  --text-table: var(--ui-font-table);
+  --text-xs: var(--ui-font-small);
+  --text-caption: var(--ui-font-secondary);
+  --text-meta: var(--ui-font-meta);
+}
+
+:root,
+[data-theme] {
+  @variant lg {
+    --ui-font-display: var(--ui-font-display-desktop);
+  }
+}

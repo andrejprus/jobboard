@@ -195,7 +195,7 @@ class GeographyImportTest extends TestCase
         $this->assertSame([$city->id], $profile['job_preferences']['preferred_cities']);
     }
 
-    public function test_duplicate_source_ids_abort_the_whole_import(): void
+    public function test_duplicate_source_ids_across_batches_abort_the_whole_import(): void
     {
         $this->fixture(duplicateIdentity: true);
         $this->artisan('geography:update', ['--path' => $this->path])
@@ -225,7 +225,18 @@ class GeographyImportTest extends TestCase
         $this->assertDatabaseCount('cities', 0);
     }
 
-    private function fixture(bool $brokenRegion = false, bool $duplicates = true, bool $moveVilnius = false, bool $duplicateIdentity = false): void
+    public function test_an_unassigned_country_code_is_rejected_even_without_alpha_three(): void
+    {
+        $this->fixture(unsupportedCountry: true);
+
+        $this->artisan('geography:update', ['--path' => $this->path])
+            ->expectsOutputToContain('invalid or duplicate country code')
+            ->assertFailed();
+        $this->assertDatabaseMissing('countries', ['code' => 'ZZ']);
+        $this->assertDatabaseCount('cities', 0);
+    }
+
+    private function fixture(bool $brokenRegion = false, bool $duplicates = true, bool $moveVilnius = false, bool $duplicateIdentity = false, bool $unsupportedCountry = false): void
     {
         $records = [
             'countries.json' => [
@@ -250,10 +261,19 @@ class GeographyImportTest extends TestCase
             $records['LT/cities.jsonl'][0]['region_code'] = 'LT-KU';
         }
         if ($duplicateIdentity) {
-            $records['LT/cities.jsonl'][1]['external_id'] = 'LT-1';
+            $first = $records['LT/cities.jsonl'][0];
+            foreach (range(1, 200) as $number) {
+                $records['LT/cities.jsonl'][] = [...$first, 'external_id' => (string) $number];
+            }
+            $records['LT/cities.jsonl'][] = $first;
         }
         if (! $duplicates) {
             array_pop($records['LT/cities.jsonl']);
+        }
+        if ($unsupportedCountry) {
+            $records['countries.json'][] = ['code' => 'ZZ', 'name' => 'Unsupported fixture'];
+            $records['ZZ/regions.json'] = [];
+            $records['ZZ/cities.json'] = [];
         }
 
         $files = [];

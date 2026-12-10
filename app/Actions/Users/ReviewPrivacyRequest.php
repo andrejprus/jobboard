@@ -3,6 +3,7 @@
 namespace App\Actions\Users;
 
 use App\Enums\Users\PrivacyRequestStatus;
+use App\Exceptions\ApiProblem;
 use App\Models\Users\User;
 use App\Services\Audit\AuditLogger;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +29,7 @@ final readonly class ReviewPrivacyRequest
                 'status' => $status->value, 'resolved_by' => $actor->id,
                 'resolution_note' => $note, 'updated_at' => now(),
             ]);
-            abort_unless($changed === 1, 409, __('admin_validation.privacy_request_already_resolved'));
+            ApiProblem::unless($changed === 1, 409, 'admin_validation.privacy_request_already_resolved');
 
             $this->audit->record('user.privacy_request_resolved', User::find($entry->user_id), [
                 'request_id' => $requestId, 'kind' => $entry->kind, 'status' => $status->value,

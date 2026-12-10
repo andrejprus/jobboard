@@ -2,11 +2,13 @@
 
 namespace App\Queries\Interviews;
 
+use App\Enums\Interviews\InterviewStatus;
 use App\Models\Interviews\RecruitmentInterview;
 use App\Models\Users\User;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Recruitment\RecruitmentScope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 final class InterviewQuery
@@ -33,11 +35,30 @@ final class InterviewQuery
             ->latest('starts_at')->paginate(30, page: (int) ($filters['page'] ?? 1));
     }
 
+    /** @return Collection<int, RecruitmentInterview> */
+    public function candidateApplicationPreview(User $candidate, int $application, int $company): Collection
+    {
+        $now = now();
+
+        return $this->candidateInterviews($candidate)->without(self::RELATIONS)
+            ->where('application_id', $application)->where('company_id', $company)
+            ->orderByRaw('CASE WHEN starts_at >= ? THEN 0 ELSE 1 END', [$now])
+            ->orderByRaw('CASE WHEN starts_at >= ? THEN starts_at END', [$now])
+            ->orderByDesc('starts_at')->orderByDesc('id')->limit(3)->get(['id', 'status', 'starts_at']);
+    }
+
     public function companyInterviews(RecruitmentScope $scope, string $ability): Builder
     {
         return RecruitmentInterview::query()->where('company_id', $scope->company->id)
             ->whereIn('application_id', $scope->applications($ability)->select('applications.id'))
             ->with(self::RELATIONS);
+    }
+
+    public function upcomingCount(RecruitmentScope $scope): int
+    {
+        return $this->companyInterviews($scope, CompanyAccess::APPLICATIONS_VIEW)
+            ->whereIn('status', [InterviewStatus::Invited->value, InterviewStatus::Accepted->value, InterviewStatus::RescheduleRequested->value])
+            ->where('starts_at', '>=', now())->count();
     }
 
     public function candidateInterviews(User $candidate): Builder

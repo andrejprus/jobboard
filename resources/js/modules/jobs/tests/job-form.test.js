@@ -1,0 +1,199 @@
+import { createPinia } from 'pinia';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import { h } from 'vue';
+import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
+import api from '@/api/client';
+import JobFormView from '@/modules/jobs/pages/JobFormView.vue';
+import { defaults } from '@/modules/jobs/schemas/jobFormFields';
+
+vi.mock('@/api/client', async (original) => ({
+    ...(await original()),
+    default: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
+}));
+
+const selectedOptions = {
+    company: { id: 2, name: 'Engineering company' },
+    can_create: true,
+    references: {
+        categories: [{ id: 11, name: 'Engineering' }], subcategories: [],
+        employment_types: [{ id: 5, name: 'Full time' }], languages: [{ code: 'en', name: 'English' }],
+        work_formats: [{ code: 'onsite', name: 'On-site' }], countries: [], regions: [], cities: [],
+        currencies: [], language_levels: [], education_levels: [], contract_types: [],
+        experience_levels: [{ code: 'senior', name: 'Senior' }], benefits: [],
+    },
+    departments: [], recruiters: [], career_levels: ['senior'], priorities: ['normal'],
+    salary_periods: ['monthly'], salary_bases: ['gross'], contact_visibilities: ['hidden', 'public'],
+    question_types: ['text', 'textarea', 'number', 'boolean', 'single', 'multiple'],
+};
+
+const apiUrl = '/v1/employer/job-form';
+const landing = { render: () => h('p', 'Vacancy published') };
+let wrapper;
+
+async function render(path = '/employer/jobs/new?company_id=2') {
+    const router = createRouter({ history: createMemoryHistory(), routes: [
+        { path: '/employer/jobs/new', component: JobFormView },
+        { path: '/employer/jobs/:id/edit', component: JobFormView },
+        { path: '/employer/jobs/:id', component: landing },
+        { path: '/employer/jobs/drafts', component: landing },
+    ] });
+    await router.push(path);
+    await router.isReady();
+    wrapper = mount({ render: () => h(RouterView) }, { global: { plugins: [router, createPinia()] }, attachTo: document.body });
+    await flushPromises();
+
+    return router;
+}
+
+function click(label) {
+    const button = wrapper.findAll('button').find((candidate) => candidate.text() === label);
+    if (!button) throw new Error('Missing button ' + label);
+    return button.trigger('click');
+}
+
+beforeEach(() => {
+    vi.clearAllMocks();
+    api.get.mockImplementation(async (path) => {
+        if (path === apiUrl + '/options') return { data: { data: selectedOptions } };
+        throw new Error('Unexpected request ' + path);
+    });
+});
+
+afterEach(() => {
+    wrapper?.unmount();
+    wrapper = undefined;
+    vi.useRealTimers();
+});
+
+describe('structured vacancy editor', () => {
+    it('keeps saved selections and adds the next page of company options', async () => {
+        const options = { ...selectedOptions, departments: [], recruiters: [], next_page: 2 };
+        const department = { id: 501, name: 'Research' };
+        const recruiter = { id: 601, name: 'Hiring Lead' };
+        api.get.mockImplementation(async (path, { params }) => {
+            if (path.endsWith('/jobs/42')) return { data: { data: {
+                job_id: 42, form: { ...defaults(), department_id: department.id, recruiter_id: recruiter.id },
+            } } };
+            if (params.page === 2) return { data: { data: {
+                departments: [department, { id: 502, name: 'Development' }], recruiters: [recruiter],
+            } } };
+            if (params.department_id) return { data: { data: { ...options, selected_department: department, selected_recruiter: recruiter } } };
+            return { data: { data: options } };
+        });
+
+        await render('/employer/jobs/42/edit?company_id=2');
+        expect(wrapper.get('#job-form-department_id').element.value).toBe('501');
+        expect(wrapper.get('#job-form-recruiter_id').element.value).toBe('601');
+        await click('Load more departments and recruiters');
+        await flushPromises();
+        const choices = wrapper.findAll('#job-form-department_id option').map((option) => option.text());
+        expect(choices.filter((choice) => choice === 'Research')).toHaveLength(1);
+        expect(choices).toContain('Development');
+        expect(wrapper.text()).not.toContain('Load more departments and recruiters');
+    });
+
+    it('saves incomplete form state, links the saved draft and submits the latest revision', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        api.post.mockImplementation(async (_path, payload) => ({ data: { data: {
+            id: 31, company_id: 2, job_id: null, status: 'draft', revision: 1, form: payload.form, updated_at: '2026-12-09T12:00:00Z',
+        } } }));
+        api.patch.mockImplementation(async (_path, payload) => ({ data: { data: {
+            id: 31, company_id: 2, job_id: null, status: 'draft', revision: 2, form: payload.form, updated_at: '2026-12-09T12:01:00Z',
+        } } }));
+        const router = await render();
+        await wrapper.get('#job-form-title').setValue('Platform engineer');
+        expect(wrapper.get('[data-test="job-draft-status"]').text()).toBe('Unsaved changes');
+
+        await vi.advanceTimersByTimeAsync(900);
+        await flushPromises();
+        expect(api.post).toHaveBeenCalledWith(apiUrl + '/drafts', expect.objectContaining({
+            job_id: null, form: expect.objectContaining({ title: 'Platform engineer', category_id: null }),
+        }), { params: { company_id: '2' } });
+        expect(router.currentRoute.value.query.draft_id).toBe('31');
+        expect(wrapper.get('[data-test="job-draft-status"]').text()).toBe('Draft saved');
+
+        await wrapper.get('#job-form-title').setValue('Senior platform engineer');
+        await vi.advanceTimersByTimeAsync(900);
+        await flushPromises();
+        expect(api.patch).toHaveBeenCalledWith(apiUrl + '/drafts/31', expect.objectContaining({
+            revision: 1, form: expect.objectContaining({ title: 'Senior platform engineer' }),
+        }), { params: { company_id: '2' } });
+    });
+
+    it('focuses the first required field when the current step is incomplete', async () => {
+        await render();
+        await click('Continue');
+        await flushPromises();
+        expect(wrapper.text()).toContain('Enter a title of at least 3 characters.');
+        expect(document.activeElement.id).toBe('job-form-title');
+        expect(wrapper.get('[aria-current="step"]').text()).toBe('Vacancy details');
+    });
+
+    it('keeps unsaved input when the user cancels switching the editor company', async () => {
+        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+        try {
+            const router = await render();
+            await wrapper.get('#job-form-title').setValue('Unsaved title');
+            await router.push('/employer/jobs/new?company_id=3');
+            expect(confirm).toHaveBeenCalledOnce();
+            expect(router.currentRoute.value.query.company_id).toBe('2');
+            expect(wrapper.get('#job-form-title').element.value).toBe('Unsaved title');
+        } finally {
+            confirm.mockRestore();
+        }
+    });
+
+    it('serializes changes made during an autosave before publishing the latest revision', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        const saved = { ...defaults(), title: 'Initial engineer', category_id: 11, job_type_id: 5, career_level: 'senior' };
+        const record = { id: 35, job_id: null, status: 'draft', revision: 3, form: saved };
+        api.get.mockImplementation(async (path) => ({ data: { data: path.endsWith('/options') ? selectedOptions : record } }));
+        let finishFirstSave;
+        api.patch.mockImplementationOnce((_path, payload) => new Promise((resolve) => {
+            finishFirstSave = () => resolve({ data: { data: { ...record, form: payload.form, revision: 4 } } });
+        }));
+        api.patch.mockImplementation(async (_path, payload) => ({ data: { data: { ...record, form: payload.form, revision: 5 } } }));
+        api.post.mockResolvedValueOnce({ data: { data: { ...record, status: 'published', revision: 5, published_job: { id: 42 } } } });
+
+        await render('/employer/jobs/new?company_id=2&draft_id=35');
+        await wrapper.get('#job-form-title').setValue('Intermediate engineer');
+        await vi.advanceTimersByTimeAsync(900);
+        expect(api.patch).toHaveBeenCalledTimes(1);
+        await wrapper.get('#job-form-title').setValue('Final engineer');
+        await click('Preview');
+        await vi.advanceTimersByTimeAsync(900);
+        await click('Publish vacancy');
+        expect(api.post).not.toHaveBeenCalled();
+        finishFirstSave();
+        await flushPromises();
+        expect(api.patch).toHaveBeenCalledTimes(2);
+        expect(api.patch.mock.calls[1][1]).toMatchObject({ revision: 4, form: { title: 'Final engineer' } });
+        expect(api.post).toHaveBeenCalledWith(apiUrl + '/drafts/35/publish', { revision: 5, intent: 'publish' }, { params: { company_id: '2' } });
+    });
+
+    it('takes server publication errors back to the appropriate step and focuses the invalid editor', async () => {
+        const saved = { ...defaults(), title: 'Platform engineer', category_id: 11, job_type_id: 5, career_level: 'senior' };
+        api.get.mockImplementation(async (path) => ({ data: { data: path.endsWith('/options') ? selectedOptions : {
+            id: 34, company_id: 2, job_id: null, status: 'draft', revision: 3, form: saved, updated_at: '2026-12-09T12:00:00Z',
+        } } }));
+        api.post.mockRejectedValueOnce({ response: { status: 422, data: { errors: {
+            'form.description': ['Enter at least 50 characters.'],
+            'form.contact.email': ['Enter a valid contact email.'],
+        } } } });
+
+        await render('/employer/jobs/new?company_id=2&draft_id=34');
+        await click('Preview');
+        await flushPromises();
+        await click('Publish vacancy');
+        await flushPromises();
+        expect(api.post).toHaveBeenCalledWith(apiUrl + '/drafts/34/publish', { revision: 3, intent: 'publish' }, { params: { company_id: '2' } });
+        expect(wrapper.get('[aria-current="step"]').text()).toBe('Description');
+        expect(wrapper.text()).toContain('Enter at least 50 characters.');
+        expect(document.activeElement.id).toBe('job-form-description');
+        expect(wrapper.get('#job-form-description').attributes('role')).toBe('textbox');
+        await wrapper.get('a[href="#job-form-contact-email"]').trigger('click');
+        await flushPromises();
+        expect(document.activeElement.id).toBe('job-form-contact-email');
+    });
+});

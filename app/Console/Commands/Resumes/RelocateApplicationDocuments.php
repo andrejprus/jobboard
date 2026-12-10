@@ -2,48 +2,66 @@
 
 namespace App\Console\Commands\Resumes;
 
-use App\Models\Applications\Application;
 use App\Services\Applications\ApplicationDocuments;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 class RelocateApplicationDocuments extends Command
 {
-    protected $signature = 'resumes:privatize';
+    protected $signature = 'resumes:privatize {--dry-run : Verify public files and stored references without changing them}';
 
-    protected $description = 'Move publicly served application documents to the private disk';
+    protected $description = 'Move legacy resume files to the private disk and verify application and version references';
 
     public function handle(): int
     {
-        $missing = 0;
+        $dryRun = (bool) $this->option('dry-run');
         $processed = 0;
 
         try {
-            foreach (Storage::disk('public')->allFiles('resumes') as $path) {
-                if (ApplicationDocuments::relocate($path)) {
+            foreach (Storage::disk('public')->getDriver()->listContents('resumes', deep: true) as $entry) {
+                if ($entry->isFile() && ApplicationDocuments::relocate($entry->path(), $dryRun)) {
                     $processed++;
                 }
             }
 
-            Application::select(['id', 'resume_path'])->chunkById(250, function ($applications) use (&$missing): void {
-                foreach ($applications as $application) {
-                    if ($application->resume_path !== '' && ! ApplicationDocuments::relocate($application->resume_path)) {
-                        $missing++;
-                    }
-                }
-            });
+            [$missingApplications, $updatedApplications] = $this->checkReferences('applications', 'resume_path', $dryRun);
+            [$missingVersions, $updatedVersions] = $this->checkReferences('resume_versions', 'path', $dryRun);
         } catch (RuntimeException $exception) {
             $this->error($exception->getMessage());
 
             return self::FAILURE;
         }
 
-        $this->info("Moved {$processed} public document(s).");
-        if ($missing > 0) {
-            $this->warn("{$missing} application reference(s) have no document on either disk.");
+        $this->info($dryRun ? "{$processed} public document(s) ready to move." : "Moved {$processed} public document(s).");
+        $updated = $updatedApplications + $updatedVersions;
+        $this->info($dryRun ? "{$updated} reference(s) ready to rewrite." : "Rewrote {$updated} reference(s).");
+        if ($missingApplications + $missingVersions > 0) {
+            $this->warn("{$missingApplications} application and {$missingVersions} version reference(s) are unresolved.");
+
+            return self::FAILURE;
         }
 
         return self::SUCCESS;
+    }
+
+    /** @return array{int, int} */
+    private function checkReferences(string $table, string $column, bool $dryRun): array
+    {
+        $missing = $updated = 0;
+        $references = DB::table($table)->whereNotNull($column)->where($column, '<>', '')
+            ->select(['id', $column])->lazyById(250);
+        foreach ($references as $row) {
+            $reference = $row->{$column};
+            $path = ApplicationDocuments::canonicalLegacyPath($reference);
+            if ($path === null || ! ApplicationDocuments::relocate($path, $dryRun)) {
+                $missing++;
+            } elseif ($path !== $reference) {
+                $updated += $dryRun ? 1 : DB::table($table)->where('id', $row->id)->where($column, $reference)->update([$column => $path]);
+            }
+        }
+
+        return [$missing, $updated];
     }
 }

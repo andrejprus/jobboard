@@ -4,6 +4,7 @@ namespace App\Services\Interviews;
 
 use App\Data\Interviews\InterviewSchedule;
 use App\Enums\Interviews\InterviewStatus;
+use App\Exceptions\ApiProblem;
 use App\Models\Interviews\RecruitmentInterview;
 use App\Models\Users\User;
 use App\Queries\Interviews\InterviewQuery;
@@ -19,7 +20,7 @@ final class InterviewScheduling
     public function save(RecruitmentScope $scope, RecruitmentInterview $interview, InterviewSchedule $data): RecruitmentInterview
     {
         $application = $scope->applications(CompanyAccess::INTERVIEWS_MANAGE)->lockForUpdate()->findOrFail($interview->application_id);
-        abort_if($application->withdrawn_at !== null, 409);
+        ApiProblem::when($application->withdrawn_at !== null, 409, 'recruitment_validation.pipeline.withdrawn');
         ValidInterviewPeriod::assertSchedule($data->start, $data->end);
 
         $organizerId = $data->organizerId ?? $interview->organizer_id ?? $scope->actor->id;
@@ -35,7 +36,8 @@ final class InterviewScheduling
         $interview->fill([
             'organizer_id' => $organizer->id, 'starts_at' => $data->start, 'ends_at' => $data->end,
             'proposed_at' => null, 'timezone' => $data->timezone ?? $interview->timezone ?? 'UTC', 'format' => $data->format->value,
-            'location' => $data->location, 'contact' => $data->contact, 'instructions' => $data->instructions,
+            'location' => $data->location, 'contact' => $data->contact,
+            ...$data->preparation,
             'status' => InterviewStatus::Invited->value,
         ]);
         if (! $interview->isDirty()) {

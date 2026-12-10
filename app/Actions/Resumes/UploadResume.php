@@ -17,7 +17,7 @@ final class UploadResume
         abort_unless($candidate->isSeeker() && ! $candidate->isBlocked(), 403);
         $attributes = $data->attributes();
 
-        return $this->versions->write($candidate->id, $document, function () use ($candidate, $data, $attributes) {
+        return $this->versions->write($candidate->id, $document, $data->language, function () use ($candidate, $data, $attributes) {
             $resumes = Resume::query()->where('user_id', $candidate->id);
             if ($data->makeDefault) {
                 (clone $resumes)->where('is_primary', true)->update(['is_primary' => false]);

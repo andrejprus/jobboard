@@ -1,16 +1,17 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import api from '@/services/api';
+import api from '@/api/client';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import CandidateLayout from '@/layouts/CandidateLayout.vue';
 import EmployerLayout from '@/layouts/EmployerLayout.vue';
-import { focusableIn } from '@/components/navigation/useDisclosure';
+import { focusableIn } from '@/composables/useDisclosure';
+import english from '@/localization/locales/en.json';
 import { navSections as adminNav } from '@/modules/admin/nav';
 import { navSections as candidateNav } from '@/modules/candidate/nav';
 import { navSections as employerNav } from '@/modules/employer/nav';
 import { USERS, admin, freshApp, mountApp, flushPromises, mockWorkspaceReads } from './helpers';
 
-vi.mock('@/services/api', async (importOriginal) => ({
+vi.mock('@/api/client', async (importOriginal) => ({
     ...(await importOriginal()),
     default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() },
 }));
@@ -19,9 +20,10 @@ beforeEach(() => mockWorkspaceReads(USERS.candidate));
 afterEach(() => vi.unstubAllEnvs());
 
 const texts = (wrapper, selector) => wrapper.findAll(selector).map((el) => el.text());
-const labelsOf = (nav) => nav.flatMap((s) => s.items.map((i) => i.label));
+const itemLabel = (item) => item.labelKey ? english[item.labelKey] : item.label;
+const labelsOf = (nav) => nav.flatMap((s) => s.items.map(itemLabel));
 const readySectionsOf = (nav) => nav.filter((s) => s.label && s.items.some((i) => i.status === 'ready')).map((s) => s.label);
-const readyLabelsOf = (nav) => nav.flatMap((s) => s.items.filter((i) => i.status === 'ready').map((i) => i.label));
+const readyLabelsOf = (nav) => nav.flatMap((s) => s.items.filter((i) => i.status === 'ready').map(itemLabel));
 const keydown = (key, init = {}) => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...init }));
 
 // mount one layout directly (with slots) at a path of its cabinet
@@ -138,10 +140,9 @@ describe('AdminLayout', () => {
         const { wrapper, router, auth } = await open('/admin');
         await wrapper.find('[data-test="user-menu-toggle"]').trigger('click');
         await wrapper.find('[data-test="logout"]').trigger('click');
-        await flushPromises();
-        expect(api.post).toHaveBeenCalledWith('/logout');
+        await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/'));
+        expect(api.post).toHaveBeenCalledWith('/v1/auth/logout');
         expect(auth.isAuthenticated).toBe(false);
-        expect(router.currentRoute.value.fullPath).toBe('/');
     });
 
     describe('mobile drawer', () => {
@@ -222,7 +223,10 @@ describe('AdminLayout', () => {
 });
 
 describe('EmployerLayout', () => {
-    const open = (path = '/employer', user = USERS.employer, extra = {}) => mountApp({ path, user, ...extra });
+    const open = (path = '/employer', user = USERS.employer, extra = {}) => {
+        mockWorkspaceReads(user);
+        return mountApp({ path, user, ...extra });
+    };
 
     it('renders the hiring sections of nav.js in a light sidebar (development: everything)', async () => {
         const { wrapper } = await open();
@@ -230,7 +234,7 @@ describe('EmployerLayout', () => {
         expect(texts(wrapper, '[data-test="employer-sidebar"] a[data-item]').map((t) => t.replace('Soon', '').trim())).toEqual(labelsOf(employerNav));
         // the hiring group is the one the brief names
         const hiring = wrapper.find('[data-section="hiring"]');
-        expect(hiring.findAll('a[data-item]').map((a) => a.text().replace('Soon', '').trim()).slice(0, 3)).toEqual(['Jobs', 'Candidate search', 'Saved searches']);
+        expect(hiring.findAll('a[data-item]').map((a) => a.text().replace('Soon', '').trim()).slice(0, 3)).toEqual(['Jobs', 'Candidate search', 'Recommended candidates']);
     });
 
     it('production builds show only the ready items', async () => {
@@ -250,6 +254,17 @@ describe('EmployerLayout', () => {
         }
         const home = await open('/employer');
         expect(home.wrapper.findAll('[data-item][aria-current]').map((a) => a.attributes('data-item'))).toEqual(['dashboard']);
+    });
+
+    it('keeps Applications active when a recruiter opens an application', async () => {
+        const { wrapper } = await open('/employer/applications/5');
+        expect(wrapper.get('[data-test="employer-sidebar"] a[aria-current="page"]').attributes('data-item')).toBe('candidates');
+    });
+
+    it('does not offer publishing or company-only shortcuts when membership cannot be confirmed', async () => {
+        const { wrapper } = await open('/employer', { ...USERS.employer, company: null });
+        expect(wrapper.find('[data-test="post-job"]').exists()).toBe(false);
+        expect(wrapper.find('[data-test="employer-sidebar"] a[data-item="jobs"]').exists()).toBe(false);
     });
 
     it('has a skip link, one main#main, no public header or footer, back-to-site, a flash area and a user menu', async () => {
@@ -291,18 +306,21 @@ describe('EmployerLayout', () => {
         expect(noCompany.find('[data-slot="company-name"]').text()).toBe('Your company');
     });
 
-    it('the sidebar folds into a panel on small screens, opened by a button with aria-expanded', async () => {
-        const { wrapper, router } = await open('/employer');
+    it('opens the mobile navigation as a dialog and closes it when the path changes', async () => {
+        const { wrapper, router } = await open('/employer', USERS.employer, { attachTo: document.body });
         const toggle = wrapper.find('[data-test="panel-toggle"]');
         const sidebar = wrapper.find('[data-test="employer-sidebar"]');
         expect(toggle.attributes('aria-expanded')).toBe('false');
         expect(sidebar.classes()).toContain('hidden');
         await toggle.trigger('click');
         expect(toggle.attributes('aria-expanded')).toBe('true');
-        expect(sidebar.classes()).not.toContain('hidden');
+        expect(document.querySelector('dialog [data-item="jobs"]')).not.toBeNull();
+        expect(sidebar.classes()).toContain('hidden');
         await router.push('/employer/calendar');
         await flushPromises();
         expect(toggle.attributes('aria-expanded')).toBe('false');
+        expect(document.querySelector('dialog [data-item="jobs"]')).toBeNull();
+        wrapper.unmount();
     });
 });
 
@@ -388,6 +406,7 @@ describe('CandidateLayout', () => {
 
 describe('the three layouts are different tools, not one shell', () => {
     it('each has its own identity class, its own landmarks and its own navigation sections', async () => {
+        mockWorkspaceReads(USERS.employer);
         const a = await mountApp({ path: '/admin', user: admin });
         const e = await mountApp({ path: '/employer', user: USERS.employer });
         const c = await mountApp({ path: '/candidate', user: USERS.candidate });

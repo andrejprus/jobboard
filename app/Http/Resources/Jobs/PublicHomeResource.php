@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Http\Resources\Jobs;
+
+use App\Http\Resources\Companies\Public\CompanyListResource;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+final class PublicHomeResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'total_jobs' => $this->resource['total_jobs'],
+            'latest_jobs' => HomeJobResource::collection($this->resource['latest_jobs']),
+            'categories' => $this->resource['categories'],
+            'companies' => CompanyListResource::collection($this->resource['companies']),
+            'cities' => $this->resource['cities'],
+        ];
+    }
+}

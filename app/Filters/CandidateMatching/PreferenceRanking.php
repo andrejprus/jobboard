@@ -2,8 +2,10 @@
 
 namespace App\Filters\CandidateMatching;
 
+use App\Models\Geography\City;
 use App\Services\CandidateProfiles\WorkPreferences;
-use App\Queries\Geography\GeographicReferences;
+use App\Services\JobCategories\ReferenceCatalog;
+use App\Support\MinorUnits;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -20,6 +22,8 @@ final class PreferenceRanking
 
     private string $industry = 'NULL';
 
+    public function __construct(private readonly ReferenceCatalog $references) {}
+
     public function apply(Builder $jobs, array $profile, array $skills): Builder
     {
         $preferences = WorkPreferences::resolve($profile);
@@ -28,7 +32,7 @@ final class PreferenceRanking
         }
 
         if (Schema::hasTable('job_form_details')) {
-            $jobs->leftJoinSub(DB::table('job_form_details')->select('job_id', 'data'), 'preference_job', 'preference_job.job_id', '=', 'job_listings.id');
+            $jobs->leftJoinSub(DB::table('job_form_details')->select('job_id', 'data', 'salary_min_minor', 'salary_max_minor'), 'preference_job', 'preference_job.job_id', '=', 'job_listings.id');
             $this->jobData = 'preference_job.data';
         }
 
@@ -38,12 +42,12 @@ final class PreferenceRanking
         }
 
         $this->positionsAndSkills($profile, $preferences, $skills);
-        $this->location($preferences, $profile);
+        $this->location($preferences, $profile, $jobs);
         $this->conditions($preferences);
         $this->salary($preferences);
 
         if ($this->signals === []) {
-            return $jobs->whereRaw('0 = 1');
+            return $jobs;
         }
 
         $positive = implode(' OR ', array_map(fn (array $signal) => '('.$signal['sql'].')', $this->signals));
@@ -75,7 +79,7 @@ final class PreferenceRanking
         $this->choice("LOWER({$this->industry})", array_values(array_unique(array_map(mb_strtolower(...), $industries))), 2);
     }
 
-    private function location(array $preferences, array $profile): void
+    private function location(array $preferences, array $profile, Builder $jobs): void
     {
         $country = $this->jobField('location.country');
         $region = $this->jobField('location.region_id');
@@ -83,21 +87,27 @@ final class PreferenceRanking
         $cityName = $this->jobField('location.city_name');
 
         $countryCodes = $preferences['preferred_countries'];
+        $remoteCountries = $this->jobField('location.remote_countries');
+        $restrictedRemote = "COALESCE(".$this->workMode().", '') = 'remote' AND COALESCE(json_array_length({$remoteCountries}), 0) > 0";
         if ($countryCodes !== []) {
             $params = $this->parameters($countryCodes);
             $countryNames = array_map(mb_strtolower(...), $this->codeLabels('countries', $countryCodes));
             $describedCountry = $countryNames === [] ? '0 = 1' : 'LOWER(job_listings.country) IN ('.$this->parameters($countryNames).')';
-            $remoteCountries = $this->jobField('location.remote_countries');
-            $this->match("UPPER({$country}) IN ({$params}) OR (".$this->workMode()." = 'remote' AND EXISTS (SELECT 1 FROM json_each({$remoteCountries}) WHERE UPPER(value) IN ({$params}))) OR {$describedCountry}",
+            $eligible = "EXISTS (SELECT 1 FROM json_each({$remoteCountries}) WHERE UPPER(value) IN ({$params}))";
+            $this->match("({$restrictedRemote} AND {$eligible}) OR (NOT ({$restrictedRemote}) AND (UPPER({$country}) IN ({$params}) OR ({$country} IS NULL AND {$describedCountry})))",
                 [...$countryCodes, ...$countryCodes, ...$countryNames], 2);
+            $this->conflict("{$restrictedRemote} AND NOT ({$eligible})", $countryCodes, -3);
         }
 
-        $this->choice("CAST({$region} AS INTEGER)", $preferences['preferred_regions'], 2);
+        if ($preferences['preferred_regions'] !== []) {
+            $regions = $preferences['preferred_regions'];
+            $this->match("NOT ({$restrictedRemote}) AND CAST({$region} AS INTEGER) IN (".$this->parameters($regions).')', $regions, 2);
+        }
         $cityIds = $preferences['preferred_cities'];
         if ($cityIds !== []) {
             $names = array_map(mb_strtolower(...), $this->labels('cities', $cityIds));
             $namedCity = $names === [] ? '0 = 1' : "LOWER(COALESCE({$cityName}, job_listings.city)) IN (".$this->parameters($names).')';
-            $this->match("CAST({$city} AS INTEGER) IN (".$this->parameters($cityIds).") OR {$namedCity}", [...$cityIds, ...$names], 3);
+            $this->match("NOT ({$restrictedRemote}) AND (CAST({$city} AS INTEGER) IN (".$this->parameters($cityIds).") OR ({$city} IS NULL AND {$namedCity}))", [...$cityIds, ...$names], 3);
         }
 
         $legacy = (array) ($profile['preferences'] ?? []);
@@ -108,24 +118,36 @@ final class PreferenceRanking
                 $legacyLocations = [...$legacyLocations, ...(array) ($legacy[$legacyField] ?? [])];
             }
         }
-        $this->containsAny('job_listings.location', $legacyLocations, 2);
+        $this->containsAny("CASE WHEN NOT ({$restrictedRemote}) THEN job_listings.location END", $legacyLocations, 2);
 
         if ($preferences['willing_to_relocate'] === true) {
             $this->match($this->jobField('location.relocation').' = 1', [], 1);
         }
 
-        $this->radius($preferences);
+        $this->radius($jobs, $preferences);
     }
 
-    private function radius(array $preferences): void
+    private function radius(Builder $jobs, array $preferences): void
     {
-        if (! isset($preferences['search_radius'], $preferences['search_origin']) || $this->jobData === 'NULL') {
+        if ($preferences['search_radius'] === null || $this->jobData === 'NULL') {
             return;
         }
 
-        $lat = $this->jobField('location.latitude');
-        $lon = $this->jobField('location.longitude');
         $center = $preferences['search_origin'];
+        if ($center === null && count($preferences['preferred_cities']) === 1) {
+            $center = City::query()->where('is_active', true)->find($preferences['preferred_cities'][0], ['latitude', 'longitude'])?->only(['latitude', 'longitude']);
+        }
+        if (! isset($center['latitude'], $center['longitude'])) {
+            return;
+        }
+
+        $jobs->leftJoin('cities as preference_city', fn ($join) => $join
+            ->on('preference_city.id', '=', DB::raw($this->jobField('location.city_id')))
+            ->where('preference_city.is_active', true));
+        $latitude = $this->jobField('location.latitude');
+        $longitude = $this->jobField('location.longitude');
+        $lat = "CASE WHEN {$latitude} IS NOT NULL AND {$longitude} IS NOT NULL THEN {$latitude} ELSE preference_city.latitude END";
+        $lon = "CASE WHEN {$latitude} IS NOT NULL AND {$longitude} IS NOT NULL THEN {$longitude} ELSE preference_city.longitude END";
         $workMode = $this->workMode();
         // Haversine distance. Clamp the intermediate value against floating-point rounding at the antipode.
         $distance = "12742.0176 * asin(sqrt(MIN(1.0, MAX(0.0, pow(sin(radians((CAST({$lat} AS REAL) - CAST(? AS REAL)) / 2.0)), 2)
@@ -164,11 +186,12 @@ final class PreferenceRanking
         $this->containsAny($this->jobField('conditions.schedule'), [$preferences['preferred_schedule']], 2);
 
         $travel = $this->jobField('conditions.travel_percent');
+        $requiresTravel = 'COALESCE('.$this->jobField('conditions.business_travel_required').", CASE WHEN {$travel} IS NOT NULL THEN CAST({$travel} AS INTEGER) > 0 END)";
         if ($preferences['willing_to_travel'] === false) {
-            $this->match("{$travel} IS NOT NULL AND CAST({$travel} AS INTEGER) = 0", [], 1);
-            $this->conflict("{$travel} IS NOT NULL AND CAST({$travel} AS INTEGER) > 0", [], -2);
+            $this->match("{$requiresTravel} = 0", [], 1);
+            $this->conflict("{$requiresTravel} = 1", [], -2);
         } elseif ($preferences['willing_to_travel'] === true) {
-            $this->match("{$travel} IS NOT NULL AND CAST({$travel} AS INTEGER) > 0", [], 1);
+            $this->match("{$requiresTravel} = 1", [], 1);
         }
 
         $availableAt = $preferences['availability_date'];
@@ -191,23 +214,22 @@ final class PreferenceRanking
 
     private function salary(array $preferences): void
     {
-        $minimum = $preferences['expected_salary_min'];
-        $maximum = $preferences['expected_salary_max'];
-        if (($minimum === null && $maximum === null) || ! isset($preferences['expected_salary_currency'], $preferences['expected_salary_period'])) {
+        $preferredCurrency = $preferences['expected_salary_currency'];
+        $minimum = MinorUnits::of($preferences['expected_salary_min'], $preferredCurrency);
+        $maximum = MinorUnits::of($preferences['expected_salary_max'], $preferredCurrency);
+        if ($this->jobData === 'NULL' || ($minimum === null && $maximum === null) || $preferences['expected_salary_period'] === null) {
             return;
         }
 
-        $minField = $this->jobField('salary.min');
-        $maxField = $this->jobField('salary.max');
-        $minCents = "CAST(ROUND(CAST({$minField} AS REAL) * 100) AS INTEGER)";
-        $maxCents = "CAST(ROUND(CAST({$maxField} AS REAL) * 100) AS INTEGER)";
+        $minMinor = 'preference_job.salary_min_minor';
+        $maxMinor = 'preference_job.salary_max_minor';
         $visible = $this->jobField('salary.visible');
         $currency = $this->jobField('salary.currency');
         $period = $this->jobField('salary.period');
         $basis = $this->jobField('salary.basis');
         // Compare only public salary ranges on the same currency, period and tax basis when specified.
         $scope = "{$visible} = 1 AND UPPER({$currency}) = ? AND LOWER({$period}) = ?";
-        $scopeValues = [$preferences['expected_salary_currency'], $preferences['expected_salary_period']];
+        $scopeValues = [strtoupper($preferredCurrency), $preferences['expected_salary_period']];
         if ($preferences['expected_salary_tax_type'] !== null) {
             $scope .= " AND LOWER({$basis}) = ?";
             $scopeValues[] = $preferences['expected_salary_tax_type'];
@@ -216,16 +238,14 @@ final class PreferenceRanking
         $parts = [];
         $numbers = [];
         if ($minimum !== null) {
-            $min = WorkPreferences::cents($minimum);
-            $parts[] = "COALESCE({$maxCents}, {$minCents}) >= CAST(? AS INTEGER)";
-            $numbers[] = $min;
-            $this->conflict("{$scope} AND {$maxCents} < CAST(? AS INTEGER)", [...$scopeValues, $min], -3);
+            $parts[] = "COALESCE({$maxMinor}, {$minMinor}) >= CAST(? AS INTEGER)";
+            $numbers[] = $minimum;
+            $this->conflict("{$scope} AND {$maxMinor} < CAST(? AS INTEGER)", [...$scopeValues, $minimum], -3);
         }
         if ($maximum !== null) {
-            $max = WorkPreferences::cents($maximum);
-            $parts[] = "COALESCE({$minCents}, {$maxCents}) <= CAST(? AS INTEGER)";
-            $numbers[] = $max;
-            $this->conflict("{$scope} AND {$minCents} > CAST(? AS INTEGER)", [...$scopeValues, $max], -3);
+            $parts[] = "COALESCE({$minMinor}, {$maxMinor}) <= CAST(? AS INTEGER)";
+            $numbers[] = $maximum;
+            $this->conflict("{$scope} AND {$minMinor} > CAST(? AS INTEGER)", [...$scopeValues, $maximum], -3);
         }
 
         $this->match($scope.' AND '.implode(' AND ', $parts), [...$scopeValues, ...$numbers], 3);
@@ -250,14 +270,19 @@ final class PreferenceRanking
             return [];
         }
 
-        return GeographicReferences::entries($kind)->whereIn('id', $ids)
+        $entries = $this->references->entries($kind, includeInactive: true);
+        $column = $kind === 'cities' ? 'id' : 'registry.id';
+
+        return $entries->whereIn($column, $ids)
             ->get(['code', 'name'])->flatMap(fn ($entry) => [$entry->code, $entry->name])->unique()->values()->all();
     }
 
     private function codeLabels(string $kind, array $codes): array
     {
-        return GeographicReferences::entries($kind)
-            ->whereIn('code', array_map(mb_strtolower(...), $codes))->pluck('name')->all();
+        $entries = $this->references->entries($kind, includeInactive: true);
+        $column = $kind === 'countries' ? 'code' : 'registry.code';
+
+        return $entries->whereIn($column, array_map(mb_strtolower(...), $codes))->pluck('name')->all();
     }
 
     private function choice(string $field, array $values, int $weight): void

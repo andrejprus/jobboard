@@ -1,6 +1,6 @@
 import type { Component } from 'vue';
 import {
-    Activity, Archive, ArrowLeft, ArrowRight, ArrowUpDown, BadgeCheck, Bell,
+    Activity, Archive, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpDown, BadgeCheck, Bell,
     Bookmark, BriefcaseBusiness, Building2, CalendarCheck, CalendarDays,
     ChartColumn, ChartNoAxesCombined, Check, ChevronDown, ChevronLeft,
     ChevronRight, ChevronUp, CircleCheck, CircleHelp, CircleX, Clock, Copy,
@@ -91,6 +91,8 @@ export const iconRegistry = {
     'chevron-right': ChevronRight,
     'sidebar-close': PanelLeftClose,
     'sidebar-open': PanelLeftOpen,
+    'trend-up': ArrowUp,
+    'trend-down': ArrowDown,
 } as const satisfies Readonly<Record<string, Component>>;
 
 export type IconName = keyof typeof iconRegistry;

@@ -3,6 +3,8 @@
 namespace App\Http\Middleware\Identity;
 
 use App\Exceptions\Identity\AccountSuspended;
+use App\Exceptions\ApiProblem;
+use App\Services\Identity\BrowserSessions;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,10 +17,13 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class EnsureAccountIsActive
 {
+    public function __construct(private readonly BrowserSessions $sessions) {}
+
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user()?->isBlocked()) {
-            $token = $request->user()->currentAccessToken();
+        $user = $request->user();
+        if ($user?->isBlocked()) {
+            $token = $user->currentAccessToken();
             if ($token instanceof PersonalAccessToken) {
                 $token->delete();
             }
@@ -30,6 +35,15 @@ class EnsureAccountIsActive
             }
 
             throw new AccountSuspended;
+        }
+
+        if ($user && $request->hasSession() && ! ($user->currentAccessToken() instanceof PersonalAccessToken)
+            && ! $this->sessions->isCurrent($request->session(), $user)) {
+            Auth::guard('web')->logoutCurrentDevice();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            throw ApiProblem::translated(401, 'identity.session_expired', code: 'session_expired');
         }
 
         return $next($request);

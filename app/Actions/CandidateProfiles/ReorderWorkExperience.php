@@ -4,37 +4,57 @@ namespace App\Actions\CandidateProfiles;
 
 use App\Models\CandidateProfiles\ProfileEntry;
 use App\Queries\CandidateProfiles\ProfileEntries;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 final class ReorderWorkExperience
 {
-    public function __construct(private readonly ProfileEntries $entries) {}
-
+    /** @param list<int|string> $ids */
     public function __invoke(int $userId, array $ids): void
     {
         $ids = array_map(intval(...), $ids);
 
         DB::transaction(function () use ($userId, $ids) {
-            $all = $this->entries->workIds($userId);
-            abort_if(array_diff($ids, $all) !== [], 404);
+            $work = ProfileEntry::query()->where(['user_id' => $userId, 'type' => 'work']);
+            $selected = (clone $work)->whereKey($ids);
+            $positions = $selected->pluck('sort_order', 'id');
+            abort_if($positions->count() !== count($ids), 404);
 
-            $positions = array_flip($ids);
-            $ordered = $all;
-            // The replacement order consumes the caller's ids sequentially.
-            $next = 0;
-            foreach ($all as $index => $id) {
-                if (isset($positions[$id])) {
-                    $ordered[$index] = $ids[$next++];
+            if ($positions->containsStrict(null) || $positions->duplicatesStrict()->isNotEmpty()) {
+                $this->materializeOrder($work);
+                $positions = $selected->pluck('sort_order', 'id');
+            }
+
+            $slots = $positions->sort()->values();
+            $changes = [];
+            foreach ($ids as $index => $id) {
+                if ((int) $positions->get($id) !== (int) $slots->get($index)) {
+                    $changes[$id] = (int) $slots->get($index);
                 }
             }
 
-            foreach (array_chunk($ordered, 100, true) as $chunk) {
-                ProfileEntry::query()->where(['user_id' => $userId, 'type' => 'work'])->whereKey(array_values($chunk))
-                    ->update(['sort_order' => DB::raw('CASE id '.implode(' ', array_map(
-                        fn ($position) => 'WHEN '.(int) $chunk[$position].' THEN '.(int) $position,
-                        array_keys($chunk),
-                    )).' END')]);
+            if ($changes !== []) {
+                $case = implode(' ', array_map(
+                    fn (int $id, int $position) => "WHEN {$id} THEN {$position}",
+                    array_keys($changes), array_values($changes),
+                ));
+                $work->whereKey(array_keys($changes))->update(['sort_order' => DB::raw("CASE id {$case} END")]);
             }
         }, attempts: 3);
+    }
+
+    /** @param Builder<ProfileEntry> $work */
+    private function materializeOrder(Builder $work): void
+    {
+        $ranks = (clone $work)->selectRaw('id, ROW_NUMBER() OVER (ORDER BY '.ProfileEntries::ORDER.') - 1 AS position');
+        $rankQuery = $ranks->toSql();
+
+        DB::update(<<<SQL
+            WITH ranks AS ({$rankQuery})
+            UPDATE candidate_profile_entries
+            SET sort_order = (SELECT position FROM ranks WHERE ranks.id = candidate_profile_entries.id)
+            WHERE id IN (SELECT id FROM ranks)
+                AND sort_order IS NOT (SELECT position FROM ranks WHERE ranks.id = candidate_profile_entries.id)
+            SQL, $ranks->getBindings());
     }
 }

@@ -59,7 +59,7 @@ class EndpointBudgetTest extends TestCase
             && str_contains($statement['query'], 'skill_user') && str_starts_with($statement['query'], 'select count'));
         $this->assertNotNull($count);
         $plan = implode("\n", array_column(DB::select('EXPLAIN QUERY PLAN '.$count['query'], $count['bindings']), 'detail'));
-        $this->assertMatchesRegularExpression('/SEARCH skill_user USING (?:COVERING )?INDEX skill_user_candidate_skill/', $plan);
+        $this->assertMatchesRegularExpression('/SEARCH skill_user USING (?:COVERING )?INDEX skill_user_(?:candidate_skill|skill_candidate)/', $plan);
         $this->assertMatchesRegularExpression('/SEARCH applications USING (?:COVERING )?INDEX applications_candidate_job/', $plan);
     }
 

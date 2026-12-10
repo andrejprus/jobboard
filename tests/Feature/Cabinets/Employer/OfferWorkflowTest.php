@@ -75,11 +75,13 @@ class OfferWorkflowTest extends TestCase
         $url = "$base/offers";
         $input = ['title' => 'Engineer', 'terms' => 'Standard terms', 'expires_on' => now()->addWeek()->toDateString()];
 
-        Sanctum::actingAs($owner);
         foreach (['recruiter' => $recruiter, 'interviewer' => $interviewer] as $role => $member) {
-            $this->postJson('/api/v1/employer/team', [
+            Sanctum::actingAs($owner);
+            $token = $this->postJson('/api/v1/employer/team', [
                 'email' => $member->email, 'role' => $role, 'job_ids' => [$job->id],
-            ])->assertCreated();
+            ])->assertCreated()->json('data.token');
+            Sanctum::actingAs($member);
+            $this->postJson('/api/v1/employer/team/invitations/accept', ['token' => $token])->assertCreated();
         }
 
         Sanctum::actingAs($recruiter);

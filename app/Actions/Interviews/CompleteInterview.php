@@ -3,6 +3,7 @@
 namespace App\Actions\Interviews;
 
 use App\Enums\Interviews\InterviewStatus;
+use App\Exceptions\ApiProblem;
 use App\Models\Interviews\RecruitmentInterview;
 use App\Queries\Interviews\InterviewQuery;
 use App\Services\CompanyTeams\CompanyAccess;
@@ -18,10 +19,10 @@ final readonly class CompleteInterview
     {
         return DB::transaction(function () use ($scope, $id) {
             $record = $this->query->companyInterviews($scope, CompanyAccess::INTERVIEWS_MANAGE)->lockForUpdate()->findOrFail($id);
-            abort_if(
+            ApiProblem::when(
                 $record->starts_at->isFuture() || $record->status === InterviewStatus::Cancelled->value,
                 409,
-                __('recruitment_validation.interview.completion_date'),
+                'recruitment_validation.interview.completion_date',
             );
 
             if ($record->status !== InterviewStatus::Completed->value) {

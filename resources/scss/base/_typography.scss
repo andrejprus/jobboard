@@ -1,0 +1,51 @@
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    border-color: var(--ui-color-border);
+  }
+
+  body {
+    min-block-size: 100vh;
+    background: var(--ui-color-canvas);
+    color: var(--ui-color-text);
+    font-family: var(--ui-font-family);
+    font-size: var(--ui-font-body);
+    line-height: var(--ui-line-body);
+  }
+
+  h1, h2, h3, h4, h5, h6, [role='alert'], th, td { overflow-wrap: anywhere; }
+  h1 { font-size: var(--ui-font-page); line-height: var(--ui-line-heading); }
+  h2 { font-size: var(--ui-font-section); line-height: var(--ui-line-heading); }
+  h3, h4, h5, h6 { font-size: var(--ui-font-card); line-height: var(--ui-line-heading); }
+
+  button:not(:disabled), [role='button']:not(:disabled) { cursor: pointer; }
+
+  input::placeholder, textarea::placeholder {
+    color: var(--ui-color-text-muted);
+    opacity: 1;
+  }
+
+  input:where(:not([type]), [type='email'], [type='tel'], [type='password'], [type='number'], [type='text'], [type='search'], [type='date'], [type='time'], [type='url']),
+  textarea, select {
+    min-block-size: var(--ui-input-height);
+    border-color: var(--ui-color-input-border);
+    border-radius: var(--ui-radius-sm);
+  }
+
+  input:where(:not([type]), [type='email'], [type='tel'], [type='password'], [type='number'], [type='text'], [type='search'], [type='date'], [type='time'], [type='url']):focus,
+  textarea:focus, select:focus {
+    border-color: var(--ui-color-focus);
+    box-shadow: none;
+  }
+
+  input:where([type='checkbox'], [type='radio']) {
+    color: var(--ui-color-primary);
+    border-color: var(--ui-color-input-border);
+  }
+
+  input:where([type='checkbox'], [type='radio']):focus { box-shadow: none; }
+
+  table { font-size: var(--ui-font-table); }
+  th, td { block-size: var(--ui-table-row-height); }
+
+  progress { accent-color: var(--ui-color-primary); }
+}

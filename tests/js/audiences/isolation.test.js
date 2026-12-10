@@ -68,7 +68,7 @@ export function violationsFor(file, text) {
         } else if (from.kind === 'registry') {
             say('the audience registry must not import anything');
         } else if (to.kind === 'module') {
-            // stores, views, services, App: nothing reaches into an audience module; only the router loads routes.js
+            // Only the router may load a cabinet's route configuration from outside that cabinet.
             const isRoutes = /\/routes(\.js)?$/.test(target);
             if (!(from.rel === 'router/index.js' && isRoutes)) say(`${from.rel} imports module ${to.audience}`);
         } else if (to.kind === 'layout' && from.rel !== 'router/index.js') {
@@ -78,14 +78,17 @@ export function violationsFor(file, text) {
     return problems;
 }
 
-const files = walk(JS).filter((f) => /\.(js|vue|scss)$/.test(f));
+const files = walk(JS).filter((f) => /\.(js|ts|vue|scss)$/.test(f) && !f.split(path.sep).includes('tests'));
 const read = (f) => fs.readFileSync(f, 'utf8');
 
 describe('audience isolation (the real tree)', () => {
     it('scans a meaningful number of files in every zone (so the checks below cannot pass vacuously)', () => {
         const count = (pred) => files.filter(pred).length;
         for (const a of AUDIENCES) {
-            expect(count((f) => inside(f, path.join(JS, 'modules', a))), `modules/${a}`).toBeGreaterThanOrEqual(5);
+            const directory = path.join(JS, 'modules', a);
+            expect(files).toContain(path.join(directory, 'routes.js'));
+            expect(files).toContain(path.join(directory, 'nav.js'));
+            expect(count((f) => inside(f, path.join(directory, 'pages')) && f.endsWith('.vue')), `modules/${a}/pages`).toBeGreaterThan(0);
             expect(fs.existsSync(path.join(JS, 'layouts', `${a[0].toUpperCase()}${a.slice(1)}Layout.vue`)), `${a} layout`).toBe(true);
         }
         expect(count((f) => inside(f, path.join(JS, 'components'))), 'components').toBeGreaterThanOrEqual(10);
@@ -163,7 +166,7 @@ describe('the scanner itself (synthetic violations must be caught)', () => {
             [at('modules/admin/api.js'), "import api from '@/services/api'"],
             [at('modules/admin/views/X.vue'), "import { useAuthStore } from '@/stores/auth'; import { pathIsActive } from '@/modules/audiences'; import { x } from '@/modules/jobs/api'"],
             [at('layouts/AdminLayout.vue'), "import { navSections } from '@/modules/admin/nav'; import SkipLink from '@/components/navigation/SkipLink.vue'; import { visibleNav } from '@/modules/audiences'"],
-            [at('layouts/PublicLayout.vue'), "import { CABINET_LABELS } from '@/modules/audiences'; import Footer from '@/components/layout/Footer.vue'"],
+            [at('layouts/PublicLayout.vue'), "import { CABINET_LABEL_KEYS } from '@/modules/audiences'; import Footer from '@/components/layout/Footer.vue'"],
             [at('components/ui/StatCard.vue'), "import { defaults } from '../copy'; import StateBlock from '../feedback/StateBlock.vue'"],
             [at('stores/auth.js'), "import { cabinetOf } from '@/modules/audiences'"],
             [at('router/index.js'), "import { adminRoutes } from '@/modules/admin/routes'; import PublicLayout from '@/layouts/PublicLayout.vue'"],

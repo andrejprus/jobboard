@@ -11,11 +11,18 @@ final class TeamMemberResource extends JsonResource
     {
         $member = $this->resource;
 
+        $jobs = $this->whenLoaded('jobs', fn ($jobs) => $jobs->map(fn ($job) => $job->only(['id', 'title'])), []);
+
         return [
-            ...$member->only(['id', 'role', 'position', 'active', 'permissions']),
+            ...$member->only(['id', 'company_id', 'user_id', 'role', 'position', 'department_id', 'active', 'permissions']),
+            'job_title' => $member->position,
+            'is_active' => $member->active,
+            'department_name' => $member->getAttribute('department_name'),
+            'assigned_candidates_count' => $member->getAttribute('assigned_candidates_count'),
+            'assigned_jobs' => $jobs,
             'joined_at' => $member->joined_at->toIso8601String(),
-            'user' => $member->user->only(['id', 'name', 'email']),
-            'jobs' => $member->jobs->map(fn ($job) => $job->only(['id', 'title'])),
+            'user' => $this->whenLoaded('user', fn ($user) => $user->only(['id', 'name', 'email']), null),
+            'jobs' => $jobs,
         ];
     }
 }

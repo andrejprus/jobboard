@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Identity;
 
+use App\Exceptions\ApiProblem;
+use App\Http\Resources\Identity\BrowserSessionsResource;
+use App\Http\Resources\Identity\SessionRevocationResource;
 use App\Services\Identity\BrowserSessions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,25 +16,24 @@ final class SessionController
     {
         $available = $sessions->isAvailable();
 
-        return response()->json(['data' => [
-            'available' => $available,
-            'sessions' => $available ? $sessions->active($request->user(), $this->currentSession($request)) : [],
-        ]])->header('Cache-Control', 'no-store');
+        $active = $available ? $sessions->active($request->user(), $this->currentSession($request)) : [];
+
+        return (new BrowserSessionsResource($active, $available))->response()->header('Cache-Control', 'no-store');
     }
 
     public function destroy(Request $request, BrowserSessions $sessions, string $session): Response
     {
-        abort_unless($sessions->isAvailable(), 409, __('identity.database_sessions_required'));
+        ApiProblem::unless($sessions->isAvailable(), 409, 'identity.database_sessions_required');
         abort_unless($sessions->revoke($request->user(), $this->currentSession($request), $session), 404);
 
         return response()->noContent();
     }
 
-    public function destroyOthers(Request $request, BrowserSessions $sessions): JsonResponse
+    public function destroyOthers(Request $request, BrowserSessions $sessions): SessionRevocationResource
     {
-        abort_unless($sessions->isAvailable(), 409, __('identity.database_sessions_required'));
+        ApiProblem::unless($sessions->isAvailable(), 409, 'identity.database_sessions_required');
 
-        return response()->json(['data' => ['revoked' => $sessions->revokeOthers($request->user(), $this->currentSession($request))]]);
+        return new SessionRevocationResource($sessions->revokeOthers($request->user(), $this->currentSession($request)));
     }
 
     private function currentSession(Request $request): ?string

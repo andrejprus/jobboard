@@ -12,6 +12,11 @@ class CandidatePrivateResource extends JsonResource
     public function toArray(Request $request): array
     {
         $data = ProfileInput::profileProjection($this->resource['profile']);
+        $user = $this->resource['user'];
+        if ($user->preferred_locale !== null) {
+            $data['preferred_locale'] = $user->preferred_locale;
+        }
+        $data += array_filter($user->only(['first_name', 'last_name', 'country_code']), fn ($value) => $value !== null);
         if ($avatar = ProfileAssets::avatarUrl($this->resource['profile'], $this->resource['user']->id, 'candidate')) {
             $data['avatar'] = $avatar;
         }

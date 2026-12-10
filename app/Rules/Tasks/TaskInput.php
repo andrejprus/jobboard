@@ -4,6 +4,7 @@ namespace App\Rules\Tasks;
 
 use App\Models\Users\User;
 use App\Services\CompanyTeams\CompanyAccess;
+use App\Services\ContentManagement\RichTextDocument;
 use App\Services\Recruitment\RecruitmentScope;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Arr;
@@ -20,6 +21,8 @@ final class TaskInput
 
     private const array FIELDS = ['title', 'description', 'priority', 'status', 'due_at', 'job_id', 'application_id', 'assigned_to'];
 
+    private const int DESCRIPTION_LIMIT = 4000;
+
     public static function rules(bool $partial): array
     {
         $title = FluentRule::string()->required()->max(150);
@@ -28,7 +31,8 @@ final class TaskInput
 
         return [
             'title' => $partial ? $title->sometimes() : $title,
-            'description' => FluentRule::string()->nullable()->max(4000),
+            'description' => FluentRule::string()->nullable()->max(self::DESCRIPTION_LIMIT),
+            'description_document' => FluentRule::array(['type', 'content'])->nullable(),
             'priority' => $partial ? $priority->sometimes() : $priority,
             'status' => $partial ? $status->sometimes() : $status,
             'due_at' => FluentRule::date()->nullable(),
@@ -54,6 +58,11 @@ final class TaskInput
      */
     public static function resolve(RecruitmentScope $scope, array $changes, array $original = []): array
     {
+        $changes = RichTextDocument::withPlainFields($changes, ['description' => self::DESCRIPTION_LIMIT]);
+        if (isset($changes['description_document'])) {
+            $changes['description_document'] = json_encode($changes['description_document'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        }
+
         $data = ['priority' => 'normal', 'status' => 'open', ...Arr::only($original, self::FIELDS), ...$changes];
         $job = $data['job_id'] ?? null;
 

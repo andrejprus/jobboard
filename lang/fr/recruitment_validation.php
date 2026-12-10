@@ -2,6 +2,7 @@
 
 return [
     'pipeline' => [
+        'closing_reason' => 'Sélectionnez un motif actif pour une candidature clôturée ou rejetée.',
         'first_stage' => 'La première étape doit utiliser le statut de candidature « Envoyée ».',
         'stage_in_use' => 'Déplacez toutes les candidatures en cours avant de supprimer une étape.',
         'unknown_stage' => 'Choisissez une étape configurée pour cette entreprise.',
@@ -25,6 +26,10 @@ return [
         'candidate_visibility' => 'La personne candidate n’a pas donné à l’entreprise l’accès à ce profil.',
     ],
     'team' => [
+        'department' => 'Ce service n’est pas disponible dans l’entreprise sélectionnée.',
+        'pending_invitation' => 'Ce compte dispose déjà d’une invitation active.',
+        'invitation_unavailable' => 'Cette invitation n’est plus disponible.',
+        'transfer_target' => 'Choisissez un administrateur actif dont l’adresse e-mail est vérifiée.',
         'employer_email' => 'Utilisez l’adresse e-mail d’un autre compte employeur actif.',
         'duplicate_member' => 'Ce compte fait déjà partie de l’équipe de l’entreprise.',
         'permissions' => 'Vous ne pouvez pas déléguer ces autorisations.',

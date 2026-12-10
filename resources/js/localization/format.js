@@ -1,0 +1,37 @@
+function localeOf(locale) {
+    return locale || globalThis.document?.documentElement.lang || 'en';
+}
+
+function formatter(Formatter, locale, options) {
+    try {
+        return new Formatter(localeOf(locale), options);
+    } catch (error) {
+        if (!(error instanceof RangeError)) throw error;
+        return new Formatter('en', options);
+    }
+}
+
+export function formatNumber(value, options, locale) {
+    return Number.isFinite(Number(value)) && value != null
+        ? formatter(Intl.NumberFormat, locale, options).format(value)
+        : '';
+}
+
+export function formatCurrency(value, currency, options, locale) {
+    if (!/^[a-z]{3}$/iu.test(currency ?? '')) {
+        return [formatNumber(value, options, locale), currency].filter(Boolean).join(' ');
+    }
+    return formatNumber(value, { ...options, style: 'currency', currency }, locale);
+}
+
+export function formatDate(value, options, locale) {
+    if (value == null || value === '') return '';
+    const date = typeof value === 'string'
+        ? new Date(/^\d{4}-\d{2}-\d{2}$/u.test(value) ? `${value}T00:00:00` : value)
+        : new Date(value);
+    return Number.isNaN(date.valueOf()) ? '' : formatter(Intl.DateTimeFormat, locale, options).format(date);
+}
+
+export function formatRelative(value, unit, locale) {
+    return formatter(Intl.RelativeTimeFormat, locale, { numeric: 'auto' }).format(value, unit);
+}

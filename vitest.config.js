@@ -13,7 +13,7 @@ export default defineConfig({
     },
     test: {
         environment: 'jsdom',
-        include: ['tests/js/**/*.{test,spec}.js'],
+        include: ['tests/js/**/*.{test,spec}.{js,ts}', 'resources/js/modules/**/tests/**/*.{test,spec}.{js,ts}'],
         setupFiles: ['tests/js/setup.js'],
         css: false,
         // fresh mocks for every test: no call history or implementation leaks between tests
@@ -22,7 +22,8 @@ export default defineConfig({
         restoreMocks: true,
         coverage: {
             provider: 'v8',
-            include: ['resources/js/**/*.{js,vue}'],
+            include: ['resources/js/**/*.{js,ts,vue}'],
+            exclude: ['resources/js/modules/**/tests/**'],
             reporter: ['text', 'json-summary', 'html'],
         },
     },

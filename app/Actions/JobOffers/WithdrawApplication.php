@@ -2,6 +2,7 @@
 
 namespace App\Actions\JobOffers;
 
+use App\Exceptions\ApiProblem;
 use App\Models\Applications\Application;
 use App\Models\Users\User;
 use App\Services\Applications\Applications;
@@ -22,7 +23,7 @@ final readonly class WithdrawApplication
             }
 
             Applications::attachHistory(new Collection([$application]));
-            abort_unless(Applications::canWithdraw(Applications::publicStatus($application)), 409, __('jobboard_messages.application_cannot_withdraw'));
+            ApiProblem::unless(Applications::canWithdraw($application, Applications::publicStatus($application)), 409, 'jobboard_messages.application_cannot_withdraw');
             $application->forceFill(['withdrawn_at' => now()])->save();
             $this->offers->withdrawWithApplication($application);
 

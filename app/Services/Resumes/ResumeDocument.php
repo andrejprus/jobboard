@@ -5,6 +5,7 @@ namespace App\Services\Resumes;
 use App\Data\Resumes\ResumeDocumentData;
 use App\Rules\Resumes\ValidResumeFile;
 use App\Services\ContentManagement\RichTextDocument;
+use App\Services\Localization\ManagedLanguage;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Support\Facades\Storage;
@@ -20,12 +21,12 @@ final class ResumeDocument
         'skills' => 4000,
     ];
 
-    public static function persist(ResumeDocumentData $input): array
+    public static function persist(ResumeDocumentData $input, ?string $language = null): array
     {
         if ($file = $input->file) {
             $format = strtolower($file->getClientOriginalExtension());
             $path = $file->storeAs('resumes', Str::uuid().'.'.$format, 'local');
-            abort_unless($path, 500, 'The resume could not be stored.');
+            abort_unless($path, 500, __('resumes.errors.store'));
 
             return [
                 'path' => $path,
@@ -37,9 +38,9 @@ final class ResumeDocument
 
         $content = self::withPlainNarrative($input->content);
         $template = $input->template->value;
-        $html = self::render($content, $template);
+        $html = self::render($content, $template, $language);
         $path = 'resumes/'.Str::uuid().'.html';
-        abort_unless(Storage::disk('local')->put($path, $html), 500, 'The resume could not be stored.');
+        abort_unless(Storage::disk('local')->put($path, $html), 500, __('resumes.errors.store'));
 
         return [
             'path' => $path,
@@ -51,7 +52,7 @@ final class ResumeDocument
         ];
     }
 
-    public static function toPdf(array $content, string $template): string
+    public static function toPdf(array $content, string $template, ?string $language = null): string
     {
         $renderer = new Dompdf(new Options([
             'defaultFont' => 'DejaVu Sans',
@@ -60,22 +61,26 @@ final class ResumeDocument
             'isJavascriptEnabled' => false,
         ]));
         $renderer->setPaper('A4');
-        $renderer->loadHtml(self::render($content, $template, true), 'UTF-8');
+        $renderer->loadHtml(self::render($content, $template, $language, pdf: true), 'UTF-8');
         $renderer->render();
 
         return $renderer->output();
     }
 
-    public static function docxPreview(string $path): ?string
+    public static function docxPreview(string $path, ?string $documentLanguage = null): ?string
     {
         $paragraphs = ValidResumeFile::docxText($path);
         if ($paragraphs === null) {
             return null;
         }
 
-        return '<!doctype html><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-            .'<title>Resume text preview</title><style>body{font:1rem/1.6 system-ui;max-width:48rem;margin:2rem auto;padding:1rem;overflow-wrap:anywhere;white-space:pre-wrap}</style>'
-            .'<main>'.e(implode("\n", $paragraphs)).'</main>';
+        $locale = $documentLanguage ?? app()->getLocale();
+        $language = e(str_replace('_', '-', $locale));
+        $direction = ManagedLanguage::direction($locale);
+
+        return '<!doctype html><html lang="'.$language.'" dir="'.$direction.'"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            .'<title>'.e(__('resumes.document.preview_title', [], self::labelLocale($locale))).'</title><style>body{font:1rem/1.6 system-ui;max-width:48rem;margin:2rem auto;padding:1rem;overflow-wrap:anywhere}p{white-space:pre-wrap}</style>'
+            .'<main>'.implode('', array_map(fn (string $text) => '<p>'.e($text).'</p>', $paragraphs)).'</main></html>';
     }
 
     private static function withPlainNarrative(array $content): array
@@ -107,20 +112,33 @@ final class ResumeDocument
         return '<p>'.e($content[$field]).'</p>';
     }
 
-    private static function render(array $content, string $template, bool $pdf = false): string
+    private static function labelLocale(string $locale): string
     {
+        $tag = strtolower(str_replace('_', '-', $locale));
+
+        return explode('-', $tag, 2)[0];
+    }
+
+    private static function render(array $content, string $template, ?string $documentLanguage, bool $pdf = false): string
+    {
+        $locale = $documentLanguage ?? app()->getLocale();
+        $language = e(str_replace('_', '-', $locale));
+        $direction = ManagedLanguage::direction($locale);
+        $labelLocale = self::labelLocale($locale);
+        $title = e(__('resumes.document.title', ['name' => $content['name']], $labelLocale));
         $name = e($content['name']);
         $headline = e($content['headline'] ?? '');
         $sections = '';
 
         foreach ([
-            'contacts' => 'Contact',
-            'summary' => 'Profile',
-            'experience' => 'Experience',
-            'education' => 'Education',
-            'skills' => 'Skills',
-        ] as $key => $label) {
+            'contacts' => 'resumes.sections.contacts',
+            'summary' => 'resumes.sections.summary',
+            'experience' => 'resumes.sections.experience',
+            'education' => 'resumes.sections.education',
+            'skills' => 'resumes.sections.skills',
+        ] as $key => $translationKey) {
             if (filled($content[$key] ?? null)) {
+                $label = e(__($translationKey, [], $labelLocale));
                 $sections .= "<section><h2>{$label}</h2>".self::renderSectionContent($content, $key).'</section>';
             }
         }
@@ -133,14 +151,14 @@ final class ResumeDocument
 
         return <<<HTML
 <!doctype html>
-<html lang="en">
+<html lang="{$language}" dir="{$direction}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{$name} — Resume</title>
+<title>{$title}</title>
 <style>
 @page { margin: 18mm; }
-body { margin: 3rem auto; padding: 0 1rem; max-width: {$width}; font: 16px/{$lineHeight} {$font}; color: #17212b; }
+body { margin: 3rem auto; padding: 0 1rem; max-width: {$width}; font: 16px/{$lineHeight} {$font}; color: #17212b; direction: {$direction}; }
 header { border-bottom: 2px solid {$accent}; padding-bottom: 0.6rem; }
 h1, h2 { color: {$accent}; margin-bottom: 0; overflow-wrap: anywhere; }
 h2 { font-size: 1.15rem; }

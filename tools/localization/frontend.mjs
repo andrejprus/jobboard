@@ -1,0 +1,152 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import ts from 'typescript';
+import { parse } from 'vue/compiler-sfc';
+import { hasUserFacingWords, isLocaleKey } from './catalogs.mjs';
+
+const visibleAttributes = new Set([
+    'alt', 'aria-label', 'aria-description', 'aria-placeholder', 'aria-roledescription', 'aria-valuetext',
+    'caption', 'description', 'empty-description', 'empty-text', 'empty-title', 'error-message',
+    'help', 'hint', 'label', 'loading-text', 'message', 'placeholder', 'title', 'tooltip',
+]);
+const ignoredElements = new Set(['script', 'style', 'code', 'pre']);
+const knownCalls = new Set(['t', '$t', 'tc', '$tc', 'uiText']);
+const localeObjects = new Set(['i18n', 'locale', 'language']);
+const anonymousCalls = new Set(['text', 'translate']);
+const fallbackOperators = new Set([
+    ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken, ts.SyntaxKind.AmpersandAmpersandToken,
+]);
+
+function files(directory) {
+    return readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)).flatMap((entry) => {
+        const file = path.join(directory, entry.name);
+        if (entry.isDirectory()) return files(file);
+        return entry.isFile() && /\.(?:vue|[cm]?[jt]sx?)$/.test(entry.name) ? [file] : [];
+    });
+}
+
+function unwrap(expression) {
+    while (ts.isParenthesizedExpression(expression)) expression = expression.expression;
+    return expression;
+}
+
+function displayStrings(expression) {
+    const node = unwrap(expression);
+    if (ts.isStringLiteralLike(node)) return [node.text];
+    if (ts.isTemplateExpression(node)) return [node.head.text + node.templateSpans.map(({ literal }) => `…${literal.text}`).join('')];
+    if (ts.isConditionalExpression(node)) return [...displayStrings(node.whenTrue), ...displayStrings(node.whenFalse)];
+    if (ts.isBinaryExpression(node) && fallbackOperators.has(node.operatorToken.kind)) {
+        return [...displayStrings(node.left), ...displayStrings(node.right)];
+    }
+    return [];
+}
+
+function describeDynamic(argument) {
+    if (ts.isTemplateExpression(argument)) {
+        const parts = [argument.head.text, ...argument.templateSpans.map(({ literal }) => literal.text)];
+        return parts.some(Boolean) ? parts.join('*') : '*';
+    }
+    if (ts.isBinaryExpression(argument) && argument.operatorToken.kind === ts.SyntaxKind.PlusToken
+        && ts.isStringLiteralLike(argument.left)) return `${argument.left.text}*`;
+    return '*';
+}
+
+function translationCall(node, argument) {
+    if (ts.isIdentifier(node)) {
+        if (knownCalls.has(node.text)) return true;
+        if (!anonymousCalls.has(node.text)) return false;
+        return isLocaleKey(ts.isStringLiteralLike(argument) ? argument.text : describeDynamic(argument).replace(/\*$/, 'key'));
+    }
+    if (!ts.isPropertyAccessExpression(node)) return false;
+    if (knownCalls.has(node.name.text)) return localeObjects.has(node.expression.getText()) || node.name.text === '$t';
+    return anonymousCalls.has(node.name.text) && (
+        localeObjects.has(node.expression.getText())
+        || (ts.isCallExpression(node.expression) && node.expression.expression.getText() === 'useLanguageStore')
+    );
+}
+
+function inspectScript(content, file, lineOffset, position, localeMessages, usedKeys, errors, findings) {
+    const source = ts.createSourceFile(file + '.ts', content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    function inspectReference(argument, line) {
+        const node = unwrap(argument);
+        if (ts.isStringLiteralLike(node)) {
+            if (isLocaleKey(node.text) && !localeMessages.has(node.text)) {
+                errors.push({ code: 'unknown-reference', file, line, key: node.text });
+            } else if (!isLocaleKey(node.text) && /\p{L}\s+\p{L}/u.test(node.text)) {
+                errors.push({ code: 'literal-key', file, line, value: node.text });
+            }
+            return;
+        }
+        if (ts.isConditionalExpression(node)) {
+            inspectReference(node.whenTrue, line);
+            inspectReference(node.whenFalse, line);
+            return;
+        }
+        findings.push({ code: 'dynamic-reference', file, line, pattern: describeDynamic(node) });
+    }
+    function walk(node) {
+        if (ts.isStringLiteralLike(node) && localeMessages.has(node.text)) usedKeys.add(node.text);
+        if (ts.isCallExpression(node) && node.arguments[0] && translationCall(node.expression, node.arguments[0])) {
+            const line = position || lineOffset + source.getLineAndCharacterOfPosition(node.getStart(source)).line;
+            inspectReference(node.arguments[0], line);
+        }
+        ts.forEachChild(node, walk);
+    }
+    walk(source);
+    if (!position || source.statements.length === 0) return [];
+    const [statement] = source.statements;
+    return ts.isExpressionStatement(statement) ? displayStrings(statement.expression) : [];
+}
+
+function inspectVue(content, file, inspect, errors, findings) {
+    const { descriptor, errors: parseErrors } = parse(content, { filename: file });
+    for (const error of parseErrors) {
+        errors.push({ code: 'invalid-vue', file, detail: typeof error === 'string' ? error : error.message });
+    }
+    for (const script of [descriptor.script, descriptor.scriptSetup]) {
+        if (script) inspect(script.content, script.loc.start.line);
+    }
+    const reportText = (value, line) => {
+        if (hasUserFacingWords(value)) findings.push({ code: 'display-literal', file, line, value: value.trim() });
+    };
+    function expression(node, visible) {
+        if (!node?.content) return;
+        const values = inspect(`(${node.content})`, 0, node.loc.start.line);
+        if (visible) values.forEach((value) => reportText(value, node.loc.start.line));
+    }
+    function walk(node) {
+        if (ignoredElements.has(node.tag)) return;
+        if (node.type === 2) reportText(node.content, node.loc.start.line);
+        if (node.type === 5) expression(node.content, true);
+        for (const prop of node.props ?? []) {
+            if (prop.type === 6 && prop.value && visibleAttributes.has(prop.name)) {
+                reportText(prop.value.content, prop.loc.start.line);
+            }
+            if (prop.type === 7) expression(prop.exp, prop.name === 'bind' && visibleAttributes.has(prop.arg?.content));
+        }
+        if (Array.isArray(node.children)) node.children.forEach(walk);
+    }
+    if (descriptor.template?.ast) walk(descriptor.template.ast);
+}
+
+export function scanFrontend(root, directory, english, errors, findings) {
+    const usedKeys = new Set();
+    const activeFindings = [];
+    for (const source of files(directory)) {
+        const file = path.relative(root, source).split(path.sep).join('/');
+        const content = readFileSync(source, 'utf8');
+        const inspect = (code, offset, position) => inspectScript(code, file, offset, position, english, usedKeys, errors, activeFindings);
+        if (file.endsWith('.vue')) inspectVue(content, file, inspect, errors, activeFindings);
+        else inspect(content, 1);
+    }
+    findings.push(...activeFindings);
+
+    const dynamic = new Set(activeFindings.filter(({ code }) => code === 'dynamic-reference').map(({ pattern }) => pattern));
+    dynamic.delete('*');
+    const wildcards = [...dynamic].map((pattern) => new RegExp(`^${pattern
+        .split('*').map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`));
+    for (const key of english.keys()) {
+        if (!usedKeys.has(key) && !wildcards.some((pattern) => pattern.test(key))) findings.push({ code: 'unused-candidate', source: 'vue', key });
+    }
+    return { staticReferences: usedKeys.size, dynamicPatterns: [...dynamic].sort() };
+}

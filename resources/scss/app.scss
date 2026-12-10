@@ -1,2 +1,9 @@
-// Project styles (SCSS). Tailwind itself is loaded from resources/css/tailwind.css.
-@use 'base';
+// Vite compiles this entry separately. Visual values come from the CSS tokens.
+@use 'base/typography';
+@use 'base/accessibility';
+@use 'base/animations';
+@use 'components/primitives';
+@use 'components/forms';
+@use 'components/rich-text';
+@use 'layouts/workspaces';
+@use 'utilities/layout';

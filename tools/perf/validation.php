@@ -37,7 +37,36 @@ DB::listen(function (QueryExecuted $event) use (&$queries): void {
     }
 });
 
-echo "| Case | Items | Laravel ms | Fluent ms | Laravel peak KiB | Fluent peak KiB | Laravel SQL | Fluent SQL |\n";
+function measure(Closure $validate, int &$queries): array
+{
+    gc_collect_cycles();
+    $queries = 0;
+    memory_reset_peak_usage();
+    $used = memory_get_usage();
+    $start = hrtime(true);
+    $value = null;
+    $errors = [];
+    try {
+        $value = $validate();
+    } catch (ValidationException $failure) {
+        $errors = $failure->errors();
+    }
+    $ms = (hrtime(true) - $start) / 1e6;
+    $memory = (memory_get_peak_usage() - $used) / 1024;
+    ksort($errors);
+
+    return ['ms' => $ms, 'memory' => $memory, 'queries' => $queries, 'value' => $value, 'errors' => $errors];
+}
+
+function median(array $samples, string $key): float
+{
+    $values = array_column($samples, $key);
+    sort($values, SORT_NUMERIC);
+
+    return $values[intdiv(count($values), 2)];
+}
+
+echo "| Case | Items | Laravel median ms | Fluent median ms | Laravel median peak KiB | Fluent median peak KiB | Laravel SQL | Fluent SQL |\n";
 echo "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n";
 foreach ([10, 100, 1000, 10000] as $size) {
     $ids = range(1, $size);
@@ -85,35 +114,33 @@ foreach ([10, 100, 1000, 10000] as $size) {
             return $result;
         };
 
-        $results = [];
-        foreach ([$before, $after] as $validate) {
-            gc_collect_cycles();
-            $queries = 0;
-            memory_reset_peak_usage();
-            $used = memory_get_usage();
-            $start = hrtime(true);
-            try {
-                $value = $validate();
-                $signature = [count($value['items']), []];
-            } catch (ValidationException $failure) {
-                $signature = [0, array_keys($failure->errors())];
-            }
-            $results[] = [
-                'ms' => (hrtime(true) - $start) / 1e6,
-                'memory' => (memory_get_peak_usage() - $used) / 1024,
-                'queries' => $queries,
-                'signature' => $signature,
-            ];
-            unset($value);
+        if ($size === 10) {
+            measure($before, $queries);
+            measure($after, $queries);
         }
-        [$old, $new] = $results;
-        if ($old['signature'] !== $new['signature']
-            || $old['signature'][0] !== ($case === 'invalid' ? 0 : $size)
-            || $reference && ($old['queries'] !== $size || $new['queries'] !== (int) ceil($size / 500))) {
-            throw new RuntimeException("Validation benchmark parity or query budget failed: {$case}/{$size}.");
+        $oldQueryBudget = $reference ? $size : 0;
+        $newQueryBudget = $reference ? (int) ceil($size / 500) : 0;
+        $oldSamples = $newSamples = [];
+        for ($round = 0; $round < 3; $round++) {
+            if ($round % 2 === 0) {
+                $old = measure($before, $queries);
+                $new = measure($after, $queries);
+            } else {
+                $new = measure($after, $queries);
+                $old = measure($before, $queries);
+            }
+            if ($old['value'] !== $new['value'] || $old['errors'] !== $new['errors']
+                || ($case === 'invalid' ? count($old['errors']) !== intdiv($size, 4) : $old['value'] !== $data)
+                || $old['queries'] !== $oldQueryBudget || $new['queries'] !== $newQueryBudget) {
+                throw new RuntimeException("Validation benchmark parity or query budget failed: {$case}/{$size}.");
+            }
+            $oldSamples[] = ['ms' => $old['ms'], 'memory' => $old['memory']];
+            $newSamples[] = ['ms' => $new['ms'], 'memory' => $new['memory']];
+            unset($old, $new);
         }
         printf("| %s | %d | %.2f | %.2f | %.0f | %.0f | %d | %d |\n", $case, $size,
-            $old['ms'], $new['ms'], $old['memory'], $new['memory'], $old['queries'], $new['queries']);
+            median($oldSamples, 'ms'), median($newSamples, 'ms'), median($oldSamples, 'memory'), median($newSamples, 'memory'),
+            $oldQueryBudget, $newQueryBudget);
     }
 }
 

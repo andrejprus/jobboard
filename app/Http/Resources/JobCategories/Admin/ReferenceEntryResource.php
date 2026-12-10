@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\JobCategories\Admin;
 
+use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -16,9 +17,17 @@ final class ReferenceEntryResource extends JsonResource
             'name' => $this->name,
             'labels' => (object) json_decode($this->labels ?? '{}', true, flags: JSON_THROW_ON_ERROR),
             'description' => $this->description,
+            'description_labels' => (object) json_decode($this->description_labels ?? '{}', true, flags: JSON_THROW_ON_ERROR),
+            'description_document' => $this->when(isset($this->description_document), fn () => json_decode($this->description_document, true, flags: JSON_THROW_ON_ERROR)),
             'sort_order' => (int) $this->sort_order,
             'active' => (bool) $this->active,
+            'is_active' => (bool) $this->active,
             'parent_id' => $this->parent_id,
+            'parent_kind' => $this->parent_kind ?? null,
+            'parent_name' => $this->parent_name ?? null,
+            'created_at' => ReferenceCatalog::timestamp($this->created_at),
+            'updated_at' => ReferenceCatalog::timestamp($this->updated_at),
+            'synonyms' => $this->when(isset($this->synonyms), $this->synonyms ?? []),
         ];
     }
 }

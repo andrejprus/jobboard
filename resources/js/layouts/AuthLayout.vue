@@ -15,7 +15,7 @@ const { text: t } = useLanguageStore();
       <div class="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
         <RouterLink to="/" class="workspace-action inline-flex items-center gap-2 font-semibold">
           <UiIcon name="jobs" size="navigation" class="text-primary" />
-          Job Board
+          {{ t('common.brand.name') }}
         </RouterLink>
         <div class="flex items-center gap-4">
           <LanguageSelect />

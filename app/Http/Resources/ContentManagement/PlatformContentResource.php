@@ -2,16 +2,19 @@
 
 namespace App\Http\Resources\ContentManagement;
 
+use App\Http\Resources\Support\ApiDate;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 
-final class PlatformContentResource extends JsonResource
+final class PlatformContentResource extends PublishedPlatformContentResource
 {
     public function toArray(Request $request): array
     {
         return [
-            ...array_intersect_key((array) $this->resource, array_flip(['id', 'slug', 'locale', 'title', 'body', 'published_at', 'created_at', 'updated_at'])),
-            'body_document' => $this->body_document === null ? null : json_decode($this->body_document, true, flags: JSON_THROW_ON_ERROR),
+            ...parent::toArray($request),
+            'id' => $this->id,
+            'published_at' => ApiDate::iso($this->published_at),
+            'created_at' => ApiDate::iso($this->created_at),
+            'updated_at' => ApiDate::iso($this->updated_at),
         ];
     }
 }

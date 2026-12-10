@@ -5,15 +5,18 @@ namespace App\Services\CandidateMatching;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use App\Services\CandidateProfiles\WorkPreferences;
+use App\Support\MinorUnits;
+use App\Support\SalaryAmounts;
 use Illuminate\Support\Arr;
 
 final class CandidateMatchEvidence
 {
     private const LANGUAGE_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'native'];
 
-    public static function calculate(JobListing $job, User $candidate): array
+    public static function calculate(JobListing $job, User $candidate, array $visibleFields): array
     {
-        $profile = $candidate->careerProfile?->data ?? [];
+        $record = $candidate->careerProfile;
+        $profile = $record?->data ?? [];
         $legacy = $profile['preferences'] ?? [];
         $current = $profile['job_preferences'] ?? [];
         $requirements = $job->matching_requirements ?? [];
@@ -28,17 +31,24 @@ final class CandidateMatchEvidence
                 'listed' => $job->skills->pluck('name')->values()->all(),
             ];
         }
-        foreach ([
-            'experience' => ['minimum_experience_years', $profile['experience_years'] ?? null, '>='],
-            'salary' => ['maximum_salary', self::comparableSalary($current, $legacy, $requirements, $form['salary']['basis'] ?? null), '<='],
-        ] as $key => [$field, $observed, $comparison]) {
-            if (isset($requirements[$field])) {
-                $criteria[$key] = [
-                    'score' => $observed === null ? null : (int) ($comparison === '>=' ? $observed >= $requirements[$field] : $observed <= $requirements[$field]),
-                    'observed' => $observed,
-                    'required' => $requirements[$field],
-                ];
-            }
+        if (isset($requirements['minimum_experience_years']) && in_array('work_history', $visibleFields, true)) {
+            $experience = $profile['experience_years'] ?? null;
+            $criteria['experience'] = [
+                'score' => $experience === null ? null : (int) ($experience >= $requirements['minimum_experience_years']),
+                'observed' => $experience,
+                'required' => $requirements['minimum_experience_years'],
+            ];
+        }
+        if (isset($requirements['maximum_salary']) && in_array('salary_expectations', $visibleFields, true)) {
+            $observed = self::comparableSalary($current, $legacy, $requirements, $form['salary']['basis'] ?? null,
+                $record?->expected_salary_min_minor);
+            $required = $job->matching_salary_max_minor ?? SalaryAmounts::matching($requirements);
+            $scale = MinorUnits::scale($requirements['salary_currency'] ?? null);
+            $criteria['salary'] = [
+                'score' => $observed === null || $required === null ? null : (int) ($observed <= $required),
+                'observed' => $observed === null || $scale === null ? null : json_decode(MinorUnits::major($observed, $scale), flags: JSON_THROW_ON_ERROR),
+                'required' => $requirements['maximum_salary'],
+            ];
         }
         if (! empty($requirements['work_format'])) {
             $formats = Arr::get($current, 'preferred_work_modes', $legacy['work_formats'] ?? []);
@@ -47,7 +57,7 @@ final class CandidateMatchEvidence
         if ($job->country !== null || $job->city !== null) {
             $criteria['location'] = self::compareLocation($job, $current, $legacy, $form['location'] ?? []);
         }
-        if (! empty($requirements['education_level'])) {
+        if (! empty($requirements['education_level']) && in_array('education', $visibleFields, true)) {
             $levels = $candidate->careerEntries->where('type', 'education')->pluck('data.education_level')->filter()->all();
             $criteria['education'] = self::compareList($levels, $requirements['education_level']);
         }
@@ -74,7 +84,7 @@ final class CandidateMatchEvidence
         ];
     }
 
-    private static function comparableSalary(array $current, array $legacy, array $requirements, ?string $jobBasis): ?float
+    private static function comparableSalary(array $current, array $legacy, array $requirements, ?string $jobBasis, ?int $storedMinor): ?int
     {
         $currency = Arr::get($current, 'expected_salary_currency', $legacy['currency'] ?? null);
         $period = Arr::get($current, 'expected_salary_period', $legacy['salary_period'] ?? null);
@@ -86,9 +96,8 @@ final class CandidateMatchEvidence
             || ($candidateBasis !== null && in_array($jobBasis, ['gross', 'net'], true) && $candidateBasis !== $jobBasis)) {
             return null;
         }
-        $minimum = Arr::get($current, 'expected_salary_min', $legacy['minimum_salary'] ?? null);
 
-        return is_numeric($minimum) ? (float) $minimum : null;
+        return $storedMinor ?? MinorUnits::of(Arr::get($current, 'expected_salary_min', $legacy['minimum_salary'] ?? null), $currency);
     }
 
     private static function compareLocation(JobListing $job, array $current, array $legacy, array $location): array

@@ -7,6 +7,7 @@ use App\Models\Users\User;
 use App\Queries\Geography\GeographicReferences;
 use App\Queries\Geography\SearchLocationsQuery;
 use App\Rules\ValidSalaryRange;
+use App\Support\MinorUnits;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -66,8 +67,8 @@ final class WorkPreferences
             'preferred_employment_types' => self::integers($legacy['job_type_ids'] ?? []),
             'preferred_work_modes' => self::legacyOptions($legacy['work_formats'] ?? [], 'work_formats', 'code'),
             'preferred_schedule' => $legacy['schedule'] ?? null,
-            'expected_salary_min' => self::legacyDecimal($legacy['minimum_salary'] ?? null),
-            'expected_salary_max' => self::legacyDecimal($legacy['desired_salary'] ?? null),
+            'expected_salary_min' => $legacy['minimum_salary'] ?? null,
+            'expected_salary_max' => $legacy['desired_salary'] ?? null,
             'expected_salary_currency' => isset($legacy['currency']) ? strtoupper($legacy['currency']) : null,
             'expected_salary_period' => self::LEGACY_PERIODS[$legacy['salary_period'] ?? ''] ?? null,
             'availability_date' => $legacy['available_from'] ?? null,
@@ -75,7 +76,15 @@ final class WorkPreferences
             'willing_to_travel' => $legacy['travel'] ?? null,
         ];
 
-        return array_replace(self::DEFAULTS, $legacyValues, Arr::only($data, array_keys(self::DEFAULTS)));
+        $result = array_replace(self::DEFAULTS, $legacyValues, Arr::only($data, array_keys(self::DEFAULTS)));
+        $scale = MinorUnits::scale($result['expected_salary_currency']) ?? 2;
+        foreach (['expected_salary_min', 'expected_salary_max'] as $field) {
+            $value = $result[$field];
+            $minor = MinorUnits::fromDecimal($value, $scale);
+            $result[$field] = $minor === null ? MinorUnits::decimalText($value) : MinorUnits::major($minor, $scale);
+        }
+
+        return $result;
     }
 
     public function update(User $user, array $changes): array
@@ -87,7 +96,8 @@ final class WorkPreferences
             $result = self::resolve($data);
 
             $errors = [];
-            if (array_intersect(['expected_salary_min', 'expected_salary_max'], array_keys($changes))) {
+            $salaryChanged = array_intersect(['expected_salary_min', 'expected_salary_max', 'expected_salary_currency'], array_keys($changes));
+            if ($salaryChanged !== []) {
                 $errors += self::salaryErrors($result);
             }
             if (array_intersect(['preferred_countries', 'preferred_regions', 'preferred_cities'], array_keys($changes))) {
@@ -95,6 +105,13 @@ final class WorkPreferences
             }
             if ($errors !== []) {
                 throw ValidationException::withMessages($errors);
+            }
+            if ($salaryChanged !== []) {
+                foreach (['expected_salary_min', 'expected_salary_max'] as $field) {
+                    if (array_key_exists($field, $data['job_preferences'])) {
+                        $data['job_preferences'][$field] = $result[$field];
+                    }
+                }
             }
             if ($changes !== []) {
                 $profile->data = $data;
@@ -105,23 +122,16 @@ final class WorkPreferences
         }, attempts: 3);
     }
 
-    public static function cents(string $amount): int
-    {
-        [$integer, $fraction] = array_pad(explode('.', $amount, 2), 2, '0');
-
-        return (int) $integer * 100 + (int) str_pad($fraction, 2, '0');
-    }
-
     public function places(array $data): array
     {
         $locations = app(SearchLocationsQuery::class);
 
         return [
-            'countries' => $locations->available('country', admin: true)->whereIn('code', $data['preferred_countries'])
+            'countries' => $data['preferred_countries'] === [] ? [] : $locations->available('country', admin: true)->whereIn('code', $data['preferred_countries'])
                 ->get(['id', 'code', 'name', 'native_name', 'labels'])->keyBy('code')->map(fn ($country) => $country->only(['id', 'code', 'name', 'native_name', 'labels']))->all(),
-            'regions' => $locations->available('region', admin: true)->whereKey($data['preferred_regions'])
+            'regions' => $data['preferred_regions'] === [] ? [] : $locations->available('region', admin: true)->whereKey($data['preferred_regions'])
                 ->get(['id', 'country_id', 'name', 'native_name', 'labels'])->keyBy('id')->map(fn ($region) => $region->only(['id', 'country_id', 'name', 'native_name', 'labels']))->all(),
-            'cities' => $locations->available('city', admin: true)->whereKey($data['preferred_cities'])
+            'cities' => $data['preferred_cities'] === [] ? [] : $locations->available('city', admin: true)->whereKey($data['preferred_cities'])
                 ->get(['id', 'country_id', 'region_id', 'name', 'native_name', 'labels'])->keyBy('id')->map(fn ($city) => $city->only(['id', 'country_id', 'region_id', 'name', 'native_name', 'labels']))->all(),
         ];
     }
@@ -134,7 +144,7 @@ final class WorkPreferences
                 'preferred_work_modes', 'preferred_contract_types' => $value ?? [],
                 'preferred_countries' => array_map(strtoupper(...), $value ?? []),
                 'expected_salary_currency' => $value === null ? null : strtoupper($value),
-                'expected_salary_min', 'expected_salary_max' => $value === null ? null : self::formatCents(self::cents((string) $value)),
+                'expected_salary_min', 'expected_salary_max' => MinorUnits::decimalText($value),
                 'search_radius', 'notice_period' => $value === null ? null : (int) $value,
                 'willing_to_relocate', 'willing_to_travel' => $value === null ? null : (bool) $value,
                 'search_origin' => $value === null ? null : [
@@ -146,20 +156,6 @@ final class WorkPreferences
         }
 
         return $changes;
-    }
-
-    private static function formatCents(int $cents): string
-    {
-        return sprintf('%d.%02d', intdiv($cents, 100), $cents % 100);
-    }
-
-    private static function legacyDecimal(mixed $value): ?string
-    {
-        if (! is_numeric($value) || (float) $value < 0 || (float) $value > 999999999.99) {
-            return null;
-        }
-
-        return self::formatCents((int) round((float) $value * 100));
     }
 
     private static function integers(array $values): array
@@ -185,12 +181,21 @@ final class WorkPreferences
 
     private static function salaryErrors(array $data): array
     {
-        if (isset($data['expected_salary_min'], $data['expected_salary_max'])
+        $errors = [];
+        $currency = $data['expected_salary_currency'];
+        if ($currency !== null) {
+            foreach (['expected_salary_min', 'expected_salary_max'] as $field) {
+                if ($data[$field] !== null && MinorUnits::of($data[$field], $currency) === null) {
+                    $errors[$field] = __('validation.regex', ['attribute' => __('validation.attributes')[$field] ?? $field]);
+                }
+            }
+        }
+        if ($errors === [] && isset($data['expected_salary_min'], $data['expected_salary_max'])
             && ! ValidSalaryRange::allows($data['expected_salary_min'], $data['expected_salary_max'])) {
-            return ['expected_salary_max' => __('career_validation.salary_order')];
+            $errors['expected_salary_max'] = __('career_validation.salary_order');
         }
 
-        return [];
+        return $errors;
     }
 
     private static function geographyErrors(array $data): array

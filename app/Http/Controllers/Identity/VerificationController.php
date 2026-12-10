@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Identity;
 
 use App\Actions\Identity\VerifyAccountEmail;
+use App\Http\Resources\Support\MessageResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,7 +14,7 @@ final class VerificationController
     {
         $sent = $verification->send($request->user(), $request->ip());
 
-        return response()->json(['message' => __($sent ? 'identity.verification_sent' : 'identity.already_verified')]);
+        return (new MessageResource(__($sent ? 'identity.verification_sent' : 'identity.already_verified')))->response();
     }
 
     public function verify(int $id, string $hash, VerifyAccountEmail $verification): RedirectResponse

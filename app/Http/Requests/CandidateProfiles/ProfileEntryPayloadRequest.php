@@ -5,6 +5,9 @@ namespace App\Http\Requests\CandidateProfiles;
 use App\Data\CandidateProfiles\ProfileEntryChanges;
 use App\Models\CandidateProfiles\ProfileEntry;
 use App\Rules\CandidateProfiles\ProfileSchema;
+use App\Rules\CandidateProfiles\ProfileTaxonomy;
+use App\Rules\Resumes\ResumeFields;
+use App\Services\ContentManagement\RichTextDocument;
 use App\Support\CandidateProfiles\ProfileInput;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
@@ -68,13 +71,29 @@ abstract class ProfileEntryPayloadRequest extends FormRequest
             if ($entry !== null && $type === 'work' && empty($stored['starts_at']) && ! array_key_exists('starts_at', $changes)) {
                 $rules['starts_at'] = FluentRule::date()->nullable()->format('Y-m-d');
             }
+            if ($type === 'work' && isset($stored['job_type_id'])) {
+                $jobType = array_key_exists('job_type_id', $changes) ? $changes['job_type_id'] : $stored['job_type_id'];
+                if ((is_int($jobType) || is_string($jobType)) && (string) $jobType === (string) $stored['job_type_id']) {
+                    $rules['job_type_id'] = FluentRule::integer()->nullable();
+                }
+            }
             if ($entry !== null && $type === 'skill' && (int) ($stored['skill_id'] ?? 0) === (int) ($changes['skill_id'] ?? $stored['skill_id'] ?? 0)) {
                 $rules['skill_id'] = FluentRule::integer()->required()->exists('skills', 'id');
+            }
+            if ($type === 'education') {
+                $rules['locale'] = ResumeFields::catalogLanguage($stored['locale'] ?? null)->nullable();
             }
 
             try {
                 $fields = RuleSet::from($rules)->validate(array_replace($stored, $changes));
-                $this->changes = new ProfileEntryChanges(array_intersect_key($fields, $changes), array_keys($rules));
+                $errors = ProfileTaxonomy::referenceErrors($fields, ProfileSchema::ENTRY_REFERENCES[$type] ?? [], $stored, $validator);
+                if ($errors !== []) {
+                    throw ValidationException::withMessages($errors);
+                }
+                $changed = RichTextDocument::withPlainFields(
+                    array_intersect_key($fields, $changes), ProfileSchema::ENTRY_NARRATIVE_LIMITS[$type] ?? [],
+                );
+                $this->changes = new ProfileEntryChanges($changed, array_keys($rules));
             } catch (ValidationException $exception) {
                 throw ProfileInput::entryErrors($type, $exception->errors());
             }

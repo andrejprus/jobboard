@@ -2,11 +2,14 @@
 
 namespace Tests\Feature\Jobs;
 
+use App\Models\CompanyTeams\CompanyMember;
+use App\Models\Geography\Country;
 use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobType;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
-use App\Models\JobCategories\JobType;
 use App\Models\Settings\PlatformSetting;
+use App\Models\Users\User;
 use App\Support\Jobs\ScreeningQuestions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +22,68 @@ class JobFormWorkflowTest extends TestCase
     use RefreshDatabase;
 
     private const API = '/api/v1/employer/job-form';
+
+    public function test_editor_uses_localized_active_catalog_codes_and_retains_previous_values(): void
+    {
+        $owner = $this->employer();
+        Sanctum::actingAs($owner);
+        $catalog = DB::table('reference_entries');
+        foreach (['experience_levels' => 'principal', 'benefits' => 'home_office_budget'] as $kind => $code) {
+            $catalog->insert(['kind' => $kind, 'code' => $code, 'name' => 'Default '.$code, 'labels' => json_encode(['lt' => 'LT '.$code]), 'active' => true]);
+        }
+
+        $this->getJson(self::API.'/options', ['Accept-Language' => 'lt'])
+            ->assertOk()->assertJsonFragment(['code' => 'principal', 'name' => 'LT principal'])
+            ->assertJsonFragment(['code' => 'home_office_budget', 'name' => 'LT home_office_budget']);
+
+        $form = [...$this->complete(), 'career_level' => 'principal', 'benefit_codes' => ['home_office_budget'], 'benefits' => ['Existing custom benefit']];
+        $this->postJson(self::API.'/drafts', ['form' => [...$form, 'benefit_codes' => ['home_office_budget', 'HOME_OFFICE_BUDGET']]])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.benefit_codes.0');
+        $draft = $this->postJson(self::API.'/drafts', ['form' => $form])->assertCreated()->json('data.id');
+        $job = $this->postJson(self::API.'/drafts/'.$draft.'/publish', ['revision' => 1])->assertOk()->json('data.published_job.id');
+        $this->getJson(self::API.'/jobs/'.$job)->assertOk()->assertJsonPath('data.form.benefit_codes.0', 'home_office_budget')
+            ->assertJsonPath('data.form.benefits.0', 'Existing custom benefit');
+
+        $catalog->whereIn('code', ['principal', 'home_office_budget'])->update(['active' => false]);
+        $editing = $this->postJson(self::API.'/drafts', ['job_id' => $job, 'form' => [...$form, 'title' => 'Updated position']])
+            ->assertCreated()->json('data.id');
+        $this->postJson(self::API.'/drafts/'.$editing.'/publish', ['revision' => 1])->assertOk();
+
+        $new = $this->postJson(self::API.'/drafts', ['form' => $form])->assertCreated()->json('data.id');
+        $this->postJson(self::API.'/drafts/'.$new.'/publish', ['revision' => 1])->assertUnprocessable()
+            ->assertJsonValidationErrors(['form.career_level', 'form.benefit_codes.0']);
+    }
+
+    public function test_editor_pages_company_departments_and_eligible_recruiters_and_resolves_current_choices(): void
+    {
+        $owner = $this->employer(['name' => 'A Company Owner']);
+        $other = $this->employer();
+        $company = $owner->company->id;
+        $departments = [];
+        foreach (range(1, 51) as $number) {
+            $departments[] = DB::table('job_form_departments')->insertGetId(['company_id' => $company, 'name' => sprintf('Department %02d', $number)]);
+        }
+        $foreign = DB::table('job_form_departments')->insertGetId(['company_id' => $other->company->id, 'name' => 'Foreign department']);
+        foreach (range(1, 50) as $number) {
+            $recruiter = User::factory()->employer()->create(['name' => sprintf('Recruiter %02d', $number)]);
+            CompanyMember::query()->create([
+                'company_id' => $company, 'user_id' => $recruiter->id, 'role' => 'recruiter',
+                'active' => true, 'permissions' => [], 'joined_at' => now(),
+            ]);
+        }
+
+        Sanctum::actingAs($owner);
+        $url = self::API.'/options';
+        $this->getJson($url.'?department_id='.$departments[50].'&recruiter_id='.$recruiter->id)->assertOk()
+            ->assertJsonCount(50, 'data.departments')->assertJsonCount(50, 'data.recruiters')
+            ->assertJsonPath('data.next_page', 2)->assertJsonPath('data.selected_department.id', $departments[50])
+            ->assertJsonPath('data.selected_recruiter.id', $recruiter->id);
+        $this->getJson($url.'?page=2')->assertOk()->assertJsonCount(1, 'data.departments')
+            ->assertJsonCount(1, 'data.recruiters')->assertJsonPath('data.recruiters.0.id', $recruiter->id)->assertJsonMissingPath('data.next_page');
+        $this->getJson($url.'?department_id='.$foreign.'&recruiter_id='.$other->id)->assertOk()
+            ->assertJsonMissingPath('data.selected_department')->assertJsonMissingPath('data.selected_recruiter');
+        $this->getJson($url.'?page=0&recruiter_id=-1')->assertUnprocessable()->assertJsonValidationErrors(['page', 'recruiter_id']);
+    }
 
     public function test_incomplete_draft_is_private_and_requires_the_latest_revision_to_publish(): void
     {
@@ -47,6 +112,70 @@ class JobFormWorkflowTest extends TestCase
         $this->assertDatabaseCount('job_listings', 1);
         $this->assertDatabaseHas('job_listings', ['id' => $job, 'company_id' => $owner->company->id, 'status' => 'active']);
         $this->assertDatabaseHas('recruitment_job_details', ['job_id' => $job, 'priority' => 'high', 'openings' => 3]);
+    }
+
+    public function test_separate_publication_and_application_dates_preserve_the_editor_fields(): void
+    {
+        $this->freezeTime();
+        $owner = $this->employer();
+        Sanctum::actingAs($owner);
+        $form = $this->complete();
+        $deadline = now()->addDays(2)->toDateString();
+        $expiry = now()->addDays(7)->toDateString();
+        $form['expires_on'] = $expiry;
+        $form['location'] = ['country' => 'LT', 'address' => 'Vilniaus g. 1', 'postal_code' => '01119'];
+        $form['conditions'] = [
+            'application_deadline' => $deadline, 'schedule_type' => 'flexible',
+            'probation_period' => 6, 'probation_period_unit' => 'weeks',
+            'business_travel_required' => true, 'travel_percent' => 10,
+        ];
+        $form['application'] = ['method' => 'internal', 'resume_required' => false];
+        $form['salary'] = ['min' => '1000.20', 'currency' => 'EUR', 'period' => 'monthly', 'visible' => true];
+        $draft = $this->postJson(self::API.'/drafts', ['form' => $form])->assertCreated()->json('data.id');
+        $job = $this->postJson(self::API.'/drafts/'.$draft.'/publish', ['revision' => 1])->assertOk()->json('data.published_job');
+
+        $this->getJson(self::API.'/jobs/'.$job['id'])->assertOk()
+            ->assertJsonPath('data.form.expires_on', $expiry)
+            ->assertJsonPath('data.form.conditions.application_deadline', $deadline)
+            ->assertJsonPath('data.form.conditions.probation_period_unit', 'weeks')
+            ->assertJsonPath('data.form.location.address', 'Vilniaus g. 1');
+        $this->assertSame($expiry, JobListing::findOrFail($job['id'])->expires_at->toDateString());
+        $this->assertSame(100020, JobFormDetails::findOrFail($job['id'])->salary_min_minor);
+        $this->travel(3)->days();
+        $this->getJson('/api/v1/public/jobs/'.$job['slug'])->assertOk()
+            ->assertJsonPath('data.accepts_applications', false)
+            ->assertJsonPath('data.form.location.address', 'Vilniaus g. 1');
+        $edit = $this->postJson(self::API.'/drafts', ['job_id' => $job['id'], 'form' => ['title' => 'Updated engineer']])
+            ->assertCreated()->json('data.id');
+        $this->postJson(self::API.'/drafts/'.$edit.'/publish', ['revision' => 1, 'intent' => 'save'])->assertOk();
+        Sanctum::actingAs($this->seeker());
+        $this->postJson('/api/v1/candidate/jobs/'.$job['id'].'/apply')->assertUnprocessable();
+        $this->assertDatabaseCount('applications', 0);
+    }
+
+    public function test_draft_postal_format_and_publication_cross_field_limits(): void
+    {
+        Sanctum::actingAs($this->employer());
+        Country::factory()->create(['code' => 'GB', 'is_active' => true]);
+        $this->postJson(self::API.'/drafts', ['form' => ['location' => ['country' => 'LT', 'postal_code' => 'SW1A 1AA']]])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.location.postal_code');
+        $this->postJson(self::API.'/drafts', ['form' => ['location' => ['country' => 'GB', 'postal_code' => 'sw1a 1aa']]])
+            ->assertCreated();
+        $this->postJson(self::API.'/drafts', ['form' => ['location' => ['postal_code' => '01119']]])->assertCreated();
+        $this->postJson(self::API.'/drafts', ['form' => ['published_at' => '2025-01-01', 'status' => 'active']])
+            ->assertUnprocessable();
+
+        $form = $this->complete();
+        $form['expires_on'] = now()->addDay()->toDateString();
+        $form['conditions'] = [
+            'application_deadline' => now()->addDays(2)->toDateString(),
+            'probation_period' => 6, 'business_travel_required' => false, 'travel_percent' => 10,
+        ];
+        $draft = $this->postJson(self::API.'/drafts', ['form' => $form])->assertCreated()->json('data.id');
+        $this->postJson(self::API.'/drafts/'.$draft.'/publish', ['revision' => 1])->assertUnprocessable()
+            ->assertJsonValidationErrors([
+                'form.expires_on', 'form.conditions.probation_period_unit', 'form.conditions.travel_percent',
+            ]);
     }
 
     public function test_public_projection_hides_salary_amount_and_private_contact_fields(): void

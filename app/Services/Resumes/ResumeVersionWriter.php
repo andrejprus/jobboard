@@ -3,6 +3,7 @@
 namespace App\Services\Resumes;
 
 use App\Data\Resumes\ResumeDocumentData;
+use App\Exceptions\ApiProblem;
 use App\Models\Resumes\Resume;
 use App\Models\Users\User;
 use Closure;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 final class ResumeVersionWriter
 {
     /** @param Closure(): Resume $prepareResume */
-    public function write(int $ownerId, ResumeDocumentData $input, Closure $prepareResume, ?string $key, ?int $targetId = null, array $metadata = []): Resume
+    public function write(int $ownerId, ResumeDocumentData $input, string $language, Closure $prepareResume, ?string $key, ?int $targetId = null, array $metadata = []): Resume
     {
         $request = $key === null ? null : [
             'user_id' => $ownerId,
@@ -24,7 +25,7 @@ final class ResumeVersionWriter
             return $resume;
         }
 
-        $document = ResumeDocument::persist($input);
+        $document = ResumeDocument::persist($input, $language) + ['language' => $language];
         $written = false;
         try {
             [$resume, $written] = DB::transaction(function () use ($ownerId, $document, $prepareResume, $request) {
@@ -72,7 +73,7 @@ final class ResumeVersionWriter
             return null;
         }
 
-        abort_unless(hash_equals($written->payload_hash, $request['payload_hash']), 409, __('career_validation.resume_replay_conflict'));
+        ApiProblem::unless(hash_equals($written->payload_hash, $request['payload_hash']), 409, 'career_validation.resume_replay_conflict');
 
         return Resume::query()->where('user_id', $request['user_id'])->findOrFail($written->resume_id);
     }

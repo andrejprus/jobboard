@@ -10,8 +10,6 @@ use App\Http\Resources\Jobs\Admin\JobAdminDetailsResource;
 use App\Http\Resources\Jobs\Admin\JobAdminResource;
 use App\Models\Jobs\JobListing;
 use App\Queries\Jobs\AdminJobs;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 final class JobController
@@ -23,15 +21,15 @@ final class JobController
         return JobAdminResource::collection($jobs->page($filters, $request->pageSize())->appends($filters));
     }
 
-    public function show(Request $request, JobListing $job, AdminJobs $jobs): JsonResponse
+    public function show(JobListing $job, AdminJobs $jobs): JobAdminDetailsResource
     {
-        return response()->json(['data' => (new JobAdminDetailsResource($jobs->details($job)))->resolve($request)]);
+        return new JobAdminDetailsResource($jobs->details($job));
     }
 
-    public function update(ModerateJobRequest $request, JobListing $job, ModerateJob $moderate, AdminJobs $jobs): JsonResponse
+    public function update(ModerateJobRequest $request, JobListing $job, ModerateJob $moderate, AdminJobs $jobs): JobAdminDetailsResource
     {
         $moderate->handle($request->user(), $job, JobModerationDecision::from($request->validated('action')), $request->validated('note'));
 
-        return $this->show($request, $job, $jobs);
+        return $this->show($job, $jobs);
     }
 }

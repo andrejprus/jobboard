@@ -1,0 +1,257 @@
+<script setup>
+import { createCompany, saveCompany } from '@/modules/companies/api';
+import { computed, nextTick, reactive, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import FormField from '@/components/forms/FormField.vue';
+import FormInput from '@/components/forms/FormInput.vue';
+import FormSelect from '@/components/forms/FormSelect.vue';
+import FormMultiSelect from '@/components/forms/FormMultiSelect.vue';
+import FormTextarea from '@/components/forms/FormTextarea.vue';
+import FormRichTextEditor from '@/components/forms/FormRichTextEditor.vue';
+import LocationSelector from '@/components/forms/LocationSelector.vue';
+import { useReferenceOptions } from '@/components/forms/formCatalog';
+import { richTextPlain } from '@/components/forms/richTextContent';
+import { useGeographyLabels } from '@/modules/geography/labels';
+import { useLanguageStore } from '@/stores/language';
+import VerificationDocuments from '../components/VerificationDocuments.vue';
+import CompanyMediaEditor from '../components/CompanyMediaEditor.vue';
+import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
+import OperationNotice from '@/components/feedback/OperationNotice.vue';
+import { humanize, panel, useWorkspaceData, useOperation } from '@/composables/employerWorkspace';
+
+const router = useRouter();
+const { data, error, loading, load, params, scoped } = useWorkspaceData('/company');
+const { saving, notice, problem, errors, submit } = useOperation();
+const form = reactive({});
+const language = useLanguageStore();
+const { text: t } = language;
+const { text: geoText } = useGeographyLabels();
+const locale = () => language.current;
+const industries = useReferenceOptions('industries', { locale });
+const languages = useReferenceOptions('languages', { locale, valueKey: 'code' });
+const creating = computed(() => data.value === null);
+const editable = computed(() => creating.value || data.value?.can_manage);
+const locationKeys = ['country_code', 'region_id', 'city_id'];
+const companyLocation = computed(() => ({
+    country: form.country_code || null, region: form.region_id || null, city: form.city_id || null,
+}));
+
+const identity = {
+    name: ['auth.companyName', 'text', 200],
+    slug: ['company.editor.slug', 'text', 200],
+    website: ['company.editor.field.website', 'url', 255],
+    logo: ['company.editor.field.logo', 'url', 255],
+    cover_url: ['company.editor.field.cover_url', 'url', 255],
+    size: ['company.editor.field.size', 'text', 100],
+    employee_count: ['company.editor.field.employee_count', 'number'],
+    founded_year: ['company.editor.field.founded_year', 'number'],
+};
+const legal = {
+    legal_name: ['company.editor.field.legal_name', 'text', 250],
+    registration_number: ['company.editor.field.registration_number', 'text', 100],
+    vat_number: ['company.editor.field.vat_number', 'text', 100],
+    legal_address: ['company.editor.field.legal_address', 'text', 255],
+    office_address: ['company.editor.field.office_address', 'text', 255],
+    email: ['common.ui.email', 'email', 255],
+    phone: ['employer.ui.phone', 'tel', 100],
+};
+const contact = {
+    public_address: ['company.editor.publicAddress', 'text', 255],
+    postal_code: ['company.editor.postalCode', 'text', 20],
+    public_email: ['company.editor.publicEmail', 'email', 255],
+    public_phone: ['company.editor.publicPhone', 'tel', 100],
+    linkedin_url: ['company.editor.linkedin', 'url', 255],
+    facebook_url: ['company.editor.facebook', 'url', 255],
+};
+const narratives = {
+    description: 'company.editor.field.description', history: 'company.editor.field.history', mission: 'company.public.field.mission',
+    culture: 'company.editor.field.culture', work_conditions: 'company.public.field.work_conditions',
+    benefits: 'company.public.field.benefits', development: 'company.public.field.development', hiring_process: 'editor.hiringProcess',
+};
+const additionalNarratives = Object.fromEntries(Object.entries(narratives).filter(([key]) => key !== 'description'));
+const lists = { social_links: 'company.editor.field.social_links', office_photos: 'company.editor.field.office_photos' };
+const fields = [...Object.keys(identity), ...Object.keys(legal), ...Object.keys(contact), 'short_description', 'industry_id', 'company_languages', ...locationKeys];
+const current = (key) => data.value?.[key] ?? data.value?.profile?.[key] ?? null;
+const media = computed(() => data.value?.media ?? []);
+const manageIdentity = computed(() => Object.fromEntries(Object.entries(identity).filter(([key]) =>
+    (key !== 'logo' || !media.value.some((item) => item.type === 'logo')) &&
+    (key !== 'cover_url' || !media.value.some((item) => item.type === 'cover')))));
+const sections = computed(() => [
+    { id: 'company-public-profile', label: t('company.editor.descriptions') },
+    { id: 'company-details', label: t('company.editor.publicIdentity'), fields: manageIdentity.value },
+    { id: 'company-legal-details', label: t('auth.companyDetails'), fields: legal },
+    { id: 'company-contact', label: t('company.public.contact'), fields: contact },
+    { id: 'company-media-links', label: t('company.editor.media') },
+]);
+
+const industryOptions = computed(() => {
+    const currentIndustry = current('industry_id');
+    if (!currentIndustry) return industries.options.value;
+    const listed = industries.options.value.some(({ value }) => value === currentIndustry);
+    return listed ? industries.options.value : [
+        { value: currentIndustry, label: data.value?.profile?.industry ?? String(currentIndustry) }, ...industries.options.value,
+    ];
+});
+const languageOptions = computed(() => [
+    ...languages.options.value,
+    ...(current('company_languages') ?? []).filter((code) => !languages.options.value.some(({ value }) => value === code))
+        .map((code) => ({ value: code, label: code })),
+]);
+
+function selectLocation(location) {
+    Object.assign(form, { country_code: location.country, region_id: location.region, city_id: location.city });
+}
+
+function narrativeValue(key) {
+    const source = key === 'description' ? data.value : data.value?.profile;
+    return source?.[`${key}_document`] ?? source?.[key] ?? '';
+}
+
+function apply() {
+    for (const key of fields) form[key] = current(key);
+    form.company_languages = current('company_languages') ?? [];
+    for (const key of Object.keys(narratives)) form[key] = narrativeValue(key);
+    for (const key of Object.keys(lists)) form[key] = current(key)?.join('\n') ?? '';
+}
+
+watch(data, apply, { immediate: true });
+
+function changes() {
+    const payload = {};
+    for (const key of fields) {
+        if (key === 'slug' && !creating.value) continue;
+        const value = typeof form[key] === 'string' ? form[key].trim() || null : form[key];
+        if (JSON.stringify(value) !== JSON.stringify(current(key) ?? (key === 'company_languages' ? [] : null))) payload[key] = value;
+    }
+    for (const key of Object.keys(lists)) {
+        const value = form[key].split(/\r?\n/).map((part) => part.trim()).filter(Boolean);
+        if (JSON.stringify(value) !== JSON.stringify(current(key) ?? [])) payload[key] = value;
+    }
+    for (const key of Object.keys(narratives)) {
+        const value = form[key];
+        if (JSON.stringify(value) === JSON.stringify(narrativeValue(key))) continue;
+        if (typeof value !== 'string' && richTextPlain(value).trim()) payload[`${key}_document`] = value;
+        else payload[key] = typeof value === 'string' && value.trim() ? value : null;
+    }
+
+    return payload;
+}
+
+function fieldError(key) {
+    return errors.value[`${key}_document`] ?? errors.value[key] ??
+        Object.entries(errors.value).find(([name]) => name.startsWith(`${key}.`))?.[1];
+}
+
+async function save() {
+    const editingCompany = data.value?.id;
+    const initial = creating.value;
+    await submit(async () => {
+        if (initial) {
+            const result = await createCompany(changes());
+            await router.replace(scoped('/employer/company', { company_id: String(result.data.id) }));
+        } else {
+            const result = await saveCompany(changes(), { params: { ...params.value, company_id: editingCompany } });
+            if (data.value?.id === editingCompany) data.value = result.data;
+        }
+        window.dispatchEvent(new Event('employer-companies-updated'));
+    }, t(initial ? 'company.editor.created' : 'company.editor.saved'));
+    await nextTick();
+    document.querySelector('#company-form [aria-invalid="true"]')?.focus();
+}
+
+function setMedia(item, removing = false) {
+    if (!data.value) return;
+    data.value.media = media.value.filter((existing) => existing.id !== item.id && (item.type === 'office' || existing.type !== item.type));
+    if (!removing) data.value.media.push(item);
+    const value = removing ? null : item.url;
+    if (item.type === 'logo') form.logo = data.value.logo = value;
+    if (item.type === 'cover') form.cover_url = data.value.profile.cover_url = value;
+}
+
+function numberMin(key, type) {
+    if (type !== 'number') return undefined;
+    return key === 'founded_year' ? 1000 : 0;
+}
+
+function numberMax(key) {
+    return key === 'founded_year' ? new Date().getFullYear() : key === 'employee_count' ? 100000000 : undefined;
+}
+</script>
+
+<template>
+  <PageHeader :title="creating ? t('navigation.employer.company') : data.name" :description="t('employer.company.intro')">
+    <template v-if="!loading && !error" #actions>
+      <UiButton href="#company-public-profile" variant="secondary">{{ t('company.editor.descriptions') }}</UiButton>
+      <UiButton href="#company-details" variant="secondary">{{ t('auth.companyDetails') }}</UiButton>
+      <UiButton v-if="data?.slug" :to="{ name: 'company-details', params: { slug: data.slug } }" variant="secondary">{{ t('company.editor.viewPublic') }}</UiButton>
+    </template>
+  </PageHeader>
+  <WorkspaceStatus :loading="loading" :error="error" @retry="load">
+    <div v-if="data?.verification" :class="panel" class="mb-5">
+      <p class="text-sm font-semibold">{{ t('navigation.admin.verification') }} <span class="ml-2 rounded-full bg-surface-muted px-2 py-1 text-xs">{{ humanize(data.verification.status) }}</span></p>
+      <p v-if="data.verification.note" class="mt-2 text-sm text-secondary">{{ data.verification.note }}</p>
+      <p v-if="data.verification.publishing_restricted" class="mt-2 text-sm text-danger">{{ t('employer.ui.vacancy-publication-is-restricted') }}</p>
+    </div>
+    <form id="company-form" class="max-w-4xl space-y-5" @submit.prevent="save">
+      <fieldset v-for="section in sections" :id="section.id" :key="section.id" :class="panel" class="scroll-mt-20" tabindex="-1" :disabled="!editable || saving">
+        <legend class="px-2 font-semibold text-strong">{{ section.label }}</legend>
+        <div v-if="section.id === 'company-public-profile'" class="grid gap-4">
+          <FormField id="company-description" name="description" :label="t(narratives.description)" :error="fieldError('description')" :disabled="saving || !editable">
+            <FormRichTextEditor v-model="form.description" format="json" />
+          </FormField>
+          <FormField id="company-short_description" name="short_description" :label="t('company.editor.summary')" :error="fieldError('short_description')">
+            <FormTextarea v-model="form.short_description" :maxlength="500" :rows="2" />
+          </FormField>
+          <FormField v-for="(label, key) in additionalNarratives" :id="`company-narrative-${key}`" :key="key"
+            :name="key" :label="t(label)" :error="fieldError(key)" :disabled="saving || !editable">
+            <FormRichTextEditor v-model="form[key]" format="json" />
+          </FormField>
+        </div>
+        <div v-else-if="section.id === 'company-media-links'" class="grid gap-4 sm:grid-cols-2">
+          <FormField v-for="(label, key) in lists" :id="`company-${key}`" :key="key" :name="key"
+            :label="t('company.editor.onePerLine', undefined, { label: t(label) })" :error="fieldError(key)">
+            <FormTextarea v-model="form[key]" :rows="3" />
+          </FormField>
+        </div>
+        <template v-else>
+          <div v-if="section.id === 'company-legal-details'" class="mb-4 space-y-2">
+            <LocationSelector id="company_location" :label="geoText('registeredCountry')" :model-value="companyLocation" @update:model-value="selectLocation" />
+            <p v-for="key in locationKeys.filter((name) => fieldError(name))" :key="key" role="alert" class="text-sm text-danger">{{ fieldError(key)[0] }}</p>
+            <p v-if="!form.country_code && data?.profile?.country" class="text-sm text-secondary">{{ data.profile.country }}</p>
+          </div>
+          <p v-if="section.id === 'company-contact'" class="mb-4 text-sm text-secondary">{{ t('company.editor.publicContactHelp') }}</p>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <FormField v-for="([label, type, limit], key) in section.fields" :id="`company-${key}`" :key="key" :name="key" :label="t(label)"
+              :description="key === 'slug' ? t('company.editor.slugHelp') : undefined" :required="key === 'name'" :error="fieldError(key)">
+              <FormInput v-model="form[key]" :type="type" :maxlength="limit" :minlength="key === 'name' ? 2 : undefined" :min="numberMin(key, type)" :max="numberMax(key)"
+                :pattern="key === 'slug' && creating ? '[a-z0-9]+(?:-[a-z0-9]+)*' : undefined" :readonly="key === 'slug' && !creating" />
+            </FormField>
+            <template v-if="section.id === 'company-details'">
+              <FormField id="company-industry" name="industry_id" :label="t('company.editor.field.industry')" :error="fieldError('industry_id')"
+                :description="!form.industry_id ? data?.profile?.industry : undefined">
+                <FormSelect v-model="form.industry_id" :options="industryOptions" :empty-value="null" :placeholder="t('company.editor.selectIndustry')" />
+              </FormField>
+              <FormField id="company-languages" name="company_languages" :label="t('company.editor.companyLanguages')" :error="fieldError('company_languages')">
+                <FormMultiSelect v-model="form.company_languages" :options="languageOptions" :size="4" />
+              </FormField>
+              <p v-if="industries.error.value || languages.error.value" role="alert" class="text-sm text-danger">{{ t('errors.actionFailed') }}</p>
+            </template>
+          </div>
+        </template>
+      </fieldset>
+      <OperationNotice :notice="notice" :problem="problem" />
+      <UiButton v-if="editable" type="submit" :disabled="saving" :loading="saving" :loading-label="t('common.ui.loading')">
+        {{ creating ? t('employer.ui.create-company') : t('employer.ui.save-company-profile') }}
+      </UiButton>
+    </form>
+    <section v-if="editable" :class="panel" class="mt-5 max-w-4xl">
+      <h2 class="mb-4 text-section-heading font-semibold text-strong">{{ t('company.editor.images') }}</h2>
+      <p v-if="creating" class="text-sm text-secondary">{{ t('company.editor.saveForImages') }}</p>
+      <CompanyMediaEditor v-else :key="data.id" :items="media" :company-id="data.id" :disabled="saving" @add="setMedia"
+        @remove="setMedia($event, true)" />
+    </section>
+    <VerificationDocuments v-if="data?.can_manage" class="mt-5" :company-id="data.id" />
+  </WorkspaceStatus>
+</template>

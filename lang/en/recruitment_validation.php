@@ -2,6 +2,7 @@
 
 return [
     'pipeline' => [
+        'closing_reason' => 'Choose an active rejection reason for a closed or rejected application.',
         'first_stage' => 'The first stage must use the Sent application status.',
         'stage_in_use' => 'Move candidates out of any stage before removing it.',
         'unknown_stage' => 'Choose a stage configured for this company.',
@@ -25,6 +26,10 @@ return [
         'candidate_visibility' => 'The candidate has not made this profile available to the company.',
     ],
     'team' => [
+        'department' => 'This department is not available in the selected company.',
+        'pending_invitation' => 'An active invitation already exists for this account.',
+        'invitation_unavailable' => 'This invitation is no longer available.',
+        'transfer_target' => 'Choose an active administrator with a verified email address.',
         'employer_email' => 'Use the email address of another active employer account.',
         'duplicate_member' => 'This account already has a membership in the company.',
         'permissions' => 'You cannot delegate these permissions.',

@@ -3,17 +3,19 @@
 namespace App\Actions\Notifications;
 
 use App\Data\Notifications\NotificationDelivery;
+use App\Exceptions\ApiProblem;
 use App\Models\Users\User;
 use Illuminate\Support\Facades\DB;
 
 final class SendCabinetNotification
 {
-    public function handle(User $recipient, string $title, string $message, ?string $deliveryKey = null): NotificationDelivery
+    public function handle(User $recipient, string $title, string $message, ?string $deliveryKey = null, ?array $document = null): NotificationDelivery
     {
         $attributes = [
             'user_id' => $recipient->id,
             'title' => $title,
             'message' => $message,
+            'message_document' => $document === null ? null : json_encode($document, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
             'delivery_key' => $deliveryKey,
             'created_at' => now(),
             'updated_at' => now(),
@@ -27,12 +29,13 @@ final class SendCabinetNotification
             $created = DB::table('cabinet_notifications')->insertOrIgnore($attributes) === 1;
             $notification = DB::table('cabinet_notifications')
                 ->where(['user_id' => $recipient->id, 'delivery_key' => $deliveryKey])
-                ->firstOrFail(['id', 'title', 'message']);
+                ->firstOrFail(['id', 'title', 'message', 'message_document']);
 
-            abort_if(
-                $notification->title !== $attributes['title'] || $notification->message !== $attributes['message'],
+            ApiProblem::when(
+                $notification->title !== $attributes['title'] || $notification->message !== $attributes['message']
+                    || $notification->message_document !== $attributes['message_document'],
                 409,
-                __('admin_validation.notification_key_conflict'),
+                'admin_validation.notification_key_conflict',
             );
 
             return new NotificationDelivery((int) $notification->id, $created);

@@ -29,11 +29,12 @@ final class RichTextDocument
 
         $remainingText = 60000;
         $document = self::walk($value, 0, $remaining, $remainingText, $attribute);
-        if ($maxLength !== null && mb_strlen(trim(self::plain($document))) > $maxLength) {
+        if ($maxLength !== null && mb_strlen(Str::trim(self::plain($document))) > $maxLength) {
             $name = Str::afterLast($attribute, '.');
+            $field = Str::beforeLast($name, '_document');
             $attributes = __('validation.attributes');
             throw ValidationException::withMessages([$attribute => __('validation.max.string', [
-                'attribute' => $attributes[$attribute] ?? $attributes[$name] ?? str_replace('_', ' ', $name),
+                'attribute' => $attributes[$attribute] ?? $attributes[$name] ?? $attributes[$field] ?? str_replace('_', ' ', $field),
                 'max' => $maxLength,
             ])]);
         }
@@ -58,7 +59,7 @@ final class RichTextDocument
             $documentKey = $field.'_document';
             if (isset($data[$documentKey])) {
                 $document = self::document($data[$documentKey], $prefix.$documentKey, $limit);
-                $text = trim(self::plain($document));
+                $text = Str::trim(self::plain($document));
                 $data[$field] = $text === '' ? null : $text;
                 $data[$documentKey] = $text === '' ? null : $document;
             } elseif (array_key_exists($field, $data)) {

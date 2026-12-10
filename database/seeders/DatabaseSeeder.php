@@ -2,13 +2,14 @@
 
 namespace Database\Seeders;
 
-use App\Models\JobCategories\Category;
 use App\Models\Companies\Company;
-use App\Models\Jobs\JobListing;
+use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
+use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
@@ -18,6 +19,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            return;
+        }
+
         // 1. Job Types
         $types = ['Full-time', 'Part-time', 'Contract', 'Freelance', 'Remote'];
         $jobTypes = collect($types)->map(fn (string $name) => JobType::create([
@@ -31,6 +36,14 @@ class DatabaseSeeder extends Seeder
             'name' => $name,
             'slug' => Str::slug($name),
         ]));
+        DB::table('reference_entries')->insertOrIgnore($categories->map(fn (Category $category): array => [
+            'kind' => 'categories',
+            'native_id' => $category->id,
+            'code' => $category->slug,
+            'name' => $category->name,
+            'created_at' => $category->created_at,
+            'updated_at' => $category->updated_at,
+        ])->all());
 
         // 3. Test employer with a company
         $employer = User::factory()->employer()->create([

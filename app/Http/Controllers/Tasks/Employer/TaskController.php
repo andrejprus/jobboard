@@ -6,29 +6,30 @@ use App\Actions\Tasks\ManageRecruitmentTask;
 use App\Http\Requests\Tasks\RecruitmentTaskIndexRequest;
 use App\Http\Requests\Tasks\StoreRecruitmentTaskRequest;
 use App\Http\Requests\Tasks\UpdateRecruitmentTaskRequest;
+use App\Http\Resources\Support\CompactPageCollection;
+use App\Http\Resources\Support\EmptyDataResource;
+use App\Http\Resources\Tasks\RecruitmentTaskResource;
 use App\Queries\Tasks\RecruitmentTasks;
 use Illuminate\Http\JsonResponse;
 
 final class TaskController
 {
-    public function index(RecruitmentTaskIndexRequest $request, RecruitmentTasks $tasks): JsonResponse
+    public function index(RecruitmentTaskIndexRequest $request, RecruitmentTasks $tasks): CompactPageCollection
     {
-        $results = $tasks->page($request->scope(), $request->validated());
-
-        return response()->json(['data' => $results->items(), 'meta' => [
-            'current_page' => $results->currentPage(),
-            'last_page' => $results->lastPage(),
-            'total' => $results->total(),
-        ]]);
+        return new CompactPageCollection($tasks->page($request->scope(), $request->validated()), RecruitmentTaskResource::class);
     }
 
     public function store(StoreRecruitmentTaskRequest $request, ManageRecruitmentTask $tasks): JsonResponse
     {
-        return response()->json(['data' => $tasks->create($request->scope(), $request->validated())], 201);
+        $task = $tasks->create($request->scope(), $request->validated());
+
+        return ($task === null ? new EmptyDataResource : new RecruitmentTaskResource($task))->response()->setStatusCode(201);
     }
 
-    public function update(UpdateRecruitmentTaskRequest $request, ManageRecruitmentTask $tasks, int $task): JsonResponse
+    public function update(UpdateRecruitmentTaskRequest $request, ManageRecruitmentTask $tasks, int $task): RecruitmentTaskResource|EmptyDataResource
     {
-        return response()->json(['data' => $tasks->update($request->scope(), $task, $request->validated())]);
+        $record = $tasks->update($request->scope(), $task, $request->validated());
+
+        return $record === null ? new EmptyDataResource : new RecruitmentTaskResource($record);
     }
 }

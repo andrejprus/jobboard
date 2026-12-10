@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Interviews;
 
+use App\Data\Interviews\InterviewSchedule;
 use App\Enums\Interviews\InterviewFormat;
 use App\Http\Requests\Recruitment\CompanyRecruitmentRequest;
 use App\Rules\Fields;
@@ -30,7 +31,8 @@ abstract class InterviewRequest extends CompanyRecruitmentRequest
             'format' => FluentRule::field()->requiredUnless('status', 'cancelled', 'completed')->in(array_column(InterviewFormat::cases(), 'value')),
             'location' => $this->input('format') === 'remote' ? $location->rule('url:https')->rule(new SafeUrl) : $location,
             'contact' => Fields::text(255)->nullable(),
-            'instructions' => Fields::text(4000)->nullable(),
+            'instructions' => Fields::text(InterviewSchedule::INSTRUCTIONS_LIMIT)->nullable(),
+            'instructions_document' => FluentRule::array(['type', 'content'])->nullable(),
             'organizer_id' => Fields::id()->nullable(),
         ];
     }

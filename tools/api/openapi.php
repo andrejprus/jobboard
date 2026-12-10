@@ -1,0 +1,610 @@
+<?php
+
+use App\Data\Applications\ApplicationSubmission;
+use App\Enums\Identity\DeviceTokenAbility;
+use App\Http\Middleware\Api\ConditionalPublicResponse;
+use App\Http\Middleware\Identity\RequireBrowserSession;
+use App\Http\Middleware\Identity\RequireDeviceToken;
+use App\Http\Responses\ApiContract;
+use App\Models\Skills\SkillSynonym;
+use App\Rules\CandidateProfiles\ProfileSchema;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Facades\Route as Router;
+
+require dirname(__DIR__, 2).'/vendor/autoload.php';
+$app = require dirname(__DIR__, 2).'/bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
+
+$core = json_decode(file_get_contents(base_path('docs/api-contracts/core.json')), true, flags: JSON_THROW_ON_ERROR);
+$queryFilters = require __DIR__.'/query-parameters.php';
+
+function reference(string $kind, string $name): array
+{
+    return ['$ref' => "#/components/{$kind}/{$name}"];
+}
+
+function schema(mixed $type): array
+{
+    if (is_string($type)) {
+        $parts = explode('|', $type);
+        if (count($parts) > 1) {
+            return ['anyOf' => array_map('schema', $parts)];
+        }
+
+        return str_starts_with($type, '@') ? reference('schemas', substr($type, 1)) : ['type' => $type];
+    }
+    if (array_is_list($type)) {
+        return ['type' => 'array', 'items' => schema($type[0]), ...(isset($type[1]) ? ['maxItems' => $type[1]] : [])];
+    }
+
+    $properties = $required = [];
+    foreach ($type as $key => $property) {
+        if ($key === '$extends') {
+            continue;
+        }
+        $name = rtrim($key, '?');
+        $properties[$name] = schema($property);
+        if ($name === $key) {
+            $required[] = $name;
+        }
+    }
+
+    $definition = ['type' => 'object', 'properties' => $properties, 'required' => $required];
+
+    return isset($type['$extends']) ? ['allOf' => [reference('schemas', $type['$extends']), $definition]] : $definition;
+}
+
+function requestParameter(string $in, string $name, array $schema): array
+{
+    return [
+        'name' => $name, 'in' => $in, 'required' => $in === 'path', 'schema' => $schema,
+        ...(($schema['type'] ?? null) === 'array' && $name === 'skills' ? ['explode' => false] : []),
+    ];
+}
+
+function jsonMedia(array $schema): array
+{
+    return ['schema' => $schema];
+}
+
+$rateHeaders = array_fill_keys(['X-RateLimit-Limit', 'X-RateLimit-Remaining'], ['schema' => ['type' => 'integer']]);
+$headers = [
+    'X-Request-ID' => ['description' => 'Идентификатор запроса для сопоставления с журналом.', 'schema' => ['type' => 'string']],
+    'X-API-Version' => ['schema' => ['type' => 'string', 'const' => '1']],
+    ...$rateHeaders,
+];
+$errorBody = [
+    'application/json' => jsonMedia(['type' => 'object', 'required' => ['message'], 'properties' => [
+        'message' => ['type' => 'string'], 'errors' => ['type' => 'object'],
+    ]]),
+    ApiContract::MEDIA_TYPE => jsonMedia(reference('schemas', 'ErrorEnvelope')),
+];
+$errorHeaders = [...$headers, 'X-Error-Code' => ['schema' => ['type' => 'string']]];
+$responses = [];
+foreach ([401 => 'Требуется вход.', 403 => 'Доступ запрещён.', 404 => 'Ресурс не найден.',
+    409 => 'Конфликт с текущим состоянием.', 410 => 'Приглашение больше недоступно.', 419 => 'Проверка CSRF не пройдена.',
+    422 => 'Ошибка проверки данных.', 429 => 'Исчерпана квота запросов.', 500 => 'Ошибка сервера.'] as $status => $description) {
+    $responses["Response{$status}"] = ['description' => $description, 'headers' => $status === 429
+        ? [...$errorHeaders, 'Retry-After' => ['schema' => ['type' => 'integer']]]
+        : $errorHeaders, 'content' => $errorBody];
+}
+$responses['Response204'] = ['description' => 'Операция выполнена. Тело ответа отсутствует.', 'headers' => $headers];
+$responses['Response304'] = ['description' => 'Выбранное представление не изменилось.', 'headers' => [
+    ...$headers, 'ETag' => ['schema' => ['type' => 'string']], 'Vary' => ['schema' => ['type' => 'string']],
+]];
+$responses['Success'] = ['description' => 'Операция выполнена.', 'headers' => $headers, 'content' => [
+    'application/json' => ['schema' => (object) []],
+    ApiContract::MEDIA_TYPE => jsonMedia(reference('schemas', 'SuccessEnvelope')),
+]];
+$responses['BinaryDownload'] = ['description' => 'Файл или поток данных.', 'headers' => $headers, 'content' => [
+    'application/octet-stream' => ['schema' => ['type' => 'string', 'format' => 'binary']],
+]];
+
+$schemas = array_map('schema', $core['schemas']);
+$schemas['ContactMessageRequest']['properties']['name']['maxLength'] = 120;
+$schemas['ContactMessageRequest']['properties']['email'] += ['format' => 'email', 'maxLength' => 254];
+$schemas['ContactMessageRequest']['properties']['message']['maxLength'] = 4000;
+$schemas['ContactReceiptResponse']['properties']['data']['properties']['received']['const'] = true;
+foreach (['created_at', 'resolved_at'] as $timestamp) {
+    $schemas['ContactMessage']['properties'][$timestamp]['anyOf'][0]['format'] = 'date-time';
+}
+$schemas['CompanyInvitationToken']['properties']['token'] += ['pattern' => '^[0-9a-f]{64}$', 'writeOnly' => true];
+$schemas['CompanyInvitation']['properties']['status']['enum'] = ['pending', 'accepted', 'revoked', 'expired'];
+$schemas['CompanyMemberChanges']['properties']['role']['enum'] = \App\Services\CompanyTeams\CompanyAccess::ROLES;
+$schemas['CompanyOwnershipTransfer']['properties']['confirmed']['const'] = true;
+$schemas['BulkJobActionRequest']['properties']['job_ids'] += ['minItems' => 1, 'uniqueItems' => true];
+$schemas['BulkJobActionRequest']['properties']['job_ids']['items']['minimum'] = 1;
+$schemas['BulkJobActionRequest']['properties']['action']['enum'] = \App\Enums\Jobs\JobCommand::bulkValues();
+$schemas['JobRecruitmentChanges']['properties']['priority']['enum'] = \App\Rules\Jobs\JobFormValidation::PRIORITIES;
+$schemas['JobRecruitmentChanges']['properties']['openings'] += ['minimum' => 1, 'maximum' => 10000];
+$schemas['CompanyMedia']['properties']['type']['enum'] = \App\Services\Companies\CompanyMedia::TYPES;
+$schemas['CompanyProfileChanges']['properties']['name'] += ['minLength' => 2, 'maxLength' => 200];
+foreach (['description' => 20000, 'short_description' => 500, 'legal_name' => 250] as $field => $limit) {
+    $schemas['CompanyProfileChanges']['properties'][$field]['anyOf'][0]['maxLength'] = $limit;
+}
+foreach (['social_links', 'additional_social_links', 'office_photos', 'company_languages'] as $field) {
+    $list = $schemas['CompanyProfileChanges']['properties'][$field];
+    $schemas['CompanyProfileChanges']['properties'][$field] = ['anyOf' => [$list, ['type' => 'null']]];
+}
+$schemas['ResumeMetadata']['properties']['title']['maxLength'] = 150;
+$schemas['ResumeMetadata']['properties']['language']['maxLength'] = 42;
+$schemas['ResumeMetadata']['properties']['visibility']['enum'] = \App\Models\Resumes\Resume::ACCEPTED_VISIBILITIES;
+$schemas['ResumeAccessEvent']['properties']['kind']['enum'] = ['resume_view', 'resume_download'];
+$schemas['CandidateApplication']['properties']['public_status']['enum'] = [
+    'submitted', 'reviewing', 'shortlisted', 'interview', 'offer', 'hired', 'rejected', 'withdrawn', 'closed',
+];
+$schemas['CandidateApplicationTimelineEvent']['properties']['kind']['enum'] = ['status', 'event'];
+$schemas['CandidateApplicationTimelineEvent']['properties']['status']['enum'] = [
+    ...$schemas['CandidateApplication']['properties']['public_status']['enum'], 'viewed', 'offer_accepted',
+];
+$schemas['CandidateResume']['properties']['visibility']['enum'] = ['private', 'applications_only', 'discoverable'];
+$audiences = \App\Services\Settings\CandidateVisibility::MODES;
+foreach (['CandidatePrivacySettings', 'CandidatePrivacyChanges'] as $schema) {
+    $schemas[$schema]['properties']['profile_audience']['enum'] = [...$audiences, ...\App\Services\Settings\CandidateVisibility::LEGACY_MODES];
+}
+foreach (['CandidatePrivacyFields', 'CandidatePrivacyFieldChanges'] as $schema) {
+    foreach (\App\Services\Settings\CandidateVisibility::FIELDS as $field) {
+        $schemas[$schema]['properties'][$field]['enum'] = $field === 'resume'
+            ? ['inherit', 'verified_employers', 'applications_only', 'private']
+            : ['inherit', ...$audiences];
+    }
+}
+$preferenceFields = &$schemas['CandidateWorkPreferencesFields']['properties'];
+foreach (['desired_job_title', 'preferred_schedule'] as $field) {
+    $preferenceFields[$field]['maxLength'] = 150;
+}
+foreach (['search_radius' => 1000, 'notice_period' => 365] as $field => $limit) {
+    $preferenceFields[$field]['anyOf'][0] += ['minimum' => 0, 'maximum' => $limit];
+}
+foreach (['expected_salary_period' => \App\Services\CandidateProfiles\WorkPreferences::SALARY_PERIODS,
+    'expected_salary_tax_type' => ['gross', 'net'],
+    'remote_work_preference' => \App\Services\CandidateProfiles\WorkPreferences::REMOTE_PREFERENCES,
+    'job_search_status' => \App\Services\CandidateProfiles\WorkPreferences::SEARCH_STATUSES] as $field => $values) {
+    $preferenceFields[$field]['enum'] = [...$values, null];
+}
+$schemas['CandidatePreferencePoint']['properties']['latitude'] += ['minimum' => -90, 'maximum' => 90];
+$schemas['CandidatePreferencePoint']['properties']['longitude'] += ['minimum' => -180, 'maximum' => 180];
+unset($preferenceFields);
+foreach (['first_name' => 100, 'last_name' => 100, 'headline' => 150, 'professional_summary' => ProfileSchema::PROFILE_NARRATIVE_LIMITS['about']] as $field => $limit) {
+    $schemas['CandidateProfileFields']['properties'][$field]['maxLength'] = $limit;
+}
+foreach (['company_name' => 150, 'job_title' => 150, 'description' => ProfileSchema::ENTRY_NARRATIVE_LIMITS['work']['description']] as $field => $limit) {
+    $schemas['WorkExperienceDetails']['properties'][$field]['maxLength'] = $limit;
+}
+$schemas['CandidateEducationDetails']['properties']['institution_name']['maxLength'] = 200;
+$schemas['CandidateEvidenceIds']['uniqueItems'] = true;
+$schemas['CandidateEvidenceIds']['items']['minimum'] = 1;
+$schemas['CandidateProfileEvidence']['properties']['type']['enum'] = ['certificate', 'portfolio'];
+$schemas['CandidatePortfolioDetails']['properties']['visibility']['enum'] = ['private', 'employers', 'public'];
+$languageLevels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'native'];
+$schemas['CandidateProfessionalLanguageDetails']['properties']['proficiency_level']['enum'] = $languageLevels;
+foreach (['speaking_level', 'writing_level', 'reading_level', 'listening_level'] as $field) {
+    $schemas['CandidateProfessionalLanguageDetails']['properties'][$field]['enum'] = [...$languageLevels, null];
+}
+$schemas['WorkExperienceOrderRequest']['properties']['ids'] += ['minItems' => 2, 'uniqueItems' => true];
+$schemas['WorkExperienceOrderRequest']['properties']['ids']['items']['minimum'] = 1;
+$schemas['SuccessEnvelope'] = ['type' => 'object', 'required' => ['data', 'meta', 'links'], 'properties' => [
+    'data' => (object) [], 'meta' => ['type' => 'object', 'properties' => [
+        'pagination' => ['type' => 'object', 'properties' => [
+            'current_page' => ['type' => 'integer'], 'last_page' => ['type' => 'integer'],
+            'per_page' => ['type' => 'integer'], 'total' => ['type' => 'integer'],
+            'from' => ['type' => ['integer', 'null']], 'to' => ['type' => ['integer', 'null']],
+            'next_before' => (object) [], 'next_after' => (object) [], 'has_more' => ['type' => 'boolean'],
+        ]],
+    ]], 'links' => ['type' => 'object'],
+]];
+$schemas['ErrorEnvelope'] = ['type' => 'object', 'required' => ['error'], 'properties' => [
+    'error' => ['type' => 'object', 'required' => ['code', 'message', 'details'], 'properties' => [
+        'code' => ['type' => 'string'], 'message' => ['type' => 'string'], 'details' => ['type' => 'object'],
+    ]],
+]];
+$ability = ['type' => 'string', 'enum' => DeviceTokenAbility::values()];
+$schemas['ScopedTokenRequest'] = ['type' => 'object', 'required' => ['email', 'password', 'device_name'], 'properties' => [
+    'email' => ['type' => 'string', 'format' => 'email'],
+    'password' => ['type' => 'string', 'format' => 'password'],
+    'device_name' => ['type' => 'string', 'maxLength' => 100],
+    'two_factor_code' => ['type' => ['string', 'null'], 'maxLength' => 40,
+        'description' => 'Код приложения-аутентификатора или одноразовый резервный код для защищённого аккаунта.'],
+    'abilities' => ['type' => 'array', 'minItems' => 1, 'maxItems' => 3, 'uniqueItems' => true, 'items' => $ability],
+]];
+$schemas['ScopedTokenResponse'] = ['allOf' => [reference('schemas', 'ClientTokenResponse'), [
+    'type' => 'object', 'properties' => ['data' => ['type' => 'object', 'required' => ['abilities'], 'properties' => [
+        'abilities' => ['type' => 'array', 'items' => $ability],
+    ]]],
+]]];
+
+$paths = [];
+$canonicalTags = ['public', 'auth', 'candidate', 'employer', 'admin'];
+foreach (Router::getRoutes()->getRoutes() as $route) {
+    if (! str_starts_with($route->uri(), 'api/v1/')) {
+        continue;
+    }
+
+    $name = $route->getName();
+    $tag = explode('/', $route->uri())[2];
+    $module = $route->getAction('business_module');
+    $middleware = $route->gatherMiddleware();
+    $authenticated = in_array('auth:sanctum', $middleware, true);
+    $browserOnly = array_any($middleware, static fn (string $spec): bool => str_starts_with($spec, RequireBrowserSession::class));
+    $deviceOnly = in_array(RequireDeviceToken::class, $middleware, true);
+    $conditional = in_array($name, ConditionalPublicResponse::ROUTES, true);
+    $messageInbox = str_ends_with($name, '.messages.index');
+    $messagePage = str_ends_with($name, '.messages.show');
+    $linkedPage = $messageInbox || $messagePage || in_array($name, [
+        'audience.employer.candidate-resumes', 'audience.public.languages.index',
+    ], true);
+    $canonical = in_array($tag, $canonicalTags, true);
+    $identityAlias = $tag === 'account' ? 'auth.'.substr($name, 8) : null;
+
+    foreach ($route->methods() as $method) {
+        if ($method === 'HEAD' && ! $conditional) {
+            continue;
+        }
+        $spec = $core['operations'][$name] ?? [];
+        $schemaName = match ($name) {
+            'auth.tokens.store' => 'ScopedTokenResponse',
+            'auth.me' => 'AccountResponse',
+            default => $spec['schema'] ?? null,
+        };
+        $path = '/'.$route->uri();
+        $unsafe = ! in_array($method, ['GET', 'HEAD', 'OPTIONS'], true);
+        $operation = [
+            'operationId' => str_replace('.', '_', $name).($method === 'HEAD' ? '_head' : ''),
+            'summary' => $name,
+            'tags' => [$canonical ? $tag : 'compatibility'],
+            'x-jobboard-module' => $module,
+            'parameters' => [
+                reference('parameters', 'RequestId'),
+                reference('parameters', 'Language'),
+            ],
+        ];
+
+        if (! $canonical) {
+            $operation['description'] = $identityAlias
+                ? "Маршрут совместимости. Для новых клиентов предусмотрена операция `{$identityAlias}`."
+                : 'Дублирующий маршрут географии. Для новых клиентов используйте путь с префиксом /api/v1/public/.';
+        }
+        if (isset($spec['description'])) {
+            $operation['description'] = $spec['description'];
+        }
+        if ($authenticated) {
+            $operation['security'] = match (true) {
+                $browserOnly => [['BrowserSession' => []]],
+                $deviceOnly => [['DeviceToken' => []]],
+                default => [['BrowserSession' => []], ['DeviceToken' => []]],
+            };
+        }
+        if ($unsafe && $browserOnly) {
+            $operation['parameters'][] = reference('parameters', 'Csrf');
+        }
+
+        foreach ($route->parameterNames() as $parameter) {
+            $schema = ['type' => 'string'];
+            if (isset($route->wheres[$parameter])) {
+                $schema['pattern'] = '^(?:'.$route->wheres[$parameter].')$';
+            }
+            $operation['parameters'][] = requestParameter('path', $parameter, $schema);
+        }
+        $filterName = str_starts_with($name, 'geography.') || str_starts_with($name, 'audience.public.geography.')
+            || str_starts_with($name, 'audience.admin.geography.')
+            ? substr($name, strrpos($name, '.') + 1)
+            : $name;
+        foreach ($queryFilters[$filterName] ?? [] as $parameter => $schema) {
+            $operation['parameters'][] = requestParameter('query', $parameter, $schema);
+        }
+
+        $idempotent = in_array($name, ['audience.candidate.apply', 'audience.candidate.resumes.store', 'audience.candidate.resumes.versions.store'], true);
+        if ($idempotent) {
+            $operation['parameters'][] = reference('parameters', 'IdempotencyKey');
+        }
+        if ($name === 'audience.admin.users.update') {
+            $operation['parameters'][] = requestParameter('header', 'Idempotency-Key', [
+                'type' => 'string', 'format' => 'uuid', 'description' => 'Ключ повтора операции уведомления action=notify.',
+            ]);
+        }
+        if ($conditional) {
+            $operation['parameters'][] = reference('parameters', 'IfNoneMatch');
+        }
+        if (isset($spec['request'])) {
+            $operation['requestBody'] = ['required' => true, 'content' => [
+                'application/json' => jsonMedia(reference('schemas', $spec['request'])),
+            ]];
+        }
+        if ($name === 'auth.tokens.store') {
+            $operation['requestBody'] = ['required' => true, 'content' => [
+                'application/json' => jsonMedia(reference('schemas', 'ScopedTokenRequest')),
+            ]];
+        }
+        if ($name === 'audience.candidate.saved-searches.store') {
+            $filters = [];
+            foreach ($queryFilters['audience.candidate.jobs'] as $parameter => $schema) {
+                if ($parameter === 'page') {
+                    continue;
+                }
+                if (($schema['enum'] ?? null) === [0, 1]) {
+                    $schema = ['anyOf' => [$schema, ['type' => 'boolean'], ['type' => 'string', 'enum' => ['0', '1']]]];
+                } elseif (($schema['type'] ?? null) === 'integer') {
+                    $schema = ['anyOf' => [$schema, ['type' => 'string', 'pattern' => '^[0-9]+$']]];
+                } elseif (($schema['items']['type'] ?? null) === 'integer') {
+                    $schema['items'] = ['anyOf' => [$schema['items'], ['type' => 'string', 'pattern' => '^[1-9][0-9]*$']]];
+                }
+                $filters[rtrim($parameter, '[]')] = $schema;
+            }
+            $operation['requestBody'] = ['required' => true, 'content' => [
+                'application/json' => jsonMedia(['type' => 'object', 'required' => ['title'], 'properties' => [
+                    'title' => ['type' => 'string', 'maxLength' => 100], ...$filters,
+                ]]),
+            ]];
+        }
+        if ($name === 'auth.preferences.language') {
+            $operation['requestBody'] = ['required' => true, 'content' => [
+                'application/json' => jsonMedia(['type' => 'object', 'required' => ['preferred_locale'], 'properties' => [
+                    'preferred_locale' => ['type' => 'string', 'maxLength' => 42, 'description' => 'Код активного языка интерфейса.'],
+                ]]),
+            ]];
+        }
+        if ($name === 'audience.employer.company.media.store') {
+            $operation['requestBody'] = ['required' => true, 'content' => [
+                'multipart/form-data' => jsonMedia(['type' => 'object', 'required' => ['type', 'image'], 'properties' => [
+                    'type' => ['type' => 'string', 'enum' => \App\Services\Companies\CompanyMedia::TYPES],
+                    'image' => ['type' => 'string', 'format' => 'binary',
+                        'description' => 'JPEG, PNG или WebP. До 10 МиБ для обложки и до 5 МиБ для остальных изображений.'],
+                ]]),
+            ]];
+        }
+        if ($name === 'audience.candidate.profile.avatar.store') {
+            $operation['requestBody'] = ['required' => true, 'content' => [
+                'multipart/form-data' => jsonMedia(['type' => 'object', 'required' => ['avatar'], 'properties' => [
+                    'avatar' => ['type' => 'string', 'format' => 'binary', 'description' => 'Изображение JPEG, PNG или WebP до 5 МиБ.'],
+                ]]),
+            ]];
+        }
+        if (in_array($name, ['audience.candidate.profile.entries.store', 'audience.candidate.profile.entries.update'], true)) {
+            $creating = $name === 'audience.candidate.profile.entries.store';
+            $operation['requestBody'] = ['required' => true, 'content' => [
+                'application/json' => jsonMedia([
+                    'type' => 'object',
+                    'required' => $creating ? ['type', 'data'] : ['data'],
+                    'properties' => [
+                        'type' => ['type' => 'string', 'enum' => ProfileSchema::ENTRY_TYPES],
+                        'data' => ['type' => 'object',
+                            'description' => 'Поля записи соответствующего типа. Объект также принимает совместимые имена полей.',
+                            'anyOf' => $schemas['CandidateProfileEntry']['properties']['details']['anyOf']],
+                    ],
+                ]),
+                'multipart/form-data' => jsonMedia(['type' => 'object', 'properties' => [
+                    'type' => ['type' => 'string', 'enum' => ProfileSchema::ENTRY_TYPES],
+                    'data_json' => ['type' => 'string', 'description' => 'Объект полей в виде JSON для запроса с вложениями.'],
+                    'data' => ['type' => 'object', 'description' => 'Файлы до 5 МиБ каждый.', 'properties' => [
+                        'certificate_file' => ['type' => 'string', 'format' => 'binary', 'description' => 'PDF, JPEG, PNG или WebP.'],
+                        'image' => ['type' => 'string', 'format' => 'binary', 'description' => 'JPEG, PNG или WebP.'],
+                        'attachments' => ['type' => 'array', 'maxItems' => 8, 'items' => ['type' => 'string', 'format' => 'binary']],
+                    ]],
+                ]]),
+            ]];
+        }
+
+        if (in_array($name, ['audience.admin.references.store', 'audience.admin.references.update'], true)) {
+            $operation['requestBody'] = ['required' => true, 'content' => [
+                'application/json' => jsonMedia([
+                    'type' => 'object',
+                    ...($name === 'audience.admin.references.store' ? ['required' => ['name']] : []),
+                    'properties' => [
+                        'name' => ['type' => 'string', 'maxLength' => 150],
+                        ...($name === 'audience.admin.references.store' ? ['code' => ['type' => 'string', 'maxLength' => 80]] : []),
+                        'labels' => ['type' => 'object', 'maxProperties' => 30, 'additionalProperties' => ['type' => 'string', 'maxLength' => 150]],
+                        'description' => ['type' => ['string', 'null'], 'maxLength' => 2000],
+                        'description_labels' => ['type' => 'object', 'maxProperties' => 30, 'additionalProperties' => ['type' => 'string', 'maxLength' => 2000]],
+                        'description_document' => ['type' => ['object', 'null']],
+                        'sort_order' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 100000],
+                        'parent_id' => ['type' => ['integer', 'null'], 'minimum' => 1],
+                        'active' => ['type' => 'boolean'],
+                        'synonyms' => ['type' => 'array', 'maxItems' => SkillSynonym::MAXIMUM_PER_SKILL, 'uniqueItems' => true,
+                            'items' => ['type' => 'string', 'minLength' => 1, 'maxLength' => SkillSynonym::MAXIMUM_LENGTH],
+                            'description' => 'Для справочника навыков. Переданный список заменяет прежний, пустой список очищает его.'],
+                    ],
+                ]),
+            ]];
+        }
+
+        if ($name === 'audience.employer.applications.move') {
+            $operation['requestBody'] = ['required' => true, 'content' => [
+                'application/json' => jsonMedia(['type' => 'object', 'required' => ['stage_key'], 'properties' => [
+                    'stage_key' => ['type' => 'string', 'maxLength' => 40],
+                    'company_id' => ['type' => 'integer', 'minimum' => 1],
+                    'closing_reason' => ['type' => ['string', 'null'], 'maxLength' => 2000],
+                    'closing_reason_code' => ['type' => ['string', 'null'], 'maxLength' => 80, 'pattern' => '^[a-z0-9][a-z0-9_-]*$',
+                        'description' => 'Активный код справочника rejection_reasons, допустимый при закрытии или отказе.'],
+                ]]),
+            ]];
+        }
+
+        if (in_array($name, ['audience.candidate.resumes.store', 'audience.candidate.resumes.versions.store'], true)) {
+            $creating = $name === 'audience.candidate.resumes.store';
+            $required = $creating ? ['title', 'language'] : [];
+            $metadata = $creating ? $schemas['ResumeMetadata']['properties'] : [];
+            unset($metadata['is_primary']);
+            $operation['requestBody'] = ['required' => true, 'content' => [
+                'application/json' => jsonMedia(['type' => 'object', 'required' => [...$required, 'content', 'template'], 'properties' => [
+                    ...$metadata, 'content' => reference('schemas', 'ResumeBuilderContent'),
+                    'template' => ['type' => 'string', 'enum' => array_column(\App\Enums\Resumes\ResumeTemplate::cases(), 'value')],
+                ]]),
+                'multipart/form-data' => jsonMedia(['type' => 'object', 'required' => [...$required, 'file'], 'properties' => [
+                    ...$metadata, 'file' => ['type' => 'string', 'format' => 'binary', 'description' => 'PDF или DOCX до 10 МиБ.'],
+                ]]),
+            ]];
+        }
+
+        if ($name === 'audience.candidate.apply') {
+            $fields = [
+                'job_id' => ['type' => 'integer', 'minimum' => 1, 'description' => 'Идентификатор совпадает с параметром URL.'],
+                'resume_id' => ['type' => 'integer', 'minimum' => 1, 'description' => 'Резюме соискателя. Без resume_version_id используется последняя версия.'],
+                'resume_version_id' => ['type' => 'integer', 'minimum' => 1],
+                'confirmation' => ['enum' => [true, 1, '1', 'true', 'on', 'yes'], 'description' => 'Обязательно вместе с job_id, resume_id или resume_file.'],
+                'screening_key' => ['type' => 'string', 'minLength' => 64, 'maxLength' => 64],
+                'screening_answers' => ['type' => ['array', 'object'], 'maxItems' => 10, 'maxProperties' => 10],
+                'cover_letter' => ['type' => 'string', 'maxLength' => ApplicationSubmission::COVER_LETTER_LIMIT],
+            ];
+            $confirmation = ['dependentRequired' => [
+                'job_id' => ['confirmation'], 'resume_id' => ['confirmation'], 'resume_file' => ['confirmation'],
+            ]];
+            $upload = ['type' => 'string', 'format' => 'binary', 'description' => 'PDF или DOCX до 10 МиБ, если вакансия разрешает загрузку.'];
+            $operation['requestBody'] = ['content' => [
+                'application/json' => jsonMedia(['type' => 'object', ...$confirmation, 'properties' => [
+                    ...$fields, 'cover_letter_document' => ['type' => 'object'],
+                ]]),
+                'multipart/form-data' => jsonMedia(['type' => 'object', ...$confirmation, 'properties' => [
+                    ...$fields,
+                    'resume_file' => $upload,
+                    'resume' => [...$upload, 'description' => 'Прежнее имя загружаемого файла.'],
+                    'cover_letter_document' => ['type' => 'string', 'description' => 'Документ редактора в JSON.'],
+                ], 'not' => ['anyOf' => array_map(static fn (array $fields) => ['required' => $fields], [
+                    ['resume_file', 'resume'], ['resume_file', 'resume_id'], ['resume_file', 'resume_version_id'],
+                    ['resume', 'resume_id'], ['resume', 'resume_version_id'],
+                ])]]),
+            ]];
+        }
+
+        $status = $spec['status'] ?? match (true) {
+            in_array($name, ['auth.tokens.destroy', 'auth.tokens.destroy-current', 'account.tokens.destroy-current',
+                'auth.sessions.destroy', 'account.sessions.destroy', 'auth.preferences.language',
+                'audience.candidate.profile.entries.delete', 'audience.candidate.resumes.delete',
+                'audience.employer.favorite-candidates.store', 'audience.employer.favorite-candidates.destroy',
+                'audience.employer.candidate-lists.destroy', 'audience.employer.candidate-lists.members.store',
+                'audience.employer.candidate-lists.members.destroy',
+                'audience.employer.saved-searches.destroy', 'audience.employer.company.media.destroy',
+                'audience.employer.team.invitations.revoke', 'audience.employer.team.ownership'], true) => '204',
+            in_array($name, ['auth.tokens.store', 'account.tokens.store', 'auth.register.candidate', 'auth.register.employer',
+                'account.register.candidate', 'account.register.employer', 'audience.candidate.apply',
+                'audience.candidate.resumes.versions.store', 'audience.candidate.resumes.store', 'audience.candidate.resumes.copy',
+                'audience.employer.applications.offers.store', 'audience.candidate.saved-searches.store',
+                'audience.employer.job-form.drafts.store', 'audience.employer.job-form.jobs.duplicate',
+                'audience.candidate.profile.entries.store', 'audience.employer.saved-searches.store', 'audience.employer.company.media.store',
+                'audience.employer.team.store', 'audience.employer.team.invitations.accept',
+                'audience.employer.candidate-lists.store'], true) => '201',
+            in_array($method, ['GET', 'HEAD'], true) || $schemaName !== null => '200',
+            default => '2XX',
+        };
+        $successful = reference('responses', 'Success');
+        if ($status === '204') {
+            $successful = reference('responses', 'Response204');
+        } elseif ($method === 'HEAD') {
+            $successful = ['description' => 'Заголовки выбранного представления.', 'headers' => [
+                ...$headers, 'ETag' => ['schema' => ['type' => 'string']],
+            ]];
+        } elseif ($name === 'audience.public.openapi') {
+            $successful = ['description' => 'Машиночитаемый документ OpenAPI.', 'headers' => $headers,
+                'content' => ['application/vnd.oai.openapi+json' => jsonMedia(['type' => 'object'])]];
+        } elseif ($name === 'audience.public.company-media.show') {
+            $successful = ['description' => 'Изображение, опубликованное в профиле компании.', 'headers' => $headers,
+                'content' => array_fill_keys(['image/jpeg', 'image/png', 'image/webp'], jsonMedia(['type' => 'string', 'format' => 'binary'])),
+            ];
+        } elseif ($name === 'audience.candidate.profile.avatar.show') {
+            $successful = ['description' => 'Фотография соискателя.', 'headers' => $headers,
+                'content' => array_fill_keys(['image/jpeg', 'image/png', 'image/webp'], jsonMedia(['type' => 'string', 'format' => 'binary'])),
+            ];
+        } elseif ($name === 'audience.candidate.resumes.versions.pdf') {
+            $successful = ['description' => 'PDF созданной в редакторе версии резюме.', 'headers' => $headers,
+                'content' => ['application/pdf' => jsonMedia(['type' => 'string', 'format' => 'binary'])]];
+        } elseif ($name === 'audience.candidate.resumes.versions.download') {
+            $successful = ['description' => 'Файл резюме или его закрытый предпросмотр.', 'headers' => $headers,
+                'content' => array_fill_keys(['application/octet-stream', 'application/pdf', 'text/html'], jsonMedia(['type' => 'string', 'format' => 'binary']))];
+        } elseif (str_contains($name, 'download') || str_ends_with($name, '.application-resume')) {
+            $successful = reference('responses', 'BinaryDownload');
+        } elseif ($schemaName !== null || $conditional || $linkedPage || $name === 'audience.employer.reports') {
+            $successful = $responses['Success'];
+            if ($schemaName !== null) {
+                $successful['content']['application/json'] = jsonMedia(reference('schemas', $schemaName));
+            }
+            if ($conditional) {
+                $successful['headers']['ETag'] = ['schema' => ['type' => 'string']];
+            }
+            if ($linkedPage) {
+                $successful['headers']['Link'] = ['schema' => ['type' => 'string'], 'description' => 'Ссылка на следующую страницу через rel=next.'];
+            }
+            if ($messageInbox) {
+                $successful['headers']['X-Unread-Count'] = ['schema' => ['type' => 'integer', 'minimum' => 0],
+                    'description' => 'Счётчик непрочитанных сообщений для summary=1.'];
+            }
+            if ($name === 'audience.employer.reports') {
+                foreach (['text/csv', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/pdf'] as $media) {
+                    $successful['content'][$media] = jsonMedia(['type' => 'string', 'format' => 'binary']);
+                }
+            }
+        }
+
+        if ($name === 'audience.employer.jobs.index') {
+            $operation['description'] = 'Параметр view=management возвращает компактный реестр с разрешёнными показателями, сортировкой и фильтрами. Без него применяется прежнее представление.';
+            $successful['content']['application/json'] = jsonMedia(['oneOf' => [
+                reference('schemas', 'EmployerJobPage'), reference('schemas', 'EmployerJobManagementPage'),
+            ]]);
+        }
+        $operation['responses'] = [$status => $successful];
+        if ($name === 'audience.employer.team.store') {
+            $operation['description'] = 'Создаёт ожидающее приглашение. Возвращает одноразовый токен, а членство появляется после принятия.';
+        }
+        if (in_array($name, ['audience.employer.team.invitations.preview', 'audience.employer.team.invitations.accept'], true)) {
+            $operation['responses']['410'] = reference('responses', 'Response410');
+        }
+
+        if ($name === 'audience.employer.job-form.drafts.store') {
+            $operation['responses']['200'] = $successful;
+        }
+        if ($conditional) {
+            $operation['responses']['304'] = reference('responses', 'Response304');
+        }
+        if ($authenticated || in_array($name, ['auth.tokens.store', 'account.tokens.store'], true)) {
+            $operation['responses']['401'] = reference('responses', 'Response401');
+            $operation['responses']['403'] = reference('responses', 'Response403');
+        }
+        if ($route->parameterNames() !== [] || $authenticated) {
+            $operation['responses']['404'] = reference('responses', 'Response404');
+        }
+        if ($unsafe) {
+            $operation['responses']['409'] = reference('responses', 'Response409');
+            if ($browserOnly || ($authenticated && ! $deviceOnly)) {
+                $operation['responses']['419'] = reference('responses', 'Response419');
+            }
+        }
+        if ($method !== 'HEAD') {
+            $operation['responses']['422'] = reference('responses', 'Response422');
+        }
+        $operation['responses']['429'] = reference('responses', 'Response429');
+        $operation['responses']['500'] = reference('responses', 'Response500');
+        $paths[$path][strtolower($method)] = $operation;
+    }
+}
+
+ksort($paths);
+$document = [
+    'openapi' => '3.1.1',
+    'info' => ['title' => 'JobBoard API', 'version' => '1.0.0', 'description' => 'API вакансий, соискателей, работодателей и администрирования.'],
+    'servers' => [['url' => '/']],
+    'paths' => $paths,
+    'components' => [
+        'securitySchemes' => [
+            'BrowserSession' => ['type' => 'apiKey', 'in' => 'cookie', 'name' => 'job-board-session',
+                'description' => 'Cookie сессии из ответа Sanctum. Имя на сервере задаётся SESSION_COOKIE.'],
+            'DeviceToken' => ['type' => 'http', 'scheme' => 'bearer', 'description' => 'Отдельный токен устройства с ограниченными правами.'],
+        ],
+        'parameters' => [
+            'RequestId' => requestParameter('header', 'X-Request-ID', ['type' => 'string', 'pattern' => '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$']),
+            'Language' => requestParameter('header', 'Accept-Language', ['type' => 'string']),
+            'Csrf' => requestParameter('header', 'X-XSRF-TOKEN', ['type' => 'string', 'description' => 'Значение cookie XSRF-TOKEN после GET /sanctum/csrf-cookie.']),
+            'IfNoneMatch' => requestParameter('header', 'If-None-Match', ['type' => 'string']),
+            'IdempotencyKey' => requestParameter('header', 'Idempotency-Key', ['type' => 'string', 'minLength' => 1, 'maxLength' => 128, 'pattern' => '^[A-Za-z0-9._:-]+$']),
+        ],
+        'responses' => $responses,
+        'schemas' => $schemas,
+    ],
+];
+$json = json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";
+$destination = base_path('docs/api-contracts/openapi.json');
+if (in_array('--check', $argv, true)) {
+    if (! is_file($destination) || file_get_contents($destination) !== $json) {
+        fwrite(STDERR, "Контракт OpenAPI устарел. Выполните php tools/api/openapi.php и проверьте изменения.\n");
+        exit(1);
+    }
+} else {
+    file_put_contents($destination, $json);
+}

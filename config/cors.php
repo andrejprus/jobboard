@@ -25,7 +25,10 @@ return [
 
     'allowed_headers' => ['*'],
 
-    'exposed_headers' => [],
+    'exposed_headers' => [
+        'X-Request-ID', 'X-API-Version', 'X-Error-Code', 'ETag', 'Retry-After', 'Link', 'X-Unread-Count',
+        'X-RateLimit-Limit', 'X-RateLimit-Remaining',
+    ],
 
     'max_age' => 0,
 

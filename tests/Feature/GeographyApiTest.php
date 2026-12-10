@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Geography\Region;
 use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,17 @@ final class GeographyApiTest extends TestCase
         $response = $this->getJson('/api/v1/countries', $this->spaHeaders());
         $response->assertOk();
         $this->assertSame([], $response->headers->getCookies());
+    }
+
+    public function test_country_picker_reuses_a_database_cache_page_with_child_counts(): void
+    {
+        config(['cache.default' => 'database']);
+        $this->places();
+        $url = '/api/v1/countries?page=1&per_page=25&locale=en';
+        $first = $this->getJson($url)->assertOk()->assertJsonPath('data.0.regions_count', 1)->json();
+        $second = $this->getJson($url)->assertOk()->assertJsonPath('data.0.cities_count', 1)->json();
+
+        $this->assertSame($first, $second);
     }
 
     public function test_bounded_branches_search_localization_and_selected_city_context(): void
@@ -67,6 +79,20 @@ final class GeographyApiTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors(['latitude', 'longitude', 'timezone', 'population']);
     }
 
+    public function test_search_supports_display_order_and_keeps_alphabetical_order_for_existing_clients(): void
+    {
+        [, $region, $city] = $this->places();
+        $other = $this->geographicCity(Region::findOrFail($region), 'Amber fixture');
+        DB::table('cities')->where('id', $city)->update(['sort_order' => 1]);
+        $other->update(['sort_order' => 2]);
+
+        $base = '/api/v1/locations/search?kind=city&per_page=1';
+        $this->getJson($base)->assertOk()->assertJsonPath('data.0.id', $other->id);
+        $this->getJson($base.'&sort=name')->assertOk()->assertJsonPath('data.0.id', $other->id);
+        $this->getJson($base.'&sort=default')->assertOk()->assertJsonPath('data.0.id', $city);
+        $this->getJson($base.'&sort=default&page=2')->assertOk()->assertJsonPath('data.0.id', $other->id);
+    }
+
     public function test_direct_microstate_and_cached_countries_change_after_admin_update(): void
     {
         Sanctum::actingAs($this->admin());
@@ -84,6 +110,49 @@ final class GeographyApiTest extends TestCase
         $this->patchJson("/api/v1/admin/geography/countries/{$monaco}", ['is_active' => false])->assertOk();
         $this->getJson('/api/v1/countries?code=MC')->assertOk()->assertJsonCount(0, 'data');
         $this->getJson("/api/v1/cities/{$city}")->assertNotFound();
+    }
+
+    public function test_new_geography_requires_active_parents_and_existing_records_remain_editable(): void
+    {
+        [$country, $region, $city] = $this->places();
+        Sanctum::actingAs($this->admin());
+
+        $newCity = ['country_id' => $country, 'region_id' => $region, 'name' => 'New place', 'type' => 'city'];
+        $this->patchJson("/api/v1/admin/geography/regions/{$region}", ['is_active' => false])->assertOk();
+        $this->postJson('/api/v1/admin/geography/cities', $newCity)
+            ->assertUnprocessable()->assertJsonValidationErrors('region_id');
+
+        $this->patchJson("/api/v1/admin/geography/countries/{$country}", ['is_active' => false])->assertOk();
+        $this->postJson('/api/v1/admin/geography/regions', [
+            'country_id' => $country, 'code' => 'LT-NEW', 'name' => 'New region', 'type' => 'region',
+        ])->assertUnprocessable()->assertJsonValidationErrors('country_id');
+
+        $this->patchJson("/api/v1/admin/geography/cities/{$city}", ['name' => 'Historical place'])->assertOk();
+        $this->assertDatabaseHas('cities', ['id' => $city, 'name' => 'Historical place', 'region_id' => $region]);
+        $this->assertDatabaseMissing('cities', ['name' => 'New place']);
+        $this->assertDatabaseMissing('regions', ['code' => 'LT-NEW']);
+    }
+
+    public function test_country_alpha_three_code_must_match_its_country(): void
+    {
+        Sanctum::actingAs($this->admin());
+        $countries = '/api/v1/admin/geography/countries';
+        $input = ['code' => 'MC', 'name' => 'Monaco'];
+
+        $this->postJson($countries, [...$input, 'code_alpha3' => 'ZZZ'])
+            ->assertUnprocessable()->assertJsonValidationErrors('code_alpha3');
+        $id = $this->postJson($countries, [...$input, 'code_alpha3' => 'mco'])
+            ->assertCreated()->json('data.id');
+        $this->patchJson($countries.'/'.$id, ['code_alpha3' => 'AND'])
+            ->assertUnprocessable()->assertJsonValidationErrors('code_alpha3');
+        $this->assertDatabaseHas('countries', ['id' => $id, 'code' => 'MC', 'code_alpha3' => 'MCO']);
+        $this->patchJson($countries.'/'.$id, ['code_alpha3' => null])->assertOk();
+        $this->assertDatabaseHas('countries', ['id' => $id, 'code_alpha3' => null]);
+
+        $kosovo = $this->postJson($countries, ['code' => 'XK', 'name' => 'Kosovo'])
+            ->assertCreated()->json('data.id');
+        $this->patchJson($countries.'/'.$kosovo, ['code_alpha3' => 'XKX'])
+            ->assertUnprocessable()->assertJsonValidationErrors('code_alpha3');
     }
 
     public function test_company_location_resolves_ids_and_checking_ownership_precedes_writes(): void

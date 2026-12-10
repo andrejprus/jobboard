@@ -129,7 +129,7 @@ final class ImportGeographyAction
             $available = $regions->get($country->id, collect());
             $legacy = DB::table('cities')->where(['source' => 'legacy', 'country_id' => $country->id])->get()->groupBy('search_name');
             $legacyMatches = $legacy->isEmpty() ? [] : $this->legacyMatches($dataset, $code, $legacy, $available);
-            $seen = [];
+            $seenBySource = [];
             $chunk = [];
             foreach ($dataset->cities($code) as $record) {
                 $this->checkCountry($code, $record);
@@ -141,12 +141,13 @@ final class ImportGeographyAction
                     $label = is_string($regionCode) ? $regionCode : '(none)';
                     throw new RuntimeException("Unknown geographic parent {$code}/{$label} for settlement {$identity['external_id']}.");
                 }
-                $key = $this->identity($identity);
-                if (isset($seen[$key])) {
-                    throw new RuntimeException("Duplicate geographic settlement {$identity['source']}:{$identity['external_id']} in {$code}.");
+                $source = $identity['source'];
+                $externalId = $identity['external_id'];
+                if (isset($seenBySource[$source][$externalId])) {
+                    throw new RuntimeException("Duplicate geographic settlement {$source}:{$externalId} in {$code}.");
                 }
-                $seen[$key] = true;
-                $chunk[$key] = [$record, [
+                $seenBySource[$source][$externalId] = true;
+                $chunk[$this->identity($identity)] = [$record, [
                     'country_id' => $country->id,
                     'region_id' => $regionCode === null ? null : $available->get($regionCode)->id,
                     ...$identity,

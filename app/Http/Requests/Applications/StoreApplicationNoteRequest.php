@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Applications;
 
+use App\Actions\Applications\AddApplicationNote;
 use App\Http\Requests\Recruitment\CompanyRecruitmentRequest;
-
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\CompanyTeams\CompanyContext;
 use SanderMuller\FluentValidation\FluentRule;
@@ -22,7 +22,8 @@ final class StoreApplicationNoteRequest extends CompanyRecruitmentRequest
     public function rules(): array
     {
         return [
-            'body' => FluentRule::string()->required()->max(6000),
+            'body' => FluentRule::string()->requiredWithout('body_document')->nullable()->max(AddApplicationNote::BODY_LIMIT),
+            'body_document' => FluentRule::array(['type', 'content'])->nullable(),
         ];
     }
 }

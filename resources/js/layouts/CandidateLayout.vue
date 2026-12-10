@@ -1,20 +1,21 @@
 <script setup>
-import { useWorkspaceIndicators } from '@/components/navigation/useWorkspaceIndicators';
+import { useWorkspaceIndicators } from '@/composables/useWorkspaceIndicators';
 import LanguageSelect from '@/components/navigation/LanguageSelect.vue';
 import { useLanguageStore } from '@/stores/language';
+const copy = useCopy();
 const language = useLanguageStore();
 import { computed, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
-import UiAvatar from '@/components/ui/UiAvatar.vue';
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import SkipLink from '@/components/navigation/SkipLink.vue';
 import FlashNotice from '@/components/feedback/FlashNotice.vue';
-import { useDisclosure } from '@/components/navigation/useDisclosure';
+import { useDisclosure } from '@/composables/useDisclosure';
 import { useAuthStore } from '@/stores/auth';
 import { useFlashStore } from '@/stores/flash';
 import { pathIsActive, visibleNav } from '@/modules/audiences';
 import { navSections } from '@/modules/candidate/nav';
-import { copy } from '@/modules/candidate/copy';
+import { useCopy } from '@/localization/cabinets/candidate';
 
 // The job seeker's personal cabinet: narrow and friendly. Tabs across the top (a bottom tab bar
 // on phones), a warm teal accent that no other cabinet uses, and a slot for the profile
@@ -32,6 +33,7 @@ const indicators = useWorkspaceIndicators('candidate');
 // one unlabeled section = one tab bar
 const sections = computed(() => visibleNav(navSections, { can: auth.can }));
 const tabs = computed(() => sections.value.flatMap((section) => section.items));
+const shortcuts = computed(() => Object.fromEntries(tabs.value.map((item) => [item.id, item])));
 const mobileTabs = computed(() => tabs.value.filter((item) => item.mobileLabel));
 const moreTabs = computed(() => tabs.value.filter((item) => !item.mobileLabel));
 const isActive = (item) => pathIsActive(route.path, item.to, item);
@@ -49,34 +51,36 @@ async function logout() {
     await auth.logout();
     router.push('/');
 }
+
+const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
-  <div class="candidate-shell min-h-screen" :data-sidebar-collapsed="collapsed">
+  <div class="candidate-shell workspace-shell" :data-sidebar-collapsed="collapsed">
     <SkipLink />
 
     <header class="candidate-header">
-      <div class="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4">
+      <div class="mx-auto flex min-h-14 max-w-5xl items-center justify-between gap-2 px-4">
         <RouterLink v-slot="{ href, navigate }" to="/candidate" custom>
-          <a :href="href" class="candidate-header__brand" @click="navigate">{{ language.text('navigation.workspace.candidate', copy.layout.brand) }}</a>
+          <a :href="href" class="candidate-header__brand workspace-brand min-w-0 wrap-anywhere" @click="navigate">{{ language.text('navigation.workspace.candidate', copy.layout.brand) }}</a>
         </RouterLink>
 
-        <div class="flex items-center gap-1">
+        <div class="flex shrink-0 items-center gap-1">
           <RouterLink to="/" class="candidate-header__site hidden sm:inline-flex rounded-md px-3 py-1.5 text-sm" data-test="back-to-site">{{ language.text('navigation.backToSite', copy.layout.backToSite) }}</RouterLink>
 
-        <RouterLink to="/candidate/jobs" :aria-label="language.text('navigation.candidate.jobs')" class="workspace-action inline-flex min-h-9 items-center rounded-md px-2 hover:bg-surface-muted"><UiIcon name="search" size="navigation" /></RouterLink>
-          <RouterLink to="/candidate/messages" :aria-label="language.text('navigation.unreadMessages', undefined, { count: indicators.messages.value })" class="workspace-action relative hidden min-h-9 items-center rounded-md px-2 hover:bg-surface-muted sm:inline-flex">
-            <UiIcon name="messages" size="navigation" /><span v-if="indicators.messages.value" aria-hidden="true" class="absolute right-0 top-0 rounded bg-info-surface text-meta text-info">{{ indicators.messages.value }}</span>
+          <RouterLink v-if="shortcuts.jobs" :to="shortcuts.jobs.to" :aria-label="language.text('navigation.candidate.jobs')" class="workspace-action hidden min-h-11 items-center rounded-md px-2 hover:bg-surface-muted md:inline-flex"><UiIcon name="search" size="navigation" /></RouterLink>
+          <RouterLink v-if="shortcuts.messages" :to="shortcuts.messages.to" :aria-label="language.text('navigation.unreadMessages', undefined, { count: indicators.messages.value })" class="workspace-action relative hidden min-h-9 items-center rounded-md px-2 hover:bg-surface-muted sm:inline-flex">
+            <UiIcon :name="shortcuts.messages.icon" size="navigation" /><span v-if="indicators.messages.value" aria-hidden="true" class="absolute end-0 top-0 rounded bg-info-surface text-meta text-info">{{ indicators.messages.value }}</span>
           </RouterLink>
-          <RouterLink to="/candidate/notifications" :aria-label="language.text('navigation.unreadNotifications', undefined, { count: indicators.notifications.value })" class="workspace-action relative inline-flex min-h-9 items-center rounded-md px-2 hover:bg-surface-muted">
-            <UiIcon name="notifications" size="navigation" /><span v-if="indicators.notifications.value" aria-hidden="true" class="absolute right-0 top-0 rounded bg-info-surface text-meta text-info">{{ indicators.notifications.value }}</span>
+          <RouterLink v-if="shortcuts.notifications" :to="shortcuts.notifications.to" :aria-label="language.text('navigation.unreadNotifications', undefined, { count: indicators.notifications.value })" class="workspace-action relative inline-flex min-h-9 items-center rounded-md px-2 hover:bg-surface-muted">
+            <UiIcon :name="shortcuts.notifications.icon" size="navigation" /><span v-if="indicators.notifications.value" aria-hidden="true" class="absolute end-0 top-0 rounded bg-info-surface text-meta text-info">{{ indicators.notifications.value }}</span>
           </RouterLink>
           <LanguageSelect />
           <div ref="menuRoot" class="relative">
             <button
               ref="menuToggle"
               type="button"
-              class="candidate-usermenu__button flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm"
+              class="candidate-usermenu__button workspace-menu-action flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-1 text-sm sm:px-3"
               :aria-expanded="menuOpen ? 'true' : 'false'"
               aria-controls="candidate-user-menu"
               data-test="user-menu-toggle"
@@ -85,13 +89,13 @@ async function logout() {
               <UiAvatar :name="auth.user?.name" :src="auth.user?.avatar" size="sm" decorative />
               <span class="sr-only max-w-32 truncate sm:not-sr-only">{{ auth.user?.name }}</span>
               <span class="sr-only">{{ language.text('navigation.accountMenu', copy.layout.userMenu) }}</span>
-              <UiIcon name="expand" size="inline" />
+              <UiIcon name="expand" size="inline" class="hidden sm:inline-block" />
             </button>
-            <div v-if="menuOpen" id="candidate-user-menu" class="candidate-usermenu absolute right-0 mt-2 w-56 rounded-xl py-1 shadow-ui-overlay" data-test="user-menu">
+            <div v-if="menuOpen" id="candidate-user-menu" class="candidate-usermenu workspace-account-menu absolute end-0 mt-2 w-56 rounded-xl py-1 shadow-ui-overlay" data-test="user-menu">
               <p class="wrap-anywhere px-4 py-2 text-xs text-muted">{{ auth.user?.email }}</p>
-              <RouterLink to="/candidate/profile" class="workspace-action flex items-center gap-2 rounded-md px-3 py-2 text-sm text-secondary hover:bg-surface-muted"><UiIcon name="candidate" /> {{ language.text('navigation.profileSettings') }}</RouterLink>
-              <RouterLink to="/account/sessions" class="workspace-action flex items-center gap-2 rounded-md px-3 py-2 text-sm text-secondary hover:bg-surface-muted"><UiIcon name="security" /> {{ language.text('navigation.activeSessions') }}</RouterLink>
-              <button type="button" class="candidate-usermenu__item block w-full px-4 py-2 text-left text-sm" data-test="logout" @click="logout"><UiIcon name="logout" class="mr-1" />{{ language.text('navigation.logout', copy.layout.logout) }}</button>
+              <RouterLink v-if="shortcuts.profile" :to="shortcuts.profile.to" class="workspace-action workspace-menu-link workspace-menu-action"><UiIcon :name="shortcuts.profile.icon" /> {{ language.text('navigation.profileSettings') }}</RouterLink>
+              <RouterLink to="/account/sessions" class="workspace-action workspace-menu-link workspace-menu-action"><UiIcon name="security" /> {{ language.text('navigation.activeSessions') }}</RouterLink>
+              <button type="button" class="candidate-usermenu__item workspace-menu-action block w-full px-4 py-2 text-left text-sm" data-test="logout" @click="logout"><UiIcon name="logout" class="mr-1" />{{ language.text('navigation.logout', copy.layout.logout) }}</button>
             </div>
           </div>
         </div>
@@ -111,11 +115,14 @@ async function logout() {
             <li v-for="item in section.items" :key="item.id">
               <RouterLink v-slot="{ href, navigate }" :to="item.to" custom>
                 <a :href="href" :aria-current="isActive(item) ? 'page' : undefined" :data-item="item.id"
-                  class="candidate-sidebar__link flex min-h-9 items-center gap-2 rounded-md px-2 py-1 text-caption text-secondary"
+                  class="candidate-sidebar__link workspace-nav-link flex min-h-9 items-center gap-2 rounded-md px-2 py-1 text-caption"
                   @click="navigate">
                   <UiIcon :name="item.icon" size="navigation" />
-                  <span class="workspace-nav-label wrap-anywhere">{{ language.text('navigation.candidate.' + item.id, item.label) }}</span>
-                  <span v-if="item.id === 'messages' && indicators.messages.value" class="rounded bg-info-surface px-1 text-meta text-info">{{ language.text('navigation.unreadMessages', undefined, { count: indicators.messages.value }) }}</span>
+                  <span class="workspace-nav-label wrap-anywhere">{{ language.text(item.labelKey ?? 'navigation.candidate.' + item.id, item.label) }}</span>
+                  <template v-if="item.id === 'messages' && indicators.messages.value">
+                    <span aria-hidden="true" class="shrink-0 rounded bg-info-surface px-1 text-meta text-info">{{ indicators.messages.value > 99 ? '99+' : indicators.messages.value }}</span>
+                    <span class="sr-only">{{ language.text('navigation.unreadMessages', undefined, { count: indicators.messages.value }) }}</span>
+                  </template>
                 </a>
               </RouterLink>
             </li>
@@ -134,22 +141,22 @@ async function logout() {
       </div>
     </div>
 
-    <nav :aria-label="copy.layout.mobileNavLabel" class="candidate-bottombar workspace-navigation fixed inset-x-0 bottom-0 z-30 md:hidden" data-test="bottom-bar">
+    <nav :aria-label="copy.layout.mobileNavLabel" class="candidate-bottombar workspace-navigation fixed inset-x-0 bottom-0 layer-menu md:hidden" data-test="bottom-bar">
       <div class="flex">
       <ul role="list" class="grid min-w-0 flex-1 auto-cols-fr grid-flow-col">
         <li v-for="item in mobileTabs" :key="item.id" class="min-w-0">
           <RouterLink v-slot="{ href, navigate }" :to="item.to" custom>
             <a
               :href="href"
-              class="candidate-bottombar__link relative flex h-full min-h-11 flex-col items-center justify-center gap-0.5 px-1 py-2 text-xs"
+              class="candidate-bottombar__link workspace-nav-link relative flex h-full min-h-11 flex-col items-center justify-center gap-0.5 px-0.5 py-2 text-xs"
               :aria-current="isActive(item) ? 'page' : undefined"
               :data-item="item.id"
               @click="navigate"
             >
               <UiIcon :name="item.icon" size="navigation" />
               <span class="text-center leading-tight wrap-anywhere">{{ language.text('navigation.candidate.mobile.' + item.id, item.mobileLabel) }}</span>
-              <span v-if="item.id === 'messages' && indicators.messages.value" class="absolute right-0.5 top-0 rounded bg-info-surface px-0.5 text-meta text-info">
-                {{ indicators.messages.value < 100 ? indicators.messages.value : '99+' }}<span class="sr-only"> unread</span>
+              <span v-if="item.id === 'messages' && indicators.messages.value" class="absolute end-0.5 top-0 rounded bg-info-surface px-0.5 text-meta text-info">
+                {{ indicators.messages.value < 100 ? indicators.messages.value : '99+' }}<span class="sr-only"> {{ uiText('navigation.ui.unread') }}</span>
               </span>
               <span v-if="item.soon" class="sr-only">({{ language.text('navigation.soon', copy.layout.soon) }})</span>
             </a>
@@ -161,12 +168,12 @@ async function logout() {
           <UiIcon name="expand" size="inline" class="rotate-180" />
           {{ language.text('navigation.candidate.more', 'More') }}
         </button>
-        <div v-if="moreOpen" id="candidate-more-menu" class="absolute inset-x-0 bottom-full max-h-[60vh] overflow-y-auto rounded-t-xl border border-subtle bg-surface p-3 shadow-ui-overlay">
+        <div v-if="moreOpen" id="candidate-more-menu" class="absolute inset-x-0 bottom-full workspace-nav-panel overflow-y-auto rounded-t-xl border border-subtle bg-surface p-3 shadow-ui-overlay">
           <div class="grid grid-cols-2 gap-1">
             <RouterLink v-for="item in moreTabs" :key="item.id" :to="item.to" :aria-current="isActive(item) ? 'page' : undefined"
               class="flex min-h-11 items-center gap-2 rounded-md p-2 text-sm text-strong hover:bg-info-surface" @click="hideMore()">
               <UiIcon :name="item.icon" class="text-info" />
-              {{ language.text('navigation.candidate.' + item.id, item.label) }}
+              {{ language.text(item.labelKey ?? 'navigation.candidate.' + item.id, item.label) }}
             </RouterLink>
           </div>
         </div>
@@ -175,25 +182,3 @@ async function logout() {
     </nav>
   </div>
 </template>
-
-<style scoped>
-.candidate-shell { background: var(--ui-color-canvas); }
-.candidate-header, .candidate-bottombar, .candidate-usermenu { background: var(--ui-color-surface); }
-.candidate-header { border-bottom: 1px solid var(--ui-color-border); }
-.candidate-header__brand { color: var(--ui-color-info); font-weight: 650; }
-.candidate-bottombar { border-top: 1px solid var(--ui-color-border); padding-bottom: env(safe-area-inset-bottom); }
-.candidate-sidebar__link:hover, .candidate-bottombar__link:hover, .candidate-usermenu__item:hover { background: var(--ui-color-surface-muted); }
-.candidate-sidebar__link[aria-current='page'], .candidate-bottombar__link[aria-current='page'] {
-  background: var(--ui-color-info-bg);
-  color: var(--ui-color-info);
-  font-weight: 650;
-  box-shadow: inset 3px 0 var(--ui-color-focus);
-}
-.candidate-usermenu { border: 1px solid var(--ui-color-border); }
-@media (min-width: 768px) {
-  .candidate-workspace { grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr); }
-  [data-sidebar-collapsed='true'] .candidate-workspace { grid-template-columns: 4rem minmax(0, 1fr); }
-  [data-sidebar-collapsed='true'] .workspace-nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  [data-sidebar-collapsed='true'] .candidate-sidebar__link { justify-content: center; }
-}
-</style>

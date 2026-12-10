@@ -2,6 +2,7 @@
 
 namespace App\Queries\JobCategories;
 
+use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -23,14 +24,16 @@ final class NativeReferences
 
     public function choices(string $table, string $kind, string $locale): array
     {
+        $default = DB::table('managed_languages')->where('is_default', true)->value('code');
+
         return self::active(DB::table($table), $table, $kind)->leftJoin('reference_entries as registry', fn ($join) => $join
             ->on('registry.native_id', '=', $table.'.id')->where('registry.kind', $kind))
             ->orderByRaw('COALESCE(registry.sort_order, 0)')->orderBy($table.'.id')
             ->get([$table.'.id', $table.'.name', $table.'.slug', 'registry.labels'])
-            ->map(function ($record) use ($locale): array {
-                $labels = json_decode($record->labels ?? '{}', true);
-
-                return ['id' => $record->id, 'name' => $labels[$locale] ?? $record->name, 'slug' => $record->slug];
-            })->all();
+            ->map(fn (object $record): array => [
+                'id' => $record->id,
+                'name' => ReferenceCatalog::label($record, $locale, $default),
+                'slug' => $record->slug,
+            ])->all();
     }
 }

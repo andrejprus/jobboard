@@ -1,0 +1,23 @@
+import { employerApi } from '@/api/employer';
+import type { ApiEnvelope } from '@/types/api';
+import type { JobEditorDraft, JobEditorOptions, JobEditorQuery } from '../types/editor';
+
+type Request = { params: JobEditorQuery; signal?: AbortSignal };
+type EditData = Record<string, unknown>;
+type DraftResponse = ApiEnvelope<JobEditorDraft>;
+
+const base = '/job-form';
+
+export const jobEditorApi = {
+    options: (context: Request) => employerApi.get<ApiEnvelope<JobEditorOptions>>(`${base}/options`, context),
+    readDraft: (id: number, context: Request) => employerApi.get<DraftResponse>(`${base}/drafts/${id}`, context),
+    readJob: (id: number, context: Request) => employerApi.get<DraftResponse>(`${base}/jobs/${id}`, context),
+    create: (form: EditData, jobId: number | null, clientKey: string | undefined, context: Request) =>
+        employerApi.post<DraftResponse>(`${base}/drafts`, { form, job_id: jobId, client_key: clientKey }, context),
+    update: (id: number, revision: number | null, form: EditData, context: Request) =>
+        employerApi.patch<DraftResponse>(`${base}/drafts/${id}`, { revision, form }, context),
+    publish: (id: number, revision: number | null, intent: 'save' | 'publish', context: Request) =>
+        employerApi.post<DraftResponse>(`${base}/drafts/${id}/publish`, { revision, intent }, context),
+    deleteDraft: (id: number, revision: number, context: Request) =>
+        employerApi.delete(`${base}/drafts/${id}`, { ...context, data: { revision } }),
+};

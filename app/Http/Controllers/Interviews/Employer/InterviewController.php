@@ -15,8 +15,9 @@ use App\Http\Requests\Interviews\CandidateInterviewResponseRequest;
 use App\Http\Requests\Interviews\RecruitmentInterviewIndexRequest;
 use App\Http\Requests\Interviews\ScheduleInterviewRequest;
 use App\Http\Requests\Interviews\UpdateInterviewRequest;
-use App\Http\Resources\Interviews\Employer\InterviewResource;
-use App\Models\Interviews\RecruitmentInterview;
+use App\Http\Resources\Interviews\Employer\InterviewListResource;
+use App\Http\Resources\Interviews\InterviewResource;
+use App\Http\Resources\Support\CompactPageCollection;
 use App\Queries\Interviews\InterviewQuery;
 use App\Services\CompanyTeams\CompanyAccess;
 use Carbon\CarbonImmutable;
@@ -25,30 +26,20 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 final class InterviewController
 {
-    public function index(RecruitmentInterviewIndexRequest $request, InterviewQuery $interviews): JsonResponse
+    public function index(RecruitmentInterviewIndexRequest $request, InterviewQuery $interviews): CompactPageCollection
     {
         $scope = $request->scope();
         $results = $interviews->employerPage($scope, $request->validated());
 
-        return response()->json([
-            'data' => $results->getCollection()->map(fn (RecruitmentInterview $item) => [
-                ...(new InterviewResource($item))->resolve($request),
-                'organizer_id' => $item->organizer_id,
-            ]),
-            'meta' => [
-                'can_manage' => $scope->can(CompanyAccess::INTERVIEWS_MANAGE),
-                'current_page' => $results->currentPage(),
-                'last_page' => $results->lastPage(),
-                'total' => $results->total(),
-            ],
-        ]);
+        return (new CompactPageCollection($results, InterviewListResource::class))
+            ->additional(['meta' => ['can_manage' => $scope->can(CompanyAccess::INTERVIEWS_MANAGE)]]);
     }
 
     public function store(ScheduleInterviewRequest $request, ScheduleInterview $schedule): JsonResponse
     {
         $interview = $schedule->handle($request->scope(), (int) $request->validated('application_id'), InterviewSchedule::fromValidated($request->validated()));
 
-        return response()->json(['data' => (new InterviewResource($interview))->resolve($request)], 201);
+        return (new InterviewResource($interview))->response()->setStatusCode(201);
     }
 
     public function update(

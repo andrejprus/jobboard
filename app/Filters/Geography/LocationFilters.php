@@ -54,14 +54,15 @@ final class LocationFilters
         return $query->where(function (Builder $matches) use ($country, $region, $city): void {
             $matches->whereHas('jobFormDetails', fn (Builder $form) => $form
                 ->where('data->location->country', $country->code)
-                ->when($region !== null, fn (Builder $location) => $location->where('data->location->region_id', $region->id))
-                ->when($city !== null, fn (Builder $location) => $location->where('data->location->city_id', $city->id)));
+                ->when($region !== null, fn (Builder $location) => $location->whereIn('data->location->region_id', [$region->id, (string) $region->id]))
+                ->when($city !== null, fn (Builder $location) => $location->whereIn('data->location->city_id', [$city->id, (string) $city->id])));
 
             // Legacy jobs only have display names. An unscoped or ambiguous city text is insufficient for a regional match.
-            if ($region === null || ($city !== null && self::hasUniqueCityName($city))) {
+            if ($region === null || $city !== null) {
                 $matches->orWhere(fn (Builder $legacy) => $legacy
                     ->whereDoesntHave('jobFormDetails', fn (Builder $form) => $form->whereNotNull('data->location->country'))
                     ->whereIn('job_listings.country', [$country->code, $country->name, $country->native_name])
+                    ->when($region !== null, fn (Builder $location) => $location->whereNotExists(self::duplicateCity($city)))
                     ->when($city !== null, fn (Builder $location) => $location->where('job_listings.city', $city->name)));
             }
         });
@@ -81,19 +82,20 @@ final class LocationFilters
                     ->when($region !== null, fn (Builder $location) => $location->where('data->region_id', $region->id))
                     ->when($city !== null, fn (Builder $location) => $location->where('data->city_id', $city->id)));
 
-                if ($region === null || ($city !== null && self::hasUniqueCityName($city))) {
+                if ($region === null || $city !== null) {
                     $matches->orWhere(fn (Builder $legacy) => $legacy
                         ->whereNull('data->country_code')
                         ->whereIn('data->country', [$country->code, $country->name, $country->native_name])
+                        ->when($region !== null, fn (Builder $location) => $location->whereNotExists(self::duplicateCity($city)))
                         ->when($city !== null, fn (Builder $location) => $location->where('data->city', $city->name)));
                 }
             });
         });
     }
 
-    private static function hasUniqueCityName(City $city): bool
+    private static function duplicateCity(City $city): Builder
     {
-        return ! City::query()->where('country_id', $city->country_id)
-            ->where('search_name', $city->search_name)->whereKeyNot($city->id)->exists();
+        return City::query()->selectRaw('1')->where('country_id', $city->country_id)
+            ->where('search_name', $city->search_name)->whereKeyNot($city->id);
     }
 }

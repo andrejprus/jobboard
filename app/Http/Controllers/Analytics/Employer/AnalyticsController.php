@@ -4,20 +4,18 @@ namespace App\Http\Controllers\Analytics\Employer;
 
 use App\Http\Requests\Analytics\RecruitmentAnalyticsRequest;
 use App\Http\Requests\Reports\RecruitmentExportRequest;
-use App\Http\Resources\Analytics\RecruitmentReportResponse;
+use App\Http\Resources\Analytics\RecruitmentAnalyticsResource;
+use App\Http\Responses\Reports\RecruitmentReportResponse;
 use App\Queries\Analytics\RecruitmentAnalyticsQuery;
-use App\Rules\Reports\RecruitmentReportDefinition;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class AnalyticsController
 {
-    public function index(RecruitmentAnalyticsRequest $request, RecruitmentAnalyticsQuery $analytics): JsonResponse
+    public function index(RecruitmentAnalyticsRequest $request, RecruitmentAnalyticsQuery $analytics): RecruitmentAnalyticsResource
     {
-        $dashboard = $analytics->dashboard($request->scope(), $request->validated());
-
-        return response()->json(['data' => [...$dashboard, 'labels' => RecruitmentReportDefinition::METRICS]]);
+        return new RecruitmentAnalyticsResource($analytics->dashboard($request->scope(), $request->validated()));
     }
 
     public function report(

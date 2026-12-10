@@ -2,11 +2,11 @@
 
 namespace App\Http\Resources\Messaging;
 
+use App\Http\Resources\Support\UnwrappedResource;
 use App\Models\Messaging\MessageAttachment;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 
-final class MessageResource extends JsonResource
+final class MessageResource extends UnwrappedResource
 {
     public function __construct(
         mixed $resource,

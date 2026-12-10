@@ -9,57 +9,53 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Companies\StoreCompanyRequest;
 use App\Http\Requests\Companies\UpdateCompanyRequest;
 use App\Http\Requests\Support\PageRequest;
+use App\Http\Requests\Companies\PublicCompanyPageRequest;
 use App\Http\Resources\Companies\CompanyWriteResource;
+use App\Http\Resources\Companies\Public\CompanyListResource;
 use App\Http\Resources\Companies\Public\CompanyPublicResource;
 use App\Http\Resources\Companies\Public\LegacyCompanyDetailResource;
-use App\Models\Companies\Company;
+use App\Http\Resources\Companies\Public\LegacyCompanyPageResource;
 use App\Queries\Companies\CompanyCatalog;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class CompanyController extends Controller
 {
-    public function index(PageRequest $request, CompanyCatalog $catalog): JsonResponse
+    public function index(PageRequest $request, CompanyCatalog $catalog): LegacyCompanyPageResource
     {
-        return response()->json($catalog->paginate($request->pageNumber())->through(
-            fn (Company $company) => (new CompanyPublicResource($company))->resolve($request),
-        ));
+        return new LegacyCompanyPageResource($catalog->paginate($request->pageNumber()));
     }
 
-    public function show(Request $request, string $slug, CompanyCatalog $catalog): JsonResponse
+    public function show(string $slug, CompanyCatalog $catalog): LegacyCompanyDetailResource
     {
-        return response()->json((new LegacyCompanyDetailResource($catalog->legacyDetails($slug)))->resolve($request));
+        return new LegacyCompanyDetailResource($catalog->legacyDetails($slug));
     }
 
-    public function publicIndex(PageRequest $request, CompanyCatalog $catalog): AnonymousResourceCollection
+    public function publicIndex(PublicCompanyPageRequest $request, CompanyCatalog $catalog): AnonymousResourceCollection
     {
-        return CompanyPublicResource::collection($catalog->paginate($request->pageNumber()));
+        return CompanyListResource::collection($catalog->paginate(
+            $request->pageNumber(), $request->validated('q'), $request->safe()->nullableInteger('id'),
+        )->appends($request->validated()));
     }
 
     public function publicShow(PageRequest $request, string $slug, CompanyCatalog $catalog): CompanyPublicResource
     {
         [$company, $jobs] = $catalog->details($slug, $request->pageNumber());
 
-        return (new CompanyPublicResource($company))->additional(['meta' => ['jobs' => [
-            'current_page' => $jobs->currentPage(),
-            'last_page' => $jobs->lastPage(),
-            'per_page' => $jobs->perPage(),
-            'total' => $jobs->total(),
-        ]]]);
+        return new CompanyPublicResource($company, $jobs);
     }
 
     public function store(StoreCompanyRequest $request, CreateCompany $create): JsonResponse
     {
-        $company = $create($request->user(), CompanyData::fromValidated($request->validated()));
+        $company = $create($request->user(), CompanyData::fromValidated($request->profileData()));
 
-        return response()->json((new CompanyWriteResource($company))->resolve($request), 201);
+        return (new CompanyWriteResource($company))->response()->setStatusCode(201);
     }
 
-    public function update(UpdateCompanyRequest $request, UpdateCompany $update): JsonResponse
+    public function update(UpdateCompanyRequest $request, UpdateCompany $update): CompanyWriteResource
     {
         $company = $update($request->company(), $request->validated());
 
-        return response()->json((new CompanyWriteResource($company))->resolve($request));
+        return new CompanyWriteResource($company);
     }
 }

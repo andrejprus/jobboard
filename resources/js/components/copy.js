@@ -1,28 +1,35 @@
-// Default texts of the shared primitives (components/ui, charts, tables, feedback, navigation).
-// Every one of them can be overridden with a prop, so an audience module passes its own wording
-// from its copy.js. These defaults are plain English until a later program extracts strings.
-export const defaults = {
-    loading: 'Loading',
-    retry: 'Try again',
-    dismiss: 'Dismiss notification',
-    notificationsRegion: 'Notifications',
-    noData: 'No data to show yet',
-    emptyTitle: 'Nothing here yet',
-    errorTitle: 'Something went wrong',
-    skipToContent: 'Skip to main content',
-    table: {
-        previous: 'Previous',
-        next: 'Next',
-        pagination: 'Pagination',
-        page: (page, lastPage) => `Page ${page} of ${lastPage}`,
-        total: (total) => `${total} in total`,
-        sortedAscending: 'sorted ascending',
-        sortedDescending: 'sorted descending',
-    },
-    chart: {
-        tableCaption: (title) => `${title}: data table`,
-        labelHeader: 'Label',
-        valueHeader: 'Value',
-    },
-    trend: { up: 'up', down: 'down', flat: 'unchanged' },
-};
+import { computed } from 'vue';
+import { useLanguageStore } from '@/stores/language';
+
+export function useComponentCopy() {
+    const { text: t } = useLanguageStore();
+
+    return computed(() => ({
+        loading: t('components.loading'),
+        retry: t('jobs.search.retry'),
+        dismiss: t('navigation.dismissNotice'),
+        notificationsRegion: t('navigation.notifications'),
+        noData: t('components.noData'),
+        emptyTitle: t('components.emptyTitle'),
+        errorTitle: t('components.errorTitle'),
+        table: {
+            previous: t('jobs.search.previous'),
+            next: t('jobs.search.next'),
+            pagination: t('common.ui.pagination'),
+            page: (page, lastPage) => t('components.table.page', undefined, { page, lastPage }),
+            total: (total) => t('components.table.total', undefined, { total }),
+            sortedAscending: t('components.table.sortedAscending'),
+            sortedDescending: t('components.table.sortedDescending'),
+        },
+        chart: {
+            tableCaption: (title) => t('components.chart.tableCaption', undefined, { title }),
+            labelHeader: t('components.chart.labelHeader'),
+            valueHeader: t('components.chart.valueHeader'),
+        },
+        trend: {
+            up: t('components.trend.up'),
+            down: t('components.trend.down'),
+            flat: t('components.trend.flat'),
+        },
+    }));
+}

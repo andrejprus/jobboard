@@ -2,11 +2,11 @@
 
 namespace App\Actions\Geography;
 
-use App\Support\Geography\GeographyNames;
 use App\Queries\Geography\SearchLocationsQuery;
-
-use App\Services\Audit\AuditLogger;
+use App\Rules\Geography\ValidCountryCode;
 use App\Rules\Geography\ValidLocationHierarchy;
+use App\Services\Audit\AuditLogger;
+use App\Support\Geography\GeographyNames;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -46,6 +46,9 @@ final class WriteGeographyAction
     private function checkParents(string $kind, Model $record, array $data): void
     {
         if ($kind === 'country') {
+            if (isset($data['code_alpha3']) && ! ValidCountryCode::matchesAlpha3($record->code ?? $data['code'], $data['code_alpha3'])) {
+                throw ValidationException::withMessages(['code_alpha3' => __('jobboard_validation.country_code')]);
+            }
             if (array_key_exists('allows_direct_cities', $data) && $record->exists) {
                 if ($data['allows_direct_cities'] && $record->regions()->exists()) {
                     throw ValidationException::withMessages(['allows_direct_cities' => __('geography.direct_cities_conflict')]);
@@ -70,7 +73,7 @@ final class WriteGeographyAction
         }
 
         $region = isset($data['region_id']) ? (int) $data['region_id'] : null;
-        $result = ValidLocationHierarchy::check((int) $data['country_id'], $region, null, activeOnly: false);
+        $result = ValidLocationHierarchy::check((int) $data['country_id'], $region, null);
         $errors = $result['errors'];
         if (isset($errors['country'])) {
             $errors['country_id'] = $errors['country'];
@@ -85,7 +88,7 @@ final class WriteGeographyAction
             if ($country->allows_direct_cities) {
                 $errors['country_id'] = __('geography.direct_cities_conflict');
             } elseif ($country->regions()->where('code', $data['code'])->exists()) {
-                $errors['code'] = __('validation.unique', ['attribute' => 'code']);
+                $errors['code'] = __('validation.unique', ['attribute' => __('validation.attributes.code')]);
             }
         }
         if ($errors !== []) {

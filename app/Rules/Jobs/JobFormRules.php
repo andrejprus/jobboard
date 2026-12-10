@@ -4,6 +4,7 @@ namespace App\Rules\Jobs;
 
 use App\Queries\JobCategories\NativeReferences;
 use App\Rules\Fields;
+use App\Rules\ValidCurrencyAmount;
 use App\Rules\ValidCurrencyCode;
 use App\Rules\ValidPhoneNumber;
 use App\Support\Jobs\ScreeningQuestions;
@@ -14,18 +15,19 @@ use SanderMuller\FluentValidation\FluentRule;
 final class JobFormRules
 {
     /** @param list<string> $fields */
-    public static function schema(array $fields, bool $complete, bool $publishing): array
+    public static function schema(array $fields, bool $complete, array $futureDates = []): array
     {
         $presence = fn (FluentRuleContract $rule) => $complete ? $rule->required() : $rule->nullable();
         $minTitle = fn (int $max) => Fields::text($max)->when($complete, fn ($rule) => $rule->min(3));
         $locale = fn () => FluentRule::field()->rule('regex:/^[a-z]{2,3}(?:-[a-z0-9]{2,8})?$/D');
         $country = fn () => FluentRule::field()->rule('regex:/^[A-Z]{2}$/D');
-        $date = fn () => FluentRule::date()->format('Y-m-d')->nullable()
-            ->when($publishing, fn ($rule) => $rule->afterOrEqual('today'));
-        $amount = fn () => Fields::amount()->nullable();
+        $date = fn (string $field) => FluentRule::date()->format('Y-m-d')->nullable()
+            ->when(in_array($field, $futureDates, true), fn ($rule) => $rule->afterOrEqual('today'));
+        $amount = fn () => Fields::amount()->bail()->nullable()->rule(new ValidCurrencyAmount('form.salary.currency'));
         $bool = fn () => FluentRule::boolean()->sometimes();
         $bounds = fn (int $min, int $max) => FluentRule::numeric()->between($min, $max)->nullable();
         $skills = fn () => FluentRule::list()->nullable()->max(50)->each(Fields::id()->required()->distinct());
+        $referenceCode = fn () => Fields::text(80)->rule('regex:/^[a-z0-9][a-z0-9_-]*$/D');
 
         $rules = [
             'title' => $presence($minTitle(150)),
@@ -35,16 +37,18 @@ final class JobFormRules
             'job_type_id' => $presence(Fields::id())->when($complete, fn ($rule) => $rule->rule(NativeReferences::exists('job_types', 'employment_types'))),
             'language' => $presence($locale()),
             'work_format' => $presence(FluentRule::field()->in(JobFormValidation::WORK_FORMATS)),
-            'career_level' => $presence(FluentRule::field()->in(JobFormValidation::CAREER_LEVELS)),
+            'career_level' => $presence($referenceCode()),
             'department_id' => Fields::id()->nullable(),
             'recruiter_id' => Fields::id()->nullable(),
             'priority' => $presence(FluentRule::field()->in(JobFormValidation::PRIORITIES)),
             'openings' => $presence(FluentRule::integer()->between(1, 1000)),
             'summary' => Fields::text(500)->nullable(),
             'description' => $presence(FluentRule::array(['type', 'content'])),
+            'benefit_codes' => FluentRule::list()->nullable()->max(50)->each($referenceCode()->required()->distinct()),
             'hiring_process' => Fields::text(5000)->nullable(),
             'hiring_process_document' => FluentRule::array(['type', 'content'])->nullable(),
             'education_level' => Fields::text(80)->nullable(),
+            'expires_on' => $date('expires_on'),
             'salary' => FluentRule::array(['min', 'max', 'currency', 'period', 'basis', 'negotiable', 'visible'])->nullable()->children([
                 'min' => $amount(),
                 'max' => $amount(),
@@ -55,13 +59,14 @@ final class JobFormRules
                 'visible' => $bool(),
             ]),
             'location' => FluentRule::array([
-                'country', 'region_id', 'city_id', 'city_name', 'postal_code', 'latitude', 'longitude',
+                'country', 'region_id', 'city_id', 'city_name', 'address', 'postal_code', 'latitude', 'longitude',
                 'remote_countries', 'relocation', 'visa_sponsorship',
             ])->nullable()->children([
                 'country' => $country()->nullable(),
                 'region_id' => Fields::id()->nullable(),
                 'city_id' => Fields::id()->nullable(),
                 'city_name' => Fields::text(120)->nullable(),
+                'address' => Fields::text(255)->nullable(),
                 'postal_code' => Fields::text(20)->nullable(),
                 'latitude' => $bounds(-90, 90),
                 'longitude' => $bounds(-180, 180),
@@ -79,20 +84,26 @@ final class JobFormRules
             'experience_min' => $bounds(0, 60),
             'experience_max' => $bounds(0, 60),
             'conditions' => FluentRule::array([
-                'weekly_hours', 'schedule', 'contract_type', 'starts_on', 'application_deadline', 'probation_months', 'travel_percent',
+                'weekly_hours', 'schedule', 'schedule_type', 'contract_type', 'starts_on', 'application_deadline',
+                'probation_months', 'probation_period', 'probation_period_unit', 'business_travel_required', 'travel_percent',
             ])->nullable()->children([
                 'weekly_hours' => $bounds(1, 168),
                 'schedule' => Fields::text(150)->nullable(),
+                'schedule_type' => FluentRule::field()->nullable()->in(JobFormValidation::SCHEDULE_TYPES),
                 'contract_type' => Fields::text(80)->nullable(),
-                'starts_on' => $date(),
-                'application_deadline' => $date(),
+                'starts_on' => $date('conditions.starts_on'),
+                'application_deadline' => $date('conditions.application_deadline'),
                 'probation_months' => FluentRule::integer()->between(0, 24)->nullable(),
+                'probation_period' => FluentRule::integer()->between(0, 730)->nullable(),
+                'probation_period_unit' => FluentRule::field()->nullable()->in(array_keys(JobFormValidation::PROBATION_LIMITS)),
+                'business_travel_required' => FluentRule::boolean()->nullable(),
                 'travel_percent' => FluentRule::integer()->between(0, 100)->nullable(),
             ]),
-            'application' => FluentRule::array(['method', 'external_url', 'resume_required', 'cover_letter_required'])->nullable()->children([
+            'application' => FluentRule::array(['method', 'external_url', 'resume_required', 'resume_upload_allowed', 'cover_letter_required'])->nullable()->children([
                 'method' => FluentRule::field()->nullable()->in(['internal', 'external']),
                 'external_url' => Fields::safeUrl()->nullable(),
                 'resume_required' => $bool(),
+                'resume_upload_allowed' => $bool(),
                 'cover_letter_required' => $bool(),
             ]),
             'contact' => FluentRule::array(['visibility', 'name', 'email', 'phone'])->nullable()->children([

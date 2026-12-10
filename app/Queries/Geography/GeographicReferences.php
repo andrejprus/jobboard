@@ -2,9 +2,8 @@
 
 namespace App\Queries\Geography;
 
-use App\Support\Geography\GeographyNames;
-
 use App\Models\Geography\Country;
+use App\Support\Geography\GeographyNames;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -24,8 +23,13 @@ final class GeographicReferences
             'regions' => 'country_id',
             'cities' => 'COALESCE(region_id, country_id)',
         };
-        $source->select(['id', 'id as registry_id', 'name', 'labels', 'description', 'sort_order', 'is_active as active'])
-            ->selectRaw('LOWER(code) AS code, '.$alias.' AS parent_id');
+        $parentKind = match ($kind) {
+            'countries' => 'NULL',
+            'regions' => "'countries'",
+            'cities' => "CASE WHEN region_id IS NOT NULL THEN 'regions' ELSE 'countries' END",
+        };
+        $source->select(['id', 'id as registry_id', 'name', 'labels', 'description', 'sort_order', 'is_active as active', 'created_at', 'updated_at'])
+            ->selectRaw("COALESCE(NULLIF(LOWER(code), ''), ? || id) AS code, {$alias} AS parent_id, {$parentKind} AS parent_kind", [self::KINDS[$kind].'-']);
 
         return DB::query()->fromSub($source, 'registry')->orderBy('sort_order')->orderBy('name')->orderBy('id');
     }

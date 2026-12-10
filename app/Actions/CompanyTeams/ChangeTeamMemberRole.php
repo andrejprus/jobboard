@@ -17,7 +17,7 @@ final class ChangeTeamMemberRole
     public function __invoke(User $actor, Company $company, int $memberId, TeamMemberRole $role, TeamMemberData $changes): CompanyMember
     {
         return DB::transaction(function () use ($actor, $company, $memberId, $role, $changes) {
-            $actor = $this->members->authorize($actor, $company);
+            [$actor, $company] = $this->members->authorize($actor, $company);
             $member = $this->members->editable($actor, $company, $memberId);
 
             return $this->members->persist($actor, $company, $member, $role, $changes);

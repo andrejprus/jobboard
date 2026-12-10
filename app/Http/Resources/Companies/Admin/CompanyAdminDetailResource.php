@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Companies\Admin;
 
+use App\Http\Resources\Verification\CompanyVerificationDocumentResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -11,8 +12,15 @@ final class CompanyAdminDetailResource extends JsonResource
     {
         return [
             ...(new CompanyAdminResource($this->resource['company']))->resolve($request),
-            'team' => $this->resource['team'],
-            'verification_documents' => $this->resource['verification_documents'],
+            'team' => collect($this->resource['team'])->map(static fn (object $member): array => [
+                'id' => $member->id,
+                'name' => $member->name,
+                'email' => $member->email,
+                'role' => $member->role,
+                'position' => $member->position,
+                'active' => $member->active,
+            ]),
+            'verification_documents' => CompanyVerificationDocumentResource::collection($this->resource['verification_documents']),
             'history' => $this->resource['history'],
         ];
     }

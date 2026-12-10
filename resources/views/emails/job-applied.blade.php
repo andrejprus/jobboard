@@ -1,27 +1,27 @@
 <x-mail::message>
-# New Job Application Received
+# {{ $mailStrings['title'] }}
 
-Hello {{ $application->job->company->user->name }},
+{{ $mailStrings['greeting'] }}
 
-You have received a new application for the position of **{{ $application->job->title }}**.
+<p>{!! str_replace(':position', '<strong>'.e($application->job->title).'</strong>', e($mailStrings['position'])) !!}</p>
 
-**Applicant Details:**
+**{{ $mailStrings['details'] }}**
 
-- **Name:** {{ $application->user->name }}
+- **{{ $mailStrings['name'] }}** {{ $application->user->name }}
 @if ($candidateEmail)
-- **Email:** {{ $candidateEmail }}
+- **{{ $mailStrings['email'] }}** {{ $candidateEmail }}
 @endif
 
-**Cover Letter:**
+**{{ $mailStrings['coverLetter'] }}**
 
-{{ $application->cover_letter ?? 'No cover letter provided.' }}
+{{ $application->cover_letter ?? $mailStrings['noCoverLetter'] }}
 
-You can view the full application and resume in your dashboard.
+{{ $mailStrings['openInDashboard'] }}
 
 <x-mail::button :url="$dashboardUrl">
-View Application
+{{ $mailStrings['action'] }}
 </x-mail::button>
 
-Thanks,<br>
+{{ $mailStrings['signOff'] }}<br>
 {{ config('app.name') }}
 </x-mail::message>

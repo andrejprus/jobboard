@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Support\Facades\Validator;
 use PhpParser\Node;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
@@ -9,10 +11,13 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\TraitUse;
 use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
+use SanderMuller\FluentValidation\HasFluentRules;
+use SanderMuller\FluentValidation\RuleSet;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 
@@ -24,6 +29,7 @@ $checks = ['controller_inline' => 0, 'requests' => 0, 'fluent_requests' => 0, 'r
 $violations = [];
 $declared = [];
 $referenced = [];
+$validationFactories = [strtolower(RuleSet::class) => 'from', strtolower(Validator::class) => 'make'];
 
 $paths = new AppendIterator;
 foreach (['app', 'routes', 'database/seeders', 'database/factories'] as $directory) {
@@ -37,19 +43,27 @@ foreach ($paths as $file) {
     $path = substr($file->getPathname(), strlen($root) + 1);
     $source = file_get_contents($file->getPathname());
     $isRequest = str_starts_with($path, 'app/Http/Requests/');
-    $checks['requests'] += (int) ($isRequest && str_contains($source, 'extends '));
-    $checks['fluent_requests'] += (int) ($isRequest && str_contains($source, 'HasFluentRules'));
-    $checks['rules'] += (int) str_contains($source, 'implements ValidationRule');
-    $checks['standalone'] += substr_count($source, 'RuleSet::from(') + substr_count($source, 'Validator::make(');
     $statements = $traverser->traverse($parser->parse($source) ?? []);
     foreach ($finder->findInstanceOf($statements, Name\FullyQualified::class) as $reference) {
         $referenced[strtolower($reference->toString())][$path] = true;
     }
-    if ($isRequest || str_starts_with($path, 'app/Rules/')) {
-        foreach ($finder->findInstanceOf($statements, Class_::class) as $class) {
-            if (isset($class->namespacedName)) {
-                $declared[strtolower($class->namespacedName->toString())] = $path;
-            }
+    foreach ($finder->findInstanceOf($statements, Class_::class) as $class) {
+        $checks['rules'] += (int) array_any($class->implements,
+            static fn (Name $interface): bool => $interface->toLowerString() === strtolower(ValidationRule::class));
+
+        if ($isRequest && $class->extends !== null) {
+            $checks['requests']++;
+            $checks['fluent_requests'] += (int) array_any($class->stmts, static fn (Node $node): bool => $node instanceof TraitUse && array_any($node->traits,
+                static fn (Name $trait): bool => $trait->toLowerString() === strtolower(HasFluentRules::class)));
+        }
+        if (isset($class->namespacedName) && ($isRequest || str_starts_with($path, 'app/Rules/'))) {
+            $declared[strtolower($class->namespacedName->toString())] = $path;
+        }
+    }
+    foreach ($finder->findInstanceOf($statements, StaticCall::class) as $call) {
+        if ($call->class instanceof Name && $call->name instanceof Identifier
+            && ($validationFactories[$call->class->toLowerString()] ?? null) === $call->name->toLowerString()) {
+            $checks['standalone']++;
         }
     }
     if (! str_starts_with($path, 'app/Http/Controllers/')) {
@@ -60,7 +74,7 @@ foreach ($paths as $file) {
             return $node->name instanceof Identifier && in_array($node->name->toLowerString(), ['validate', 'validatewithbag'], true);
         }
         if ($node instanceof StaticCall) {
-            return $node->class instanceof Name && $node->class->toLowerString() === 'illuminate\support\facades\validator'
+            return $node->class instanceof Name && $node->class->toLowerString() === strtolower(Validator::class)
                 && $node->name instanceof Identifier && in_array($node->name->toLowerString(), ['make', 'validate'], true);
         }
 

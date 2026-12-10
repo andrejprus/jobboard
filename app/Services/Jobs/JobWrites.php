@@ -2,14 +2,15 @@
 
 namespace App\Services\Jobs;
 
+use App\Enums\Jobs\JobCommand;
 use App\Enums\Jobs\JobStatus;
+use App\Exceptions\ApiProblem;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
-use App\Queries\Jobs\JobQuery;
 use App\Services\Audit\AuditLogger;
-use App\Services\CompanyTeams\CompanyAccess;
 use Closure;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 final readonly class JobWrites
 {
@@ -18,26 +19,33 @@ final readonly class JobWrites
     /**
      * @param  Closure(JobListing): void  $change
      */
-    public function transition(JobListing $job, User $actor, Closure $change): JobListing
+    public function transition(JobListing $job, User $actor, JobCommand $command, Closure $change): JobListing
     {
-        $updated = DB::transaction(function () use ($job, $actor, $change): JobListing {
+        return DB::transaction(function () use ($job, $actor, $command, $change): JobListing {
             $current = $this->lock($job, $actor);
+            $state = $current->lifecycleStatus();
+            $error = match ($command) {
+                JobCommand::Publish => $state === 'archived' ? 'jobboard_validation.job_archive_copy' : 'jobboard_validation.job_extend_before_publication',
+                JobCommand::Extend => $state === 'archived' ? 'jobboard_validation.job_extend_archived' : 'jobs.lifecycle.invalidTransition',
+                default => 'jobs.lifecycle.invalidTransition',
+            };
+            ApiProblem::unless($command->supports($state), 422, $error);
             $change($current);
             $this->save($current, 'job.lifecycle');
 
             return $current;
         }, attempts: 5);
-
-        return $updated->load(JobQuery::RELATIONS);
     }
 
     public function lock(JobListing $job, User $actor, bool $companyWide = false): JobListing
     {
         $current = JobListing::query()->where('company_id', $job->company_id)->lockForUpdate()->findOrFail($job->id);
         $currentActor = $actor->fresh();
-        abort_unless($currentActor && CompanyAccess::allows(
-            $currentActor, $current->company, CompanyAccess::JOBS_MANAGE, $companyWide ? null : $current->id,
-        ), 403);
+        abort_unless($currentActor, 403);
+        Gate::forUser($currentActor)->authorize('update', $current);
+        if ($companyWide) {
+            Gate::forUser($currentActor)->authorize('create', [JobListing::class, $current->company]);
+        }
 
         return $current;
     }

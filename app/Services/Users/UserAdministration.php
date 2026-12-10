@@ -3,6 +3,7 @@
 namespace App\Services\Users;
 
 use App\Enums\Identity\AdminLevel;
+use App\Exceptions\ApiProblem;
 use App\Models\Users\User;
 use Closure;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +29,7 @@ final class UserAdministration
                 Gate::forUser($administrator)->authorize('admin.users.roles');
             }
             abort_if(! $allowsSelf && $administrator->is($account), 403);
-            abort_if($account->account_deleted_at !== null, 409, __('admin_validation.account_deleted'));
+            ApiProblem::when($account->account_deleted_at !== null, 409, 'admin_validation.account_deleted');
 
             $operation($account);
         }, attempts: 3);
@@ -43,6 +44,6 @@ final class UserAdministration
         $anotherOwner = User::query()->where('is_admin', true)->where('admin_level', AdminLevel::Owner->value)
             ->whereNull('blocked_at')->whereKeyNot($target->id)->exists();
 
-        abort_unless($anotherOwner, 409, __('admin_validation.active_owner_required'));
+        ApiProblem::unless($anotherOwner, 409, 'admin_validation.active_owner_required');
     }
 }

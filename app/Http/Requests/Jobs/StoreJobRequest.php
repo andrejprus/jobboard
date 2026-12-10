@@ -4,6 +4,8 @@ namespace App\Http\Requests\Jobs;
 
 use App\Data\Jobs\JobCreationData;
 use App\Queries\JobCategories\NativeReferences;
+use App\Rules\Fields;
+use App\Rules\Jobs\JobFormValidation;
 use App\Rules\Jobs\LegacyJobSkills;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -55,8 +57,7 @@ class StoreJobRequest extends FormRequest
             'company_name' => FluentRule::string()
                 ->required()
                 ->max(255),
-            'description' => FluentRule::string()
-                ->required(),
+            'description' => Fields::text(JobFormValidation::DESCRIPTION_MAX_LENGTH)->required(),
             'location' => FluentRule::string()
                 ->required()
                 ->max(255),

@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Http\Resources\Settings\PublicSettingsResource;
 use App\Models\Settings\PlatformSetting;
-use Illuminate\Http\JsonResponse;
 
 class PlatformPublicSettingsController
 {
-    public function __invoke(): JsonResponse
+    public function __invoke(): PublicSettingsResource
     {
-        return response()->json(['data' => ['maintenance_banner' => PlatformSetting::get('maintenance_banner')]]);
+        return new PublicSettingsResource(PlatformSetting::get('maintenance_banner'));
     }
 }

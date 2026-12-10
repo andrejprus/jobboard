@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources\Applications\Admin;
 
-use App\Services\Applications\ApplicationDocuments;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,10 +13,10 @@ final class ApplicationAdminResource extends JsonResource
             'id' => $this->id,
             'candidate_id' => $this->user_id,
             'job_id' => $this->job_id,
-            'job' => $this->job?->title,
-            'company' => $this->job?->company?->name,
+            'job' => $this->whenLoaded('job', fn ($job) => $job->title, null),
+            'company' => $this->whenLoaded('job', fn ($job) => $job->relationLoaded('company') ? $job->company?->name : null, null),
             'status' => $this->public_status ?? $this->status,
-            'has_resume' => ApplicationDocuments::isResumePath((string) $this->resume_path),
+            'has_resume' => $this->api_has_resume,
             'created_at' => $this->created_at?->toISOString(),
         ];
     }

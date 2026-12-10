@@ -2,6 +2,8 @@
 
 namespace App\Actions\Jobs;
 
+use App\Enums\Jobs\JobCommand;
+
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use App\Services\Jobs\JobPublication;
@@ -13,6 +15,6 @@ final readonly class PublishJob
 
     public function handle(JobListing $job, User $actor): JobListing
     {
-        return $this->writes->transition($job, $actor, JobPublication::publish(...));
+        return $this->writes->transition($job, $actor, JobCommand::Publish, JobPublication::publish(...));
     }
 }

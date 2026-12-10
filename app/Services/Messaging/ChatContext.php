@@ -3,13 +3,15 @@
 namespace App\Services\Messaging;
 
 use App\Models\Applications\Application;
-use App\Models\Messaging\Conversation;
+use App\Models\Companies\Company;
 use App\Models\Interviews\RecruitmentInterview;
+use App\Models\Messaging\Conversation;
 use App\Models\Users\User;
 use App\Services\Applications\Applications;
-use App\Services\CandidateProfiles\CandidateVisibility;
+use App\Services\Settings\CandidateVisibility;
 use App\Services\CandidateProfiles\ProfileAssets;
 use App\Services\CompanyTeams\CompanyAccess;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Collection as SupportCollection;
 
@@ -37,10 +39,9 @@ final class ChatContext
         $contact = ChatAccess::contact($actor, $conversation);
         $company = $conversation->jobListing?->company ?? $conversation->company;
         $avatar = null;
-        if ($actor->isEmployer() && $company && CompanyAccess::allows($actor, $company, CompanyAccess::CANDIDATES_SEARCH)
-            && CandidateVisibility::allows($contact, $company)) {
-            $value = ProfileAssets::avatarUrl($contact->careerProfile?->data ?? [], $contact->id, 'employer', $company->id);
-            $avatar = str_starts_with($value ?? '', '/api/v1/employer/') ? $value : self::safeUrl($value);
+        if ($actor->isEmployer() && $company && CompanyAccess::allows($actor, $company, CompanyAccess::CANDIDATES_SEARCH)) {
+            $profile = self::visibleAvatars($company)->whereKey($contact->id)->toBase()->first();
+            $avatar = self::avatar((array) $profile, $contact->id, $company->id);
         } elseif ($actor->isSeeker()) {
             $avatar = self::safeUrl($company?->logo);
         }
@@ -49,7 +50,7 @@ final class ChatContext
     }
 
     /**
-     * Resolve permitted avatars once per company in the visible inbox.
+     * Resolve avatars in one batched statement for the visible inbox page.
      *
      * @param  SupportCollection<int, Conversation>  $conversations
      * @return array<int, array>
@@ -60,27 +61,64 @@ final class ChatContext
             return $conversations->mapWithKeys(fn (Conversation $thread) => [$thread->id => self::contact($actor, $thread)])->all();
         }
 
-        $companyFor = fn (Conversation $thread) => $thread->jobListing?->company ?? $thread->company;
+        $companyFor = static fn (Conversation $thread) => $thread->jobListing?->company ?? $thread->company;
+        $threadsByCompany = $conversations->groupBy(static fn (Conversation $thread) => $companyFor($thread)?->id);
+        $avatars = self::inboxAvatars($actor, $threadsByCompany, $companyFor);
         $contacts = [];
-        foreach ($conversations->groupBy(fn (Conversation $thread) => $companyFor($thread)?->id) as $threads) {
+        foreach ($threadsByCompany as $threads) {
             $company = $companyFor($threads->first());
-            $visible = collect();
-            if ($company && CompanyAccess::allows($actor, $company, CompanyAccess::CANDIDATES_SEARCH)) {
-                $visible = CandidateVisibility::query($company)->whereKey($threads->pluck('seeker_id')->unique()->all())
-                    ->with('careerProfile')->get(['users.id'])->keyBy('id');
-            }
             foreach ($threads as $thread) {
                 $contact = $thread->seeker;
-                $profile = $visible->get($contact->id)?->careerProfile;
-                $avatar = $profile ? ProfileAssets::avatarUrl($profile->data, $contact->id, 'employer', $company->id) : null;
+                $profile = $company ? $avatars->get($company->id)?->get($contact->id) : null;
                 $contacts[$thread->id] = [
                     ...$contact->only(['id', 'name']),
-                    'avatar_url' => str_starts_with($avatar ?? '', '/api/v1/employer/') ? $avatar : self::safeUrl($avatar),
+                    'avatar_url' => $profile ? self::avatar((array) $profile, $contact->id, $company->id) : null,
                 ];
             }
         }
 
         return $contacts;
+    }
+
+    private static function inboxAvatars(User $actor, SupportCollection $threadsByCompany, \Closure $companyFor): SupportCollection
+    {
+        $ids = $threadsByCompany->keys()->filter()->values()->all();
+        if ($ids === []) {
+            return collect();
+        }
+
+        $permitted = CompanyAccess::permittedCompanyIds($actor, CompanyAccess::CANDIDATES_SEARCH)
+            ->whereIntegerInRaw('companies.id', $ids)->pluck('companies.id');
+        $visible = null;
+        foreach ($permitted as $id) {
+            $threads = $threadsByCompany->get($id);
+            $query = self::visibleAvatars($companyFor($threads->first()))
+                ->whereIntegerInRaw('users.id', $threads->pluck('seeker_id')->unique()->all())
+                ->selectRaw('? as company_id', [$id])->toBase();
+            if ($visible === null) {
+                $visible = $query;
+            } else {
+                $visible->unionAll($query);
+            }
+        }
+
+        return $visible === null ? collect() : $visible->get()->groupBy('company_id')
+            ->map(static fn (SupportCollection $profiles) => $profiles->keyBy('id'));
+    }
+
+    /** @return Builder<User> */
+    private static function visibleAvatars(Company $company): Builder
+    {
+        return CandidateVisibility::whereField(CandidateVisibility::query($company), 'avatar', $company)
+            ->join('candidate_profiles', 'candidate_profiles.user_id', '=', 'users.id')
+            ->select('users.id', 'candidate_profiles.data->avatar as avatar', 'candidate_profiles.data->avatar_path as avatar_path');
+    }
+
+    private static function avatar(array $profile, int $contactId, int $companyId): ?string
+    {
+        $url = ProfileAssets::avatarUrl($profile, $contactId, 'employer', $companyId);
+
+        return str_starts_with($url ?? '', '/api/v1/employer/') ? $url : self::safeUrl($url);
     }
 
     private static function application(User $actor, Conversation $conversation): ?array
@@ -90,14 +128,16 @@ final class ChatContext
             return null;
         }
 
-        $record = Application::query()->where('job_id', $job->id)->where('user_id', $conversation->seeker_id)->first();
+        $record = Application::query()->where('job_id', $job->id)->where('user_id', $conversation->seeker_id)
+            ->first(['id', 'status', 'withdrawn_at', 'created_at', 'updated_at']);
         if ($record === null) {
             return null;
         }
         $record->setRelation('job', $job);
         Applications::attachHistory(new Collection([$record]));
         $interviews = RecruitmentInterview::query()->where('company_id', $job->company_id)->where('application_id', $record->id)
-            ->orderByDesc('starts_at')->limit(15)->get()->map(fn (RecruitmentInterview $item) => [
+            ->orderByDesc('starts_at')->limit(15)->get(['id', 'timezone', 'format', 'status', 'starts_at', 'ends_at'])
+            ->map(fn (RecruitmentInterview $item) => [
                 ...$item->only(['id', 'timezone', 'format', 'status']),
                 'starts_at' => $item->starts_at->toIso8601String(),
                 'ends_at' => $item->ends_at->toIso8601String(),

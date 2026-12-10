@@ -16,7 +16,7 @@ final class AddResumeVersion
         abort_unless($candidate->isSeeker() && ! $candidate->isBlocked(), 403);
         abort_unless($candidate->id === $resume->user_id, 404);
 
-        return $this->versions->write($candidate->id, $document,
+        return $this->versions->write($candidate->id, $document, $resume->language,
             fn () => Resume::query()->where('user_id', $candidate->id)->lockForUpdate()->findOrFail($resume->id),
             $retryKey,
             $resume->id,

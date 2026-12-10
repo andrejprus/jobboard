@@ -88,6 +88,7 @@ export function respondByUrl(mockFn, table) {
 }
 
 export function makeJob(overrides = {}) {
+    const postedAt = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
     return {
         id: 42,
         title: 'Senior Laravel Developer',
@@ -96,8 +97,8 @@ export function makeJob(overrides = {}) {
         location: 'Remote',
         salary_range: '$100k - $120k',
         status: 'active',
-        created_at: '2 hours ago',
-        posted_at: '2026-12-09T08:00:00+00:00',
+        created_at: postedAt,
+        posted_at: postedAt,
         company: { id: 11, name: 'Acme Corp', slug: 'acme-corp', logo: null, website: 'https://acme.example', description: 'We make anvils.' },
         category: 'Engineering',
         category_id: 1,

@@ -1,0 +1,74 @@
+<script setup>
+import { ref, watch } from 'vue';
+import { useLanguageStore } from '@/stores/language';
+import { revokeCompanyInvitation } from '@/modules/companies/api';
+import { formatDate, panel, useOperation, useWorkspaceData } from '@/composables/employerWorkspace';
+import WorkspacePagination from '@/components/navigation/WorkspacePagination.vue';
+import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
+import OperationNotice from '@/components/feedback/OperationNotice.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+
+const props = defineProps({ revision: { type: Number, required: true } });
+const { text: t } = useLanguageStore();
+const invitationPage = ref(1);
+const historyPage = ref(1);
+const invitations = useWorkspaceData('/team/invitations', { filters: () => ({ page: invitationPage.value }) });
+const history = useWorkspaceData('/team/history', { filters: () => ({ page: historyPage.value }) });
+const { saving, notice, problem, submit } = useOperation();
+const statuses = {
+    pending: 'employer.team.pending', accepted: 'employer.team.accepted', revoked: 'employer.team.revoked', expired: 'employer.team.expired',
+};
+const actions = {
+    'team.added': 'employer.ui.team-membership-saved', 'team.invited': 'employer.team.invitedEvent',
+    'team.invitation_revoked': 'employer.team.revokedEvent', 'team.invitation_accepted': 'employer.team.acceptedEvent',
+    'team.updated': 'employer.team.updatedEvent', 'team.ownership_transferred': 'employer.team.ownerEvent',
+};
+
+watch(() => props.revision, () => {
+    invitations.load();
+    history.load();
+});
+
+function revoke(invitation) {
+    submit(async () => {
+        await revokeCompanyInvitation(invitation.id, { params: invitations.params.value });
+        await Promise.all([invitations.load(), history.load()]);
+    }, t('employer.team.revokedEvent'));
+}
+</script>
+
+<template>
+  <div class="grid gap-5 lg:grid-cols-2">
+    <section :class="panel" class="space-y-3">
+      <h2 class="text-section-heading font-semibold">{{ t('employer.team.invitations') }}</h2>
+      <WorkspaceStatus :loading="invitations.loading.value" :error="invitations.error.value" @retry="invitations.load">
+        <p v-if="!invitations.data.value?.length" class="text-secondary">{{ t('employer.team.noInvitations') }}</p>
+        <ul v-else class="divide-y divide-subtle">
+          <li v-for="invitation in invitations.data.value" :key="invitation.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
+            <div class="min-w-0 wrap-anywhere">
+              <p class="font-medium">{{ invitation.email }}</p>
+              <p class="text-sm text-secondary">{{ t(statuses[invitation.status]) }} · {{ formatDate(invitation.expires_at) }}</p>
+            </div>
+            <UiButton v-if="invitation.status === 'pending'" variant="secondary" :disabled="saving" @click="revoke(invitation)">{{ t('employer.team.revoke') }}</UiButton>
+          </li>
+        </ul>
+        <WorkspacePagination :page="invitations.meta.value.current_page ?? invitationPage" :last-page="invitations.meta.value.last_page" @page="invitationPage = $event" />
+        <OperationNotice :notice="notice" :problem="problem" />
+      </WorkspaceStatus>
+    </section>
+    <section :class="panel" class="space-y-3">
+      <h2 class="text-section-heading font-semibold">{{ t('employer.team.history') }}</h2>
+      <WorkspaceStatus :loading="history.loading.value" :error="history.error.value" @retry="history.load">
+        <p v-if="!history.data.value?.length" class="text-secondary">{{ t('employer.team.noHistory') }}</p>
+        <ol v-else class="divide-y divide-subtle">
+          <li v-for="entry in history.data.value" :key="entry.id" class="wrap-anywhere py-2">
+            <p class="font-medium">{{ t(actions[entry.action] ?? 'employer.team.updatedEvent') }}</p>
+            <p v-if="entry.subject" class="text-sm text-strong">{{ entry.subject }}</p>
+            <p class="text-sm text-secondary">{{ [entry.actor, formatDate(entry.created_at)].filter(Boolean).join(' · ') }}</p>
+          </li>
+        </ol>
+        <WorkspacePagination :page="history.meta.value.current_page ?? historyPage" :last-page="history.meta.value.last_page" @page="historyPage = $event" />
+      </WorkspaceStatus>
+    </section>
+  </div>
+</template>

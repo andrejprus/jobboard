@@ -3,9 +3,11 @@
 namespace App\Notifications\Applications;
 
 use App\Models\Applications\Application;
-use App\Services\CandidateProfiles\CandidateVisibility;
+use App\Services\Settings\CandidateVisibility;
+use App\Services\Localization\ManagedLanguage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -14,11 +16,14 @@ class JobAppliedMail extends Mailable
 {
     use Queueable, SerializesModels;
 
+    private array $localizedStrings = [];
+
     /**
      * Create a new message instance.
      */
     public function __construct(public Application $application)
     {
+        $this->locale($application->job->company->user->preferred_locale ?? app()->getLocale());
     }
 
     /**
@@ -27,7 +32,7 @@ class JobAppliedMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'New Job Application: '.$this->application->job->title,
+            subject: $this->localizedStrings()['subject'],
         );
     }
 
@@ -39,14 +44,16 @@ class JobAppliedMail extends Mailable
         $application = $this->application;
         $candidate = $application->user;
         $company = $application->job->company;
-        $emailAllowed = ($candidate->settings?->data['show_contact_to_employers'] ?? false)
-            && CandidateVisibility::allows($candidate, $company);
+        $email = CandidateVisibility::allows($candidate, $company, 'email')
+            ? (($candidate->careerProfile()->value('data') ?? [])['contact_email'] ?? $candidate->email)
+            : null;
+        $this->with('mailStrings', $this->localizedStrings());
 
         return new Content(
             markdown: 'emails.job-applied',
             with: [
                 'dashboardUrl' => rtrim((string) config('app.frontend_url'), '/').'/employer/applications/'.$application->id.'?company_id='.$company->id,
-                'candidateEmail' => $emailAllowed ? $candidate->email : null,
+                'candidateEmail' => $email,
             ],
         );
     }
@@ -54,10 +61,35 @@ class JobAppliedMail extends Mailable
     /**
      * Get the attachments for the message.
      *
-     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
+     * @return array<int, Attachment>
      */
     public function attachments(): array
     {
         return [];
+    }
+
+    private function localizedStrings(): array
+    {
+        $locale = $this->locale ?? app()->getLocale();
+        if (isset($this->localizedStrings[$locale])) {
+            return $this->localizedStrings[$locale];
+        }
+
+        $translator = app(ManagedLanguage::class)->translatorFor($locale);
+
+        return $this->localizedStrings[$locale] = [
+            'subject' => $translator->get('notifications.application.subject', ['position' => $this->application->job->title]),
+            'title' => $translator->get('notifications.application.title'),
+            'greeting' => $translator->get('notifications.application.greeting', ['name' => $this->application->job->company->user->name]),
+            'position' => $translator->get('notifications.application.position', ['position' => ':position']),
+            'details' => $translator->get('notifications.application.details'),
+            'name' => $translator->get('notifications.application.name'),
+            'email' => $translator->get('notifications.application.email'),
+            'coverLetter' => $translator->get('notifications.application.cover_letter'),
+            'noCoverLetter' => $translator->get('notifications.application.no_cover_letter'),
+            'openInDashboard' => $translator->get('notifications.application.open_in_dashboard'),
+            'action' => $translator->get('notifications.application.action'),
+            'signOff' => $translator->get('notifications.application.sign_off'),
+        ];
     }
 }

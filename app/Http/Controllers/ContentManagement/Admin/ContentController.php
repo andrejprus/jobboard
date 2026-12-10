@@ -7,18 +7,16 @@ use App\Http\Requests\ContentManagement\SavePlatformContentRequest;
 use App\Http\Requests\ContentManagement\ShowPlatformContentRequest;
 use App\Http\Requests\Support\PageRequest;
 use App\Http\Resources\ContentManagement\PlatformContentResource;
+use App\Http\Resources\ContentManagement\PublishedPlatformContentResource;
+use App\Http\Resources\Support\CompactPageCollection;
 use App\Queries\ContentManagement\PlatformContent;
 use Illuminate\Http\JsonResponse;
 
 final class ContentController
 {
-    public function index(PageRequest $request, PlatformContent $content): JsonResponse
+    public function index(PageRequest $request, PlatformContent $content): CompactPageCollection
     {
-        $entries = $content->paginate($request->pageNumber());
-
-        return response()->json(['data' => PlatformContentResource::collection($entries->items())->resolve($request), 'meta' => [
-            'current_page' => $entries->currentPage(), 'last_page' => $entries->lastPage(), 'total' => $entries->total(),
-        ]]);
+        return new CompactPageCollection($content->paginate($request->pageNumber()), PlatformContentResource::class);
     }
 
     public function update(SavePlatformContentRequest $request, string $slug, string $locale, SavePlatformContent $content): PlatformContentResource
@@ -30,6 +28,6 @@ final class ContentController
     {
         $entry = $content->published($slug, $request->validated('locale'));
 
-        return (new PlatformContentResource($entry))->response()->header('Content-Language', $entry->locale);
+        return (new PublishedPlatformContentResource($entry))->response()->header('Content-Language', $entry->locale);
     }
 }

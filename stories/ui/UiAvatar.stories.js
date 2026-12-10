@@ -16,6 +16,7 @@ export const Sizes = {
             <UiAvatar name="Tomás García" />
             <UiAvatar name="Ольга Соколова" size="lg" />
             <UiAvatar name="合同会社東京" size="xl" initials="東" />
+            <UiAvatar name="Rūta Žemaitė" size="2xl" />
         </UiStack>
     `),
 };

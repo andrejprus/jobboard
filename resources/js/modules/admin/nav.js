@@ -27,6 +27,7 @@ export const navSections = [
             { id: 'geography', icon: 'website', label: 'Geography', to: '/admin/geography', status: 'ready', ability: 'admin.references' },
             { id: 'translations', icon: 'languages', label: 'Translations', to: '/admin/translations', status: 'ready', ability: 'admin.languages' },
             { id: 'content', icon: 'documents', label: 'Content', to: '/admin/content', status: 'ready', ability: 'admin.moderation' },
+            { id: 'contact-messages', icon: 'email', label: 'Contact messages', to: '/admin/contact-messages', status: 'ready', ability: 'admin.moderation' },
         ],
     },
     {

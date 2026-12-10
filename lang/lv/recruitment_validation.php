@@ -2,6 +2,7 @@
 
 return [
     'pipeline' => [
+        'closing_reason' => 'Izvēlieties aktīvu iemeslu slēgtam vai noraidītam pieteikumam.',
         'first_stage' => 'Pirmajā posmā pieteikumam jābūt statusā “Nosūtīts”.',
         'stage_in_use' => 'Pirms posma dzēšanas pārvietojiet visus kandidātus no šī posma.',
         'unknown_stage' => 'Izvēlieties šim uzņēmumam konfigurētu posmu.',
@@ -25,6 +26,10 @@ return [
         'candidate_visibility' => 'Kandidāts nav devis uzņēmumam piekļuvi šim profilam.',
     ],
     'team' => [
+        'department' => 'Izvēlētajā uzņēmumā šī nodaļa nav pieejama.',
+        'pending_invitation' => 'Šim kontam jau ir aktīvs uzaicinājums.',
+        'invitation_unavailable' => 'Šis uzaicinājums vairs nav pieejams.',
+        'transfer_target' => 'Izvēlieties aktīvu administratoru ar verificētu e-pasta adresi.',
         'employer_email' => 'Norādiet cita aktīva darba devēja konta e-pasta adresi.',
         'duplicate_member' => 'Šis konts jau ir uzņēmuma komandas dalībnieks.',
         'permissions' => 'Jūs nevarat deleģēt šīs atļaujas.',

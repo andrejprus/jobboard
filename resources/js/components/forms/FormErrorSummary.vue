@@ -1,17 +1,18 @@
 <script setup>
+import { useLanguageStore } from '@/stores/language';
 import { computed, nextTick, ref, useId, watch } from 'vue';
-import './forms.css';
 import { validationFieldId } from './validationErrors';
 
 const props = defineProps({
     errors: { type: [Array, Object], default: () => [] },
     fieldIds: { type: Object, default: () => ({}) },
-    title: { type: String, default: 'Check the following fields' },
+    title: String,
     focusOnError: Boolean,
 });
 
 const heading = ref(null);
 const id = useId();
+const { text: t } = useLanguageStore();
 const messages = computed(() => {
     if (Array.isArray(props.errors)) {
         return props.errors.map((entry) => typeof entry === 'string' ? { message: entry } : entry)
@@ -39,7 +40,7 @@ function focusField(event, targetId) {
 
 <template>
     <section v-if="messages.length" class="form-summary" role="alert" :aria-labelledby="id">
-        <h2 :id="id" ref="heading" tabindex="-1" class="form-label"><slot name="title">{{ title }}</slot></h2>
+        <h2 :id="id" ref="heading" tabindex="-1" class="form-label"><slot name="title">{{ title ?? t('auth.failure.validation') }}</slot></h2>
         <ul>
             <li v-for="(entry, index) in messages" :key="index">
                 <a v-if="entry.id" :href="`#${encodeURIComponent(entry.id)}`" @click="focusField($event, entry.id)">{{ entry.message }}</a>

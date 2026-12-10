@@ -3,6 +3,9 @@ import { RouterLink, RouterView } from 'vue-router';
 import LanguageSelect from '@/components/navigation/LanguageSelect.vue';
 import SkipLink from '@/components/navigation/SkipLink.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
+import { useLanguageStore } from '@/stores/language';
+
+const { text: t } = useLanguageStore();
 </script>
 
 <template>
@@ -12,7 +15,7 @@ import UiIcon from '@/components/icons/UiIcon.vue';
       <div class="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <RouterLink to="/" class="workspace-action inline-flex items-center gap-2 font-semibold">
           <UiIcon name="jobs" size="navigation" class="text-primary" />
-          Job Board
+          {{ t('common.brand.name') }}
         </RouterLink>
         <LanguageSelect />
       </div>

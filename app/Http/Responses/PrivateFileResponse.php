@@ -7,6 +7,18 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class PrivateFileResponse
 {
+    public static function inline(string $path, string $mime): StreamedResponse
+    {
+        $disk = Storage::disk('local');
+        abort_unless($disk->exists($path), 404);
+
+        return $disk->response($path, headers: [
+            'Content-Type' => $mime,
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
     public static function download(
         string $path,
         string $filename,

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Jobs;
 
+use App\Http\Resources\Support\ApiDate;
 use App\Services\Jobs\JobDrafts;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -15,7 +16,7 @@ final class JobDraftListResource extends JsonResource
         return [
             'id' => $draft->id, 'company_id' => $draft->company_id, 'job_id' => $draft->job_id,
             'title' => JobDrafts::data($draft)['title'] ?? null,
-            'updated_at' => $draft->updated_at, 'revision' => $draft->revision,
+            'updated_at' => ApiDate::iso($draft->updated_at), 'revision' => $draft->revision,
         ];
     }
 }

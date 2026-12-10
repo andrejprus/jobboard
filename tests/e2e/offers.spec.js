@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { signIn } from './helpers';
 import { anonymousJob, jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
 
-test('company sends an approved job offer and the applicant accepts it on mobile', async ({ page, browser, request, baseURL }) => {
+test('company sends an approved offer and the applicant accepts it from the mobile dashboard', async ({ page, browser, request, baseURL }) => {
     const vacancy = 'Offer Workflow Browser Vacancy';
     const title = 'Platform Engineer Offer';
     const terms = 'Permanent role with a flexible schedule and an agreed start date.';
@@ -14,8 +14,9 @@ test('company sends an approved job offer and the applicant accepts it on mobile
     const candidate = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 } });
     try {
         const applicant = await candidate.newPage();
-        await signIn(applicant, 'seeker', `/jobs/${published.slug}`);
+        await signIn(applicant, 'seeker', `/jobs/${published.slug}#apply`);
         const applied = responseFor(applicant, 'POST', `/api/v1/candidate/jobs/${job.id}/apply`);
+        await applicant.getByRole('checkbox', { name: 'I confirm that these details can be sent to this employer.' }).check();
         await applicant.getByRole('button', { name: 'Submit application' }).click();
         const { application } = await jsonFrom(await applied, 201);
         await page.goto(`/employer/applications/${application.id}`);
@@ -41,19 +42,41 @@ test('company sends an approved job offer and the applicant accepts it on mobile
         await page.getByRole('alertdialog').getByRole('button', { name: 'Confirm' }).click();
         await expect(page.getByText('Awaiting response', { exact: true })).toBeVisible();
 
-        await applicant.reload();
+        await applicant.goto('/candidate');
+        const main = applicant.getByRole('main');
+        const offer = main.getByRole('link', { name: title, exact: true });
+        await expect(offer).toBeVisible();
+        await expect(main.getByRole('link', { name: /offers awaiting response/i })).toBeVisible();
+        await expect(main.getByRole('heading', { name: 'Notifications' })).toBeVisible();
+        await expect(main.getByText('New job offer', { exact: true })).toBeVisible();
+        for (const stage of ['dashboard', 'offer']) {
+            if (stage === 'offer') {
+                await offer.click();
+                await expect(applicant).toHaveURL(/\/candidate\/offers\?offer_id=\d+$/);
+                await expect(main.locator('.rich-text strong')).toHaveText(terms);
+            }
+            const axe = await new AxeBuilder({ page: applicant }).include('main')
+                .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+            expect(axe.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
+        }
+        const offerUrl = applicant.url();
+        await applicant.goto('/candidate/applications');
         await applicationCard.getByRole('button', { name: 'Job offers' }).click();
-        await expect(applicationCard.getByRole('heading', { name: title })).toBeVisible();
-        await expect(applicationCard.locator('.rich-text strong')).toHaveText(terms);
-        const axe = await new AxeBuilder({ page: applicant }).include(`#offers-${application.id}`)
-            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-        expect(axe.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
         await applicationCard.getByRole('button', { name: 'Accept offer' }).focus();
         await applicant.keyboard.press('Enter');
         await applicant.getByRole('alertdialog').getByRole('button', { name: 'Confirm' }).click();
-        await expect(applicationCard.getByText('Offer accepted', { exact: true })).toBeVisible();
-        await expect(applicationCard.getByText('Response saved.')).toBeVisible();
-        await expect(applicationCard.getByRole('button', { name: 'Accept offer' })).toHaveCount(0);
+        await expect(main.getByText('Response saved.')).toBeVisible();
+        await expect(main.getByRole('button', { name: 'Accept offer' })).toHaveCount(0);
+        await expect(applicationCard.getByTestId('status-badge').filter({ hasText: /^Offer accepted$/ })).toBeVisible();
+        await expect(applicationCard.getByRole('button', { name: 'Withdraw application' })).toHaveCount(0);
+        await applicant.goto(offerUrl);
+        await main.getByRole('link', { name: 'All job offers', exact: true }).click();
+        await expect(main.getByRole('link', { name: title, exact: true })).toBeVisible();
+        await expect(main.getByText('Accepted', { exact: true }).first()).toBeVisible();
+        await applicant.getByRole('button', { name: 'More', exact: true }).click();
+        await applicant.getByRole('link', { name: 'Statistics', exact: true }).click();
+        await expect(applicant).toHaveURL('/candidate/statistics');
+        await expect(main.getByText('Resume previews', { exact: true })).toBeVisible();
         const layout = await applicant.locator('body').evaluate((body) => ({
             width: body.scrollWidth,
             overflowing: [...body.querySelectorAll('*')]

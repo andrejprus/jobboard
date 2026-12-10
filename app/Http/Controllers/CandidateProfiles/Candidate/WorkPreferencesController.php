@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\CandidateProfiles\Candidate;
 
 use App\Http\Requests\CandidateProfiles\UpdateWorkPreferencesRequest;
+use App\Http\Resources\CandidateProfiles\Candidate\WorkPreferencesResource;
 use App\Services\CandidateProfiles\WorkPreferences;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ final class WorkPreferencesController
 
     private function response(array $data): JsonResponse
     {
-        return response()->json(['data' => $data, 'places' => $this->preferences->places($data)])
+        return (new WorkPreferencesResource($data, $this->preferences->places($data)))->response()
             ->header('Cache-Control', 'no-store');
     }
 }

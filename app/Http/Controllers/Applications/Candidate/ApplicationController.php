@@ -19,6 +19,11 @@ final class ApplicationController
         );
     }
 
+    public function show(Request $request, CandidateApplications $applications, int $id): ApplicationResource
+    {
+        return new ApplicationResource($applications->detail($request->user(), $id));
+    }
+
     public function withdraw(Request $request, WithdrawApplication $withdraw, int $id): ApplicationResource
     {
         $application = $withdraw->handle($request->user(), $id);

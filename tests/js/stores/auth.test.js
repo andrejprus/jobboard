@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { useAuthStore } from '@/stores/auth';
-import api from '@/services/api';
+import api from '@/api/client';
 import { httpError, networkError, seeker, employer } from '../helpers';
 
-vi.mock('@/services/api', async (importOriginal) => ({
+vi.mock('@/api/client', async (importOriginal) => ({
     ...(await importOriginal()),
     default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }));
@@ -90,7 +90,7 @@ describe('auth store', () => {
             await auth.login({ email: 'sam@example.com', password: 'secret' });
 
             expect(api.get).toHaveBeenCalledWith('/sanctum/csrf-cookie', { baseURL: '' });
-            expect(api.post).toHaveBeenCalledWith('/v1/account/login', { email: 'sam@example.com', password: 'secret' });
+            expect(api.post).toHaveBeenCalledWith('/v1/auth/login', { email: 'sam@example.com', password: 'secret' });
             expect(api.get.mock.invocationCallOrder[0]).toBeLessThan(api.post.mock.invocationCallOrder[0]);
             expect(auth.user).toEqual(seeker);
             expect(auth.isAuthenticated).toBe(true);
@@ -177,7 +177,7 @@ describe('auth store', () => {
             await auth.register('employer', form);
 
             expect(api.get).toHaveBeenCalledWith('/sanctum/csrf-cookie', { baseURL: '' });
-            expect(api.post).toHaveBeenCalledWith('/v1/account/register/employer', form);
+            expect(api.post).toHaveBeenCalledWith('/v1/auth/register/employer', form);
             expect(auth.user).toEqual(employer);
             expect(auth.isAuthenticated).toBe(true);
         });
@@ -206,7 +206,7 @@ describe('auth store', () => {
 
             await auth.logout();
 
-            expect(api.post).toHaveBeenCalledWith('/logout');
+            expect(api.post).toHaveBeenCalledWith('/v1/auth/logout');
             expect(auth.user).toBeNull();
             expect(auth.isAuthenticated).toBe(false);
         });

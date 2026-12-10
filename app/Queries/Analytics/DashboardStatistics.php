@@ -71,13 +71,7 @@ final class DashboardStatistics
             $reports->where('reports.created_at', '>=', $start);
         }
 
-        $byCabinet = (clone $users)->selectRaw("CASE WHEN users.is_admin THEN 'admin' ELSE users.role END AS role, COUNT(*) AS total")
-            ->groupByRaw('1')->pluck('total', 'role');
-        $registrations = [];
-
-        foreach (['today', 'week', 'month', 'year'] as $period) {
-            $registrations[$period] = (clone $users)->where('users.created_at', '>=', $this->start($period, $now))->count();
-        }
+        [$accounts, $registrations] = $this->accountTotals($users, $now);
 
         $months = [];
         $cursor = $now->copy()->startOfMonth()->subMonths(5);
@@ -86,15 +80,12 @@ final class DashboardStatistics
             ->groupBy('bucket')->pluck('total', 'bucket');
 
         for ($i = 0; $i < 6; $i++) {
-            $months[] = ['label' => $cursor->format('M'), 'value' => (int) ($monthlyCounts[$cursor->format('Y-m')] ?? 0)];
+            $months[] = ['label' => $cursor->toDateString(), 'value' => (int) ($monthlyCounts[$cursor->format('Y-m')] ?? 0)];
             $cursor->addMonth();
         }
 
-        $openJobs = (clone $jobs)->whereNull('archived_at')->where('is_draft', false)->whereNull('paused_at')->where('status', 'active');
+        $jobTotals = $this->jobTotals($jobs, $now);
         $submitted = (clone $applications)->whereNotNull('resume_path')->count();
-        $meanClosure = (clone $jobs)->whereNotNull('closed_at')
-            ->whereRaw('closed_at >= COALESCE(published_at, created_at)')
-            ->selectRaw('AVG(julianday(closed_at) - julianday(COALESCE(published_at, created_at))) AS days')->value('days');
 
         $hireIds = Schema::hasTable('recruitment_stage_transitions')
             ? DB::table('recruitment_stage_transitions')->where('public_status', 'hired')
@@ -108,22 +99,12 @@ final class DashboardStatistics
 
         return [
             'metrics' => [
-                'users' => (clone $users)->count(),
-                'candidates' => (int) ($byCabinet['seeker'] ?? 0),
-                'employers' => (int) ($byCabinet['employer'] ?? 0),
-                'users_active' => (clone $users)->whereNull('blocked_at')->count(),
-                'users_blocked' => (clone $users)->whereNotNull('blocked_at')->count(),
+                ...$accounts,
                 'companies' => (clone $companies)->count(),
                 'companies_pending' => (clone $companies)->leftJoin('company_admin_reviews', 'company_admin_reviews.company_id', '=', 'companies.id')
                     ->whereNull('verified_at')
                     ->where(fn (Builder $q) => $q->whereNull('company_admin_reviews.status')->orWhereIn('company_admin_reviews.status', ['pending', 'documents_requested']))->count(),
-                'jobs_active' => (clone $openJobs)->where('moderation_status', 'approved')
-                    ->where(fn (Builder $q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', $now))->count(),
-                'jobs_closed' => (clone $jobs)->whereNull('archived_at')->whereNull('paused_at')->where('is_draft', false)->where('status', 'closed')->count(),
-                'jobs_expired' => (clone $openJobs)->where('expires_at', '<=', $now)->count(),
-                'jobs_archived' => (clone $jobs)->whereNotNull('archived_at')->count(),
-                'jobs_draft' => (clone $jobs)->whereNull('archived_at')->where('is_draft', true)->count(),
-                'jobs_paused' => (clone $jobs)->whereNull('archived_at')->where('is_draft', false)->whereNotNull('paused_at')->count(),
+                ...$jobTotals,
                 'applications' => (clone $applications)->count(),
                 'submitted_resumes' => $submitted,
                 'managed_resumes' => Schema::hasTable('candidate_resumes')
@@ -131,7 +112,6 @@ final class DashboardStatistics
                         ->when($start, fn (Builder $q) => $q->where('created_at', '>=', $start))->count()
                     : null,
                 'hires' => $totalHires,
-                'average_days_to_close' => $meanClosure === null ? null : round((float) $meanClosure, 1),
                 'reports_open' => $reports->where('status', 'open')->count(),
             ],
             'registrations' => $registrations,
@@ -141,6 +121,49 @@ final class DashboardStatistics
             'countries' => $this->group(clone $jobs, 'job_listings.country'),
             'cities' => $this->group(clone $jobs, 'job_listings.city'),
             'languages' => $profilesAvailable ? $this->group(clone $users, "json_extract(candidate_profiles.data, '$.locale')") : [],
+        ];
+    }
+
+    private function accountTotals(Builder $users, Carbon $now): array
+    {
+        $summary = (clone $users)->selectRaw("
+            COUNT(*) AS users,
+            COUNT(CASE WHEN COALESCE(users.is_admin, 0) = 0 AND users.role = 'seeker' THEN 1 END) AS candidates,
+            COUNT(CASE WHEN COALESCE(users.is_admin, 0) = 0 AND users.role = 'employer' THEN 1 END) AS employers,
+            COUNT(CASE WHEN users.blocked_at IS NULL THEN 1 END) AS users_active,
+            COUNT(users.blocked_at) AS users_blocked
+        ");
+        $periods = ['today', 'week', 'month', 'year'];
+        foreach ($periods as $period) {
+            $summary->selectRaw("COUNT(CASE WHEN users.created_at >= ? THEN 1 END) AS {$period}", [$this->start($period, $now)]);
+        }
+
+        $totals = array_map('intval', (array) $summary->first());
+        $registrations = array_intersect_key($totals, array_flip($periods));
+
+        return [array_diff_key($totals, $registrations), $registrations];
+    }
+
+    private function jobTotals(Builder $jobs, Carbon $now): array
+    {
+        $normal = 'archived_at IS NULL AND paused_at IS NULL AND is_draft = 0';
+        $active = "{$normal} AND status = 'active'";
+        $totals = (clone $jobs)->selectRaw("
+            COUNT(CASE WHEN {$active} AND moderation_status = 'approved' AND (expires_at IS NULL OR expires_at > ?) THEN 1 END) AS jobs_active,
+            COUNT(CASE WHEN {$normal} AND status = 'closed' THEN 1 END) AS jobs_closed,
+            COUNT(CASE WHEN {$active} AND expires_at <= ? THEN 1 END) AS jobs_expired,
+            COUNT(archived_at) AS jobs_archived,
+            COUNT(CASE WHEN archived_at IS NULL AND is_draft = 1 THEN 1 END) AS jobs_draft,
+            COUNT(CASE WHEN archived_at IS NULL AND is_draft = 0 AND paused_at IS NOT NULL THEN 1 END) AS jobs_paused,
+            AVG(CASE WHEN closed_at >= COALESCE(published_at, created_at)
+                THEN julianday(closed_at) - julianday(COALESCE(published_at, created_at)) END) AS average_days
+        ", [$now, $now])->first();
+        $data = (array) $totals;
+        unset($data['average_days']);
+
+        return [
+            ...array_map('intval', $data),
+            'average_days_to_close' => $totals->average_days === null ? null : round((float) $totals->average_days, 1),
         ];
     }
 

@@ -1,17 +1,17 @@
 import { describe, it, expect, vi } from 'vitest';
-import api from '@/services/api';
+import api from '@/api/client';
 import { authGuard, sweepFlash } from '@/router';
 import { safeRedirect } from '@/router/redirect';
 import { useFlashStore } from '@/stores/flash';
 import { httpError } from '../helpers';
 import { USERS, admin, candidate, employerUser, freshApp, visit, ADMIN_ABILITIES } from './helpers';
 
-vi.mock('@/services/api', async (importOriginal) => ({
+vi.mock('@/api/client', async (importOriginal) => ({
     ...(await importOriginal()),
     default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }));
 
-const NOT_AVAILABLE = 'That area is not available for your account';
+const NOT_AVAILABLE = 'errors.workspaceUnavailable';
 const HOME = { candidate: '/candidate', employer: '/employer', admin: '/admin' };
 // one page of each cabinet
 const AREA = { candidate: '/candidate/profile', employer: '/employer/candidate-search', admin: '/admin/settings' };

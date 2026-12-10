@@ -5,32 +5,35 @@ namespace App\Http\Controllers\Notifications\Employer;
 use App\Actions\Notifications\ReadRecruitmentNotification;
 use App\Data\Notifications\RecruitmentNotificationAudience;
 use App\Http\Requests\Companies\CompanyFilterRequest;
-use App\Http\Requests\Companies\CompanyPageRequest;
+use App\Http\Requests\Notifications\RecruitmentNotificationFeedRequest;
 use App\Http\Resources\Notifications\NotificationPageResource;
+use App\Http\Resources\Support\EmptyDataResource;
 use App\Queries\Notifications\RecruitmentNotificationFeed;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\CompanyTeams\CompanyContext;
 use App\Services\Recruitment\RecruitmentScope;
-use Illuminate\Http\JsonResponse;
 
 final class ActivityController
 {
-    public function index(CompanyPageRequest $request, CompanyContext $context, RecruitmentNotificationFeed $feed): NotificationPageResource
+    public function index(RecruitmentNotificationFeedRequest $request, CompanyContext $context, RecruitmentNotificationFeed $feed): NotificationPageResource
     {
         $actor = $request->user();
         $scope = new RecruitmentScope($context->require($actor, $request->companyId()), $actor);
-        [$page, $unread] = $feed->paginate($this->audience($scope), $request->pageNumber());
+        $audience = $this->audience($scope);
+        [$page, $unread] = $request->usesCursor()
+            ? $feed->cursor($audience, $request->limit(30), $request->validated('cursor'))
+            : $feed->paginate($audience, $request->pageNumber());
 
         return new NotificationPageResource($page, $unread);
     }
 
-    public function read(CompanyFilterRequest $request, CompanyContext $context, string $notification, ReadRecruitmentNotification $read): JsonResponse
+    public function read(CompanyFilterRequest $request, CompanyContext $context, string $notification, ReadRecruitmentNotification $read): EmptyDataResource
     {
         $actor = $request->user();
         $scope = new RecruitmentScope($context->require($actor, $request->companyId()), $actor);
         $read->run($this->audience($scope), $notification);
 
-        return response()->json(['data' => null]);
+        return new EmptyDataResource;
     }
 
     private function audience(RecruitmentScope $scope): RecruitmentNotificationAudience

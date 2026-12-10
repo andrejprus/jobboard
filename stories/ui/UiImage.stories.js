@@ -1,5 +1,5 @@
 import { expect } from 'storybook/test';
-import backdrop from '@/assets/hero_background.png';
+import backdrop from '../assets/workspace-preview.jpg';
 import { UiImage, UiText } from '@/components/ui';
 import { slotStory, narrowViewport } from './storyExamples';
 

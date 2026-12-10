@@ -1,0 +1,149 @@
+<script setup>
+import { deleteAvatar, saveCandidateProfile, uploadAvatar } from '@/modules/candidate-profile/api';
+import { useLanguageStore } from '@/stores/language';
+import { validationErrors } from '@/components/forms/validationErrors';
+import { computed, ref, watch } from 'vue';
+import { safeRichTextUrl } from '@/components/forms/richTextContent';
+import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
+import FormField from '@/components/forms/FormField.vue';
+import FormImageUpload from '@/components/forms/FormImageUpload.vue';
+import { button, card, failure, link, primary } from '../../../../composables/candidateWorkspace';
+import { identityFields, identitySections, narrativeLengthErrors } from './editorFields';
+import EditorFields from './EditorFields.vue';
+
+const props = defineProps({
+    profile: { type: Object, required: true },
+    section: { type: String, required: true },
+});
+const emit = defineEmits(['saved']);
+const data = ref({});
+const avatar = ref(null);
+const errors = ref({});
+const problem = ref('');
+const notice = ref('');
+const busy = ref(false);
+const fields = computed(() => identityFields[props.section]);
+const language = useLanguageStore();
+const { text: uiText } = language;
+
+watch(() => props.section, () => {
+    data.value = { ...props.profile.profile };
+    errors.value = {};
+    problem.value = '';
+    notice.value = '';
+    avatar.value = null;
+}, { immediate: true });
+
+
+function input() {
+    const keys = fields.value.flatMap(({ type, key }) => {
+        if (type === 'location') return ['country_code', 'region_id', 'city_id'];
+        if (type === 'rich-text') return [key, `${key}_document`];
+        return [key];
+    });
+    return Object.fromEntries(keys
+        .filter((name) => data.value[name] !== undefined && JSON.stringify(data.value[name]) !== JSON.stringify(props.profile.profile[name]))
+        .filter((name) => name !== 'preferred_locale' || data.value[name])
+        .map((name) => [name, data.value[name] === '' ? null : data.value[name]]));
+}
+
+function fieldId(path) {
+    const key = path.split('.')[0].replace(/_document$/, '');
+    if (key === 'country_code') return 'candidate-profile-location';
+    if (key === 'region_id' || key === 'city_id') return `candidate-profile-location-${key.replace('_id', '')}`;
+    return `candidate-profile-${key === 'about' ? 'professional_summary' : key}`;
+}
+
+async function commit(action, successKey, editingPhoto = false) {
+    if (busy.value) return null;
+    busy.value = true;
+    errors.value = {};
+    problem.value = '';
+    notice.value = '';
+    try {
+        const response = await action();
+        if (!editingPhoto) data.value = { ...response.data.profile };
+        emit('saved', response.data);
+        avatar.value = null;
+        notice.value = successKey;
+        return response.data;
+    } catch (reason) {
+        const submittedFields = new Set(['avatar', 'country_code', 'region_id', 'city_id', ...fields.value.map(({ key }) => key)]);
+        errors.value = Object.fromEntries(Object.entries(validationErrors(reason)).filter(([key]) =>
+            submittedFields.has(key.split('.')[0].replace(/_document$/, ''))));
+        if (!Object.keys(errors.value).length) problem.value = failure(reason, uiText('errors.saveFailed'));
+        return null;
+    } finally {
+        busy.value = false;
+    }
+}
+
+function upload() {
+    if (!avatar.value) return;
+    const payload = new FormData();
+    payload.set('avatar', avatar.value);
+    commit(() => uploadAvatar(payload), 'candidate.profile.photoSaved', true);
+}
+
+async function save() {
+    const changes = input();
+    const invalid = narrativeLengthErrors(fields.value, changes, uiText);
+    for (const { key, type } of fields.value) {
+        const value = changes[key];
+        const urls = type === 'url' && value ? [value] : key === 'additional_professional_links' && Array.isArray(value) ? value : [];
+        if (urls.some((url) => !safeRichTextUrl(url))) {
+            invalid[key] = [uiText('candidate.profile.linksHint')];
+        }
+    }
+
+    if (Object.keys(invalid).length) {
+        errors.value = invalid;
+        problem.value = '';
+        notice.value = '';
+        return;
+    }
+
+    const saved = await commit(() => saveCandidateProfile(changes), 'candidate.profile.saved');
+    const code = saved?.profile.preferred_locale;
+    if (changes.preferred_locale && code) {
+        try {
+            await language.change(code, { alreadySaved: true });
+        } catch (reason) {
+            problem.value = failure(reason, uiText('candidate.profile.languageLoadingError'));
+        }
+    }
+}
+</script>
+
+<template>
+    <section :class="card" class="space-y-4">
+        <h2 class="text-section-heading font-semibold text-strong">{{ uiText(identitySections[section]) }}</h2>
+        <p v-if="section === 'contact'" class="text-sm text-secondary">
+            {{ uiText('candidate.ui.sign-in-email') }} <span class="wrap-anywhere font-medium">{{ profile.email }}</span>.
+            <RouterLink to="/candidate/privacy" :class="link">{{ uiText('candidate.profile.contactVisibility') }}</RouterLink>
+        </p>
+
+        <form v-if="section === 'identity'" class="grid items-start gap-4 rounded-lg border border-subtle bg-canvas p-4 sm:layout-icon-content" @submit.prevent="upload">
+            <img v-if="profile.profile.avatar" :src="profile.profile.avatar" :alt="uiText('candidate.ui.your-profile-photo')" class="size-24 rounded-xl border border-subtle object-cover">
+            <div class="space-y-3">
+                <FormField id="candidate-profile-avatar" :label="uiText('candidate.ui.profile-photo')" name="avatar" :description="uiText('candidate.avatar.fileRequirements')" :error="errors.avatar" :disabled="busy">
+                    <FormImageUpload v-model="avatar" accept=".jpg,.jpeg,.png,.webp" :max-size="5242880" :preview-label="uiText('candidate.ui.profile-photo')" />
+                </FormField>
+                <div class="flex flex-wrap gap-2">
+                    <button :class="primary" :disabled="busy || !avatar">{{ uiText('candidate.ui.upload-photo') }}</button>
+                    <button v-if="profile.profile.avatar" type="button" :class="button" :disabled="busy"
+                        @click="commit(() => deleteAvatar(), 'candidate.profile.photoRemoved', true)">{{ uiText('candidate.ui.remove-photo') }}</button>
+                </div>
+            </div>
+        </form>
+
+        <form class="space-y-4" @submit.prevent="save">
+            <FormErrorSummary v-if="Object.keys(errors).length && !errors.avatar" :errors="errors" :title="uiText('auth.failure.validation')"
+                :field-ids="Object.fromEntries(Object.keys(errors).map((field) => [field, fieldId(field)]))" focus-on-error />
+            <EditorFields v-model="data" :fields="fields" :errors="errors" :busy="busy" identity />
+            <p v-if="problem" role="alert" class="text-sm text-danger">{{ problem }}</p>
+            <p v-if="notice" role="status" class="text-sm text-success">{{ uiText(notice) }}</p>
+            <button type="submit" :class="primary" :disabled="busy">{{ uiText('candidate.profile.saveChanges') }}</button>
+        </form>
+    </section>
+</template>

@@ -121,6 +121,34 @@ class CabinetIsolationTest extends TestCase
         $this->get("/api/v1/candidate/applications/{$application->id}/resume")->assertDownload();
     }
 
+    public function test_privatization_checks_and_rewrites_legacy_urls_in_both_document_references(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+        $applicant = $this->seeker();
+        $file = 'resumes/legacy-link.pdf';
+        $url = '/storage/'.$file;
+        $resume = \App\Models\Resumes\Resume::factory()->for($applicant, 'owner')->create();
+        $version = \App\Models\Resumes\ResumeVersion::factory()->for($resume)->create(['path' => $url]);
+        $application = Application::factory()->for($applicant)->create(['resume_path' => $url, 'resume_version_id' => $version->id]);
+        Storage::disk('public')->put($file, 'Legacy fixture CV');
+
+        $this->artisan('resumes:privatize', ['--dry-run' => true])->assertSuccessful();
+        Storage::disk('public')->assertExists($file);
+        Storage::disk('local')->assertMissing($file);
+        $this->assertSame($url, $version->fresh()->path);
+        $this->artisan('resumes:privatize')->assertSuccessful();
+        Storage::disk('public')->assertMissing($file);
+        $this->assertSame('Legacy fixture CV', Storage::disk('local')->get($file));
+        $this->assertSame($file, $version->fresh()->path);
+        $this->assertSame($file, $application->fresh()->resume_path);
+        $this->artisan('resumes:privatize')->expectsOutput('Moved 0 public document(s).')->assertSuccessful();
+
+        Sanctum::actingAs($applicant);
+        $this->get("/api/v1/candidate/applications/{$application->id}/resume")->assertDownload();
+        $this->get("/api/v1/candidate/resumes/{$resume->id}/versions/{$version->id}")->assertDownload();
+    }
+
     public function test_matching_reports_unknown_evidence_without_counting_it_as_failure(): void
     {
         $employer = $this->employer();

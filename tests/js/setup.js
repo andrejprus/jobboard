@@ -1,5 +1,9 @@
 import { afterEach, vi } from 'vitest';
 import { enableAutoUnmount } from '@vue/test-utils';
+import { seedInterfaceMessages } from '../../resources/js/localization/messages';
+import english from '../../resources/js/localization/locales/en.json';
+
+seedInterfaceMessages(english);
 
 // jsdom has no scrolling; the router's scrollBehavior calls this (node-environment files have no window).
 if (typeof window !== 'undefined') window.scrollTo = vi.fn();

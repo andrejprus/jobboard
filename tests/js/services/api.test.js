@@ -1,5 +1,8 @@
-import { describe, it, expect } from 'vitest';
-import api, { errorMessage } from '@/services/api';
+import { describe, it, expect, vi } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
+import api from '@/api/client';
+import { errorMessage } from '@/localization/apiErrors';
+import { useLanguageStore } from '@/stores/language';
 
 // Runs requests through the real axios instance with a capturing adapter (no network).
 async function capture(send) {
@@ -56,13 +59,28 @@ describe('services/api', () => {
         });
 
         it('falls back when the server sent no message', () => {
+            setActivePinia(createPinia());
             expect(errorMessage({ response: { status: 500, data: {} } }, 'Failed to load.')).toBe('Failed to load.');
             expect(errorMessage({ response: { status: 500 } })).toBe('Something went wrong. Please try again.');
         });
 
         it('reports a network failure when there is no response', () => {
+            setActivePinia(createPinia());
             expect(errorMessage(new Error('Network Error'), 'x')).toBe('Could not reach the server. Check your connection and try again.');
             expect(errorMessage(undefined)).toContain('Could not reach the server');
+        });
+
+        it('uses the active language for the network fallback', async () => {
+            setActivePinia(createPinia());
+            const message = 'Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.';
+            const get = vi.spyOn(api, 'get').mockResolvedValueOnce({ data: { data: [{ code: 'fr', is_default: true }] } })
+                .mockResolvedValueOnce({ data: { data: { groups: ['errors'], entries: { 'errors.networkUnavailable': message } } } });
+            try {
+                await useLanguageStore().prepare(['errors']);
+                expect(errorMessage(new Error('Network Error'))).toBe(message);
+            } finally {
+                get.mockRestore();
+            }
         });
     });
 });

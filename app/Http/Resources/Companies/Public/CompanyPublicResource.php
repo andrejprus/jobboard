@@ -2,32 +2,52 @@
 
 namespace App\Http\Resources\Companies\Public;
 
-use App\Http\Resources\Jobs\JobResource;
+use App\Http\Resources\Jobs\JobListResource;
 use App\Models\Companies\Company;
 use App\Models\Companies\CompanyProfile;
+use App\Services\Companies\CompanyMedia;
+use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /** @mixin Company */
-class CompanyPublicResource extends JsonResource
+class CompanyPublicResource extends CompanyListResource
 {
+    public function __construct(Company $company, private readonly ?LengthAwarePaginator $jobsPage = null)
+    {
+        parent::__construct($company);
+    }
+
     public function toArray(Request $request): array
     {
         $profile = $this->relationLoaded('publicProfile') ? $this->publicProfile : null;
 
         return [
-            'id' => $this->id,
-            'name' => $this->name,
-            'slug' => $this->slug,
-            'description' => $this->description,
+            ...parent::toArray($request),
             'description_document' => $this->whenNotNull($profile instanceof CompanyProfile ? $profile->descriptionDocumentMatching($this->description) : null),
-            'website' => $this->website,
-            'logo' => $this->logo,
-            'verified' => $this->verified_at !== null,
             'profile' => $this->whenLoaded('publicProfile', fn () => $profile instanceof CompanyProfile ? $this->narrativeProfile($profile) : null),
-            'jobs_count' => $this->whenCounted('jobs'),
-            'jobs' => JobResource::collection($this->whenLoaded('jobs')),
+            'jobs' => $this->jobs(),
         ];
+    }
+
+    protected function jobs(): AnonymousResourceCollection
+    {
+        return JobListResource::collection($this->whenLoaded('jobs'));
+    }
+
+    public function with(Request $request): array
+    {
+        if ($this->jobsPage === null) {
+            return [];
+        }
+
+        return ['meta' => ['jobs' => [
+            'current_page' => $this->jobsPage->currentPage(),
+            'last_page' => $this->jobsPage->lastPage(),
+            'per_page' => $this->jobsPage->perPage(),
+            'total' => $this->jobsPage->total(),
+        ]]];
     }
 
     private function narrativeProfile(CompanyProfile $profile): array
@@ -36,7 +56,19 @@ class CompanyPublicResource extends JsonResource
             ...$profile->only([
                 'industry', 'size', 'employee_count', 'founded_year', 'social_links', 'cover_url', 'office_photos',
                 'history', 'mission', 'culture', 'work_conditions', 'benefits', 'development', 'hiring_process',
+                'short_description', 'industry_id', 'country_code', 'public_address', 'public_email', 'public_phone',
+                'linkedin_url', 'facebook_url', 'company_languages',
             ]),
+            'industry' => $profile->getAttribute('industry_name') === null ? $profile->industry : ReferenceCatalog::label(
+                (object) ['name' => $profile->getAttribute('industry_name'), 'labels' => $profile->getAttribute('industry_labels')],
+                app()->getLocale(),
+                config('app.fallback_locale'),
+            ),
+            'company_languages' => $profile->company_languages ?? [],
+            'social_links' => $profile->social_links ?? [],
+            'postal_code' => filled($profile->public_address) ? $profile->postal_code : null,
+            'company_history' => $profile->history,
+            'office_photos' => CompanyMedia::officePhotos($profile),
             ...array_filter($profile->only(CompanyProfile::NARRATIVE_DOCUMENTS)),
         ];
     }

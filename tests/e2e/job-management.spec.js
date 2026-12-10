@@ -1,0 +1,73 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { currentAccount, signIn } from './helpers';
+import { jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
+
+test('employer searches, reviews, assigns and pauses vacancies in the management page @job-management', async ({ page }) => {
+    await signIn(page, 'employer', '/employer/jobs');
+    const actor = await currentAccount(page);
+    const first = await publishFixtureVacancy(page, 'Operations E2E Alpha');
+    await publishFixtureVacancy(page, 'Operations E2E Beta');
+    await page.goto('/employer/jobs');
+
+    const main = page.getByRole('main');
+    await main.getByRole('searchbox', { name: 'Search', exact: true }).fill('Operations E2E');
+    await main.getByRole('button', { name: 'Apply filters', exact: true }).click();
+    await expect(page.getByTestId('data-row')).toHaveCount(2);
+    await main.getByLabel('Sort by', { exact: true }).selectOption('title');
+    await main.getByRole('button', { name: 'Reverse sort order' }).click();
+    await expect(page.getByTestId('data-row').first().getByRole('link', { name: 'Operations E2E Alpha' })).toBeVisible();
+
+    await main.getByRole('button', { name: 'Cards', exact: true }).click();
+    await expect(page.getByTestId('job-management-card')).toHaveCount(2);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const violations = await new AxeBuilder({ page }).include('main')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(violations.violations).toEqual([]);
+
+    const menu = () => main.getByRole('button', { name: 'Actions for Operations E2E Alpha' }).click();
+    const modal = page.getByRole('dialog');
+    await menu();
+    await modal.getByRole('button', { name: 'Vacancy preview', exact: true }).click();
+    await expect(modal.getByRole('heading', { name: 'Vacancy preview', exact: true })).toBeVisible();
+    await expect(modal.locator('.rich-text')).toBeVisible();
+    await modal.getByRole('button', { name: 'Close', exact: true }).click();
+
+    await menu();
+    await modal.getByRole('button', { name: 'Assign recruiter', exact: true }).click();
+    await modal.getByRole('combobox', { name: 'Responsible recruiter' }).selectOption(String(actor.id));
+    const assigned = responseFor(page, 'PATCH', `/api/v1/employer/jobs/${first.id}/recruitment`);
+    await modal.getByRole('button', { name: 'Assign recruiter', exact: true }).click();
+    expect((await jsonFrom(await assigned)).data.assigned_to).toBe(actor.id);
+
+    await menu();
+    await modal.getByRole('button', { name: 'Applications', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/employer/candidates\\?job_id=${first.id}$`));
+    await expect(page.getByRole('combobox', { name: 'Vacancy', exact: true })).toHaveValue(String(first.id));
+    await page.goBack();
+
+    await menu();
+    await modal.getByRole('button', { name: 'Analytics', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/employer/analytics\\?job_id=${first.id}$`));
+    await expect(page.getByRole('combobox', { name: 'Vacancy', exact: true })).toHaveValue(String(first.id));
+    await page.goBack();
+
+    await main.getByRole('button', { name: 'Select vacancies on this page', exact: true }).click();
+    await main.getByLabel('Bulk action', { exact: true }).selectOption('pause');
+    await main.getByRole('button', { name: 'Apply action', exact: true }).click();
+    const bulk = responseFor(page, 'POST', '/api/v1/employer/jobs/bulk-actions');
+    await modal.getByRole('button', { name: 'Apply action', exact: true }).click();
+    expect((await jsonFrom(await bulk)).data.updated_count).toBe(2);
+    await expect(main.getByText('Vacancies processed: 2', { exact: true })).toBeVisible();
+    await expect(main.getByTestId('status-badge').filter({ hasText: 'Paused' })).toHaveCount(2);
+
+    await menu();
+    await modal.getByRole('button', { name: 'Publish vacancy', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/employer/jobs/${first.id}/edit\\?intent=publish`));
+    const republished = responseFor(page, 'POST', '/api/v1/employer/job-form/drafts');
+    await page.getByRole('button', { name: 'Publish vacancy', exact: true }).click();
+    expect((await republished).status()).toBe(201);
+    await expect(page).toHaveURL(new RegExp(`/employer/jobs/${first.id}$`));
+    await expect(page.getByRole('heading', { name: 'Operations E2E Alpha', exact: true })).toBeVisible();
+
+});

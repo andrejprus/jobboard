@@ -2,10 +2,11 @@
 
 namespace App\Models\Settings;
 
-use App\Models\Users\User;
-
 use App\Enums\Identity\Cabinet;
+use App\Models\Users\User;
 use App\Support\Settings\SettingsSchema;
+use Database\Factories\Settings\UserSettingFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Validation\ValidationException;
@@ -23,6 +24,9 @@ use Illuminate\Validation\ValidationException;
  */
 class UserSetting extends Model
 {
+    /** @use HasFactory<UserSettingFactory> */
+    use HasFactory;
+
     protected $guarded = ['id'];
 
     /**

@@ -1,5 +1,4 @@
 import { computed, inject, useId } from 'vue';
-import './forms.css';
 
 export const formFieldKey = Symbol('JobBoard form field');
 

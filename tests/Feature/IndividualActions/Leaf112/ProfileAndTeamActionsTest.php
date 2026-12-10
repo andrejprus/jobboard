@@ -106,18 +106,21 @@ final class ProfileAndTeamActionsTest extends TestCase
 
         $base = '/api/v1/employer/team';
         $invite = ['email' => $recruiter->email, 'role' => 'recruiter', 'position' => 'Hiring partner'];
-        $member = $this->postJson($base, $invite)->assertCreated()->json('data.id');
+        $token = $this->postJson($base, $invite)->assertCreated()->json('data.token');
         $this->postJson($base, $invite)->assertConflict();
+        Sanctum::actingAs($recruiter);
+        $member = $this->postJson($base.'/invitations/accept', ['token' => $token])->assertCreated()->json('data.id');
+        Sanctum::actingAs($owner);
 
         $url = $base.'/'.$member;
         $this->patchJson($url, ['role' => 'viewer'])->assertOk()
             ->assertJsonPath('data.role', 'viewer')->assertJsonPath('data.position', 'Hiring partner');
         $this->patchJson($url, ['role' => 'viewer'])->assertOk();
         $this->assertDatabaseCount('company_members', 1);
-        $this->assertDatabaseCount('recruitment_activities', 2);
+        $this->assertDatabaseCount('recruitment_activities', 3);
 
         $this->patchJson($url, ['position' => 'Compliance reviewer'])->assertOk()
             ->assertJsonPath('data.role', 'viewer')->assertJsonPath('data.position', 'Compliance reviewer');
-        $this->assertDatabaseCount('recruitment_activities', 3);
+        $this->assertDatabaseCount('recruitment_activities', 4);
     }
 }

@@ -1,10 +1,13 @@
-import { computed, ref, shallowRef } from 'vue';
+import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
-import api from '@/services/api';
-import english from '@/locales/en.json';
+import { setApiLocale } from '@/api/client';
+import { localizationApi } from '@/api/localization';
+import { sessionApi } from '@/modules/identity/api/session';
+import { nextPageParameters } from '@/api/pagination';
+import { commonLanguageGroups } from '@/localization/groups';
+import { bundledMessages, createInterfaceI18n, hasBundledMessages, messageFunctions } from '@/localization/messages';
 
-const local = import.meta.glob(['../locales/*.json', '!../locales/en.json'], { import: 'default' });
-const localeCode = /^[a-z]{2,3}(?:-[a-zA-Z]{2,4})?$/;
+const localeCode = /^[a-z]{2,8}(?:-[a-zA-Z0-9]{2,8}){0,7}$/;
 
 function savedLanguage() {
     try {
@@ -23,61 +26,139 @@ function persistLanguage(code) {
     }
 }
 
-function setRequestLanguage(code) {
-    if (api.defaults?.headers?.common) api.defaults.headers.common['Accept-Language'] = code;
+async function loadLanguages(signal) {
+    const records = new Map();
+    let page = 1;
+    let detected;
+    for (;;) {
+        const response = await localizationApi.languages(page, signal);
+        if (signal.aborted || !Array.isArray(response.data.data)) return null;
+        if (page === 1) detected = response.headers?.get?.('content-language') ?? response.headers?.['content-language'];
+
+        for (const language of response.data.data) records.set(language.code, language);
+        const next = Number(nextPageParameters(response)?.page);
+        if (next !== page + 1) return { records: [...records.values()], detected };
+        page = next;
+    }
 }
 
-async function bundledDictionary(code) {
-    const loader = local[`../locales/${code}.json`] ?? local[`../locales/${code.split('-')[0]}.json`];
-    return loader ? loader() : english;
+function browserLanguage(languages) {
+    for (const tag of globalThis.navigator?.languages ?? []) {
+        const [base] = tag.toLowerCase().split('-');
+        const language = languages.find(({ code }) => code.toLowerCase() === tag.toLowerCase())
+            ?? languages.find(({ code }) => code === base);
+        if (language) return language.code;
+    }
 }
 
 export const useLanguageStore = defineStore('language', () => {
     const languages = ref([]);
     const current = ref('en');
+    const direction = ref('ltr');
     const pending = ref(null);
-    const entries = shallowRef({});
-    const bundled = shallowRef(english);
     const enabled = computed(() => languages.value.length > 1);
+    const i18n = createInterfaceI18n();
+    const catalogs = new Map();
+    let groups = commonLanguageGroups;
+    let account;
     let load;
     let registryRequest;
     let selection;
+    let inFlight;
+    let preferenceWrite = Promise.resolve();
     const saved = savedLanguage();
-    if (saved && localeCode.test(saved)) setRequestLanguage(saved);
+    if (saved && localeCode.test(saved)) setApiLocale(saved);
 
-    async function select(code) {
-        if (!languages.value.some((language) => language.code === code)) return false;
+    const has = (code) => languages.value.some((language) => language.code === code);
+    const missingGroups = (code) => groups.filter((group) => !catalogs.get(code)?.groups.has(group));
+
+    function install(app) {
+        app.use(i18n);
+    }
+
+    function apply(code) {
+        i18n.global.locale.value = code;
+        current.value = code;
+        direction.value = languages.value.find((language) => language.code === code)?.direction === 'rtl' ? 'rtl' : 'ltr';
+        document.documentElement.lang = code;
+        document.documentElement.dir = direction.value;
+        setApiLocale(code);
+    }
+
+    function rememberMessages(code, selectedGroups, entries) {
+        const previous = catalogs.get(code);
+        const messages = { ...previous?.entries, ...entries };
+        i18n.global.setLocaleMessage(code, messageFunctions(messages, code));
+        catalogs.set(code, { groups: new Set([...(previous?.groups ?? []), ...selectedGroups]), entries: messages });
+    }
+
+    async function fetchMessages(code, signal) {
+        const selectedGroups = missingGroups(code);
+        if (!selectedGroups.length) return;
+        const response = await localizationApi.translations(code, selectedGroups, signal);
+        const result = response.data.data;
+        const entries = result?.groups
+            ? result.entries
+            : { ...await bundledMessages(code, selectedGroups), ...result?.entries };
+        if (!signal.aborted) rememberMessages(code, selectedGroups, entries ?? {});
+    }
+
+    function updatePreference(user, code, signal) {
+        if (!user || user.preferred_locale === code) return Promise.resolve();
+        const write = preferenceWrite.catch(() => undefined).then(async () => {
+            if (signal.aborted || account?.id !== user.id) return;
+            await sessionApi.chooseLocale(code);
+            user.preferred_locale = code;
+        });
+        preferenceWrite = write;
+        return write;
+    }
+
+    function select(code, save = false) {
+        if (!has(code)) return Promise.resolve(false);
 
         selection?.abort();
         const controller = new AbortController();
         selection = controller;
+        const user = account;
+        const { signal } = controller;
         pending.value = code;
-        try {
-            const [response, dictionary] = await Promise.all([
-                api.get(`/v1/public/translations/${encodeURIComponent(code)}`, { signal: controller.signal }),
-                bundledDictionary(code),
-            ]);
-            if (controller.signal.aborted) return false;
-
-            entries.value = response.data.data?.entries ?? {};
-            bundled.value = dictionary;
-            current.value = code;
-            document.documentElement.lang = code;
-            setRequestLanguage(code);
-            return true;
-        } catch (error) {
-            if (controller.signal.aborted) return false;
-            throw error;
-        } finally {
-            if (selection === controller) {
-                selection = undefined;
-                pending.value = null;
+        inFlight = (async () => {
+            try {
+                await fetchMessages(code, signal);
+                if (save && !signal.aborted) await updatePreference(user, code, signal);
+                if (signal.aborted) return false;
+                apply(code);
+                return true;
+            } catch (error) {
+                if (signal.aborted) return false;
+                throw error;
+            } finally {
+                if (selection === controller) {
+                    selection = undefined;
+                    pending.value = null;
+                }
             }
-        }
+        })();
+        return inFlight;
     }
 
-    async function change(code) {
-        if (await select(code)) persistLanguage(code);
+    async function change(code, { alreadySaved = false } = {}) {
+        if (alreadySaved && has(code) && account) account.preferred_locale = code;
+        if (await select(code, !alreadySaved)) persistLanguage(code);
+    }
+
+    async function restoreBundled(code) {
+        const selectedGroups = missingGroups(code);
+        if (selectedGroups.length) {
+            rememberMessages(code, selectedGroups, await bundledMessages(code, selectedGroups));
+        }
+        apply(code);
+    }
+
+    function fallbackLanguage() {
+        return [account?.preferred_locale, savedLanguage(), document.documentElement.lang, current.value]
+            .find(hasBundledMessages) ?? 'en';
     }
 
     function initialize() {
@@ -85,36 +166,60 @@ export const useLanguageStore = defineStore('language', () => {
             const controller = new AbortController();
             registryRequest = controller;
             load = (async () => {
-                const response = await api.get('/v1/public/languages', { signal: controller.signal });
-                if (controller.signal.aborted || !Array.isArray(response.data.data)) return;
-                languages.value = response.data.data;
-                const saved = savedLanguage();
-                const active = languages.value.some((language) => language.code === saved)
-                    ? saved
-                    : languages.value.find((language) => language.is_default)?.code ?? languages.value[0]?.code;
-                const pendingIsActive = languages.value.some((language) => language.code === pending.value);
-                if (active && !pendingIsActive) await select(active);
-            })().catch(() => {
-                // Keep the installed copy available and retry on the next layout mount.
-                if (registryRequest === controller) load = undefined;
-            });
+                try {
+                    const result = await loadLanguages(controller.signal);
+                    if (controller.signal.aborted) return;
+                    if (!result) {
+                        await restoreBundled(fallbackLanguage());
+                        return;
+                    }
+                    languages.value = result.records;
+                    const active = [account?.preferred_locale, savedLanguage(), result.detected, browserLanguage(result.records)]
+                        .find(has) ?? result.records.find((language) => language.is_default)?.code ?? result.records[0]?.code;
+                    if (active && !has(pending.value)) await select(active);
+                    if (!active) await restoreBundled(current.value);
+                } catch {
+                    if (registryRequest === controller) {
+                        await restoreBundled(fallbackLanguage());
+                        load = undefined;
+                    }
+                }
+            })();
         }
         return load;
     }
 
     function refresh() {
         registryRequest?.abort();
+        selection?.abort();
+        pending.value = null;
+        catalogs.clear();
         load = undefined;
         return initialize();
     }
 
-    function text(key, fallback, values = {}) {
-        const override = Object.hasOwn(entries.value, key) ? entries.value[key] : null;
-        const message = typeof override === 'string' && override.trim()
-            ? override
-            : bundled.value[key] ?? english[key] ?? fallback;
-        return message?.replace(/\{(\w+)\}/g, (template, name) => String(values[name] ?? template));
+    async function prepare(requiredGroups, user = null) {
+        groups = requiredGroups;
+        account = user;
+        await initialize();
+        await inFlight?.catch(() => undefined);
+        const preferred = account?.preferred_locale;
+        const target = has(preferred) ? preferred : current.value;
+        if (!has(target)) {
+            await restoreBundled(fallbackLanguage());
+        } else if (target !== current.value || missingGroups(target).length) {
+            try {
+                await select(target);
+            } catch {
+                await restoreBundled(current.value);
+            }
+        }
     }
 
-    return { languages, current, pending, enabled, change, initialize, refresh, text };
+    function text(key, fallback, values = {}) {
+        const message = i18n.global.t(key, values);
+        return message === key ? fallback?.replace?.(/\{([\w-]+)\}/gu, (token, name) => String(values[name] ?? token)) : message;
+    }
+
+    return { languages, current, direction, pending, enabled, install, change, initialize, prepare, refresh, text };
 });

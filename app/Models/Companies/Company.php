@@ -2,6 +2,7 @@
 
 namespace App\Models\Companies;
 
+use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 
@@ -9,6 +10,7 @@ use App\Models\Companies\CompanyProfile;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -47,6 +49,16 @@ class Company extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function members(): HasMany
+    {
+        return $this->hasMany(CompanyMember::class);
+    }
+
+    public function teamUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'company_members')->withPivot(['role', 'active', 'joined_at', 'department_id', 'position', 'permissions']);
     }
 
     public function verifier(): BelongsTo

@@ -2,6 +2,7 @@
 
 namespace App\Actions\Jobs;
 
+use App\Exceptions\ApiProblem;
 use App\Services\Audit\AuditLogger;
 use App\Services\Jobs\JobDrafts;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +17,7 @@ final readonly class DeleteJobDraft
             $drafts = $drafts->forWrite();
             $record = $drafts->find($draft, lock: true);
             $deleted = $drafts->query()->where(['id' => $draft, 'status' => 'draft', 'revision' => $revision])->delete();
-            abort_unless($deleted === 1, 409, __('jobboard_messages.draft_delete_conflict'));
+            ApiProblem::unless($deleted === 1, 409, 'jobboard_messages.draft_delete_conflict');
             $this->audit->record('job.draft_deleted', meta: ['draft_id' => $draft, 'company_id' => $record->company_id]);
         }, attempts: 5);
     }

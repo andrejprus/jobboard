@@ -3,7 +3,7 @@
 namespace App\Enums\Security;
 
 /**
- * `security_events.type`. `Lockout` is reserved for login throttling, which the application does not have yet.
+ * Stable event identifiers for authentication and account access.
  */
 enum SecurityEventType: string
 {
@@ -15,4 +15,7 @@ enum SecurityEventType: string
     case TokenCreated = 'token_created';
     case TokenRevoked = 'token_revoked';
     case Lockout = 'lockout';
+    case TwoFactorEnabled = 'two_factor_enabled';
+    case TwoFactorDisabled = 'two_factor_disabled';
+    case TwoFactorRecoveryChanged = 'two_factor_recovery_changed';
 }

@@ -2,6 +2,7 @@
 
 namespace App\Services\SavedSearches;
 
+use App\Exceptions\ApiProblem;
 use App\Models\SavedSearches\SavedSearch;
 use App\Models\Users\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,7 +20,7 @@ final class SavedJobSearches
     public static function save(User $user, array $data): SavedSearch
     {
         return DB::transaction(function () use ($data, $user): SavedSearch {
-            abort_if(self::forUser($user)->count() >= 50, 422, __('career_validation.saved_search_limit', ['max' => 50]));
+            ApiProblem::when(self::forUser($user)->count() >= 50, 422, 'career_validation.saved_search_limit', ['max' => 50]);
 
             return SavedSearch::query()->create([
                 'user_id' => $user->id,

@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Services\Localization;
+
+use Illuminate\Support\Str;
+
+final class UiLanguageCatalog
+{
+    private const GROUPS = [
+        'common', 'navigation', 'auth', 'jobs', 'candidates', 'companies', 'applications', 'resumes',
+        'recruitment', 'interviews', 'offers', 'messages', 'notifications', 'dashboard', 'analytics',
+        'reports', 'moderation', 'admin', 'settings', 'validation', 'errors', 'accessibility', 'seo',
+    ];
+
+    /** @return array<string, string> */
+    public function entries(string $locale): array
+    {
+        return once(function () use ($locale): array {
+            if (! preg_match('/\A'.ManagedLanguage::CODE.'\z/', $locale)) {
+                return [];
+            }
+
+            $path = resource_path("js/localization/locales/{$locale}.json");
+            if (! is_file($path)) {
+                return [];
+            }
+
+            return array_filter(json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR), self::translated(...));
+        });
+    }
+
+    /** @return list<string> */
+    public function groups(): array
+    {
+        return array_values(array_unique([
+            ...self::GROUPS,
+            ...array_map(static fn (string $key): string => Str::before($key, '.'), array_keys($this->entries('en'))),
+        ]));
+    }
+
+    public static function translated(mixed $message): bool
+    {
+        return is_string($message) && trim($message) !== '';
+    }
+}

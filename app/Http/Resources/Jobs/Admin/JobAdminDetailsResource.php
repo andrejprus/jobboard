@@ -12,7 +12,7 @@ final class JobAdminDetailsResource extends JsonResource
         return [
             ...(new JobAdminResource($this->resource))->resolve($request),
             'description' => $this->description,
-            'description_document' => $this->jobFormDetails?->publicProjection($this->description)['description'] ?? null,
+            'description_document' => $this->whenLoaded('jobFormDetails', fn ($details) => $details->publicProjection($this->description)['description'] ?? null, null),
             'history' => $this->resource->getAttribute('adminHistory'),
         ];
     }

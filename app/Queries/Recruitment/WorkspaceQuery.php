@@ -13,14 +13,15 @@ final class WorkspaceQuery
 {
     public function companies(User $user): array
     {
-        $companies = CompanyAccess::companies($user)->orderBy('name')->orderBy('id')->get()->map(fn (Company $company) => [
+        $records = CompanyAccess::companies($user)->orderBy('name')->orderBy('id')->get(['id', 'name', 'user_id']);
+        $members = CompanyAccess::activeMemberships($user)->whereIn('company_id', $records->modelKeys())
+            ->get(['company_id', 'role', 'permissions'])->keyBy('company_id');
+        $companies = $records->map(fn (Company $company) => [
             ...$company->only(['id', 'name']),
-            'role' => CompanyAccess::role($user, $company),
-            'abilities' => array_values(array_filter(CompanyAccess::ABILITIES, fn (string $ability) => CompanyAccess::hasAbility($user, $company, $ability))),
-            'can_create_jobs' => CompanyAccess::allows($user, $company, CompanyAccess::JOBS_MANAGE),
+            ...CompanyAccess::summary($user, $company, $members->get($company->id)),
         ]);
 
-        return ['companies' => $companies, 'default_company_id' => CompanyAccess::resolve($user)?->id];
+        return ['companies' => $companies, 'default_company_id' => CompanyAccess::defaultCompanyId($user)];
     }
 
     public function companyProfile(Company $company): array
@@ -41,9 +42,8 @@ final class WorkspaceQuery
             ? $scope->applicationsWithCases()->where('applications.job_id', $job)->whereNull('applications.withdrawn_at')
                 ->whereRaw("COALESCE(cases.public_status, applications.status) = 'hired'")->count()
             : null;
-        $applications = $canViewApplications
-            ? $scope->applications()->where('job_id', $job)->select('id')
-            : null;
+        $applications = DB::table('applications')->where('job_id', $job)->select('id');
+        $canViewOffers = $scope->can(CompanyAccess::OFFERS_VIEW);
 
         return [
             'assigned_to' => $details->assigned_to ?? null,
@@ -52,9 +52,9 @@ final class WorkspaceQuery
             'hired' => $hires,
             'remaining' => $hires === null ? null : max(($details->openings ?? 1) - $hires, 0),
             'saves' => DB::table('candidate_favorites')->where('job_id', $job)->count(),
-            'interviews' => $applications === null ? null : DB::table('recruitment_interviews')->whereIn('application_id', $applications)->whereNotIn('status', ['cancelled', 'declined'])->count(),
-            'offers' => $applications === null ? null : DB::table('recruitment_stage_transitions')->whereIn('application_id', $applications)->where('public_status', 'offer')->distinct()->count('application_id'),
-            'can_manage' => CompanyAccess::allows($scope->actor, $scope->company, CompanyAccess::JOBS_MANAGE, $jobRecord->id),
+            'interviews' => ! $canViewApplications ? null : DB::table('recruitment_interviews')->where('company_id', $scope->company->id)->whereIn('application_id', $applications)->whereNotIn('status', ['cancelled', 'declined'])->count(),
+            'offers' => ! $canViewOffers ? null : DB::table('recruitment_stage_transitions')->where('company_id', $scope->company->id)->whereIn('application_id', $applications)->where('public_status', 'offer')->distinct()->count('application_id'),
+            'can_manage' => $jobRecord->archived_at === null && CompanyAccess::allows($scope->actor, $scope->company, CompanyAccess::JOBS_MANAGE, $jobRecord->id),
         ];
     }
 }

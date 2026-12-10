@@ -4,8 +4,10 @@ namespace Tests\Feature\Contracts;
 
 use App\Http\Middleware\Identity\EnsureAccountIsActive;
 use App\Models\Applications\Application;
+use App\Models\Interviews\RecruitmentInterview;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
+use App\Models\Messaging\Conversation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +27,12 @@ final class ApiCoreContractTest extends TestCase
         'account.password.request',
         'account.password.update',
         'account.tokens.store',
+        'auth.register.candidate',
+        'auth.register.employer',
+        'auth.login',
+        'auth.password.request',
+        'auth.password.update',
+        'auth.tokens.store',
     ];
 
     private const PRIMITIVES = ['array', 'boolean', 'integer', 'null', 'number', 'object', 'string'];
@@ -56,9 +64,10 @@ final class ApiCoreContractTest extends TestCase
             }
             $inventory[] = $audience;
 
-            $this->assertContains($audience, ['account', 'public', 'candidate', 'employer', 'admin'], $route->uri());
+            $this->assertContains($audience, ['account', 'auth', 'public', 'candidate', 'employer', 'admin'], $route->uri());
             $this->assertIsString($name, $route->uri());
-            $this->assertStringStartsWith($audience === 'account' ? 'account.' : "audience.{$audience}.", $name);
+            $prefix = in_array($audience, ['account', 'auth'], true) ? "{$audience}." : "audience.{$audience}.";
+            $this->assertStringStartsWith($prefix, $name);
             $this->assertContains('api', $middleware, $name);
 
             if ($audience === 'public' || in_array($name, self::PUBLIC_ACCOUNT_OPERATIONS, true)) {
@@ -69,13 +78,18 @@ final class ApiCoreContractTest extends TestCase
                 $this->assertContains(EnsureAccountIsActive::class, $middleware, $name);
             }
 
-            $this->assertSame(in_array($audience, ['public', 'account'], true) ? [] : ["role:{$audience}"], $roles, $name);
+            $this->assertSame(in_array($audience, ['public', 'account', 'auth'], true) ? [] : ["role:{$audience}"], $roles, $name);
             if ($audience === 'public') {
-                $this->assertSame(['GET', 'HEAD'], $route->methods(), $name);
+                if ($name === 'audience.public.contact.store') {
+                    $this->assertSame(['POST'], $route->methods(), $name);
+                    $this->assertContains('throttle:5,60', $middleware, $name);
+                } else {
+                    $this->assertSame(['GET', 'HEAD'], $route->methods(), $name);
+                }
             }
         }
 
-        $this->assertCount(5, array_unique($inventory));
+        $this->assertCount(6, array_unique($inventory));
         foreach (self::PUBLIC_ACCOUNT_OPERATIONS as $name) {
             $this->assertSame(['POST'], Route::getRoutes()->getByName($name)?->methods(), $name);
         }
@@ -258,6 +272,7 @@ final class ApiCoreContractTest extends TestCase
         $this->contractRequest('audience.candidate.applications.index')
             ->assertJsonPath('data.0.history.0.status', 'sent')
             ->assertJsonPath('data.0.history.1.status', 'reviewed')
+            ->assertJsonPath('data.0.public_status', 'reviewing')
             ->assertJsonMissingPath('data.0.notes')
             ->assertJsonMissingPath('data.0.history.1.actor_id');
         $this->contractRequest('audience.candidate.applications.withdraw', ['id' => $application->id])
@@ -268,6 +283,101 @@ final class ApiCoreContractTest extends TestCase
         Sanctum::actingAs($owner);
         $this->patchJson($move, ['stage_key' => 'interview'])->assertConflict();
         $this->assertDatabaseHas('recruitment_cases', ['application_id' => $application->id, 'stage_key' => 'review']);
+    }
+
+    public function test_candidate_timeline_distinguishes_public_states_views_and_private_stages(): void
+    {
+        $owner = $this->employer();
+        $candidate = $this->seeker();
+        $job = JobListing::factory()->for($owner->company)->create();
+        $application = Application::factory()->for($candidate, 'user')->for($job, 'job')->create([
+            'created_at' => now()->subDay()->startOfSecond(),
+            'updated_at' => now()->subDay()->startOfSecond(),
+        ]);
+        $otherCandidate = $this->seeker();
+        $otherApplication = Application::factory()->for($otherCandidate, 'user')->for($job, 'job')->create();
+        $conversation = Conversation::factory()->for($job, 'jobListing')->for($candidate, 'seeker')->for($owner, 'employer')->create();
+        Conversation::factory()->for($job, 'jobListing')->for($otherCandidate, 'seeker')->for($owner, 'employer')->create();
+        foreach (range(1, 4) as $days) {
+            $interviews[] = RecruitmentInterview::factory()->for($application)->for($owner->company)->create(['starts_at' => now()->addDays($days)]);
+        }
+        RecruitmentInterview::factory()->for($otherApplication, 'application')->for($owner->company)->create(['starts_at' => now()->addHour()]);
+        $params = ['application' => $application->id];
+        $path = "/api/v1/candidate/applications/{$application->id}";
+        $move = route('audience.employer.applications.move', $params, false);
+
+        Sanctum::actingAs($owner);
+        $this->travelTo(now()->startOfSecond());
+        $viewedAt = now()->toIso8601String();
+        $this->patchJson(route('audience.employer.applications.viewed', $params, false))->assertOk();
+        $this->travel(1)->minute();
+        $this->patchJson($move, ['stage_key' => 'shortlist'])->assertOk();
+        $this->postJson(route('audience.employer.applications.notes.store', $params, false), ['body' => 'Internal fixture note.'])->assertCreated();
+
+        Sanctum::actingAs($candidate);
+        $this->contractRequest('audience.candidate.applications.show', ['id' => $application->id])
+            ->assertJsonPath('data.status', 'viewed')
+            ->assertJsonPath('data.public_status', 'submitted')
+            ->assertJsonPath('data.updated_at', $viewedAt)
+            ->assertJsonPath('data.public_timeline.0.status', 'submitted')
+            ->assertJsonPath('data.public_timeline.1', ['status' => 'viewed', 'kind' => 'event', 'created_at' => $viewedAt])
+            ->assertJsonCount(2, 'data.public_timeline')
+            ->assertJsonCount(3, 'data.interviews')->assertJsonPath('data.interviews.0.id', $interviews[0]->id)
+            ->assertJsonMissingPath('data.interviews.0.location')
+            ->assertJsonCount(1, 'data.conversations')->assertJsonPath('data.conversations.0.id', $conversation->id)
+            ->assertJsonMissingPath('data.notes')->assertJsonMissingPath('data.scorecards')
+            ->assertJsonMissingPath('data.public_timeline.1.actor_id')->assertDontSee('Internal fixture note.');
+        $this->getJson('/api/v1/candidate/applications')->assertOk()
+            ->assertJsonPath('data.0.public_status', 'submitted')
+            ->assertJsonMissingPath('data.0.stage_key');
+        Sanctum::actingAs($otherCandidate);
+        $this->getJson($path)->assertNotFound();
+
+        Sanctum::actingAs($owner);
+        $this->putJson(route('audience.employer.pipeline.stages.update', absolute: false), ['stages' => [
+            ['key' => 'new', 'name' => 'New', 'public_status' => 'pending'],
+            ['key' => 'shortlist', 'name' => 'Internal shortlist'],
+            ['key' => 'candidate-shortlist', 'name' => 'Visible shortlist', 'public_status' => 'shortlisted'],
+            ['key' => 'seen', 'name' => 'Record view', 'public_status' => 'viewed'],
+            ['key' => 'reject', 'name' => 'Reject', 'public_status' => 'rejected'],
+        ]])->assertOk();
+        $this->travel(1)->minute();
+        $shortlistedAt = now()->toIso8601String();
+        $this->patchJson($move, ['stage_key' => 'candidate-shortlist'])->assertOk();
+        Sanctum::actingAs($candidate);
+        $this->getJson($path)->assertOk()
+            ->assertJsonPath('data.public_status', 'shortlisted')
+            ->assertJsonPath('data.updated_at', $shortlistedAt)
+            ->assertJsonPath('data.public_timeline.2.kind', 'status')
+            ->assertJsonPath('data.public_timeline.2.status', 'shortlisted')
+            ->assertJsonPath('data.can_withdraw', true);
+        Sanctum::actingAs($owner);
+        $this->travel(1)->minute();
+        $this->patchJson($move, ['stage_key' => 'seen'])->assertOk();
+        Sanctum::actingAs($candidate);
+        $this->getJson($path)->assertOk()
+            ->assertJsonPath('data.public_status', 'shortlisted')
+            ->assertJsonPath('data.public_timeline.3.status', 'viewed')
+            ->assertJsonPath('data.public_timeline.3.kind', 'event');
+
+        $this->travel(1)->minute();
+        $this->patchJson($path.'/withdraw')->assertOk()
+            ->assertJsonPath('data.public_status', 'withdrawn')
+            ->assertJsonPath('data.public_timeline.4.status', 'withdrawn')
+            ->assertJsonPath('data.can_withdraw', false);
+        $this->patchJson($path.'/withdraw')->assertOk()->assertJsonCount(5, 'data.public_timeline');
+        $job->forceFill(['paused_at' => now()])->save();
+        $this->getJson($path)->assertOk()->assertJsonPath('data.job.id', $job->id)
+            ->assertJsonPath('data.job_available', false)->assertJsonPath('data.public_status', 'withdrawn');
+
+        Sanctum::actingAs($owner);
+        $otherMove = route('audience.employer.applications.move', ['application' => $otherApplication->id], false);
+        $this->patchJson($otherMove, ['stage_key' => 'reject'])->assertOk();
+        $this->patchJson($otherMove, ['stage_key' => 'seen'])->assertOk();
+        Sanctum::actingAs($otherCandidate);
+        $otherPath = "/api/v1/candidate/applications/{$otherApplication->id}";
+        $this->getJson($otherPath)->assertOk()->assertJsonPath('data.public_status', 'rejected')->assertJsonPath('data.can_withdraw', false);
+        $this->patchJson($otherPath.'/withdraw')->assertConflict();
     }
 
     public function test_job_lifecycle_hides_paused_and_archived_jobs_and_denies_invalid_publication(): void

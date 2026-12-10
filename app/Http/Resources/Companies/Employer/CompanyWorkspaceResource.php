@@ -4,6 +4,7 @@ namespace App\Http\Resources\Companies\Employer;
 
 use App\Models\Companies\Company;
 use App\Models\Companies\CompanyProfile;
+use App\Services\Companies\CompanyMedia;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Carbon;
@@ -30,6 +31,7 @@ class CompanyWorkspaceResource extends JsonResource
             'description_document' => $this->profile?->descriptionDocumentMatching($this->description),
             'verified' => $this->verified_at !== null,
             'verified_at' => $this->verified_at?->toIso8601String(),
+            'media' => $this->profile === null ? [] : CompanyMedia::assets($this->resource, $this->profile),
             'profile' => array_replace(array_fill_keys($fields, null), $profile),
         ];
     }

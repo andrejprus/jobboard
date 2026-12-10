@@ -57,6 +57,10 @@ final class AccountActionWorkflowTest extends TestCase
         $employer = $this->employer();
         $job = JobListing::factory()->for($employer->company)->create();
         $application = Application::factory()->for($candidate, 'user')->for($job, 'job')->create();
+        DB::table('application_write_requests')->insert([
+            'application_id' => $application->id, 'key_hash' => hash('sha256', 'fixture-key'),
+            'payload_hash' => hash('sha256', 'fixture-payload'), 'screening_schema' => '[]',
+        ]);
 
         Sanctum::actingAs($candidate);
         $id = $this->postJson('/api/v1/candidate/privacy/requests', ['kind' => 'deletion'])->assertCreated()->json('data.id');
@@ -80,6 +84,7 @@ final class AccountActionWorkflowTest extends TestCase
         $this->assertNotNull($candidate->fresh()->account_deleted_at);
         $this->assertDatabaseHas('applications', ['id' => $application->id, 'user_id' => $candidate->id]);
         $this->assertDatabaseCount('personal_access_tokens', 0);
+        $this->assertDatabaseMissing('application_write_requests', ['application_id' => $application->id]);
         $this->assertSame(1, DB::table('audit_logs')->where('action', 'user.account_deleted')->count());
         $this->patchJson("/api/v1/admin/users/{$candidate->id}", ['action' => 'unblock'])->assertConflict();
     }

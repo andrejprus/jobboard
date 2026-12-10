@@ -8,13 +8,13 @@ import { employerRoutes } from '@/modules/employer/routes';
 import { navSections as adminNav } from '@/modules/admin/nav';
 import { navSections as candidateNav } from '@/modules/candidate/nav';
 import { navSections as employerNav } from '@/modules/employer/nav';
-import { copy as adminCopy } from '@/modules/admin/copy';
-import { copy as candidateCopy } from '@/modules/candidate/copy';
-import { copy as employerCopy } from '@/modules/employer/copy';
+import { copy as adminCopy } from '@/localization/cabinets/admin';
+import { copy as candidateCopy } from '@/localization/cabinets/candidate';
+import { copy as employerCopy } from '@/localization/cabinets/employer';
 import { specifiersOf } from './scan';
 import { USERS, appRouter, freshApp, mountApp, mockWorkspaceReads } from './helpers';
 
-vi.mock('@/services/api', async (importOriginal) => ({
+vi.mock('@/api/client', async (importOriginal) => ({
     ...(await importOriginal()),
     default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() },
 }));
@@ -93,7 +93,7 @@ describe.each(Object.entries(MODULES))('%s route tree', (audience, module) => {
             for (const item of section.items) {
                 ids.push(item.id);
                 expect(['ready', 'planned'], item.id).toContain(item.status);
-                expect(item.label, item.id).toBeTruthy();
+                expect(item.labelKey ?? item.label, item.id).toBeTruthy();
                 expect(item.to.startsWith(`/${audience}`), item.id).toBe(true);
                 const resolved = router.resolve(item.to);
                 expect(resolved.name, item.id).toMatch(new RegExp(`^${audience}\\.`));
@@ -137,24 +137,24 @@ describe.each(Object.entries(MODULES))('%s route tree', (audience, module) => {
 describe('the pages the brief names', () => {
     const tree = (audience) => Object.fromEntries(cabinetPages(MODULES[audience]).map(({ fullPath, record }) => [fullPath, record]));
 
-    it('keeps the legacy views where they are and routes to them', async () => {
+    it('loads the same workflows from their feature modules and shares messaging between cabinets', async () => {
         const viewOf = async (record) => (await record.component()).default;
-        const legacy = async (rel) => (await import(/* @vite-ignore */ `@/views/${rel}`)).default;
         const candidate = tree('candidate');
         const employer = tree('employer');
-        expect(await viewOf(candidate['/candidate/profile'])).toBe((await import('@/modules/candidate/views/ProfileView.vue')).default);
-        expect(await viewOf(candidate['/candidate/messages'])).toBe(await legacy('ChatView.vue'));
-        expect(await viewOf(employer['/employer/messages'])).toBe(await legacy('ChatView.vue'));
-        expect(await viewOf(employer['/employer/jobs/new'])).toBe((await import('@/modules/employer/job-form/JobFormView.vue')).default);
-        expect(await viewOf(employer['/employer/jobs/:id/matches'])).toBe(await legacy('Employer/CandidateMatch.vue'));
-        expect(await viewOf(employer['/employer/candidate-search'])).toBe(await legacy('Employer/CandidateSearch.vue'));
-        expect(await viewOf(employer['/employer/alerts'])).toBe(await legacy('Employer/ResumeAlerts.vue'));
+        const chat = (await import('@/modules/messaging/pages/ChatView.vue')).default;
+        expect(await viewOf(candidate['/candidate/profile'])).toBe((await import('@/modules/candidate-profile/pages/ProfileView.vue')).default);
+        expect(await viewOf(candidate['/candidate/messages'])).toBe(chat);
+        expect(await viewOf(employer['/employer/messages'])).toBe(chat);
+        expect(await viewOf(employer['/employer/jobs/new'])).toBe((await import('@/modules/jobs/pages/JobFormView.vue')).default);
+        expect(await viewOf(employer['/employer/jobs/:id/matches'])).toBe((await import('@/modules/recruitment/pages/CandidateMatch.vue')).default);
+        expect(await viewOf(employer['/employer/candidate-search'])).toBe((await import('@/modules/recruitment/pages/CandidateSearch.vue')).default);
+        expect(await viewOf(employer['/employer/alerts'])).toBe((await import('@/modules/resumes/pages/ResumeAlerts.vue')).default);
     });
 
     it('has the route paths of the target model', () => {
         const paths = (audience) => Object.keys(tree(audience)).map((p) => p.replace(`/${audience}`, '') || '').sort();
-        expect(paths('admin')).toEqual(['', '/analytics', '/applications', '/audit-log', '/backup', '/candidates', '/companies', '/content', '/geography', '/jobs', '/moderation', '/monitoring', '/references', '/settings', '/translations', '/users', '/verification'].sort());
-        expect(paths('candidate')).toEqual(['', '/applications', '/favorites', '/interviews', '/jobs', '/messages', '/notifications', '/preferences', '/privacy', '/profile', '/recommendations', '/resumes', '/saved-searches', '/settings', '/statistics'].sort());
+        expect(paths('admin')).toEqual(['', '/analytics', '/applications', '/audit-log', '/backup', '/candidates', '/companies', '/contact-messages', '/content', '/geography', '/jobs', '/moderation', '/monitoring', '/references', '/settings', '/translations', '/users', '/verification'].sort());
+        expect(paths('candidate')).toEqual(['', '/applications', '/favorites', '/interviews', '/jobs', '/messages', '/notifications', '/offers', '/preferences', '/privacy', '/profile', '/recommendations', '/resumes', '/saved-searches', '/settings', '/statistics'].sort());
         expect(paths('employer')).toEqual(expect.arrayContaining(['', '/alerts', '/analytics', '/calendar', '/candidate-search', '/candidates', '/company', '/jobs', '/jobs/:id/matches', '/jobs/new', '/messages', '/notifications', '/pipeline', '/reports', '/settings', '/tasks', '/talent-pool', '/team']));
     });
 
@@ -163,6 +163,16 @@ describe('the pages the brief names', () => {
         await router.push('/candidate/jobs');
         expect(router.currentRoute.value.fullPath).toBe('/candidate/jobs');
         expect(router.currentRoute.value.name).toBe('candidate.jobs');
+    });
+
+    it('opens the offer inbox only with the candidate application ability', async () => {
+        const { router } = freshApp(USERS.candidate);
+        await router.push('/candidate/offers?offer_id=44');
+        expect(router.currentRoute.value.fullPath).toBe('/candidate/offers?offer_id=44');
+
+        const limited = freshApp({ ...USERS.candidate, abilities: [] }).router;
+        await limited.push('/candidate/offers');
+        expect(limited.currentRoute.value.fullPath).toBe('/candidate');
     });
 
     it('the old route names resolve to the old paths, and the public routes are unchanged', () => {

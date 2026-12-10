@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
-import api from '@/services/api';
+import api from '@/api/client';
 import { httpError } from './helpers';
 
-vi.mock('@/services/api', async (importOriginal) => ({
+vi.mock('@/api/client', async (importOriginal) => ({
     ...(await importOriginal()),
     default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }));
@@ -12,7 +12,8 @@ describe('app.js entry', () => {
     it('mounts the SPA with pinia and the router into #app', async () => {
         api.get.mockImplementation(async (url) => {
             if (url === '/user') throw httpError(401);
-            if (url === '/jobs') return { data: { data: [], meta: { current_page: 1, last_page: 1, total: 0 } } };
+            if (url === '/v1/public/home') return { data: { data: { total_jobs: 0, latest_jobs: [], categories: [], companies: [], cities: [] } } };
+            if (url.startsWith('/v1/public/references/')) return { data: { data: [] } };
             throw new Error(`unexpected GET ${url}`);
         });
         document.body.innerHTML = '<div id="app"></div>';
@@ -25,9 +26,9 @@ describe('app.js entry', () => {
         const root = document.querySelector('#app');
         expect(root.textContent).toContain('Job Board');
         // the home page rendered through the router, after the guard asked who is logged in
-        expect(root.textContent).toContain('Find Your Dream Job Today');
+        expect(root.textContent).toContain('Find your next job');
         expect(api.get).toHaveBeenCalledWith('/user');
-        expect(api.get).toHaveBeenCalledWith('/jobs', { params: { page: 1 } });
+        expect(api.get).toHaveBeenCalledWith('/v1/public/home', { signal: expect.any(AbortSignal), fresh: false });
         expect(root.textContent).toContain('Log in');
     });
 });

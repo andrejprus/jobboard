@@ -9,6 +9,7 @@ use App\Http\Requests\Candidates\AdminCandidateCatalogRequest;
 use App\Http\Requests\Moderation\ModerateCandidateRequest;
 use App\Http\Resources\Candidates\Admin\CandidateAdminDetailResource;
 use App\Http\Resources\Candidates\Admin\CandidateAdminResource;
+use App\Http\Resources\Candidates\Admin\CandidateContactResource;
 use App\Queries\Candidates\AdminCandidateCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -38,7 +39,7 @@ final class CandidateController
 
     public function contacts(SensitiveAccessRequest $request, int $candidate, AccessCandidateContacts $access): JsonResponse
     {
-        return response()->json(['data' => $access($candidate, $request->validated('justification'))])
+        return (new CandidateContactResource($access($candidate, $request->validated('justification'))))->response()
             ->header('Cache-Control', 'no-store');
     }
 }

@@ -1,0 +1,3 @@
+@function token($name) {
+  @return var(--ui-#{$name});
+}

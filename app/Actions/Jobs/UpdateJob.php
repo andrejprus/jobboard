@@ -4,6 +4,7 @@ namespace App\Actions\Jobs;
 
 use App\Data\Jobs\JobUpdateData;
 use App\Enums\Jobs\JobStatus;
+use App\Exceptions\ApiProblem;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use App\Queries\Jobs\JobQuery;
@@ -20,6 +21,7 @@ final readonly class UpdateJob
     {
         $updated = DB::transaction(function () use ($job, $actor, $data): JobListing {
             $current = $this->writes->lock($job, $actor);
+            ApiProblem::when($current->archived_at !== null, 422, 'jobboard_validation.job_archive_copy');
             $current->fill($data->fields);
             if ($data->status !== null && $data->status->value !== $current->status) {
                 match ($data->status) {

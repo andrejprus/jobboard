@@ -4,6 +4,7 @@ namespace App\Http\Requests\Identity;
 
 use App\Data\Identity\RegistrationData;
 use App\Enums\Identity\Cabinet;
+use App\Http\Resources\Support\MessageResource;
 use App\Models\Settings\PlatformSetting;
 use App\Rules\Companies\ValidCompanyRegistrationNumber;
 use App\Rules\Fields;
@@ -33,7 +34,8 @@ final class RegistrationRequest extends FormRequest
 
     protected function failedAuthorization(): never
     {
-        throw new HttpResponseException(response()->json(['message' => __('jobboard_validation.registration_closed')], 403));
+        throw new HttpResponseException((new MessageResource(__('jobboard_validation.registration_closed')))
+            ->response($this)->setStatusCode(403));
     }
 
     protected function prepareForValidation(): void
@@ -77,7 +79,7 @@ final class RegistrationRequest extends FormRequest
                 }
             ),
             'password' => Passwords::rules(),
-            'preferred_locale' => Fields::text(12)->required()->bail()->rule(SupportedLocale::rule()),
+            'preferred_locale' => Fields::text(SupportedLocale::MAX_LENGTH)->required()->bail()->rule(SupportedLocale::rule()),
             'country_code' => $country(),
             'region_id' => Fields::id()->nullable()->rule(Rule::prohibitedIf($this->isEmployerRegistration())),
             'city_id' => Fields::id()->nullable()->rule(Rule::prohibitedIf($this->isEmployerRegistration())),

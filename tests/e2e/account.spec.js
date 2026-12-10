@@ -30,7 +30,7 @@ for (const audience of ['candidate', 'employer']) {
         }
         await page.getByRole('checkbox', { name: /accept the JobBoard terms/i }).check();
         await expect(page.getByRole('checkbox', { name: /updates and offers/i })).not.toBeChecked();
-        const request = page.waitForRequest((request) => request.url().endsWith(`/account/register/${audience}`));
+        const request = page.waitForRequest((request) => request.url().endsWith(`/api/v1/auth/register/${audience}`));
         await page.getByRole('button', { name: /create account/i }).click();
         const submitted = (await request).postDataJSON();
         expect(submitted.country_code).toBe('LT');
@@ -52,6 +52,11 @@ test('sign-in restores a permitted destination and sign-out closes the protected
     await expect(page).toHaveURL(/\/login\?redirect=/);
     await signIn(page, 'seeker', '/candidate/resumes');
     await expect(page).toHaveURL(/\/candidate\/resumes$/);
+    const headers = sessionHeaders(page);
+    const missingCsrf = await page.request.post('/api/v1/auth/logout', { headers });
+    expect(missingCsrf.status()).toBe(419);
+    const sessionOnDeviceEndpoint = await page.request.delete('/api/v1/auth/tokens/current', { headers });
+    expect(sessionOnDeviceEndpoint.status()).toBe(401);
     await page.getByTestId('user-menu-toggle').click();
     await page.getByTestId('logout').click();
     await expect(page).toHaveURL('/');
@@ -78,7 +83,7 @@ test('own session controls invalidate another browser session', async ({ browser
 test('password recovery accepts the request and a candidate is denied platform administration', async ({ page }) => {
     await page.goto('/forgot-password');
     await page.getByLabel('Email address').fill('seeker@example.com');
-    const recovery = page.waitForResponse((response) => response.url().endsWith('/api/v1/account/forgot-password'));
+    const recovery = page.waitForResponse((response) => response.url().endsWith('/api/v1/auth/forgot-password'));
     await page.locator('form button[type=submit]').click();
     expect((await recovery).ok()).toBe(true);
     await signIn(page, 'seeker', '/admin/users');
@@ -91,7 +96,7 @@ test('switches the locale and keeps it across a full reload', async ({ page }) =
     await page.goto('/');
     await page.getByLabel('Interface language').selectOption('ru');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
-    await expect(page.getByRole('navigation', { name: 'Global' }).getByRole('link', { name: 'Компании', exact: true })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Основная навигация' }).getByRole('link', { name: 'Компании', exact: true })).toBeVisible();
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
     await expect(page.getByTestId('interface-language')).toHaveValue('ru');

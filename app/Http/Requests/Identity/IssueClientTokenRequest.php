@@ -4,7 +4,7 @@ namespace App\Http\Requests\Identity;
 
 use App\Rules\Fields;
 
-final class IssueClientTokenRequest extends LoginRequest
+class IssueClientTokenRequest extends LoginRequest
 {
     public function rules(): array
     {

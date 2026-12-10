@@ -1,6 +1,6 @@
 import { expect } from 'storybook/test';
 import { UiChart } from '@/components/ui';
-import { mobileViewport } from './storyExamples';
+import { mobileViewport, slotStory } from './storyExamples';
 
 const data = [
     { label: 'Mon', value: 12 }, { label: 'Tue', value: 8 }, { label: 'Wed', value: 18 },
@@ -24,6 +24,14 @@ export const AccessibleData = {
 };
 export const Empty = { args: { data: [], emptyText: 'No applications were recorded in this period.' } };
 export const Loading = { args: { loading: true } };
+export const CustomEmpty = {
+    args: { data: [] },
+    render: slotStory({ UiChart }, `
+        <UiChart v-bind="args">
+            <template #empty><p>Choose a reporting period to see applications.</p></template>
+        </UiChart>
+    `),
+};
 export const ZeroValuesOnMobile = {
     args: { data: data.map((item) => ({ ...item, value: 0 })), title: 'Bewerbungen in diesem Berichtszeitraum' },
     globals: mobileViewport,

@@ -8,10 +8,16 @@ use Illuminate\Support\Facades\DB;
 
 final readonly class ReadRecruitmentNotification
 {
-    public function __construct(private RecruitmentNotificationFeed $feed) {}
+    public function __construct(private RecruitmentNotificationFeed $feed, private ReadCandidateNotification $personal) {}
 
     public function run(RecruitmentNotificationAudience $audience, string $notification): void
     {
+        if (str_starts_with($notification, 'notice-')) {
+            $this->personal->run($audience->actor, (int) substr($notification, strlen('notice-')));
+
+            return;
+        }
+
         abort_unless($this->feed->contains($audience, $notification), 404);
 
         DB::table('recruitment_notification_reads')->insertOrIgnore([

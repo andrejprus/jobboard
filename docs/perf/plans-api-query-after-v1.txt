@@ -1,0 +1,1386 @@
+EXPLAIN QUERY PLAN of every distinct statement per endpoint
+label: api-query-after-v1   api: v1   sqlite: 3.45.2   dataset fingerprint: c8810081d1929c6d0cbadf2a1bbbcc0f9e247d78
+SCAN = full table or index scan; SEARCH = indexed lookup; TEMP B-TREE = extra sort / distinct pass.
+
+== jobs.index  GET /api/v1/public/jobs  (9 queries, 9 distinct) ==
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select count(*) as "aggregate" from "job_listings" where "job_listings"."moderation_status" = ? and "job_listings"."is_draft" = ? and "job_listings"."archived_at" is null and "job_listings"."paused_at" is null and ("job_listings"."expires_at" is null or "job_listings"."expires_at" > ?) and "status" = ?
+  SEARCH job_listings USING INDEX job_listings_public_listing (status=? AND moderation_status=? AND is_draft=?)
+
+-- executed x1
+select "id", "company_id", "category_id", "job_type_id", "title", "slug", "description", "country", "city", "currency", "location", "salary_range", "screening_questions", "status", "created_at" from "job_listings" where "job_listings"."moderation_status" = ? and "job_listings"."is_draft" = ? and "job_listings"."archived_at" is null and "job_listings"."paused_at" is null and ("job_listings"."expires_at" is null or "job_listings"."expires_at" > ?) and "status" = ? order by "created_at" desc, "id" desc limit 10 offset 0
+  SEARCH job_listings USING INDEX job_listings_public_listing (status=? AND moderation_status=? AND is_draft=?)
+
+-- executed x1
+select "id", "name" from "categories" where "categories"."id" in (1, 2, 3, 4, 5, 7, 8)
+  SEARCH categories USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "name" from "job_types" where "job_types"."id" in (1, 2, 3, 4, 5, 6)
+  SEARCH job_types USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "skills"."id", "skills"."name", "job_skill"."job_listing_id" as "pivot_job_listing_id", "job_skill"."skill_id" as "pivot_skill_id" from "skills" inner join "job_skill" on "skills"."id" = "job_skill"."skill_id" where "job_skill"."job_listing_id" in (157, 186, 221, 376, 419, 474, 482, 1000, 1010, 1182)
+  SEARCH job_skill USING COVERING INDEX job_skill_listing_skill (job_listing_id=?)
+  SEARCH skills USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "name", "slug", "logo", "website", "description" from "companies" where "companies"."id" in (1, 5, 14, 20, 23, 27, 34, 38)
+  SEARCH companies USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== jobs.index.page-100  GET /api/v1/public/jobs  (9 queries, 9 distinct) ==
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select count(*) as "aggregate" from "job_listings" where "job_listings"."moderation_status" = ? and "job_listings"."is_draft" = ? and "job_listings"."archived_at" is null and "job_listings"."paused_at" is null and ("job_listings"."expires_at" is null or "job_listings"."expires_at" > ?) and "status" = ?
+  SEARCH job_listings USING INDEX job_listings_public_listing (status=? AND moderation_status=? AND is_draft=?)
+
+-- executed x1
+select "id", "company_id", "category_id", "job_type_id", "title", "slug", "description", "country", "city", "currency", "location", "salary_range", "screening_questions", "status", "created_at" from "job_listings" where "job_listings"."moderation_status" = ? and "job_listings"."is_draft" = ? and "job_listings"."archived_at" is null and "job_listings"."paused_at" is null and ("job_listings"."expires_at" is null or "job_listings"."expires_at" > ?) and "status" = ? order by "created_at" desc, "id" desc limit 10 offset 990
+  SEARCH job_listings USING INDEX job_listings_public_listing (status=? AND moderation_status=? AND is_draft=?)
+
+-- executed x1
+select "id", "name" from "categories" where "categories"."id" in (1, 2, 3, 4, 6, 8)
+  SEARCH categories USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "name" from "job_types" where "job_types"."id" in (1, 2, 3, 4, 5, 6)
+  SEARCH job_types USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "skills"."id", "skills"."name", "job_skill"."job_listing_id" as "pivot_job_listing_id", "job_skill"."skill_id" as "pivot_skill_id" from "skills" inner join "job_skill" on "skills"."id" = "job_skill"."skill_id" where "job_skill"."job_listing_id" in (28, 71, 633, 699, 991, 1020, 1058, 1284, 1382, 1494)
+  SEARCH job_skill USING COVERING INDEX job_skill_listing_skill (job_listing_id=?)
+  SEARCH skills USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "name", "slug", "logo", "website", "description" from "companies" where "companies"."id" in (1, 5, 9, 14, 28, 33, 35, 36, 38)
+  SEARCH companies USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== jobs.index.search  GET /api/v1/public/jobs  (9 queries, 9 distinct) ==
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+SELECT EXISTS (SELECT 1 FROM sqlite_schema WHERE name = 'job_listing_search' AND type = 'table')
+                AND EXISTS (SELECT 1 FROM pragma_module_list WHERE name = 'fts5')
+  SCAN CONSTANT ROW
+  SCALAR SUBQUERY 1
+    SCAN sqlite_schema
+  SCALAR SUBQUERY 2
+    SCAN pragma_module_list VIRTUAL TABLE INDEX 0:
+
+-- executed x1
+select count(*) as "aggregate" from "job_listings" where "job_listings"."moderation_status" = ? and "job_listings"."is_draft" = ? and "job_listings"."archived_at" is null and "job_listings"."paused_at" is null and ("job_listings"."expires_at" is null or "job_listings"."expires_at" > ?) and "status" = ? and ("job_listings"."id" in (select "rowid" from "job_listing_search" where job_listing_search MATCH ?) or "job_listings"."company_id" in (select "id" from "companies" where ("companies"."name" LIKE ? ESCAPE '\' or "companies"."name" LIKE ? ESCAPE '\' or "companies"."name" LIKE ? ESCAPE '\' or "companies"."name" LIKE ? ESCAPE '\')) or "job_listings"."id" in (select "job_listing_id" from "job_skill" where "skill_id" in (select "id" from "skills" where ("skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\'))))
+  SEARCH job_listings USING INDEX job_listings_public_listing (status=? AND moderation_status=? AND is_draft=?)
+  LIST SUBQUERY 1
+    SCAN job_listing_search VIRTUAL TABLE INDEX 0:M2
+  LIST SUBQUERY 2
+    SCAN companies
+  LIST SUBQUERY 4
+    SEARCH job_skill USING COVERING INDEX job_skill_skill_listing (skill_id=?)
+    LIST SUBQUERY 3
+      SCAN skills USING COVERING INDEX skills_name_unique
+
+-- executed x1
+select "id", "company_id", "category_id", "job_type_id", "title", "slug", "description", "country", "city", "currency", "location", "salary_range", "screening_questions", "status", "created_at" from "job_listings" where "job_listings"."moderation_status" = ? and "job_listings"."is_draft" = ? and "job_listings"."archived_at" is null and "job_listings"."paused_at" is null and ("job_listings"."expires_at" is null or "job_listings"."expires_at" > ?) and "status" = ? and ("job_listings"."id" in (select "rowid" from "job_listing_search" where job_listing_search MATCH ?) or "job_listings"."company_id" in (select "id" from "companies" where ("companies"."name" LIKE ? ESCAPE '\' or "companies"."name" LIKE ? ESCAPE '\' or "companies"."name" LIKE ? ESCAPE '\' or "companies"."name" LIKE ? ESCAPE '\')) or "job_listings"."id" in (select "job_listing_id" from "job_skill" where "skill_id" in (select "id" from "skills" where ("skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\')))) order by "created_at" desc, "id" desc limit 10 offset 0
+  SEARCH job_listings USING INDEX job_listings_public_listing (status=? AND moderation_status=? AND is_draft=?)
+  LIST SUBQUERY 1
+    SCAN job_listing_search VIRTUAL TABLE INDEX 0:M2
+  LIST SUBQUERY 2
+    SCAN companies
+  LIST SUBQUERY 4
+    SEARCH job_skill USING COVERING INDEX job_skill_skill_listing (skill_id=?)
+    LIST SUBQUERY 3
+      SCAN skills USING COVERING INDEX skills_name_unique
+
+-- executed x1
+select "id", "name" from "categories" where "categories"."id" in (1, 3, 4)
+  SEARCH categories USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "name" from "job_types" where "job_types"."id" in (1, 2, 3, 4, 5, 6)
+  SEARCH job_types USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "skills"."id", "skills"."name", "job_skill"."job_listing_id" as "pivot_job_listing_id", "job_skill"."skill_id" as "pivot_skill_id" from "skills" inner join "job_skill" on "skills"."id" = "job_skill"."skill_id" where "job_skill"."job_listing_id" in (138, 221, 269, 389, 419, 654, 798, 1219, 1308, 1312)
+  SEARCH job_skill USING COVERING INDEX job_skill_listing_skill (job_listing_id=?)
+  SEARCH skills USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "name", "slug", "logo", "website", "description" from "companies" where "companies"."id" in (1, 4, 9, 21, 23, 25, 30, 33, 38, 40)
+  SEARCH companies USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== jobs.index.boolean  GET /api/v1/public/jobs  (4 queries, 4 distinct) ==
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select count(*) as "aggregate" from "job_listings" where "job_listings"."moderation_status" = ? and "job_listings"."is_draft" = ? and "job_listings"."archived_at" is null and "job_listings"."paused_at" is null and ("job_listings"."expires_at" is null or "job_listings"."expires_at" > ?) and "status" = ? and ("job_listings"."id" in (select "rowid" from "job_listing_search" where job_listing_search MATCH ?) or "job_listings"."company_id" in (select "id" from "companies" where ("companies"."name" LIKE ? ESCAPE '\' or "companies"."name" LIKE ? ESCAPE '\' or "companies"."name" LIKE ? ESCAPE '\' or "companies"."name" LIKE ? ESCAPE '\' or "companies"."name" LIKE ? ESCAPE '\')) or "job_listings"."id" in (select "job_listing_id" from "job_skill" where "skill_id" in (select "id" from "skills" where ("skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\'))))
+  SEARCH job_listings USING INDEX job_listings_public_listing (status=? AND moderation_status=? AND is_draft=?)
+  LIST SUBQUERY 1
+    SCAN job_listing_search VIRTUAL TABLE INDEX 0:M2
+  LIST SUBQUERY 2
+    SCAN companies
+  LIST SUBQUERY 4
+    SEARCH job_skill USING COVERING INDEX job_skill_skill_listing (skill_id=?)
+    LIST SUBQUERY 3
+      SCAN skills USING COVERING INDEX skills_name_unique
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== jobs.index.category  GET /api/v1/public/jobs  (9 queries, 9 distinct) ==
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select count(*) as "aggregate" from "job_listings" where "job_listings"."moderation_status" = ? and "job_listings"."is_draft" = ? and "job_listings"."archived_at" is null and "job_listings"."paused_at" is null and ("job_listings"."expires_at" is null or "job_listings"."expires_at" > ?) and "status" = ? and "category_id" = ?
+  SEARCH job_listings USING INDEX job_listings_public_listing (status=? AND moderation_status=? AND is_draft=?)
+
+-- executed x1
+select "id", "company_id", "category_id", "job_type_id", "title", "slug", "description", "country", "city", "currency", "location", "salary_range", "screening_questions", "status", "created_at" from "job_listings" where "job_listings"."moderation_status" = ? and "job_listings"."is_draft" = ? and "job_listings"."archived_at" is null and "job_listings"."paused_at" is null and ("job_listings"."expires_at" is null or "job_listings"."expires_at" > ?) and "status" = ? and "category_id" = ? order by "created_at" desc, "id" desc limit 10 offset 0
+  SEARCH job_listings USING INDEX job_listings_public_listing (status=? AND moderation_status=? AND is_draft=?)
+
+-- executed x1
+select "id", "name" from "categories" where "categories"."id" in (1)
+  SEARCH categories USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "name" from "job_types" where "job_types"."id" in (1, 4, 5, 6)
+  SEARCH job_types USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "skills"."id", "skills"."name", "job_skill"."job_listing_id" as "pivot_job_listing_id", "job_skill"."skill_id" as "pivot_skill_id" from "skills" inner join "job_skill" on "skills"."id" = "job_skill"."skill_id" where "job_skill"."job_listing_id" in (46, 419, 484, 654, 798, 1071, 1219, 1308, 1312, 1329)
+  SEARCH job_skill USING COVERING INDEX job_skill_listing_skill (job_listing_id=?)
+  SEARCH skills USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "name", "slug", "logo", "website", "description" from "companies" where "companies"."id" in (1, 9, 11, 14, 21, 27, 30, 33, 36, 38)
+  SEARCH companies USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== jobs.index.type  GET /api/v1/public/jobs  (9 queries, 9 distinct) ==
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select count(*) as "aggregate" from "job_listings" where "job_listings"."moderation_status" = ? and "job_listings"."is_draft" = ? and "job_listings"."archived_at" is null and "job_listings"."paused_at" is null and ("job_listings"."expires_at" is null or "job_listings"."expires_at" > ?) and "status" = ? and "job_type_id" = ?
+  SEARCH job_listings USING INDEX job_listings_public_listing (status=? AND moderation_status=? AND is_draft=?)
+
+-- executed x1
+select "id", "company_id", "category_id", "job_type_id", "title", "slug", "description", "country", "city", "currency", "location", "salary_range", "screening_questions", "status", "created_at" from "job_listings" where "job_listings"."moderation_status" = ? and "job_listings"."is_draft" = ? and "job_listings"."archived_at" is null and "job_listings"."paused_at" is null and ("job_listings"."expires_at" is null or "job_listings"."expires_at" > ?) and "status" = ? and "job_type_id" = ? order by "created_at" desc, "id" desc limit 10 offset 0
+  SEARCH job_listings USING INDEX job_listings_public_listing (status=? AND moderation_status=? AND is_draft=?)
+
+-- executed x1
+select "id", "name" from "categories" where "categories"."id" in (1, 2, 3, 4, 5, 6, 7, 8)
+  SEARCH categories USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "name" from "job_types" where "job_types"."id" in (5)
+  SEARCH job_types USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "skills"."id", "skills"."name", "job_skill"."job_listing_id" as "pivot_job_listing_id", "job_skill"."skill_id" as "pivot_skill_id" from "skills" inner join "job_skill" on "skills"."id" = "job_skill"."skill_id" where "job_skill"."job_listing_id" in (35, 162, 376, 460, 855, 1034, 1071, 1105, 1312, 1329)
+  SEARCH job_skill USING COVERING INDEX job_skill_listing_skill (job_listing_id=?)
+  SEARCH skills USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "name", "slug", "logo", "website", "description" from "companies" where "companies"."id" in (5, 11, 14, 18, 19, 28, 30, 34, 35)
+  SEARCH companies USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== jobs.index.combined  GET /api/v1/public/jobs  (9 queries, 9 distinct) ==
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select count(*) as "aggregate" from "job_listings" where "job_listings"."moderation_status" = ? and "job_listings"."is_draft" = ? and "job_listings"."archived_at" is null and "job_listings"."paused_at" is null and ("job_listings"."expires_at" is null or "job_listings"."expires_at" > ?) and "status" = ? and "category_id" = ? and "job_type_id" = ? and ("job_listings"."id" in (select "rowid" from "job_listing_search" where job_listing_search MATCH ?) or "job_listings"."company_id" in (select "id" from "companies" where ("companies"."name" LIKE ? ESCAPE '\' or "companies"."name" LIKE ? ESCAPE '\' or "companies"."name" LIKE ? ESCAPE '\' or "companies"."name" LIKE ? ESCAPE '\')) or "job_listings"."id" in (select "job_listing_id" from "job_skill" where "skill_id" in (select "id" from "skills" where ("skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\'))))
+  SEARCH job_listings USING INDEX job_listings_public_listing (status=? AND moderation_status=? AND is_draft=?)
+  LIST SUBQUERY 1
+    SCAN job_listing_search VIRTUAL TABLE INDEX 0:M2
+  LIST SUBQUERY 2
+    SCAN companies
+  LIST SUBQUERY 4
+    SEARCH job_skill USING COVERING INDEX job_skill_skill_listing (skill_id=?)
+    LIST SUBQUERY 3
+      SCAN skills USING COVERING INDEX skills_name_unique
+
+-- executed x1
+select "id", "company_id", "category_id", "job_type_id", "title", "slug", "description", "country", "city", "currency", "location", "salary_range", "screening_questions", "status", "created_at" from "job_listings" where "job_listings"."moderation_status" = ? and "job_listings"."is_draft" = ? and "job_listings"."archived_at" is null and "job_listings"."paused_at" is null and ("job_listings"."expires_at" is null or "job_listings"."expires_at" > ?) and "status" = ? and "category_id" = ? and "job_type_id" = ? and ("job_listings"."id" in (select "rowid" from "job_listing_search" where job_listing_search MATCH ?) or "job_listings"."company_id" in (select "id" from "companies" where ("companies"."name" LIKE ? ESCAPE '\' or "companies"."name" LIKE ? ESCAPE '\' or "companies"."name" LIKE ? ESCAPE '\' or "companies"."name" LIKE ? ESCAPE '\')) or "job_listings"."id" in (select "job_listing_id" from "job_skill" where "skill_id" in (select "id" from "skills" where ("skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\')))) order by "created_at" desc, "id" desc limit 10 offset 0
+  SEARCH job_listings USING INDEX job_listings_public_listing (status=? AND moderation_status=? AND is_draft=?)
+  LIST SUBQUERY 1
+    SCAN job_listing_search VIRTUAL TABLE INDEX 0:M2
+  LIST SUBQUERY 2
+    SCAN companies
+  LIST SUBQUERY 4
+    SEARCH job_skill USING COVERING INDEX job_skill_skill_listing (skill_id=?)
+    LIST SUBQUERY 3
+      SCAN skills USING COVERING INDEX skills_name_unique
+
+-- executed x1
+select "id", "name" from "categories" where "categories"."id" in (1)
+  SEARCH categories USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "name" from "job_types" where "job_types"."id" in (5)
+  SEARCH job_types USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "skills"."id", "skills"."name", "job_skill"."job_listing_id" as "pivot_job_listing_id", "job_skill"."skill_id" as "pivot_skill_id" from "skills" inner join "job_skill" on "skills"."id" = "job_skill"."skill_id" where "job_skill"."job_listing_id" in (55, 219, 415, 424, 917, 942, 1146, 1307, 1312, 1331)
+  SEARCH job_skill USING COVERING INDEX job_skill_listing_skill (job_listing_id=?)
+  SEARCH skills USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "name", "slug", "logo", "website", "description" from "companies" where "companies"."id" in (1, 2, 6, 23, 30, 36, 40)
+  SEARCH companies USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== jobs.show  GET /api/v1/public/jobs/junior-product-designer-002b9r  (10 queries, 10 distinct) ==
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select * from "job_listings" where "job_listings"."moderation_status" = ? and "job_listings"."is_draft" = ? and "job_listings"."archived_at" is null and "job_listings"."paused_at" is null and ("job_listings"."expires_at" is null or "job_listings"."expires_at" > ?) and "slug" = ? limit 1
+  SEARCH job_listings USING INDEX job_listings_slug_unique (slug=?)
+
+-- executed x1
+select "id", "name" from "categories" where "categories"."id" in (2)
+  SEARCH categories USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "name" from "job_types" where "job_types"."id" in (6)
+  SEARCH job_types USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "skills"."id", "skills"."name", "job_skill"."job_listing_id" as "pivot_job_listing_id", "job_skill"."skill_id" as "pivot_skill_id" from "skills" inner join "job_skill" on "skills"."id" = "job_skill"."skill_id" where "job_skill"."job_listing_id" in (1)
+  SEARCH job_skill USING COVERING INDEX job_skill_listing_skill (job_listing_id=?)
+  SEARCH skills USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select * from "job_form_details" where "job_form_details"."job_id" in (1)
+  SEARCH job_form_details USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "name", "slug", "logo", "website", "description", (select description_document from "company_profiles" where "companies"."id" = "company_profiles"."company_id" limit 1) as "public_description_document" from "companies" where "companies"."id" in (1)
+  SEARCH companies USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 1
+    SEARCH company_profiles USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+update "job_listings" set "views_count" = "views_count" + 1, "updated_at" = ? where "job_listings"."id" = ?
+  SEARCH job_listings USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== companies.index  GET /api/v1/public/companies  (5 queries, 5 distinct) ==
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select count(*) as "aggregate" from "companies"
+  SCAN companies USING COVERING INDEX companies_slug_unique
+
+-- executed x1
+select "companies".*, (select count(*) from "job_listings" where "companies"."id" = "job_listings"."company_id" and "job_listings"."moderation_status" = ? and "job_listings"."is_draft" = ? and "job_listings"."archived_at" is null and "job_listings"."paused_at" is null and ("job_listings"."expires_at" is null or "job_listings"."expires_at" > ?) and "status" = ?) as "jobs_count" from "companies" order by "name" asc, "id" asc limit 15 offset 0
+  SCAN companies
+  CORRELATED SCALAR SUBQUERY 1
+    SEARCH job_listings USING INDEX job_listings_public_listing (status=? AND moderation_status=? AND is_draft=?)
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== companies.show  GET /api/v1/public/companies/atlas-studio-01  (9 queries, 9 distinct) ==
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select * from "companies" where "slug" = ? limit 1
+  SEARCH companies USING INDEX companies_slug_unique (slug=?)
+
+-- executed x1
+select * from "company_profiles" where "company_profiles"."company_id" in (1)
+  SEARCH company_profiles USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select count(*) as "aggregate" from "job_listings" where "job_listings"."company_id" = ? and "job_listings"."company_id" is not null and "job_listings"."moderation_status" = ? and "job_listings"."is_draft" = ? and "job_listings"."archived_at" is null and "job_listings"."paused_at" is null and ("job_listings"."expires_at" is null or "job_listings"."expires_at" > ?) and "status" = ?
+  SEARCH job_listings USING INDEX job_listings_public_listing (status=? AND moderation_status=? AND is_draft=?)
+
+-- executed x1
+select * from "job_listings" where "job_listings"."company_id" = ? and "job_listings"."company_id" is not null and "job_listings"."moderation_status" = ? and "job_listings"."is_draft" = ? and "job_listings"."archived_at" is null and "job_listings"."paused_at" is null and ("job_listings"."expires_at" is null or "job_listings"."expires_at" > ?) and "status" = ? order by "created_at" desc, "id" desc limit 10 offset 0
+  SEARCH job_listings USING INDEX job_listings_public_listing (status=? AND moderation_status=? AND is_draft=?)
+
+-- executed x1
+select * from "categories" where "categories"."id" in (1, 2, 3, 4, 5, 7, 8)
+  SEARCH categories USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select * from "job_types" where "job_types"."id" in (1, 2, 3, 4, 5, 6)
+  SEARCH job_types USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== categories.index  GET /api/v1/public/categories  (4 queries, 4 distinct) ==
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select "categories"."id", "categories"."name", "categories"."slug", "registry"."labels" from "categories" left join "reference_entries" as "registry" on "registry"."native_id" = "categories"."id" and "registry"."kind" = ? where not exists (select 1 from "reference_entries" as "registry" where "registry"."native_id" = "categories"."id" and "registry"."kind" = ? and "registry"."active" = ?) order by COALESCE(registry.sort_order, 0), "categories"."id" asc
+  SCAN categories USING INDEX categories_slug_unique
+  CORRELATED SCALAR SUBQUERY 1
+    SEARCH registry USING INDEX reference_entries_kind_native_id_unique (kind=? AND native_id=?)
+  SEARCH registry USING INDEX reference_entries_kind_native_id_unique (kind=? AND native_id=?) LEFT-JOIN
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== job-types.index  GET /api/v1/public/job-types  (4 queries, 4 distinct) ==
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select "job_types"."id", "job_types"."name", "job_types"."slug", "registry"."labels" from "job_types" left join "reference_entries" as "registry" on "registry"."native_id" = "job_types"."id" and "registry"."kind" = ? where not exists (select 1 from "reference_entries" as "registry" where "registry"."native_id" = "job_types"."id" and "registry"."kind" = ? and "registry"."active" = ?) order by COALESCE(registry.sort_order, 0), "job_types"."id" asc
+  SCAN job_types USING INDEX job_types_slug_unique
+  CORRELATED SCALAR SUBQUERY 1
+    SEARCH registry USING INDEX reference_entries_kind_native_id_unique (kind=? AND native_id=?)
+  SEARCH registry USING INDEX reference_entries_kind_native_id_unique (kind=? AND native_id=?) LEFT-JOIN
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== conversations.index.employer  GET /api/v1/employer/messages  (15 queries, 15 distinct) ==
+
+-- executed x1
+select * from "personal_access_tokens" where "personal_access_tokens"."id" = ? limit 1
+  SEARCH personal_access_tokens USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select * from "users" where "users"."id" = ? limit 1
+  SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+update "personal_access_tokens" set "last_used_at" = ?, "updated_at" = ? where "id" = ?
+  SEARCH personal_access_tokens USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select "id", "employer_id", "seeker_id", "company_id", "job_listing_id", "created_at", "updated_at", (select count(*) from "messages" where "conversations"."id" = "messages"."conversation_id" and "sender_id" != ? and "read_at" is null) as "unread_count" from "conversations" where "employer_id" = ? and (exists (select * from "job_listings" where "conversations"."job_listing_id" = "job_listings"."id" and exists (select "companies"."id" from "companies" where ("companies"."user_id" = ? or exists (select 1 from "company_members" where "user_id" = ? and "active" = ? and "role" in (?, ?, ?, ?, ?, ?) and "company_id" = "companies"."id" and "role" in (?, ?, ?, ?, ?, ?) and ("role" in (?, ?, ?, ?, ?, ?) or exists (select 1 from json_each("permissions") where "json_each"."value" is ?)) and ("role" not in (?, ?, ?, ?) or exists (select 1 from "company_member_jobs" where "company_member_id" = "company_members"."id" and "job_id" = "job_listings"."id")))) and "companies"."id" = "job_listings"."company_id") and ("conversations"."company_id" is null or "conversations"."company_id" = "job_listings"."company_id")) or (not exists (select * from "job_listings" where "conversations"."job_listing_id" = "job_listings"."id") and ((exists (select "companies"."id" from "companies" where ("companies"."user_id" = ? or exists (select 1 from "company_members" where "user_id" = ? and "active" = ? and "role" in (?, ?, ?, ?, ?, ?) and "company_id" = "companies"."id" and "role" in (?, ?, ?, ?, ?, ?) and ("role" in (?, ?, ?) or exists (select 1 from json_each("permissions") where "json_each"."value" is ?)))) and "companies"."id" = "conversations"."company_id")) or ("company_id" is null and "company_bound" = ?)))) order by "updated_at" desc, "id" desc limit 31
+  SEARCH conversations USING INDEX chat_employer_inbox (employer_id=?)
+  CORRELATED SCALAR SUBQUERY 6
+    SEARCH job_listings USING INTEGER PRIMARY KEY (rowid=?)
+    CORRELATED SCALAR SUBQUERY 5
+      SEARCH companies USING INTEGER PRIMARY KEY (rowid=?)
+      CORRELATED SCALAR SUBQUERY 4
+        SEARCH company_members USING INDEX company_members_company_id_user_id_unique (company_id=? AND user_id=?)
+        CORRELATED SCALAR SUBQUERY 2
+          SCAN json_each VIRTUAL TABLE INDEX 1:
+        CORRELATED SCALAR SUBQUERY 3
+          SEARCH company_member_jobs USING COVERING INDEX sqlite_autoindex_company_member_jobs_1 (company_member_id=? AND job_id=?)
+  CORRELATED SCALAR SUBQUERY 7
+    SEARCH job_listings USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 10
+    SEARCH companies USING INTEGER PRIMARY KEY (rowid=?)
+    CORRELATED SCALAR SUBQUERY 9
+      SEARCH company_members USING INDEX company_members_company_id_user_id_unique (company_id=? AND user_id=?)
+      CORRELATED SCALAR SUBQUERY 8
+        SCAN json_each VIRTUAL TABLE INDEX 1:
+  CORRELATED SCALAR SUBQUERY 1
+    SEARCH messages USING INDEX chat_unread_messages (conversation_id=? AND read_at=?)
+
+-- executed x1
+select "id", "name" from "users" where "users"."id" in (1)
+  SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "name" from "users" where "users"."id" in (41, 46, 67, 69, 109, 126, 136, 139, 162, 183, 228, 252, 276, 280, 316, 402, 446, 447, 513, 534, 593, 595, 664, 678, 691, 696, 710, 783, 796, 818)
+  SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "title", "slug", "company_id" from "job_listings" where "job_listings"."id" in (123, 153, 154, 187, 188, 250, 280, 368, 377, 441, 476, 510, 532, 806, 839, 851, 1020, 1065, 1193, 1476)
+  SEARCH job_listings USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "name", "logo", "verified_at" from "companies" where "companies"."id" in (1)
+  SEARCH companies USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select * from (select "id", "conversation_id", "sender_id", "content", "created_at", "updated_at", "read_at", row_number() over (partition by "messages"."conversation_id" order by "id" desc) as "laravel_row" from "messages" where "messages"."conversation_id" in (1, 6, 7, 12, 14, 18, 54, 85, 89, 90, 103, 128, 145, 150, 158, 179, 212, 213, 218, 228, 237, 238, 243, 250, 254, 255, 261, 269, 270, 273, 295)) as "laravel_table" where "laravel_row" <= 1 order by "laravel_row"
+  CO-ROUTINE laravel_table
+    CO-ROUTINE (subquery-3)
+      SEARCH messages USING INDEX chat_unread_messages (conversation_id=?)
+      USE TEMP B-TREE FOR RIGHT PART OF ORDER BY
+    SCAN (subquery-3)
+  SCAN laravel_table
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "id", "message_id", "name", "mime", "size_bytes", "position" from "message_attachments" where "message_attachments"."message_id" in (500, 871, 905, 1088, 1153, 1254, 2046, 2634, 2700, 2714, 2941, 3354, 3654, 3752, 3880, 4207, 4692, 4711, 4793, 4968, 5092, 5113, 5187, 5294, 5339, 5349, 5443, 5540, 5552, 5597, 5927) order by "position" asc
+  SEARCH message_attachments USING INDEX message_attachments_message_id_position_unique (message_id=?)
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "companies"."id" from "companies" where ("companies"."user_id" = ? or exists (select 1 from "company_members" where "user_id" = ? and "active" = ? and "role" in (?, ?, ?, ?, ?, ?) and "company_id" = "companies"."id" and "role" in (?, ?, ?, ?, ?, ?) and ("role" in (?, ?, ?) or exists (select 1 from json_each("permissions") where "json_each"."value" is ?)))) and "companies"."id" in (1)
+  SEARCH companies USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 2
+    SEARCH company_members USING INDEX company_members_company_id_user_id_unique (company_id=? AND user_id=?)
+    CORRELATED SCALAR SUBQUERY 1
+      SCAN json_each VIRTUAL TABLE INDEX 1:
+
+-- executed x1
+select "users"."id", json_extract("candidate_profiles"."data", '$."avatar"') as "avatar", json_extract("candidate_profiles"."data", '$."avatar_path"') as "avatar_path", ? as company_id from "users" inner join "candidate_profiles" on "candidate_profiles"."user_id" = "users"."id" where "role" = ? and "is_admin" = ? and "users"."blocked_at" is null and not exists (select 1 from "candidate_profile_reviews" where "user_id" = "users"."id" and "hidden" = ?) and not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."profile_visibility"') = false) and not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and ((json_extract("data", '$."profile_audience"') = ? or json_extract("data", '$."profile_audience"') = ?) or exists (select 1 from json_each("data", '$."hidden_company_ids"') where "json_each"."value" is ?))) and (not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."profile_audience"') = ?) or exists (select "job_id" from "applications" where "users"."id" = "applications"."user_id" and exists (select * from "job_listings" where "applications"."job_id" = "job_listings"."id" and "company_id" = ?))) and "users"."id" in (183, 710, 252, 69, 446, 126, 818, 534, 691, 593, 228, 678, 67, 447, 664, 796, 280, 162, 46, 139, 276)
+  SEARCH users USING INDEX users_is_admin_index (is_admin=? AND rowid=?)
+  CORRELATED SCALAR SUBQUERY 1
+    SEARCH candidate_profile_reviews USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 2
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  CORRELATED SCALAR SUBQUERY 4
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+    CORRELATED SCALAR SUBQUERY 3
+      SCAN json_each VIRTUAL TABLE INDEX 3:
+  CORRELATED SCALAR SUBQUERY 5
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  CORRELATED SCALAR SUBQUERY 7
+    SEARCH applications USING COVERING INDEX applications_candidate_job (user_id=?)
+    CORRELATED SCALAR SUBQUERY 6
+      SEARCH job_listings USING INTEGER PRIMARY KEY (rowid=?)
+  SEARCH candidate_profiles USING INDEX candidate_profiles_user_id_unique (user_id=?)
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== conversations.index.seeker  GET /api/v1/candidate/messages  (13 queries, 13 distinct) ==
+
+-- executed x1
+select * from "personal_access_tokens" where "personal_access_tokens"."id" = ? limit 1
+  SEARCH personal_access_tokens USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select * from "users" where "users"."id" = ? limit 1
+  SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+update "personal_access_tokens" set "last_used_at" = ?, "updated_at" = ? where "id" = ?
+  SEARCH personal_access_tokens USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select "id", "employer_id", "seeker_id", "company_id", "job_listing_id", "created_at", "updated_at", (select count(*) from "messages" where "conversations"."id" = "messages"."conversation_id" and "sender_id" != ? and "read_at" is null) as "unread_count" from "conversations" where "seeker_id" = ? order by "updated_at" desc, "id" desc limit 31
+  SEARCH conversations USING INDEX chat_candidate_inbox (seeker_id=?)
+  CORRELATED SCALAR SUBQUERY 1
+    SEARCH messages USING INDEX chat_unread_messages (conversation_id=? AND read_at=?)
+
+-- executed x1
+select "id", "name" from "users" where "users"."id" in (1, 3, 7, 10, 11, 12, 26)
+  SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "name" from "users" where "users"."id" in (41)
+  SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "title", "slug", "company_id" from "job_listings" where "job_listings"."id" in (438, 532, 868, 992, 1131, 1311, 1364, 1498)
+  SEARCH job_listings USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "name", "logo", "verified_at" from "companies" where "companies"."id" in (1, 3, 7, 10, 11, 12, 26)
+  SEARCH companies USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select * from (select "id", "conversation_id", "sender_id", "content", "created_at", "updated_at", "read_at", row_number() over (partition by "messages"."conversation_id" order by "id" desc) as "laravel_row" from "messages" where "messages"."conversation_id" in (1, 46, 58, 78, 88, 116, 140, 203, 268, 288)) as "laravel_table" where "laravel_row" <= 1 order by "laravel_row"
+  CO-ROUTINE laravel_table
+    CO-ROUTINE (subquery-3)
+      SEARCH messages USING INDEX chat_unread_messages (conversation_id=?)
+      USE TEMP B-TREE FOR RIGHT PART OF ORDER BY
+    SCAN (subquery-3)
+  SCAN laravel_table
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "id", "message_id", "name", "mime", "size_bytes", "position" from "message_attachments" where "message_attachments"."message_id" in (500, 1894, 2125, 2510, 2687, 3167, 3567, 4573, 5523, 5812) order by "position" asc
+  SEARCH message_attachments USING INDEX message_attachments_message_id_position_unique (message_id=?)
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== conversations.show  GET /api/v1/employer/messages/1/history  (20 queries, 20 distinct) ==
+
+-- executed x1
+select * from "personal_access_tokens" where "personal_access_tokens"."id" = ? limit 1
+  SEARCH personal_access_tokens USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select * from "users" where "users"."id" = ? limit 1
+  SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+update "personal_access_tokens" set "last_used_at" = ?, "updated_at" = ? where "id" = ?
+  SEARCH personal_access_tokens USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select * from "conversations" where "id" = ? limit 1
+  SEARCH conversations USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select "id", "name", "role", "is_admin", "blocked_at" from "users" where "users"."id" in (1)
+  SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "name", "role", "is_admin", "blocked_at" from "users" where "users"."id" in (41)
+  SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "title", "slug", "company_id", "status" from "job_listings" where "job_listings"."id" in (532)
+  SEARCH job_listings USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "user_id", "name", "logo", "verified_at" from "companies" where "companies"."id" in (1)
+  SEARCH companies USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "conversation_id", "sender_id", "content", "created_at", "updated_at", "read_at", "client_nonce" from "messages" where "messages"."conversation_id" = ? and "messages"."conversation_id" is not null order by "messages"."id" desc limit 31
+  SEARCH messages USING INDEX chat_message_history (conversation_id=?)
+
+-- executed x1
+select "id", "name" from "users" where "users"."id" in (1, 41)
+  SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "message_id", "name", "mime", "size_bytes", "position" from "message_attachments" where "message_attachments"."message_id" in (470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500) order by "position" asc
+  SEARCH message_attachments USING INDEX message_attachments_message_id_position_unique (message_id=?)
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+update "messages" set "read_at" = ?, "updated_at" = ? where "messages"."conversation_id" = ? and "messages"."conversation_id" is not null and "sender_id" != ? and "messages"."id" <= ? and "read_at" is null
+  SEARCH messages USING INDEX chat_unread_messages (conversation_id=? AND read_at=? AND rowid<?)
+
+-- executed x1
+select count(*) as "aggregate" from "messages" where "messages"."conversation_id" = ? and "messages"."conversation_id" is not null and "sender_id" != ? and "read_at" is null
+  SEARCH messages USING INDEX chat_unread_messages (conversation_id=? AND read_at=?)
+
+-- executed x1
+select "users"."id", json_extract("candidate_profiles"."data", '$."avatar"') as "avatar", json_extract("candidate_profiles"."data", '$."avatar_path"') as "avatar_path" from "users" inner join "candidate_profiles" on "candidate_profiles"."user_id" = "users"."id" where "role" = ? and "is_admin" = ? and "users"."blocked_at" is null and not exists (select 1 from "candidate_profile_reviews" where "user_id" = "users"."id" and "hidden" = ?) and not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."profile_visibility"') = false) and not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and ((json_extract("data", '$."profile_audience"') = ? or json_extract("data", '$."profile_audience"') = ?) or exists (select 1 from json_each("data", '$."hidden_company_ids"') where "json_each"."value" is ?))) and (not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."profile_audience"') = ?) or exists (select "job_id" from "applications" where "users"."id" = "applications"."user_id" and exists (select * from "job_listings" where "applications"."job_id" = "job_listings"."id" and "company_id" = ?))) and "users"."id" = ? limit 1
+  SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 1
+    SEARCH candidate_profile_reviews USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 2
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  CORRELATED SCALAR SUBQUERY 4
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+    CORRELATED SCALAR SUBQUERY 3
+      SCAN json_each VIRTUAL TABLE INDEX 3:
+  CORRELATED SCALAR SUBQUERY 5
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  CORRELATED SCALAR SUBQUERY 7
+    SEARCH applications USING COVERING INDEX applications_candidate_job (user_id=?)
+    CORRELATED SCALAR SUBQUERY 6
+      SEARCH job_listings USING INTEGER PRIMARY KEY (rowid=?)
+  SEARCH candidate_profiles USING INDEX candidate_profiles_user_id_unique (user_id=?)
+
+-- executed x1
+select "blocker_id" from "chat_contact_blocks" where (("blocker_id" = ? and "blocked_id" = ?) or ("blocker_id" = ? or "blocked_id" = ?))
+  SCAN chat_contact_blocks USING COVERING INDEX sqlite_autoindex_chat_contact_blocks_1
+
+-- executed x1
+select exists(select * from "job_listings" where "job_listings"."company_id" = ? and "job_listings"."company_id" is not null and "job_listings"."id" = ?) as "exists"
+  SCAN CONSTANT ROW
+  SCALAR SUBQUERY 1
+    SEARCH job_listings USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "status", "withdrawn_at", "created_at", "updated_at" from "applications" where "job_id" = ? and "user_id" = ? limit 1
+  SEARCH applications USING INDEX applications_job_id_user_id_unique (job_id=? AND user_id=?)
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== employer.applications  GET /api/v1/employer/applications  (11 queries, 11 distinct) ==
+
+-- executed x1
+select * from "personal_access_tokens" where "personal_access_tokens"."id" = ? limit 1
+  SEARCH personal_access_tokens USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select * from "users" where "users"."id" = ? limit 1
+  SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+update "personal_access_tokens" set "last_used_at" = ?, "updated_at" = ? where "id" = ?
+  SEARCH personal_access_tokens USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select * from "companies" where ("user_id" = ? or "id" in (select "company_id" from "company_members" where "user_id" = ? and "active" = ? and "role" in (?, ?, ?, ?, ?, ?))) order by CASE WHEN user_id = ? THEN 0 ELSE 1 END, "id" asc limit 1
+  SCAN companies
+  LIST SUBQUERY 1
+    SEARCH company_members USING INDEX company_members_user_id_active_index (user_id=? AND active=?)
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select count(*) as "aggregate" from "applications" left join "recruitment_cases" as "cases" on "cases"."application_id" = "applications"."id" and "cases"."company_id" = ? where "applications"."job_id" in (select "id" from "job_listings" where "company_id" = ?)
+  SEARCH applications USING COVERING INDEX applications_job_id_user_id_unique (job_id=?)
+  LIST SUBQUERY 1
+    SEARCH job_listings USING COVERING INDEX job_listings_company_timeline (company_id=?)
+  SEARCH cases USING INDEX recruitment_cases_application_id_unique (application_id=?) LEFT-JOIN
+
+-- executed x1
+select "applications".*, "cases"."stage_key", "cases"."public_status", "cases"."stage_changed_at", "cases"."closing_reason", "cases"."assigned_to" from "applications" left join "recruitment_cases" as "cases" on "cases"."application_id" = "applications"."id" and "cases"."company_id" = ? where "applications"."job_id" in (select "id" from "job_listings" where "company_id" = ?) order by "applications"."created_at" desc, "applications"."id" desc limit 20 offset 0
+  SEARCH applications USING INDEX applications_job_id_user_id_unique (job_id=?)
+  LIST SUBQUERY 1
+    SEARCH job_listings USING COVERING INDEX job_listings_company_timeline (company_id=?)
+  SEARCH cases USING INDEX recruitment_cases_application_id_unique (application_id=?) LEFT-JOIN
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "id", "title", "slug" from "job_listings" where "job_listings"."id" in (136, 186, 482, 620, 674, 782, 852, 894, 1016, 1025, 1308)
+  SEARCH job_listings USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "id", "name" from "users" where "users"."id" in (61, 83, 84, 86, 118, 144, 311, 515, 519, 571, 603, 615, 655, 712, 734, 780, 788, 791, 800)
+  SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== seeker.applications  GET /api/v1/candidate/applications  (12 queries, 12 distinct) ==
+
+-- executed x1
+select * from "personal_access_tokens" where "personal_access_tokens"."id" = ? limit 1
+  SEARCH personal_access_tokens USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select * from "users" where "users"."id" = ? limit 1
+  SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+update "personal_access_tokens" set "last_used_at" = ?, "updated_at" = ? where "id" = ?
+  SEARCH personal_access_tokens USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select count(*) as "aggregate" from "applications" where "applications"."user_id" = ? and "applications"."user_id" is not null
+  SEARCH applications USING COVERING INDEX applications_candidate_created_id (user_id=?)
+
+-- executed x1
+select * from "applications" where "applications"."user_id" = ? and "applications"."user_id" is not null order by "created_at" desc, "id" desc limit 20 offset 0
+  SEARCH applications USING INDEX applications_candidate_created_id (user_id=?)
+
+-- executed x1
+select * from "job_listings" where "job_listings"."id" in (2, 9, 18, 79, 84, 98, 122, 132, 190, 219, 232, 345, 416, 440, 441, 1024, 1089, 1099, 1258, 1451)
+  SEARCH job_listings USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select * from "companies" where "companies"."id" in (1, 2, 3, 5, 6, 8, 9, 14, 16, 17, 18, 25, 27, 31)
+  SEARCH companies USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "application_id", "public_status", "created_at" from "recruitment_stage_transitions" where "application_id" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and "public_status" is not null order by "created_at" asc, "id" asc
+  SEARCH recruitment_stage_transitions USING INDEX recruitment_stage_transitions_application_id_created_at_index (application_id=?)
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "id", "seeker_id", "job_listing_id", "employer_id" from "conversations" where "seeker_id" in (?) and "job_listing_id" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) order by "updated_at" desc
+  SEARCH conversations USING INDEX chat_candidate_inbox (seeker_id=?)
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== seeker.applications.for-job  GET /api/v1/candidate/applications  (12 queries, 12 distinct) ==
+
+-- executed x1
+select * from "personal_access_tokens" where "personal_access_tokens"."id" = ? limit 1
+  SEARCH personal_access_tokens USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select * from "users" where "users"."id" = ? limit 1
+  SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+update "personal_access_tokens" set "last_used_at" = ?, "updated_at" = ? where "id" = ?
+  SEARCH personal_access_tokens USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select count(*) as "aggregate" from "applications" where "applications"."user_id" = ? and "applications"."user_id" is not null and "job_id" = ?
+  SEARCH applications USING COVERING INDEX applications_job_id_user_id_unique (job_id=? AND user_id=?)
+
+-- executed x1
+select * from "applications" where "applications"."user_id" = ? and "applications"."user_id" is not null and "job_id" = ? order by "created_at" desc, "id" desc limit 20 offset 0
+  SEARCH applications USING INDEX applications_job_id_user_id_unique (job_id=? AND user_id=?)
+
+-- executed x1
+select * from "job_listings" where "job_listings"."id" in (1103)
+  SEARCH job_listings USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select * from "companies" where "companies"."id" in (13)
+  SEARCH companies USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "application_id", "public_status", "created_at" from "recruitment_stage_transitions" where "application_id" in (?) and "public_status" is not null order by "created_at" asc, "id" asc
+  SEARCH recruitment_stage_transitions USING INDEX recruitment_stage_transitions_application_id_created_at_index (application_id=?)
+
+-- executed x1
+select "id", "seeker_id", "job_listing_id", "employer_id" from "conversations" where "seeker_id" in (?) and "job_listing_id" in (?) order by "updated_at" desc
+  SEARCH conversations USING INDEX chat_candidate_inbox (seeker_id=?)
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== candidates.search  GET /api/v1/employer/candidate-search  (12 queries, 12 distinct) ==
+
+-- executed x1
+select * from "personal_access_tokens" where "personal_access_tokens"."id" = ? limit 1
+  SEARCH personal_access_tokens USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select * from "users" where "users"."id" = ? limit 1
+  SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+update "personal_access_tokens" set "last_used_at" = ?, "updated_at" = ? where "id" = ?
+  SEARCH personal_access_tokens USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select * from "companies" where ("user_id" = ? or "id" in (select "company_id" from "company_members" where "user_id" = ? and "active" = ? and "role" in (?, ?, ?, ?, ?, ?))) order by CASE WHEN user_id = ? THEN 0 ELSE 1 END, "id" asc limit 1
+  SCAN companies
+  LIST SUBQUERY 1
+    SEARCH company_members USING INDEX company_members_user_id_active_index (user_id=? AND active=?)
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select count(*) as "aggregate" from "users" where "role" = ? and "is_admin" = ? and "users"."blocked_at" is null and not exists (select 1 from "candidate_profile_reviews" where "user_id" = "users"."id" and "hidden" = ?) and not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."profile_visibility"') = false) and not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and ((json_extract("data", '$."profile_audience"') = ? or json_extract("data", '$."profile_audience"') = ?) or exists (select 1 from json_each("data", '$."hidden_company_ids"') where "json_each"."value" is ?))) and (not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."profile_audience"') = ?) or exists (select "job_id" from "applications" where "users"."id" = "applications"."user_id" and exists (select * from "job_listings" where "applications"."job_id" = "job_listings"."id" and "company_id" = ?))) and (((("users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\') or ("users"."email" LIKE ? ESCAPE '\' and exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."show_contact_to_employers"') = true)) or "users"."id" in (select "user_id" from "skill_user" where "skill_id" in (select "id" from "skills" where ("skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\'))) or "users"."id" in (select "user_id" from "candidate_profiles" where (json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\')))))
+  SEARCH users USING INDEX users_is_admin_index (is_admin=?)
+  CORRELATED SCALAR SUBQUERY 1
+    SEARCH candidate_profile_reviews USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 2
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  CORRELATED SCALAR SUBQUERY 4
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+    CORRELATED SCALAR SUBQUERY 3
+      SCAN json_each VIRTUAL TABLE INDEX 3:
+  CORRELATED SCALAR SUBQUERY 5
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  CORRELATED SCALAR SUBQUERY 7
+    SEARCH applications USING COVERING INDEX applications_candidate_job (user_id=?)
+    CORRELATED SCALAR SUBQUERY 6
+      SEARCH job_listings USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 8
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  LIST SUBQUERY 10
+    SEARCH skill_user USING COVERING INDEX skill_user_skill_candidate (skill_id=?)
+    LIST SUBQUERY 9
+      SCAN skills USING COVERING INDEX skills_name_unique
+  LIST SUBQUERY 11
+    SCAN candidate_profiles
+
+-- executed x1
+select "users"."id", "users"."name", "users"."email" from "users" where "role" = ? and "is_admin" = ? and "users"."blocked_at" is null and not exists (select 1 from "candidate_profile_reviews" where "user_id" = "users"."id" and "hidden" = ?) and not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."profile_visibility"') = false) and not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and ((json_extract("data", '$."profile_audience"') = ? or json_extract("data", '$."profile_audience"') = ?) or exists (select 1 from json_each("data", '$."hidden_company_ids"') where "json_each"."value" is ?))) and (not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."profile_audience"') = ?) or exists (select "job_id" from "applications" where "users"."id" = "applications"."user_id" and exists (select * from "job_listings" where "applications"."job_id" = "job_listings"."id" and "company_id" = ?))) and (((("users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\') or ("users"."email" LIKE ? ESCAPE '\' and exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."show_contact_to_employers"') = true)) or "users"."id" in (select "user_id" from "skill_user" where "skill_id" in (select "id" from "skills" where ("skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\'))) or "users"."id" in (select "user_id" from "candidate_profiles" where (json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\'))))) order by "users"."name" asc, "users"."id" asc limit 15 offset 0
+  SEARCH users USING INDEX users_is_admin_index (is_admin=?)
+  CORRELATED SCALAR SUBQUERY 1
+    SEARCH candidate_profile_reviews USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 2
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  CORRELATED SCALAR SUBQUERY 4
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+    CORRELATED SCALAR SUBQUERY 3
+      SCAN json_each VIRTUAL TABLE INDEX 3:
+  CORRELATED SCALAR SUBQUERY 5
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  CORRELATED SCALAR SUBQUERY 7
+    SEARCH applications USING COVERING INDEX applications_candidate_job (user_id=?)
+    CORRELATED SCALAR SUBQUERY 6
+      SEARCH job_listings USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 8
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  LIST SUBQUERY 10
+    SEARCH skill_user USING COVERING INDEX skill_user_skill_candidate (skill_id=?)
+    LIST SUBQUERY 9
+      SCAN skills USING COVERING INDEX skills_name_unique
+  LIST SUBQUERY 11
+    SCAN candidate_profiles
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "skills"."id", "skills"."name", "skill_user"."user_id" as "pivot_user_id", "skill_user"."skill_id" as "pivot_skill_id" from "skills" inner join "skill_user" on "skills"."id" = "skill_user"."skill_id" where "skill_user"."user_id" in (88, 111, 261, 291, 298, 321, 418, 447, 451, 508, 531, 571, 651, 681, 778)
+  SEARCH skill_user USING COVERING INDEX skill_user_candidate_skill (user_id=?)
+  SEARCH skills USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "user_id", "data" from "user_settings" where "user_settings"."user_id" in (88, 111, 261, 291, 298, 321, 418, 447, 451, 508, 531, 571, 651, 681, 778)
+  SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+
+-- executed x1
+select "user_id", "data" from "candidate_profiles" where "candidate_profiles"."user_id" in (88, 111, 261, 291, 298, 321, 418, 447, 451, 508, 531, 571, 651, 681, 778)
+  SEARCH candidate_profiles USING INDEX candidate_profiles_user_id_unique (user_id=?)
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== candidates.boolean  GET /api/v1/employer/candidate-search  (12 queries, 12 distinct) ==
+
+-- executed x1
+select * from "personal_access_tokens" where "personal_access_tokens"."id" = ? limit 1
+  SEARCH personal_access_tokens USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select * from "users" where "users"."id" = ? limit 1
+  SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+update "personal_access_tokens" set "last_used_at" = ?, "updated_at" = ? where "id" = ?
+  SEARCH personal_access_tokens USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select * from "companies" where ("user_id" = ? or "id" in (select "company_id" from "company_members" where "user_id" = ? and "active" = ? and "role" in (?, ?, ?, ?, ?, ?))) order by CASE WHEN user_id = ? THEN 0 ELSE 1 END, "id" asc limit 1
+  SCAN companies
+  LIST SUBQUERY 1
+    SEARCH company_members USING INDEX company_members_user_id_active_index (user_id=? AND active=?)
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select count(*) as "aggregate" from "users" where "role" = ? and "is_admin" = ? and "users"."blocked_at" is null and not exists (select 1 from "candidate_profile_reviews" where "user_id" = "users"."id" and "hidden" = ?) and not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."profile_visibility"') = false) and not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and ((json_extract("data", '$."profile_audience"') = ? or json_extract("data", '$."profile_audience"') = ?) or exists (select 1 from json_each("data", '$."hidden_company_ids"') where "json_each"."value" is ?))) and (not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."profile_audience"') = ?) or exists (select "job_id" from "applications" where "users"."id" = "applications"."user_id" and exists (select * from "job_listings" where "applications"."job_id" = "job_listings"."id" and "company_id" = ?))) and (((("users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\') or ("users"."email" LIKE ? ESCAPE '\' and exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."show_contact_to_employers"') = true)) or "users"."id" in (select "user_id" from "skill_user" where "skill_id" in (select "id" from "skills" where ("skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\'))) or "users"."id" in (select "user_id" from "candidate_profiles" where (json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\'))) and (("users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\') or ("users"."email" LIKE ? ESCAPE '\' and exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."show_contact_to_employers"') = true)) or "users"."id" in (select "user_id" from "skill_user" where "skill_id" in (select "id" from "skills" where ("skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\'))) or "users"."id" in (select "user_id" from "candidate_profiles" where (json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\')))))
+  SEARCH users USING INDEX users_is_admin_index (is_admin=?)
+  CORRELATED SCALAR SUBQUERY 1
+    SEARCH candidate_profile_reviews USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 2
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  CORRELATED SCALAR SUBQUERY 4
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+    CORRELATED SCALAR SUBQUERY 3
+      SCAN json_each VIRTUAL TABLE INDEX 3:
+  CORRELATED SCALAR SUBQUERY 5
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  CORRELATED SCALAR SUBQUERY 7
+    SEARCH applications USING COVERING INDEX applications_candidate_job (user_id=?)
+    CORRELATED SCALAR SUBQUERY 6
+      SEARCH job_listings USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 8
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  LIST SUBQUERY 10
+    SEARCH skill_user USING COVERING INDEX skill_user_skill_candidate (skill_id=?)
+    LIST SUBQUERY 9
+      SCAN skills USING COVERING INDEX skills_name_unique
+  LIST SUBQUERY 11
+    SCAN candidate_profiles
+  CORRELATED SCALAR SUBQUERY 12
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  LIST SUBQUERY 14
+    SEARCH skill_user USING COVERING INDEX skill_user_skill_candidate (skill_id=?)
+    LIST SUBQUERY 13
+      SCAN skills USING COVERING INDEX skills_name_unique
+  LIST SUBQUERY 15
+    SCAN candidate_profiles
+
+-- executed x1
+select "users"."id", "users"."name", "users"."email" from "users" where "role" = ? and "is_admin" = ? and "users"."blocked_at" is null and not exists (select 1 from "candidate_profile_reviews" where "user_id" = "users"."id" and "hidden" = ?) and not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."profile_visibility"') = false) and not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and ((json_extract("data", '$."profile_audience"') = ? or json_extract("data", '$."profile_audience"') = ?) or exists (select 1 from json_each("data", '$."hidden_company_ids"') where "json_each"."value" is ?))) and (not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."profile_audience"') = ?) or exists (select "job_id" from "applications" where "users"."id" = "applications"."user_id" and exists (select * from "job_listings" where "applications"."job_id" = "job_listings"."id" and "company_id" = ?))) and (((("users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\') or ("users"."email" LIKE ? ESCAPE '\' and exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."show_contact_to_employers"') = true)) or "users"."id" in (select "user_id" from "skill_user" where "skill_id" in (select "id" from "skills" where ("skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\'))) or "users"."id" in (select "user_id" from "candidate_profiles" where (json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\'))) and (("users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\') or ("users"."email" LIKE ? ESCAPE '\' and exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."show_contact_to_employers"') = true)) or "users"."id" in (select "user_id" from "skill_user" where "skill_id" in (select "id" from "skills" where ("skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\'))) or "users"."id" in (select "user_id" from "candidate_profiles" where (json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\'))))) order by "users"."name" asc, "users"."id" asc limit 15 offset 0
+  SEARCH users USING INDEX users_is_admin_index (is_admin=?)
+  CORRELATED SCALAR SUBQUERY 1
+    SEARCH candidate_profile_reviews USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 2
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  CORRELATED SCALAR SUBQUERY 4
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+    CORRELATED SCALAR SUBQUERY 3
+      SCAN json_each VIRTUAL TABLE INDEX 3:
+  CORRELATED SCALAR SUBQUERY 5
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  CORRELATED SCALAR SUBQUERY 7
+    SEARCH applications USING COVERING INDEX applications_candidate_job (user_id=?)
+    CORRELATED SCALAR SUBQUERY 6
+      SEARCH job_listings USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 8
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  LIST SUBQUERY 10
+    SEARCH skill_user USING COVERING INDEX skill_user_skill_candidate (skill_id=?)
+    LIST SUBQUERY 9
+      SCAN skills USING COVERING INDEX skills_name_unique
+  LIST SUBQUERY 11
+    SCAN candidate_profiles
+  CORRELATED SCALAR SUBQUERY 12
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  LIST SUBQUERY 14
+    SEARCH skill_user USING COVERING INDEX skill_user_skill_candidate (skill_id=?)
+    LIST SUBQUERY 13
+      SCAN skills USING COVERING INDEX skills_name_unique
+  LIST SUBQUERY 15
+    SCAN candidate_profiles
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "skills"."id", "skills"."name", "skill_user"."user_id" as "pivot_user_id", "skill_user"."skill_id" as "pivot_skill_id" from "skills" inner join "skill_user" on "skills"."id" = "skill_user"."skill_id" where "skill_user"."user_id" in (88, 181, 298, 320, 321, 329, 418, 450, 569, 594, 601, 625, 721, 778, 834)
+  SEARCH skill_user USING COVERING INDEX skill_user_candidate_skill (user_id=?)
+  SEARCH skills USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "user_id", "data" from "user_settings" where "user_settings"."user_id" in (88, 181, 298, 320, 321, 329, 418, 450, 569, 594, 601, 625, 721, 778, 834)
+  SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+
+-- executed x1
+select "user_id", "data" from "candidate_profiles" where "candidate_profiles"."user_id" in (88, 181, 298, 320, 321, 329, 418, 450, 569, 594, 601, 625, 721, 778, 834)
+  SEARCH candidate_profiles USING INDEX candidate_profiles_user_id_unique (user_id=?)
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== candidates.skills  GET /api/v1/employer/candidate-search  (12 queries, 12 distinct) ==
+
+-- executed x1
+select * from "personal_access_tokens" where "personal_access_tokens"."id" = ? limit 1
+  SEARCH personal_access_tokens USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select * from "users" where "users"."id" = ? limit 1
+  SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+update "personal_access_tokens" set "last_used_at" = ?, "updated_at" = ? where "id" = ?
+  SEARCH personal_access_tokens USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select * from "companies" where ("user_id" = ? or "id" in (select "company_id" from "company_members" where "user_id" = ? and "active" = ? and "role" in (?, ?, ?, ?, ?, ?))) order by CASE WHEN user_id = ? THEN 0 ELSE 1 END, "id" asc limit 1
+  SCAN companies
+  LIST SUBQUERY 1
+    SEARCH company_members USING INDEX company_members_user_id_active_index (user_id=? AND active=?)
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select count(*) as "aggregate" from "users" where "role" = ? and "is_admin" = ? and "users"."blocked_at" is null and not exists (select 1 from "candidate_profile_reviews" where "user_id" = "users"."id" and "hidden" = ?) and not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."profile_visibility"') = false) and not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and ((json_extract("data", '$."profile_audience"') = ? or json_extract("data", '$."profile_audience"') = ?) or exists (select 1 from json_each("data", '$."hidden_company_ids"') where "json_each"."value" is ?))) and (not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."profile_audience"') = ?) or exists (select "job_id" from "applications" where "users"."id" = "applications"."user_id" and exists (select * from "job_listings" where "applications"."job_id" = "job_listings"."id" and "company_id" = ?))) and exists (select * from "skills" inner join "skill_user" on "skills"."id" = "skill_user"."skill_id" where "users"."id" = "skill_user"."user_id" and "skills"."id" in (?, ?))
+  SEARCH users USING INDEX users_is_admin_index (is_admin=?)
+  CORRELATED SCALAR SUBQUERY 1
+    SEARCH candidate_profile_reviews USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 2
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  CORRELATED SCALAR SUBQUERY 4
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+    CORRELATED SCALAR SUBQUERY 3
+      SCAN json_each VIRTUAL TABLE INDEX 3:
+  CORRELATED SCALAR SUBQUERY 5
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  CORRELATED SCALAR SUBQUERY 7
+    SEARCH applications USING COVERING INDEX applications_candidate_job (user_id=?)
+    CORRELATED SCALAR SUBQUERY 6
+      SEARCH job_listings USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 8
+    SEARCH skills USING INTEGER PRIMARY KEY (rowid=?)
+    SEARCH skill_user USING INDEX skill_user_skill_candidate (skill_id=? AND user_id=?)
+
+-- executed x1
+select "users"."id", "users"."name", "users"."email", (select count(*) from "skills" inner join "skill_user" on "skills"."id" = "skill_user"."skill_id" where "users"."id" = "skill_user"."user_id" and "skills"."id" in (?, ?)) as "skills_count" from "users" where "role" = ? and "is_admin" = ? and "users"."blocked_at" is null and not exists (select 1 from "candidate_profile_reviews" where "user_id" = "users"."id" and "hidden" = ?) and not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."profile_visibility"') = false) and not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and ((json_extract("data", '$."profile_audience"') = ? or json_extract("data", '$."profile_audience"') = ?) or exists (select 1 from json_each("data", '$."hidden_company_ids"') where "json_each"."value" is ?))) and (not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."profile_audience"') = ?) or exists (select "job_id" from "applications" where "users"."id" = "applications"."user_id" and exists (select * from "job_listings" where "applications"."job_id" = "job_listings"."id" and "company_id" = ?))) and exists (select * from "skills" inner join "skill_user" on "skills"."id" = "skill_user"."skill_id" where "users"."id" = "skill_user"."user_id" and "skills"."id" in (?, ?)) order by "skills_count" desc, "users"."name" asc, "users"."id" asc limit 15 offset 0
+  SEARCH users USING INDEX users_is_admin_index (is_admin=?)
+  CORRELATED SCALAR SUBQUERY 2
+    SEARCH candidate_profile_reviews USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 3
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  CORRELATED SCALAR SUBQUERY 5
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+    CORRELATED SCALAR SUBQUERY 4
+      SCAN json_each VIRTUAL TABLE INDEX 3:
+  CORRELATED SCALAR SUBQUERY 6
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  CORRELATED SCALAR SUBQUERY 8
+    SEARCH applications USING COVERING INDEX applications_candidate_job (user_id=?)
+    CORRELATED SCALAR SUBQUERY 7
+      SEARCH job_listings USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 9
+    SEARCH skills USING INTEGER PRIMARY KEY (rowid=?)
+    SEARCH skill_user USING INDEX skill_user_skill_candidate (skill_id=? AND user_id=?)
+  CORRELATED SCALAR SUBQUERY 1
+    SEARCH skills USING INTEGER PRIMARY KEY (rowid=?)
+    SEARCH skill_user USING COVERING INDEX skill_user_skill_candidate (skill_id=? AND user_id=?)
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "skills"."id", "skills"."name", "skill_user"."user_id" as "pivot_user_id", "skill_user"."skill_id" as "pivot_skill_id" from "skills" inner join "skill_user" on "skills"."id" = "skill_user"."skill_id" where "skill_user"."user_id" in (88, 181, 298, 320, 321, 329, 418, 420, 450, 569, 601, 625, 721, 778, 834)
+  SEARCH skill_user USING COVERING INDEX skill_user_candidate_skill (user_id=?)
+  SEARCH skills USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "user_id", "data" from "user_settings" where "user_settings"."user_id" in (88, 181, 298, 320, 321, 329, 418, 420, 450, 569, 601, 625, 721, 778, 834)
+  SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+
+-- executed x1
+select "user_id", "data" from "candidate_profiles" where "candidate_profiles"."user_id" in (88, 181, 298, 320, 321, 329, 418, 420, 450, 569, 601, 625, 721, 778, 834)
+  SEARCH candidate_profiles USING INDEX candidate_profiles_user_id_unique (user_id=?)
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries
+
+== candidates.search+skills  GET /api/v1/employer/candidate-search  (12 queries, 12 distinct) ==
+
+-- executed x1
+select * from "personal_access_tokens" where "personal_access_tokens"."id" = ? limit 1
+  SEARCH personal_access_tokens USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select * from "users" where "users"."id" = ? limit 1
+  SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+update "personal_access_tokens" set "last_used_at" = ?, "updated_at" = ? where "id" = ?
+  SEARCH personal_access_tokens USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "code" from "managed_languages" where "active" = ? order by "is_default" desc, "code" asc
+  SCAN managed_languages
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "version", "entries", "created_at" from "translation_versions" where "locale" = ? order by "version" desc limit 1
+  SEARCH translation_versions USING INDEX translation_versions_locale_version_unique (locale=?)
+
+-- executed x1
+select * from "companies" where ("user_id" = ? or "id" in (select "company_id" from "company_members" where "user_id" = ? and "active" = ? and "role" in (?, ?, ?, ?, ?, ?))) order by CASE WHEN user_id = ? THEN 0 ELSE 1 END, "id" asc limit 1
+  SCAN companies
+  LIST SUBQUERY 1
+    SEARCH company_members USING INDEX company_members_user_id_active_index (user_id=? AND active=?)
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select count(*) as "aggregate" from "users" where "role" = ? and "is_admin" = ? and "users"."blocked_at" is null and not exists (select 1 from "candidate_profile_reviews" where "user_id" = "users"."id" and "hidden" = ?) and not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."profile_visibility"') = false) and not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and ((json_extract("data", '$."profile_audience"') = ? or json_extract("data", '$."profile_audience"') = ?) or exists (select 1 from json_each("data", '$."hidden_company_ids"') where "json_each"."value" is ?))) and (not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."profile_audience"') = ?) or exists (select "job_id" from "applications" where "users"."id" = "applications"."user_id" and exists (select * from "job_listings" where "applications"."job_id" = "job_listings"."id" and "company_id" = ?))) and (((("users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\') or ("users"."email" LIKE ? ESCAPE '\' and exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."show_contact_to_employers"') = true)) or "users"."id" in (select "user_id" from "skill_user" where "skill_id" in (select "id" from "skills" where ("skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\'))) or "users"."id" in (select "user_id" from "candidate_profiles" where (json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\'))))) and exists (select * from "skills" inner join "skill_user" on "skills"."id" = "skill_user"."skill_id" where "users"."id" = "skill_user"."user_id" and "skills"."id" in (?, ?))
+  SEARCH users USING INDEX users_is_admin_index (is_admin=?)
+  CORRELATED SCALAR SUBQUERY 1
+    SEARCH candidate_profile_reviews USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 2
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  CORRELATED SCALAR SUBQUERY 4
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+    CORRELATED SCALAR SUBQUERY 3
+      SCAN json_each VIRTUAL TABLE INDEX 3:
+  CORRELATED SCALAR SUBQUERY 5
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  CORRELATED SCALAR SUBQUERY 7
+    SEARCH applications USING COVERING INDEX applications_candidate_job (user_id=?)
+    CORRELATED SCALAR SUBQUERY 6
+      SEARCH job_listings USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 8
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  LIST SUBQUERY 10
+    SEARCH skill_user USING COVERING INDEX skill_user_skill_candidate (skill_id=?)
+    LIST SUBQUERY 9
+      SCAN skills USING COVERING INDEX skills_name_unique
+  LIST SUBQUERY 11
+    SCAN candidate_profiles
+  CORRELATED SCALAR SUBQUERY 12
+    SEARCH skills USING INTEGER PRIMARY KEY (rowid=?)
+    SEARCH skill_user USING INDEX skill_user_skill_candidate (skill_id=? AND user_id=?)
+
+-- executed x1
+select "users"."id", "users"."name", "users"."email", (select count(*) from "skills" inner join "skill_user" on "skills"."id" = "skill_user"."skill_id" where "users"."id" = "skill_user"."user_id" and "skills"."id" in (?, ?)) as "skills_count" from "users" where "role" = ? and "is_admin" = ? and "users"."blocked_at" is null and not exists (select 1 from "candidate_profile_reviews" where "user_id" = "users"."id" and "hidden" = ?) and not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."profile_visibility"') = false) and not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and ((json_extract("data", '$."profile_audience"') = ? or json_extract("data", '$."profile_audience"') = ?) or exists (select 1 from json_each("data", '$."hidden_company_ids"') where "json_each"."value" is ?))) and (not exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."profile_audience"') = ?) or exists (select "job_id" from "applications" where "users"."id" = "applications"."user_id" and exists (select * from "job_listings" where "applications"."job_id" = "job_listings"."id" and "company_id" = ?))) and (((("users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\' or "users"."name" LIKE ? ESCAPE '\') or ("users"."email" LIKE ? ESCAPE '\' and exists (select * from "user_settings" where "users"."id" = "user_settings"."user_id" and json_extract("data", '$."show_contact_to_employers"') = true)) or "users"."id" in (select "user_id" from "skill_user" where "skill_id" in (select "id" from "skills" where ("skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\' or "skills"."name" LIKE ? ESCAPE '\'))) or "users"."id" in (select "user_id" from "candidate_profiles" where (json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\' or json_extract("data", '$."headline"') LIKE ? ESCAPE '\' or json_extract("data", '$."profession"') LIKE ? ESCAPE '\' or json_extract("data", '$."additional_professions"') LIKE ? ESCAPE '\' or json_extract("data", '$."specialization"') LIKE ? ESCAPE '\'))))) and exists (select * from "skills" inner join "skill_user" on "skills"."id" = "skill_user"."skill_id" where "users"."id" = "skill_user"."user_id" and "skills"."id" in (?, ?)) order by "skills_count" desc, "users"."name" asc, "users"."id" asc limit 15 offset 0
+  SEARCH users USING INDEX users_is_admin_index (is_admin=?)
+  CORRELATED SCALAR SUBQUERY 2
+    SEARCH candidate_profile_reviews USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 3
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  CORRELATED SCALAR SUBQUERY 5
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+    CORRELATED SCALAR SUBQUERY 4
+      SCAN json_each VIRTUAL TABLE INDEX 3:
+  CORRELATED SCALAR SUBQUERY 6
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  CORRELATED SCALAR SUBQUERY 8
+    SEARCH applications USING COVERING INDEX applications_candidate_job (user_id=?)
+    CORRELATED SCALAR SUBQUERY 7
+      SEARCH job_listings USING INTEGER PRIMARY KEY (rowid=?)
+  CORRELATED SCALAR SUBQUERY 9
+    SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+  LIST SUBQUERY 11
+    SEARCH skill_user USING COVERING INDEX skill_user_skill_candidate (skill_id=?)
+    LIST SUBQUERY 10
+      SCAN skills USING COVERING INDEX skills_name_unique
+  LIST SUBQUERY 12
+    SCAN candidate_profiles
+  CORRELATED SCALAR SUBQUERY 13
+    SEARCH skills USING INTEGER PRIMARY KEY (rowid=?)
+    SEARCH skill_user USING INDEX skill_user_skill_candidate (skill_id=? AND user_id=?)
+  CORRELATED SCALAR SUBQUERY 1
+    SEARCH skills USING INTEGER PRIMARY KEY (rowid=?)
+    SEARCH skill_user USING COVERING INDEX skill_user_skill_candidate (skill_id=? AND user_id=?)
+  USE TEMP B-TREE FOR ORDER BY
+
+-- executed x1
+select "skills"."id", "skills"."name", "skill_user"."user_id" as "pivot_user_id", "skill_user"."skill_id" as "pivot_skill_id" from "skills" inner join "skill_user" on "skills"."id" = "skill_user"."skill_id" where "skill_user"."user_id" in (88, 181, 298, 320, 321, 329, 418, 420, 450, 569, 601, 625, 721, 778, 834)
+  SEARCH skill_user USING COVERING INDEX skill_user_candidate_skill (user_id=?)
+  SEARCH skills USING INTEGER PRIMARY KEY (rowid=?)
+
+-- executed x1
+select "user_id", "data" from "user_settings" where "user_settings"."user_id" in (88, 181, 298, 320, 321, 329, 418, 420, 450, 569, 601, 625, 721, 778, 834)
+  SEARCH user_settings USING INDEX user_settings_user_id_unique (user_id=?)
+
+-- executed x1
+select "user_id", "data" from "candidate_profiles" where "candidate_profiles"."user_id" in (88, 181, 298, 320, 321, 329, 418, 420, 450, 569, 601, 625, 721, 778, 834)
+  SEARCH candidate_profiles USING INDEX candidate_profiles_user_id_unique (user_id=?)
+
+-- executed x1
+INSERT INTO api_request_metrics (hour, route, status, requests, duration_ms, sql_ms, slow_queries)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
+                    ON CONFLICT(hour, route, status) DO UPDATE SET requests = requests + 1,
+                    duration_ms = duration_ms + excluded.duration_ms, sql_ms = sql_ms + excluded.sql_ms,
+                    slow_queries = slow_queries + excluded.slow_queries

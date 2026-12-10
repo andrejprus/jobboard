@@ -4,10 +4,10 @@ import laravel from 'laravel-vite-plugin';
 import vue from '@vitejs/plugin-vue';
 import tailwindcss from '@tailwindcss/vite';
 
-export default defineConfig({
+export default defineConfig(async ({ mode }) => ({
     plugins: [
         laravel({
-            input: ['resources/css/tailwind.css', 'resources/scss/app.scss', 'resources/js/app.js'],
+            input: ['resources/css/app.css', 'resources/scss/app.scss', 'resources/js/app.js'],
             refresh: true,
         }),
         vue({
@@ -19,6 +19,13 @@ export default defineConfig({
             },
         }),
         tailwindcss(),
+        ...(mode === 'analyze' ? [
+            (await import('rollup-plugin-visualizer')).visualizer({
+                filename: 'build-analysis/stats.html',
+                gzipSize: true,
+                brotliSize: true,
+            }),
+        ] : []),
     ],
     resolve: {
         alias: {
@@ -26,11 +33,11 @@ export default defineConfig({
         },
     },
     optimizeDeps: {
-        include: ['@tiptap/vue-3', '@tiptap/starter-kit', '@tiptap/extension-link'],
+        include: ['@tiptap/vue-3', '@tiptap/starter-kit', '@tiptap/extension-link', 'vue-i18n/dist/vue-i18n.runtime.esm-bundler.js'],
     },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],
         },
     },
-});
+}));

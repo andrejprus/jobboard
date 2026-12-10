@@ -16,7 +16,7 @@ final class CareerFileStorage
     public static function store(UploadedFile $file, string $directory, string $kind): array
     {
         $path = $file->store($directory, 'local');
-        abort_unless(is_string($path), 503, 'The document could not be stored.');
+        abort_unless(is_string($path), 503, __('errors.document_store_failed'));
 
         return [
             'id' => (string) Str::uuid(),

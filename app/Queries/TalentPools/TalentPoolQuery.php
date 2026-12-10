@@ -3,7 +3,7 @@
 namespace App\Queries\TalentPools;
 
 use App\Models\Companies\Company;
-use App\Services\CandidateProfiles\CandidateVisibility;
+use App\Services\Settings\CandidateVisibility;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Recruitment\RecruitmentScope;
 use Illuminate\Database\Query\Builder;

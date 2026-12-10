@@ -7,6 +7,7 @@ use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -94,6 +95,39 @@ class CandidateTest extends TestCase
         $this->assertSame(['dan'], $this->search('react'));
         $this->assertSame(['alice', 'dan'], $this->search('Alice OR React'));
         $this->assertSame(['bob'], $this->search('PHP -Laravel'));
+    }
+
+    public function test_employer_can_filter_canonical_career_codes_and_legacy_labels_with_the_same_catalog_choice(): void
+    {
+        foreach (['professions' => ['aero_engineer', 'Aerospace engineer'],
+            'experience_levels' => ['advanced', 'Advanced'],
+            'education_levels' => ['masters', 'Master’s degree'],
+            'languages' => ['sv', 'Swedish']] as $kind => [$code, $label]) {
+            DB::table('reference_entries')->insertOrIgnore(['kind' => $kind, 'code' => $code, 'name' => $label, 'active' => true]);
+        }
+        $alice = $this->people['alice'];
+        $bob = $this->people['bob'];
+        $carol = $this->people['carol'];
+        $alice->careerProfile()->create(['data' => ['additional_profession_codes' => ['aero_engineer'], 'experience_level_code' => 'advanced']]);
+        $bob->careerProfile()->create(['data' => ['profession' => 'Aerospace engineer', 'qualification' => 'Advanced']]);
+        $carol->careerProfile()->create(['data' => ['profession_code' => 'different', 'profession' => 'Aerospace engineer', 'qualification' => 'Advanced']]);
+        $alice->careerEntries()->create(['type' => 'language', 'data' => ['language_code' => 'sv']]);
+        $alice->careerEntries()->create(['type' => 'education', 'data' => ['education_level_code' => 'masters']]);
+        $bob->careerEntries()->create(['type' => 'language', 'data' => ['language' => 'Swedish']]);
+        $bob->careerEntries()->create(['type' => 'education', 'data' => ['education_level' => 'masters']]);
+        $carol->careerEntries()->create(['type' => 'language', 'data' => ['language_code' => 'sv']]);
+        $carol->careerEntries()->create(['type' => 'education', 'data' => ['education_level_code' => 'masters']]);
+
+        Sanctum::actingAs($this->employer());
+        $url = '/api/v1/employer/candidate-search';
+        $filters = ['profession_code' => 'aero_engineer', 'experience_level_code' => 'advanced', 'education_level_code' => 'masters', 'language_code' => 'sv'];
+        $response = $this->getJson($url.'?'.http_build_query($filters))->assertOk()->assertJsonCount(2, 'data');
+        $this->assertSame([$alice->id, $bob->id], collect($response->json('data'))->pluck('id')->all());
+
+        $bob->settings()->create(['data' => ['profile_audience' => 'private']]);
+        $this->getJson($url.'?'.http_build_query($filters))->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $alice->id);
+        $this->getJson($url.'?language_code=unknown')->assertUnprocessable()->assertJsonValidationErrors('language_code');
+        $this->getJson('/api/candidates?profession=Aerospace+engineer')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $carol->id);
     }
 
     public function test_search_treats_like_wildcards_literally(): void

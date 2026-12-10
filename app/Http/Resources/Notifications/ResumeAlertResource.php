@@ -2,11 +2,11 @@
 
 namespace App\Http\Resources\Notifications;
 
+use App\Http\Resources\Support\UnwrappedResource;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 
-final class ResumeAlertResource extends JsonResource
+final class ResumeAlertResource extends UnwrappedResource
 {
     public function toArray(Request $request): array
     {

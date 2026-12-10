@@ -7,6 +7,7 @@ use App\Models\Geography\Country;
 use App\Models\Geography\Region;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
+use SanderMuller\FluentValidation\FluentRule;
 
 final class ValidLocationHierarchy implements ValidationRule
 {
@@ -46,11 +47,66 @@ final class ValidLocationHierarchy implements ValidationRule
         int|string|null $cityId,
         bool $activeOnly = true,
     ): array {
-        $country = $countryKey === null || $countryKey === '' ? null : Country::query()
-            ->when($activeOnly, fn ($query) => $query->where('is_active', true))
-            ->when(is_int($countryKey), fn ($query) => $query->whereKey($countryKey),
-                fn ($query) => $query->where('code', strtoupper(trim($countryKey))))
-            ->first();
+        return self::resolve(
+            $countryKey,
+            $regionId,
+            $cityId,
+            fn ($key) => Country::query()->when($activeOnly, fn ($query) => $query->where('is_active', true))
+                ->when(is_int($key), fn ($query) => $query->whereKey($key),
+                    fn ($query) => $query->where('code', strtoupper(trim($key))))->first(),
+            fn ($country, $id) => Region::query()->where('country_id', $country->id)->whereKey($id)
+                ->when($activeOnly, fn ($query) => $query->where('is_active', true))->first(),
+            fn ($country, $region, $id) => City::query()->whereKey($id)->where('country_id', $country->id)
+                ->where('region_id', $region?->id)->when($activeOnly, fn ($query) => $query->where('is_active', true))->first(),
+        );
+    }
+
+    /**
+     * Resolve the saved filters of one candidate using at most one query per geographic level.
+     *
+     * @param  array<int, array>  $filters
+     */
+    public static function checkSearches(array $filters): array
+    {
+        $keys = array_column($filters, 'country_code');
+        $codes = array_map(fn (string $code) => strtoupper(trim($code)), array_filter($keys, is_string(...)));
+        $ids = array_filter($keys, is_int(...));
+        $countries = ($codes === [] && $ids === []) ? collect() : Country::query()->where('is_active', true)
+            ->where(fn ($query) => $query->whereIn('code', array_unique($codes))->orWhereIn('id', array_unique($ids)))
+            ->get(['id', 'code', 'name', 'native_name', 'allows_direct_cities']);
+        $byCode = $countries->keyBy('code');
+        $byId = $countries->keyBy('id');
+        $regionIds = array_filter(array_column($filters, 'region_id'), is_numeric(...));
+        $regions = $regionIds === [] ? collect() : Region::query()->where('is_active', true)
+            ->whereKey(array_unique($regionIds))->get(['id', 'country_id'])->keyBy('id');
+        $cityIds = array_filter(array_column($filters, 'city_id'), is_numeric(...));
+        $cities = $cityIds === [] ? collect() : City::query()->where('is_active', true)
+            ->whereKey(array_unique($cityIds))->get(['id', 'country_id', 'region_id', 'name', 'search_name', 'latitude', 'longitude'])->keyBy('id');
+
+        return array_map(static fn (array $filter) => self::resolve(
+            $filter['country_code'] ?? null,
+            $filter['region_id'] ?? null,
+            $filter['city_id'] ?? null,
+            fn ($key) => is_int($key) ? $byId->get($key) : $byCode->get(strtoupper(trim($key))),
+            fn ($country, $id) => (int) $regions->get($id)?->country_id === $country->id ? $regions->get($id) : null,
+            function ($country, $region, $id) use ($cities) {
+                $city = $cities->get($id);
+
+                return $city !== null && (int) $city->country_id === $country->id
+                    && ($city->region_id === null ? null : (int) $city->region_id) === $region?->id ? $city : null;
+            },
+        ), $filters);
+    }
+
+    private static function resolve(
+        int|string|null $countryKey,
+        int|string|null $regionId,
+        int|string|null $cityId,
+        Closure $findCountry,
+        Closure $findRegion,
+        Closure $findCity,
+    ): array {
+        $country = $countryKey === null || $countryKey === '' ? null : $findCountry($countryKey);
         $region = null;
         $city = null;
         $errors = [];
@@ -60,8 +116,7 @@ final class ValidLocationHierarchy implements ValidationRule
         }
 
         if ($country !== null && $regionId !== null) {
-            $region = Region::query()->where('country_id', $country->id)->whereKey((int) $regionId)
-                ->when($activeOnly, fn ($query) => $query->where('is_active', true))->first();
+            $region = $findRegion($country, (int) $regionId);
             if ($region === null) {
                 $errors['region_id'] = __('geography.invalid_region');
             }
@@ -69,9 +124,7 @@ final class ValidLocationHierarchy implements ValidationRule
 
         if ($country !== null && $cityId !== null) {
             if ($region !== null || ($regionId === null && $country->allows_direct_cities)) {
-                $city = City::query()->whereKey((int) $cityId)->where('country_id', $country->id)
-                    ->where('region_id', $region?->id)
-                    ->when($activeOnly, fn ($query) => $query->where('is_active', true))->first();
+                $city = $findCity($country, $region, (int) $cityId);
             }
             if ($city === null) {
                 $errors['city_id'] = __('geography.invalid_city');
@@ -84,9 +137,9 @@ final class ValidLocationHierarchy implements ValidationRule
     public static function metadataRules(): array
     {
         return [
-            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
-            'population' => ['nullable', 'integer', 'min:0'],
+            'latitude' => FluentRule::numeric()->nullable()->between(-90, 90),
+            'longitude' => FluentRule::numeric()->nullable()->between(-180, 180),
+            'population' => FluentRule::integer()->nullable()->min(0),
             'timezone' => ['nullable', 'timezone:all'],
         ];
     }

@@ -2,6 +2,7 @@
 
 namespace App\Services\Geography;
 
+use App\Rules\Geography\ValidCountryCode;
 use Generator;
 use JsonException;
 use RuntimeException;
@@ -41,7 +42,8 @@ final class ImportGeographyDataset
         $countries = [];
         foreach ($this->rows('countries.json') as $row) {
             $code = $row['code'] ?? null;
-            if (! is_string($code) || ! preg_match('/^[A-Z]{2}$/D', $code) || isset($countries[$code])) {
+            if (! is_string($code) || ! preg_match('/^[A-Z]{2}$/D', $code)
+                || ! ValidCountryCode::allows($code) || isset($countries[$code])) {
                 throw new RuntimeException('Geography dataset contains an invalid or duplicate country code.');
             }
             $countries[$code] = $row;

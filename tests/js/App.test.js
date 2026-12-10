@@ -1,10 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
 import App from '@/App.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
-import api from '@/services/api';
+import api from '@/api/client';
 import { mountPage, httpError, seeker, employer, flushPromises } from './helpers';
 
-vi.mock('@/services/api', async (importOriginal) => ({
+vi.mock('@/api/client', async (importOriginal) => ({
     ...(await importOriginal()),
     default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }));
@@ -66,6 +66,22 @@ describe('PublicLayout shell', () => {
         }
     });
 
+    it('links to an allowed company when the default employer company cannot publish', async () => {
+        api.get.mockImplementation(async (path) => {
+            if (path === '/v1/employer/companies') return { data: { default_company_id: 11, data: [
+                { id: 11, name: 'Acme Corp', can_create_jobs: false },
+                { id: 12, name: 'Second company', can_create_jobs: true },
+            ] } };
+            if (path === '/v1/public/settings') return { data: { data: {} } };
+            throw new Error(`Unexpected GET ${path}`);
+        });
+        const { wrapper } = await mountPublic({ user: employer });
+        const path = '/employer/jobs/new?company_id=12';
+        expect(wrapper.get(`nav a[href="${path}"]`).text()).toBe('Post a job');
+        await openMenu(wrapper);
+        expect(menu(wrapper).get(`a[href="${path}"]`).text()).toBe('Post a job');
+    });
+
     // jsdom has no layout, so these check the DOM the layout depends on.
     it('regression: every desktop header item stays on one line for guests, seekers and employers', async () => {
         for (const user of [null, seeker, employer]) {
@@ -122,7 +138,7 @@ describe('PublicLayout shell', () => {
         const { wrapper, router, auth } = await mountPage(PublicLayout, { path: '/profile', user: seeker });
         await wrapper.findAll('nav button').find((b) => b.text() === 'Log out').trigger('click');
         await flushPromises();
-        expect(api.post).toHaveBeenCalledWith('/logout');
+        expect(api.post).toHaveBeenCalledWith('/v1/auth/logout');
         expect(auth.isAuthenticated).toBe(false);
         expect(router.currentRoute.value.fullPath).toBe('/');
     });

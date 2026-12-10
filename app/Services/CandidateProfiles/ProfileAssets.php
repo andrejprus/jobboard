@@ -44,7 +44,9 @@ final class ProfileAssets
 
         return [
             'id' => $entry->id, 'type' => $entry->type,
-            'details' => array_intersect_key($entry->data, array_flip(['title', 'description', 'project_url', 'repository_url', 'completed_at', 'visibility', 'skill_ids'])),
+            'details' => array_intersect_key($entry->data, array_flip([
+                'title', 'description', 'description_document', 'project_url', 'repository_url', 'completed_at', 'visibility', 'skill_ids',
+            ])),
             'assets' => $assets,
         ];
     }

@@ -1,0 +1,17 @@
+@keyframes ui-skeleton {
+  from { opacity: var(--ui-opacity-disabled); }
+  to { opacity: 1; }
+}
+
+@keyframes ui-spin {
+  to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root, [data-theme] {
+    --ui-motion-fast: 0ms;
+    --ui-motion-standard: 0ms;
+    --ui-animation-spinner: none;
+    --ui-animation-skeleton: none;
+  }
+}

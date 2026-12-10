@@ -1,6 +1,9 @@
 <?php
 
+use App\Models\Companies\Company;
+use App\Models\Geography\City;
 use App\Models\Messaging\Conversation;
+use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Contracts\Console\Kernel;
@@ -39,8 +42,37 @@ DB::table('managed_languages')->insertOrIgnore([
 
 $candidate = User::where('email', 'seeker@example.com')->firstOrFail();
 $employer = User::where('email', 'employer@example.com')->firstOrFail();
+$teamEmployer = User::factory()->employer()->create([
+    'name' => 'Asta Recruiter', 'email' => 'team-employer@example.com', 'password' => 'password', 'preferred_locale' => 'en',
+]);
+Company::factory()->for($teamEmployer)->create(['name' => 'Independent Recruiting Browser Company']);
 $job = $employer->company->jobs()->firstOrFail();
-$job->update(['title' => 'Platform Engineer E2E']);
+$employer->company->forceFill(['verified_at' => now()])->save();
+$job->update([
+    'title' => 'Platform Engineer E2E', 'country' => 'LT', 'city' => 'Vilnius', 'location' => 'Vilnius',
+    'salary_range' => '2,500.01 – 3,200 EUR monthly', 'currency' => 'EUR', 'published_at' => now(),
+]);
+$vilnius = City::query()->where('name', 'Vilnius')->firstOrFail();
+$job->jobFormDetails()->create(['data' => [
+    'work_format' => 'hybrid', 'career_level' => 'senior', 'summary' => 'Build accessible hiring tools.',
+    'responsibilities' => ['Design reliable platform services.'],
+    'requirements' => ['Commercial PHP experience.'],
+    'preferred_qualifications' => ['Experience with accessible interfaces.'],
+    'education_level' => 'bachelor',
+    'languages' => [['language' => 'en', 'level' => 'C1', 'required' => true]],
+    'location' => [
+        'country' => 'LT', 'city_name' => 'Vilnius', 'region_id' => $vilnius->region_id,
+        'city_id' => $vilnius->id, 'relocation' => true,
+    ],
+    'conditions' => ['schedule' => 'Monday to Friday', 'weekly_hours' => 40, 'contract_type' => 'permanent'],
+    'benefits' => ['Professional development budget'],
+    'hiring_process' => 'Meet the team and review a practical task.',
+    'contact' => ['name' => 'Recruiting team', 'email' => 'hiring@example.test', 'visibility' => 'public'],
+    'salary' => ['visible' => true, 'min' => '2500.01', 'max' => '3200', 'currency' => 'EUR', 'period' => 'monthly', 'basis' => 'gross'],
+]]);
+$related = $employer->company->jobs()->whereKeyNot($job->id)->firstOrFail();
+$related->update(['title' => 'Infrastructure Specialist E2E', 'category_id' => $job->category_id]);
+$job->skills()->syncWithoutDetaching([Skill::query()->where('name', 'Laravel')->value('id')]);
 $thread = Conversation::create([
     'employer_id' => $employer->id,
     'seeker_id' => $candidate->id,

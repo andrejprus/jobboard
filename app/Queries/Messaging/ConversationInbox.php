@@ -4,44 +4,81 @@ namespace App\Queries\Messaging;
 
 use App\Filters\BooleanSearch;
 use App\Models\Messaging\Conversation;
+use App\Models\Messaging\Message;
 use App\Models\Users\User;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Messaging\ChatAccess;
-use App\Services\Messaging\ChatContext;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\CursorPaginator;
 
 final class ConversationInbox
 {
-    /** @return array{Collection<int, Conversation>, array<int, array>} */
-    public function for(User $user, ?int $companyId, ?string $search): array
-    {
-        if (! $user->isEmployer() && ! $user->isSeeker()) {
-            return [new Collection, []];
-        }
+    private const RELATIONS = [
+        'employer:id,name',
+        'seeker:id,name',
+        'jobListing:id,title,slug,company_id',
+        'jobListing.company:id,name,logo,verified_at',
+        'company:id,name,logo,verified_at',
+    ];
 
+    public function prepareSummary(Conversation $conversation): void
+    {
+        $conversation->loadMissing(['employer:id,name', 'seeker:id,name', 'jobListing:id,title,slug']);
+    }
+
+    /** @return CursorPaginator<int, Conversation> */
+    public function paginate(User $user, ?int $companyId, ?string $search, int $limit, ?string $cursor): CursorPaginator
+    {
         $search = trim($search ?? '');
-        $company = ChatAccess::selectedCompany($user, $companyId);
         $counterpart = $user->isEmployer() ? 'seeker' : 'employer';
-        $conversations = Conversation::query()
-            ->where($user->isEmployer() ? 'employer_id' : 'seeker_id', $user->id)
-            ->when($company !== null, fn (Builder $query) => $query->where(fn (Builder $scope) => $scope
-                ->where('company_id', $company->id)->orWhereHas('jobListing', fn (Builder $job) => $job->where('company_id', $company->id))
-                ->when(CompanyAccess::isOwner($user, $company), fn (Builder $legacy) => $legacy->orWhere([
-                    'company_id' => null, 'job_listing_id' => null, 'company_bound' => false,
-                ]))))
+
+        return $this->visibleTo($user, $companyId)
             ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $match) => $match
                 ->whereHas($counterpart, fn (Builder $person) => BooleanSearch::whereContains($person, 'name', $search))
                 ->orWhereHas('jobListing', fn (Builder $job) => BooleanSearch::whereContains($job, 'title', $search))
                 ->orWhereHas('messages', fn (Builder $message) => BooleanSearch::whereContains($message, 'content', $search))))
-            ->with(ChatAccess::RELATIONS)
-            ->with(['messages' => fn ($q) => $q->with('attachments')->latest('id')->limit(1)])
+            ->select(['id', 'employer_id', 'seeker_id', 'company_id', 'job_listing_id', 'created_at', 'updated_at'])
+            ->with(self::RELATIONS)
+            ->with(['messages' => fn ($messages) => $messages
+                ->select(['id', 'conversation_id', 'sender_id', 'content', 'created_at', 'updated_at', 'read_at'])
+                ->with('attachments:id,message_id,name,mime,size_bytes,position')->latest('id')->limit(1)])
             ->withCount(['messages as unread_count' => fn ($q) => $q->where('sender_id', '!=', $user->id)->whereNull('read_at')])
-            ->latest('updated_at')->latest('id')->get()
-            ->filter(fn (Conversation $thread) => ChatAccess::permits($user, $thread, $company))
-            ->values();
-        $contacts = ChatContext::inboxContacts($user, $conversations);
+            ->latest('updated_at')->orderByDesc('id')->cursorPaginate($limit, cursor: $cursor);
+    }
 
-        return [$conversations, $contacts];
+    public function unread(User $user, ?int $companyId, bool $includeUnbound = true): int
+    {
+        return Message::query()->whereIn('conversation_id', $this->visibleTo($user, $companyId, $includeUnbound)->select('conversations.id'))
+            ->where('sender_id', '!=', $user->id)->whereNull('read_at')->count();
+    }
+
+    /** @return Builder<Conversation> */
+    private function visibleTo(User $user, ?int $companyId, bool $includeUnbound = true): Builder
+    {
+        $threads = Conversation::query();
+        if ($user->isBlocked() || (! $user->isEmployer() && ! $user->isSeeker())) {
+            return $threads->whereRaw('1 = 0');
+        }
+        if ($user->isSeeker()) {
+            return $threads->where('seeker_id', $user->id);
+        }
+
+        $company = ChatAccess::selectedCompany($user, $companyId);
+
+        return $threads->where('employer_id', $user->id)->where(fn (Builder $owned) => $owned
+            ->whereHas('jobListing', fn (Builder $job) => $job
+                ->whereExists(CompanyAccess::permittedCompanyIds($user, CompanyAccess::JOBS_VIEW, 'job_listings.id')
+                    ->whereColumn('companies.id', 'job_listings.company_id'))
+                ->when($company, fn (Builder $filtered) => $filtered->where('job_listings.company_id', $company->id))
+                ->where(fn (Builder $binding) => $binding->whereNull('conversations.company_id')
+                    ->orWhereColumn('conversations.company_id', 'job_listings.company_id')))
+            ->orWhere(fn (Builder $withoutJob) => $withoutJob->whereDoesntHave('jobListing')
+                ->where(fn (Builder $direct) => $direct
+                    ->where(fn (Builder $bound) => $bound
+                        ->whereExists(CompanyAccess::permittedCompanyIds($user, CompanyAccess::CANDIDATES_SEARCH)
+                            ->whereColumn('companies.id', 'conversations.company_id'))
+                        ->when($company, fn (Builder $filtered) => $filtered->where('conversations.company_id', $company->id)))
+                    ->when($includeUnbound && ($company === null || CompanyAccess::isOwner($user, $company)), fn (Builder $legacy) => $legacy
+                        ->orWhere(fn (Builder $unbound) => $unbound->whereNull('company_id')->where('company_bound', false))))));
     }
 }

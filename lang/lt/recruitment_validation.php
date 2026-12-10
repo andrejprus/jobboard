@@ -2,6 +2,7 @@
 
 return [
     'pipeline' => [
+        'closing_reason' => 'Pasirinkite aktyvią uždarytos arba atmestos paraiškos atmetimo priežastį.',
         'first_stage' => 'Pirmajame etape turi būti naudojama paraiškos būsena „Išsiųsta“.',
         'stage_in_use' => 'Prieš pašalindami etapą perkelkite iš jo visus kandidatus.',
         'unknown_stage' => 'Pasirinkite šiai įmonei nustatytą etapą.',
@@ -25,6 +26,10 @@ return [
         'candidate_visibility' => 'Kandidatas nesuteikė įmonei prieigos prie šio profilio.',
     ],
     'team' => [
+        'department' => 'Šis skyrius pasirinktoje įmonėje nepasiekiamas.',
+        'pending_invitation' => 'Ši paskyra jau turi aktyvų kvietimą.',
+        'invitation_unavailable' => 'Šis kvietimas nebegalioja.',
+        'transfer_target' => 'Pasirinkite aktyvų administratorių su patvirtintu el. paštu.',
         'employer_email' => 'Nurodykite kitos aktyvios darbdavio paskyros el. pašto adresą.',
         'duplicate_member' => 'Ši paskyra jau priklauso įmonės komandai.',
         'permissions' => 'Neturite teisės perduoti šių leidimų.',

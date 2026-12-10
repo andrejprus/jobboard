@@ -14,7 +14,7 @@ export const LoadingCard = {
         <UiCard loading aria-label="Loading candidate profile">
             <UiStack direction="row" align="center">
                 <UiSkeleton shape="circle" width="3rem" height="3rem" />
-                <UiStack gap="2" style="flex: 1"><UiSkeleton width="70%" /><UiSkeleton width="45%" /></UiStack>
+                <UiStack gap="2" class="flex-1"><UiSkeleton width="70%" /><UiSkeleton width="45%" /></UiStack>
             </UiStack>
             <UiSkeleton shape="card" width="100%" height="4rem" class="mt-4" />
         </UiCard>

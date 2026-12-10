@@ -1,0 +1,1493 @@
+// Сгенерировано из docs/api-contracts/openapi.json. Команда npm run api:types.
+
+export type AccountResponse = {
+    "data": {
+        "id": number;
+        "name": string;
+        "email": string;
+        "first_name": string | null;
+        "last_name": string | null;
+        "preferred_locale": string | null;
+        "email_verified": boolean;
+        "cabinet": string;
+        "admin_level": string | null;
+        "abilities": Array<string>;
+    };
+};
+
+export type AdminDashboardResponse = {
+    "data": {
+        "metrics": {
+            "users": number;
+            "candidates": number;
+            "employers": number;
+            "users_active": number;
+            "users_blocked": number;
+            "companies": number;
+            "companies_pending": number;
+            "jobs_active": number;
+            "jobs_closed": number;
+            "jobs_expired": number;
+            "jobs_archived": number;
+            "jobs_draft": number;
+            "jobs_paused": number;
+            "applications": number;
+            "submitted_resumes": number;
+            "managed_resumes": number | null;
+            "hires": number;
+            "average_days_to_close": number | null;
+            "reports_open": number;
+        };
+        "registrations": {
+            "today": number;
+            "week": number;
+            "month": number;
+            "year": number;
+        };
+        "registration_trend": Array<CountedLabel>;
+        "occupations": Array<CountedLabel>;
+        "skills": Array<CountedLabel>;
+        "countries": Array<CountedLabel>;
+        "cities": Array<CountedLabel>;
+        "languages": Array<CountedLabel>;
+        "technical"?: {
+            "database": StorageState;
+            "storage": StorageState;
+            "api_requests": number;
+            "error_requests": number;
+        };
+    };
+};
+
+export type ApplicationDocument = {
+    "version": number | null;
+    "name": string | null;
+    "download_url": string;
+};
+
+export type ApplicationInterviewPreview = {
+    "id": number;
+    "status": string;
+    "starts_at": string;
+};
+
+export type ApplicationRecipient = {
+    "id": number;
+    "name": string;
+    "slug": string;
+};
+
+export type ApplicationSubmissionResponse = {
+    "message": string;
+    "application": {
+        "id": number;
+        "job_id": number;
+        "user_id": number;
+        "cover_letter": string | null;
+        "answers": Array<unknown>;
+        "status": string;
+        "created_at": string | null;
+        "resume_version_id": number | null;
+        "job"?: SubmittedApplicationJob;
+        "user"?: {
+            "id": number;
+            "name": string;
+        };
+    };
+};
+
+export type BulkJobActionRequest = {
+    "job_ids": Array<number>;
+    "action": "pause" | "extend" | "close" | "archive";
+    "expires_at"?: string | null;
+};
+
+export type BulkJobActionResponse = {
+    "data": {
+        "updated_count": number;
+    };
+};
+
+export type CandidateActivityStats = {
+    "profile_views": number;
+    "resume_views": number;
+    "resume_downloads": number;
+    "companies_invited": number;
+};
+
+export type CandidateActivityStatsResponse = {
+    "data": CandidateActivityStats;
+};
+
+export type CandidateApplication = {
+    "id": number;
+    "status": string;
+    "job": CandidateApplicationJob | null;
+    "public_status"?: "submitted" | "reviewing" | "shortlisted" | "interview" | "offer" | "hired" | "rejected" | "withdrawn" | "closed";
+    "updated_at"?: string | null;
+    "job_available"?: boolean;
+    "cover_letter": string | null;
+    "cover_letter_document"?: Record<string, unknown> | null;
+    "answers": Array<unknown> | Record<string, unknown>;
+    "resume": ApplicationDocument | null;
+    "created_at": string | null;
+    "history": Array<{
+        "status": string;
+        "created_at": string | null;
+    }>;
+    "public_timeline"?: Array<CandidateApplicationTimelineEvent>;
+    "conversations": Array<{
+        "id": number;
+        "contact": string | null;
+    }>;
+    "can_withdraw": boolean;
+};
+
+export type CandidateApplicationDetail = CandidateApplication & {
+    "interviews": Array<ApplicationInterviewPreview>;
+};
+
+export type CandidateApplicationDetailResponse = {
+    "data": CandidateApplicationDetail;
+};
+
+export type CandidateApplicationJob = {
+    "id": number;
+    "title": string;
+    "slug": string;
+    "location": string | null;
+    "company": CompanySummary | null;
+};
+
+export type CandidateApplicationPage = {
+    "data": Array<CandidateApplication>;
+    "links": PageLinks;
+    "meta": PageMeta;
+};
+
+export type CandidateApplicationResponse = {
+    "data": CandidateApplication;
+};
+
+export type CandidateApplicationTimelineEvent = {
+    "status": "submitted" | "reviewing" | "shortlisted" | "interview" | "offer" | "hired" | "rejected" | "withdrawn" | "closed" | "viewed" | "offer_accepted";
+    "kind": "status" | "event";
+    "created_at": string | null;
+};
+
+export type CandidateCertificationDetails = {
+    "name"?: string;
+    "issuer"?: string;
+    "issue_date"?: string | null;
+    "expiration_date"?: string | null;
+    "does_not_expire"?: boolean | null;
+    "credential_id"?: string | null;
+    "credential_url"?: string | null;
+    "remove_document"?: boolean;
+};
+
+export type CandidateDashboardResponse = {
+    "data": {
+        "completion": {
+            "percent": number;
+            "missing": Array<string>;
+        };
+        "recommendations_enabled": boolean;
+        "resume_guidance": Array<string>;
+        "stats": CandidateActivityStats & {
+            "applications": number;
+            "active_applications": number;
+            "in_review": number;
+            "interviews": number;
+            "unread_messages": number;
+            "favorites": number;
+            "recommendations": number;
+            "saved_matches": number;
+            "resumes": number;
+            "open_offers": number;
+            "unread_notifications": number;
+        };
+        "latest_applications": Array<CandidateApplication>;
+        "recommendations": Array<DiscoveryJob>;
+        "favorites": Array<DiscoveryJob>;
+        "saved_matches": Array<DiscoveryJob>;
+        "application_invitations": Array<{
+            "id": number;
+            "slug": string;
+            "title": string;
+            "company": string;
+        }>;
+        "interview_invitations": Array<{
+            "id": number;
+            "starts_at": string;
+            "job": string;
+            "company": string;
+        }>;
+        "latest_offers": Array<CandidateOfferSummary>;
+        "recent_notifications": Array<{
+            "id": number;
+            "title": string;
+            "read_at": string | null;
+            "created_at": string | null;
+        }>;
+    };
+};
+
+export type CandidateEducationDetails = {
+    "institution_name"?: string;
+    "degree"?: string | null;
+    "field_of_study"?: string | null;
+    "qualification"?: string | null;
+    "start_date"?: string | null;
+    "end_date"?: string | null;
+    "currently_studying"?: boolean | null;
+    "country_code"?: string | null;
+    "region_id"?: number | null;
+    "city_id"?: number | null;
+    "education_level_code"?: string | null;
+    "language_code"?: string | null;
+    "description"?: string | null;
+    "description_document"?: Record<string, unknown> | null;
+};
+
+export type CandidateEvidenceIds = Array<number>;
+
+export type CandidateJobSearchPage = {
+    "data": Array<CandidateJobSearchResult>;
+    "links": PageLinks;
+    "meta": PageMeta;
+};
+
+export type CandidateJobSearchResult = PublicJob & {
+    "is_favorite": boolean;
+};
+
+export type CandidateOffer = {
+    "id": number;
+    "version": number;
+    "title": string;
+    "terms": string;
+    "terms_document"?: Record<string, unknown> | null;
+    "status": string;
+    "expires_on": string;
+    "sent_at": string | null;
+    "responded_at": string | null;
+};
+
+export type CandidateOfferInboxResponse = {
+    "data": Array<CandidateOfferSummary>;
+    "links": PageLinks;
+    "meta": PageMeta;
+};
+
+export type CandidateOfferPage = {
+    "data": Array<CandidateOffer>;
+    "links": PageLinks;
+    "meta": CandidateOfferPageMeta;
+};
+
+export type CandidateOfferPageMeta = PageMeta & {
+    "can_respond": boolean;
+};
+
+export type CandidateOfferResponse = {
+    "data": CandidateOffer;
+};
+
+export type CandidateOfferSummary = {
+    "id": number;
+    "application_id": number;
+    "title": string;
+    "status": string;
+    "expires_on": string;
+    "sent_at": string;
+    "job": string;
+    "company": string;
+};
+
+export type CandidatePortfolioDetails = {
+    "title"?: string;
+    "description"?: string | null;
+    "description_document"?: Record<string, unknown> | null;
+    "project_url"?: string | null;
+    "repository_url"?: string | null;
+    "completed_at"?: string | null;
+    "visibility"?: "private" | "employers" | "public";
+    "skills"?: WorkExperienceSkillIds | null;
+    "skill_ids"?: WorkExperienceSkillIds | null;
+    "remove_image"?: boolean;
+    "remove_asset_ids"?: Array<string>;
+};
+
+export type CandidatePreferencePoint = {
+    "latitude": number;
+    "longitude": number;
+};
+
+export type CandidatePrivacyChanges = {
+    "profile_audience"?: "public" | "verified_employers" | "applications_only" | "private" | "employers" | "verified" | "applied";
+    "hidden_company_ids"?: Array<number>;
+    "show_contact_to_employers"?: boolean;
+    "visible_contacts"?: Array<string>;
+    "show_work_history"?: boolean;
+    "recommendations_enabled"?: boolean;
+    "marketing_opt_in"?: boolean;
+    "field_visibility"?: CandidatePrivacyFieldChanges;
+};
+
+export type CandidatePrivacyFieldChanges = {
+    "avatar"?: "inherit" | "public" | "verified_employers" | "applications_only" | "private";
+    "phone"?: "inherit" | "public" | "verified_employers" | "applications_only" | "private";
+    "email"?: "inherit" | "public" | "verified_employers" | "applications_only" | "private";
+    "resume"?: "inherit" | "verified_employers" | "applications_only" | "private";
+    "work_history"?: "inherit" | "public" | "verified_employers" | "applications_only" | "private";
+    "education"?: "inherit" | "public" | "verified_employers" | "applications_only" | "private";
+    "portfolio"?: "inherit" | "public" | "verified_employers" | "applications_only" | "private";
+    "salary_expectations"?: "inherit" | "public" | "verified_employers" | "applications_only" | "private";
+    "job_search_status"?: "inherit" | "public" | "verified_employers" | "applications_only" | "private";
+};
+
+export type CandidatePrivacyFields = {
+    "avatar": "inherit" | "public" | "verified_employers" | "applications_only" | "private";
+    "phone": "inherit" | "public" | "verified_employers" | "applications_only" | "private";
+    "email": "inherit" | "public" | "verified_employers" | "applications_only" | "private";
+    "resume": "inherit" | "verified_employers" | "applications_only" | "private";
+    "work_history": "inherit" | "public" | "verified_employers" | "applications_only" | "private";
+    "education": "inherit" | "public" | "verified_employers" | "applications_only" | "private";
+    "portfolio": "inherit" | "public" | "verified_employers" | "applications_only" | "private";
+    "salary_expectations": "inherit" | "public" | "verified_employers" | "applications_only" | "private";
+    "job_search_status": "inherit" | "public" | "verified_employers" | "applications_only" | "private";
+};
+
+export type CandidatePrivacyResponse = {
+    "data": CandidatePrivacySettings;
+};
+
+export type CandidatePrivacySettings = {
+    "profile_visibility": boolean;
+    "profile_audience": "public" | "verified_employers" | "applications_only" | "private" | "employers" | "verified" | "applied";
+    "hidden_company_ids": Array<number>;
+    "show_contact_to_employers": boolean;
+    "visible_contacts": Array<string>;
+    "show_work_history": boolean;
+    "recommendations_enabled": boolean;
+    "field_visibility": CandidatePrivacyFields;
+    "marketing_opt_in": boolean;
+    "marketing_consent_changed_at": string | null;
+    "terms_accepted_at": string | null;
+};
+
+export type CandidatePrivateProfileResponse = {
+    "data": {
+        "id": number;
+        "name": string;
+        "email": string;
+        "profile": CandidateProfileDetails;
+        "completion": {
+            "percent": number;
+            "missing": Array<string>;
+        };
+        "skills": Array<{
+            "id": number;
+            "name": string;
+        }>;
+    };
+};
+
+export type CandidateProfessionalLanguageDetails = {
+    "language_code"?: string | null;
+    "language"?: string | null;
+    "proficiency_level"?: "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | "native";
+    "speaking_level"?: string | null;
+    "writing_level"?: string | null;
+    "reading_level"?: string | null;
+    "listening_level"?: string | null;
+    "certified"?: boolean | null;
+    "certificate_id"?: number | null;
+};
+
+export type CandidateProfessionalLinks = Array<string>;
+
+export type CandidateProfessionalSkillDetails = {
+    "skill_id"?: number;
+    "proficiency_level"?: string | null;
+    "years_of_experience"?: number | string | null;
+    "last_used_at"?: string | null;
+    "related_certifications"?: CandidateEvidenceIds | null;
+    "related_portfolio_items"?: CandidateEvidenceIds | null;
+    "certificate_id"?: number | null;
+    "portfolio_id"?: number | null;
+    "proof_url"?: string | null;
+};
+
+export type CandidateProfileDetails = CandidateProfileFields & {
+    "avatar"?: string | null;
+};
+
+export type CandidateProfileEntry = {
+    "id": number;
+    "type": string;
+    "details": WorkExperienceDetails | CandidateEducationDetails | CandidateCertificationDetails | CandidateProfessionalSkillDetails | CandidateProfessionalLanguageDetails | CandidatePortfolioDetails | Record<string, unknown>;
+    "sort_order": number | null;
+    "employment_type_label"?: string | null;
+    "skills": Array<{
+        "id": number;
+        "name": string;
+    }>;
+    "evidence"?: Array<CandidateProfileEvidence>;
+    "assets": Array<Record<string, unknown>>;
+    "document_url": string | null;
+    "created_at": string | null;
+    "updated_at": string | null;
+};
+
+export type CandidateProfileEntryPage = {
+    "data": Array<CandidateProfileEntry>;
+    "links": PageLinks;
+    "meta": PageMeta;
+};
+
+export type CandidateProfileEntryResponse = {
+    "data": CandidateProfileEntry;
+};
+
+export type CandidateProfileEvidence = {
+    "id": number;
+    "type": "certificate" | "portfolio";
+    "title": string;
+};
+
+export type CandidateProfileFields = {
+    "first_name"?: string | null;
+    "last_name"?: string | null;
+    "headline"?: string | null;
+    "professional_summary"?: string | null;
+    "professional_summary_document"?: Record<string, unknown> | null;
+    "email"?: string | null;
+    "contact_email"?: string | null;
+    "phone"?: string | null;
+    "country_code"?: string | null;
+    "region_id"?: number | null;
+    "city_id"?: number | null;
+    "country"?: string | null;
+    "city"?: string | null;
+    "preferred_locale"?: string | null;
+    "locale"?: string | null;
+    "website_url"?: string | null;
+    "portfolio_url"?: string | null;
+    "linkedin_url"?: string | null;
+    "github_url"?: string | null;
+    "gitlab_url"?: string | null;
+    "additional_professional_links"?: CandidateProfessionalLinks | null;
+    "website"?: string | null;
+    "portfolio"?: string | null;
+    "linkedin"?: string | null;
+    "github"?: string | null;
+    "gitlab"?: string | null;
+    "behance"?: string | null;
+    "dribbble"?: string | null;
+    "other_links"?: CandidateProfessionalLinks | null;
+    "about"?: string | null;
+    "about_document"?: Record<string, unknown> | null;
+    "profession"?: string | null;
+    "profession_code"?: string | null;
+    "qualification"?: string | null;
+    "specialization"?: string | null;
+    "experience_level_code"?: string | null;
+    "experience_years"?: number | string | null;
+    "additional_professions"?: Array<string>;
+    "additional_profession_codes"?: Array<string>;
+    "technologies"?: Array<string>;
+    "industries"?: Array<string>;
+    "industry_ids"?: Array<number>;
+    "achievements"?: string | null;
+    "achievements_document"?: Record<string, unknown> | null;
+    "recommendations"?: string | null;
+    "recommendations_document"?: Record<string, unknown> | null;
+    "preferences"?: Record<string, unknown>;
+};
+
+export type CandidateResume = {
+    "id": number;
+    "title": string;
+    "language": string;
+    "visibility": "private" | "applications_only" | "discoverable";
+    "is_primary": boolean;
+    "is_default": boolean;
+    "created_at": string | null;
+    "updated_at": string | null;
+    "versions": Array<CandidateResumeVersion>;
+    "grants": Array<{
+        "id": number;
+        "company": ResumeGrantCompany | null;
+        "version_id": number;
+        "created_at": string | null;
+    }>;
+};
+
+export type CandidateResumePage = {
+    "data": Array<CandidateResume>;
+    "links"?: PageLinks;
+    "meta"?: PageMeta;
+};
+
+export type CandidateResumeResponse = {
+    "data": CandidateResume;
+};
+
+export type CandidateResumeVersion = {
+    "id": number;
+    "version": number;
+    "name": string;
+    "format": string;
+    "language": string | null;
+    "size_bytes": number;
+    "created_at": string | null;
+    "content": ResumeBuilderContent | null;
+    "downloads": number;
+    "views": number;
+    "access_history": Array<ResumeAccessSummary>;
+    "template": string | null;
+    "download_url": string;
+    "preview_url": string | null;
+    "pdf_url": string | null;
+};
+
+export type CandidateWorkPreferencesFields = {
+    "desired_job_title"?: string | null;
+    "desired_categories"?: Array<number>;
+    "preferred_industries"?: Array<number>;
+    "preferred_countries"?: Array<string>;
+    "preferred_regions"?: Array<number>;
+    "preferred_cities"?: Array<number>;
+    "search_radius"?: number | null;
+    "search_origin"?: CandidatePreferencePoint | null;
+    "preferred_employment_types"?: Array<number>;
+    "preferred_work_modes"?: Array<string>;
+    "preferred_contract_types"?: Array<string>;
+    "preferred_schedule"?: string | null;
+    "expected_salary_min"?: string | number | null;
+    "expected_salary_max"?: string | number | null;
+    "expected_salary_currency"?: string | null;
+    "expected_salary_period"?: string | null;
+    "expected_salary_tax_type"?: string | null;
+    "availability_date"?: string | null;
+    "notice_period"?: number | null;
+    "willing_to_relocate"?: boolean | null;
+    "willing_to_travel"?: boolean | null;
+    "remote_work_preference"?: string | null;
+    "job_search_status"?: string | null;
+};
+
+export type CandidateWorkPreferencesResponse = {
+    "data": CandidateWorkPreferencesFields;
+    "places": {
+        "countries": Record<string, unknown> | Array<unknown>;
+        "regions": Record<string, unknown> | Array<unknown>;
+        "cities": Record<string, unknown> | Array<unknown>;
+    };
+};
+
+export type CompanyInvitation = {
+    "id": number;
+    "company_id": number;
+    "email": string;
+    "role": string;
+    "status": "pending" | "accepted" | "revoked" | "expired";
+    "expires_at": string;
+};
+
+export type CompanyInvitationIssued = CompanyInvitation & {
+    "token": string;
+};
+
+export type CompanyInvitationIssuedResponse = {
+    "data": CompanyInvitationIssued;
+};
+
+export type CompanyInvitationPreviewResponse = {
+    "data": {
+        "company": {
+            "id": number;
+            "name": string;
+        };
+        "role": string;
+        "expires_at": string;
+    };
+};
+
+export type CompanyInvitationRequest = CompanyMemberChanges & {
+    "email": string;
+    "role": string;
+};
+
+export type CompanyMedia = {
+    "id": string;
+    "type": "logo" | "cover" | "office";
+    "url": string;
+};
+
+export type CompanyMediaResponse = {
+    "data": CompanyMedia;
+};
+
+export type CompanyMember = {
+    "id": number;
+    "company_id": number;
+    "user_id": number;
+    "role": string;
+    "position": string | null;
+    "job_title": string | null;
+    "department_id": number | null;
+    "department_name": string | null;
+    "active": boolean;
+    "is_active": boolean;
+    "joined_at": string;
+    "permissions": Array<string>;
+    "user": CompanyTeamUser;
+    "jobs": Array<CompanyTeamJob>;
+    "assigned_jobs": Array<CompanyTeamJob>;
+    "assigned_candidates_count": number | null;
+};
+
+export type CompanyMemberChanges = {
+    "role"?: "company_administrator" | "hr_manager" | "recruiter" | "hiring_manager" | "interviewer" | "viewer";
+    "position"?: string | null;
+    "job_title"?: string | null;
+    "department_id"?: number | null;
+    "permissions"?: Array<string>;
+    "job_ids"?: Array<number>;
+    "assigned_jobs"?: Array<number>;
+    "active"?: boolean;
+    "is_active"?: boolean;
+};
+
+export type CompanyMemberResponse = {
+    "data": CompanyMember;
+};
+
+export type CompanyProfileChanges = {
+    "name"?: string;
+    "description"?: string | null;
+    "description_document"?: Record<string, unknown> | null;
+    "short_description"?: string | null;
+    "website_url"?: string | null;
+    "website"?: string | null;
+    "logo"?: string | null;
+    "cover_url"?: string | null;
+    "legal_name"?: string | null;
+    "registration_number"?: string | null;
+    "vat_number"?: string | null;
+    "country"?: string | null;
+    "country_code"?: string | null;
+    "region_id"?: number | null;
+    "city_id"?: number | null;
+    "legal_address"?: string | null;
+    "office_address"?: string | null;
+    "public_address"?: string | null;
+    "postal_code"?: string | null;
+    "phone"?: string | null;
+    "email"?: string | null;
+    "public_phone"?: string | null;
+    "public_email"?: string | null;
+    "industry_id"?: number | null;
+    "industry"?: string | null;
+    "size"?: string | null;
+    "company_size"?: string | null;
+    "employee_count"?: number | null;
+    "employees_count"?: number | null;
+    "founded_year"?: number | null;
+    "linkedin_url"?: string | null;
+    "facebook_url"?: string | null;
+    "social_links"?: Array<string> | null;
+    "additional_social_links"?: Array<string> | null;
+    "office_photos"?: Array<string> | null;
+    "company_languages"?: Array<string> | null;
+    "history"?: string | null;
+    "company_history"?: string | null;
+    "culture"?: string | null;
+    "company_culture"?: string | null;
+    "mission"?: string | null;
+    "work_conditions"?: string | null;
+    "working_environment"?: string | null;
+    "benefits"?: string | null;
+    "development"?: string | null;
+    "hiring_process"?: string | null;
+    "history_document"?: Record<string, unknown> | null;
+    "company_history_document"?: Record<string, unknown> | null;
+    "culture_document"?: Record<string, unknown> | null;
+    "company_culture_document"?: Record<string, unknown> | null;
+    "mission_document"?: Record<string, unknown> | null;
+    "work_conditions_document"?: Record<string, unknown> | null;
+    "working_environment_document"?: Record<string, unknown> | null;
+    "benefits_document"?: Record<string, unknown> | null;
+    "development_document"?: Record<string, unknown> | null;
+    "hiring_process_document"?: Record<string, unknown> | null;
+};
+
+export type CompanySummary = {
+    "id": number;
+    "name": string;
+};
+
+export type CompanyTeamDepartmentPage = {
+    "data": Array<{
+        "id": number;
+        "name": string;
+    }>;
+    "links": PageLinks;
+    "meta": PageMeta;
+};
+
+export type CompanyTeamJob = {
+    "id": number;
+    "title": string;
+};
+
+export type CompanyTeamUser = {
+    "id": number;
+    "name": string;
+    "email": string;
+};
+
+export type ContactMessage = {
+    "id": number;
+    "name": string;
+    "email": string;
+    "message": string;
+    "created_at": string | null;
+    "resolved_at": string | null;
+};
+
+export type ContactMessagePage = {
+    "data": Array<ContactMessage>;
+    "meta": {
+        "current_page": number;
+        "last_page": number;
+        "total": number;
+    };
+};
+
+export type ContactMessageRequest = {
+    "name": string;
+    "email": string;
+    "message": string;
+};
+
+export type ContactMessageResponse = {
+    "data": ContactMessage;
+};
+
+export type ContactReceiptResponse = {
+    "data": {
+        "received": boolean;
+    };
+};
+
+export type CountedLabel = {
+    "label": string;
+    "value": number;
+};
+
+export type DiscoveryJob = PublicJob & {
+    "is_favorite": boolean;
+    "matching_skills"?: number;
+};
+
+export type EmployerAddCandidateSearchListMembers = {
+    "candidate_ids": Array<number>;
+};
+
+export type EmployerApplication = {
+    "id": number;
+    "created_at": string;
+    "candidate": {
+        "id": number;
+        "name": string;
+    };
+    "job": {
+        "id": number;
+        "title": string;
+        "slug": string;
+    };
+    "stage_key": string | null;
+    "stage_changed_at": string | null;
+    "status": string;
+    "assigned_to": number | null;
+};
+
+export type EmployerApplicationResponse = {
+    "data": EmployerApplication;
+};
+
+export type EmployerCandidateSearchList = {
+    "id": number;
+    "name": string;
+};
+
+export type EmployerCandidateSearchListResponse = {
+    "data": EmployerCandidateSearchList;
+};
+
+export type EmployerCompany = {
+    "id": number;
+    "name": string;
+    "slug": string;
+    "description": string | null;
+    "description_document": Record<string, unknown> | null;
+    "website": string | null;
+    "logo": string | null;
+    "verified": boolean;
+    "verified_at": string | null;
+    "can_manage": boolean;
+    "profile": Record<string, unknown>;
+    "media": Array<CompanyMedia>;
+    "verification": {
+        "status": string;
+        "publishing_restricted": boolean;
+        "note": string | null;
+    };
+};
+
+export type EmployerCompanyResponse = {
+    "data": EmployerCompany | null;
+};
+
+export type EmployerCreateCandidateSearchList = {
+    "name": string;
+};
+
+export type EmployerFavoriteCandidatesPage = {
+    "current_page": number;
+    "last_page": number;
+    "per_page": number;
+    "total": number;
+    "data": Array<EmployerSavedCandidate>;
+};
+
+export type EmployerJob = PublicJob & {
+    "lifecycle": string;
+    "moderation_status": string;
+    "published_at": string | null;
+    "expires_at": string | null;
+    "closed_at"?: string | null;
+    "matching_requirements": Record<string, unknown> | Array<unknown>;
+    "views_count": number;
+    "applications_count"?: number;
+    "history"?: Array<Record<string, unknown>>;
+};
+
+export type EmployerJobLabel = {
+    "id": number;
+    "name": string;
+};
+
+export type EmployerJobManagementPage = {
+    "data": Array<EmployerJobManagementRow>;
+    "links": PageLinks;
+    "meta": PageMeta;
+};
+
+export type EmployerJobManagementRow = {
+    "id": number;
+    "title": string;
+    "lifecycle": string;
+    "moderation_status": string | null;
+    "published_at": string | null;
+    "expires_at": string | null;
+    "recruiter": EmployerJobLabel | null;
+    "department": EmployerJobLabel | null;
+    "priority": string;
+    "salary": Record<string, unknown> | null;
+    "salary_range": string | null;
+    "currency": string | null;
+    "location": string | null;
+    "views_count": number;
+    "saves_count": number;
+    "applications_count": number | null;
+    "interviews_count": number | null;
+    "offers_count": number | null;
+    "hired_count": number | null;
+    "openings": number;
+    "remaining": number | null;
+    "actions": Array<string>;
+};
+
+export type EmployerJobResponse = {
+    "data": EmployerJob;
+};
+
+export type EmployerOffer = CandidateOffer & {
+    "revision": number;
+};
+
+export type EmployerOfferResponse = {
+    "data": EmployerOffer;
+};
+
+export type EmployerSavedCandidate = {
+    "id": number;
+    "name": string;
+    "profile": Record<string, unknown> | Array<unknown>;
+    "email"?: string | null;
+    "skills": Array<{
+        "id": number;
+        "name": string;
+    }>;
+};
+
+export type EmployerSavedSearch = {
+    "id": number;
+    "name": string;
+    "filters": EmployerSavedSearchFilters;
+    "created_at": string;
+    "skills"?: Array<{
+        "id": number;
+        "name": string;
+    }>;
+};
+
+export type EmployerSavedSearchFilters = {
+    "search"?: string | null;
+    "skills"?: Array<number>;
+    "profession"?: string | null;
+    "profession_code"?: string | null;
+    "country"?: string | null;
+    "city"?: string | null;
+    "country_code"?: string | null;
+    "region_id"?: number | string | null;
+    "city_id"?: number | string | null;
+    "qualification"?: string | null;
+    "experience"?: number | string | null;
+    "experience_level_code"?: string | null;
+    "relocate"?: boolean | number | string | null;
+    "language"?: string | null;
+    "language_code"?: string | null;
+    "education"?: string | null;
+    "education_level_code"?: string | null;
+    "certificate"?: string | null;
+    "work_format"?: string | null;
+    "work_format_code"?: string | null;
+    "available_by"?: string | null;
+    "salary_max"?: number | string | null;
+    "currency"?: string | null;
+    "search_mode"?: string | null;
+    "headline"?: string | null;
+    "specialization"?: string | null;
+    "skill_level"?: string | null;
+    "experience_max"?: number | string | null;
+    "language_level"?: string | null;
+    "employment_type_id"?: number | string | null;
+    "updated_since"?: string | null;
+    "has_resume"?: boolean | number | string | null;
+    "has_portfolio"?: boolean | number | string | null;
+    "salary_period"?: string | null;
+};
+
+export type EmployerSavedSearchRequest = {
+    "name": string;
+    "filters": EmployerSavedSearchFilters;
+    "company_id"?: number;
+};
+
+export type EmployerSavedSearchResponse = {
+    "data": EmployerSavedSearch;
+};
+
+export type JobCardApplication = {
+    "id": number;
+    "status": string;
+};
+
+export type JobCardExperience = {
+    "code": string;
+    "label": string;
+};
+
+export type JobCardFacts = {
+    "work_format": string | null;
+    "experience": JobCardExperience | null;
+    "salary": JobCardSalary | null;
+    "summary": string | null;
+    "is_new": boolean;
+    "application_deadline_passed"?: boolean;
+    "primary_skills": Array<{
+        "id": number;
+        "name": string;
+    }>;
+};
+
+export type JobCardSalary = {
+    "min": string | null;
+    "max": string | null;
+    "currency": string;
+    "period": string | null;
+    "basis": string | null;
+};
+
+export type JobCardState = {
+    "id": number;
+    "is_favorite": boolean;
+    "application": JobCardApplication | null;
+};
+
+export type JobCardStatesResponse = {
+    "data": Array<JobCardState>;
+};
+
+export type JobEditorChoice = {
+    "id": number;
+    "name": string;
+};
+
+export type JobEditorConditions = {
+    "weekly_hours"?: number | string | null;
+    "schedule"?: string | null;
+    "schedule_type"?: string | null;
+    "contract_type"?: string | null;
+    "starts_on"?: string | null;
+    "application_deadline"?: string | null;
+    "probation_months"?: number | string | null;
+    "probation_period"?: number | string | null;
+    "probation_period_unit"?: string | null;
+    "business_travel_required"?: boolean | number | string | null;
+    "travel_percent"?: number | string | null;
+};
+
+export type JobEditorDraftResponse = {
+    "data": {
+        "id": number | null;
+        "job_id": number | null;
+        "company_id": number;
+        "copied_from_id"?: number | null;
+        "revision": number | null;
+        "status": string;
+        "job_status"?: string;
+        "form": JobEditorForm | Array<unknown>;
+        "updated_at"?: string | null;
+        "skills": Array<JobEditorChoice>;
+        "reused"?: boolean;
+        "published_job"?: JobEditorPublishedJob | null;
+    };
+};
+
+export type JobEditorForm = {
+    "title"?: string | null;
+    "category_id"?: number | null;
+    "subcategory_id"?: number | null;
+    "job_type_id"?: number | null;
+    "language"?: string | null;
+    "work_format"?: string | null;
+    "career_level"?: string | null;
+    "department_id"?: number | null;
+    "recruiter_id"?: number | null;
+    "priority"?: string | null;
+    "openings"?: number | null;
+    "summary"?: string | null;
+    "description"?: Record<string, unknown> | null;
+    "responsibilities"?: Array<unknown> | null;
+    "requirements"?: Array<unknown> | null;
+    "preferred_qualifications"?: Array<unknown> | null;
+    "benefits"?: Array<unknown> | null;
+    "benefit_codes"?: Array<unknown> | null;
+    "hiring_process"?: string | null;
+    "hiring_process_document"?: Record<string, unknown> | null;
+    "education_level"?: string | null;
+    "salary"?: Record<string, unknown> | Array<unknown> | null;
+    "location"?: JobEditorLocation | Array<unknown> | null;
+    "required_skill_ids"?: Array<unknown> | null;
+    "preferred_skill_ids"?: Array<unknown> | null;
+    "languages"?: Array<unknown> | null;
+    "experience_min"?: number | string | null;
+    "experience_max"?: number | string | null;
+    "certificates"?: Array<unknown> | null;
+    "conditions"?: JobEditorConditions | Array<unknown> | null;
+    "application"?: Record<string, unknown> | Array<unknown> | null;
+    "contact"?: Record<string, unknown> | Array<unknown> | null;
+    "screening_questions"?: Array<unknown> | null;
+    "expires_on"?: string | null;
+};
+
+export type JobEditorLocation = PublicJobLocation & {
+    "latitude"?: number | string | null;
+    "longitude"?: number | string | null;
+};
+
+export type JobEditorPublishedJob = {
+    "id": number;
+    "slug": string;
+    "status": string;
+};
+
+export type JobRecruitmentChanges = {
+    "assigned_to"?: number | null;
+    "priority"?: "low" | "normal" | "high" | "urgent";
+    "openings"?: number;
+};
+
+export type JobRecruitmentResponse = {
+    "data": {
+        "assigned_to": number | null;
+        "priority": string;
+        "openings": number;
+        "hired": number | null;
+        "remaining": number | null;
+        "saves": number;
+        "interviews": number | null;
+        "offers": number | null;
+        "can_manage": boolean;
+    };
+};
+
+export type PageLink = {
+    "url": string | null;
+    "label": string;
+    "active": boolean;
+    "page"?: number | null;
+};
+
+export type PageLinks = {
+    "first": string;
+    "last": string;
+    "prev": string | null;
+    "next": string | null;
+};
+
+export type PageMeta = {
+    "current_page": number;
+    "from": number | null;
+    "last_page": number;
+    "links": Array<PageLink>;
+    "path": string;
+    "per_page": number;
+    "to": number | null;
+    "total": number;
+};
+
+export type PublicCompanyProfile = {
+    "short_description": string | null;
+    "industry": string | null;
+    "industry_id": number | null;
+    "size": string | null;
+    "employee_count": number | null;
+    "founded_year": number | null;
+    "country_code": string | null;
+    "public_address": string | null;
+    "postal_code": string | null;
+    "public_email": string | null;
+    "public_phone": string | null;
+    "linkedin_url": string | null;
+    "facebook_url": string | null;
+    "company_languages": Array<string>;
+    "social_links": Array<string>;
+    "office_photos": Array<string>;
+    "cover_url": string | null;
+    "history": string | null;
+    "company_history": string | null;
+    "mission": string | null;
+    "culture": string | null;
+    "work_conditions": string | null;
+    "benefits": string | null;
+    "development": string | null;
+    "hiring_process": string | null;
+    "history_document"?: Record<string, unknown>;
+    "mission_document"?: Record<string, unknown>;
+    "culture_document"?: Record<string, unknown>;
+    "work_conditions_document"?: Record<string, unknown>;
+    "benefits_document"?: Record<string, unknown>;
+    "development_document"?: Record<string, unknown>;
+    "hiring_process_document"?: Record<string, unknown>;
+};
+
+export type PublicCompanyResponse = {
+    "data": {
+        "id": number;
+        "name": string;
+        "slug": string;
+        "description": string | null;
+        "description_document"?: Record<string, unknown> | null;
+        "website": string | null;
+        "logo": string | null;
+        "verified": boolean;
+        "profile": PublicCompanyProfile | null;
+        "jobs_count": number;
+        "jobs": Array<Record<string, unknown>>;
+    };
+    "meta": {
+        "jobs": {
+            "current_page": number;
+            "last_page": number;
+            "per_page": number;
+            "total": number;
+        };
+    };
+};
+
+export type PublicHomeJob = {
+    "id": number;
+    "title": string;
+    "slug": string;
+    "description": string;
+    "location": string | null;
+    "country"?: string | null;
+    "city"?: string | null;
+    "currency"?: string | null;
+    "salary_range": string | null;
+    "card"?: JobCardFacts;
+    "posted_at": string | null;
+    "type": string | null;
+    "company": {
+        "name": string;
+        "logo": string | null;
+        "verified"?: boolean;
+    };
+};
+
+export type PublicHomeResponse = {
+    "data": {
+        "total_jobs": number;
+        "latest_jobs": Array<PublicHomeJob>;
+        "categories": Array<{
+            "id": number;
+            "name": string;
+            "jobs_count": number;
+        }>;
+        "companies": Array<{
+            "id": number;
+            "name": string;
+            "slug": string;
+            "logo": string | null;
+            "description": string | null;
+            "website": string | null;
+            "verified": boolean;
+            "jobs_count": number;
+        }>;
+        "cities": Array<{
+            "name": string;
+            "country": string;
+            "jobs_count": number;
+        }>;
+    };
+};
+
+export type PublicJob = {
+    "id": number;
+    "title": string;
+    "slug": string;
+    "description": string;
+    "country": string | null;
+    "city": string | null;
+    "currency": string | null;
+    "location": string | null;
+    "salary_range": string | null;
+    "card"?: JobCardFacts;
+    "screening_questions": Array<unknown>;
+    "screening_key": string | null;
+    "form"?: PublicJobForm;
+    "is_public"?: boolean;
+    "accepts_applications"?: boolean;
+    "status": string;
+    "created_at": string | null;
+    "posted_at": string | null;
+    "company": {
+        "id": number;
+        "name": string;
+        "slug": string;
+        "logo": string | null;
+        "verified"?: boolean;
+        "website": string | null;
+        "description": string | null;
+        "description_document"?: Record<string, unknown> | null;
+    };
+    "category": string | null;
+    "category_id": number | null;
+    "type": string | null;
+    "job_type_id": number | null;
+    "skills": Array<{
+        "id": number;
+        "name": string;
+    }>;
+};
+
+export type PublicJobForm = {
+    "language"?: string | null;
+    "work_format"?: string | null;
+    "career_level"?: string | null;
+    "summary"?: string | null;
+    "description"?: Record<string, unknown> | Array<unknown> | null;
+    "responsibilities"?: Array<unknown>;
+    "requirements"?: Array<unknown>;
+    "preferred_qualifications"?: Array<unknown>;
+    "benefits"?: Array<unknown>;
+    "benefit_codes"?: Array<string>;
+    "hiring_process"?: string | null;
+    "hiring_process_document"?: Record<string, unknown> | null;
+    "education_level"?: number | string | null;
+    "required_skill_ids"?: Array<unknown>;
+    "preferred_skill_ids"?: Array<unknown>;
+    "languages"?: Array<unknown>;
+    "experience_min"?: number | null;
+    "experience_max"?: number | null;
+    "certificates"?: Array<unknown>;
+    "salary": Record<string, unknown> | Array<unknown> | null;
+    "conditions": Record<string, unknown> | Array<unknown>;
+    "application": Record<string, unknown> | Array<unknown>;
+    "contact": Record<string, unknown> | Array<unknown> | null;
+    "location": PublicJobLocation | Array<unknown>;
+};
+
+export type PublicJobLocation = {
+    "country"?: string | null;
+    "region_id"?: number | null;
+    "city_id"?: number | null;
+    "city_name"?: string | null;
+    "address"?: string | null;
+    "postal_code"?: string | null;
+    "remote_countries"?: Array<string>;
+    "relocation"?: boolean;
+    "visa_sponsorship"?: boolean;
+};
+
+export type PublicJobPage = {
+    "data": Array<PublicJob>;
+    "links": PageLinks;
+    "meta": PageMeta;
+};
+
+export type PublicReferenceEntry = {
+    "id": number;
+    "registry_id": number | null;
+    "code": string;
+    "name": string;
+    "description": string | null;
+    "parent_id": number | null;
+    "parent_kind": string | null;
+    "sort_order": number;
+    "is_active": boolean;
+    "active": boolean;
+    "created_at": string | null;
+    "updated_at": string | null;
+};
+
+export type PublicReferencePage = {
+    "data": Array<PublicReferenceEntry>;
+    "meta": {
+        "current_page": number;
+        "last_page": number;
+        "total": number;
+    };
+};
+
+export type ResumeAccessEvent = {
+    "id": number;
+    "company": string | null;
+    "kind": "resume_view" | "resume_download";
+    "created_at": string;
+};
+
+export type ResumeAccessHistoryResponse = {
+    "data": Array<ResumeAccessEvent>;
+    "next_cursor": string | null;
+};
+
+export type ResumeAccessSummary = {
+    "company": string | null;
+    "kind": string;
+    "created_at": string;
+};
+
+export type ResumeBuilderContent = {
+    "name": string;
+    "headline"?: string | null;
+    "contacts"?: string | null;
+    "summary"?: string | null;
+    "experience"?: string | null;
+    "education"?: string | null;
+    "skills"?: string | null;
+    "formatted"?: Record<string, unknown>;
+};
+
+export type ResumeGrantCompany = {
+    "id": number;
+    "name": string;
+};
+
+export type ResumeMetadata = {
+    "title"?: string;
+    "language"?: string;
+    "visibility"?: "private" | "applications_only" | "discoverable" | "applications" | "shared";
+    "is_default"?: boolean;
+    "is_primary"?: boolean;
+};
+
+export type SavedJobSearchResponse = {
+    "data": {
+        "id": number;
+        "title": string;
+        "filters": Record<string, unknown>;
+        "created_at": string | null;
+    };
+};
+
+export type SimilarJobsResponse = {
+    "data": Array<PublicHomeJob>;
+};
+
+export type StorageState = {
+    "driver"?: string;
+    "status": string;
+    "size_bytes": number | null;
+};
+
+export type SubmittedApplicationJob = {
+    "id": number;
+    "title": string;
+    "slug": string;
+    "location": string | null;
+    "status": string;
+    "company": ApplicationRecipient | null;
+};
+
+export type TwoFactorResponse = {
+    "data": {
+        "enabled": boolean;
+        "secret"?: string;
+        "recovery_codes"?: Array<string>;
+    };
+};
+
+export type WorkExperienceDetails = {
+    "company_name"?: string;
+    "job_title"?: string;
+    "employment_type"?: number | null;
+    "employment_type_id"?: number | null;
+    "job_type_id"?: number | null;
+    "country_code"?: string | null;
+    "region_id"?: number | null;
+    "city_id"?: number | null;
+    "country"?: string | null;
+    "city"?: string | null;
+    "start_date"?: string | null;
+    "end_date"?: string | null;
+    "currently_working"?: boolean | null;
+    "description"?: string | null;
+    "responsibilities"?: string | null;
+    "achievements"?: string | null;
+    "description_document"?: Record<string, unknown> | null;
+    "responsibilities_document"?: Record<string, unknown> | null;
+    "achievements_document"?: Record<string, unknown> | null;
+    "skills"?: WorkExperienceSkillIds | null;
+    "skill_ids"?: WorkExperienceSkillIds | null;
+};
+
+export type WorkExperienceOrderRequest = {
+    "ids": Array<number>;
+};
+
+export type WorkExperienceOrderResponse = {
+    "data": {
+        "saved": boolean;
+    };
+};
+
+export type WorkExperienceSkillIds = Array<number>;

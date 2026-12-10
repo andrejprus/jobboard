@@ -17,6 +17,9 @@ use App\Http\Requests\Companies\CompanyFilterRequest;
 use App\Http\Resources\Applications\Employer\ApplicationEmployerResource;
 use App\Http\Resources\AtsPipeline\ApplicationDetailsResource;
 use App\Http\Resources\AtsPipeline\PipelineResource;
+use App\Http\Resources\AtsPipeline\PipelineStageResource;
+use App\Http\Resources\Support\EmptyDataResource;
+use App\Http\Resources\Support\IdentifierResource;
 use App\Queries\AtsPipeline\PipelineQuery;
 use App\Services\AtsPipeline\RecruitmentStage;
 use App\Services\CompanyTeams\CompanyAccess;
@@ -34,59 +37,59 @@ final class PipelineController
         );
     }
 
-    public function show(CompanyFilterRequest $request, CompanyContext $context, PipelineQuery $query, int $application): JsonResponse
+    public function show(CompanyFilterRequest $request, CompanyContext $context, PipelineQuery $query, int $application): ApplicationDetailsResource
     {
         $scope = new RecruitmentScope($context->require($request->user(), $request->companyId()), $request->user());
 
-        return response()->json(['data' => (new ApplicationDetailsResource($query->details($scope, $application), $scope))->resolve($request)]);
+        return new ApplicationDetailsResource($query->details($scope, $application));
     }
 
-    public function pipeline(RecruitmentPipelineRequest $request, PipelineQuery $query): JsonResponse
+    public function pipeline(RecruitmentPipelineRequest $request, PipelineQuery $query): PipelineResource
     {
-        $scope = $request->scope();
-        $board = $query->board($scope, $request->validated());
-
-        return response()->json((new PipelineResource($board, $scope))->resolve($request));
+        return new PipelineResource($query->board($request->scope(), $request->validated()));
     }
 
-    public function stages(CompanyFilterRequest $request, CompanyContext $context): JsonResponse
+    public function stages(CompanyFilterRequest $request, CompanyContext $context): AnonymousResourceCollection
     {
         $company = $context->require($request->user(), $request->companyId(), CompanyAccess::APPLICATIONS_VIEW);
 
-        return response()->json(['data' => RecruitmentStage::forCompany($company->id)]);
+        return PipelineStageResource::collection(RecruitmentStage::forCompany($company->id));
     }
 
-    public function updateStages(UpdatePipelineStagesRequest $request, UpdatePipelineStages $update): JsonResponse
+    public function updateStages(UpdatePipelineStagesRequest $request, UpdatePipelineStages $update): AnonymousResourceCollection
     {
-        return response()->json(['data' => $update->handle($request->scope(), $request->validated('stages'))]);
+        return PipelineStageResource::collection($update->handle($request->scope(), $request->validated('stages')));
     }
 
-    public function move(MoveApplicationRequest $request, MoveApplicationStage $move, int $application): JsonResponse
+    public function move(MoveApplicationRequest $request, MoveApplicationStage $move, int $application): ApplicationEmployerResource
     {
-        $record = $move->handle($request->scope(), $application, $request->validated('stage_key'), $request->validated('closing_reason'));
+        $record = $move->handle(
+            $request->scope(), $application, $request->validated('stage_key'),
+            $request->validated('closing_reason'), $request->validated('closing_reason_code'),
+        );
 
-        return response()->json(['data' => (new ApplicationEmployerResource($record))->resolve($request)]);
+        return new ApplicationEmployerResource($record);
     }
 
-    public function viewed(CompanyFilterRequest $request, CompanyContext $context, MarkApplicationViewed $markViewed, int $application): JsonResponse
+    public function viewed(CompanyFilterRequest $request, CompanyContext $context, MarkApplicationViewed $markViewed, int $application): EmptyDataResource
     {
         $markViewed->handle(new RecruitmentScope($context->require($request->user(), $request->companyId()), $request->user()), $application);
 
-        return response()->json(['data' => null]);
+        return new EmptyDataResource;
     }
 
-    public function assign(AssignApplicationRequest $request, AssignApplication $assign, int $application): JsonResponse
+    public function assign(AssignApplicationRequest $request, AssignApplication $assign, int $application): ApplicationEmployerResource
     {
         $assignedTo = $request->validated('assigned_to');
         $record = $assign->handle($request->scope(), $application, $assignedTo === null ? null : (int) $assignedTo);
 
-        return response()->json(['data' => (new ApplicationEmployerResource($record))->resolve($request)]);
+        return new ApplicationEmployerResource($record);
     }
 
     public function note(StoreApplicationNoteRequest $request, AddApplicationNote $add, int $application): JsonResponse
     {
-        $id = $add->handle($request->scope(), $application, $request->validated('body'));
+        $id = $add->handle($request->scope(), $application, $request->validated());
 
-        return response()->json(['data' => ['id' => $id]], 201);
+        return (new IdentifierResource($id))->response()->setStatusCode(201);
     }
 }

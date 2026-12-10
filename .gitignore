@@ -103,6 +103,7 @@ blob-report/
 /playwright/.cache/
 .nyc_output/
 /stats.html
+/build-analysis/
 
 # ---------------------------------------------------------------------------
 # Local SQLite scratch files (database/.gitignore already covers database/)

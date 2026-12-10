@@ -17,4 +17,6 @@ Route::middleware('can:resumes.own')->group(function () {
     Route::post('/resumes/{id}/versions', [ResumeController::class, 'version'])->where(RouteId::constraints('id'))->name('resumes.versions.store');
     Route::get('/resumes/{id}/versions/{version}', [ResumeController::class, 'download'])
         ->where(RouteId::constraints('id', 'version'))->name('resumes.versions.download');
+    Route::get('/resumes/{id}/versions/{version}/access-history', [ResumeController::class, 'accessHistory'])
+        ->where(RouteId::constraints('id', 'version'))->name('resumes.versions.access-history');
 });

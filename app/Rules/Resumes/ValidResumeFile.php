@@ -12,13 +12,15 @@ use ZipArchive;
 
 final class ValidResumeFile implements ValidationRule
 {
+    private const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
     private const MAX_ENTRIES = 1000;
 
     private const MAX_EXPANDED_BYTES = 48 * 1024 * 1024;
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (! $value instanceof UploadedFile || ! $value->isValid()) {
+        if (! $value instanceof UploadedFile || ! $value->isValid() || ! self::acceptableSize($value->path())) {
             $fail('career_validation.resume_unreadable')->translate();
 
             return;
@@ -48,7 +50,11 @@ final class ValidResumeFile implements ValidationRule
         $xpath->registerNamespace('w', $document->documentElement->namespaceURI);
         $paragraphs = [];
         foreach ($xpath->query('//w:p') as $paragraph) {
-            $paragraphs[] = implode('', array_map(fn ($node) => $node->textContent, iterator_to_array($xpath->query('.//w:t', $paragraph))));
+            $paragraphs[] = implode('', array_map(fn ($node) => match ($node->localName) {
+                'tab' => "\t",
+                'br', 'cr' => "\n",
+                default => $node->textContent,
+            }, iterator_to_array($xpath->query('.//w:t | .//w:tab | .//w:br | .//w:cr', $paragraph))));
         }
 
         return $paragraphs;
@@ -114,6 +120,9 @@ PATTERN;
 
     private static function document(string $path): ?DOMDocument
     {
+        if (! self::acceptableSize($path)) {
+            return null;
+        }
         $zip = new ZipArchive;
         if ($zip->open($path, ZipArchive::CHECKCONS | ZipArchive::RDONLY) !== true) {
             return null;
@@ -192,5 +201,12 @@ PATTERN;
         $document = new DOMDocument;
 
         return @$document->loadXML($source, LIBXML_NONET) && $document->doctype === null ? $document : null;
+    }
+
+    private static function acceptableSize(string $path): bool
+    {
+        $size = is_file($path) ? filesize($path) : false;
+
+        return is_int($size) && $size > 0 && $size <= self::MAX_FILE_BYTES;
     }
 }

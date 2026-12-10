@@ -52,11 +52,62 @@ final class Applications
             return 'withdrawn';
         }
 
-        return $application->job?->status === 'closed' && self::canWithdraw($latest) ? 'closed' : $latest;
+        return $application->job?->status === 'closed' && self::canWithdraw($application, $latest) ? 'closed' : $latest;
     }
 
-    public static function canWithdraw(string $status): bool
+    public static function canWithdraw(Application $application, string $status): bool
     {
-        return in_array($status, ['sent', 'viewed', 'reviewed', 'interview', 'offer'], true);
+        return in_array(self::lastState($application, $status), ['sent', 'pending', 'reviewed', 'shortlisted', 'interview', 'offer'], true);
+    }
+
+    private static function lastState(Application $application, string $status): string
+    {
+        if ($status !== 'viewed') {
+            return $status;
+        }
+
+        $latest = $application->getRelation('public_history')->last(static fn (array $entry) => $entry['status'] !== 'viewed');
+
+        return $latest['status'] ?? 'sent';
+    }
+
+    public static function candidateStatus(Application $application, string $status): string
+    {
+        return self::normalizeStatus(self::lastState($application, $status));
+    }
+
+    private static function normalizeStatus(string $status): string
+    {
+        return match ($status) {
+            'sent', 'pending' => 'submitted',
+            'reviewed' => 'reviewing',
+            'offer_accepted' => 'offer',
+            default => $status,
+        };
+    }
+
+    /** @return list<array{status: string, kind: string, created_at: ?string}> */
+    public static function candidateTimeline(Application $application, string $status): array
+    {
+        $timeline = [];
+        $lastStatus = null;
+        foreach ($application->getRelation('public_history') as $entry) {
+            $event = in_array($entry['status'], ['viewed', 'offer_accepted'], true);
+            $code = $event ? $entry['status'] : self::normalizeStatus($entry['status']);
+            if (! $event) {
+                if ($lastStatus === $code) {
+                    continue;
+                }
+                $lastStatus = $code;
+            }
+            $timeline[] = ['status' => $code, 'kind' => $event ? 'event' : 'status', 'created_at' => $entry['created_at']];
+        }
+
+        if ($status === 'closed' && $lastStatus !== 'closed' && $application->job?->closed_at !== null) {
+            $timeline[] = ['status' => 'closed', 'kind' => 'status', 'created_at' => $application->job->closed_at->toIso8601String()];
+            usort($timeline, static fn (array $first, array $second) => $first['created_at'] <=> $second['created_at']);
+        }
+
+        return $timeline;
     }
 }

@@ -21,7 +21,7 @@ final class RichTextDocumentTest extends TestCase
         ], RichTextDocument::withPlainFields(['instructions' => 'Legacy value'], ['instructions' => 80]));
         $this->assertSame([
             'instructions_document' => null, 'instructions' => null,
-        ], RichTextDocument::withPlainFields(['instructions_document' => RichTextDocument::fromPlainText(' ')], ['instructions' => 80]));
+        ], RichTextDocument::withPlainFields(['instructions_document' => RichTextDocument::fromPlainText(" \u{00a0}")], ['instructions' => 80]));
         $this->assertSame(['status' => 'done'], RichTextDocument::withPlainFields(['status' => 'done'], ['instructions' => 80]));
 
         try {

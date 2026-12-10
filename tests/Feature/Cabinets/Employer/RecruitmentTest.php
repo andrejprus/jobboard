@@ -51,19 +51,22 @@ class RecruitmentTest extends TestCase
             'role' => 'recruiter',
             'job_ids' => [$secondJob->id],
         ])->assertUnprocessable();
-        $this->postJson(self::API.'/team', [
+        $firstToken = $this->postJson(self::API.'/team', [
             'email' => $member->email,
             'role' => 'recruiter',
             'job_ids' => [$firstJob->id],
-        ])->assertCreated();
+        ])->assertCreated()->json('data.token');
         Sanctum::actingAs($second);
-        $this->postJson(self::API.'/team', [
+        $secondToken = $this->postJson(self::API.'/team', [
             'email' => $member->email,
             'role' => 'recruiter',
             'job_ids' => [$secondJob->id],
-        ])->assertCreated();
+        ])->assertCreated()->json('data.token');
 
         Sanctum::actingAs($member);
+        foreach ([$firstToken, $secondToken] as $token) {
+            $this->postJson(self::API.'/team/invitations/accept', ['token' => $token])->assertCreated();
+        }
         $this->getJson(self::API.'/companies')->assertOk()->assertJsonCount(2, 'data');
         $this->getJson(self::API.'/jobs?company_id='.$first->company->id)->assertOk()
             ->assertJsonCount(1, 'data')

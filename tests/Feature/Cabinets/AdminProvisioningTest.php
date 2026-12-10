@@ -134,4 +134,16 @@ class AdminProvisioningTest extends TestCase
         $this->assertSame(11, User::candidates()->count());
         $this->assertSame(0, User::where('is_admin', true)->has('company')->count());
     }
+
+    public function test_the_database_seeder_keeps_non_development_databases_free_of_demo_data(): void
+    {
+        foreach (['production', 'staging'] as $environment) {
+            $this->app['env'] = $environment;
+            (new DatabaseSeeder)->setContainer($this->app)->run();
+
+            $this->assertDatabaseCount('users', 0);
+            $this->assertDatabaseCount('companies', 0);
+            $this->assertDatabaseCount('job_listings', 0);
+        }
+    }
 }

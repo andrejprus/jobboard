@@ -3,6 +3,7 @@
 namespace App\Actions\JobOffers;
 
 use App\Data\JobOffers\OfferTerms;
+use App\Exceptions\ApiProblem;
 use App\Models\JobOffers\RecruitmentOffer;
 use App\Queries\JobOffers\RecruitmentOffers;
 use App\Services\JobOffers\OfferLifecycle;
@@ -24,7 +25,7 @@ final readonly class CreateRecruitmentOffer
                 $offers = RecruitmentOffers::forApplication($application, $scope->company->id);
                 $current = (clone $offers)->whereIn('status', RecruitmentOffer::ACTIVE)->first();
                 if ($current) {
-                    abort_unless($current->status === 'sent' && $current->expired(), 409, __('recruitment_offers.active_offer'));
+                    ApiProblem::unless($current->status === 'sent' && $current->expired(), 409, 'recruitment_offers.active_offer');
                     $this->offers->changeState($current, 'expired', $scope->actor->id);
                     $this->offers->closePublicOffer($current, $application, $scope->actor->id);
                 }
@@ -42,7 +43,7 @@ final readonly class CreateRecruitmentOffer
                 return $offer;
             }, attempts: 3);
         } catch (UniqueConstraintViolationException) {
-            abort(409, __('recruitment_offers.active_offer'));
+            throw ApiProblem::translated(409, 'recruitment_offers.active_offer');
         }
     }
 }

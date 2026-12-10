@@ -3,8 +3,9 @@
 namespace App\Models\Settings;
 
 use App\Models\Users\User;
-
 use App\Support\Settings\SettingsSchema;
+use Database\Factories\Settings\PlatformSettingFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Cache;
@@ -13,14 +14,17 @@ use Illuminate\Validation\ValidationException;
 /**
  * Platform-wide settings managed by administrators (`admin.settings`). Keys, types and defaults:
  *
- *  registration_enabled          bool    true   new accounts may register (enforced by AuthController::register)
+ *  registration_enabled          bool    true   new accounts may register
  *  maintenance_banner            ?string null   message shown to every visitor, at most 500 characters
- *  max_active_jobs_per_employer  int     0      0 means unlimited (to be enforced where jobs are created)
+ *  max_active_jobs_per_employer  int     0      active job limit enforced at publication, with 0 meaning unlimited
  *
  * Values are cached forever and the cache is cleared on every write.
  */
 class PlatformSetting extends Model
 {
+    /** @use HasFactory<PlatformSettingFactory> */
+    use HasFactory;
+
     public const CACHE_KEY = 'platform_settings';
 
     protected $fillable = ['key', 'value', 'updated_by'];

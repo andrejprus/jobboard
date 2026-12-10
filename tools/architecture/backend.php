@@ -106,7 +106,7 @@ final class BackendArchitecture
         return array_values(array_filter($this->inspect($path, $source, enforceLayers: true),
             fn (array $finding) => in_array($finding['rule'], [
                 'action-http-transport', 'controller-business-operation',
-                'unvalidated-controller-input', 'unvalidated-resource-input',
+                'unvalidated-controller-input', 'unvalidated-resource-input', 'controller-json-without-resource',
             ], true)));
     }
 
@@ -147,7 +147,8 @@ final class BackendArchitecture
                 if ($enforceLayers) {
                     $variables[$resource ? ':resource-boundary' : ':controller-boundary'] = true;
                 }
-                $this->walkList($method->stmts ?? [], $variables, $path, $scope, $resource, ! $resource && $method->isPublic());
+                $checksPayload = $method->isPublic() && (! $resource || $enforceLayers && $method->name->toLowerString() === 'toarray');
+                $this->walkList($method->stmts ?? [], $variables, $path, $scope, $resource, $checksPayload);
             }
         }
         if ($missing = array_diff($collectionMethods, $inspected)) {
@@ -347,6 +348,9 @@ final class BackendArchitecture
 
         if ($httpReturn && $node instanceof Stmt\Return_) {
             $this->payload($node->expr, $variables, $path, $scope);
+            if (($variables[':controller-boundary'] ?? false) && $this->rawArrayResponse($node->expr, $variables)) {
+                $this->report('controller-json-without-resource', $node->expr, $path, $scope);
+            }
         }
         if ($node instanceof Expr) {
             if (! $resource && $this->validation($node, $variables)) {
@@ -357,6 +361,10 @@ final class BackendArchitecture
             }
             if (($variables[':controller-boundary'] ?? false) && $this->controllerOperation($node, $variables)) {
                 $this->report('controller-business-operation', $node, $path, $scope);
+            }
+            if (($variables[':controller-boundary'] ?? false)
+                && ($this->jsonConstruction($node) || $this->isResponse($node) && $this->rawArrayResponse($this->argument($node), $variables))) {
+                $this->report('controller-json-without-resource', $node, $path, $scope);
             }
             if (($variables[$resource ? ':resource-boundary' : ':controller-boundary'] ?? false)
                 && $this->unvalidatedInput($node, $variables)) {
@@ -491,11 +499,43 @@ final class BackendArchitecture
     private function isResponse(Expr $node): bool
     {
         return $node instanceof Expr\FuncCall && in_array($this->name($node->name), ['response', 'json_encode'], true)
-            || $node instanceof Expr\StaticCall && $this->identifier($node->name) === 'json'
-                && in_array($this->name($node->class), ['illuminate\support\facades\response', 'illuminate\http\response'], true)
+            || $this->jsonConstruction($node)
+            || $node instanceof Expr\New_ && $this->name($node->class) === 'illuminate\http\response';
+    }
+
+    private function jsonConstruction(Expr $node): bool
+    {
+        return $node instanceof Expr\StaticCall && $this->identifier($node->name) === 'json'
+            && in_array($this->name($node->class), ['illuminate\support\facades\response', 'illuminate\http\response'], true)
             || $node instanceof Expr\MethodCall && $this->identifier($node->name) === 'json'
                 && $node->var instanceof Expr\FuncCall && $this->name($node->var->name) === 'response'
-            || $node instanceof Expr\New_ && in_array($this->name($node->class), ['illuminate\http\jsonresponse', 'illuminate\http\response', 'symfony\component\httpfoundation\jsonresponse'], true);
+            || $node instanceof Expr\New_ && in_array($this->name($node->class), [
+                'illuminate\http\jsonresponse', 'symfony\component\httpfoundation\jsonresponse',
+            ], true);
+    }
+
+    private function rawArrayResponse(?Expr $node, array $variables): bool
+    {
+        if ($node instanceof Expr\Array_ || $node instanceof Expr\FuncCall && $this->name($node->name) === 'json_encode') {
+            return true;
+        }
+        if ($node instanceof Expr\Variable && is_string($node->name)) {
+            $type = $variables[$node->name] ?? null;
+
+            return ($type['kind'] ?? null) === 'payload' && $this->rawArrayResponse($type['source'], $type['variables']);
+        }
+        if ($node instanceof Expr\Ternary) {
+            return $this->rawArrayResponse($node->if ?? $node->cond, $variables)
+                || $this->rawArrayResponse($node->else, $variables);
+        }
+        if ($node instanceof Expr\BinaryOp\Coalesce) {
+            return $this->rawArrayResponse($node->left, $variables) || $this->rawArrayResponse($node->right, $variables);
+        }
+        if ($node instanceof Expr\Match_) {
+            return array_any($node->arms, fn (Node\MatchArm $arm) => $this->rawArrayResponse($arm->body, $variables));
+        }
+
+        return false;
     }
 
     private function isResponseModifier(Expr $node): bool
@@ -561,6 +601,9 @@ final class BackendArchitecture
                     'select', 'cursor' => $this->typed('rows', $node, bounded: $this->hasSqlLimit($this->argument($node))),
                     default => null,
                 };
+            }
+            if ($class === 'app\services\companyteams\companyaccess' && $method === 'eligiblestaff') {
+                return $this->typed('model-query', $node, strtolower(User::class));
             }
             if (in_array($class, ['illuminate\support\facades\auth', 'illuminate\support\facades\request'], true) && $method === 'user') {
                 return $this->typed(self::MODEL, $node, strtolower(User::class));
@@ -685,6 +728,8 @@ final class BackendArchitecture
             $method = $this->identifier($node->name);
 
             return $class === 'illuminate\support\facades\db'
+                || str_starts_with($class, 'app\\queries\\')
+                || str_starts_with($class, 'app\\actions\\')
                 || $this->isModel($class) && ($this->type($node, $variables) !== null
                     || in_array($method, [...self::MODEL_WRITES, 'count', 'exists', 'doesntexist', 'sum', 'avg', 'min', 'max', 'value'], true))
                 || in_array($class, ['illuminate\support\facades\cache', 'illuminate\support\facades\storage'], true)

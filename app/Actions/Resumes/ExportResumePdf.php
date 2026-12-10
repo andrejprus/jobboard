@@ -11,6 +11,6 @@ final class ExportResumePdf
     {
         abort_unless(is_array($version->content) && $version->template !== null, 404);
 
-        return ResumeDocument::toPdf($version->content, $version->template);
+        return ResumeDocument::toPdf($version->content, $version->template, $version->language);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Services\Jobs;
 
+use App\Exceptions\ApiProblem;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
@@ -12,10 +13,11 @@ use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\ContentManagement\RichTextDocument;
 use App\Support\Geography\GeographyNames;
 use App\Support\Jobs\ScreeningQuestions;
+use App\Support\SalaryAmounts;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 final readonly class JobDrafts
 {
@@ -24,9 +26,10 @@ final readonly class JobDrafts
     public function forWrite(): self
     {
         $actor = $this->actor->fresh();
-        abort_unless($actor && CompanyAccess::hasAbility($actor, $this->company, CompanyAccess::JOBS_MANAGE), 403);
+        $company = Company::query()->lockForUpdate()->findOrFail($this->company->id);
+        abort_unless($actor && CompanyAccess::hasAbility($actor, $company, CompanyAccess::JOBS_MANAGE), 403);
 
-        return new self($this->company, $actor);
+        return new self($company, $actor);
     }
 
     public function query(): Builder
@@ -44,10 +47,11 @@ final readonly class JobDrafts
         return $draft;
     }
 
-    public function editableJob(int $id, bool $lock = false): JobListing
+    public function editableJob(int $id, bool $lock = false, bool $allowArchived = false): JobListing
     {
         $job = $this->company->jobs()->when($lock, fn ($jobs) => $jobs->lockForUpdate())->findOrFail($id);
-        abort_unless(CompanyAccess::allows($this->actor, $this->company, CompanyAccess::JOBS_MANAGE, $id), 404);
+        abort_unless(Gate::forUser($this->actor)->allows('update', $job), 404);
+        ApiProblem::when(! $allowArchived && $job->archived_at !== null, 422, 'jobboard_validation.job_archive_copy');
 
         return $job;
     }
@@ -55,7 +59,7 @@ final readonly class JobDrafts
     public function create(array $data, ?JobListing $job = null, ?string $clientKey = null, ?JobListing $copy = null): array
     {
         if ($job === null) {
-            abort_unless(CompanyAccess::allows($this->actor, $this->company, CompanyAccess::JOBS_MANAGE), 403);
+            Gate::forUser($this->actor)->authorize('create', [JobListing::class, $this->company]);
         }
         $query = $this->query();
         if ($job !== null && ($existing = (clone $query)->where(['job_id' => $job->id, 'status' => 'draft'])->first())) {
@@ -64,7 +68,7 @@ final readonly class JobDrafts
             return [$existing, false];
         }
         if ($clientKey !== null && ($existing = (clone $query)->where('client_key', $clientKey)->first())) {
-            abort_if((int) $existing->job_id !== (int) $job?->id, 409, 'This editor session belongs to another vacancy.');
+            abort_if((int) $existing->job_id !== (int) $job?->id, 409, __('jobs.drafts.wrong_vacancy'));
 
             return [$existing, false];
         }
@@ -76,6 +80,7 @@ final readonly class JobDrafts
             'copied_from_id' => $copy?->id,
             'source_fingerprint' => $job === null ? null : self::fingerprint($job),
             'client_key' => $clientKey,
+            ...SalaryAmounts::jobForm($data),
             'data' => json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
             'created_at' => $now,
             'updated_at' => $now,
@@ -90,7 +95,7 @@ final readonly class JobDrafts
             ? (clone $query)->where(['job_id' => $job->id, 'status' => 'draft'])->first()
             : (clone $query)->where('client_key', $clientKey)->first();
 
-        abort_if($draft === null, 409, 'The draft could not be opened.');
+        abort_if($draft === null, 409, __('jobs.drafts.open_failed'));
         if ($inserted !== 1) {
             self::assertEditorSession($draft, $clientKey);
         }
@@ -100,7 +105,7 @@ final readonly class JobDrafts
 
     private static function assertEditorSession(object $draft, ?string $clientKey): void
     {
-        abort_if($draft->client_key !== $clientKey, 409, 'An editor has already opened a draft for this vacancy. Reload the latest draft.');
+        abort_if($draft->client_key !== $clientKey, 409, __('jobs.drafts.already_open'));
     }
 
     public function save(object $draft, int $revision, array $new): object
@@ -110,12 +115,14 @@ final readonly class JobDrafts
             && $new['hiring_process'] !== ($previous['hiring_process'] ?? null)) {
             $new['hiring_process_document'] = null;
         }
+        $data = array_replace($previous, $new);
         $updated = $this->query()->where(['id' => $draft->id, 'status' => 'draft', 'revision' => $revision])->update([
             'revision' => $revision + 1,
-            'data' => json_encode(array_replace($previous, $new), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+            ...SalaryAmounts::jobForm($data),
+            'data' => json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
             'updated_at' => now(),
         ]);
-        abort_unless($updated === 1, 409, 'This draft changed in another editor. Reload the latest saved version.');
+        abort_unless($updated === 1, 409, __('jobboard_messages.draft_edit_conflict'));
 
         return $this->find($draft->id);
     }
@@ -128,7 +135,7 @@ final readonly class JobDrafts
     public static function fingerprint(JobListing $job): string
     {
         return hash('sha256', json_encode([
-            Arr::except($job->getRawOriginal(), ['views_count', 'updated_at']),
+            Arr::except($job->getRawOriginal(), ['views_count', 'updated_at', 'matching_salary_max_minor']),
             JobFormDetails::forJob($job)?->getRawOriginal('data'),
             $job->skills()->orderBy('skills.id')->pluck('skills.id')->all(),
             DB::table('recruitment_job_details')->where('job_id', $job->id)->first(),
@@ -163,10 +170,9 @@ final readonly class JobDrafts
             'city_id' => $city?->id,
             'city_name' => $job->city,
         ];
-        $form['conditions'] = [
-            ...($form['conditions'] ?? []),
-            'application_deadline' => $job->expires_at?->toDateString(),
-        ];
+        if (! array_key_exists('expires_on', $form)) {
+            $form['conditions']['application_deadline'] = $job->expires_at?->toDateString();
+        }
 
         return [
             'language' => 'en', 'work_format' => $criteria['work_format'] ?? 'remote', 'career_level' => 'mid',
@@ -183,6 +189,7 @@ final readonly class JobDrafts
             'openings' => $details->openings ?? ($form['openings'] ?? 1),
             'recruiter_id' => $details->assigned_to ?? null,
             'description' => $rich,
+            'expires_on' => $job->expires_at?->toDateString(),
             'screening_questions' => ScreeningQuestions::publicDefinition($job->screening_questions ?? []),
         ];
     }
@@ -200,7 +207,7 @@ final readonly class JobDrafts
             'revision' => $draft->revision,
             'status' => $draft->status,
             'form' => self::data($draft),
-            'updated_at' => Carbon::parse($draft->updated_at)->toIso8601String(),
+            'updated_at' => $draft->updated_at,
             'published_job' => $published?->only(['id', 'slug', 'status']),
         ];
     }

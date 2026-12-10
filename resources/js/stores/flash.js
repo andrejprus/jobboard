@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 
-// One-time notices ("That area is not available for your account"). Whoever pushes a notice
+// Whoever pushes a one-time notice
 // (the router guard, a view) does not care where it shows: every cabinet layout renders the list
 // through <FlashNotice>. A notice goes away when the user dismisses it, or after it has been on
 // screen for one more successful navigation (see `sweep`, called from router.afterEach).
@@ -12,14 +12,14 @@ export const useFlashStore = defineStore('flash', {
 
     actions: {
         // type: 'info' | 'success' | 'warning' | 'error'. Pushing the same message twice shows it once.
-        push(message, type = 'info') {
-            const existing = this.items.find((item) => item.message === message && item.type === type);
+        push(message, type = 'info', translate = false) {
+            const existing = this.items.find((item) => item.message === message && item.type === type && item.translate === translate);
             if (existing) {
                 existing.delivered = false;
                 return existing.id;
             }
             const id = ++this.lastId;
-            this.items.push({ id, type, message, delivered: false });
+            this.items.push({ id, type, message, translate, delivered: false });
             return id;
         },
 

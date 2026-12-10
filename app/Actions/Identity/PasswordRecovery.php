@@ -8,6 +8,7 @@ use App\Services\Identity\BrowserSessions;
 use App\Support\Identity\AccountEmail;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -33,11 +34,12 @@ final class PasswordRecovery
     {
         $this->attempts->take('reset', $data['email'], $ip, perSource: 25, perAccount: 8, decaySeconds: 300);
         $data['email'] = AccountEmail::query($data['email'])->value('email') ?? AccountEmail::normalize($data['email']);
+        $passwordHash = Hash::make($data['password']);
 
         $updated = null;
-        $status = DB::transaction(function () use ($data, &$updated) {
-            return Password::reset($data, function (User $user, string $password) use (&$updated) {
-                $user->forceFill(['password' => $password])->setRememberToken(Str::random(60));
+        $status = DB::transaction(function () use ($data, $passwordHash, &$updated) {
+            return Password::reset($data, function (User $user) use ($passwordHash, &$updated) {
+                $user->forceFill(['password' => $passwordHash])->setRememberToken(Str::random(60));
                 $user->save();
                 $this->sessions->revokeAll($user);
                 $updated = $user;

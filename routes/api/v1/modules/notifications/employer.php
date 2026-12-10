@@ -5,4 +5,4 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/notifications', [ActivityController::class, 'index'])->name('notifications');
 
-Route::patch('/notifications/{notification}/read', [ActivityController::class, 'read'])->where('notification', '(application|event|task)-[0-9]+')->name('notifications.read');
+Route::patch('/notifications/{notification}/read', [ActivityController::class, 'read'])->where('notification', '(application|event|task|notice)-[0-9]+')->name('notifications.read');

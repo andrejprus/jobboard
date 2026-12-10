@@ -15,10 +15,10 @@ final readonly class NotifyUser
         private AuditLogger $audit,
     ) {}
 
-    public function handle(User $actor, User $target, string $title, string $message, ?string $key): void
+    public function handle(User $actor, User $target, string $title, string $message, ?string $key, ?array $document = null): void
     {
-        $this->administration->withTarget($actor, $target, function (User $account) use ($actor, $title, $message, $key): void {
-            $delivery = $this->notifications->handle($account, $title, $message, $key === null ? null : "admin:{$actor->id}:{$key}");
+        $this->administration->withTarget($actor, $target, function (User $account) use ($actor, $title, $message, $key, $document): void {
+            $delivery = $this->notifications->handle($account, $title, $message, $key === null ? null : "admin:{$actor->id}:{$key}", $document);
             if ($delivery->created) {
                 $this->audit->record('user.notify', $account, ['notification_id' => $delivery->id]);
             }

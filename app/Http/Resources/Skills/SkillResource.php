@@ -2,13 +2,18 @@
 
 namespace App\Http\Resources\Skills;
 
+use App\Http\Resources\Support\UnwrappedResource;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 
-final class SkillResource extends JsonResource
+final class SkillResource extends UnwrappedResource
 {
     public function toArray(Request $request): array
     {
-        return $this->resource->only(['id', 'name', 'created_at', 'updated_at']);
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'created_at' => $this->created_at?->toISOString(),
+            'updated_at' => $this->updated_at?->toISOString(),
+        ];
     }
 }

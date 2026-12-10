@@ -15,7 +15,7 @@ class RecruitmentOfferResource extends JsonResource
             'title' => $this->resource->title,
             'terms' => $this->resource->terms,
             'terms_document' => $this->resource->terms_document,
-            'status' => $this->resource->displayStatus(),
+            'status' => $this->resource->display_status,
             'expires_on' => $this->resource->expires_on,
             'sent_at' => $this->resource->sent_at?->toIso8601String(),
             'responded_at' => $this->resource->responded_at?->toIso8601String(),

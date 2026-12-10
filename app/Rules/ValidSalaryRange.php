@@ -2,18 +2,16 @@
 
 namespace App\Rules;
 
+use App\Support\MinorUnits;
+
 final class ValidSalaryRange
 {
-    /** Compare amounts with the bounds and decimal precision enforced by Fields::amount(). */
+    /** Callers validate currency precision separately, including when a draft has no currency yet. */
     public static function allows(string|int $minimum, string|int $maximum): bool
     {
-        return self::minorUnits($minimum) <= self::minorUnits($maximum);
-    }
+        $low = MinorUnits::fromDecimal($minimum, 4);
+        $high = MinorUnits::fromDecimal($maximum, 4);
 
-    private static function minorUnits(string|int $amount): int
-    {
-        [$whole, $fraction] = array_pad(explode('.', (string) $amount, 2), 2, '');
-
-        return (int) $whole * 100 + (int) str_pad($fraction, 2, '0');
+        return $low !== null && $high !== null && $low <= $high;
     }
 }

@@ -9,6 +9,28 @@ require_once __DIR__.'/../../../tools/architecture/backend.php';
 
 final class HttpBoundaryTest extends TestCase
 {
+    public function test_controller_cannot_construct_a_json_response_or_return_an_array(): void
+    {
+        $findings = (new BackendArchitecture)->inspectLayerBoundary('app/Http/Controllers/Example.php', <<<'PHP'
+            <?php
+            namespace Fixture;
+            use Illuminate\Http\JsonResponse;
+            use Illuminate\Support\Facades\Response as Http;
+            class Example {
+                public function array() { return ['data' => []]; }
+                public function wrapped() { return response()->json(['data' => []]); }
+                public function facade() { return Http::json(['data' => []]); }
+                public function constructor() { return new JsonResponse(['data' => []]); }
+                public function selection($flag) { return match ($flag) { true => [], default => new ExampleResource([]) }; }
+                public function implicit() { return response(['data' => []]); }
+                public function resource() { return (new ExampleResource([]))->response()->setStatusCode(201); }
+                public function download() { return response()->streamDownload(fn () => null, 'file.csv'); }
+            }
+            PHP);
+
+        self::assertSame(array_fill(0, 6, 'controller-json-without-resource'), array_column($findings, 'rule'));
+    }
+
     public function test_controller_inputs_must_come_from_validated_request_data(): void
     {
         $findings = (new BackendArchitecture)->inspectLayerBoundary('app/Http/Controllers/Example.php', <<<'PHP'
@@ -52,6 +74,30 @@ final class HttpBoundaryTest extends TestCase
             PHP);
 
         self::assertSame(['unvalidated-resource-input'], array_column($findings, 'rule'));
+    }
+
+    public function test_resource_serialization_cannot_embed_models_or_invoke_queries(): void
+    {
+        $check = new BackendArchitecture(['App\Models\Users\User' => []]);
+        $findings = $check->inspect('app/Http/Resources/Example.php', <<<'PHP'
+            <?php
+            namespace Fixture;
+            use App\Queries\Identity\AccountQuery;
+            use Illuminate\Http\Request;
+            use Illuminate\Http\Resources\Json\JsonResource;
+            class Example extends JsonResource {
+                public function toArray(Request $request): array {
+                    $this->resource->loadMissing('company');
+                    AccountQuery::details();
+                    return ['viewer' => $request->user()];
+                }
+            }
+            PHP, enforceLayers: true);
+
+        self::assertSame(
+            ['resource-business-operation', 'resource-business-operation', 'raw-eloquent-response'],
+            array_column($findings, 'rule'),
+        );
     }
 
     public function test_controller_boundaries_reject_direct_database_storage_and_mail_calls(): void

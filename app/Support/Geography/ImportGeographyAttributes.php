@@ -2,6 +2,7 @@
 
 namespace App\Support\Geography;
 
+use App\Rules\Geography\ValidCountryCode;
 use DateTimeZone;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -12,7 +13,7 @@ final class ImportGeographyAttributes
     {
         $alpha3 = self::text($row, 'code_alpha3', 3, optional: true);
         $currency = self::text($row, 'currency_code', 3, optional: true);
-        if (($alpha3 !== null && (! preg_match('/^[A-Z]{3}$/D', $alpha3) || $row['code'] === 'XK'))
+        if (($alpha3 !== null && ! ValidCountryCode::matchesAlpha3($row['code'], $alpha3))
             || ($currency !== null && ! preg_match('/^[A-Z]{3}$/D', $currency))) {
             throw new RuntimeException("Invalid country or currency code for {$row['code']}.");
         }

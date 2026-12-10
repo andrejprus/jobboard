@@ -8,5 +8,5 @@ defineProps({
 </script>
 
 <template>
-  <component :is="as" class="ui-grid" :style="{ '--ui-grid-columns': Math.max(1, columns), '--ui-grid-gap': Math.max(0, gap) * 4 + 'px', '--ui-grid-min-width': minWidth }"><slot /></component>
+  <component :is="as" class="ui-grid" :data-columns="Math.min(6, Math.max(1, Math.trunc(columns)))" :data-gap="gap" :data-min-width="minWidth"><slot /></component>
 </template>

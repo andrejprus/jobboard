@@ -9,19 +9,21 @@ use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Users\User;
 use App\Services\Notifications\RecruitmentActivity;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 final class TeamMemberWrites
 {
-    private const FIELDS = ['role', 'position', 'permissions', 'active'];
+    private const FIELDS = ['role', 'position', 'department_id', 'permissions', 'active'];
 
-    public function authorize(User $actor, Company $company): User
+    /** @return array{User, Company} */
+    public function authorize(User $actor, Company $selection): array
     {
-        Company::query()->lockForUpdate()->findOrFail($company->id);
+        $company = Company::query()->lockForUpdate()->findOrFail($selection->id);
         $actor = User::query()->findOrFail($actor->id);
         abort_unless(CompanyAccess::hasAbility($actor, $company, CompanyAccess::TEAM_MANAGE), 403);
 
-        return $actor;
+        return [$actor, $company];
     }
 
     public function editable(User $actor, Company $company, int $memberId): CompanyMember
@@ -33,7 +35,7 @@ final class TeamMemberWrites
         return $record;
     }
 
-    public function persist(User $actor, Company $company, CompanyMember $member, TeamMemberRole $role, TeamMemberData $changes): CompanyMember
+    public function validate(User $actor, Company $company, TeamMemberRole $role, TeamMemberData $changes): void
     {
         abort_unless(in_array($role->value, CompanyAccess::rolesAllowedToDelegate($actor, $company), true), 403);
         if (array_diff($changes->attributes['permissions'] ?? [], CompanyAccess::delegableAbilities($actor, $company))) {
@@ -44,9 +46,18 @@ final class TeamMemberWrites
             throw ValidationException::withMessages(['job_ids' => __('recruitment_validation.team.company_jobs')]);
         }
 
+        $department = $changes->attributes['department_id'] ?? null;
+        if ($department !== null && ! DB::table('job_form_departments')->where(['id' => $department, 'company_id' => $company->id])->exists()) {
+            throw ValidationException::withMessages(['department_id' => __('recruitment_validation.team.department')]);
+        }
+    }
+
+    public function persist(User $actor, Company $company, CompanyMember $member, TeamMemberRole $role, TeamMemberData $changes, ?User $participant = null): CompanyMember
+    {
+        $this->validate($actor, $company, $role, $changes);
         $created = ! $member->exists;
         $before = $member->only(self::FIELDS);
-        $member->fill(['role' => $role->value, ...Arr::only($changes->attributes, ['position', 'permissions', 'active'])]);
+        $member->fill(['role' => $role->value, ...Arr::only($changes->attributes, ['position', 'department_id', 'permissions', 'active'])]);
         $memberChanged = $created || $member->isDirty();
         if ($memberChanged) {
             $member->save();
@@ -58,7 +69,7 @@ final class TeamMemberWrites
             if ($changes->jobIds !== null) {
                 $details['job_ids'] = $changes->jobIds;
             }
-            RecruitmentActivity::record($company->id, $actor->id, $created ? 'team.added' : 'team.updated', 'company_member', $member->id, $details);
+            RecruitmentActivity::record($company->id, ($participant ?? $actor)->id, $created ? 'team.invitation_accepted' : 'team.updated', 'company_member', $member->id, $details);
         }
 
         return $member->load(['user:id,name,email', 'jobs:id,title']);

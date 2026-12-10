@@ -3,6 +3,7 @@
 namespace App\Actions\JobOffers;
 
 use App\Enums\JobOffers\OfferResponse;
+use App\Exceptions\ApiProblem;
 use App\Models\JobOffers\RecruitmentOffer;
 use App\Models\Users\User;
 use App\Queries\JobOffers\RecruitmentOffers;
@@ -23,8 +24,8 @@ final readonly class RespondToRecruitmentOffer
                 return $offer;
             }
             OfferLifecycle::assertOpen($application);
-            abort_if($offer->expired(), 409, __('recruitment_offers.expired'));
-            abort_unless($offer->status === 'sent' && ($application->public_status ?? $application->status) === 'offer', 409, __('recruitment_offers.invalid_state'));
+            ApiProblem::when($offer->expired(), 409, 'recruitment_offers.expired');
+            ApiProblem::unless($offer->status === 'sent' && ($application->public_status ?? $application->status) === 'offer', 409, 'recruitment_offers.invalid_state');
 
             $offer->responded_at = now();
             $this->offers->changeState($offer, $state, $candidate->id);

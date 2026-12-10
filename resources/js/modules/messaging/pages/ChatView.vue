@@ -1,0 +1,93 @@
+<script setup>
+import { useLanguageStore } from '@/stores/language';
+import { computed, inject, nextTick, onUnmounted, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
+import { useAuthStore } from '@/stores/auth';
+import StateBlock from '@/components/feedback/StateBlock.vue';
+import UiModal from '@/components/overlays/UiModal.vue';
+import ReportContent from '@/modules/reports/components/ReportContent.vue';
+import ChatInbox from '@/modules/messaging/components/ChatInbox.vue';
+import ChatComposer from '@/modules/messaging/components/ChatComposer.vue';
+import ChatContext from '@/modules/messaging/components/ChatContext.vue';
+import ChatThreadPane from '@/modules/messaging/components/ChatThreadPane.vue';
+import { useChatWorkspace } from '@/modules/messaging/composables/useChatWorkspace';
+import { useChatDrafts } from '@/modules/messaging/composables/useChatDrafts';
+
+const auth = useAuthStore();
+const route = useRoute();
+const workspace = useChatWorkspace({ route, auth, selectedCompany: inject('selectedEmployerCompany', null) });
+const {
+    desktop, mobileDetail, role, company, routeTo, selected, currentKey, threads, thread, partner, context, client,
+    history, older, search, listBusy, threadBusy, earlierBusy, blockBusy, listError, threadError, earlierError, blockError,
+    canSend, outboundRevision, threadRevision, loadList, loadThread, loadEarlier, block, listNext, listPrevious, nextList, previousList,
+} = workspace;
+const drafts = useChatDrafts(currentKey, client, selected, canSend, workspace.onConfirmed);
+const { draft } = drafts;
+workspace.observeMessages(drafts.acknowledge);
+
+const contextOpen = ref(false);
+const reported = ref(null);
+const reportOpen = computed({ get: () => reported.value != null, set: (value) => { if (!value) reported.value = null; } });
+const jobTitle = computed(() => (context.value?.job ?? thread.value?.job ?? thread.value?.job_listing)?.title);
+const contextProps = computed(() => ({
+    context: context.value || (client.value.legacy && thread.value ? { job: thread.value.job_listing } : null),
+    partner: partner.value,
+    companyId: company.value,
+    role: role.value,
+    legacy: client.value.legacy,
+    blockBusy: blockBusy.value,
+    blockError: blockError.value,
+}));
+
+watch(currentKey, () => {
+    drafts.cancel();
+    reported.value = null;
+    contextOpen.value = false;
+});
+
+watch(mobileDetail, async (detail) => {
+    if (desktop.value) return;
+    await nextTick();
+    document.getElementById(detail ? 'chat-thread-heading' : 'chat-inbox-heading')?.focus({ preventScroll: true });
+}, { flush: 'post' });
+
+watch(desktop, (wide) => { if (wide) contextOpen.value = false; });
+onUnmounted(() => drafts.cancel());
+
+const { text: uiText } = useLanguageStore();
+</script>
+
+<template>
+    <div class="ui-surface chat-workspace mx-auto grid min-w-0 overflow-hidden"
+        :class="desktop ? 'chat-workspace--wide divide-x divide-subtle' : ''">
+        <ChatInbox v-if="desktop || !mobileDetail" v-model:search="search" :threads="threads" :selected="selected" :user-id="auth.user?.id"
+            :loading="listBusy" :error="listError" :destination="routeTo" :has-next="Boolean(listNext)" :has-previous="listPrevious"
+            @retry="loadList()" @next="nextList" @previous="previousList" />
+
+        <ChatThreadPane v-if="(desktop || mobileDetail) && (selected || mobileDetail)" :desktop="desktop" :partner="partner" :messages="history"
+            :user-id="auth.user?.id" :inbox="routeTo(null)" :job-title="jobTitle" :selected="selected" :older="older" :loading="threadBusy"
+            :earlier-loading="earlierBusy" :error="threadError" :earlier-error="earlierError" :context-available="Boolean(context)"
+            :reports-available="Boolean(role)" :thread-revision="threadRevision" :outbound-revision="outboundRevision"
+            :load-earlier="loadEarlier" @retry="loadThread()" @context="contextOpen = true" @report="reported = $event">
+            <ChatComposer v-if="context && selected" :draft="draft" :enabled="canSend" :unavailable="!context.sending_allowed"
+                :legacy="client.legacy" :blocked-by-me="context.blocked_by_me"
+                @body="drafts.body" @files="drafts.choose" @remove="drafts.remove" @send="drafts.send" @cancel="drafts.cancel()" />
+        </ChatThreadPane>
+        <div v-else-if="desktop" class="grid min-h-0 place-items-center bg-canvas p-4">
+            <StateBlock :state="threadError ? 'error' : 'empty'" :title="threadError || uiText('messages.selectConversation')" />
+        </div>
+
+        <aside v-if="desktop" class="min-h-0 min-w-0 overflow-y-auto" aria-labelledby="chat-context-heading">
+            <h2 id="chat-context-heading" class="border-b border-subtle px-4 py-4 text-section-heading font-semibold text-strong">{{ uiText('messages.ui.conversation-details') }}</h2>
+            <ChatContext v-if="selected && (context || thread)" v-bind="contextProps" @block="block" />
+        </aside>
+
+        <UiModal v-if="!desktop" v-model:open="contextOpen" :title="uiText('messages.ui.conversation-details')" size="sm">
+            <ChatContext v-bind="contextProps" @block="block" />
+        </UiModal>
+        <UiModal v-model:open="reportOpen" :title="uiText('messages.ui.report-message')" size="sm">
+            <ReportContent v-if="reported != null" :key="reported" open target-type="message" :target-id="reported"
+                :conversation-id="selected" :company-id="company" />
+        </UiModal>
+    </div>
+</template>

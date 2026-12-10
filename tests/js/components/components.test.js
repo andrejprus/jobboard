@@ -1,13 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
 import { h } from 'vue';
-import JobCard from '@/components/job/JobCard.vue';
-import JobFilters from '@/components/job/JobFilters.vue';
-import Footer from '@/components/layout/Footer.vue';
-import StatusBadge from '@/components/StatusBadge.vue';
-import api from '@/services/api';
+import JobCard from '@/modules/jobs/components/JobCard.vue';
+import JobFilters from '@/modules/jobs/components/JobFilters.vue';
+import Footer from '@/components/navigation/Footer.vue';
+import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
+import api from '@/api/client';
 import { mountPage, makeJob, respondByUrl, httpError } from '../helpers';
 
-vi.mock('@/services/api', async (importOriginal) => ({
+vi.mock('@/api/client', async (importOriginal) => ({
     ...(await importOriginal()),
     default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }));
@@ -52,52 +52,50 @@ describe('JobCard', () => {
 });
 
 describe('JobFilters', () => {
-    const options = { '/categories': [{ id: 1, name: 'Engineering' }], '/job-types': { data: [{ id: 2, name: 'Contract' }] } };
+    const categories = '/v1/public/references/categories';
+    const employment = '/v1/public/references/employment_types';
+    const options = { [categories]: { data: [{ id: 1, name: 'Engineering' }] }, [employment]: { data: [{ id: 2, name: 'Contract' }] } };
 
-    it('loads categories and job types (plain arrays or {data}) into the selects', async () => {
+    it('loads localized categories and job types into the selects', async () => {
         respondByUrl(api.get, options);
-        const { wrapper } = await mountPage(JobFilters);
-        expect(api.get).toHaveBeenCalledWith('/categories');
-        expect(api.get).toHaveBeenCalledWith('/job-types');
+        const { wrapper } = await mountPage(JobFilters, { props: { filters: {} } });
+        const request = expect.objectContaining({ params: expect.objectContaining({ locale: 'en', page: 1, per_page: 50 }) });
+        expect(api.get).toHaveBeenCalledWith(categories, request);
+        expect(api.get).toHaveBeenCalledWith(employment, request);
         expect(wrapper.find('#category').text()).toContain('Engineering');
         expect(wrapper.find('#type').text()).toContain('Contract');
     });
 
-    it('logs and keeps empty options when they cannot be loaded', async () => {
-        const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    it('shows an accessible error and keeps empty options when they cannot be loaded', async () => {
         api.get.mockRejectedValue(httpError(500));
-        const { wrapper } = await mountPage(JobFilters);
-        expect(consoleError).toHaveBeenCalledWith('Error fetching filter options', expect.any(Error));
+        const { wrapper } = await mountPage(JobFilters, { props: { filters: {} } });
+        expect(wrapper.find('[role="alert"]').text()).toContain('Could not load catalog options.');
         expect(wrapper.findAll('#category option')).toHaveLength(1);
     });
 
-    it('emits the filters 300 ms after the last change (debounced)', async () => {
-        vi.useFakeTimers();
+    it('applies the selected filters as one update', async () => {
         respondByUrl(api.get, options);
-        const { wrapper } = await mountPage(JobFilters, { props: { initialFilters: { search: 'php', category_id: '', type: '' } } });
-        expect(wrapper.find('#search').element.value).toBe('php');
+        const { wrapper } = await mountPage(JobFilters, { props: { filters: { q: 'php' } } });
 
-        await wrapper.find('#search').setValue('laravel');
-        await wrapper.find('#category').setValue('1');
-        await wrapper.find('#type').setValue('2');
-        vi.advanceTimersByTime(299);
-        expect(wrapper.emitted('update:filters')).toBeUndefined();
-        vi.advanceTimersByTime(1);
-
-        const events = wrapper.emitted('update:filters');
-        expect(events).toHaveLength(1);
-        expect(events[0][0]).toEqual({ search: 'laravel', category_id: 1, type: 2 });
+        await wrapper.get('#category').setValue('1');
+        await wrapper.get('#type').setValue('2');
+        expect(wrapper.emitted('apply')).toBeUndefined();
+        await wrapper.get('form').trigger('submit');
+        expect(wrapper.emitted('apply')).toEqual([[{ q: 'php', category_id: '1', employment_type: '2' }]]);
     });
 
-    it('regression: job filters cancel a pending update on unmount', async () => {
-        vi.useFakeTimers();
+    it('restores applied filters from navigation and discards unapplied changes on closing', async () => {
         respondByUrl(api.get, options);
-        const { wrapper } = await mountPage(JobFilters);
-        await wrapper.find('#search').setValue('vue');
+        const { wrapper } = await mountPage(JobFilters, { props: { filters: { category_id: '1' } } });
+        expect(wrapper.get('#category').element.value).toBe('1');
+        await wrapper.get('#category').setValue('');
+        await wrapper.setProps({ filters: { category_id: '1', employment_type: '2' } });
+        expect(wrapper.get('#category').element.value).toBe('1');
+        expect(wrapper.get('#type').element.value).toBe('2');
+        await wrapper.get('#category').setValue('');
         const emitted = wrapper.emitted();
         wrapper.unmount();
-        vi.advanceTimersByTime(1000);
-        expect(emitted['update:filters']).toBeUndefined();
+        expect(emitted.apply).toBeUndefined();
     });
 });
 
@@ -105,12 +103,13 @@ describe('Footer', () => {
     it('links to the main pages', async () => {
         const { wrapper } = await mountPage(Footer);
         const hrefs = wrapper.findAll('a').map((a) => a.attributes('href'));
-        expect(hrefs).toEqual(expect.arrayContaining(['/', '/jobs', '/about', '/contact']));
+        expect(hrefs).toEqual(expect.arrayContaining(['/', '/jobs', '/companies', '/about', '/contact']));
+        expect(wrapper.text()).not.toContain('GitHub');
         expect(wrapper.text()).toContain('Job Board, Inc.');
     });
 });
 
-describe('StatusBadge', () => {
+describe('UiStatusBadge', () => {
     it.each([
         ['pending', 'warning'],
         ['reviewed', 'info'],
@@ -118,16 +117,16 @@ describe('StatusBadge', () => {
         ['hired', 'success'],
         ['archived', 'neutral'],
     ])('styles %s applications', async (status, cls) => {
-        const { wrapper } = await mountPage({ render: () => h(StatusBadge, { status }) });
+        const { wrapper } = await mountPage({ render: () => h(UiStatusBadge, { status }) });
         const badge = wrapper.find('[data-test="status-badge"]');
-        expect(badge.text()).toBe(status);
+        expect(badge.text()).toBe(status[0].toUpperCase() + status.slice(1));
         expect(badge.attributes('data-tone')).toBe(cls);
     });
 
     it('regression: reviewed applications get their own badge style', async () => {
-        const { wrapper } = await mountPage({ render: () => h(StatusBadge, { status: 'reviewed' }) });
+        const { wrapper } = await mountPage({ render: () => h(UiStatusBadge, { status: 'reviewed' }) });
         const badge = wrapper.find('[data-test="status-badge"]');
         expect(badge.attributes('data-tone')).toBe('info');
-        expect(badge.text()).toBe('reviewed');
+        expect(badge.text()).toBe('Reviewed');
     });
 });

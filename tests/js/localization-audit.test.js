@@ -1,0 +1,117 @@
+// @vitest-environment node
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+const cli = fileURLToPath(new URL('../../tools/localization/audit.mjs', import.meta.url));
+const locales = ['de', 'en', 'es', 'et', 'fr', 'it', 'lt', 'lv', 'pl', 'pt', 'ru', 'uk'];
+let fixture;
+
+function write(file, contents) {
+    writeFileSync(join(fixture, file), contents);
+}
+
+function run(...args) {
+    return spawnSync(process.execPath, [cli, '--root', fixture, ...args], { encoding: 'utf8' });
+}
+
+beforeEach(() => {
+    fixture = mkdtempSync(join(tmpdir(), 'jobboard-locale-audit-'));
+    mkdirSync(join(fixture, 'resources/js/localization/locales'), { recursive: true });
+    for (const locale of locales) {
+        write(`resources/js/localization/locales/${locale}.json`, JSON.stringify({
+            'jobs.greeting': locale === 'en' ? 'Welcome, {name}' : `[${locale}] {name}`,
+            'offers.status.accepted': locale === 'en' ? 'Accepted' : `[${locale}] accepted`,
+            'jobs.retired': locale === 'en' ? 'Historic vacancy' : `[${locale}] historic`,
+        }));
+    }
+    write('resources/js/Card.vue', '<template><p>{{ $t(\'jobs.greeting\', { name }) }}</p></template>');
+});
+
+afterEach(() => rmSync(fixture, { recursive: true, force: true }));
+
+describe('localization audit CLI', () => {
+    it('passes a consistent catalog and permits reordering named parameters', () => {
+        const en = { 'jobs.greeting': 'Dear {first} {last}', 'jobs.retired': 'Old vacancy' };
+        const other = { 'jobs.greeting': '{last}, {first}', 'jobs.retired': 'Vacancy archive' };
+        for (const locale of locales) {
+            write(`resources/js/localization/locales/${locale}.json`, JSON.stringify(locale === 'en' ? en : other));
+        }
+
+        const result = run();
+
+        expect(result.status, result.stderr).toBe(0);
+        expect(result.stdout).toContain('LOCALIZATION VERIFIED');
+    });
+
+    it('fails for duplicates, missing and unknown keys, and incompatible placeholders', () => {
+        write('resources/js/localization/locales/ru.json', '{"jobs.greeting":"{name}","jobs.greeting":"{surname}","jobs.typo":"Text"}');
+        const result = run('--report');
+
+        expect(result.status).toBe(1);
+        const { errors } = JSON.parse(result.stdout);
+        expect(errors).toEqual(expect.arrayContaining([
+            expect.objectContaining({ code: 'duplicate-key', key: 'jobs.greeting' }),
+            expect.objectContaining({ code: 'parameter-mismatch', key: 'jobs.greeting' }),
+            expect.objectContaining({ code: 'missing-key', key: 'jobs.retired' }),
+            expect.objectContaining({ code: 'unknown-key', key: 'jobs.typo' }),
+        ]));
+    });
+
+    it('audits static Vue calls and dynamic patterns without treating those patterns as unused', () => {
+        write('resources/js/Card.vue', [
+            '<script setup>',
+            'const label = (state) => language.text(`offers.status.${state}`);',
+            'const details = (state, text) => text("offers.status." + state);',
+            'const greeting = t("jobs.greeting", { name });',
+            '</script>',
+            '<template><button aria-label="Load more">{{ label(state) }}</button>',
+            '<StateBlock message="Loading your applications" hint="Allow a moment" />',
+            '<p>{{ $t("jobs.mispelled") }}</p>{{ visible ? "Load vacancies" : "" }}</template>',
+        ].join('\n'));
+        const result = run('--report');
+
+        expect(result.status).toBe(1);
+        const { errors, findings } = JSON.parse(result.stdout);
+        expect(errors).toEqual([expect.objectContaining({ code: 'unknown-reference', key: 'jobs.mispelled' })]);
+        expect(findings).toEqual(expect.arrayContaining([
+            expect.objectContaining({ code: 'dynamic-reference', pattern: 'offers.status.*' }),
+            expect.objectContaining({ code: 'unused-candidate', key: 'jobs.retired' }),
+            expect.objectContaining({ code: 'display-literal', value: 'Load more' }),
+            expect.objectContaining({ code: 'display-literal', value: 'Load vacancies' }),
+            expect.objectContaining({ code: 'display-literal', value: 'Loading your applications' }),
+            expect.objectContaining({ code: 'display-literal', value: 'Allow a moment' }),
+        ]));
+        expect(findings.filter(({ code, pattern }) => code === 'dynamic-reference' && pattern === 'offers.status.*')).toHaveLength(2);
+        expect(findings).not.toContainEqual(expect.objectContaining({ code: 'unused-candidate', key: 'offers.status.accepted' }));
+        expect(findings).not.toContainEqual(expect.objectContaining({ code: 'unused-candidate', key: 'jobs.greeting' }));
+    });
+
+    it('surfaces unchanged user-facing copy while allowing technical identifiers', () => {
+        const messages = { 'common.hello': 'Welcome to JobBoard', 'common.format': 'PDF' };
+        for (const locale of locales) {
+            write(`resources/js/localization/locales/${locale}.json`, JSON.stringify(messages));
+        }
+        write('resources/js/Card.vue', '<template><p>{{ $t("common.hello") }} {{ $t("common.format") }}</p></template>');
+        const result = run('--report');
+
+        expect(result.status, result.stderr).toBe(0);
+        const { findings } = JSON.parse(result.stdout);
+        expect(findings).toContainEqual(expect.objectContaining({ code: 'unchanged-copy', key: 'common.hello', locale: 'ru' }));
+        expect(findings).not.toContainEqual(expect.objectContaining({ code: 'unchanged-copy', key: 'common.format' }));
+    });
+
+    it('rejects source-language sentences passed to the translation function', () => {
+        write('resources/js/Card.vue', '<template><p>{{ $t("Welcome to the board") }}</p></template>');
+        const result = run('--report');
+
+        expect(result.status).toBe(1);
+        const { errors } = JSON.parse(result.stdout);
+        expect(errors).toEqual([
+            expect.objectContaining({ code: 'literal-key', value: 'Welcome to the board' }),
+        ]);
+    });
+});

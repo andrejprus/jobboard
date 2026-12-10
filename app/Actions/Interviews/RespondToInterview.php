@@ -4,6 +4,7 @@ namespace App\Actions\Interviews;
 
 use App\Enums\Interviews\InterviewResponse;
 use App\Enums\Interviews\InterviewStatus;
+use App\Exceptions\ApiProblem;
 use App\Models\Interviews\RecruitmentInterview;
 use App\Models\Users\User;
 use App\Queries\Interviews\InterviewQuery;
@@ -19,10 +20,10 @@ final readonly class RespondToInterview
     {
         return DB::transaction(function () use ($candidate, $id, $status, $proposedAt) {
             $record = $this->query->candidateInterviews($candidate)->lockForUpdate()->findOrFail($id);
-            abort_if(
+            ApiProblem::when(
                 $record->status === InterviewStatus::Cancelled->value || $record->starts_at->isPast() || $record->application->withdrawn_at !== null,
                 409,
-                __('recruitment_validation.interview.closed'),
+                'recruitment_validation.interview.closed',
             );
 
             $record->fill([

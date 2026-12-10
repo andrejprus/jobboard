@@ -49,12 +49,12 @@ export const longFields = {
     resolved_at: 'Resolved', resolution_note: 'Decision', description: 'Description',
 };
 
-export function readableValue(key, value) {
+export function readableValue(key, value, locale) {
     if (value === undefined || value === null || value === '') return '—';
     if (key === 'completion_percent') return `${value}%`;
     if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-    if (key.endsWith('_at') && Number.isFinite(Date.parse(value))) {
-        return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+    if ((key.endsWith('_at') || key === 'hour') && Number.isFinite(Date.parse(value))) {
+        return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
     }
     if (['role', 'admin_level', 'status', 'visibility', 'moderation_status', 'verification_status', 'target_type', 'reason', 'priority'].includes(key)) {
         return String(value).replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());

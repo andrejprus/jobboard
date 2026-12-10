@@ -1,0 +1,116 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import ts from 'typescript';
+
+const requiredLocales = ['de', 'en', 'es', 'et', 'fr', 'it', 'lt', 'lv', 'pl', 'pt', 'ru', 'uk'];
+const localeKey = /^[a-z][\w-]*(?:\.[\w-]+)+$/;
+const reservedSegments = new Set(['constructor', 'prototype', '__proto__']);
+
+export function isLocaleKey(key) {
+    return localeKey.test(key) && !key.split('.').some((segment) => reservedSegments.has(segment));
+}
+
+export function hasUserFacingWords(value) {
+    return /\p{L}{2}/u.test(value) && !/^[\p{Lu}\d ./_-]+$/u.test(value.trim());
+}
+
+function readCatalog(file, locale, errors) {
+    const raw = readFileSync(file, 'utf8');
+    let data;
+    try {
+        data = JSON.parse(raw);
+    } catch (error) {
+        errors.push({ code: 'invalid-json', locale, file, detail: error.message });
+        return new Map();
+    }
+
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        errors.push({ code: 'invalid-catalog', locale, file });
+        return new Map();
+    }
+
+    const source = ts.parseJsonText(file, raw);
+    const entries = source.statements[0].expression.properties;
+    const seen = new Set();
+    for (const { name } of entries) {
+        if (seen.has(name.text)) {
+            const line = source.getLineAndCharacterOfPosition(name.getStart(source)).line + 1;
+            errors.push({ code: 'duplicate-key', locale, key: name.text, file, line });
+        }
+        seen.add(name.text);
+    }
+
+    for (const [key, value] of Object.entries(data)) {
+        if (!isLocaleKey(key)) errors.push({ code: 'invalid-key', locale, key, file });
+        if (typeof value !== 'string' || value.trim() === '') {
+            errors.push({ code: 'invalid-message', locale, key, file });
+            delete data[key];
+        }
+    }
+    return new Map(Object.entries(data));
+}
+
+const vueParameters = (message) => [...message.matchAll(/\{([\w$-]+)\}/g)].map(([, name]) => name);
+const phpParameters = (message) => [...message.matchAll(/(?<![\w/]):([a-z]\w*)/gi)].map(([, name]) => name.toLowerCase());
+const signature = (names) => [...new Set(names)].sort().join(', ');
+
+function reportSourceDerivedKeys(english, source, findings) {
+    for (const [key, message] of english) {
+        const tail = key.split('.').at(-1);
+        if (tail.split('-').length < 5) continue;
+        const slug = message.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        if (slug.startsWith(tail)) findings.push({ code: 'source-derived-key', source, key });
+    }
+}
+
+export function compareCatalogs(catalogs, errors, findings, { php = false } = {}) {
+    const english = catalogs.get('en') ?? new Map();
+    const parameters = php ? phpParameters : vueParameters;
+    const source = php ? 'php' : 'vue';
+    const comparisonIssues = php ? findings : errors;
+    const counts = {};
+    for (const [locale, messages] of catalogs) {
+        let translated = 0;
+        let identical = 0;
+        for (const [key, base] of english) {
+            const message = messages.get(key);
+            if (message === undefined) {
+                comparisonIssues.push({ code: 'missing-key', source, locale, key });
+                continue;
+            }
+            if (signature(parameters(message)) !== signature(parameters(base))) {
+                comparisonIssues.push({
+                    code: 'parameter-mismatch', source, locale, key,
+                    expected: signature(parameters(base)), actual: signature(parameters(message)),
+                });
+            }
+            if (locale !== 'en' && base.trim() === message.trim() && hasUserFacingWords(base)) {
+                identical++;
+                findings.push({ code: 'unchanged-copy', source, locale, key });
+            } else {
+                translated++;
+            }
+        }
+        for (const key of messages.keys()) {
+            if (!english.has(key)) comparisonIssues.push({ code: 'unknown-key', source, locale, key });
+        }
+        counts[locale] = { keys: messages.size, translated, identical };
+    }
+    reportSourceDerivedKeys(english, source, findings);
+    return { keys: english.size, locales: counts };
+}
+
+export function loadFrontendCatalogs(directory, errors) {
+    const catalogs = new Map(
+        readdirSync(directory, { withFileTypes: true })
+            .filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
+            .map(({ name }) => {
+                const locale = name.slice(0, -5);
+                return [locale, readCatalog(path.join(directory, name), locale, errors)];
+            }).sort(([left], [right]) => left.localeCompare(right)),
+    );
+    for (const locale of requiredLocales) {
+        if (!catalogs.has(locale)) errors.push({ code: 'missing-locale', source: 'vue', locale });
+    }
+    return catalogs;
+}

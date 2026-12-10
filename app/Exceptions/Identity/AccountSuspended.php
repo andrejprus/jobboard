@@ -8,6 +8,6 @@ final class AccountSuspended extends HttpException
 {
     public function __construct()
     {
-        parent::__construct(403, 'This account is suspended.');
+        parent::__construct(403, __('identity.account_suspended'));
     }
 }

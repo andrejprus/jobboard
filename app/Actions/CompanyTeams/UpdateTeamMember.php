@@ -17,7 +17,7 @@ final class UpdateTeamMember
     public function __invoke(User $actor, Company $company, int $memberId, TeamMemberData $changes): CompanyMember
     {
         return DB::transaction(function () use ($actor, $company, $memberId, $changes) {
-            $actor = $this->members->authorize($actor, $company);
+            [$actor, $company] = $this->members->authorize($actor, $company);
             $member = $this->members->editable($actor, $company, $memberId);
             $role = TeamMemberRole::tryFrom($member->role);
             abort_unless($role, 403);

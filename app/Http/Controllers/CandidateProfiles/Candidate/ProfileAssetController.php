@@ -39,14 +39,16 @@ class ProfileAssetController
         return CareerFileStorage::read($assets->avatar($request->user()->id), inline: true);
     }
 
-    public function publicAvatar(int $candidate, ProfileAssetQuery $assets): StreamedResponse
+    public function publicAvatar(Request $request, int $candidate, ProfileAssetQuery $assets): StreamedResponse
     {
-        return CareerFileStorage::read($assets->avatar($assets->visibleUser(null, $candidate)), inline: true);
+        $candidateId = $assets->visibleUser(null, $candidate, 'avatar', $request->user('sanctum'));
+
+        return $this->withoutIndexing(CareerFileStorage::read($assets->avatar($candidateId), inline: true));
     }
 
     public function employerAvatar(CompanyFilterRequest $request, int $candidate, ProfileAssetQuery $assets): StreamedResponse
     {
-        $candidateId = $assets->visibleUser($this->employerCompany($request), $candidate);
+        $candidateId = $assets->visibleUser($this->employerCompany($request), $candidate, 'avatar');
 
         return CareerFileStorage::read($assets->avatar($candidateId), inline: true);
     }
@@ -56,16 +58,16 @@ class ProfileAssetController
         return $this->portfolioResponse($assets->portfolio($request->user()->id, $id, $asset, ['private', 'employers', 'public']));
     }
 
-    public function publicPortfolio(int $candidate, int $id, string $asset, ProfileAssetQuery $assets): StreamedResponse
+    public function publicPortfolio(Request $request, int $candidate, int $id, string $asset, ProfileAssetQuery $assets): StreamedResponse
     {
-        $candidateId = $assets->visibleUser(null, $candidate);
+        $candidateId = $assets->visibleUser(null, $candidate, 'portfolio', $request->user('sanctum'));
 
-        return $this->portfolioResponse($assets->portfolio($candidateId, $id, $asset, ['public']));
+        return $this->withoutIndexing($this->portfolioResponse($assets->portfolio($candidateId, $id, $asset, ['public'])));
     }
 
     public function employerPortfolio(CompanyFilterRequest $request, int $candidate, int $id, string $asset, ProfileAssetQuery $assets): StreamedResponse
     {
-        $candidateId = $assets->visibleUser($this->employerCompany($request), $candidate);
+        $candidateId = $assets->visibleUser($this->employerCompany($request), $candidate, 'portfolio');
 
         return $this->portfolioResponse($assets->portfolio($candidateId, $id, $asset, ['employers', 'public']));
     }
@@ -82,5 +84,12 @@ class ProfileAssetController
     private function portfolioResponse(array $file): StreamedResponse
     {
         return CareerFileStorage::read($file, inline: $file['kind'] === 'image');
+    }
+
+    private function withoutIndexing(StreamedResponse $response): StreamedResponse
+    {
+        $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+
+        return $response;
     }
 }

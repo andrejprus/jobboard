@@ -4,17 +4,19 @@ namespace App\Http\Controllers\Resumes\Candidate;
 
 use App\Actions\Resumes\ManageResumeGrant;
 use App\Http\Requests\Companies\CompanyFilterRequest;
+use App\Http\Requests\Companies\CompanyPageRequest;
 use App\Http\Requests\Resumes\ResumePreviewRequest;
 use App\Http\Requests\Resumes\StoreResumeGrantRequest;
 use App\Http\Resources\Resumes\Candidate\EmployerResumeGrantResource;
 use App\Http\Resources\Resumes\Candidate\ResumeFileResponse;
+use App\Http\Resources\Support\IdentifierResource;
+use App\Http\Resources\Support\LinkedPageCollection;
 use App\Models\Companies\Company;
 use App\Queries\Resumes\EmployerResumeGrants;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Settings\CandidatePrivacy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -27,7 +29,7 @@ class ResumeGrantController
         $hiddenCompanyIds = CandidatePrivacy::read($user)['hidden_company_ids'];
         $grant = $manage->grant($user->id, $id, (int) $data['company_id'], (int) $data['version_id'], $hiddenCompanyIds);
 
-        return response()->json(['data' => ['id' => $grant->id]], $grant->wasRecentlyCreated ? 201 : 200);
+        return (new IdentifierResource($grant->id))->response()->setStatusCode($grant->wasRecentlyCreated ? 201 : 200);
     }
 
     public function destroy(Request $request, int $id, int $grant, ManageResumeGrant $manage): Response
@@ -37,9 +39,13 @@ class ResumeGrantController
         return response()->noContent();
     }
 
-    public function employerIndex(CompanyFilterRequest $request, int $candidate, EmployerResumeGrants $grants): AnonymousResourceCollection
+    public function employerIndex(CompanyPageRequest $request, int $candidate, EmployerResumeGrants $grants): JsonResponse
     {
-        return EmployerResumeGrantResource::collection($grants->forCandidate($this->authorizedCompany($request), $candidate));
+        $company = $this->authorizedCompany($request);
+        $page = $grants->forCandidate($company, $candidate, $request->pageNumber())->appends('company_id', $company->id);
+
+        return (new LinkedPageCollection($page, EmployerResumeGrantResource::class))->response()
+            ->header('Cache-Control', 'private, no-store');
     }
 
     public function employerDownload(

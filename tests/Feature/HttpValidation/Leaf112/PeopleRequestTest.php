@@ -120,5 +120,12 @@ final class PeopleRequestTest extends TestCase
         $this->assertDatabaseHas('candidate_activity_events', [
             'actor_id' => $employer->id, 'subject_id' => $version, 'kind' => 'resume_view',
         ]);
+        $this->get($endpoint)->assertDownload();
+
+        Sanctum::actingAs($owner);
+        $this->getJson('/api/v1/candidate/statistics')->assertOk()
+            ->assertJsonPath('data.resume_views', 1)->assertJsonPath('data.resume_downloads', 1);
+        $this->getJson('/api/v1/candidate/dashboard')->assertOk()
+            ->assertJsonPath('data.stats.resume_views', 1)->assertJsonPath('data.stats.resume_downloads', 1);
     }
 }

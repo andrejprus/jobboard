@@ -22,5 +22,5 @@ export const ScalesAndTones = {
 export const TruncatedTitle = {
     args: { text: longJobTitle, truncate: true },
     globals: narrowViewport,
-    render: slotStory({ UiText }, '<div style="max-inline-size: 15rem"><UiText :title="args.text" truncate>{{ args.text }}</UiText></div>'),
+    render: slotStory({ UiText }, '<div class="max-w-60"><UiText :title="args.text" truncate>{{ args.text }}</UiText></div>'),
 };

@@ -1,0 +1,141 @@
+<script setup>
+import { computed, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import { bulkChangeJobLifecycle, changeJobLifecycle, duplicateJob, saveMatchingRequirements } from '@/modules/jobs/api';
+import { useLanguageStore } from '@/stores/language';
+import { formatJobSalary } from '@/modules/jobs/utils/jobPresentation';
+import { formatDate, humanize, useOperation, useWorkspaceData } from '@/composables/employerWorkspace';
+import FormDatePicker from '@/components/forms/FormDatePicker.vue';
+import FormField from '@/components/forms/FormField.vue';
+import FormSelect from '@/components/forms/FormSelect.vue';
+import OperationNotice from '@/components/feedback/OperationNotice.vue';
+import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
+import UiModal from '@/components/overlays/UiModal.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import RichTextContent from '@/components/data-display/RichTextContent.vue';
+import { jobActionLabels } from '../utils/management';
+
+const props = defineProps({
+    job: { type: Object, default: null },
+    ids: { type: Array, default: () => [] },
+    bulkAction: { type: String, default: '' },
+});
+const emit = defineEmits(['close', 'updated']);
+const router = useRouter();
+const language = useLanguageStore();
+const { text: t } = language;
+const action = ref(props.bulkAction || '');
+const expires = ref('');
+const assignee = ref(props.job?.recruiter?.id ?? null);
+const { saving, problem, errors, submit } = useOperation();
+const preview = useWorkspaceData(() => action.value === 'preview' ? `/jobs/${props.job?.id}` : null);
+const recruiters = useWorkspaceData(() => action.value === 'assign' ? '/team/eligible' : null,
+    { filters: () => ({ job_id: props.job?.id }) });
+const { params, scoped } = preview;
+const query = { ...params.value };
+const recruiterOptions = computed(() => {
+    const eligible = recruiters.data.value ?? [];
+    const current = props.job?.recruiter;
+    return [
+        ...eligible.map(({ id, name }) => ({ value: id, label: name })),
+        ...(!current || eligible.some(({ id }) => id === current.id) ? [] : [{ value: current.id, label: current.name }]),
+    ];
+});
+const title = computed(() => action.value ? t(jobActionLabels[action.value]) : t('common.ui.actions'));
+const isBulk = computed(() => props.ids.length > 0);
+const needsConfirmation = computed(() => ['pause', 'close', 'archive', 'extend'].includes(action.value));
+const salary = computed(() => formatJobSalary(
+    props.job?.salary, props.job?.salary_range, props.job?.currency, language.current, t,
+));
+
+watch(action, () => {
+    expires.value = '';
+    assignee.value = props.job?.recruiter?.id ?? null;
+});
+
+function choose(next) {
+    const id = props.job.id;
+    const target = {
+        edit: () => scoped(`/employer/jobs/${id}/edit`),
+        publish: () => scoped(`/employer/jobs/${id}/edit`, { intent: 'publish' }),
+        applications: () => scoped('/employer/candidates', { job_id: String(id) }),
+        statistics: () => scoped('/employer/analytics', { job_id: String(id) }),
+    }[next];
+    if (target) {
+        emit('close');
+        return router.push(target());
+    }
+    action.value = next;
+    if (next === 'copy') {
+        return submit(async () => {
+            const result = await duplicateJob(id, {}, { params: query });
+            emit('close');
+            await router.push(scoped('/employer/jobs/new', { draft_id: String(result.data.id) }));
+        });
+    }
+}
+
+function apply() {
+    submit(async () => {
+        if (action.value === 'assign') {
+            await saveMatchingRequirements(props.job.id, { assigned_to: assignee.value }, { params: query });
+        } else {
+            const values = { action: action.value };
+            if (action.value === 'extend') {
+                const end = new Date(`${expires.value}T23:59:59`);
+                values.expires_at = end.toISOString();
+            }
+            if (isBulk.value) await bulkChangeJobLifecycle({ ...values, job_ids: props.ids }, { params: query });
+            else await changeJobLifecycle(props.job.id, values, { params: query });
+        }
+        emit('updated', action.value === 'assign'
+            ? t('employer.ui.recruiter-assignment-saved')
+            : isBulk.value ? t('employer.jobs.bulkCompleted', undefined, { count: props.ids.length }) : t('employer.ui.vacancy-updated'));
+    });
+}
+</script>
+
+<template>
+  <UiModal open :title="title" :close-label="t('common.ui.close')" :busy="saving" @close="emit('close')">
+    <p v-if="job" class="mb-4 wrap-anywhere font-semibold text-strong">{{ job.title }}</p>
+    <div v-if="!action" class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <UiButton v-for="name in job.actions" :key="name" variant="secondary" @click="choose(name)">{{ t(jobActionLabels[name]) }}</UiButton>
+    </div>
+    <WorkspaceStatus v-else-if="action === 'preview'" :loading="preview.loading.value" :error="preview.error.value" @retry="preview.load">
+      <div v-if="preview.data.value" class="space-y-3">
+        <p class="wrap-anywhere text-secondary">{{ [job.location, salary].filter(Boolean).join(' · ') }}</p>
+        <p class="text-sm text-secondary">{{ humanize(job.lifecycle) }} · {{ formatDate(job.expires_at) }}</p>
+        <RichTextContent :value="preview.data.value.form?.description ?? preview.data.value.description" class="wrap-anywhere text-strong" />
+      </div>
+    </WorkspaceStatus>
+    <form v-else-if="action === 'assign' || needsConfirmation" class="space-y-4" @submit.prevent="apply">
+      <p v-if="isBulk" class="text-secondary">{{ t('employer.jobs.selectionCount', undefined, { count: ids.length }) }}</p>
+      <template v-if="action === 'assign'">
+        <FormField id="job-manage-recruiter" :label="t('common.ui.responsible-recruiter')" :error="errors.assigned_to">
+          <FormSelect v-model="assignee" :options="recruiterOptions" :empty-value="null" :placeholder="t('employer.ui.unassigned')" :disabled="saving || recruiters.loading.value || Boolean(recruiters.error.value)" />
+        </FormField>
+        <p v-if="recruiters.error.value" class="text-sm text-danger" role="alert">{{ recruiters.error.value }}</p>
+        <UiButton v-if="recruiters.error.value" variant="secondary" @click="recruiters.load">{{ t('jobs.search.retry') }}</UiButton>
+        <UiButton v-if="recruiters.hasNext.value" variant="secondary" :disabled="recruiters.loading.value" @click="recruiters.loadNext">
+          {{ t('jobs.search.next') }}
+        </UiButton>
+      </template>
+      <FormField v-if="action === 'extend'" id="job-manage-expiration" :label="t('employer.ui.new-expiration')" :error="errors.expires_at" required>
+        <FormDatePicker v-model="expires" :disabled="saving" />
+      </FormField>
+      <OperationNotice :notice="''" :problem="problem" />
+      <div class="flex flex-wrap gap-2">
+        <UiButton variant="secondary" :disabled="saving" @click="emit('close')">{{ t('editor.cancel') }}</UiButton>
+        <UiButton type="submit" :loading="saving" :loading-label="t('common.ui.loading')"
+          :disabled="action === 'assign' && (recruiters.loading.value || Boolean(recruiters.error.value)) || action === 'extend' && !expires">
+          {{ action === 'assign' ? t('employer.ui.assign-recruiter') : t('common.ui.apply-action') }}
+        </UiButton>
+      </div>
+    </form>
+    <template v-else-if="action === 'copy'">
+      <p v-if="saving" role="status">{{ t('common.ui.loading') }}</p>
+      <OperationNotice :notice="''" :problem="problem" />
+      <UiButton v-if="problem" variant="secondary" @click="choose('copy')">{{ t('jobs.search.retry') }}</UiButton>
+    </template>
+  </UiModal>
+</template>

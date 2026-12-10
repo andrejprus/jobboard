@@ -4,12 +4,17 @@ namespace App\Http\Controllers\Candidates\Candidate;
 
 use App\Http\Requests\Candidates\CandidateJobsPageRequest;
 use App\Http\Requests\Companies\SearchCompaniesRequest;
+use App\Http\Requests\Jobs\JobCardStatesRequest;
 use App\Http\Requests\SavedSearches\SaveJobSearchRequest;
 use App\Http\Requests\Support\PageRequest;
+use App\Http\Resources\Candidates\Candidate\CompanyOptionResource;
+use App\Http\Resources\Candidates\Candidate\FavoriteStatusResource;
 use App\Http\Resources\Jobs\Candidate\DiscoveryJobResource;
+use App\Http\Resources\Jobs\Candidate\JobCardStateResource;
 use App\Http\Resources\SavedSearches\Candidate\SavedSearchResource;
 use App\Queries\Candidates\CandidateDiscovery;
 use App\Queries\Companies\CompanyCatalog;
+use App\Queries\Jobs\JobDiscovery;
 use App\Services\Favorites\FavoriteJobs;
 use App\Services\SavedSearches\SavedJobSearches;
 use Illuminate\Http\JsonResponse;
@@ -24,6 +29,12 @@ class DiscoveryController
         return DiscoveryJobResource::collection($discovery->jobs($request->user(), $request->safe()->except('page'), $request->location(), $request->pageNumber())->withQueryString());
     }
 
+    public function cardStates(JobCardStatesRequest $request): JsonResponse
+    {
+        return JobCardStateResource::collection(JobDiscovery::cardStates($request->user(), $request->validated('job_ids')))
+            ->response()->header('Cache-Control', 'private, no-store');
+    }
+
     public function recommendations(PageRequest $request, CandidateDiscovery $discovery): AnonymousResourceCollection
     {
         return DiscoveryJobResource::collection($discovery->recommendations($request->user(), $request->pageNumber())->withQueryString());
@@ -34,18 +45,18 @@ class DiscoveryController
         return DiscoveryJobResource::collection($discovery->favorites($request->user(), $request->pageNumber())->withQueryString());
     }
 
-    public function saveFavorite(Request $request, int $id): JsonResponse
+    public function saveFavorite(Request $request, int $id): FavoriteStatusResource
     {
         FavoriteJobs::add($request->user(), $id);
 
-        return response()->json(['data' => ['is_favorite' => true]]);
+        return new FavoriteStatusResource(true);
     }
 
-    public function removeFavorite(Request $request, int $id): JsonResponse
+    public function removeFavorite(Request $request, int $id): FavoriteStatusResource
     {
         FavoriteJobs::remove($request->user(), $id);
 
-        return response()->json(['data' => ['is_favorite' => false]]);
+        return new FavoriteStatusResource(false);
     }
 
     public function searches(PageRequest $request, CandidateDiscovery $discovery): AnonymousResourceCollection
@@ -67,10 +78,10 @@ class DiscoveryController
         return response()->noContent();
     }
 
-    public function companies(SearchCompaniesRequest $request, CompanyCatalog $catalog): JsonResponse
+    public function companies(SearchCompaniesRequest $request, CompanyCatalog $catalog): AnonymousResourceCollection
     {
         $input = $request->validated();
 
-        return response()->json(['data' => $catalog->search($input['search'] ?? null, $input['ids'] ?? [])]);
+        return CompanyOptionResource::collection($catalog->search($input['search'] ?? null, $input['ids'] ?? []));
     }
 }

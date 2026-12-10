@@ -3,6 +3,7 @@
 namespace App\Queries\Applications;
 
 use App\Models\Applications\Application;
+use App\Services\Applications\ApplicationDocuments;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Schema;
@@ -30,6 +31,8 @@ final class AdminApplications
                 : 'applications.status = ?', [$status]);
         }
 
-        return $query->latest('applications.created_at')->latest('applications.id')->paginate($pageSize, page: (int) ($filters['page'] ?? 1));
+        return $query->latest('applications.created_at')->latest('applications.id')->paginate($pageSize, page: (int) ($filters['page'] ?? 1))
+            ->through(fn (Application $application) => $application
+                ->setAttribute('api_has_resume', ApplicationDocuments::isResumePath((string) $application->resume_path)));
     }
 }

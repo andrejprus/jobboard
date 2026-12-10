@@ -1,0 +1,87 @@
+<script setup>
+import { useLanguageStore } from '@/stores/language';
+import { computed, shallowRef } from 'vue';
+import { FormCheckbox, FormField, LocationSelector, FormMultiSelect, FormNumberInput, FormSelect } from '@/components/forms';
+import { UiHeading } from '@/components/ui';
+import JobField from './JobField.vue';
+import { useGeographyLabels } from '@/modules/geography/labels';
+import { enumRows, fieldId, optionRows } from '../../schemas/jobFormFields';
+
+const props = defineProps({ form: Object, options: Object, errors: Object });
+const data = computed(() => props.options.references);
+const { text } = useGeographyLabels();
+const selection = shallowRef({});
+const location = computed(() => ({
+    country: props.form.location.country,
+    region: props.form.location.region_id,
+    city: props.form.location.city_id,
+}));
+const locationErrors = computed(() => ['country', 'region_id', 'city_id'].flatMap((key) => props.errors[`location.${key}`] ?? []));
+const acceptsLegacyName = computed(() => {
+    const { country, region } = selection.value;
+    return !location.value.city && (props.form.location.city_name || region?.cities_count === 0
+        || (country?.regions_count === 0 && country?.cities_count === 0));
+});
+
+function updateLocation({ country, region, city }) {
+    const place = props.form.location;
+    if (place.city_id !== city || place.country !== country || place.region_id !== region) place.city_name = '';
+    Object.assign(place, { country, region_id: region, city_id: city });
+}
+
+function updateSelection(records) {
+    selection.value = records;
+    const city = records.city;
+    if (city && city.id === props.form.location.city_id) props.form.location.city_name = city.native_name || city.name;
+}
+
+const { text: uiText } = useLanguageStore();
+</script>
+
+<template>
+  <div class="grid gap-6">
+    <section class="grid gap-4">
+      <UiHeading as="h2" size="md">{{ text('workLocation') }}</UiHeading>
+      <FormField :id="fieldId('location.country')" :error="locationErrors" :required="form.work_format !== 'remote'">
+        <LocationSelector :model-value="location" :country-label="text('workCountry')" required-level="country"
+          :region-id="fieldId('location.region_id')" :city-id="fieldId('location.city_id')"
+          @update:model-value="updateLocation" @selection-change="updateSelection" />
+      </FormField>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <JobField v-if="acceptsLegacyName" v-model="form.location.city_name" name="location.city_name" :label="text('legacyCity')"
+          :errors="errors" :maxlength="120" :required="form.work_format !== 'remote'" />
+        <JobField v-model="form.location.address" name="location.address" :label="uiText('jobForm.fields.address')" :errors="errors" :maxlength="255" />
+        <JobField v-model="form.location.postal_code" name="location.postal_code" :label="uiText('jobForm.ui.postal-code')" :errors="errors" :maxlength="20" />
+        <JobField v-model="form.location.latitude" name="location.latitude" :label="uiText('jobForm.ui.latitude')"
+          :errors="errors" :control="FormNumberInput" :min="-90" :max="90" step="any" />
+        <JobField v-model="form.location.longitude" name="location.longitude" :label="uiText('jobForm.ui.longitude')"
+          :errors="errors" :control="FormNumberInput" :min="-180" :max="180" step="any" />
+      </div>
+      <JobField v-model="form.location.remote_countries" name="location.remote_countries" :label="uiText('jobForm.location.remoteCountries')"
+        :description="uiText('jobForm.location.remoteCountriesHint')" :errors="errors" :control="FormMultiSelect" :options="optionRows(data.countries, 'code')" />
+      <div class="flex flex-wrap gap-4">
+        <FormCheckbox v-model="form.location.relocation" :label="uiText('jobForm.ui.relocation-assistance')" />
+        <FormCheckbox v-model="form.location.visa_sponsorship" :label="uiText('jobForm.ui.visa-sponsorship')" />
+      </div>
+    </section>
+
+    <section class="grid gap-4">
+      <UiHeading as="h2" size="md">{{ uiText('jobForm.ui.salary') }}</UiHeading>
+      <p class="text-sm text-secondary">{{ uiText('jobForm.salary.amountHint') }}</p>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <JobField v-model="form.salary.min" name="salary.min" :label="uiText('jobForm.ui.minimum-salary')" :errors="errors" inputmode="decimal" :maxlength="15" />
+        <JobField v-model="form.salary.max" name="salary.max" :label="uiText('jobForm.ui.maximum-salary')" :errors="errors" inputmode="decimal" :maxlength="15" />
+        <JobField v-model="form.salary.currency" name="salary.currency" :label="uiText('common.ui.currency')" :errors="errors"
+          :control="FormSelect" :options="optionRows(data.currencies, 'code')" />
+        <JobField v-model="form.salary.period" name="salary.period" :label="uiText('common.ui.pay-period')" :errors="errors"
+          :control="FormSelect" :options="enumRows(options.salary_periods, uiText, 'jobs.search.salary_period.')" />
+        <JobField v-model="form.salary.basis" name="salary.basis" :label="uiText('jobForm.ui.gross-or-net')" :errors="errors"
+          :control="FormSelect" :options="enumRows(options.salary_bases, uiText)" />
+      </div>
+      <div class="flex flex-wrap gap-4">
+        <FormCheckbox v-model="form.salary.negotiable" :label="uiText('jobForm.ui.negotiable-salary')" />
+        <FormCheckbox v-model="form.salary.visible" :label="uiText('jobForm.salary.publicVisibility')" />
+      </div>
+    </section>
+  </div>
+</template>

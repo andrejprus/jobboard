@@ -2,15 +2,16 @@
 
 namespace App\Models\Jobs;
 
+use App\Enums\Moderation\ModerationStatus;
+use App\Filters\Jobs\JobKeywords;
 use App\Models\Applications\Application;
-use App\Models\JobCategories\Category;
 use App\Models\Companies\Company;
+use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
-
-use App\Enums\Moderation\ModerationStatus;
-use App\Filters\BooleanSearch;
+use App\Support\SalaryAmounts;
+use Database\Factories\Jobs\JobListingFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,21 +19,25 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 
+/** @property Carbon|null $expires_at */
 class JobListing extends Model
 {
-    /** @use HasFactory<\Database\Factories\Jobs\JobListingFactory> */
+    public const NEW_DAYS = 7;
+
+    /** @use HasFactory<JobListingFactory> */
     use HasFactory;
 
     /**
      * Moderation fields are set by administrators only (forceFill), never through mass assignment.
      */
-    protected $guarded = ['id', 'moderation_status', 'moderation_note', 'moderated_by', 'moderated_at'];
+    protected $guarded = ['id', 'moderation_status', 'moderation_note', 'moderated_by', 'moderated_at', 'matching_salary_max_minor'];
 
     /**
      * The moderator and the internal note are not part of any public or employer response.
      */
-    protected $hidden = ['moderation_note', 'moderated_by', 'moderated_at'];
+    protected $hidden = ['moderation_note', 'moderated_by', 'moderated_at', 'matching_salary_max_minor'];
 
     /**
      * @return array<string, string>
@@ -42,8 +47,17 @@ class JobListing extends Model
         return [
             'moderated_at' => 'datetime', 'published_at' => 'datetime', 'expires_at' => 'datetime',
             'closed_at' => 'datetime', 'archived_at' => 'datetime', 'paused_at' => 'datetime',
-            'matching_requirements' => 'array', 'screening_questions' => 'array', 'is_draft' => 'boolean',
+            'matching_salary_max_minor' => 'integer', 'matching_requirements' => 'array', 'screening_questions' => 'array', 'is_draft' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(static function (self $model): void {
+            if ($model->isDirty('matching_requirements')) {
+                $model->setAttribute('matching_salary_max_minor', SalaryAmounts::matching($model->matching_requirements ?? []));
+            }
+        });
     }
 
     public function moderator(): BelongsTo
@@ -76,6 +90,11 @@ class JobListing extends Model
         return $this->hasOne(JobFormDetails::class, 'job_id');
     }
 
+    public function scopeWithCardDetails(Builder $query): void
+    {
+        $query->with(['skills:id,name', 'jobFormDetails' => fn ($form) => $form->cardFields()]);
+    }
+
     public function scopeActive(Builder $query): void
     {
         $query->where('status', 'active');
@@ -100,15 +119,59 @@ class JobListing extends Model
         $query->publiclyVisible()->active();
     }
 
+    public function scopeLifecycle(Builder $query, string $state): void
+    {
+        if ($state === 'active') {
+            $query->available();
+
+            return;
+        }
+        if ($state === 'archived') {
+            $query->whereNotNull('job_listings.archived_at');
+
+            return;
+        }
+
+        $query->whereNull('job_listings.archived_at')->where('job_listings.is_draft', $state === 'draft');
+        match ($state) {
+            'paused' => $query->whereNotNull('job_listings.paused_at'),
+            'closed' => $query->whereNull('job_listings.paused_at')->where('job_listings.status', 'closed'),
+            'expired' => $query->whereNull('job_listings.paused_at')->where('job_listings.status', 'active')->where('job_listings.expires_at', '<=', now()),
+            default => null,
+        };
+    }
+
+    public function lifecycleStatus(): string
+    {
+        return match (true) {
+            $this->archived_at !== null => 'archived',
+            $this->is_draft => 'draft',
+            $this->paused_at !== null => 'paused',
+            $this->status === 'closed' => 'closed',
+            $this->expires_at?->lessThanOrEqualTo(now()) === true => 'expired',
+            default => 'active',
+        };
+    }
+
     public function screeningKey(): string
     {
         return hash('sha256', json_encode($this->screening_questions ?? [], JSON_THROW_ON_ERROR));
     }
 
+    public function isPubliclyVisible(): bool
+    {
+        return $this->moderation_status === ModerationStatus::Approved->value
+            && ! $this->is_draft && $this->archived_at === null && $this->paused_at === null && ($this->expires_at === null || $this->expires_at->isFuture());
+    }
+
     public function isAvailable(): bool
     {
-        return $this->status === 'active' && $this->moderation_status === ModerationStatus::Approved->value
-            && ! $this->is_draft && $this->archived_at === null && $this->paused_at === null && ($this->expires_at === null || $this->expires_at->isFuture());
+        return $this->status === 'active' && $this->isPubliclyVisible();
+    }
+
+    public function acceptsApplications(?string $deadline): bool
+    {
+        return $this->isAvailable() && ($deadline === null || $deadline >= today()->toDateString());
     }
 
     /** Approved public jobs plus jobs the legacy owner may preview. */
@@ -121,7 +184,7 @@ class JobListing extends Model
             ->when($companyId !== null, fn (Builder $own) => $own->orWhere('job_listings.company_id', $companyId)));
     }
 
-    public function scopeFilter(Builder $query, array $filters): void
+    public function scopeFilter(Builder $query, array $filters, bool $publicIndex = false): void
     {
         if ($filters['category_id'] ?? false) {
             $query->where('category_id', $filters['category_id']);
@@ -132,12 +195,7 @@ class JobListing extends Model
         }
 
         if ($filters['search'] ?? false) {
-            $search = (string) $filters['search'];
-            $query->where(
-                fn (Builder $q) => BooleanSearch::whereContains($q, 'job_listings.title', $search)
-                    ->tap(fn (Builder $q) => BooleanSearch::whereContains($q, 'job_listings.description', $search, 'or'))
-                    ->orWhereHas('company', fn (Builder $c) => BooleanSearch::whereContains($c, 'companies.name', $search))
-            );
+            JobKeywords::apply($query, (string) $filters['search'], $publicIndex);
         }
     }
 

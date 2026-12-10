@@ -32,6 +32,9 @@ final readonly class ChangeUserRole
             if ($after['level'] !== AdminLevel::Owner->value) {
                 $this->administration->requireAnotherActiveOwner($account);
             }
+            if ($role !== Cabinet::Employer && $account->company()->exists()) {
+                throw ValidationException::withMessages(['role' => [__('jobboard_validation.active_assignments')]]);
+            }
             if ($role === Cabinet::Candidate && $this->users->linkedCompanies($account) !== []) {
                 throw ValidationException::withMessages(['role' => [__('jobboard_validation.active_assignments')]]);
             }

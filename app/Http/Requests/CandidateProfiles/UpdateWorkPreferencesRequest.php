@@ -4,10 +4,11 @@ namespace App\Http\Requests\CandidateProfiles;
 
 use App\Rules\CandidateProfiles\ProfileTaxonomy;
 use App\Rules\Fields;
+use App\Rules\ValidCurrencyAmount;
 use App\Rules\ValidCurrencyCode;
 use App\Services\CandidateProfiles\WorkPreferences;
+use App\Support\MinorUnits;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
@@ -22,6 +23,13 @@ final class UpdateWorkPreferencesRequest extends FormRequest
     private const CATALOGS = [
         'desired_categories' => ['categories', 'categories'],
         'preferred_employment_types' => ['job_types', 'employment_types'],
+    ];
+
+    private const REFERENCES = [
+        'preferred_industries' => ['industries', 'id'],
+        'preferred_work_modes' => ['work_formats', 'code'],
+        'preferred_contract_types' => ['contract_types', 'code'],
+        'expected_salary_currency' => ['currencies', 'code'],
     ];
 
     public function authorize(): bool
@@ -42,7 +50,7 @@ final class UpdateWorkPreferencesRequest extends FormRequest
         foreach (['expected_salary_min', 'expected_salary_max'] as $field) {
             $value = $this->input($field);
             if (is_int($value) || is_float($value)) {
-                $this->merge([$field => (string) $value]);
+                $this->merge([$field => MinorUnits::decimalText($value)]);
             }
         }
 
@@ -60,8 +68,7 @@ final class UpdateWorkPreferencesRequest extends FormRequest
         return [
             'desired_job_title' => Fields::text(150)->nullable(),
             'desired_categories' => self::choices()->each($choice()),
-            'preferred_industries' => self::choices()->each($choice()
-                ->rule(Rule::exists('reference_entries', 'id')->where('kind', 'industries')->where('active', true))),
+            'preferred_industries' => self::choices()->each($choice()),
             'preferred_countries' => self::choices()->each(Fields::countryCode()->required()->distinct()),
             'preferred_regions' => self::choices()->each($choice()),
             'preferred_cities' => self::choices()->each($choice()),
@@ -72,15 +79,12 @@ final class UpdateWorkPreferencesRequest extends FormRequest
                     'longitude' => FluentRule::numeric()->requiredWith('search_origin')->between(-180, 180),
                 ]),
             'preferred_employment_types' => self::choices()->each($choice()),
-            'preferred_work_modes' => self::choices()->each($code()
-                ->rule(Rule::exists('reference_entries', 'code')->where('kind', 'work_formats')->where('active', true))),
-            'preferred_contract_types' => self::choices()->each($code()
-                ->rule(Rule::exists('reference_entries', 'code')->where('kind', 'contract_types')->where('active', true))),
+            'preferred_work_modes' => self::choices()->each($code()),
+            'preferred_contract_types' => self::choices()->each($code()),
             'preferred_schedule' => Fields::text(150)->nullable(),
-            'expected_salary_min' => Fields::amount()->nullable(),
-            'expected_salary_max' => Fields::amount()->nullable(),
-            'expected_salary_currency' => FluentRule::string()->nullable()->bail()->rule(new ValidCurrencyCode(allowLowercase: true))
-                ->rule(Rule::exists('reference_entries', 'code')->where('kind', 'currencies')->where('active', true)),
+            'expected_salary_min' => Fields::amount()->bail()->nullable()->rule(new ValidCurrencyAmount('expected_salary_currency')),
+            'expected_salary_max' => Fields::amount()->bail()->nullable()->rule(new ValidCurrencyAmount('expected_salary_currency')),
+            'expected_salary_currency' => FluentRule::string()->nullable()->bail()->rule(new ValidCurrencyCode(allowLowercase: true)),
             'expected_salary_period' => FluentRule::field()->nullable()->in(WorkPreferences::SALARY_PERIODS),
             'expected_salary_tax_type' => FluentRule::field()->nullable()->in(['gross', 'net']),
             'availability_date' => FluentRule::date()->nullable()->format('Y-m-d'),
@@ -94,8 +98,19 @@ final class UpdateWorkPreferencesRequest extends FormRequest
 
     public function after(): array
     {
-        return [static function (Validator $validator): void {
-            foreach (ProfileTaxonomy::catalogErrors($validator->getData(), self::CATALOGS, $validator) as $key => $message) {
+        return [function (Validator $validator): void {
+            $data = $validator->getData();
+            if (array_intersect_key($data, self::CATALOGS + self::REFERENCES) === []) {
+                return;
+            }
+
+            $stored = WorkPreferences::resolve($this->user()->careerProfile()->value('data') ?? []);
+            if (is_string($stored['expected_salary_currency'])) {
+                $stored['expected_salary_currency'] = strtolower($stored['expected_salary_currency']);
+            }
+            $errors = ProfileTaxonomy::catalogErrors($data, self::CATALOGS, $validator, $stored)
+                + ProfileTaxonomy::referenceErrors($data, self::REFERENCES, $stored, $validator);
+            foreach ($errors as $key => $message) {
                 $validator->errors()->add($key, $message);
             }
         }];

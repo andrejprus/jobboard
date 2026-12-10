@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\CompanyTeams;
 
+use App\Enums\CompanyTeams\TeamMemberRole;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -15,7 +16,9 @@ final class CompanyTeamResource extends JsonResource
 
         return [
             'data' => TeamMemberResource::collection($members->getCollection()),
-            'owner' => ['user' => $this->resource['owner']->only(['id', 'name', 'email']), 'role' => 'company_owner'],
+            'owner' => ['user' => $this->resource['owner']->only(['id', 'name', 'email']), 'role' => TeamMemberRole::CompanyOwner->value],
+            'can_transfer' => $this->resource['can_transfer'],
+            'can_view_assignments' => $this->resource['can_view_assignments'],
             'roles' => $this->resource['roles'],
             'permissions' => $this->resource['permissions'],
             'meta' => ['current_page' => $members->currentPage(), 'last_page' => $members->lastPage(), 'total' => $members->total()],

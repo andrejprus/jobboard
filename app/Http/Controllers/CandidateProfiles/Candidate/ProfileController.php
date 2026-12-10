@@ -20,7 +20,7 @@ class ProfileController
     public function update(UpdateProfileRequest $request, UpdateCareerProfile $update): CandidatePrivateResource
     {
         $user = $request->user();
-        $update($user, $request->validated());
+        $update($user, $request->changes(), $request->preferredLocale());
 
         return new CandidatePrivateResource($this->career->describe($user));
     }

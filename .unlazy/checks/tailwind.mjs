@@ -19,7 +19,7 @@ for (const name of packages) {
 }
 
 const twn = await import(pathToFileURL(path.join(ROOT, 'node_modules/@tailwindcss/node/dist/index.mjs')).href);
-const cssPath = path.join(ROOT, 'resources/css/tailwind.css');
+const cssPath = path.join(ROOT, 'resources/css/app.css');
 const ds = await twn.__unstable__loadDesignSystem(fs.readFileSync(cssPath, 'utf8'), { base: path.dirname(cssPath) });
 
 // Non-utility marker classes that Tailwind reads through variants (group-hover:, peer-*).
@@ -129,7 +129,7 @@ assert(total > 500, `only ${total} class tokens found; extraction looks broken`)
 
 const twCss = fs.readFileSync(cssPath, 'utf8');
 for (const plugin of ['@tailwindcss/forms', '@tailwindcss/typography']) {
-    assert(twCss.includes(`@plugin '${plugin}'`), `tailwind.css does not load ${plugin}`);
+    assert(twCss.includes(`@plugin '${plugin}'`), `app.css does not load ${plugin}`);
 }
 
 console.log(`${files.length} templates, ${total} class tokens checked, ${scriptLists} class lists in scripts`);

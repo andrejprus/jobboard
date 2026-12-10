@@ -1,0 +1,17 @@
+@import 'tailwindcss' source(none);
+/* Shared by the application and Storybook. Sass has a separate entry. */
+@import './themes/light.css';
+@import './tokens.css';
+@import './theme.css';
+@import './layouts.css';
+
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../**/*.ts';
+@source '../**/*.vue';
+@source '../**/*.scss';

@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -56,6 +56,7 @@ try {
     run(php, ['artisan', 'migrate', '--force']);
     run(php, ['tools/testing/seed-browser.php']);
     run(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', path.join(fixture, 'public/build')]);
+    copyFileSync(path.join(root, 'public/favicon.png'), path.join(fixture, 'public/favicon.png'));
     run(php, ['artisan', 'config:cache'], runtimeEnv);
     run(php, ['artisan', 'route:cache'], runtimeEnv);
 } catch (error) {
@@ -63,8 +64,9 @@ try {
     throw error;
 }
 
+const workerGroup = process.platform !== 'win32' && Number(runtimeEnv.PHP_CLI_SERVER_WORKERS || 0) > 1;
 const server = spawn(php, ['-S', `127.0.0.1:${port}`, '-t', path.join(fixture, 'public'), 'tools/testing/router.php'], {
-    cwd: root, env: runtimeEnv, stdio: 'inherit',
+    cwd: root, env: runtimeEnv, stdio: 'inherit', detached: workerGroup,
 });
 server.on('error', (error) => { clean(); throw error; });
 server.on('exit', (code) => {
@@ -72,5 +74,16 @@ server.on('exit', (code) => {
     process.exitCode = code ?? 0;
 });
 for (const signal of ['SIGINT', 'SIGTERM']) {
-    process.on(signal, () => server.kill(signal));
+    process.on(signal, () => {
+        if (!workerGroup || !server.pid) {
+            server.kill(signal);
+            return;
+        }
+
+        try {
+            process.kill(-server.pid, signal);
+        } catch (error) {
+            if (error.code !== 'ESRCH') throw error;
+        }
+    });
 }

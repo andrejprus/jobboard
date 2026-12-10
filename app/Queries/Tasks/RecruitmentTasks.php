@@ -9,6 +9,16 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 final class RecruitmentTasks
 {
+    public function overdue(RecruitmentScope $scope): int
+    {
+        return TaskInput::query($scope)->where('status', '!=', 'done')->where('due_at', '<', now())->count();
+    }
+
+    public function ids(RecruitmentScope $scope): Builder
+    {
+        return TaskInput::query($scope)->select('recruitment_tasks.id');
+    }
+
     /** @return LengthAwarePaginator<int, \stdClass> */
     public function page(RecruitmentScope $scope, array $data): LengthAwarePaginator
     {

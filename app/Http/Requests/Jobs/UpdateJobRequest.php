@@ -6,6 +6,7 @@ use App\Data\Jobs\JobUpdateData;
 use App\Enums\Jobs\JobStatus;
 use App\Queries\JobCategories\NativeReferences;
 use App\Rules\Fields;
+use App\Rules\Jobs\JobFormValidation;
 use App\Rules\Jobs\LegacyJobSkills;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -51,9 +52,7 @@ class UpdateJobRequest extends FormRequest
                 ->sometimes()
                 ->required()
                 ->max(255),
-            'description' => FluentRule::string()
-                ->sometimes()
-                ->required(),
+            'description' => Fields::text(JobFormValidation::DESCRIPTION_MAX_LENGTH)->sometimes()->required(),
             'location' => FluentRule::string()
                 ->sometimes()
                 ->required()

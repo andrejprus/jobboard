@@ -29,6 +29,7 @@ use App\Models\Security\SecurityEvent;
 use App\Models\Settings\PlatformSetting;
 use App\Models\Settings\UserSetting;
 use App\Models\Skills\Skill;
+use App\Models\Skills\SkillSynonym;
 use App\Models\Users\User;
 
 // Existing database discriminators are stable even when model namespaces change.
@@ -61,6 +62,7 @@ return [
     'App\\Models\\ResumeAlert' => ResumeAlert::class,
     'App\\Models\\SecurityEvent' => SecurityEvent::class,
     'App\\Models\\Skill' => Skill::class,
+    'skill_synonym' => SkillSynonym::class,
     'App\\Models\\User' => User::class,
     'App\\Models\\UserSetting' => UserSetting::class,
 ];

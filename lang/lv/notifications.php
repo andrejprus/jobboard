@@ -1,0 +1,36 @@
+<?php
+
+return [
+    'application' => [
+        'subject' => 'Jauns pieteikums vakancei: :position',
+        'title' => 'Saņemts jauns pieteikums vakancei',
+        'greeting' => 'Labdien, :name!',
+        'position' => 'Jūs esat saņēmis jaunu pieteikumu vakancei :position.',
+        'details' => 'Kandidāta dati:',
+        'name' => 'Vārds un uzvārds:',
+        'email' => 'E-pasts:',
+        'cover_letter' => 'Motivācijas vēstule:',
+        'no_cover_letter' => 'Motivācijas vēstule nav pievienota.',
+        'open_in_dashboard' => 'Pilns pieteikums un CV ir pieejams jūsu vadības panelī.',
+        'action' => 'Skatīt pieteikumu',
+        'sign_off' => 'Paldies,',
+    ],
+    'account' => [
+        'greeting' => 'Labdien!',
+        'sign_off' => 'Ar cieņu,',
+        'link_help' => 'Ja poga “:action” nedarbojas, iekopējiet tālāk norādīto saiti pārlūkprogrammā:',
+    ],
+    'verify_email' => [
+        'subject' => 'Apstipriniet savu e-pasta adresi',
+        'instructions' => 'Noklikšķiniet uz tālāk redzamās pogas, lai apstiprinātu savu e-pasta adresi.',
+        'action' => 'Apstiprināt e-pasta adresi',
+        'unrequested' => 'Ja neizveidojāt kontu, nekas nav jādara.',
+    ],
+    'reset_password' => [
+        'subject' => 'Atiestatiet paroli',
+        'instructions' => 'Esam saņēmuši pieprasījumu atiestatīt jūsu konta paroli.',
+        'action' => 'Atiestatīt paroli',
+        'expiry' => 'Paroles atiestatīšanas saite būs derīga :count minūti.|Paroles atiestatīšanas saite būs derīga :count minūtes.|Paroles atiestatīšanas saite būs derīga :count minūtes.',
+        'unrequested' => 'Ja nepieprasījāt paroles atiestatīšanu, nekas nav jādara.',
+    ],
+];

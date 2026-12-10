@@ -10,15 +10,43 @@ use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\JobOffers\OfferLifecycle;
 use App\Services\Recruitment\RecruitmentScope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 final class RecruitmentOffers
 {
-    public function candidatePage(User $candidate, int $application, int $page): array
+    public function candidateSummaries(User $candidate): Builder
+    {
+        return RecruitmentOffer::query()
+            ->join('applications', 'applications.id', '=', 'recruitment_offers.application_id')
+            ->join('job_listings', 'job_listings.id', '=', 'applications.job_id')
+            ->join('companies', 'companies.id', '=', 'job_listings.company_id')
+            ->where('applications.user_id', $candidate->id)
+            ->whereColumn('recruitment_offers.company_id', 'job_listings.company_id')
+            ->whereNotNull('recruitment_offers.sent_at')
+            ->whereIn('recruitment_offers.status', ['sent', 'accepted', 'declined', 'withdrawn', 'expired'])
+            ->select([
+                'recruitment_offers.id', 'recruitment_offers.application_id', 'recruitment_offers.title',
+                'recruitment_offers.status', 'recruitment_offers.expires_on', 'recruitment_offers.sent_at',
+                'job_listings.title as job', 'companies.name as company',
+            ])->orderByDesc('recruitment_offers.sent_at')->orderByDesc('recruitment_offers.id');
+    }
+
+    public function candidateInbox(User $candidate, ?int $offerId, int $page): LengthAwarePaginator
+    {
+        return $this->candidateSummaries($candidate)
+            ->when($offerId !== null, fn (Builder $offers) => $offers->whereKey($offerId))
+            ->paginate(20, page: $page)->appends($offerId === null ? [] : ['offer_id' => $offerId]);
+    }
+
+    public function candidatePage(User $candidate, int $application, int $page, ?int $offerId = null): array
     {
         $record = self::candidateApplication($candidate, $application);
 
         return [
-            'page' => self::forApplication($record, $record->company_id)->whereNotNull('sent_at')->orderByDesc('version')->paginate(10, page: $page),
+            'page' => self::forApplication($record, $record->company_id)->whereNotNull('sent_at')
+                ->when($offerId !== null, fn (Builder $offers) => $offers->whereKey($offerId))->orderByDesc('version')
+                ->paginate(10, page: $page)->appends($offerId === null ? [] : ['offer_id' => $offerId])
+                ->through(self::prepareForDisplay(...)),
             'meta' => ['can_respond' => OfferLifecycle::isOpen($record)
                 && ($record->public_status ?? $record->status) === 'offer'],
         ];
@@ -32,7 +60,7 @@ final class RecruitmentOffers
         $canManage = $scope->can(CompanyAccess::OFFERS_MANAGE);
 
         return [
-            'page' => (clone $offers)->orderByDesc('version')->paginate(10, page: $page),
+            'page' => (clone $offers)->orderByDesc('version')->paginate(10, page: $page)->through(self::prepareForDisplay(...)),
             'meta' => [
                 'can_manage' => $canManage,
                 'can_approve' => $scope->can(CompanyAccess::OFFERS_APPROVE),
@@ -44,9 +72,22 @@ final class RecruitmentOffers
         ];
     }
 
+    public function companyPage(RecruitmentScope $scope, int $page): LengthAwarePaginator
+    {
+        return RecruitmentOffer::query()->where('company_id', $scope->company->id)
+            ->whereIn('application_id', $scope->applications(CompanyAccess::OFFERS_VIEW)->select('applications.id'))
+            ->with(['application:id,job_id,user_id', 'application.job:id,title', 'application.user:id,name'])
+            ->latest('updated_at')->orderByDesc('id')->paginate(25, page: $page)->through(self::prepareForDisplay(...));
+    }
+
     public static function forApplication(Application $application, int $company): Builder
     {
         return RecruitmentOffer::query()->where('application_id', $application->id)->where('company_id', $company);
+    }
+
+    public static function prepareForDisplay(RecruitmentOffer $offer): RecruitmentOffer
+    {
+        return $offer->setAttribute('display_status', $offer->displayStatus());
     }
 
     public static function candidateApplication(User $candidate, int $id, bool $lock = false): Application

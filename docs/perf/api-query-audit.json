@@ -1,0 +1,3671 @@
+{
+  "context": "Лабораторные фикстуры SQLite и loopback HTTP.",
+  "kernel": {
+    "v1": {
+      "before": {
+        "runtime": {
+          "php": "8.6.0",
+          "sqlite": "3.45.2",
+          "laravel": "13.46.0",
+          "os": "Darwin 27.3.0 arm64",
+          "opcache_cli": false,
+          "jit": "disable",
+          "xdebug": false,
+          "pcov": false,
+          "memory_limit": "256M",
+          "bcrypt_rounds": 4,
+          "frozen_now": "2026-12-01 12:00:00",
+          "app_debug": true,
+          "pinned_drivers": {
+            "cache": "array",
+            "session": "array",
+            "mail": "array",
+            "queue": "sync",
+            "log": "null"
+          }
+        },
+        "dataset": {
+          "users": "b06b7d4979a67a482f01d75eab4b8f7db74cf855",
+          "companies": "96606921df89b41d06321070b7a0b68c08ad6f21",
+          "categories": "b437d531405a9ac00ba24f7cd45fe8b37fd9cd5e",
+          "job_types": "1bd210621370fea0b45bae7b7123ab60134524c8",
+          "skills": "dd8edd19382e9f839af1ef71797f7104077092b2",
+          "job_listings": "589b35ed0248177e3facc39d458477345f7d1c17",
+          "job_skill": "a1a196b1a988f380e9decfe29adfd651ab46c9af",
+          "skill_user": "3778fbb9934a95b15edf47e24b0189f0011cbe4d",
+          "applications": "a574fad178fd4317fe0b3e9934632e2c50b6892e",
+          "conversations": "edf162dd2a781fcd3e4a9e284389cf353d246930",
+          "messages": "193afa6cfe4c5ad9f089b66bd59ef5a85d58d46c",
+          "resume_alerts": "b62038dc5552f13eb683716aa2818be773b7159c",
+          "all": "c8810081d1929c6d0cbadf2a1bbbcc0f9e247d78"
+        },
+        "totals": {
+          "endpoints": 22,
+          "queries": 223,
+          "sql_ms": 41.26,
+          "wall_ms": 141.23,
+          "body_bytes": 222173,
+          "duplicate_statements": 0
+        },
+        "isolation": {
+          "live_database_sha1_unchanged": false,
+          "storage_changes": []
+        },
+        "unexpected_status": [],
+        "endpoints": [
+          {
+            "name": "jobs.index",
+            "method": "GET",
+            "path": "/api/v1/public/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.71,
+            "wall_ms": 4.13,
+            "latency_ms": {
+              "p50": 4.13,
+              "p95": 4.21,
+              "p99": 4.44
+            },
+            "peak_bytes": 351768,
+            "body_bytes": 17738,
+            "runs": 100
+          },
+          {
+            "name": "jobs.index.page-100",
+            "method": "GET",
+            "path": "/api/v1/public/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.96,
+            "wall_ms": 4.63,
+            "latency_ms": {
+              "p50": 4.63,
+              "p95": 4.71,
+              "p99": 4.74
+            },
+            "peak_bytes": 385704,
+            "body_bytes": 17703,
+            "runs": 100
+          },
+          {
+            "name": "jobs.index.search",
+            "method": "GET",
+            "path": "/api/v1/public/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 1.95,
+            "wall_ms": 5.32,
+            "latency_ms": {
+              "p50": 5.32,
+              "p95": 5.36,
+              "p99": 5.42
+            },
+            "peak_bytes": 303704,
+            "body_bytes": 17704,
+            "runs": 100
+          },
+          {
+            "name": "jobs.index.boolean",
+            "method": "GET",
+            "path": "/api/v1/public/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 4,
+            "queries_range": [
+              4,
+              4
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 1.74,
+            "wall_ms": 2.96,
+            "latency_ms": {
+              "p50": 2.96,
+              "p95": 2.99,
+              "p99": 3.02
+            },
+            "peak_bytes": 80832,
+            "body_bytes": 614,
+            "runs": 100
+          },
+          {
+            "name": "jobs.index.category",
+            "method": "GET",
+            "path": "/api/v1/public/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.71,
+            "wall_ms": 3.97,
+            "latency_ms": {
+              "p50": 3.97,
+              "p95": 4.02,
+              "p99": 4.07
+            },
+            "peak_bytes": 302400,
+            "body_bytes": 17669,
+            "runs": 100
+          },
+          {
+            "name": "jobs.index.type",
+            "method": "GET",
+            "path": "/api/v1/public/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.74,
+            "wall_ms": 4.21,
+            "latency_ms": {
+              "p50": 4.21,
+              "p95": 4.25,
+              "p99": 4.27
+            },
+            "peak_bytes": 338152,
+            "body_bytes": 17596,
+            "runs": 100
+          },
+          {
+            "name": "jobs.index.combined",
+            "method": "GET",
+            "path": "/api/v1/public/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.94,
+            "wall_ms": 4.44,
+            "latency_ms": {
+              "p50": 4.44,
+              "p95": 4.59,
+              "p99": 4.86
+            },
+            "peak_bytes": 310200,
+            "body_bytes": 16813,
+            "runs": 100
+          },
+          {
+            "name": "jobs.show",
+            "method": "GET",
+            "path": "/api/v1/public/jobs/junior-product-designer-002b9r",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 11,
+            "queries_range": [
+              11,
+              11
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.31,
+            "wall_ms": 2.06,
+            "latency_ms": {
+              "p50": 2.06,
+              "p95": 2.09,
+              "p99": 2.15
+            },
+            "peak_bytes": 90600,
+            "body_bytes": 1492,
+            "runs": 100
+          },
+          {
+            "name": "companies.index",
+            "method": "GET",
+            "path": "/api/v1/public/companies",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 5,
+            "queries_range": [
+              5,
+              5
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 8.33,
+            "wall_ms": 9.94,
+            "latency_ms": {
+              "p50": 9.94,
+              "p95": 10.39,
+              "p99": 10.95
+            },
+            "peak_bytes": 97256,
+            "body_bytes": 6552,
+            "runs": 100
+          },
+          {
+            "name": "companies.show",
+            "method": "GET",
+            "path": "/api/v1/public/companies/atlas-studio-01",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.66,
+            "wall_ms": 3.17,
+            "latency_ms": {
+              "p50": 3.17,
+              "p95": 3.22,
+              "p99": 3.36
+            },
+            "peak_bytes": 152816,
+            "body_bytes": 15528,
+            "runs": 100
+          },
+          {
+            "name": "categories.index",
+            "method": "GET",
+            "path": "/api/v1/public/categories",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 4,
+            "queries_range": [
+              4,
+              4
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.21,
+            "wall_ms": 1.22,
+            "latency_ms": {
+              "p50": 1.22,
+              "p95": 1.27,
+              "p99": 1.28
+            },
+            "peak_bytes": 45896,
+            "body_bytes": 465,
+            "runs": 100
+          },
+          {
+            "name": "job-types.index",
+            "method": "GET",
+            "path": "/api/v1/public/job-types",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 4,
+            "queries_range": [
+              4,
+              4
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.21,
+            "wall_ms": 1.22,
+            "latency_ms": {
+              "p50": 1.22,
+              "p95": 1.26,
+              "p99": 1.33
+            },
+            "peak_bytes": 44816,
+            "body_bytes": 283,
+            "runs": 100
+          },
+          {
+            "name": "conversations.index.employer",
+            "method": "GET",
+            "path": "/api/v1/employer/messages",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 15,
+            "queries_range": [
+              15,
+              15
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 2.24,
+            "wall_ms": 14.99,
+            "latency_ms": {
+              "p50": 14.99,
+              "p95": 22.37,
+              "p99": 32.29
+            },
+            "peak_bytes": 540896,
+            "body_bytes": 22012,
+            "runs": 100
+          },
+          {
+            "name": "conversations.index.seeker",
+            "method": "GET",
+            "path": "/api/v1/candidate/messages",
+            "actor": "seeker",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 13,
+            "queries_range": [
+              13,
+              13
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 1.38,
+            "wall_ms": 7.35,
+            "latency_ms": {
+              "p50": 7.35,
+              "p95": 8.32,
+              "p99": 9.55
+            },
+            "peak_bytes": 231136,
+            "body_bytes": 7510,
+            "runs": 100
+          },
+          {
+            "name": "conversations.show",
+            "method": "GET",
+            "path": "/api/v1/employer/messages/1/history",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 21,
+            "queries_range": [
+              21,
+              21
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 1.03,
+            "wall_ms": 8.22,
+            "latency_ms": {
+              "p50": 8.22,
+              "p95": 8.96,
+              "p99": 9.35
+            },
+            "peak_bytes": 239432,
+            "body_bytes": 10391,
+            "runs": 100
+          },
+          {
+            "name": "employer.applications",
+            "method": "GET",
+            "path": "/api/v1/employer/applications",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 11,
+            "queries_range": [
+              11,
+              11
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.91,
+            "wall_ms": 5.32,
+            "latency_ms": {
+              "p50": 5.32,
+              "p95": 6.17,
+              "p99": 6.55
+            },
+            "peak_bytes": 254440,
+            "body_bytes": 7240,
+            "runs": 100
+          },
+          {
+            "name": "seeker.applications",
+            "method": "GET",
+            "path": "/api/v1/candidate/applications",
+            "actor": "seeker",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 12,
+            "queries_range": [
+              12,
+              12
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.53,
+            "wall_ms": 5.78,
+            "latency_ms": {
+              "p50": 5.78,
+              "p95": 6.49,
+              "p99": 8.08
+            },
+            "peak_bytes": 358768,
+            "body_bytes": 14753,
+            "runs": 100
+          },
+          {
+            "name": "seeker.applications.for-job",
+            "method": "GET",
+            "path": "/api/v1/candidate/applications",
+            "actor": "seeker",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 12,
+            "queries_range": [
+              12,
+              12
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.37,
+            "wall_ms": 3.31,
+            "latency_ms": {
+              "p50": 3.31,
+              "p95": 3.72,
+              "p99": 4.18
+            },
+            "peak_bytes": 89904,
+            "body_bytes": 1525,
+            "runs": 100
+          },
+          {
+            "name": "candidates.search",
+            "method": "GET",
+            "path": "/api/v1/employer/candidate-search",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 12,
+            "queries_range": [
+              12,
+              12
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 4.09,
+            "wall_ms": 11.17,
+            "latency_ms": {
+              "p50": 11.17,
+              "p95": 11.63,
+              "p99": 12.32
+            },
+            "peak_bytes": 613080,
+            "body_bytes": 6209,
+            "runs": 100
+          },
+          {
+            "name": "candidates.boolean",
+            "method": "GET",
+            "path": "/api/v1/employer/candidate-search",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 12,
+            "queries_range": [
+              12,
+              12
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 4.96,
+            "wall_ms": 12.96,
+            "latency_ms": {
+              "p50": 12.96,
+              "p95": 13.55,
+              "p99": 14
+            },
+            "peak_bytes": 748528,
+            "body_bytes": 6575,
+            "runs": 100
+          },
+          {
+            "name": "candidates.skills",
+            "method": "GET",
+            "path": "/api/v1/employer/candidate-search",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 12,
+            "queries_range": [
+              12,
+              12
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 3.47,
+            "wall_ms": 11.44,
+            "latency_ms": {
+              "p50": 11.44,
+              "p95": 11.98,
+              "p99": 12.56
+            },
+            "peak_bytes": 723792,
+            "body_bytes": 8119,
+            "runs": 100
+          },
+          {
+            "name": "candidates.search+skills",
+            "method": "GET",
+            "path": "/api/v1/employer/candidate-search",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 12,
+            "queries_range": [
+              12,
+              12
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 4.81,
+            "wall_ms": 13.42,
+            "latency_ms": {
+              "p50": 13.42,
+              "p95": 14.57,
+              "p99": 15.92
+            },
+            "peak_bytes": 748048,
+            "body_bytes": 7682,
+            "runs": 100
+          }
+        ]
+      },
+      "after": {
+        "runtime": {
+          "php": "8.6.0",
+          "sqlite": "3.45.2",
+          "laravel": "13.46.0",
+          "os": "Darwin 27.3.0 arm64",
+          "opcache_cli": false,
+          "jit": "disable",
+          "xdebug": false,
+          "pcov": false,
+          "memory_limit": "256M",
+          "bcrypt_rounds": 4,
+          "frozen_now": "2026-12-01 12:00:00",
+          "app_debug": true,
+          "pinned_drivers": {
+            "cache": "array",
+            "session": "array",
+            "mail": "array",
+            "queue": "sync",
+            "log": "null"
+          }
+        },
+        "dataset": {
+          "users": "b06b7d4979a67a482f01d75eab4b8f7db74cf855",
+          "companies": "96606921df89b41d06321070b7a0b68c08ad6f21",
+          "categories": "b437d531405a9ac00ba24f7cd45fe8b37fd9cd5e",
+          "job_types": "1bd210621370fea0b45bae7b7123ab60134524c8",
+          "skills": "dd8edd19382e9f839af1ef71797f7104077092b2",
+          "job_listings": "589b35ed0248177e3facc39d458477345f7d1c17",
+          "job_skill": "a1a196b1a988f380e9decfe29adfd651ab46c9af",
+          "skill_user": "3778fbb9934a95b15edf47e24b0189f0011cbe4d",
+          "applications": "a574fad178fd4317fe0b3e9934632e2c50b6892e",
+          "conversations": "edf162dd2a781fcd3e4a9e284389cf353d246930",
+          "messages": "193afa6cfe4c5ad9f089b66bd59ef5a85d58d46c",
+          "resume_alerts": "b62038dc5552f13eb683716aa2818be773b7159c",
+          "all": "c8810081d1929c6d0cbadf2a1bbbcc0f9e247d78"
+        },
+        "totals": {
+          "endpoints": 22,
+          "queries": 221,
+          "sql_ms": 33.19,
+          "wall_ms": 130.46,
+          "body_bytes": 221427,
+          "duplicate_statements": 0
+        },
+        "isolation": {
+          "live_database_sha1_unchanged": true,
+          "storage_changes": []
+        },
+        "unexpected_status": [],
+        "endpoints": [
+          {
+            "name": "jobs.index",
+            "method": "GET",
+            "path": "/api/v1/public/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.67,
+            "wall_ms": 4.19,
+            "latency_ms": {
+              "p50": 4.19,
+              "p95": 4.25,
+              "p99": 4.46
+            },
+            "peak_bytes": 333544,
+            "body_bytes": 17738,
+            "runs": 100,
+            "explain": {
+              "full_scans": 1,
+              "temp_btree": 1,
+              "statements_explained": 9
+            }
+          },
+          {
+            "name": "jobs.index.page-100",
+            "method": "GET",
+            "path": "/api/v1/public/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.94,
+            "wall_ms": 4.73,
+            "latency_ms": {
+              "p50": 4.73,
+              "p95": 4.91,
+              "p99": 5.07
+            },
+            "peak_bytes": 366200,
+            "body_bytes": 17703,
+            "runs": 100,
+            "explain": {
+              "full_scans": 1,
+              "temp_btree": 1,
+              "statements_explained": 9
+            }
+          },
+          {
+            "name": "jobs.index.search",
+            "method": "GET",
+            "path": "/api/v1/public/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 1.47,
+            "wall_ms": 5.02,
+            "latency_ms": {
+              "p50": 5.02,
+              "p95": 5.09,
+              "p99": 5.12
+            },
+            "peak_bytes": 288152,
+            "body_bytes": 17704,
+            "runs": 100,
+            "explain": {
+              "full_scans": 10,
+              "temp_btree": 1,
+              "statements_explained": 10
+            }
+          },
+          {
+            "name": "jobs.index.boolean",
+            "method": "GET",
+            "path": "/api/v1/public/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 4,
+            "queries_range": [
+              4,
+              4
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.91,
+            "wall_ms": 2.26,
+            "latency_ms": {
+              "p50": 2.26,
+              "p95": 2.32,
+              "p99": 2.54
+            },
+            "peak_bytes": 84968,
+            "body_bytes": 614,
+            "runs": 100,
+            "explain": {
+              "full_scans": 4,
+              "temp_btree": 1,
+              "statements_explained": 4
+            }
+          },
+          {
+            "name": "jobs.index.category",
+            "method": "GET",
+            "path": "/api/v1/public/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.7,
+            "wall_ms": 4.06,
+            "latency_ms": {
+              "p50": 4.06,
+              "p95": 4.1,
+              "p99": 4.18
+            },
+            "peak_bytes": 285888,
+            "body_bytes": 17669,
+            "runs": 100,
+            "explain": {
+              "full_scans": 1,
+              "temp_btree": 1,
+              "statements_explained": 9
+            }
+          },
+          {
+            "name": "jobs.index.type",
+            "method": "GET",
+            "path": "/api/v1/public/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.72,
+            "wall_ms": 4.3,
+            "latency_ms": {
+              "p50": 4.3,
+              "p95": 4.34,
+              "p99": 4.53
+            },
+            "peak_bytes": 320408,
+            "body_bytes": 17596,
+            "runs": 100,
+            "explain": {
+              "full_scans": 1,
+              "temp_btree": 1,
+              "statements_explained": 9
+            }
+          },
+          {
+            "name": "jobs.index.combined",
+            "method": "GET",
+            "path": "/api/v1/public/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 1.42,
+            "wall_ms": 5.13,
+            "latency_ms": {
+              "p50": 5.13,
+              "p95": 5.29,
+              "p99": 5.59
+            },
+            "peak_bytes": 295992,
+            "body_bytes": 16813,
+            "runs": 100,
+            "explain": {
+              "full_scans": 7,
+              "temp_btree": 1,
+              "statements_explained": 9
+            }
+          },
+          {
+            "name": "jobs.show",
+            "method": "GET",
+            "path": "/api/v1/public/jobs/junior-product-designer-002b9r",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 10,
+            "queries_range": [
+              10,
+              10
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.3,
+            "wall_ms": 2.06,
+            "latency_ms": {
+              "p50": 2.06,
+              "p95": 2.11,
+              "p99": 2.21
+            },
+            "peak_bytes": 87016,
+            "body_bytes": 1492,
+            "runs": 100,
+            "explain": {
+              "full_scans": 1,
+              "temp_btree": 1,
+              "statements_explained": 10
+            }
+          },
+          {
+            "name": "companies.index",
+            "method": "GET",
+            "path": "/api/v1/public/companies",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 5,
+            "queries_range": [
+              5,
+              5
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 8.49,
+            "wall_ms": 10.09,
+            "latency_ms": {
+              "p50": 10.09,
+              "p95": 10.23,
+              "p99": 10.29
+            },
+            "peak_bytes": 97256,
+            "body_bytes": 6552,
+            "runs": 100,
+            "explain": {
+              "full_scans": 3,
+              "temp_btree": 2,
+              "statements_explained": 5
+            }
+          },
+          {
+            "name": "companies.show",
+            "method": "GET",
+            "path": "/api/v1/public/companies/atlas-studio-01",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.67,
+            "wall_ms": 3.15,
+            "latency_ms": {
+              "p50": 3.15,
+              "p95": 3.19,
+              "p99": 3.27
+            },
+            "peak_bytes": 152872,
+            "body_bytes": 15528,
+            "runs": 100,
+            "explain": {
+              "full_scans": 1,
+              "temp_btree": 1,
+              "statements_explained": 9
+            }
+          },
+          {
+            "name": "categories.index",
+            "method": "GET",
+            "path": "/api/v1/public/categories",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 4,
+            "queries_range": [
+              4,
+              4
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.21,
+            "wall_ms": 1.21,
+            "latency_ms": {
+              "p50": 1.21,
+              "p95": 1.24,
+              "p99": 1.26
+            },
+            "peak_bytes": 45896,
+            "body_bytes": 465,
+            "runs": 100,
+            "explain": {
+              "full_scans": 2,
+              "temp_btree": 2,
+              "statements_explained": 4
+            }
+          },
+          {
+            "name": "job-types.index",
+            "method": "GET",
+            "path": "/api/v1/public/job-types",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 4,
+            "queries_range": [
+              4,
+              4
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.21,
+            "wall_ms": 1.22,
+            "latency_ms": {
+              "p50": 1.22,
+              "p95": 1.25,
+              "p99": 1.29
+            },
+            "peak_bytes": 44816,
+            "body_bytes": 283,
+            "runs": 100,
+            "explain": {
+              "full_scans": 2,
+              "temp_btree": 2,
+              "statements_explained": 4
+            }
+          },
+          {
+            "name": "conversations.index.employer",
+            "method": "GET",
+            "path": "/api/v1/employer/messages",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 15,
+            "queries_range": [
+              15,
+              15
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 1.98,
+            "wall_ms": 12.71,
+            "latency_ms": {
+              "p50": 12.71,
+              "p95": 12.81,
+              "p99": 12.92
+            },
+            "peak_bytes": 513256,
+            "body_bytes": 21266,
+            "runs": 100,
+            "explain": {
+              "full_scans": 7,
+              "temp_btree": 4,
+              "statements_explained": 15
+            }
+          },
+          {
+            "name": "conversations.index.seeker",
+            "method": "GET",
+            "path": "/api/v1/candidate/messages",
+            "actor": "seeker",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 13,
+            "queries_range": [
+              13,
+              13
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 1.21,
+            "wall_ms": 6.59,
+            "latency_ms": {
+              "p50": 6.59,
+              "p95": 6.64,
+              "p99": 6.7
+            },
+            "peak_bytes": 228952,
+            "body_bytes": 7510,
+            "runs": 100,
+            "explain": {
+              "full_scans": 3,
+              "temp_btree": 4,
+              "statements_explained": 13
+            }
+          },
+          {
+            "name": "conversations.show",
+            "method": "GET",
+            "path": "/api/v1/employer/messages/1/history",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 20,
+            "queries_range": [
+              20,
+              20
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.97,
+            "wall_ms": 7.86,
+            "latency_ms": {
+              "p50": 7.86,
+              "p95": 8.08,
+              "p99": 8.5
+            },
+            "peak_bytes": 229264,
+            "body_bytes": 10391,
+            "runs": 100,
+            "explain": {
+              "full_scans": 4,
+              "temp_btree": 2,
+              "statements_explained": 20
+            }
+          },
+          {
+            "name": "employer.applications",
+            "method": "GET",
+            "path": "/api/v1/employer/applications",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 11,
+            "queries_range": [
+              11,
+              11
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.8,
+            "wall_ms": 4.98,
+            "latency_ms": {
+              "p50": 4.98,
+              "p95": 5.04,
+              "p99": 5.15
+            },
+            "peak_bytes": 254440,
+            "body_bytes": 7240,
+            "runs": 100,
+            "explain": {
+              "full_scans": 2,
+              "temp_btree": 3,
+              "statements_explained": 11
+            }
+          },
+          {
+            "name": "seeker.applications",
+            "method": "GET",
+            "path": "/api/v1/candidate/applications",
+            "actor": "seeker",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 12,
+            "queries_range": [
+              12,
+              12
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.49,
+            "wall_ms": 5.6,
+            "latency_ms": {
+              "p50": 5.6,
+              "p95": 5.93,
+              "p99": 6.24
+            },
+            "peak_bytes": 358824,
+            "body_bytes": 14753,
+            "runs": 100,
+            "explain": {
+              "full_scans": 1,
+              "temp_btree": 2,
+              "statements_explained": 12
+            }
+          },
+          {
+            "name": "seeker.applications.for-job",
+            "method": "GET",
+            "path": "/api/v1/candidate/applications",
+            "actor": "seeker",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 12,
+            "queries_range": [
+              12,
+              12
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.35,
+            "wall_ms": 3.2,
+            "latency_ms": {
+              "p50": 3.2,
+              "p95": 3.49,
+              "p99": 3.69
+            },
+            "peak_bytes": 89960,
+            "body_bytes": 1525,
+            "runs": 100,
+            "explain": {
+              "full_scans": 1,
+              "temp_btree": 1,
+              "statements_explained": 12
+            }
+          },
+          {
+            "name": "candidates.search",
+            "method": "GET",
+            "path": "/api/v1/employer/candidate-search",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 12,
+            "queries_range": [
+              12,
+              12
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 2.41,
+            "wall_ms": 9.54,
+            "latency_ms": {
+              "p50": 9.54,
+              "p95": 9.91,
+              "p99": 10.18
+            },
+            "peak_bytes": 586344,
+            "body_bytes": 6209,
+            "runs": 100,
+            "explain": {
+              "full_scans": 8,
+              "temp_btree": 3,
+              "statements_explained": 12
+            }
+          },
+          {
+            "name": "candidates.boolean",
+            "method": "GET",
+            "path": "/api/v1/employer/candidate-search",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 12,
+            "queries_range": [
+              12,
+              12
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 2.98,
+            "wall_ms": 11.11,
+            "latency_ms": {
+              "p50": 11.11,
+              "p95": 11.6,
+              "p99": 11.95
+            },
+            "peak_bytes": 724840,
+            "body_bytes": 6575,
+            "runs": 100,
+            "explain": {
+              "full_scans": 12,
+              "temp_btree": 3,
+              "statements_explained": 12
+            }
+          },
+          {
+            "name": "candidates.skills",
+            "method": "GET",
+            "path": "/api/v1/employer/candidate-search",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 12,
+            "queries_range": [
+              12,
+              12
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 2.49,
+            "wall_ms": 10.35,
+            "latency_ms": {
+              "p50": 10.35,
+              "p95": 10.66,
+              "p99": 10.7
+            },
+            "peak_bytes": 689144,
+            "body_bytes": 8119,
+            "runs": 100,
+            "explain": {
+              "full_scans": 4,
+              "temp_btree": 3,
+              "statements_explained": 12
+            }
+          },
+          {
+            "name": "candidates.search+skills",
+            "method": "GET",
+            "path": "/api/v1/employer/candidate-search",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 12,
+            "queries_range": [
+              12,
+              12
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 2.8,
+            "wall_ms": 11.1,
+            "latency_ms": {
+              "p50": 11.1,
+              "p95": 11.46,
+              "p99": 11.66
+            },
+            "peak_bytes": 717192,
+            "body_bytes": 7682,
+            "runs": 100,
+            "explain": {
+              "full_scans": 8,
+              "temp_btree": 3,
+              "statements_explained": 12
+            }
+          }
+        ]
+      }
+    },
+    "legacy": {
+      "before": {
+        "runtime": {
+          "php": "8.6.0",
+          "sqlite": "3.45.2",
+          "laravel": "13.46.0",
+          "os": "Darwin 27.3.0 arm64",
+          "opcache_cli": false,
+          "jit": "disable",
+          "xdebug": false,
+          "pcov": false,
+          "memory_limit": "256M",
+          "bcrypt_rounds": 4,
+          "frozen_now": "2026-12-01 12:00:00",
+          "app_debug": true,
+          "pinned_drivers": {
+            "cache": "array",
+            "session": "array",
+            "mail": "array",
+            "queue": "sync",
+            "log": "null"
+          }
+        },
+        "dataset": {
+          "users": "b06b7d4979a67a482f01d75eab4b8f7db74cf855",
+          "companies": "96606921df89b41d06321070b7a0b68c08ad6f21",
+          "categories": "b437d531405a9ac00ba24f7cd45fe8b37fd9cd5e",
+          "job_types": "1bd210621370fea0b45bae7b7123ab60134524c8",
+          "skills": "dd8edd19382e9f839af1ef71797f7104077092b2",
+          "job_listings": "589b35ed0248177e3facc39d458477345f7d1c17",
+          "job_skill": "a1a196b1a988f380e9decfe29adfd651ab46c9af",
+          "skill_user": "3778fbb9934a95b15edf47e24b0189f0011cbe4d",
+          "applications": "a574fad178fd4317fe0b3e9934632e2c50b6892e",
+          "conversations": "edf162dd2a781fcd3e4a9e284389cf353d246930",
+          "messages": "193afa6cfe4c5ad9f089b66bd59ef5a85d58d46c",
+          "resume_alerts": "b62038dc5552f13eb683716aa2818be773b7159c",
+          "all": "c8810081d1929c6d0cbadf2a1bbbcc0f9e247d78"
+        },
+        "totals": {
+          "endpoints": 41,
+          "queries": 471,
+          "sql_ms": 54.74,
+          "wall_ms": 298.4,
+          "body_bytes": 692454,
+          "duplicate_statements": 50
+        },
+        "isolation": {
+          "live_database_sha1_unchanged": true,
+          "storage_changes": []
+        },
+        "unexpected_status": [
+          "jobs.destroy -> 409 (expected 200)",
+          "skills.store -> 403 (expected 201)",
+          "auth.register -> 422 (expected 201)",
+          "auth.login -> 429 (expected 200)"
+        ],
+        "endpoints": [
+          {
+            "name": "jobs.index",
+            "method": "GET",
+            "path": "/api/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.74,
+            "wall_ms": 4.1,
+            "latency_ms": {
+              "p50": 4.1,
+              "p95": 4.48,
+              "p99": 4.71
+            },
+            "peak_bytes": 347096,
+            "body_bytes": 17534,
+            "runs": 100
+          },
+          {
+            "name": "jobs.index.page-100",
+            "method": "GET",
+            "path": "/api/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.99,
+            "wall_ms": 4.54,
+            "latency_ms": {
+              "p50": 4.54,
+              "p95": 4.8,
+              "p99": 4.85
+            },
+            "peak_bytes": 381176,
+            "body_bytes": 17487,
+            "runs": 100
+          },
+          {
+            "name": "jobs.index.search",
+            "method": "GET",
+            "path": "/api/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 1.98,
+            "wall_ms": 5.19,
+            "latency_ms": {
+              "p50": 5.19,
+              "p95": 5.39,
+              "p99": 5.44
+            },
+            "peak_bytes": 299032,
+            "body_bytes": 17500,
+            "runs": 100
+          },
+          {
+            "name": "jobs.index.boolean",
+            "method": "GET",
+            "path": "/api/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 4,
+            "queries_range": [
+              4,
+              4
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 1.77,
+            "wall_ms": 2.84,
+            "latency_ms": {
+              "p50": 2.84,
+              "p95": 3.24,
+              "p99": 3.44
+            },
+            "peak_bytes": 76376,
+            "body_bytes": 566,
+            "runs": 100
+          },
+          {
+            "name": "jobs.index.category",
+            "method": "GET",
+            "path": "/api/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.74,
+            "wall_ms": 3.82,
+            "latency_ms": {
+              "p50": 3.82,
+              "p95": 4.08,
+              "p99": 4.2
+            },
+            "peak_bytes": 297672,
+            "body_bytes": 17465,
+            "runs": 100
+          },
+          {
+            "name": "jobs.index.type",
+            "method": "GET",
+            "path": "/api/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.75,
+            "wall_ms": 3.99,
+            "latency_ms": {
+              "p50": 3.99,
+              "p95": 4.03,
+              "p99": 4.05
+            },
+            "peak_bytes": 333416,
+            "body_bytes": 17392,
+            "runs": 100
+          },
+          {
+            "name": "jobs.index.combined",
+            "method": "GET",
+            "path": "/api/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.94,
+            "wall_ms": 4.17,
+            "latency_ms": {
+              "p50": 4.17,
+              "p95": 4.5,
+              "p99": 4.72
+            },
+            "peak_bytes": 305728,
+            "body_bytes": 16705,
+            "runs": 100
+          },
+          {
+            "name": "jobs.show",
+            "method": "GET",
+            "path": "/api/jobs/junior-product-designer-002b9r",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 11,
+            "queries_range": [
+              11,
+              11
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.3,
+            "wall_ms": 1.84,
+            "latency_ms": {
+              "p50": 1.84,
+              "p95": 1.87,
+              "p99": 1.92
+            },
+            "peak_bytes": 89216,
+            "body_bytes": 1492,
+            "runs": 100
+          },
+          {
+            "name": "companies.index",
+            "method": "GET",
+            "path": "/api/companies",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 5,
+            "queries_range": [
+              5,
+              5
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 8.1,
+            "wall_ms": 9.41,
+            "latency_ms": {
+              "p50": 9.41,
+              "p95": 9.51,
+              "p99": 9.59
+            },
+            "peak_bytes": 89944,
+            "body_bytes": 6473,
+            "runs": 100
+          },
+          {
+            "name": "companies.show",
+            "method": "GET",
+            "path": "/api/companies/atlas-studio-01",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 8,
+            "queries_range": [
+              8,
+              8
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.78,
+            "wall_ms": 8.43,
+            "latency_ms": {
+              "p50": 8.43,
+              "p95": 8.5,
+              "p99": 8.62
+            },
+            "peak_bytes": 789824,
+            "body_bytes": 34052,
+            "runs": 100
+          },
+          {
+            "name": "categories.index",
+            "method": "GET",
+            "path": "/api/categories",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 4,
+            "queries_range": [
+              4,
+              4
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.2,
+            "wall_ms": 0.87,
+            "latency_ms": {
+              "p50": 0.87,
+              "p95": 0.89,
+              "p99": 0.91
+            },
+            "peak_bytes": 41432,
+            "body_bytes": 465,
+            "runs": 100
+          },
+          {
+            "name": "job-types.index",
+            "method": "GET",
+            "path": "/api/job-types",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 4,
+            "queries_range": [
+              4,
+              4
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.2,
+            "wall_ms": 0.86,
+            "latency_ms": {
+              "p50": 0.86,
+              "p95": 0.87,
+              "p99": 0.89
+            },
+            "peak_bytes": 40360,
+            "body_bytes": 283,
+            "runs": 100
+          },
+          {
+            "name": "user.employer",
+            "method": "GET",
+            "path": "/api/user",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 8,
+            "queries_range": [
+              8,
+              8
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.25,
+            "wall_ms": 1.84,
+            "latency_ms": {
+              "p50": 1.84,
+              "p95": 1.87,
+              "p99": 1.94
+            },
+            "peak_bytes": 80328,
+            "body_bytes": 925,
+            "runs": 100
+          },
+          {
+            "name": "user.seeker",
+            "method": "GET",
+            "path": "/api/user",
+            "actor": "seeker",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 8,
+            "queries_range": [
+              8,
+              8
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.26,
+            "wall_ms": 2.67,
+            "latency_ms": {
+              "p50": 2.67,
+              "p95": 2.71,
+              "p99": 2.72
+            },
+            "peak_bytes": 98768,
+            "body_bytes": 2078,
+            "runs": 100
+          },
+          {
+            "name": "conversations.index.employer",
+            "method": "GET",
+            "path": "/api/conversations",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 15,
+            "queries_range": [
+              15,
+              15
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 1.98,
+            "wall_ms": 13.64,
+            "latency_ms": {
+              "p50": 13.64,
+              "p95": 13.88,
+              "p99": 14.2
+            },
+            "peak_bytes": 535592,
+            "body_bytes": 22012,
+            "runs": 100
+          },
+          {
+            "name": "conversations.index.seeker",
+            "method": "GET",
+            "path": "/api/conversations",
+            "actor": "seeker",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 13,
+            "queries_range": [
+              13,
+              13
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 1.27,
+            "wall_ms": 6.55,
+            "latency_ms": {
+              "p50": 6.55,
+              "p95": 6.59,
+              "p99": 6.64
+            },
+            "peak_bytes": 225808,
+            "body_bytes": 7510,
+            "runs": 100
+          },
+          {
+            "name": "conversations.show",
+            "method": "GET",
+            "path": "/api/conversations/1",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 15,
+            "queries_range": [
+              15,
+              15
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 1.49,
+            "wall_ms": 45.73,
+            "latency_ms": {
+              "p50": 45.73,
+              "p95": 46.53,
+              "p99": 48.4
+            },
+            "peak_bytes": 2789888,
+            "body_bytes": 160847,
+            "runs": 100
+          },
+          {
+            "name": "skills.search",
+            "method": "GET",
+            "path": "/api/skills",
+            "actor": "seeker",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 7,
+            "queries_range": [
+              7,
+              7
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.37,
+            "wall_ms": 3.36,
+            "latency_ms": {
+              "p50": 3.36,
+              "p95": 3.44,
+              "p99": 3.53
+            },
+            "peak_bytes": 91888,
+            "body_bytes": 2295,
+            "runs": 100
+          },
+          {
+            "name": "employer.applications",
+            "method": "GET",
+            "path": "/api/employer/applications",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 10,
+            "queries_range": [
+              10,
+              10
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 2.39,
+            "wall_ms": 37.41,
+            "latency_ms": {
+              "p50": 37.41,
+              "p95": 37.86,
+              "p99": 38.22
+            },
+            "peak_bytes": 3522248,
+            "body_bytes": 207411,
+            "runs": 100
+          },
+          {
+            "name": "seeker.applications",
+            "method": "GET",
+            "path": "/api/seeker/applications",
+            "actor": "seeker",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.8,
+            "wall_ms": 9.82,
+            "latency_ms": {
+              "p50": 9.82,
+              "p95": 10.24,
+              "p99": 10.63
+            },
+            "peak_bytes": 1253104,
+            "body_bytes": 54175,
+            "runs": 100
+          },
+          {
+            "name": "candidates.search",
+            "method": "GET",
+            "path": "/api/candidates",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 12,
+            "queries_range": [
+              12,
+              12
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 4.02,
+            "wall_ms": 10.66,
+            "latency_ms": {
+              "p50": 10.66,
+              "p95": 10.83,
+              "p99": 11.04
+            },
+            "peak_bytes": 608984,
+            "body_bytes": 5949,
+            "runs": 100
+          },
+          {
+            "name": "candidates.boolean",
+            "method": "GET",
+            "path": "/api/candidates",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 12,
+            "queries_range": [
+              12,
+              12
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 4.92,
+            "wall_ms": 12.49,
+            "latency_ms": {
+              "p50": 12.49,
+              "p95": 12.6,
+              "p99": 12.66
+            },
+            "peak_bytes": 744440,
+            "body_bytes": 6395,
+            "runs": 100
+          },
+          {
+            "name": "candidates.skills",
+            "method": "GET",
+            "path": "/api/candidates",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 12,
+            "queries_range": [
+              12,
+              12
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 3.41,
+            "wall_ms": 10.94,
+            "latency_ms": {
+              "p50": 10.94,
+              "p95": 11.22,
+              "p99": 11.65
+            },
+            "peak_bytes": 719904,
+            "body_bytes": 7779,
+            "runs": 100
+          },
+          {
+            "name": "candidates.search+skills",
+            "method": "GET",
+            "path": "/api/candidates",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 12,
+            "queries_range": [
+              12,
+              12
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 4.72,
+            "wall_ms": 12.82,
+            "latency_ms": {
+              "p50": 12.82,
+              "p95": 13.47,
+              "p99": 13.83
+            },
+            "peak_bytes": 744160,
+            "body_bytes": 7422,
+            "runs": 100
+          },
+          {
+            "name": "jobs.matches",
+            "method": "GET",
+            "path": "/api/jobs/391/matches",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 18,
+            "queries_range": [
+              18,
+              18
+            ],
+            "duplicate_statements": 1,
+            "duplicate_statements_exact": 1,
+            "sql_ms": 4.17,
+            "wall_ms": 13.37,
+            "latency_ms": {
+              "p50": 13.37,
+              "p95": 14.11,
+              "p99": 14.42
+            },
+            "peak_bytes": 727824,
+            "body_bytes": 11913,
+            "runs": 100
+          },
+          {
+            "name": "alerts.index",
+            "method": "GET",
+            "path": "/api/alerts",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 7,
+            "queries_range": [
+              7,
+              7
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.3,
+            "wall_ms": 3.03,
+            "latency_ms": {
+              "p50": 3.03,
+              "p95": 3.09,
+              "p99": 3.14
+            },
+            "peak_bytes": 77192,
+            "body_bytes": 2166,
+            "runs": 100
+          },
+          {
+            "name": "jobs.store",
+            "method": "POST",
+            "path": "/api/jobs",
+            "actor": "employer",
+            "expect": 201,
+            "status": 201,
+            "status_ok": true,
+            "queries": 30,
+            "queries_range": [
+              30,
+              30
+            ],
+            "duplicate_statements": 9,
+            "duplicate_statements_exact": 2,
+            "sql_ms": 0.81,
+            "wall_ms": 6.01,
+            "latency_ms": {
+              "p50": 6.01,
+              "p95": 6.5,
+              "p99": 6.78
+            },
+            "peak_bytes": 154240,
+            "body_bytes": 1183,
+            "runs": 100
+          },
+          {
+            "name": "jobs.update",
+            "method": "PUT",
+            "path": "/api/jobs/44",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 30,
+            "queries_range": [
+              30,
+              30
+            ],
+            "duplicate_statements": 10,
+            "duplicate_statements_exact": 2,
+            "sql_ms": 0.7,
+            "wall_ms": 6.08,
+            "latency_ms": {
+              "p50": 6.08,
+              "p95": 6.48,
+              "p99": 6.66
+            },
+            "peak_bytes": 162976,
+            "body_bytes": 1179,
+            "runs": 100
+          },
+          {
+            "name": "jobs.destroy",
+            "method": "DELETE",
+            "path": "/api/jobs/1",
+            "actor": "employer",
+            "expect": 200,
+            "status": 409,
+            "status_ok": false,
+            "queries": 14,
+            "queries_range": [
+              14,
+              14
+            ],
+            "duplicate_statements": 1,
+            "duplicate_statements_exact": 1,
+            "sql_ms": 0.41,
+            "wall_ms": 3.43,
+            "latency_ms": {
+              "p50": 3.43,
+              "p95": 3.55,
+              "p99": 3.73
+            },
+            "peak_bytes": 86928,
+            "body_bytes": 63,
+            "runs": 100
+          },
+          {
+            "name": "jobs.apply",
+            "method": "POST",
+            "path": "/api/jobs/1/apply",
+            "actor": "seeker",
+            "expect": 201,
+            "status": 201,
+            "status_ok": true,
+            "queries": 14,
+            "queries_range": [
+              14,
+              14
+            ],
+            "duplicate_statements": 1,
+            "duplicate_statements_exact": 1,
+            "sql_ms": 0.5,
+            "wall_ms": 4.58,
+            "latency_ms": {
+              "p50": 4.58,
+              "p95": 4.94,
+              "p99": 5.29
+            },
+            "peak_bytes": 99568,
+            "body_bytes": 238,
+            "runs": 100
+          },
+          {
+            "name": "companies.store",
+            "method": "POST",
+            "path": "/api/companies",
+            "actor": "employer",
+            "expect": 201,
+            "status": 201,
+            "status_ok": true,
+            "queries": 10,
+            "queries_range": [
+              10,
+              10
+            ],
+            "duplicate_statements": 1,
+            "duplicate_statements_exact": 1,
+            "sql_ms": 0.27,
+            "wall_ms": 3.58,
+            "latency_ms": {
+              "p50": 3.58,
+              "p95": 3.95,
+              "p99": 4.23
+            },
+            "peak_bytes": 91880,
+            "body_bytes": 248,
+            "runs": 100
+          },
+          {
+            "name": "companies.update",
+            "method": "PUT",
+            "path": "/api/companies/1",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 10,
+            "queries_range": [
+              10,
+              10
+            ],
+            "duplicate_statements": 1,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.34,
+            "wall_ms": 3.51,
+            "latency_ms": {
+              "p50": 3.51,
+              "p95": 3.69,
+              "p99": 3.8
+            },
+            "peak_bytes": 92992,
+            "body_bytes": 313,
+            "runs": 100
+          },
+          {
+            "name": "chat.send",
+            "method": "POST",
+            "path": "/api/conversations/1/messages",
+            "actor": "seeker",
+            "expect": 201,
+            "status": 201,
+            "status_ok": true,
+            "queries": 24,
+            "queries_range": [
+              24,
+              24
+            ],
+            "duplicate_statements": 7,
+            "duplicate_statements_exact": 7,
+            "sql_ms": 0.59,
+            "wall_ms": 5.71,
+            "latency_ms": {
+              "p50": 5.71,
+              "p95": 6.01,
+              "p99": 6.1
+            },
+            "peak_bytes": 101640,
+            "body_bytes": 232,
+            "runs": 100
+          },
+          {
+            "name": "chat.start",
+            "method": "POST",
+            "path": "/api/conversations",
+            "actor": "employer",
+            "expect": 201,
+            "status": 201,
+            "status_ok": true,
+            "queries": 37,
+            "queries_range": [
+              37,
+              37
+            ],
+            "duplicate_statements": 12,
+            "duplicate_statements_exact": 11,
+            "sql_ms": 0.89,
+            "wall_ms": 7.68,
+            "latency_ms": {
+              "p50": 7.68,
+              "p95": 8.24,
+              "p99": 10.01
+            },
+            "peak_bytes": 147040,
+            "body_bytes": 583,
+            "runs": 100
+          },
+          {
+            "name": "skills.store",
+            "method": "POST",
+            "path": "/api/skills",
+            "actor": "seeker",
+            "expect": 201,
+            "status": 403,
+            "status_ok": false,
+            "queries": 6,
+            "queries_range": [
+              6,
+              6
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.28,
+            "wall_ms": 2.9,
+            "latency_ms": {
+              "p50": 2.9,
+              "p95": 3.1,
+              "p99": 3.35
+            },
+            "peak_bytes": 165728,
+            "body_bytes": 20983,
+            "runs": 100
+          },
+          {
+            "name": "profile.skills",
+            "method": "POST",
+            "path": "/api/profile/skills",
+            "actor": "seeker",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 18,
+            "queries_range": [
+              18,
+              18
+            ],
+            "duplicate_statements": 7,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.49,
+            "wall_ms": 4.3,
+            "latency_ms": {
+              "p50": 4.3,
+              "p95": 4.59,
+              "p99": 4.78
+            },
+            "peak_bytes": 101928,
+            "body_bytes": 259,
+            "runs": 100
+          },
+          {
+            "name": "alerts.store",
+            "method": "POST",
+            "path": "/api/alerts",
+            "actor": "employer",
+            "expect": 201,
+            "status": 201,
+            "status_ok": true,
+            "queries": 7,
+            "queries_range": [
+              7,
+              7
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.32,
+            "wall_ms": 3.43,
+            "latency_ms": {
+              "p50": 3.43,
+              "p95": 3.68,
+              "p99": 3.95
+            },
+            "peak_bytes": 60528,
+            "body_bytes": 218,
+            "runs": 100
+          },
+          {
+            "name": "alerts.destroy",
+            "method": "DELETE",
+            "path": "/api/alerts/1",
+            "actor": "employer",
+            "expect": 204,
+            "status": 204,
+            "status_ok": true,
+            "queries": 8,
+            "queries_range": [
+              8,
+              8
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.32,
+            "wall_ms": 3.16,
+            "latency_ms": {
+              "p50": 3.16,
+              "p95": 3.41,
+              "p99": 3.69
+            },
+            "peak_bytes": 51336,
+            "body_bytes": 0,
+            "runs": 100
+          },
+          {
+            "name": "auth.register",
+            "method": "POST",
+            "path": "/api/register",
+            "actor": "guest",
+            "expect": 201,
+            "status": 422,
+            "status_ok": false,
+            "queries": 4,
+            "queries_range": [
+              4,
+              4
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.35,
+            "wall_ms": 3.56,
+            "latency_ms": {
+              "p50": 3.56,
+              "p95": 3.81,
+              "p99": 4.01
+            },
+            "peak_bytes": 107648,
+            "body_bytes": 499,
+            "runs": 100
+          },
+          {
+            "name": "auth.login",
+            "method": "POST",
+            "path": "/api/login",
+            "actor": "guest",
+            "expect": 200,
+            "status": 429,
+            "status_ok": false,
+            "queries": 3,
+            "queries_range": [
+              3,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.24,
+            "wall_ms": 2.71,
+            "latency_ms": {
+              "p50": 2.71,
+              "p95": 6.76,
+              "p99": 6.84
+            },
+            "peak_bytes": 114280,
+            "body_bytes": 20128,
+            "runs": 100
+          },
+          {
+            "name": "auth.logout",
+            "method": "POST",
+            "path": "/api/logout",
+            "actor": "seeker",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 8,
+            "queries_range": [
+              8,
+              8
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.39,
+            "wall_ms": 3.37,
+            "latency_ms": {
+              "p50": 3.37,
+              "p95": 3.6,
+              "p99": 3.84
+            },
+            "peak_bytes": 49816,
+            "body_bytes": 37,
+            "runs": 100
+          }
+        ]
+      },
+      "after": {
+        "runtime": {
+          "php": "8.6.0",
+          "sqlite": "3.45.2",
+          "laravel": "13.46.0",
+          "os": "Darwin 27.3.0 arm64",
+          "opcache_cli": false,
+          "jit": "disable",
+          "xdebug": false,
+          "pcov": false,
+          "memory_limit": "256M",
+          "bcrypt_rounds": 4,
+          "frozen_now": "2026-12-01 12:00:00",
+          "app_debug": true,
+          "pinned_drivers": {
+            "cache": "array",
+            "session": "array",
+            "mail": "array",
+            "queue": "sync",
+            "log": "null"
+          }
+        },
+        "dataset": {
+          "users": "b06b7d4979a67a482f01d75eab4b8f7db74cf855",
+          "companies": "96606921df89b41d06321070b7a0b68c08ad6f21",
+          "categories": "b437d531405a9ac00ba24f7cd45fe8b37fd9cd5e",
+          "job_types": "1bd210621370fea0b45bae7b7123ab60134524c8",
+          "skills": "dd8edd19382e9f839af1ef71797f7104077092b2",
+          "job_listings": "589b35ed0248177e3facc39d458477345f7d1c17",
+          "job_skill": "a1a196b1a988f380e9decfe29adfd651ab46c9af",
+          "skill_user": "3778fbb9934a95b15edf47e24b0189f0011cbe4d",
+          "applications": "a574fad178fd4317fe0b3e9934632e2c50b6892e",
+          "conversations": "edf162dd2a781fcd3e4a9e284389cf353d246930",
+          "messages": "193afa6cfe4c5ad9f089b66bd59ef5a85d58d46c",
+          "resume_alerts": "b62038dc5552f13eb683716aa2818be773b7159c",
+          "all": "c8810081d1929c6d0cbadf2a1bbbcc0f9e247d78"
+        },
+        "totals": {
+          "endpoints": 41,
+          "queries": 470,
+          "sql_ms": 45.9,
+          "wall_ms": 230.35,
+          "body_bytes": 383925,
+          "duplicate_statements": 50
+        },
+        "isolation": {
+          "live_database_sha1_unchanged": false,
+          "storage_changes": []
+        },
+        "unexpected_status": [
+          "jobs.destroy -> 409 (expected 200)",
+          "skills.store -> 403 (expected 201)",
+          "auth.register -> 422 (expected 201)",
+          "auth.login -> 429 (expected 200)"
+        ],
+        "endpoints": [
+          {
+            "name": "jobs.index",
+            "method": "GET",
+            "path": "/api/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.67,
+            "wall_ms": 4.04,
+            "latency_ms": {
+              "p50": 4.04,
+              "p95": 4.12,
+              "p99": 4.34
+            },
+            "peak_bytes": 328872,
+            "body_bytes": 17534,
+            "runs": 100
+          },
+          {
+            "name": "jobs.index.page-100",
+            "method": "GET",
+            "path": "/api/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.93,
+            "wall_ms": 4.53,
+            "latency_ms": {
+              "p50": 4.53,
+              "p95": 4.57,
+              "p99": 4.62
+            },
+            "peak_bytes": 361672,
+            "body_bytes": 17487,
+            "runs": 100
+          },
+          {
+            "name": "jobs.index.search",
+            "method": "GET",
+            "path": "/api/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 1.48,
+            "wall_ms": 4.83,
+            "latency_ms": {
+              "p50": 4.83,
+              "p95": 4.9,
+              "p99": 4.95
+            },
+            "peak_bytes": 283480,
+            "body_bytes": 17500,
+            "runs": 100
+          },
+          {
+            "name": "jobs.index.boolean",
+            "method": "GET",
+            "path": "/api/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 4,
+            "queries_range": [
+              4,
+              4
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.92,
+            "wall_ms": 2.06,
+            "latency_ms": {
+              "p50": 2.06,
+              "p95": 2.09,
+              "p99": 2.11
+            },
+            "peak_bytes": 80512,
+            "body_bytes": 566,
+            "runs": 100
+          },
+          {
+            "name": "jobs.index.category",
+            "method": "GET",
+            "path": "/api/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.7,
+            "wall_ms": 3.82,
+            "latency_ms": {
+              "p50": 3.82,
+              "p95": 3.88,
+              "p99": 3.91
+            },
+            "peak_bytes": 281160,
+            "body_bytes": 17465,
+            "runs": 100
+          },
+          {
+            "name": "jobs.index.type",
+            "method": "GET",
+            "path": "/api/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.72,
+            "wall_ms": 4.03,
+            "latency_ms": {
+              "p50": 4.03,
+              "p95": 4.34,
+              "p99": 4.67
+            },
+            "peak_bytes": 315672,
+            "body_bytes": 17392,
+            "runs": 100
+          },
+          {
+            "name": "jobs.index.combined",
+            "method": "GET",
+            "path": "/api/jobs",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 1.43,
+            "wall_ms": 4.86,
+            "latency_ms": {
+              "p50": 4.86,
+              "p95": 5.23,
+              "p99": 5.29
+            },
+            "peak_bytes": 291520,
+            "body_bytes": 16705,
+            "runs": 100
+          },
+          {
+            "name": "jobs.show",
+            "method": "GET",
+            "path": "/api/jobs/junior-product-designer-002b9r",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 10,
+            "queries_range": [
+              10,
+              10
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.3,
+            "wall_ms": 1.84,
+            "latency_ms": {
+              "p50": 1.84,
+              "p95": 2.08,
+              "p99": 2.18
+            },
+            "peak_bytes": 85632,
+            "body_bytes": 1492,
+            "runs": 100
+          },
+          {
+            "name": "companies.index",
+            "method": "GET",
+            "path": "/api/companies",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 5,
+            "queries_range": [
+              5,
+              5
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 8.46,
+            "wall_ms": 9.83,
+            "latency_ms": {
+              "p50": 9.83,
+              "p95": 10.1,
+              "p99": 10.3
+            },
+            "peak_bytes": 89944,
+            "body_bytes": 6473,
+            "runs": 100
+          },
+          {
+            "name": "companies.show",
+            "method": "GET",
+            "path": "/api/companies/atlas-studio-01",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 8,
+            "queries_range": [
+              8,
+              8
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.81,
+            "wall_ms": 8.51,
+            "latency_ms": {
+              "p50": 8.51,
+              "p95": 8.73,
+              "p99": 8.81
+            },
+            "peak_bytes": 789880,
+            "body_bytes": 34052,
+            "runs": 100
+          },
+          {
+            "name": "categories.index",
+            "method": "GET",
+            "path": "/api/categories",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 4,
+            "queries_range": [
+              4,
+              4
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.21,
+            "wall_ms": 0.88,
+            "latency_ms": {
+              "p50": 0.88,
+              "p95": 1.06,
+              "p99": 1.17
+            },
+            "peak_bytes": 41432,
+            "body_bytes": 465,
+            "runs": 100
+          },
+          {
+            "name": "job-types.index",
+            "method": "GET",
+            "path": "/api/job-types",
+            "actor": "guest",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 4,
+            "queries_range": [
+              4,
+              4
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.21,
+            "wall_ms": 0.87,
+            "latency_ms": {
+              "p50": 0.87,
+              "p95": 0.93,
+              "p99": 1.11
+            },
+            "peak_bytes": 40360,
+            "body_bytes": 283,
+            "runs": 100
+          },
+          {
+            "name": "user.employer",
+            "method": "GET",
+            "path": "/api/user",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 8,
+            "queries_range": [
+              8,
+              8
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.26,
+            "wall_ms": 1.84,
+            "latency_ms": {
+              "p50": 1.84,
+              "p95": 2.08,
+              "p99": 2.16
+            },
+            "peak_bytes": 80328,
+            "body_bytes": 925,
+            "runs": 100
+          },
+          {
+            "name": "user.seeker",
+            "method": "GET",
+            "path": "/api/user",
+            "actor": "seeker",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 8,
+            "queries_range": [
+              8,
+              8
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.27,
+            "wall_ms": 2.7,
+            "latency_ms": {
+              "p50": 2.7,
+              "p95": 2.93,
+              "p99": 2.95
+            },
+            "peak_bytes": 98768,
+            "body_bytes": 2078,
+            "runs": 100
+          },
+          {
+            "name": "conversations.index.employer",
+            "method": "GET",
+            "path": "/api/conversations",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 15,
+            "queries_range": [
+              15,
+              15
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 2,
+            "wall_ms": 12.49,
+            "latency_ms": {
+              "p50": 12.49,
+              "p95": 12.97,
+              "p99": 13.05
+            },
+            "peak_bytes": 507952,
+            "body_bytes": 21266,
+            "runs": 100
+          },
+          {
+            "name": "conversations.index.seeker",
+            "method": "GET",
+            "path": "/api/conversations",
+            "actor": "seeker",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 13,
+            "queries_range": [
+              13,
+              13
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 1.21,
+            "wall_ms": 6.3,
+            "latency_ms": {
+              "p50": 6.3,
+              "p95": 6.61,
+              "p99": 6.75
+            },
+            "peak_bytes": 223624,
+            "body_bytes": 7510,
+            "runs": 100
+          },
+          {
+            "name": "conversations.show",
+            "method": "GET",
+            "path": "/api/conversations/1",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 15,
+            "queries_range": [
+              15,
+              15
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.51,
+            "wall_ms": 7.74,
+            "latency_ms": {
+              "p50": 7.74,
+              "p95": 8.06,
+              "p99": 8.28
+            },
+            "peak_bytes": 318880,
+            "body_bytes": 16285,
+            "runs": 100
+          },
+          {
+            "name": "skills.search",
+            "method": "GET",
+            "path": "/api/skills",
+            "actor": "seeker",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 7,
+            "queries_range": [
+              7,
+              7
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.37,
+            "wall_ms": 3.36,
+            "latency_ms": {
+              "p50": 3.36,
+              "p95": 3.59,
+              "p99": 3.69
+            },
+            "peak_bytes": 91888,
+            "body_bytes": 2295,
+            "runs": 100
+          },
+          {
+            "name": "employer.applications",
+            "method": "GET",
+            "path": "/api/employer/applications",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 10,
+            "queries_range": [
+              10,
+              10
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 1.23,
+            "wall_ms": 16.13,
+            "latency_ms": {
+              "p50": 16.13,
+              "p95": 16.45,
+              "p99": 16.79
+            },
+            "peak_bytes": 1286312,
+            "body_bytes": 73093,
+            "runs": 100
+          },
+          {
+            "name": "seeker.applications",
+            "method": "GET",
+            "path": "/api/seeker/applications",
+            "actor": "seeker",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 9,
+            "queries_range": [
+              9,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.46,
+            "wall_ms": 6.21,
+            "latency_ms": {
+              "p50": 6.21,
+              "p95": 6.46,
+              "p99": 6.84
+            },
+            "peak_bytes": 519480,
+            "body_bytes": 25272,
+            "runs": 100
+          },
+          {
+            "name": "candidates.search",
+            "method": "GET",
+            "path": "/api/candidates",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 12,
+            "queries_range": [
+              12,
+              12
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 2.4,
+            "wall_ms": 9.2,
+            "latency_ms": {
+              "p50": 9.2,
+              "p95": 9.56,
+              "p99": 9.75
+            },
+            "peak_bytes": 582248,
+            "body_bytes": 5949,
+            "runs": 100
+          },
+          {
+            "name": "candidates.boolean",
+            "method": "GET",
+            "path": "/api/candidates",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 12,
+            "queries_range": [
+              12,
+              12
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 2.99,
+            "wall_ms": 10.8,
+            "latency_ms": {
+              "p50": 10.8,
+              "p95": 11.17,
+              "p99": 11.57
+            },
+            "peak_bytes": 720752,
+            "body_bytes": 6395,
+            "runs": 100
+          },
+          {
+            "name": "candidates.skills",
+            "method": "GET",
+            "path": "/api/candidates",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 12,
+            "queries_range": [
+              12,
+              12
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 2.52,
+            "wall_ms": 10.1,
+            "latency_ms": {
+              "p50": 10.1,
+              "p95": 10.59,
+              "p99": 10.75
+            },
+            "peak_bytes": 685256,
+            "body_bytes": 7779,
+            "runs": 100
+          },
+          {
+            "name": "candidates.search+skills",
+            "method": "GET",
+            "path": "/api/candidates",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 12,
+            "queries_range": [
+              12,
+              12
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 2.8,
+            "wall_ms": 10.85,
+            "latency_ms": {
+              "p50": 10.85,
+              "p95": 11.31,
+              "p99": 11.5
+            },
+            "peak_bytes": 713304,
+            "body_bytes": 7422,
+            "runs": 100
+          },
+          {
+            "name": "jobs.matches",
+            "method": "GET",
+            "path": "/api/jobs/391/matches",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 17,
+            "queries_range": [
+              17,
+              17
+            ],
+            "duplicate_statements": 1,
+            "duplicate_statements_exact": 1,
+            "sql_ms": 4.31,
+            "wall_ms": 13.27,
+            "latency_ms": {
+              "p50": 13.27,
+              "p95": 13.77,
+              "p99": 13.91
+            },
+            "peak_bytes": 690520,
+            "body_bytes": 11913,
+            "runs": 100
+          },
+          {
+            "name": "alerts.index",
+            "method": "GET",
+            "path": "/api/alerts",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 7,
+            "queries_range": [
+              7,
+              7
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.29,
+            "wall_ms": 3.35,
+            "latency_ms": {
+              "p50": 3.35,
+              "p95": 3.41,
+              "p99": 3.45
+            },
+            "peak_bytes": 90480,
+            "body_bytes": 2166,
+            "runs": 100
+          },
+          {
+            "name": "jobs.store",
+            "method": "POST",
+            "path": "/api/jobs",
+            "actor": "employer",
+            "expect": 201,
+            "status": 201,
+            "status_ok": true,
+            "queries": 30,
+            "queries_range": [
+              30,
+              30
+            ],
+            "duplicate_statements": 9,
+            "duplicate_statements_exact": 2,
+            "sql_ms": 0.97,
+            "wall_ms": 6.29,
+            "latency_ms": {
+              "p50": 6.29,
+              "p95": 6.57,
+              "p99": 6.99
+            },
+            "peak_bytes": 153576,
+            "body_bytes": 1183,
+            "runs": 100
+          },
+          {
+            "name": "jobs.update",
+            "method": "PUT",
+            "path": "/api/jobs/44",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 30,
+            "queries_range": [
+              30,
+              30
+            ],
+            "duplicate_statements": 10,
+            "duplicate_statements_exact": 2,
+            "sql_ms": 0.89,
+            "wall_ms": 6.44,
+            "latency_ms": {
+              "p50": 6.44,
+              "p95": 6.63,
+              "p99": 7.15
+            },
+            "peak_bytes": 162104,
+            "body_bytes": 1179,
+            "runs": 100
+          },
+          {
+            "name": "jobs.destroy",
+            "method": "DELETE",
+            "path": "/api/jobs/1",
+            "actor": "employer",
+            "expect": 200,
+            "status": 409,
+            "status_ok": false,
+            "queries": 14,
+            "queries_range": [
+              14,
+              14
+            ],
+            "duplicate_statements": 1,
+            "duplicate_statements_exact": 1,
+            "sql_ms": 0.42,
+            "wall_ms": 3.53,
+            "latency_ms": {
+              "p50": 3.53,
+              "p95": 3.77,
+              "p99": 3.95
+            },
+            "peak_bytes": 87040,
+            "body_bytes": 63,
+            "runs": 100
+          },
+          {
+            "name": "jobs.apply",
+            "method": "POST",
+            "path": "/api/jobs/1/apply",
+            "actor": "seeker",
+            "expect": 201,
+            "status": 201,
+            "status_ok": true,
+            "queries": 15,
+            "queries_range": [
+              15,
+              15
+            ],
+            "duplicate_statements": 1,
+            "duplicate_statements_exact": 1,
+            "sql_ms": 0.51,
+            "wall_ms": 4.56,
+            "latency_ms": {
+              "p50": 4.56,
+              "p95": 4.81,
+              "p99": 5.01
+            },
+            "peak_bytes": 99400,
+            "body_bytes": 238,
+            "runs": 100
+          },
+          {
+            "name": "companies.store",
+            "method": "POST",
+            "path": "/api/companies",
+            "actor": "employer",
+            "expect": 201,
+            "status": 201,
+            "status_ok": true,
+            "queries": 10,
+            "queries_range": [
+              10,
+              10
+            ],
+            "duplicate_statements": 1,
+            "duplicate_statements_exact": 1,
+            "sql_ms": 0.26,
+            "wall_ms": 3.96,
+            "latency_ms": {
+              "p50": 3.96,
+              "p95": 4.25,
+              "p99": 4.5
+            },
+            "peak_bytes": 91880,
+            "body_bytes": 248,
+            "runs": 100
+          },
+          {
+            "name": "companies.update",
+            "method": "PUT",
+            "path": "/api/companies/1",
+            "actor": "employer",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 10,
+            "queries_range": [
+              10,
+              10
+            ],
+            "duplicate_statements": 1,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.33,
+            "wall_ms": 3.5,
+            "latency_ms": {
+              "p50": 3.5,
+              "p95": 3.69,
+              "p99": 3.93
+            },
+            "peak_bytes": 92992,
+            "body_bytes": 313,
+            "runs": 100
+          },
+          {
+            "name": "chat.send",
+            "method": "POST",
+            "path": "/api/conversations/1/messages",
+            "actor": "seeker",
+            "expect": 201,
+            "status": 201,
+            "status_ok": true,
+            "queries": 24,
+            "queries_range": [
+              24,
+              24
+            ],
+            "duplicate_statements": 7,
+            "duplicate_statements_exact": 7,
+            "sql_ms": 0.6,
+            "wall_ms": 5.75,
+            "latency_ms": {
+              "p50": 5.75,
+              "p95": 6.18,
+              "p99": 6.49
+            },
+            "peak_bytes": 101640,
+            "body_bytes": 232,
+            "runs": 100
+          },
+          {
+            "name": "chat.start",
+            "method": "POST",
+            "path": "/api/conversations",
+            "actor": "employer",
+            "expect": 201,
+            "status": 201,
+            "status_ok": true,
+            "queries": 37,
+            "queries_range": [
+              37,
+              37
+            ],
+            "duplicate_statements": 12,
+            "duplicate_statements_exact": 11,
+            "sql_ms": 0.91,
+            "wall_ms": 7.85,
+            "latency_ms": {
+              "p50": 7.85,
+              "p95": 15.58,
+              "p99": 28.89
+            },
+            "peak_bytes": 147096,
+            "body_bytes": 583,
+            "runs": 100
+          },
+          {
+            "name": "skills.store",
+            "method": "POST",
+            "path": "/api/skills",
+            "actor": "seeker",
+            "expect": 201,
+            "status": 403,
+            "status_ok": false,
+            "queries": 6,
+            "queries_range": [
+              6,
+              6
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.29,
+            "wall_ms": 3.02,
+            "latency_ms": {
+              "p50": 3.02,
+              "p95": 3.19,
+              "p99": 3.39
+            },
+            "peak_bytes": 165728,
+            "body_bytes": 20983,
+            "runs": 100
+          },
+          {
+            "name": "profile.skills",
+            "method": "POST",
+            "path": "/api/profile/skills",
+            "actor": "seeker",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 18,
+            "queries_range": [
+              18,
+              18
+            ],
+            "duplicate_statements": 7,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.66,
+            "wall_ms": 4.72,
+            "latency_ms": {
+              "p50": 4.72,
+              "p95": 5.11,
+              "p99": 5.51
+            },
+            "peak_bytes": 101928,
+            "body_bytes": 259,
+            "runs": 100
+          },
+          {
+            "name": "alerts.store",
+            "method": "POST",
+            "path": "/api/alerts",
+            "actor": "employer",
+            "expect": 201,
+            "status": 201,
+            "status_ok": true,
+            "queries": 7,
+            "queries_range": [
+              7,
+              7
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.32,
+            "wall_ms": 3.43,
+            "latency_ms": {
+              "p50": 3.43,
+              "p95": 3.67,
+              "p99": 3.8
+            },
+            "peak_bytes": 60528,
+            "body_bytes": 218,
+            "runs": 100
+          },
+          {
+            "name": "alerts.destroy",
+            "method": "DELETE",
+            "path": "/api/alerts/1",
+            "actor": "employer",
+            "expect": 204,
+            "status": 204,
+            "status_ok": true,
+            "queries": 8,
+            "queries_range": [
+              8,
+              8
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.32,
+            "wall_ms": 3.18,
+            "latency_ms": {
+              "p50": 3.18,
+              "p95": 3.52,
+              "p99": 3.61
+            },
+            "peak_bytes": 51336,
+            "body_bytes": 0,
+            "runs": 100
+          },
+          {
+            "name": "auth.register",
+            "method": "POST",
+            "path": "/api/register",
+            "actor": "guest",
+            "expect": 201,
+            "status": 422,
+            "status_ok": false,
+            "queries": 4,
+            "queries_range": [
+              4,
+              4
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.35,
+            "wall_ms": 3.57,
+            "latency_ms": {
+              "p50": 3.57,
+              "p95": 3.84,
+              "p99": 4.14
+            },
+            "peak_bytes": 107648,
+            "body_bytes": 499,
+            "runs": 100
+          },
+          {
+            "name": "auth.login",
+            "method": "POST",
+            "path": "/api/login",
+            "actor": "guest",
+            "expect": 200,
+            "status": 429,
+            "status_ok": false,
+            "queries": 3,
+            "queries_range": [
+              3,
+              9
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.23,
+            "wall_ms": 2.69,
+            "latency_ms": {
+              "p50": 2.69,
+              "p95": 6.67,
+              "p99": 6.78
+            },
+            "peak_bytes": 114280,
+            "body_bytes": 20128,
+            "runs": 100
+          },
+          {
+            "name": "auth.logout",
+            "method": "POST",
+            "path": "/api/logout",
+            "actor": "seeker",
+            "expect": 200,
+            "status": 200,
+            "status_ok": true,
+            "queries": 8,
+            "queries_range": [
+              8,
+              8
+            ],
+            "duplicate_statements": 0,
+            "duplicate_statements_exact": 0,
+            "sql_ms": 0.38,
+            "wall_ms": 3.42,
+            "latency_ms": {
+              "p50": 3.42,
+              "p95": 3.71,
+              "p99": 3.89
+            },
+            "peak_bytes": 49816,
+            "body_bytes": 37,
+            "runs": 100
+          }
+        ]
+      }
+    }
+  },
+  "concurrent_http": {
+    "before": {
+      "requests": 96,
+      "parallel": 4,
+      "workers_requested": 4,
+      "elapsed_ms": 589.5,
+      "requests_per_second": 162.85,
+      "latency_ms": {
+        "p50": 18.57,
+        "p95": 58.17,
+        "p99": 141.7
+      },
+      "body_bytes": 692592,
+      "paths": {
+        "/api/v1/public/jobs": {
+          "p50": 20.51,
+          "p95": 47.67,
+          "p99": 129.02
+        },
+        "/api/v1/public/jobs?search=Developer": {
+          "p50": 15.98,
+          "p95": 58.17,
+          "p99": 141.7
+        }
+      },
+      "status_errors": []
+    },
+    "after": {
+      "requests": 96,
+      "parallel": 4,
+      "workers_requested": 4,
+      "elapsed_ms": 583.12,
+      "requests_per_second": 164.63,
+      "latency_ms": {
+        "p50": 19.97,
+        "p95": 33.68,
+        "p99": 137.37
+      },
+      "body_bytes": 710640,
+      "paths": {
+        "/api/v1/public/jobs": {
+          "p50": 20.87,
+          "p95": 28.16,
+          "p99": 97.18
+        },
+        "/api/v1/public/jobs?search=Developer": {
+          "p50": 18.28,
+          "p95": 33.68,
+          "p99": 137.37
+        }
+      },
+      "status_errors": []
+    }
+  }
+}

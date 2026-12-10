@@ -5,55 +5,59 @@ namespace App\Http\Controllers\Candidates;
 use App\Actions\Candidates\InviteCandidate;
 use App\Actions\Candidates\MatchCandidates;
 use App\Actions\Candidates\ViewCandidateProfile;
+use App\Exceptions\ApiProblem;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Candidates\CandidateDirectoryRequest;
 use App\Http\Requests\Candidates\InviteCandidateRequest;
 use App\Http\Requests\Companies\CompanyFilterRequest;
 use App\Http\Requests\Companies\CompanyPageRequest;
-use App\Http\Resources\Candidates\CandidateDirectoryResource;
+use App\Http\Resources\Candidates\CandidateDirectoryPageResource;
+use App\Http\Resources\Candidates\CandidateEmployerResource;
+use App\Http\Resources\Candidates\CandidateInvitationResource;
 use App\Http\Resources\Candidates\CandidateMatchResource;
+use App\Http\Resources\Candidates\CandidatePublicResource;
+use App\Http\Resources\Support\MessageResource;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use App\Queries\Candidates\CandidateDirectory;
 use App\Services\CompanyTeams\CompanyAccess;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class CandidateController extends Controller
 {
-    public function index(CandidateDirectoryRequest $request, CandidateDirectory $directory): JsonResponse
+    public function index(CandidateDirectoryRequest $request, CandidateDirectory $directory): CandidateDirectoryPageResource
     {
         $data = $request->validated();
         $company = $this->company($request->user(), $request->companyId());
         $candidates = $directory->paginate($company, $data, $request->location(), $request->pageNumber())->withQueryString();
 
-        return response()->json($candidates->through(
-            fn (User $candidate) => new CandidateDirectoryResource($candidate, companyId: $company->id),
-        ));
+        return new CandidateDirectoryPageResource($candidates, $company->id);
     }
 
     public function match(CompanyPageRequest $request, string $id, MatchCandidates $match): JsonResponse|CandidateMatchResource
     {
         $matches = $match->handle($request->user(), $id, $request->companyId(), $request->pageNumber());
         if ($matches === null) {
-            return response()->json(['message' => __('jobboard_messages.match_job_forbidden')], 403);
+            return (new MessageResource(__('jobboard_messages.match_job_forbidden')))->response()->setStatusCode(403);
         }
 
         return new CandidateMatchResource($matches);
     }
 
-    public function show(CompanyFilterRequest $request, int $candidate, ViewCandidateProfile $view): CandidateDirectoryResource
+    public function show(CompanyFilterRequest $request, int $candidate, ViewCandidateProfile $view): CandidateEmployerResource
     {
         $actor = $request->user();
         $company = $this->company($actor, $request->companyId());
         $profile = $view($actor, $company, $candidate);
 
-        return new CandidateDirectoryResource($profile, detailed: true, companyId: $company->id);
+        return new CandidateEmployerResource($profile, $company->id);
     }
 
-    public function publicShow(int $candidate, CandidateDirectory $directory): CandidateDirectoryResource
+    public function publicShow(Request $request, int $candidate, CandidateDirectory $directory): CandidatePublicResource
     {
-        return new CandidateDirectoryResource($directory->details(null, $candidate), employer: false, detailed: true);
+        return new CandidatePublicResource($directory->details(null, $candidate, $request->user('sanctum')));
     }
 
     public function invite(InviteCandidateRequest $request, int $candidate, CandidateDirectory $directory, InviteCandidate $invite): JsonResponse
@@ -64,10 +68,9 @@ class CandidateController extends Controller
         $company = $this->company($actor, $request->companyId(), $job);
         abort_unless($company && CompanyAccess::allows($actor, $company, CompanyAccess::JOBS_VIEW, $job->id), 403);
 
-        return response()->json(
-            ['data' => ['candidate_id' => $candidate, 'job_id' => $job->id]],
-            $invite($actor, $company, $job, $candidate) ? 201 : 200,
-        );
+        $sent = $invite($actor, $company, $job, $candidate);
+
+        return (new CandidateInvitationResource($candidate, $job->id))->response()->setStatusCode($sent ? 201 : 200);
     }
 
     private function company(User $user, ?int $companyId, ?JobListing $job = null): ?Company
@@ -78,7 +81,7 @@ class CandidateController extends Controller
 
         $company = $job?->company ?? CompanyAccess::resolve($user, $companyId);
         $allowed = $company && CompanyAccess::allows($user, $company, CompanyAccess::CANDIDATES_SEARCH, $job?->id);
-        abort_unless($allowed || $job !== null, 403, __('jobboard_messages.candidate_search_company_required'));
+        ApiProblem::unless($allowed || $job !== null, 403, 'jobboard_messages.candidate_search_company_required');
 
         return $allowed ? $company : null;
     }

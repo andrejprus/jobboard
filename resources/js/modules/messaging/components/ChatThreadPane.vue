@@ -1,0 +1,182 @@
+<script setup>
+import UiButton from '@/components/ui/UiButton.vue';
+import { useLanguageStore } from '@/stores/language';
+import { computed, nextTick, ref, watch } from 'vue';
+import StateBlock from '@/components/feedback/StateBlock.vue';
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
+import { dateGroups, fileSize, messageTime, safeAttachmentLink, safeAvatar } from '../schemas/chatData';
+
+const props = defineProps({
+    partner: { type: Object, required: true },
+    messages: { type: Array, required: true },
+    userId: Number,
+    jobTitle: String,
+    desktop: Boolean,
+    selected: Number,
+    older: Number,
+    loading: Boolean,
+    earlierLoading: Boolean,
+    error: String,
+    earlierError: String,
+    contextAvailable: Boolean,
+    reportsAvailable: Boolean,
+    threadRevision: Number,
+    outboundRevision: Number,
+    inbox: Object,
+    loadEarlier: { type: Function, required: true },
+});
+const emit = defineEmits(['report', 'context', 'retry']);
+const feed = ref(null);
+const newMessages = ref(false);
+const restoring = ref(false);
+const received = ref(0);
+const language = useLanguageStore();
+const { text: uiText } = language;
+const groups = computed(() => dateGroups(props.messages, language.current));
+
+const own = (message) => Number(props.userId) === Number(message.sender_id);
+const attachments = (message) => (message.attachments ?? []).filter((item) => safeAttachmentLink(item.download_url));
+
+function nearBottom() {
+    const element = feed.value;
+    return !element || element.scrollHeight - element.scrollTop - element.clientHeight <= 96;
+}
+
+function bottom() {
+    if (feed.value) feed.value.scrollTop = feed.value.scrollHeight;
+    newMessages.value = false;
+}
+
+async function earlier() {
+    const element = feed.value;
+    if (!element || restoring.value || props.earlierLoading || props.older == null) return;
+    const revision = props.threadRevision;
+    const top = element.getBoundingClientRect().top;
+    const visible = [...element.querySelectorAll('[data-message-id]')].find((item) => item.getBoundingClientRect().bottom > top);
+    const offset = visible?.getBoundingClientRect().top;
+    const height = element.scrollHeight;
+    const scrollTop = element.scrollTop;
+    const focused = document.activeElement?.matches('[data-test="older-messages"]');
+    restoring.value = true;
+    try {
+        if (await props.loadEarlier()) {
+            await nextTick();
+            if (element === feed.value && revision === props.threadRevision) {
+                if (visible?.isConnected && offset != null) {
+                    element.scrollTop += visible.getBoundingClientRect().top - offset;
+                } else {
+                    element.scrollTop = scrollTop + (element.scrollHeight - height);
+                }
+                if (focused && !element.querySelector('[data-test="older-messages"]')) element.focus({ preventScroll: true });
+            }
+        }
+    } finally {
+        restoring.value = false;
+    }
+}
+
+function scrolled() {
+    const element = feed.value;
+    if (!element || restoring.value) return;
+    if (nearBottom()) newMessages.value = false;
+    if (!props.earlierError && element.scrollHeight > element.clientHeight && element.scrollTop <= 24) earlier();
+}
+
+watch(() => props.threadRevision, () => {
+    newMessages.value = false;
+    received.value = 0;
+});
+watch(() => props.messages, async (messages, previous) => {
+    if (!messages.length || restoring.value) return;
+    const follow = !previous.length || nearBottom();
+    const last = previous.at(-1)?.id;
+    if (last == null || messages.at(-1)?.id > last) {
+        await nextTick();
+        if (follow) bottom();
+        else newMessages.value = true;
+    }
+    if (last != null) {
+        const known = new Set(previous.map((message) => message.id));
+        const incoming = messages.filter((message) => message.id > previous[0].id && !own(message) && !known.has(message.id));
+        received.value += incoming.length;
+    }
+});
+watch(() => props.outboundRevision, async () => {
+    await nextTick();
+    bottom();
+});
+
+</script>
+
+<template>
+    <section class="flex min-h-0 min-w-0 flex-col bg-canvas" aria-labelledby="chat-thread-heading" data-test="chat-thread">
+        <header class="flex min-w-0 shrink-0 items-center gap-2 border-b border-subtle bg-surface px-3 py-3 sm:px-4">
+            <RouterLink v-if="!desktop" :to="inbox" class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-secondary hover:bg-surface-muted"
+                :aria-label="uiText('messages.ui.back-to-conversations')" data-test="chat-back"><UiIcon name="back" size="button" /></RouterLink>
+            <UiAvatar v-if="selected" :name="partner.name || uiText('messages.contact')" :src="safeAvatar(partner.avatar_url ?? partner.avatar)" size="sm" decorative />
+            <div class="min-w-0 flex-1">
+                <component :is="desktop ? 'h2' : 'h1'" id="chat-thread-heading" tabindex="-1" class="wrap-anywhere font-semibold text-strong" data-test="chat-partner">
+                    {{ partner.name || uiText('messages.conversation') }}
+                </component>
+                <p v-if="jobTitle" class="wrap-anywhere text-sm text-secondary">{{ jobTitle }}</p>
+            </div>
+            <button v-if="!desktop && contextAvailable" type="button"
+                class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-secondary hover:bg-surface-muted"
+                :aria-label="uiText('messages.ui.conversation-details')" data-test="chat-context-toggle" @click="emit('context')"><UiIcon name="info" size="button" /></button>
+        </header>
+
+        <StateBlock v-if="loading" class="m-auto" state="loading" :title="uiText('messages.ui.loading-messages')" />
+        <StateBlock v-else-if="error" class="m-auto" state="error" :message="error"
+            :action-label="selected ? uiText('jobs.search.retry') : undefined" @action="emit('retry')" />
+        <template v-else>
+            <p class="sr-only" role="status">{{ received ? uiText('messages.newInConversation', undefined, { count: received }) : '' }}</p>
+            <div ref="feed" class="chat-feed min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-3 sm:p-4"
+                role="region" :aria-label="uiText('messages.ui.message-history')" tabindex="0" data-test="chat-feed" @scroll.passive="scrolled">
+                <div v-if="older != null" class="text-center">
+                    <UiButton type="button" variant="secondary"
+                        :aria-disabled="earlierLoading || undefined" data-test="older-messages" @click="earlier">
+                        <UiIcon name="refresh" size="button" />
+                        {{ earlierLoading ? uiText('messages.ui.loading-earlier-messages') : uiText('messages.ui.load-earlier-messages') }}
+                    </UiButton>
+                    <p v-if="earlierError" class="mt-1 text-sm text-danger" role="alert">{{ earlierError }}</p>
+                </div>
+                <p v-if="!messages.length" class="py-6 text-center text-sm text-secondary">{{ uiText('messages.thread.empty') }}</p>
+                <section v-for="group in groups" :key="group.date" :aria-label="group.date || uiText('messages.history.earlier')" class="space-y-2">
+                    <h3 class="py-1 text-center text-meta font-medium text-muted" data-test="message-date">{{ group.date || uiText('messages.history.earlier') }}</h3>
+                    <ol class="space-y-2">
+                        <li v-for="message in group.messages" :key="message.id" class="flex min-w-0"
+                            :class="own(message) ? 'justify-end' : 'justify-start'" data-test="message" :data-message-id="message.id">
+                            <div class="min-w-0 chat-bubble space-y-2 rounded-xl border border-subtle px-3 py-2"
+                                :class="own(message) ? 'bg-info-surface' : 'bg-surface'">
+                                <span class="sr-only">{{ own(message) ? uiText('messages.ui.you') : (message.sender?.name || partner.name || uiText('messages.contact')) }}</span>
+                                <p v-if="message.content" class="wrap-anywhere whitespace-pre-wrap text-sm text-strong">{{ message.content }}</p>
+                                <ul v-if="attachments(message).length" :aria-label="uiText('messages.ui.attachments')" class="space-y-1">
+                                    <li v-for="item in attachments(message)" :key="item.id">
+                                        <a :href="safeAttachmentLink(item.download_url)" download
+                                            class="flex min-h-11 min-w-0 items-center gap-2 rounded-md border border-subtle bg-surface px-2 text-sm text-info underline">
+                                            <UiIcon name="download" size="button" class="shrink-0" />
+                                            <span class="min-w-0 wrap-anywhere">{{ item.name || uiText('messages.attachment') }}</span>
+                                            <span v-if="item.size_bytes != null" class="shrink-0 text-xs text-secondary">{{ fileSize(item.size_bytes) }}</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                                <div class="flex flex-wrap items-center justify-between gap-x-3">
+                                    <time :datetime="message.created_at" class="text-xs text-muted">{{ messageTime(message.created_at) }}</time>
+                                    <button v-if="reportsAvailable && !own(message)" type="button" class="min-h-8 rounded px-1 text-xs text-secondary underline hover:bg-surface-muted"
+                                        :aria-label="uiText('messages.ui.report-message')" @click="emit('report', message.id)">{{ uiText('messages.ui.report') }}</button>
+                                </div>
+                            </div>
+                        </li>
+                    </ol>
+                </section>
+            </div>
+            <div v-if="newMessages" class="flex shrink-0 justify-center border-t border-subtle p-1">
+                <UiButton type="button" variant="secondary" @click="bottom">
+                    {{ uiText('messages.ui.go-to-new-messages') }}
+                </UiButton>
+            </div>
+            <slot />
+        </template>
+    </section>
+</template>

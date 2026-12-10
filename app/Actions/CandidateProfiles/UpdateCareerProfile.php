@@ -2,6 +2,7 @@
 
 namespace App\Actions\CandidateProfiles;
 
+use App\Actions\Localization\UpdatePreferredLocale;
 use App\Models\CandidateProfiles\Profile;
 use App\Models\Users\User;
 use App\Rules\CandidateProfiles\ProfileTaxonomy;
@@ -9,9 +10,11 @@ use Illuminate\Support\Facades\DB;
 
 final class UpdateCareerProfile
 {
-    public function __invoke(User $user, array $changes): Profile
+    public function __construct(private readonly UpdatePreferredLocale $updateLocale) {}
+
+    public function __invoke(User $user, array $changes, ?string $preferredLocale = null): Profile
     {
-        return DB::transaction(function () use ($user, $changes) {
+        $profile = DB::transaction(function () use ($user, $changes, $preferredLocale) {
             $user = User::query()->lockForUpdate()->findOrFail($user->id);
             abort_unless($user->isSeeker() && ! $user->isBlocked(), 403);
             $profile = Profile::query()->lockForUpdate()->firstOrCreate(['user_id' => $user->id], ['data' => []]);
@@ -23,8 +26,17 @@ final class UpdateCareerProfile
 
             $profile->data = ProfileTaxonomy::withLocation(array_replace($data, $changes), $changes, $data);
             $profile->save();
+            if ($preferredLocale !== null) {
+                ($this->updateLocale)($user, $preferredLocale);
+            }
 
             return $profile;
         }, attempts: 3);
+
+        if ($preferredLocale !== null) {
+            $user->preferred_locale = $preferredLocale;
+        }
+
+        return $profile;
     }
 }

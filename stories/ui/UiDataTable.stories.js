@@ -64,6 +64,14 @@ export const Paginated = {
 };
 export const Empty = { args: { rows: [] } };
 export const Loading = { args: { loading: true } };
+export const InteractionDisabled = {
+    args: { disabled: true, lastPage: 2, total: 3 },
+    play: async ({ canvas }) => {
+        await expect(canvas.getByRole('button', { name: 'Applications' })).toBeDisabled();
+        await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
+        await expect(canvas.getByText('Backend developer')).toBeVisible();
+    },
+};
 export const Error = {
     args: { error: 'Could not load vacancies. Check your connection and try again.', onRetry: fn() },
     play: async ({ args, canvas, userEvent }) => {

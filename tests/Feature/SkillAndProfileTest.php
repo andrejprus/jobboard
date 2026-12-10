@@ -80,6 +80,46 @@ class SkillAndProfileTest extends TestCase
         $this->assertSame(0, $seeker->skills()->count());
     }
 
+    public function test_update_skills_keeps_selected_details_and_only_removes_the_callers_excluded_skill_entries(): void
+    {
+        $seeker = $this->seeker();
+        $other = $this->seeker();
+        $selected = Skill::factory()->create(['name' => 'PHP']);
+        $removed = Skill::factory()->create(['name' => 'Vue']);
+        $removedLegacy = Skill::factory()->create(['name' => 'Go']);
+        $seeker->skills()->attach([$selected->id, $removed->id, $removedLegacy->id]);
+        $other->skills()->attach($removed);
+
+        $details = ['skill_id' => (string) $selected->id, 'proficiency' => 'Senior', 'years' => 6];
+        $keptEntry = $seeker->careerEntries()->create(['type' => 'skill', 'data' => $details]);
+        $removedEntry = $seeker->careerEntries()->create(['type' => 'skill', 'data' => ['skill_id' => $removed->id]]);
+        $removedLegacyEntry = $seeker->careerEntries()->create(['type' => 'skill', 'data' => ['skill_id' => (string) $removedLegacy->id]]);
+        $experience = $seeker->careerEntries()->create(['type' => 'work', 'data' => ['position' => 'Engineer', 'skill_ids' => [$removed->id]]]);
+        $foreignEntry = $other->careerEntries()->create(['type' => 'skill', 'data' => ['skill_id' => $removed->id]]);
+
+        Sanctum::actingAs($seeker);
+        $this->postJson('/api/profile/skills', ['skills' => [$selected->id]])
+            ->assertOk()->assertExactJson([
+                'message' => 'Skills updated successfully.',
+                'skills' => [['id' => $selected->id, 'name' => 'PHP']],
+            ]);
+
+        $this->assertSame($details, $keptEntry->fresh()->data);
+        $this->assertNull($removedEntry->fresh());
+        $this->assertNull($removedLegacyEntry->fresh());
+        $this->assertNotNull($experience->fresh());
+        $this->assertNotNull($foreignEntry->fresh());
+        $this->assertSame([$removed->id], $other->skills()->pluck('skills.id')->all());
+        $this->assertSame([$selected->id], $seeker->skills()->pluck('skills.id')->all());
+        $this->getJson('/api/v1/candidate/profile/entries?type=skill')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $keptEntry->id);
+
+        $this->postJson('/api/profile/skills', ['skills' => []])->assertOk()->assertJsonPath('skills', []);
+        $this->assertNull($keptEntry->fresh());
+        $this->assertNotNull($experience->fresh());
+        $this->assertNotNull($foreignEntry->fresh());
+    }
+
     public function test_update_skills_validates_input(): void
     {
         $seeker = $this->seeker();

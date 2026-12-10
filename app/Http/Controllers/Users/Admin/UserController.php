@@ -21,6 +21,8 @@ use App\Http\Requests\Users\UserAdminAction;
 use App\Http\Resources\Users\Admin\UserAdminDetailResource;
 use App\Http\Resources\Users\Admin\UserAdminResource;
 use App\Http\Resources\Users\Admin\UserCatalogCsv;
+use App\Http\Resources\Users\DeletionReceiptResource;
+use App\Http\Resources\Users\PrivacyRequestResource;
 use App\Models\Users\User;
 use App\Queries\Users\AdminUserDetails;
 use App\Services\Users\AdminUsers;
@@ -51,14 +53,14 @@ final class UserController
         NotifyUser $notify,
     ): UserAdminDetailResource {
         $actor = $request->user();
-        $data = $request->validated();
+        $data = $request->operationData();
         match (UserAdminOperation::from($data['action'])) {
             UserAdminOperation::Block => $block->handle($actor, $user, $data['reason']),
             UserAdminOperation::Unblock => $unblock->handle($actor, $user),
             UserAdminOperation::ChangeRole => $role->handle($actor, $user, Cabinet::from($data['role']),
                 isset($data['admin_level']) ? AdminLevel::from($data['admin_level']) : null),
             UserAdminOperation::RevokeSessions => $revoke->handle($actor, $user),
-            UserAdminOperation::Notify => $notify->handle($actor, $user, $data['title'], $data['message'], $data['notification_key'] ?? null),
+            UserAdminOperation::Notify => $notify->handle($actor, $user, $data['title'], $data['message'], $data['notification_key'] ?? null, $data['message_document'] ?? null),
         };
 
         return new UserAdminDetailResource($details($user));
@@ -75,20 +77,18 @@ final class UserController
         );
     }
 
-    public function resolvePrivacy(ResolvePrivacyRequest $request, int $privacyRequest, ReviewPrivacyRequest $privacy): JsonResponse
+    public function resolvePrivacy(ResolvePrivacyRequest $request, int $privacyRequest, ReviewPrivacyRequest $privacy): PrivacyRequestResource
     {
         $data = $request->validated();
         $entry = $privacy->handle($request->user(), $privacyRequest, PrivacyRequestStatus::from($data['status']), $data['note']);
 
-        return response()->json(['data' => $entry]);
+        return new PrivacyRequestResource($entry);
     }
 
     public function executeDeletion(SensitiveAccessRequest $request, int $privacyRequest, DeleteCandidateAccount $delete): JsonResponse
     {
         $receipt = $delete->handle($request->user(), $privacyRequest, $request->validated('justification'));
 
-        return response()->json(['data' => [
-            'id' => $receipt->id, 'kind' => $receipt->kind->value, 'status' => $receipt->status->value,
-        ]])->header('Cache-Control', 'no-store');
+        return (new DeletionReceiptResource($receipt))->response()->header('Cache-Control', 'no-store');
     }
 }

@@ -5,6 +5,7 @@ namespace App\Actions\Users;
 use App\Data\Users\PrivacyRequestReceipt;
 use App\Enums\Users\PrivacyRequestKind;
 use App\Enums\Users\PrivacyRequestStatus;
+use App\Exceptions\ApiProblem;
 use App\Models\Resumes\Resume;
 use App\Models\Resumes\ResumeVersion;
 use App\Models\Users\User;
@@ -34,16 +35,16 @@ final readonly class DeleteCandidateAccount
             if ($review->status === PrivacyRequestStatus::Completed->value) {
                 return $receipt;
             }
-            abort_unless($review->status === PrivacyRequestStatus::Approved->value, 409, __('admin_validation.deletion_requires_approval'));
+            ApiProblem::unless($review->status === PrivacyRequestStatus::Approved->value, 409, 'admin_validation.deletion_requires_approval');
 
             $account = User::query()->lockForUpdate()->findOrFail($review->user_id);
-            abort_unless($account->isSeeker(), 409, __('admin_validation.deletion_requires_candidate'));
+            ApiProblem::unless($account->isSeeker(), 409, 'admin_validation.deletion_requires_candidate');
 
             $now = now();
             $claimed = $request->where('status', PrivacyRequestStatus::Approved->value)->update([
                 'status' => PrivacyRequestStatus::Completed->value, 'updated_at' => $now,
             ]);
-            abort_unless($claimed === 1, 409, __('admin_validation.privacy_request_already_resolved'));
+            ApiProblem::unless($claimed === 1, 409, 'admin_validation.privacy_request_already_resolved');
             if ($account->account_deleted_at !== null) {
                 return $receipt;
             }
@@ -57,6 +58,8 @@ final readonly class DeleteCandidateAccount
                 'password' => Str::random(48), 'remember_token' => null, 'email_verified_at' => null,
                 'first_name' => null, 'last_name' => null, 'preferred_locale' => null, 'country_code' => null,
                 'marketing_opt_in' => false, 'terms_accepted_at' => null, 'last_login_at' => null,
+                'two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_last_step' => null,
+                'two_factor_confirmed_at' => null, 'two_factor_version' => null,
                 'blocked_at' => $account->blocked_at ?? $now, 'blocked_reason' => null, 'account_deleted_at' => $now,
             ])->save();
             $this->audit->recordSensitive('user.account_deleted', $account, $justification, [
@@ -77,6 +80,8 @@ final readonly class DeleteCandidateAccount
         foreach (['candidate_favorites', 'candidate_saved_searches', 'cabinet_notifications', 'candidate_activity_events', 'resume_write_requests'] as $table) {
             DB::table($table)->where('user_id', $account->id)->delete();
         }
+
+        DB::table('application_write_requests')->whereIn('application_id', $account->applications()->select('id'))->delete();
 
         $resumes = Resume::withTrashed()->where('user_id', $account->id)->select('id');
         $versions = ResumeVersion::query()->whereIn('resume_id', $resumes)->select('id');

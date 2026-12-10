@@ -1,9 +1,12 @@
+import '@fontsource-variable/inter/standard.css';
 import { setup } from '@storybook/vue3-vite';
 import { createPinia } from 'pinia';
+import { seedInterfaceMessages } from '../resources/js/localization/messages';
+import english from '../resources/js/localization/locales/en.json';
 import './stories.css';
-import '../resources/js/components/ui/library/ui.css';
-import '../resources/js/components/forms/forms.css';
+import '../resources/scss/app.scss';
 
+seedInterfaceMessages(english);
 setup((app) => app.use(createPinia()));
 
 const viewports = {

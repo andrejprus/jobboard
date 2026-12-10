@@ -3,10 +3,16 @@
 namespace App\Models\Companies;
 
 use App\Services\ContentManagement\RichTextDocument;
+use Database\Factories\Companies\CompanyProfileFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CompanyProfile extends Model
 {
+    /** @use HasFactory<CompanyProfileFactory> */
+    use HasFactory;
+
     protected $primaryKey = 'company_id';
 
     public $incrementing = false;
@@ -15,7 +21,8 @@ class CompanyProfile extends Model
         'legal_name', 'registration_number', 'vat_number', 'country', 'country_code', 'region_id', 'city_id', 'legal_address', 'office_address',
         'industry', 'size', 'employee_count', 'founded_year', 'phone', 'email', 'social_links',
         'cover_url', 'office_photos', 'history', 'mission', 'culture', 'work_conditions',
-        'benefits', 'development', 'hiring_process',
+        'benefits', 'development', 'hiring_process', 'short_description', 'industry_id', 'public_address',
+        'postal_code', 'public_email', 'public_phone', 'linkedin_url', 'facebook_url', 'company_languages',
     ];
 
     public const NARRATIVE_DOCUMENTS = [
@@ -31,6 +38,7 @@ class CompanyProfile extends Model
     {
         return [
             'social_links' => 'array', 'office_photos' => 'array', 'employee_count' => 'integer', 'founded_year' => 'integer',
+            'company_languages' => 'array', 'media' => 'array', 'industry_id' => 'integer',
             'description_document' => 'array',
             'history_document' => 'array',
             'mission_document' => 'array',
@@ -42,10 +50,19 @@ class CompanyProfile extends Model
         ];
     }
 
+    /** @return BelongsTo<Company, $this> */
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
     public function descriptionDocumentMatching(?string $description): ?array
     {
-        $document = $this->getAttribute('description_document');
+        return self::matchingDescriptionDocument($this->getAttribute('description_document'), $description);
+    }
 
+    public static function matchingDescriptionDocument(mixed $document, ?string $description): ?array
+    {
         return is_array($document) && trim(RichTextDocument::plain($document)) === $description ? $document : null;
     }
 }

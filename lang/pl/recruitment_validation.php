@@ -2,6 +2,7 @@
 
 return [
     'pipeline' => [
+        'closing_reason' => 'Wybierz aktywny powód dla zamkniętego lub odrzuconego zgłoszenia.',
         'first_stage' => 'Na pierwszym etapie zgłoszenie musi mieć status „Wysłane”.',
         'stage_in_use' => 'Przed usunięciem etapu przenieś z niego wszystkich kandydatów.',
         'unknown_stage' => 'Wybierz etap skonfigurowany dla tej firmy.',
@@ -25,6 +26,10 @@ return [
         'candidate_visibility' => 'Kandydat nie udostępnił tego profilu firmie.',
     ],
     'team' => [
+        'department' => 'Ten dział jest niedostępny w wybranej firmie.',
+        'pending_invitation' => 'To konto ma już aktywne zaproszenie.',
+        'invitation_unavailable' => 'To zaproszenie jest już niedostępne.',
+        'transfer_target' => 'Wybierz aktywnego administratora ze zweryfikowanym adresem e-mail.',
         'employer_email' => 'Podaj adres e-mail innego aktywnego konta pracodawcy.',
         'duplicate_member' => 'To konto już należy do zespołu firmy.',
         'permissions' => 'Nie masz prawa przekazać tych uprawnień.',

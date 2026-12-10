@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Messaging;
 
+use App\Http\Resources\Support\MessageResource;
 use App\Models\Messaging\Conversation;
 use App\Rules\Fields;
 use App\Services\Messaging\ChatAccess;
@@ -28,7 +29,8 @@ class ConversationRequest extends FormRequest
         $actor = $this->user();
         $company = ChatAccess::selectedCompany($actor, isset($validated['company_id']) ? (int) $validated['company_id'] : null);
         if (! ChatAccess::permits($actor, $conversation, $company)) {
-            throw new HttpResponseException(response()->json(['message' => __('jobboard_messages.conversation_forbidden')], 403));
+            throw new HttpResponseException((new MessageResource(__('jobboard_messages.conversation_forbidden')))
+                ->response($this)->setStatusCode(403));
         }
 
         $this->companyId = $company?->id;

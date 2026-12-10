@@ -2,6 +2,8 @@
 
 namespace App\Models\Geography;
 
+use Database\Factories\Geography\CountryFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
@@ -9,6 +11,9 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 /** @property string $name */
 class Country extends Model
 {
+    /** @use HasFactory<CountryFactory> */
+    use HasFactory;
+
     protected $guarded = ['id'];
 
     protected function casts(): array

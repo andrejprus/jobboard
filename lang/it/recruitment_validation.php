@@ -2,6 +2,7 @@
 
 return [
     'pipeline' => [
+        'closing_reason' => 'Seleziona un motivo attivo per una candidatura chiusa o rifiutata.',
         'first_stage' => 'La prima fase deve usare lo stato «Inviata» per la candidatura.',
         'stage_in_use' => 'Sposta tutte le candidature presenti in una fase prima di rimuoverla.',
         'unknown_stage' => 'Scegli una fase configurata per questa azienda.',
@@ -25,6 +26,10 @@ return [
         'candidate_visibility' => 'La persona candidata non ha concesso all’azienda l’accesso a questo profilo.',
     ],
     'team' => [
+        'department' => 'Il reparto non è disponibile nell’azienda selezionata.',
+        'pending_invitation' => 'Per questo account esiste già un invito attivo.',
+        'invitation_unavailable' => 'Questo invito non è più disponibile.',
+        'transfer_target' => 'Scegli un amministratore attivo con indirizzo email verificato.',
         'employer_email' => 'Usa l’indirizzo e-mail di un altro account aziendale attivo.',
         'duplicate_member' => 'Questo account fa già parte del team aziendale.',
         'permissions' => 'Non puoi delegare queste autorizzazioni.',

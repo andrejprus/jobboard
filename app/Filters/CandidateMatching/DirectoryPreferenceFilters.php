@@ -3,6 +3,7 @@
 namespace App\Filters\CandidateMatching;
 
 use App\Services\CandidateProfiles\WorkPreferences;
+use App\Support\MinorUnits;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -12,7 +13,7 @@ final class DirectoryPreferenceFilters
     public static function apply(Builder $candidates, array $filters): void
     {
         if (! isset($filters['relocate']) && ! isset($filters['work_format'])
-            && ! isset($filters['available_by']) && ! isset($filters['salary_max'])) {
+            && ! isset($filters['available_by']) && ! isset($filters['salary_max']) && ! isset($filters['employment_type_id'])) {
             return;
         }
 
@@ -31,13 +32,23 @@ final class DirectoryPreferenceFilters
                 $available = self::value('availability_date', 'available_from');
                 $profile->whereRaw("$available <= ?", [$filters['available_by']]);
             }
+            if (isset($filters['employment_type_id'])) {
+                $employmentTypes = self::value('preferred_employment_types', 'job_type_ids');
+                $profile->whereRaw("exists (select 1 from json_each($employmentTypes) where CAST(json_each.value AS INTEGER) = ?)", [(int) $filters['employment_type_id']]);
+            }
             if (isset($filters['salary_max'])) {
-                $minimum = self::value('expected_salary_min', 'minimum_salary');
+                $budget = MinorUnits::of($filters['salary_max'], $filters['currency'] ?? null);
+                if ($budget === null) {
+                    $profile->whereRaw('0 = 1');
+
+                    return;
+                }
                 $currency = self::value('expected_salary_currency', 'currency');
                 $period = self::value('expected_salary_period', 'salary_period');
+                $canonical = $filters['salary_period'] ?? 'monthly';
                 $profile->whereRaw("upper($currency) = ?", [strtoupper($filters['currency'])])
-                    ->whereRaw("$period in (?, ?)", ['month', WorkPreferences::LEGACY_PERIODS['month']])
-                    ->whereRaw("cast($minimum as numeric) <= cast(? as numeric)", [$filters['salary_max']]);
+                    ->whereRaw("$period in (?, ?)", [$canonical, array_search($canonical, WorkPreferences::LEGACY_PERIODS, true)])
+                    ->where('candidate_profiles.expected_salary_min_minor', '<=', $budget);
             }
         });
     }

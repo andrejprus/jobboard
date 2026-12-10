@@ -1,10 +1,11 @@
 <script setup>
-import { ref, watch } from 'vue';
-import { errorMessage } from '@/services/api';
+import { computed, ref, watch } from 'vue';
+import { errorMessage } from '@/localization/apiErrors';
 import { fieldProps, useFormControl } from './formContext';
 import { fetchReferenceOptions } from './formCatalog';
 import FormSelect from './FormSelect.vue';
 import FormError from './FormError.vue';
+import { useLanguageStore } from '@/stores/language';
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps({
@@ -12,16 +13,29 @@ const props = defineProps({
     options: Array,
     locale: String,
     valueKey: { type: String, default: 'code' },
-    placeholder: { type: String, default: 'Select language' },
+    placeholder: String,
+    allowLegacy: { type: Boolean, default: true },
 });
+const language = useLanguageStore();
 const model = defineModel();
 const control = useFormControl(props);
 const { id, loading } = control;
 const choices = ref([]);
 const pending = ref(false);
 const error = ref('');
+const locale = computed(() => props.locale || language.current);
+const optionsWithSelection = computed(() => {
+    const options = props.options ?? choices.value;
+    const value = model.value;
+    if (props.options || !props.allowLegacy || value == null || value === ''
+        || options.some((option) => String(option.value) === String(value))) {
+        return options;
+    }
 
-watch(() => [props.options, props.locale, props.valueKey], async (_, __, onCleanup) => {
+    return [...options, { value, label: String(value), disabled: true }];
+});
+
+watch(() => [props.options, locale.value, props.valueKey], async (_, __, onCleanup) => {
     error.value = '';
     if (props.options) {
         choices.value = [];
@@ -33,11 +47,11 @@ watch(() => [props.options, props.locale, props.valueKey], async (_, __, onClean
     pending.value = true;
     try {
         const options = await fetchReferenceOptions('languages', {
-            locale: props.locale, valueKey: props.valueKey, signal: controller.signal,
+            locale: locale.value, valueKey: props.valueKey, signal: controller.signal,
         });
         if (!controller.signal.aborted) choices.value = options;
     } catch (reason) {
-        if (!controller.signal.aborted) error.value = errorMessage(reason, 'Languages could not be loaded.');
+        if (!controller.signal.aborted) error.value = errorMessage(reason, language.text('components.languages.loadError'));
     } finally {
         if (!controller.signal.aborted) pending.value = false;
     }
@@ -47,7 +61,7 @@ watch(() => [props.options, props.locale, props.valueKey], async (_, __, onClean
 <template>
     <div class="form-stack">
         <FormSelect v-model="model" v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-language-error` : undefined }) }"
-            :options="options ?? choices" :loading="loading || pending" :placeholder="placeholder">
+            :options="optionsWithSelection" :loading="loading || pending" :placeholder="placeholder ?? language.text('common.selectLanguage')">
             <template v-if="$slots.options" #options><slot name="options" /></template>
         </FormSelect>
         <FormError v-if="error" :id="`${id}-language-error`" :messages="error" />

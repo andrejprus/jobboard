@@ -2,6 +2,8 @@
 
 namespace App\Actions\Jobs;
 
+use App\Enums\Jobs\JobCommand;
+
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use App\Services\Jobs\JobWrites;
@@ -12,6 +14,6 @@ final readonly class CloseJob
 
     public function handle(JobListing $job, User $actor): JobListing
     {
-        return $this->writes->transition($job, $actor, JobWrites::fillClosedState(...));
+        return $this->writes->transition($job, $actor, JobCommand::Close, JobWrites::fillClosedState(...));
     }
 }

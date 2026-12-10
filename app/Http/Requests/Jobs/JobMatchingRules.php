@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Jobs;
 
 use App\Rules\Fields;
+use App\Rules\ValidCurrencyAmount;
 use App\Rules\ValidCurrencyCode;
 use SanderMuller\FluentValidation\FluentRule;
 
@@ -18,7 +19,7 @@ final class JobMatchingRules
                 'education_level', 'language', 'language_level',
             ])->nullable()->children([
                 'minimum_experience_years' => FluentRule::numeric()->nullable()->between(0, 100),
-                'maximum_salary' => FluentRule::numeric()->nullable()->between(0, 1000000000),
+                'maximum_salary' => FluentRule::field()->nullable()->rule(new ValidCurrencyAmount('matching_requirements.salary_currency')),
                 'salary_currency' => FluentRule::field()->requiredWith('matching_requirements.maximum_salary')
                     ->nullable()->rule(new ValidCurrencyCode(allowLowercase: true)),
                 'salary_period' => FluentRule::field()->requiredWith('matching_requirements.maximum_salary')

@@ -13,7 +13,7 @@ class MigrationTest extends TestCase
     private const TABLES = [
         'users', 'password_reset_tokens', 'sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs',
         'companies', 'categories', 'job_types', 'job_listings', 'applications', 'personal_access_tokens',
-        'resume_alerts', 'skills', 'skill_user', 'job_skill', 'conversations', 'messages',
+        'resume_alerts', 'skills', 'skill_synonyms', 'skill_user', 'job_skill', 'conversations', 'messages',
     ];
 
     public function test_all_migrations_roll_back_and_run_again(): void

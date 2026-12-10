@@ -311,7 +311,7 @@ export default tseslint.config(
   {
     files: ['resources/js/**/*.{ts,vue,js}'],
     languageOptions: { globals: { ...globals.browser } },
-    settings: { 'vue-i18n': { localeDir: './resources/js/locales/*.json', messageSyntaxVersion: '^11.0.0' } },
+    settings: { 'vue-i18n': { localeDir: './resources/js/localization/locales/*.json', messageSyntaxVersion: '^11.0.0' } },
   },
   prettier,
 )

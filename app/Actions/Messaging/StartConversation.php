@@ -7,7 +7,7 @@ use App\Data\Messaging\StartedConversation;
 use App\Models\Jobs\JobListing;
 use App\Models\Messaging\Conversation;
 use App\Models\Users\User;
-use App\Services\CandidateProfiles\CandidateVisibility;
+use App\Services\Settings\CandidateVisibility;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\Messaging\ChatBlocks;
 use Illuminate\Database\Eloquent\Builder;

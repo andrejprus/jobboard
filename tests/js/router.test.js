@@ -4,10 +4,10 @@ import { createRouter, createMemoryHistory } from 'vue-router';
 import router, { routes, authGuard, scrollBehavior } from '@/router';
 import { safeRedirect } from '@/router/redirect';
 import { useAuthStore } from '@/stores/auth';
-import api from '@/services/api';
+import api from '@/api/client';
 import { httpError, seeker, employer } from './helpers';
 
-vi.mock('@/services/api', async (importOriginal) => ({
+vi.mock('@/api/client', async (importOriginal) => ({
     ...(await importOriginal()),
     default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }));
@@ -153,6 +153,8 @@ describe('router', () => {
 
     it('scrolls to the top on navigation and restores the saved position on back/forward', () => {
         expect(scrollBehavior({}, {}, null)).toEqual({ top: 0 });
+        expect(scrollBehavior({ name: 'job-details', hash: '#apply' }, {}, null)).toBe(false);
+        expect(scrollBehavior({ name: 'job-details', hash: '#report' }, {}, null)).toBe(false);
         expect(scrollBehavior({}, {}, { left: 0, top: 300 })).toEqual({ left: 0, top: 300 });
     });
 

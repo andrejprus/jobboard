@@ -19,16 +19,20 @@ final class ValidCountryCode implements ValidationRule
 
     public static function allows(string $value): bool
     {
-        if ($value === 'XK') {
-            return true;
-        }
+        return $value === 'XK' || self::isoCountry($value) !== null;
+    }
 
+    public static function matchesAlpha3(string $alpha2, string $alpha3): bool
+    {
+        return $alpha2 !== 'XK' && (self::isoCountry($alpha2)['alpha3'] ?? null) === $alpha3;
+    }
+
+    private static function isoCountry(string $code): ?array
+    {
         try {
-            (new ISO3166)->alpha2($value);
-
-            return true;
+            return (new ISO3166)->alpha2($code);
         } catch (DomainException|OutOfBoundsException) {
-            return false;
+            return null;
         }
     }
 }

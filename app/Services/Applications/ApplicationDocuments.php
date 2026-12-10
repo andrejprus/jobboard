@@ -3,7 +3,6 @@
 namespace App\Services\Applications;
 
 use App\Models\Applications\Application;
-use App\Models\Resumes\ResumeVersion;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
@@ -13,7 +12,15 @@ final class ApplicationDocuments
     {
         return str_starts_with($path, 'resumes/')
             && ! str_contains($path, '\\')
+            && ! preg_match('/[\x00-\x1F\x7F]/', $path)
             && array_intersect(['', '.', '..'], explode('/', $path)) === [];
+    }
+
+    public static function canonicalLegacyPath(string $reference): ?string
+    {
+        $relative = preg_replace('~^/?storage/(?=resumes/)~', '', $reference);
+
+        return is_string($relative) && self::isResumePath($relative) ? $relative : null;
     }
 
     public static function store(string $source, string $filename): string
@@ -27,6 +34,15 @@ final class ApplicationDocuments
     public static function delete(string $path): void
     {
         Storage::disk('local')->delete($path);
+    }
+
+    /** @param array{path: string, name: string} $upload */
+    public static function fingerprint(array $upload): string
+    {
+        $checksum = is_readable($upload['path']) ? hash_file('sha256', $upload['path']) : false;
+        abort_unless(is_string($checksum), 503, __('jobboard_messages.resume_store_failed'));
+
+        return hash('sha256', strtolower(pathinfo($upload['name'], PATHINFO_EXTENSION))."\0".$checksum);
     }
 
     /** @return array{path: string, filename: string, size: int} */
@@ -43,7 +59,7 @@ final class ApplicationDocuments
      * Relocate an existing upload on the same filesystem and preserve the application reference.
      * A failed move leaves the source available for retry.
      */
-    public static function relocate(string $path): bool
+    public static function relocate(string $path, bool $dryRun = false): bool
     {
         if (! self::isResumePath($path)) {
             return false;
@@ -54,18 +70,25 @@ final class ApplicationDocuments
         $source = $public->path($path);
         $target = $private->path($path);
 
+        if (is_link($source) || is_link($target)) {
+            throw new RuntimeException('An existing document is a symbolic link.');
+        }
         if (! is_file($source)) {
             return is_file($target);
         }
 
         if (is_file($target)) {
-            if (hash_file('sha256', $source) === hash_file('sha256', $target) && unlink($source)) {
+            $checksum = hash_file('sha256', $source);
+            if (is_string($checksum) && $checksum === hash_file('sha256', $target) && ($dryRun || unlink($source))) {
                 return true;
             }
 
             throw new RuntimeException('An existing private document conflicts with the public document.');
         }
 
+        if ($dryRun) {
+            return true;
+        }
         $directory = dirname($target);
         if (! is_dir($directory) && ! mkdir($directory, 0700, true) && ! is_dir($directory)) {
             throw new RuntimeException('Could not create the private document directory.');
@@ -80,7 +103,7 @@ final class ApplicationDocuments
 
     public static function filename(Application $application): string
     {
-        $version = $application->resume_version_id ? ResumeVersion::find($application->resume_version_id) : null;
+        $version = $application->resume_version_id ? $application->resumeVersion()->first() : null;
         $name = $version && $version->path === $application->resume_path
             ? basename(str_replace('\\', '/', $version->original_name))
             : null;

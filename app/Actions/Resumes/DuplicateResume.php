@@ -19,7 +19,7 @@ final class DuplicateResume
                 'visibility' => 'private',
             ]);
             $copy->versions()->create([
-                ...$original->versions()->firstOrFail()->only(['path', 'original_name', 'size_bytes', 'format', 'content', 'template']),
+                ...$original->versions()->firstOrFail()->only(['path', 'original_name', 'size_bytes', 'format', 'content', 'template', 'language']),
                 'version' => 1,
             ]);
 

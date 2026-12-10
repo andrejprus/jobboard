@@ -9,7 +9,7 @@ use App\Models\Users\User;
 
 final class CareerProfile
 {
-    public function describe(User $user): array
+    public function describe(User $user, ?bool $hasResume = null): array
     {
         $profile = Profile::query()->where('user_id', $user->id)->value('data') ?? [];
         $skills = $user->skills()->orderBy('skills.name')->get(['skills.id', 'skills.name'])
@@ -25,7 +25,7 @@ final class CareerProfile
                 $profile,
                 $skills->isNotEmpty(),
                 $entryTypes,
-                Resume::query()->where('user_id', $user->id)->exists(),
+                $hasResume ?? Resume::query()->where('user_id', $user->id)->whereHas('versions')->exists(),
             ),
         ];
     }
@@ -35,10 +35,9 @@ final class CareerProfile
         $items = [
             'headline' => filled($profile['headline'] ?? null),
             'summary' => filled($profile['about'] ?? null),
-            'location' => filled($profile['country'] ?? null) && filled($profile['city'] ?? null),
-            'profession' => filled($profile['profession'] ?? null),
+            'profession' => filled($profile['profession_code'] ?? null) || filled($profile['profession'] ?? null),
             'skills' => $hasSkills,
-            'experience' => in_array('work', $entryTypes, true),
+            'experience' => in_array('work', $entryTypes, true) || in_array('portfolio', $entryTypes, true),
             'education' => in_array('education', $entryTypes, true) || in_array('certificate', $entryTypes, true),
             'languages' => in_array('language', $entryTypes, true),
             'preferences' => filled($profile['job_preferences']['desired_job_title'] ?? null)

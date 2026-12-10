@@ -3,6 +3,7 @@
 namespace App\Actions\JobOffers;
 
 use App\Enums\JobOffers\OfferAction;
+use App\Exceptions\ApiProblem;
 use App\Models\JobOffers\RecruitmentOffer;
 use App\Queries\JobOffers\RecruitmentOffers;
 use App\Services\CompanyTeams\CompanyAccess;
@@ -23,7 +24,7 @@ final readonly class ChangeRecruitmentOfferState
             $offer = RecruitmentOffers::forApplication($application, $scope->company->id)->findOrFail($offerId);
             $this->offers->assertRevision($offer, $revision);
             if ($action === OfferAction::Withdraw) {
-                abort_unless(in_array($offer->displayStatus(), ['draft', 'pending', 'approved', 'sent'], true), 409, __('recruitment_offers.invalid_state'));
+                ApiProblem::unless(in_array($offer->displayStatus(), ['draft', 'pending', 'approved', 'sent'], true), 409, 'recruitment_offers.invalid_state');
                 $this->offers->changeState($offer, 'withdrawn', $scope->actor->id);
                 if ($offer->sent_at) {
                     $this->offers->closePublicOffer($offer, $application, $scope->actor->id);
@@ -35,9 +36,9 @@ final readonly class ChangeRecruitmentOfferState
 
             OfferLifecycle::assertOpen($application);
             [$from, $to] = $action->transition();
-            abort_unless($offer->status === $from, 409, __('recruitment_offers.invalid_state'));
+            ApiProblem::unless($offer->status === $from, 409, 'recruitment_offers.invalid_state');
             if ($action === OfferAction::Send) {
-                abort_if($offer->expired(), 409, __('recruitment_offers.expired'));
+                ApiProblem::when($offer->expired(), 409, 'recruitment_offers.expired');
                 $offer->sent_at = now();
             }
             $this->offers->changeState($offer, $to, $scope->actor->id);

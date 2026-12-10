@@ -1,0 +1,54 @@
+<?php
+
+namespace Tests\Feature\Jobs;
+
+use App\Models\JobCategories\Category;
+use App\Models\Jobs\JobListing;
+use App\Models\Skills\Skill;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+final class JobDetailTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_similar_jobs_use_public_category_or_shared_skills_and_are_bounded(): void
+    {
+        $source = JobListing::factory()->create();
+        $skill = Skill::factory()->create();
+        $source->skills()->attach($skill);
+        $same = JobListing::factory()->count(5)->create(['category_id' => $source->category_id]);
+        $shared = JobListing::factory()->create([
+            'category_id' => Category::factory(), 'description' => str_repeat('Relevant role. ', 100),
+        ]);
+        $shared->skills()->attach($skill);
+        $hidden = JobListing::factory()->create(['category_id' => $source->category_id, 'moderation_status' => 'hidden']);
+        $unrelated = JobListing::factory()->create();
+        $closed = JobListing::factory()->create(['category_id' => $source->category_id, 'status' => 'closed']);
+
+        $response = $this->getJson('/api/v1/public/jobs/'.$source->slug.'/similar')->assertOk()->assertJsonCount(4, 'data')
+            ->assertJsonPath('data.0.id', $shared->id)
+            ->assertJsonMissingPath('data.0.screening_questions')
+            ->assertJsonMissingPath('data.0.form');
+        $this->assertSame(1000, strlen($response->json('data.0.description')));
+        $ids = array_column($response->json('data'), 'id');
+        $this->assertCount(3, array_intersect($ids, $same->modelKeys()));
+        $this->assertSame([], array_intersect($ids, [$source->id, $hidden->id, $unrelated->id, $closed->id]));
+        $this->getJson('/api/v1/public/jobs/'.$hidden->slug.'/similar')->assertNotFound();
+    }
+
+    public function test_public_actions_use_lifecycle_and_contact_projection(): void
+    {
+        $job = JobListing::factory()->create();
+        $details = $job->jobFormDetails()->create(['data' => [
+            'contact' => ['visibility' => 'private', 'email' => 'private@example.test'],
+        ]]);
+        $url = '/api/v1/public/jobs/'.$job->slug;
+        $this->getJson($url)->assertOk()->assertJsonPath('data.is_public', true)
+            ->assertJsonPath('data.accepts_applications', true)->assertJsonPath('data.form.contact', null);
+        $details->update(['data' => ['contact' => ['visibility' => 'public', 'email' => 'work@example.test']]]);
+        $job->update(['status' => 'closed']);
+        $this->getJson($url)->assertOk()->assertJsonPath('data.is_public', true)
+            ->assertJsonPath('data.accepts_applications', false)->assertJsonPath('data.form.contact.email', 'work@example.test');
+    }
+}

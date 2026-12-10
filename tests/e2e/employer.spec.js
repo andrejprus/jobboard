@@ -1,5 +1,6 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { chooseCountry, currentAccount, signIn } from './helpers';
+import { currentAccount, signIn } from './helpers';
 import { anonymousJob, audienceGet, jobFormPath, jsonFrom, publishFixtureVacancy, responseFor } from './employer-helpers';
 
 test('employer saves and reloads a private vacancy draft, resolves publication errors, then edits, pauses and closes the listing', async ({ page, request }) => {
@@ -132,9 +133,10 @@ test('employer moves an applicant through the ATS, scores an interview and recei
     const candidate = await browser.newContext({ baseURL });
     try {
         const applicant = await candidate.newPage();
-        await signIn(applicant, 'seeker', `/jobs/${published.slug}`);
+        await signIn(applicant, 'seeker', `/jobs/${published.slug}#apply`);
         const account = await currentAccount(applicant);
         const send = responseFor(applicant, 'POST', `/api/v1/candidate/jobs/${job.id}/apply`);
+        await applicant.getByRole('checkbox', { name: 'I confirm that these details can be sent to this employer.' }).check();
         await applicant.getByRole('button', { name: 'Submit application' }).click();
         const { application } = await jsonFrom(await send, 201);
 
@@ -147,11 +149,14 @@ test('employer moves an applicant through the ATS, scores an interview and recei
         await page.getByRole('combobox', { name: 'Stage', exact: true }).selectOption('interview');
         await page.getByRole('button', { name: 'Update stage', exact: true }).click();
         await expect(page.getByText('Hiring stage updated.')).toBeVisible();
-        await expect(page.getByText(/New → Interview/)).toBeVisible();
+        const transition = page.getByRole('listitem').filter({ hasText: /New\s+Interview/ });
+        await expect(transition.getByRole('img', { name: 'Changed to' })).toBeVisible();
 
         await page.getByLabel('New note').fill(internalNote);
         await page.getByRole('button', { name: 'Add note', exact: true }).click();
+        await expect(page.getByText('Internal note added.', { exact: true })).toBeVisible();
         await expect(page.getByText(internalNote, { exact: true })).toBeVisible();
+        await expect(page.getByLabel('New note')).toBeEditable();
 
         await page.getByRole('button', { name: 'Add template', exact: true }).click();
         await page.getByLabel('Template name').fill('Platform interview rubric');
@@ -177,7 +182,7 @@ test('employer moves an applicant through the ATS, scores an interview and recei
         const denied = await audienceGet(applicant, `/api/v1/employer/applications/${application.id}/scorecards`);
         expect(denied.status()).toBe(403);
 
-        await page.getByRole('link', { name: 'Interviews', exact: true }).click();
+        await page.getByRole('main').getByRole('link', { name: 'Interviews', exact: true }).click();
         await expect(page.getByRole('heading', { name: 'Interview calendar' })).toBeVisible();
         const [start, end] = await page.evaluate(() => {
             const start = new Date();
@@ -212,29 +217,12 @@ test('employer moves an applicant through the ATS, scores an interview and recei
     }
 });
 
-test('team access scopes company switching and revoked memberships stop revealing assigned vacancies', async ({ page, browser, baseURL }) => {
+test('company team invitation and revocation scope assigned vacancies @company-team', async ({ page, browser, baseURL }) => {
     const secondCompany = 'Independent Recruiting Browser Company';
-    const memberEmail = 'multi-company-recruiter@example.test';
+    const memberEmail = 'team-employer@example.com';
     const memberContext = await browser.newContext({ baseURL });
     try {
         const member = await memberContext.newPage();
-        await member.goto('/register/employer');
-        await member.getByLabel('First name').fill('Asta');
-        await member.getByLabel('Last name').fill('Recruiter');
-        await member.getByRole('textbox', { name: 'Email address', exact: true }).fill(memberEmail);
-        await chooseCountry(member, 'Your country', 'Lithuania');
-        await member.getByLabel('Preferred language').selectOption('en');
-        await member.locator('#password').fill('Private fixture passphrase');
-        await member.locator('#password_confirmation').fill('Private fixture passphrase');
-        await member.getByLabel('Company name').fill(secondCompany);
-        await chooseCountry(member, 'Registration country', 'Lithuania');
-        await member.getByLabel('Company phone').fill('+37060012345');
-        await member.getByRole('checkbox', { name: /accept the JobBoard terms/i }).check();
-        await member.getByRole('button', { name: /create account/i }).click();
-        await expect(member).toHaveURL(/\/email\/verify/);
-        const account = await currentAccount(member);
-        expect(account.company.name).toBe(secondCompany);
-
         const assignedTitle = 'Platform Engineer E2E';
         await signIn(page, 'employer', '/employer/team');
         const owner = await currentAccount(page);
@@ -244,9 +232,34 @@ test('team access scopes company switching and revoked memberships stop revealin
         await page.getByLabel('Position', { exact: true }).fill('External hiring reviewer');
         await page.getByLabel('Assigned vacancies').selectOption({ label: assignedTitle });
         const saved = responseFor(page, 'POST', '/api/v1/employer/team');
-        await page.getByRole('button', { name: 'Save membership', exact: true }).click();
-        const { data: membership } = await jsonFrom(await saved, 201);
+        await page.getByRole('button', { name: 'Create invitation link', exact: true }).click();
+        await jsonFrom(await saved, 201);
+        const link = page.getByLabel('Invitation link', { exact: true });
+        await expect(link).toHaveValue(/#\w{64}$/);
+        await expect(page.getByText('Viewer · External hiring reviewer')).toHaveCount(0);
+
+        await member.setViewportSize({ width: 390, height: 844 });
+        await member.goto(await link.inputValue());
+        await member.getByRole('link', { name: 'Sign in', exact: true }).click();
+        await expect(member).toHaveURL(/\/login\?redirect=[^#]+$/);
+        expect(new URL(member.url()).searchParams.get('redirect')).toBe('/company-invitation');
+        await member.getByLabel('Email address').fill(memberEmail);
+        await member.locator('#password').fill('password');
+        await member.getByRole('button', { name: 'Sign in', exact: true }).click();
+        await expect(member.getByRole('heading', { name: 'Tech Corp', exact: true })).toBeVisible();
+        const accessibility = await new AxeBuilder({ page: member }).include('main')
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+        expect(accessibility.violations).toEqual([]);
+        await member.setViewportSize({ width: 1280, height: 720 });
+        const accepted = responseFor(member, 'POST', '/api/v1/employer/team/invitations/accept');
+        await member.getByRole('button', { name: 'Accept invitation', exact: true }).click();
+        const { data: membership } = await jsonFrom(await accepted, 201);
+        await expect(member).toHaveURL(new RegExp(`/employer\\?company_id=${companyId}$`));
+        const account = await currentAccount(member);
+        expect(account.company.name).toBe(secondCompany);
+        await page.reload();
         await expect(page.getByText('Viewer · External hiring reviewer')).toBeVisible();
+        await expect(page.getByText('Membership accepted', { exact: true })).toBeVisible();
 
         await member.goto('/employer/jobs');
         const companies = member.getByLabel('Active company');
@@ -254,6 +267,10 @@ test('team access scopes company switching and revoked memberships stop revealin
         await expect(companies.getByRole('option', { name: 'Tech Corp', exact: true })).toBeAttached();
         await companies.selectOption(String(companyId));
         await expect(member).toHaveURL(new RegExp(`/employer\\?company_id=${companyId}$`));
+        const dashboard = member.getByRole('main');
+        await expect(dashboard.getByRole('heading', { name: 'Hiring dashboard' })).toBeVisible();
+        await expect(dashboard.getByRole('link', { name: 'Active vacancies', exact: true }).getByTestId('stat-value')).toHaveText('1');
+        await expect(dashboard.getByRole('heading', { name: 'Recent team activity' })).toHaveCount(0);
         await member.getByRole('link', { name: 'Jobs', exact: true }).click();
         await expect(member).toHaveURL(new RegExp(`/employer/jobs\\?company_id=${companyId}$`));
         const assigned = member.getByRole('link', { name: assignedTitle, exact: true });
@@ -283,6 +300,28 @@ test('team access scopes company switching and revoked memberships stop revealin
         await expect(assigned).toHaveCount(0);
         await expect(member.getByRole('link', { name: /create vacancy|post a job/i })).toHaveCount(0);
         expect((await audienceGet(member, `/api/v1/employer/jobs?company_id=${companyId}`)).status()).toBe(403);
+
+        await page.getByRole('button', { name: 'Edit access' }).click();
+        await page.getByRole('combobox', { name: 'Role', exact: true }).selectOption('company_administrator');
+        await page.getByRole('checkbox', { name: 'Active membership' }).check();
+        const promoted = responseFor(page, 'PATCH', `/api/v1/employer/team/${membership.id}`);
+        await page.getByRole('button', { name: 'Save membership', exact: true }).click();
+        expect((await jsonFrom(await promoted)).data.role).toBe('company_administrator');
+
+        await page.getByRole('button', { name: 'Transfer ownership', exact: true }).click();
+        const transfer = page.getByRole('alertdialog', { name: 'Transfer ownership', exact: true });
+        await expect(transfer).toContainText('Asta Recruiter');
+        const transferred = responseFor(page, 'POST', '/api/v1/employer/team/ownership');
+        await transfer.getByRole('button', { name: 'Transfer ownership', exact: true }).click();
+        expect((await transferred).status()).toBe(204);
+        await expect(page).toHaveURL(/\/employer$/);
+
+        await member.goto(`/employer/team?company_id=${companyId}`);
+        await expect(member.getByText('Asta Recruiter', { exact: true }).first()).toBeVisible();
+        const team = await jsonFrom(await audienceGet(member, `/api/v1/employer/team?company_id=${companyId}`));
+        expect(team.owner.user.id).toBe(account.id);
+        await expect(member.getByText('Ownership transferred', { exact: true })).toBeVisible();
+
     } finally {
         await memberContext.close();
     }

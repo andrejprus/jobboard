@@ -4,9 +4,11 @@ use App\Actions\AtsPipeline\TransitionApplicationStage;
 use App\Actions\CandidateProfiles\CreateCandidateProfile;
 use App\Actions\Companies\CreateCompany;
 use App\Actions\Companies\UpdateCompany;
+use App\Actions\Localization\UpdatePreferredLocale;
 use App\Actions\Notifications\SendCabinetNotification;
 use App\Data\Companies\CompanyData;
 use App\Data\Companies\CompanyRegistrationDetails;
+use App\Enums\Applications\ApplicationStatus;
 use App\Enums\Identity\AdminLevel;
 use App\Enums\Identity\Cabinet;
 use App\Enums\Security\SecurityEventType;
@@ -18,29 +20,41 @@ use App\Queries\Applications\ApplicationQuery;
 use App\Queries\Applications\CandidateApplications;
 use App\Queries\Audit\AdminHistory;
 use App\Queries\CandidateProfiles\CareerProfile;
+use App\Queries\Companies\CompanyCatalog;
 use App\Queries\Geography\GeographicReferences;
 use App\Queries\Geography\SearchLocationsQuery;
+use App\Queries\Interviews\InterviewQuery;
 use App\Queries\JobCategories\NativeReferences;
+use App\Queries\JobOffers\RecruitmentOffers;
 use App\Queries\Jobs\JobDiscovery;
-use App\Rules\CandidateProfiles\ProfileSchema;
+use App\Queries\Messaging\ConversationInbox;
+use App\Queries\Tasks\RecruitmentTasks;
+use App\Queries\Notifications\CandidateNotificationFeed;
+use App\Queries\Resumes\CandidateResumes;
+use App\Queries\Skills\SkillNameFilter;
+use App\Rules\CandidateProfiles\ValidLanguageLevel;
+use App\Rules\Companies\CompanyJurisdiction;
 use App\Rules\Education\EducationEntry;
 use App\Rules\Geography\ValidLocationHierarchy;
 use App\Rules\Resumes\ResumeFields;
 use App\Services\Applications\Applications;
+use App\Services\Applications\ApplicationDocuments;
 use App\Services\AtsPipeline\RecruitmentStage;
 use App\Services\Audit\AuditLogger;
 use App\Services\CandidateMatching\CandidateMatchEvidence;
-use App\Services\CandidateProfiles\CandidateVisibility;
+use App\Services\Settings\CandidateVisibility;
 use App\Services\CandidateProfiles\ProfileAssets;
 use App\Services\CandidateProfiles\WorkPreferences;
 use App\Services\Certifications\CertificationEntry;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\ContentManagement\RichTextDocument;
 use App\Services\Favorites\FavoriteJobs;
+use App\Services\Jobs\JobDrafts;
 use App\Services\Geography\CompanyLocation;
 use App\Services\Identity\BrowserSessions;
 use App\Services\Integrations\CareerFileStorage;
 use App\Services\JobCategories\ReferenceCatalog;
+use App\Services\Localization\ManagedLanguage;
 use App\Services\Notifications\CandidateActivity;
 use App\Services\Notifications\RecruitmentActivity;
 use App\Services\Recruitment\RecruitmentScope;
@@ -54,12 +68,24 @@ use App\Services\Users\AdminUsers;
 use App\Support\Audit\MetaSanitizer;
 use App\Support\Geography\GeographyNames;
 use App\Support\Jobs\ScreeningQuestions;
+use App\Support\Jobs\SearchTerms;
 
 // Export the actual operation or value type and name all approved consuming modules.
 return [
+    UpdatePreferredLocale::class => ['CandidateProfiles'],
+    CompanyCatalog::class => ['Jobs'],
     ApplicationQuery::class => ['Analytics', 'AtsPipeline', 'JobOffers'],
+    ApplicationStatus::class => ['AtsPipeline', 'JobOffers'],
     CandidateApplications::class => ['Candidates', 'Users'],
+    InterviewQuery::class => ['Analytics', 'Applications'],
     Applications::class => ['JobOffers', 'Messaging'],
+    ApplicationDocuments::class => ['AtsPipeline'],
+    RecruitmentOffers::class => ['Candidates', 'Users'],
+    CandidateNotificationFeed::class => ['Candidates'],
+    CandidateResumes::class => ['Candidates'],
+    ConversationInbox::class => ['Analytics', 'Candidates'],
+    RecruitmentTasks::class => ['Analytics'],
+    JobDrafts::class => ['Analytics'],
     DashboardStatistics::class => ['Administration'],
     RecruitmentStage::class => ['JobOffers'],
     TransitionApplicationStage::class => ['JobOffers'],
@@ -69,36 +95,40 @@ return [
     PreferenceRanking::class => ['Jobs'],
     DirectoryPreferenceFilters::class => ['Candidates'],
     CandidateMatchEvidence::class => ['Candidates'],
+    SkillNameFilter::class => ['Candidates', 'Jobs'],
     CareerProfile::class => ['Candidates'],
-    CandidateVisibility::class => ['Applications', 'Candidates', 'Messaging', 'Moderation', 'TalentPools'],
+    CandidateVisibility::class => ['Applications', 'CandidateProfiles', 'Candidates', 'Messaging', 'Moderation', 'Resumes', 'TalentPools'],
     ProfileAssets::class => ['Messaging'],
-    ProfileSchema::class => ['Settings'],
     CreateCandidateProfile::class => ['Identity'],
     CreateCompany::class => ['Identity', 'Jobs'],
     UpdateCompany::class => ['Jobs'],
     CompanyData::class => ['Identity', 'Jobs'],
     CompanyRegistrationDetails::class => ['Identity'],
-    WorkPreferences::class => ['CandidateMatching'],
+    WorkPreferences::class => ['CandidateMatching', 'Candidates'],
+    ValidLanguageLevel::class => ['Candidates'],
     CertificationEntry::class => ['CandidateProfiles'],
-    CompanyAccess::class => ['Analytics', 'Applications', 'AtsPipeline', 'Candidates', 'Interviews', 'JobOffers', 'Jobs', 'Messaging', 'Moderation', 'Recruitment', 'TalentPools', 'Tasks'],
-    CompanyLocation::class => ['Recruitment'],
-    RichTextDocument::class => ['Companies', 'JobOffers', 'Jobs', 'Resumes'],
+    CompanyAccess::class => ['Analytics', 'Applications', 'AtsPipeline', 'Candidates', 'Interviews', 'JobOffers', 'Jobs', 'Messaging', 'Moderation', 'Recruitment', 'Settings', 'TalentPools', 'Tasks'],
+    CompanyLocation::class => ['Companies', 'Recruitment'],
+    CompanyJurisdiction::class => ['Recruitment'],
+    RichTextDocument::class => ['Applications', 'Companies', 'Interviews', 'JobOffers', 'Jobs', 'Recruitment', 'Resumes', 'TalentPools', 'Tasks'],
     EducationEntry::class => ['CandidateProfiles'],
     FavoriteJobs::class => ['Candidates', 'Jobs'],
-    GeographicReferences::class => ['CandidateMatching', 'CandidateProfiles', 'JobCategories', 'Jobs'],
+    GeographicReferences::class => ['CandidateProfiles', 'JobCategories', 'Jobs'],
     GeographyNames::class => ['Jobs'],
     LocationFilters::class => ['Analytics', 'Candidates', 'Jobs'],
     SearchLocationsQuery::class => ['CandidateProfiles', 'Jobs'],
     ValidLocationHierarchy::class => ['CandidateProfiles', 'Jobs'],
     CareerFileStorage::class => ['CandidateProfiles', 'Certifications'],
-    NativeReferences::class => ['Jobs', 'Skills'],
-    ReferenceCatalog::class => ['Administration', 'Jobs'],
+    NativeReferences::class => ['Candidates', 'Jobs', 'Skills'],
+    ReferenceCatalog::class => ['Administration', 'AtsPipeline', 'CandidateMatching', 'CandidateProfiles', 'Candidates', 'Jobs', 'JobOffers'],
+    ManagedLanguage::class => ['Applications', 'Candidates', 'Identity', 'JobCategories', 'JobOffers', 'Reports', 'Resumes'],
     JobDiscovery::class => ['Candidates'],
     ScreeningQuestions::class => ['Applications'],
+    SearchTerms::class => ['Candidates'],
     CandidateActivity::class => ['Applications', 'Candidates', 'Resumes'],
     SendCabinetNotification::class => ['Candidates', 'JobOffers', 'Users'],
-    RecruitmentActivity::class => ['AtsPipeline', 'CompanyTeams', 'Interviews', 'JobOffers', 'Recruitment', 'Tasks'],
-    RecruitmentScope::class => ['Analytics', 'Applications', 'AtsPipeline', 'Interviews', 'JobOffers', 'TalentPools', 'Tasks'],
+    RecruitmentActivity::class => ['AtsPipeline', 'Companies', 'CompanyTeams', 'Interviews', 'JobOffers', 'Recruitment', 'Tasks'],
+    RecruitmentScope::class => ['Analytics', 'Applications', 'AtsPipeline', 'Candidates', 'Interviews', 'JobOffers', 'TalentPools', 'Tasks'],
     ResumeFields::class => ['CandidateProfiles', 'Education'],
     ValidResumeFile::class => ['Messaging'],
     SavedJobSearches::class => ['Candidates', 'Jobs'],
@@ -107,7 +137,7 @@ return [
     BrowserSessions::class => ['Users'],
     AdminLevel::class => ['Users'],
     Cabinet::class => ['Users'],
-    CandidatePrivacy::class => ['Candidates', 'Jobs', 'Users'],
+    CandidatePrivacy::class => ['CandidateProfiles', 'Candidates', 'Jobs', 'Users'],
     ProfileSkills::class => ['CandidateProfiles'],
     SystemHealth::class => ['Administration'],
     AdminUsers::class => ['Candidates'],

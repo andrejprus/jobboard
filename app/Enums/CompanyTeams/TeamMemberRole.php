@@ -4,6 +4,7 @@ namespace App\Enums\CompanyTeams;
 
 enum TeamMemberRole: string
 {
+    case CompanyOwner = 'company_owner';
     case CompanyAdministrator = 'company_administrator';
     case HrManager = 'hr_manager';
     case Recruiter = 'recruiter';

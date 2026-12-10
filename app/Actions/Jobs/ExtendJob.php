@@ -2,6 +2,9 @@
 
 namespace App\Actions\Jobs;
 
+use App\Enums\Jobs\JobCommand;
+
+use App\Exceptions\ApiProblem;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
@@ -14,14 +17,18 @@ final readonly class ExtendJob
 
     public function handle(JobListing $job, User $actor, CarbonInterface $expiresAt): JobListing
     {
-        return $this->writes->transition($job, $actor, function (JobListing $current) use ($expiresAt): void {
-            abort_if($current->archived_at !== null, 422, __('jobboard_validation.job_extend_archived'));
-            abort_unless($expiresAt->isFuture(), 422, __('jobboard_validation.job_extend_before_publication'));
+        return $this->writes->transition($job, $actor, JobCommand::Extend, function (JobListing $current) use ($expiresAt): void {
+            ApiProblem::unless($expiresAt->isFuture(), 422, 'jobboard_validation.job_extend_before_publication');
+            ApiProblem::when($current->expires_at !== null && $expiresAt->lessThan($current->expires_at), 422, 'jobs.lifecycle.extensionMustIncrease');
             $current->expires_at = $expiresAt;
 
             if ($form = JobFormDetails::forJob($current)) {
                 $details = $form->data;
-                $details['conditions']['application_deadline'] = $current->expires_at->toDateString();
+                if (array_key_exists('expires_on', $details)) {
+                    $details['expires_on'] = $expiresAt->toDateString();
+                } else {
+                    $details['conditions']['application_deadline'] = $expiresAt->toDateString();
+                }
                 $form->update(['data' => $details]);
             }
         });

@@ -1,0 +1,149 @@
+<script setup>
+import FormError from '@/components/forms/FormError.vue';
+import { useFieldValidation } from '@/components/forms/validationErrors';
+import { createTalentPool, removeTalentPoolMember, saveTalentPoolMember } from '@/modules/talent-pool/api';
+import { reactive, ref } from 'vue';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import StateBlock from '@/components/feedback/StateBlock.vue';
+import FormField from '@/components/forms/FormField.vue';
+import FormRichTextEditor from '@/components/forms/FormRichTextEditor.vue';
+import RichTextContent from '@/components/data-display/RichTextContent.vue';
+import { useLanguageStore } from '@/stores/language';
+import OperationNotice from '../../../components/feedback/OperationNotice.vue';
+import WorkspacePagination from '../../../components/navigation/WorkspacePagination.vue';
+import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
+import { field, formatDate, panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
+
+const page = ref(1);
+const entryPage = ref(1);
+const list = ref(null);
+const language = useLanguageStore();
+const { data: lists, meta, loading, error, load, params, scoped } = useWorkspaceData('/talent-pool', { filters: () => ({ page: page.value }) });
+const { data: entries, meta: entryMeta, loading: entriesLoading, error: entriesError, load: loadEntries } = useWorkspaceData(
+    () => list.value ? `/talent-pool/${list.value}` : null, { filters: () => ({ page: entryPage.value }) },
+);
+const { data: applications } = useWorkspaceData('/applications', { filters: () => ({ per_page: 50 }) });
+const { saving, notice, problem, errors, submit } = useOperation();
+const validation = useFieldValidation(errors);
+const listDraft = reactive({ name: '', category: '' });
+const emptyEntry = { application_id: '', tags: '', note: '', retain_until: '', remind_at: '' };
+const entryDraft = reactive({ ...emptyEntry });
+
+function create() {
+    submit(async () => {
+        const result = await createTalentPool(listDraft, { params: params.value });
+        Object.assign(listDraft, { name: '', category: '' });
+        await load();
+        selectList(result.data.id);
+    }, uiText('employer.ui.candidate-list-created'));
+}
+
+function add() {
+    submit(async () => {
+        const { application_id, note, ...entry } = entryDraft;
+        if (typeof note !== 'string') entry.note_document = note;
+        else if (note) entry.note = note;
+        entry.tags = entry.tags.split(',').map((tag) => tag.trim()).filter(Boolean);
+        entry.remind_at = entry.remind_at ? new Date(entry.remind_at).toISOString() : null;
+        await saveTalentPoolMember(list.value, application_id, entry, { params: params.value });
+        Object.assign(entryDraft, emptyEntry);
+        await loadEntries();
+    }, uiText('employer.talentPool.candidateAdded'));
+}
+
+function selectList(id) {
+    if (list.value !== id) Object.assign(entryDraft, emptyEntry);
+    list.value = id;
+    entryPage.value = 1;
+}
+
+function selectApplication() {
+    const entry = entries.value?.find((item) => item.application_id === entryDraft.application_id);
+    entryDraft.note = entry?.note_document ?? entry?.note ?? '';
+}
+
+function remove(application) {
+    submit(async () => {
+        await removeTalentPoolMember(list.value, application, { params: params.value });
+        await loadEntries();
+    }, uiText('employer.talentPool.candidateRemoved'));
+}
+
+const { text: uiText } = useLanguageStore();
+</script>
+
+<template>
+  <PageHeader :title="uiText('navigation.employer.talent-pool')" :description="uiText('employer.talentPool.intro')" />
+  <WorkspaceStatus :loading="loading" :error="error" @retry="load">
+    <OperationNotice class="mb-4" :notice="notice" :problem="problem" />
+    <div v-if="lists" class="grid items-start gap-5 lg:layout-talent-lists">
+      <section :class="panel" class="space-y-5">
+        <h2 class="font-semibold">{{ uiText('employer.ui.candidate-lists') }}</h2>
+        <ul class="space-y-1">
+          <li v-for="item in lists" :key="item.id">
+            <button type="button" class="w-full rounded-md px-2.5 py-2 text-left text-sm hover:bg-canvas"
+              :class="list === item.id ? 'bg-info-surface font-semibold text-info' : 'text-secondary'" :aria-pressed="list === item.id"
+              @click="selectList(item.id)">
+              {{ item.name }} <span v-if="item.category" class="block text-xs text-muted">{{ item.category }}</span>
+            </button>
+          </li>
+        </ul>
+        <WorkspacePagination :page="meta.current_page ?? page" :last-page="meta.last_page" @page="page = $event" />
+        <form class="space-y-2 border-t border-subtle pt-4" @submit.prevent="create">
+          <h3 class="text-card-title font-semibold">{{ uiText('employer.ui.create-a-list') }}</h3>
+          <label class="block space-y-1 text-sm"><span>{{ uiText('common.ui.name') }}</span><input v-model="listDraft.name" v-bind="validation.attrs('name')" required maxlength="150" :class="field"></label>
+          <FormError :id="validation.id('name')" :messages="validation.messages('name')" />
+          <label class="block space-y-1 text-sm"><span>{{ uiText('common.ui.professional-category') }}</span><input v-model="listDraft.category" v-bind="validation.attrs('category')" maxlength="150" :class="field"></label>
+          <FormError :id="validation.id('category')" :messages="validation.messages('category')" />
+          <button type="submit" :class="primaryButton" :disabled="saving">{{ uiText('employer.ui.create-list') }}</button>
+        </form>
+      </section>
+
+      <div v-if="list" class="space-y-5">
+        <WorkspaceStatus :loading="entriesLoading" :error="entriesError" @retry="loadEntries">
+          <section :class="panel">
+            <h2 class="font-semibold">{{ lists.find((item) => item.id === list)?.name ?? uiText('employer.ui.selected-list') }}</h2>
+            <p v-if="!entries?.length" class="mt-2 text-sm text-secondary">{{ uiText('employer.ui.no-eligible-candidates-saved') }}</p>
+            <ul v-else class="mt-2 divide-y divide-subtle">
+              <li v-for="entry in entries" :key="entry.id" class="flex flex-wrap justify-between gap-3 py-3 text-sm">
+                <div>
+                  <RouterLink :to="scoped(`/employer/applications/${entry.application_id}`)" class="font-semibold text-info hover:underline">{{ entry.candidate_name }}</RouterLink>
+                  <p v-if="entry.tags.length" class="text-secondary">{{ entry.tags.join(' · ') }}</p>
+                  <RichTextContent v-if="entry.note" :value="entry.note_document ?? entry.note" class="text-secondary" />
+                  <p class="mt-1 text-xs text-muted">{{ uiText('employer.talentPool.retentionDescription', undefined, { value1: (formatDate(entry.retain_until)) }) }}</p>
+                  <p v-if="entry.remind_at" class="mt-1 text-xs text-muted">{{ uiText('employer.ui.reminder-value1', undefined, { value1: (formatDate(entry.remind_at)) }) }}</p>
+                </div>
+                <button type="button" :class="secondaryButton" :disabled="saving" @click="remove(entry.application_id)">{{ uiText('common.ui.remove') }}</button>
+              </li>
+            </ul>
+            <WorkspacePagination :page="entryMeta.current_page ?? entryPage" :last-page="entryMeta.last_page" @page="entryPage = $event" />
+          </section>
+        </WorkspaceStatus>
+
+        <form :class="panel" class="space-y-3" @submit.prevent="add">
+          <h2 class="font-semibold">{{ uiText('employer.ui.save-an-applicant') }}</h2>
+          <label class="block space-y-1 text-sm"><span>{{ uiText('common.ui.application') }}</span>
+            <select v-model="entryDraft.application_id" v-bind="validation.attrs('application_id')" required :class="field" @change="selectApplication">
+              <option value="">{{ uiText('employer.ui.choose-an-application') }}</option>
+              <option v-for="item in applications ?? []" :key="item.id" :value="item.id">{{ item.candidate.name }} · {{ item.job.title }}</option>
+            </select>
+          </label>
+          <FormError :id="validation.id('application_id')" :messages="validation.messages('application_id')" />
+          <label class="block space-y-1 text-sm"><span>{{ uiText('employer.ui.tags-comma-separated') }}</span><input v-model="entryDraft.tags" v-bind="validation.attrs('tags')" maxlength="500" :class="field"></label>
+          <FormError :id="validation.id('tags')" :messages="validation.messages('tags')" />
+          <FormField id="talent-pool-note" name="note" :error="errors.note_document ?? errors.note" :label="language.text('editor.recruitmentNote')" :disabled="saving">
+            <FormRichTextEditor v-model="entryDraft.note" format="json" />
+          </FormField>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="block space-y-1 text-sm"><span>{{ uiText('employer.ui.retain-through') }}</span><input v-model="entryDraft.retain_until" v-bind="validation.attrs('retain_until')" type="date" required :class="field"></label>
+            <FormError :id="validation.id('retain_until')" :messages="validation.messages('retain_until')" />
+            <label class="block space-y-1 text-sm"><span>{{ uiText('employer.ui.reminder') }}</span><input v-model="entryDraft.remind_at" v-bind="validation.attrs('remind_at')" type="datetime-local" :class="field"></label>
+            <FormError :id="validation.id('remind_at')" :messages="validation.messages('remind_at')" />
+          </div>
+          <button type="submit" :class="primaryButton" :disabled="saving">{{ uiText('employer.ui.save-applicant') }}</button>
+        </form>
+      </div>
+      <StateBlock v-else :title="uiText('employer.ui.select-a-list')" :message="uiText('employer.talentPool.selectListHint')" />
+    </div>
+  </WorkspaceStatus>
+</template>

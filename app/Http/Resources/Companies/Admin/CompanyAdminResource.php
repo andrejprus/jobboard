@@ -14,7 +14,7 @@ final class CompanyAdminResource extends JsonResource
             'name' => $this->name,
             'website' => $this->website,
             'owner_id' => $this->user_id,
-            'owner_name' => $this->user?->name,
+            'owner_name' => $this->whenLoaded('user', fn ($user) => $user->name, null),
             'legal_name' => $this->legal_name,
             'registration_number' => $this->registration_number,
             'country' => $this->country,
@@ -25,10 +25,10 @@ final class CompanyAdminResource extends JsonResource
             'verification_note' => $this->verification_note,
             'verified_at' => $this->verified_at?->toISOString(),
             'publishing_restricted' => (bool) $this->publishing_restricted,
-            'active_jobs_count' => (int) $this->active_jobs_count,
-            'applications_count' => (int) $this->applications_count,
-            'hires_count' => (int) $this->hires_count,
-            'reports_count' => (int) $this->reports_count,
+            'active_jobs_count' => $this->whenCounted('active_jobs', fn ($count) => (int) $count),
+            'applications_count' => $this->whenCounted('applications', fn ($count) => (int) $count),
+            'hires_count' => $this->whenCounted('hires', fn ($count) => (int) $count),
+            'reports_count' => $this->whenCounted('reports', fn ($count) => (int) $count),
             'created_at' => $this->created_at?->toISOString(),
         ];
     }

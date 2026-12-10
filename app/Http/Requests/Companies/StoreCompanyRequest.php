@@ -2,10 +2,12 @@
 
 namespace App\Http\Requests\Companies;
 
+use App\Rules\Fields;
+use App\Http\Resources\Support\MessageResource;
 use App\Rules\Companies\CompanyFields;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
-use SanderMuller\FluentValidation\FluentRule;
+use Illuminate\Validation\Rule;
 use SanderMuller\FluentValidation\HasFluentRules;
 
 final class StoreCompanyRequest extends FormRequest
@@ -15,17 +17,29 @@ final class StoreCompanyRequest extends FormRequest
     public function authorize(): bool
     {
         if ($this->user()->company) {
-            throw new HttpResponseException(response()->json(['message' => __('jobboard_validation.company_exists')], 409));
+            throw new HttpResponseException((new MessageResource(__('jobboard_validation.company_exists')))
+                ->response($this)->setStatusCode(409));
         }
 
         return true;
     }
 
+    public function validationData(): array
+    {
+        return CompanyFields::canonical(parent::validationData());
+    }
+
+    public function profileData(): array
+    {
+        return CompanyFields::documents($this->validated());
+    }
+
     public function rules(): array
     {
         return [
-            ...CompanyFields::rules(create: true),
-            'description_document' => FluentRule::array(['type', 'content'])->nullable(),
+            ...CompanyFields::profileRules(true, CompanyFields::country($this->input('country_code'))),
+            'slug' => Fields::text(200)->nullable()->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/D')
+                ->rule(Rule::unique('companies', 'slug')),
         ];
     }
 }

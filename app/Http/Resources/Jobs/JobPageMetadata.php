@@ -16,7 +16,7 @@ final class JobPageMetadata extends JsonResource
         }
 
         return [
-            'pageTitle' => $job->title.' · '.config('app.name'),
+            'pageTitle' => __('seo.jobs.title', ['title' => $job->title, 'site' => config('app.name')]),
             'pageDescription' => Str::limit(Str::squish(strip_tags($job->description ?? '')), 157),
             'canonicalUrl' => route('web.jobs.show', ['slug' => $job->slug]),
         ];

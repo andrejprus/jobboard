@@ -5,13 +5,15 @@ namespace App\Queries\CandidateProfiles;
 use App\Models\CandidateProfiles\Profile;
 use App\Models\CandidateProfiles\ProfileEntry;
 use App\Models\Companies\Company;
-use App\Services\CandidateProfiles\CandidateVisibility;
+use App\Models\Users\User;
+use App\Services\Settings\CandidateVisibility;
 
 final class ProfileAssetQuery
 {
-    public function visibleUser(?Company $company, int $candidate): int
+    public function visibleUser(?Company $company, int $candidate, string $field, ?User $viewer = null): int
     {
-        return CandidateVisibility::query($company)->findOrFail($candidate)->id;
+        return CandidateVisibility::whereField(CandidateVisibility::query($company, $viewer), $field, $company)
+            ->findOrFail($candidate)->id;
     }
 
     public function avatar(int $userId): array

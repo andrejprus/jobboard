@@ -76,8 +76,11 @@ final class PeopleEndpointsTest extends TestCase
         $staff = $this->employer();
         Sanctum::actingAs($owner);
 
-        $id = $this->postJson('/api/v1/employer/team', ['email' => $staff->email, 'role' => 'viewer'])
-            ->assertCreated()->json('data.id');
+        $token = $this->postJson('/api/v1/employer/team', ['email' => $staff->email, 'role' => 'viewer'])
+            ->assertCreated()->json('data.token');
+        Sanctum::actingAs($staff);
+        $id = $this->postJson('/api/v1/employer/team/invitations/accept', ['token' => $token])->assertCreated()->json('data.id');
+        Sanctum::actingAs($owner);
         $this->getJson('/api/v1/employer/team')
             ->assertOk()->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $id)

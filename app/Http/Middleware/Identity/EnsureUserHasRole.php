@@ -3,6 +3,7 @@
 namespace App\Http\Middleware\Identity;
 
 use App\Enums\Identity\Cabinet;
+use App\Http\Resources\Support\MessageResource;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,11 +20,15 @@ class EnsureUserHasRole
         $cabinet = Cabinet::forRole($role)?->value ?? $role;
 
         if ($request->user()?->cabinet() !== $cabinet) {
-            $audience = $role === Cabinet::Admin->value ? 'administrators' : "{$role}s";
+            $audience = match ($role) {
+                'admin' => __('errors.audiences.admin'),
+                'employer' => __('errors.audiences.employer'),
+                'seeker' => __('errors.audiences.seeker'),
+                default => __('errors.audiences.candidate'),
+            };
 
-            return response()->json([
-                'message' => "This action is only available to {$audience}.",
-            ], 403);
+            return (new MessageResource(__('errors.cabinet_forbidden', ['audience' => $audience])))
+                ->response($request)->setStatusCode(403);
         }
 
         return $next($request);

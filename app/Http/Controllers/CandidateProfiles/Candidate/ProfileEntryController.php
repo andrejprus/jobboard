@@ -9,6 +9,7 @@ use App\Http\Requests\CandidateProfiles\SearchProfileEntriesRequest;
 use App\Http\Requests\CandidateProfiles\StoreProfileEntryRequest;
 use App\Http\Requests\CandidateProfiles\UpdateProfileEntryRequest;
 use App\Http\Resources\CandidateProfiles\Candidate\ProfileEntryResource;
+use App\Http\Resources\CandidateProfiles\Candidate\ProfileOrderResource;
 use App\Queries\CandidateProfiles\ProfileAssetQuery;
 use App\Queries\CandidateProfiles\ProfileEntries;
 use App\Services\Integrations\CareerFileStorage;
@@ -22,7 +23,7 @@ class ProfileEntryController
 {
     public function index(SearchProfileEntriesRequest $request, ProfileEntries $entries): AnonymousResourceCollection
     {
-        $page = $entries->paginate($request->user()->id, $request->validated('type'), $request->pageNumber());
+        $page = $entries->paginate($request->user()->id, $request->validated('type'), $request->pageNumber(), $request->validated('q'));
 
         return ProfileEntryResource::collection($page->withQueryString());
     }
@@ -31,7 +32,7 @@ class ProfileEntryController
     {
         $entry = $writer->create($request->user(), $request->validated('type'), $request->changes());
 
-        return (new ProfileEntryResource($entries->withSkills($entry)))->response()->setStatusCode(201);
+        return (new ProfileEntryResource($entries->withDetails($entry)))->response()->setStatusCode(201);
     }
 
     public function update(UpdateProfileEntryRequest $request, ProfileEntryWriter $writer, ProfileEntries $entries): ProfileEntryResource
@@ -39,7 +40,7 @@ class ProfileEntryController
         $entry = $request->entry();
         $writer->save($request->user(), $entry, $request->changes());
 
-        return new ProfileEntryResource($entries->withSkills($entry));
+        return new ProfileEntryResource($entries->withDetails($entry));
     }
 
     public function destroy(Request $request, int $id, ProfileEntries $entries, ProfileEntryWriter $writer): Response
@@ -55,10 +56,10 @@ class ProfileEntryController
         return CareerFileStorage::read($assets->certificate($entries->owned($request->user()->id, $id)));
     }
 
-    public function orderWork(ReorderWorkExperienceRequest $request, ReorderWorkExperience $reorder): JsonResponse
+    public function orderWork(ReorderWorkExperienceRequest $request, ReorderWorkExperience $reorder): ProfileOrderResource
     {
         $reorder($request->user()->id, $request->validated('ids'));
 
-        return response()->json(['data' => ['saved' => true]]);
+        return new ProfileOrderResource(true);
     }
 }

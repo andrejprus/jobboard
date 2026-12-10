@@ -1,6 +1,6 @@
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import api from '@/services/api';
-import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
+import api from '@/api/client';
+import LocationSelector from '@/components/forms/LocationSelector.vue';
 import { fieldStates, mobile, renderControl } from './examples';
 
 const lithuania = { id: 1, code: 'LT', name: 'Lietuva' };
@@ -21,7 +21,7 @@ const routes = {
 
 export default {
     title: 'Forms/FormLocationSelect',
-    component: FormLocationSelect,
+    component: LocationSelector,
     render: renderControl,
     args: {
         fieldLabel: 'Desired workplace location', name: 'location', required: true,

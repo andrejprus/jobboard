@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\AcceptHeader;
-use Symfony\Component\HttpFoundation\Request as NegotiationRequest;
 use Symfony\Component\HttpFoundation\Response;
 
 final class UseManagedLanguage
@@ -20,20 +19,15 @@ final class UseManagedLanguage
     {
         $supported = DB::table('managed_languages')->where('active', true)
             ->orderByDesc('is_default')->orderBy('code')->pluck('code')->all();
+        $default = $supported[0] ?? null;
         $previous = app()->getLocale();
         $locale = $this->preferredLanguage($request, $supported) ?? $previous;
+        $overrides = $this->languages->publicOverrides($this->languages->fallbacks($locale, $default));
         app()->setLocale($locale);
+        $request->attributes->set('api_locale', $locale);
 
-        $entries = [];
         try {
-            $entries = $this->languages->entries($this->languages->latest($locale));
-            if ($entries !== []) {
-                $groups = array_unique(array_map(fn (string $key): string => Str::before($key, '.'), array_keys($entries)));
-                foreach ($groups as $group) {
-                    Lang::load('*', $group, $locale);
-                }
-                Lang::addLines($entries, $locale);
-            }
+            $this->languages->configureTranslator(app('translator'), $locale, $default, $overrides);
 
             $response = $next($request);
             if (! $response->headers->has('Content-Language')) {
@@ -43,10 +37,11 @@ final class UseManagedLanguage
 
             return $response;
         } finally {
-            if ($entries !== []) {
+            if ($overrides->isNotEmpty()) {
                 // Discard the loaded catalog with this request's translation overrides.
                 Lang::setLoaded([]);
             }
+            Lang::determineLocalesUsing(static fn (array $locales): array => $locales);
             app()->setLocale($previous);
         }
     }
@@ -54,25 +49,32 @@ final class UseManagedLanguage
     /** @param list<string> $supported */
     private function preferredLanguage(Request $request, array $supported): ?string
     {
-        if ($supported === []) {
-            return null;
-        }
-
-        $accepted = [];
+        $available = array_combine(array_map(strtolower(...), $supported), $supported);
         foreach (AcceptHeader::fromString($request->headers->get('Accept-Language'))->all() as $item) {
-            if ($item->getQuality() > 0) {
-                $accepted[] = $item->getValue();
+            if ($item->getQuality() <= 0) {
+                continue;
+            }
+            $range = strtolower(str_replace('_', '-', $item->getValue()));
+            if ($range === '*') {
+                break;
+            }
+            if (! preg_match('/\A[a-z0-9]{1,8}(?:-[a-z0-9]{1,8}){0,8}\z/', $range)) {
+                continue;
+            }
+            while ($range !== '') {
+                if (isset($available[$range])) {
+                    return $available[$range];
+                }
+                foreach ($available as $normalized => $locale) {
+                    if (str_starts_with($normalized, $range.'-')) {
+                        return $locale;
+                    }
+                }
+
+                $range = str_contains($range, '-') ? Str::beforeLast($range, '-') : '';
             }
         }
 
-        $negotiation = new NegotiationRequest(server: ['HTTP_ACCEPT_LANGUAGE' => implode(',', $accepted)]);
-        $preferred = strtolower(str_replace('_', '-', $negotiation->getPreferredLanguage($supported) ?? ''));
-        foreach ($supported as $locale) {
-            if (strtolower($locale) === $preferred) {
-                return $locale;
-            }
-        }
-
-        return $supported[0];
+        return $supported[0] ?? null;
     }
 }

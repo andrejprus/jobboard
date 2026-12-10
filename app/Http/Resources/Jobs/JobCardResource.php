@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Http\Resources\Jobs;
+
+use App\Models\Jobs\JobFormDetails;
+use App\Models\Jobs\JobListing;
+use App\Models\Skills\Skill;
+use App\Services\JobCategories\ReferenceCatalog;
+use App\Support\MinorUnits;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/** @mixin JobListing */
+final class JobCardResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        $form = $this->relationLoaded('jobFormDetails') ? $this->jobFormDetails : null;
+        $data = $form?->data ?? [];
+        $postedAt = $this->published_at ?? $this->created_at;
+        $level = $data['career_level'] ?? null;
+        $skills = $this->relationLoaded('skills') ? $this->skills : collect();
+        $required = array_map('intval', $data['required_skill_ids'] ?? []);
+        $priority = array_flip($required);
+
+        return [
+            'work_format' => $data['work_format'] ?? null,
+            'experience' => $level === null ? null : [
+                'code' => $level,
+                'label' => ReferenceCatalog::label((object) [
+                    'name' => $form->experience_name ?? $level, 'labels' => $form->experience_labels ?? null,
+                ], $request->attributes->get('api_locale') ?? app()->getLocale(), config('app.fallback_locale')),
+            ],
+            'salary' => self::salary($form),
+            'summary' => $data['summary'] ?? null,
+            'is_new' => $postedAt !== null && $postedAt->betweenIncluded(now()->subDays(JobListing::NEW_DAYS), now()),
+            'application_deadline_passed' => isset($data['application_deadline']) && $data['application_deadline'] < today()->toDateString(),
+            'primary_skills' => $skills->sortBy(fn (Skill $skill) => $priority[$skill->id] ?? count($priority))
+                ->take(5)->values()->map(fn (Skill $skill) => ['id' => $skill->id, 'name' => $skill->name])->all(),
+        ];
+    }
+
+    public static function salaryText(JobListing $job): ?string
+    {
+        $form = $job->relationLoaded('jobFormDetails') ? $job->jobFormDetails : null;
+
+        return isset($form?->data['salary']['visible']) && ! $form->data['salary']['visible'] ? null : $job->salary_range;
+    }
+
+    private static function salary(?JobFormDetails $form): ?array
+    {
+        $salary = $form?->data['salary'] ?? [];
+        $scale = MinorUnits::scale($salary['currency'] ?? null);
+        if (empty($salary['visible']) || $scale === null || ($form->salary_min_minor === null && $form->salary_max_minor === null)) {
+            return null;
+        }
+
+        return [
+            'min' => $form->salary_min_minor === null ? null : MinorUnits::major($form->salary_min_minor, $scale),
+            'max' => $form->salary_max_minor === null ? null : MinorUnits::major($form->salary_max_minor, $scale),
+            'currency' => $salary['currency'],
+            'period' => $salary['period'] ?? null,
+            'basis' => $salary['basis'] ?? null,
+        ];
+    }
+}

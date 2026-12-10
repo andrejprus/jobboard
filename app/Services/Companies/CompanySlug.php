@@ -8,6 +8,6 @@ final class CompanySlug
 {
     public static function forName(string $name, int $suffixLength = 5): string
     {
-        return Str::slug($name).'-'.Str::lower(Str::random($suffixLength));
+        return (rtrim(Str::limit(Str::slug($name), 190, ''), '-') ?: 'company').'-'.Str::lower(Str::random($suffixLength));
     }
 }

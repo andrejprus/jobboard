@@ -2,10 +2,10 @@
 
 namespace App\Http\Resources\Jobs\Candidate;
 
-use App\Http\Resources\Jobs\JobResource;
+use App\Http\Resources\Jobs\JobListResource;
 use Illuminate\Http\Request;
 
-class DiscoveryJobResource extends JobResource
+class DiscoveryJobResource extends JobListResource
 {
     public function toArray(Request $request): array
     {

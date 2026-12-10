@@ -4,6 +4,7 @@ namespace App\Rules\Jobs;
 
 use App\Models\Companies\Company;
 use App\Models\Geography\Country;
+use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use App\Queries\JobCategories\NativeReferences;
@@ -12,6 +13,8 @@ use App\Rules\Geography\ValidLocationHierarchy;
 use App\Rules\ValidSalaryRange;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\ContentManagement\RichTextDocument;
+use App\Support\MinorUnits;
+use CommerceGuys\Addressing\AddressFormat\AddressFormatRepository;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -19,7 +22,7 @@ use SanderMuller\FluentValidation\RuleSet;
 
 final class JobFormValidation
 {
-    public const CAREER_LEVELS = ['entry', 'junior', 'mid', 'senior', 'lead', 'manager', 'executive'];
+    public const DESCRIPTION_MAX_LENGTH = 30_000;
 
     public const PRIORITIES = ['low', 'normal', 'high', 'urgent'];
 
@@ -31,12 +34,16 @@ final class JobFormValidation
 
     public const CONTACT_VISIBILITIES = ['hidden', 'internal', 'public'];
 
+    public const SCHEDULE_TYPES = ['fixed', 'flexible', 'shift', 'rotating', 'on_call'];
+
+    public const PROBATION_LIMITS = ['days' => 730, 'weeks' => 104, 'months' => 24];
+
     private const FIELDS = [
         'title', 'category_id', 'subcategory_id', 'job_type_id', 'language', 'work_format', 'career_level',
         'department_id', 'recruiter_id', 'priority', 'openings', 'summary', 'description',
-        'responsibilities', 'requirements', 'preferred_qualifications', 'benefits', 'hiring_process', 'hiring_process_document',
+        'responsibilities', 'requirements', 'preferred_qualifications', 'benefits', 'benefit_codes', 'hiring_process', 'hiring_process_document',
         'education_level', 'salary', 'location', 'required_skill_ids', 'preferred_skill_ids', 'languages',
-        'experience_min', 'experience_max', 'certificates', 'conditions', 'application', 'contact', 'screening_questions',
+        'experience_min', 'experience_max', 'certificates', 'conditions', 'application', 'contact', 'screening_questions', 'expires_on',
     ];
 
     public static function draft(array $form): array
@@ -48,7 +55,7 @@ final class JobFormValidation
 
     public static function draftRules(): array
     {
-        return JobFormRules::schema(self::FIELDS, complete: false, publishing: false);
+        return JobFormRules::schema(self::FIELDS, complete: false);
     }
 
     public static function prepareValidatedDraft(array $form): array
@@ -65,11 +72,21 @@ final class JobFormValidation
 
     public static function publication(array $form, Company $company, User $actor, ?JobListing $job, bool $publish): array
     {
-        $rules = JobFormRules::schema(self::FIELDS, complete: true, publishing: $publish);
+        $previous = $job === null ? [] : JobFormDetails::forJob($job)->data ?? [];
+        $dates = ['expires_on', 'conditions.starts_on', 'conditions.application_deadline'];
+        if (! $publish) {
+            $expiresOn = $job?->expires_at?->toDateString();
+            $previous['expires_on'] = array_key_exists('expires_on', $previous) ? $previous['expires_on'] : $expiresOn;
+            $previous['conditions']['application_deadline'] ??= $expiresOn;
+            $dates = $job?->isAvailable()
+                ? array_filter($dates, fn (string $field) => Arr::get($form, $field) !== Arr::get($previous, $field))
+                : [];
+        }
+        $rules = JobFormRules::schema(self::FIELDS, complete: true, futureDates: $dates);
         $valid = RuleSet::from($rules)->validate(['form' => self::normalize($form)])['form'];
         $form = self::documents($valid, complete: true);
         $errors = [];
-        self::references($form, $company, $actor, $job, $errors);
+        self::references($form, $company, $actor, $job, $previous, $errors);
         self::ranges($form, $errors);
         self::screening($form['screening_questions'] ?? [], $errors);
         if ($errors !== []) {
@@ -84,7 +101,7 @@ final class JobFormValidation
         if (isset($validated['description'])) {
             $document = RichTextDocument::document($validated['description'], 'form.description');
             $length = mb_strlen(trim(RichTextDocument::plain($document)));
-            if ($length > 30000 || ($complete && $length < 50)) {
+            if ($length > self::DESCRIPTION_MAX_LENGTH || ($complete && $length < 50)) {
                 $key = $complete ? 'jobboard_validation.description_range' : 'jobboard_validation.description_max';
                 throw ValidationException::withMessages(['form.description' => __($key)]);
             }
@@ -106,11 +123,14 @@ final class JobFormValidation
             $form['work_format'] = 'onsite';
         }
 
-        foreach (['language', 'education_level', 'conditions.contract_type'] as $key) {
+        foreach (['language', 'education_level', 'career_level', 'conditions.contract_type'] as $key) {
             $value = Arr::get($form, $key);
             if (is_string($value)) {
                 Arr::set($form, $key, mb_strtolower(trim($value)));
             }
+        }
+        if (is_array($form['benefit_codes'] ?? null)) {
+            $form['benefit_codes'] = array_map(fn ($value) => is_string($value) ? strtolower(trim($value)) : $value, $form['benefit_codes']);
         }
         foreach (['salary.currency', 'location.country'] as $key) {
             $value = Arr::get($form, $key);
@@ -135,15 +155,30 @@ final class JobFormValidation
         foreach (['min', 'max'] as $key) {
             $value = $form['salary'][$key] ?? null;
             if (is_float($value) || is_int($value)) {
-                $form['salary'][$key] = (string) $value;
+                $form['salary'][$key] = MinorUnits::decimalText($value);
             }
         }
 
         return $form;
     }
 
-    private static function references(array $form, Company $company, User $actor, ?JobListing $job, array &$errors): void
+    private static function references(array $form, Company $company, User $actor, ?JobListing $job, array $previous, array &$errors): void
     {
+        if (isset($form['career_level']) && $form['career_level'] !== ($previous['career_level'] ?? null)
+            && ! self::referenceCode('experience_levels', $form['career_level'])) {
+            $errors['form.career_level'] = __('jobboard_validation.active_option');
+        }
+        $benefits = $form['benefit_codes'] ?? [];
+        if ($benefits !== []) {
+            $activeBenefits = DB::table('reference_entries')->where(['kind' => 'benefits', 'active' => true])
+                ->whereIn('code', $benefits)->pluck('code')->all();
+            $allowedBenefits = [...$activeBenefits, ...($previous['benefit_codes'] ?? [])];
+            foreach ($benefits as $index => $code) {
+                if (! in_array($code, $allowedBenefits, true)) {
+                    $errors['form.benefit_codes.'.$index] = __('jobboard_validation.active_option');
+                }
+            }
+        }
         foreach (['language' => 'languages', 'work_format' => 'work_formats', 'education_level' => 'education_levels'] as $field => $kind) {
             if (isset($form[$field]) && ! self::referenceCode($kind, $form[$field])) {
                 $errors['form.'.$field] = __('jobboard_validation.active_option');
@@ -222,6 +257,17 @@ final class JobFormValidation
             }
         }
 
+        if (isset($place['postal_code'])) {
+            if ($country !== null) {
+                $pattern = (new AddressFormatRepository)->get($country->code)->getPostalCodePattern();
+                if ($pattern !== null && preg_match('~\A(?:'.str_replace('~', '\\~', $pattern).')\z~iu', trim($place['postal_code'])) !== 1) {
+                    $errors['form.location.postal_code'] = __('jobboard_validation.postal_format');
+                }
+            } elseif ($complete && $hierarchy === []) {
+                $errors['form.location.country'] = __('jobboard_validation.postal_country');
+            }
+        }
+
         $remote = $place['remote_countries'] ?? [];
         if ($remote !== []) {
             $active = Country::query()->where('is_active', true)->whereIn('code', $remote)->pluck('code')->all();
@@ -257,9 +303,25 @@ final class JobFormValidation
             $key = isset($form['location']['latitude']) ? 'longitude' : 'latitude';
             $errors['form.location.'.$key] = __('jobboard_validation.coordinate_pair');
         }
-        if (isset($form['conditions']['starts_on'], $form['conditions']['application_deadline'])
-            && $form['conditions']['starts_on'] < $form['conditions']['application_deadline']) {
+        $conditions = $form['conditions'] ?? [];
+        if (isset($conditions['starts_on'], $conditions['application_deadline'])
+            && $conditions['starts_on'] < $conditions['application_deadline']) {
             $errors['form.conditions.starts_on'] = __('jobboard_validation.deadline_order');
+        }
+        if (isset($form['expires_on'], $conditions['application_deadline']) && $form['expires_on'] < $conditions['application_deadline']) {
+            $errors['form.expires_on'] = __('jobboard_validation.expiry_after_deadline');
+        }
+        $unit = $conditions['probation_period_unit'] ?? null;
+        $period = $conditions['probation_period'] ?? null;
+        if ($period !== null && $unit === null) {
+            $errors['form.conditions.probation_period_unit'] = __('jobboard_validation.probation_unit');
+        } elseif ($unit !== null && $period === null) {
+            $errors['form.conditions.probation_period'] = __('jobboard_validation.probation_duration');
+        } elseif ($unit !== null && $period > self::PROBATION_LIMITS[$unit]) {
+            $errors['form.conditions.probation_period'] = __('jobboard_validation.probation_limit');
+        }
+        if (isset($conditions['business_travel_required']) && ! $conditions['business_travel_required'] && ($conditions['travel_percent'] ?? 0) > 0) {
+            $errors['form.conditions.travel_percent'] = __('jobboard_validation.travel_disabled');
         }
         if (($form['application']['method'] ?? 'internal') === 'external' && empty($form['application']['external_url'])) {
             $errors['form.application.external_url'] = __('jobboard_validation.external_application');

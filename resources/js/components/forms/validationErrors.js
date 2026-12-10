@@ -1,17 +1,15 @@
-/**
- * Return Laravel field errors in their original order, with dot paths preserved.
- * A transport or authorization error belongs to the form's general error state.
- */
-export function validationErrors(error) {
-    const response = error?.response;
-    const values = response?.data?.errors;
-    if (response?.status !== 422 || !values || typeof values !== 'object' || Array.isArray(values)) return {};
+import { toValue, useId } from 'vue';
 
-    return Object.fromEntries(Object.entries(values).flatMap(([field, messages]) => {
-        const texts = (Array.isArray(messages) ? messages : [messages])
-            .filter((message) => typeof message === 'string' && message.trim() !== '');
-        return texts.length ? [[field, texts]] : [];
-    }));
+export { apiValidationErrors as validationErrors } from '@/api/errors';
+
+export function useFieldValidation(errors) {
+    const prefix = useId();
+    const id = (field) => `${prefix}-${field}-error`;
+    const messages = (field) => Object.entries(toValue(errors) ?? {}).flatMap(([path, notes]) =>
+        path === field || path.startsWith(`${field}.`) ? notes : []);
+    const attrs = (field) => messages(field).length ? { 'aria-invalid': 'true', 'aria-describedby': id(field) } : {};
+
+    return { id, messages, attrs };
 }
 
 export function validationFieldId(path, fields) {

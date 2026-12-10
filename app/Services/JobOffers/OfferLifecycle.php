@@ -5,6 +5,7 @@ namespace App\Services\JobOffers;
 use App\Actions\AtsPipeline\TransitionApplicationStage;
 use App\Actions\Notifications\SendCabinetNotification;
 use App\Data\JobOffers\OfferTerms;
+use App\Exceptions\ApiProblem;
 use App\Models\Applications\Application;
 use App\Models\JobOffers\RecruitmentOffer;
 use App\Models\Users\User;
@@ -14,6 +15,7 @@ use App\Rules\JobOffers\ValidApplicationStatusTransition;
 use App\Services\AtsPipeline\RecruitmentStage;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\ContentManagement\RichTextDocument;
+use App\Services\Localization\ManagedLanguage;
 use App\Services\Notifications\RecruitmentActivity;
 use App\Services\Recruitment\RecruitmentScope;
 use Illuminate\Support\Str;
@@ -21,11 +23,11 @@ use Illuminate\Validation\ValidationException;
 
 final readonly class OfferLifecycle
 {
-    public function __construct(private SendCabinetNotification $notifications) {}
+    public function __construct(private SendCabinetNotification $notifications, private ManagedLanguage $languages) {}
 
     public static function assertOpen(Application $application): void
     {
-        abort_unless(self::isOpen($application), 409, __('recruitment_offers.application_closed'));
+        ApiProblem::unless(self::isOpen($application), 409, 'recruitment_offers.application_closed');
     }
 
     public static function isOpen(Application $application): bool
@@ -37,10 +39,10 @@ final readonly class OfferLifecycle
     public static function assertManualStageAllowed(Application $application, int $company, string $status): void
     {
         $latest = RecruitmentOffers::forApplication($application, $company)->orderByDesc('version')->first(['status', 'expires_on']);
-        abort_unless(
+        ApiProblem::unless(
             ValidApplicationStatusTransition::allows($status, $latest?->displayStatus()),
             409,
-            __('recruitment_offers.stage_conflict'),
+            'recruitment_offers.stage_conflict',
         );
     }
 
@@ -78,7 +80,7 @@ final readonly class OfferLifecycle
 
     public function assertRevision(RecruitmentOffer $offer, int $revision): void
     {
-        abort_unless($offer->revision === $revision, 409, __('recruitment_offers.stale'));
+        ApiProblem::unless($offer->revision === $revision, 409, 'recruitment_offers.stale');
     }
 
     public function changeState(RecruitmentOffer $offer, string $status, int $actor): void
@@ -112,11 +114,15 @@ final readonly class OfferLifecycle
     public function notify(Application $application, string $event): void
     {
         $candidate = User::query()->findOrFail($application->user_id);
-        $locale = $candidate->preferred_locale;
+        $translator = $this->languages->translatorFor($candidate->preferred_locale ?? app()->getLocale());
+        [$title, $message] = match ($event) {
+            'sent' => ['recruitment_offers.notifications.sent.title', 'recruitment_offers.notifications.sent.message'],
+            'withdrawn' => ['recruitment_offers.notifications.withdrawn.title', 'recruitment_offers.notifications.withdrawn.message'],
+        };
         $this->notifications->handle(
             $candidate,
-            __("recruitment_offers.notifications.$event.title", locale: $locale),
-            __("recruitment_offers.notifications.$event.message", locale: $locale),
+            $translator->get($title),
+            $translator->get($message),
         );
     }
 }

@@ -1,8 +1,0 @@
-// Where to go after logging in: only same-site paths ("/profile"), never another origin
-// ("//evil.example", "https://evil.example", "/\evil.example").
-export function safeRedirect(target, fallback = '/jobs') {
-    if (typeof target !== 'string' || !target.startsWith('/') || target.startsWith('//') || target.startsWith('/\\')) {
-        return fallback;
-    }
-    return target;
-}

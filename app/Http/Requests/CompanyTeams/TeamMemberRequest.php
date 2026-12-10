@@ -12,6 +12,18 @@ abstract class TeamMemberRequest extends CompanyRecruitmentRequest
 {
     protected const ?string ABILITY = CompanyAccess::TEAM_MANAGE;
 
+    public function validationData(): array
+    {
+        $data = parent::validationData();
+        foreach (['job_title' => 'position', 'is_active' => 'active', 'assigned_jobs' => 'job_ids'] as $alias => $field) {
+            if (array_key_exists($alias, $data)) {
+                $data[$field] = $data[$alias];
+            }
+        }
+
+        return $data;
+    }
+
     protected function role(): FieldRule
     {
         return FluentRule::field()->required()->in(CompanyAccess::ROLES);
@@ -20,6 +32,7 @@ abstract class TeamMemberRequest extends CompanyRecruitmentRequest
     public function rules(): array
     {
         return [
+            'department_id' => Fields::id()->nullable(),
             'position' => Fields::text(150)->nullable(),
             'permissions' => FluentRule::array()->sometimes()->max(count(CompanyAccess::ABILITIES))
                 ->each(FluentRule::string()->distinct()->in(CompanyAccess::ABILITIES)),

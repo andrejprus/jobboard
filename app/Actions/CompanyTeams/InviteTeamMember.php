@@ -4,12 +4,13 @@ namespace App\Actions\CompanyTeams;
 
 use App\Data\CompanyTeams\TeamMemberData;
 use App\Enums\CompanyTeams\TeamMemberRole;
+use App\Exceptions\ApiProblem;
 use App\Models\Companies\Company;
-use App\Models\CompanyTeams\CompanyMember;
+use App\Models\CompanyTeams\CompanyInvitation;
 use App\Models\Users\User;
 use App\Services\CompanyTeams\CompanyAccess;
 use App\Services\CompanyTeams\TeamMemberWrites;
-use Illuminate\Database\UniqueConstraintViolationException;
+use App\Services\Notifications\RecruitmentActivity;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -17,33 +18,35 @@ final class InviteTeamMember
 {
     public function __construct(private readonly TeamMemberWrites $members) {}
 
-    public function __invoke(User $actor, Company $company, string $email, TeamMemberRole $role, TeamMemberData $changes): CompanyMember
+    /** @return array{CompanyInvitation, string} */
+    public function __invoke(User $actor, Company $company, string $email, TeamMemberRole $role, TeamMemberData $changes): array
     {
-        try {
-            return DB::transaction(function () use ($actor, $company, $email, $role, $changes) {
-                $actor = $this->members->authorize($actor, $company);
-                $user = $this->eligibleEmployer($email);
-                if (! $user || CompanyAccess::isOwner($user, $company)) {
-                    throw ValidationException::withMessages(['email' => __('recruitment_validation.team.employer_email')]);
-                }
+        $token = bin2hex(random_bytes(32));
 
-                $member = CompanyMember::query()->firstOrNew(['company_id' => $company->id, 'user_id' => $user->id]);
-                abort_if($member->exists, 409, __('recruitment_validation.team.duplicate_member'));
-                $member->forceFill(['active' => true, 'permissions' => [], 'joined_at' => now()]);
+        return DB::transaction(function () use ($actor, $company, $email, $role, $changes, $token): array {
+            [$actor, $company] = $this->members->authorize($actor, $company);
+            $user = User::query()->employers()->whereNull('blocked_at')->whereRaw('LOWER(email) = ?', [mb_strtolower($email)])->first();
+            if ($user === null || CompanyAccess::isOwner($user, $company)) {
+                throw ValidationException::withMessages(['email' => __('recruitment_validation.team.employer_email')]);
+            }
 
-                return $this->members->persist($actor, $company, $member, $role, $changes);
-            }, attempts: 3);
-        } catch (UniqueConstraintViolationException $exception) {
-            $user = $this->eligibleEmployer($email);
-            abort_if($user && CompanyMember::query()->where(['company_id' => $company->id, 'user_id' => $user->id])->exists(),
-                409, __('recruitment_validation.team.duplicate_member'));
+            ApiProblem::when($company->members()->where('user_id', $user->id)->exists(), 409, 'recruitment_validation.team.duplicate_member');
+            $this->members->validate($actor, $company, $role, $changes);
+            $invitation = CompanyInvitation::query()->firstOrNew(['company_id' => $company->id, 'user_id' => $user->id]);
+            ApiProblem::when($invitation->exists && $invitation->status() === 'pending', 409, 'recruitment_validation.team.pending_invitation');
+            $invitation->fill([
+                'invited_by' => $actor->id,
+                'email' => mb_strtolower($user->email),
+                'role' => $role->value,
+                'token_hash' => hash('sha256', $token),
+                'member_data' => [...$changes->attributes, 'job_ids' => $changes->jobIds],
+                'expires_at' => now()->addDays(3),
+                'accepted_at' => null,
+                'revoked_at' => null,
+            ])->save();
+            RecruitmentActivity::record($company->id, $actor->id, 'team.invited', 'company_invitation', $invitation->id);
 
-            throw $exception;
-        }
-    }
-
-    private function eligibleEmployer(string $email): ?User
-    {
-        return User::query()->employers()->whereNull('blocked_at')->whereRaw('LOWER(email) = ?', [mb_strtolower($email)])->first();
+            return [$invitation, $token];
+        }, attempts: 3);
     }
 }

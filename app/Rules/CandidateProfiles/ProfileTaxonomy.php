@@ -2,8 +2,10 @@
 
 namespace App\Rules\CandidateProfiles;
 
-use App\Rules\Geography\ValidLocationHierarchy;
+use App\Models\Geography\City;
 use App\Rules\BatchedIds;
+use App\Rules\Geography\ValidLocationHierarchy;
+use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -30,11 +32,54 @@ final class ProfileTaxonomy
     }
 
     /**
+     * @param  array<string, array{string, string}>  $catalogs
+     * @return array<string, string>
+     */
+    public static function referenceErrors(array $data, array $catalogs, array $stored, Validator $validator): array
+    {
+        $pending = [];
+        foreach ($catalogs as $field => [$kind, $column]) {
+            if ($validator->errors()->has($field)) {
+                continue;
+            }
+            $current = $data[$field] ?? null;
+            $normalize = $kind === 'language_levels' ? strtolower(...) : strval(...);
+            $previous = array_map($normalize, (array) ($stored[$field] ?? []));
+            foreach ((array) $current as $index => $value) {
+                $attribute = is_array($current) ? $field.'.'.$index : $field;
+                if ($validator->errors()->has($attribute)) {
+                    continue;
+                }
+                $key = $normalize($value);
+                if (! in_array($key, $previous, true)) {
+                    $pending[$kind][$column][$attribute] = $key;
+                }
+            }
+        }
+
+        $errors = [];
+        foreach ($pending as $kind => $columns) {
+            foreach ($columns as $column => $values) {
+                $entries = ReferenceCatalog::excludeInactiveAncestors(DB::table('reference_entries'), $kind);
+                $available = $entries->where(['kind' => $kind, 'active' => true])
+                    ->whereIn($column, array_values($values))->pluck($column)->map(strval(...))->all();
+                foreach ($values as $attribute => $value) {
+                    if (! in_array($value, $available, true)) {
+                        $errors[$attribute] = __('validation.exists', ['attribute' => $validator->getDisplayableAttribute($attribute)]);
+                    }
+                }
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      * @param  array<string, array{string, string}>  $catalogs
      * @return array<string, string>
      */
-    public static function catalogErrors(array $data, array $catalogs, ?Validator $validator = null): array
+    public static function catalogErrors(array $data, array $catalogs, ?Validator $validator = null, array $stored = []): array
     {
         $errors = [];
         foreach ($catalogs as $field => [$table, $kind]) {
@@ -49,6 +94,7 @@ final class ProfileTaxonomy
                     ARRAY_FILTER_USE_KEY,
                 );
             }
+            $ids = array_diff($ids, $stored[$field] ?? []);
 
             $scope = self::excludeInactive(DB::table($table), $table, $kind);
             foreach (BatchedIds::missing($ids, $scope) as $index) {
@@ -70,8 +116,13 @@ final class ProfileTaxonomy
         );
     }
 
-    public static function withLocation(array $data, array $changed, array $stored = []): array
+    public static function withLocation(array $data, array $changed, array $stored = [], bool $inferRegion = false): array
     {
+        if ($inferRegion && isset($changed['city_id']) && ! array_key_exists('region_id', $changed)) {
+            $region = City::query()->whereKey((int) $changed['city_id'])->value('region_id');
+            $data['region_id'] = $changed['region_id'] = $region;
+        }
+
         $samePlace = ! empty($stored['country_code'])
             && strcasecmp((string) ($data['country_code'] ?? ''), $stored['country_code']) === 0
             && (int) ($data['region_id'] ?? 0) === (int) ($stored['region_id'] ?? 0)

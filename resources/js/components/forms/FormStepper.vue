@@ -1,13 +1,14 @@
 <script setup>
+import { useLanguageStore } from '@/stores/language';
 import { computed, ref, useId } from 'vue';
 import { optionList } from './formContext';
 import FormError from './FormError.vue';
 
 const props = defineProps({
     steps: { type: Array, required: true },
-    label: { type: String, default: 'Form progress' },
-    previousLabel: { type: String, default: 'Back' },
-    nextLabel: { type: String, default: 'Next' },
+    label: String,
+    previousLabel: String,
+    nextLabel: String,
     finishLabel: String,
     disabled: Boolean,
     loading: Boolean,
@@ -18,6 +19,7 @@ const model = defineModel({ default: null });
 const emit = defineEmits(['change', 'finish', 'blocked']);
 const id = useId();
 const list = ref(null);
+const { text: t } = useLanguageStore();
 const pending = ref(false);
 const error = ref('');
 const options = computed(() => optionList(props.steps));
@@ -37,7 +39,7 @@ async function guarded(action) {
     try {
         await action();
     } catch (reason) {
-        error.value = reason instanceof Error ? reason.message : 'This step could not be completed.';
+        error.value = reason instanceof Error ? reason.message : t('components.errorTitle');
         emit('blocked', active.value?.value);
     } finally {
         pending.value = false;
@@ -45,23 +47,29 @@ async function guarded(action) {
 }
 
 async function change(step) {
-    if (!step || step.disabled || Object.is(step.value, active.value?.value)) return;
+    const from = active.value?.value;
+    if (!step || step.disabled || Object.is(step.value, from)) return;
     await guarded(async () => {
-        if (props.beforeChange && await props.beforeChange(step.value, active.value?.value) === false) {
-            emit('blocked', active.value?.value);
+        if (props.beforeChange && await props.beforeChange(step.value, from) === false) {
+            emit('blocked', from);
             return;
         }
+        if (props.disabled || props.loading || !Object.is(active.value?.value, from)
+            || !options.value.some((option) => !option.disabled && Object.is(option.value, step.value))) return;
         model.value = step.value;
         emit('change', step.value);
     });
 }
 
 async function finish() {
+    const from = active.value?.value;
+    if (!active.value) return;
     await guarded(async () => {
-        if (props.beforeFinish && await props.beforeFinish(active.value?.value) === false) {
-            emit('blocked', active.value?.value);
+        if (props.beforeFinish && await props.beforeFinish(from) === false) {
+            emit('blocked', from);
             return;
         }
+        if (props.disabled || props.loading || !Object.is(active.value?.value, from)) return;
         emit('finish');
     });
 }
@@ -72,7 +80,9 @@ function focusStep(event) {
     const current = buttons.indexOf(event.target);
     if (current < 0) return;
     event.preventDefault();
-    let target = event.key === 'Home' ? 0 : (event.key === 'End' ? buttons.length - 1 : current + (event.key === 'ArrowRight' ? 1 : -1));
+    const rtl = list.value.closest('[dir]')?.getAttribute('dir') === 'rtl';
+    const forward = event.key === (rtl ? 'ArrowLeft' : 'ArrowRight');
+    let target = event.key === 'Home' ? 0 : (event.key === 'End' ? buttons.length - 1 : current + (forward ? 1 : -1));
     target = Math.max(0, Math.min(buttons.length - 1, target));
     buttons[target]?.focus();
 }
@@ -80,7 +90,7 @@ function focusStep(event) {
 
 <template>
     <div class="form-stack" :aria-busy="loading || pending || undefined">
-        <nav :aria-label="label">
+        <nav :aria-label="label ?? t('components.progress.label')">
             <ol ref="list" class="form-actions" @keydown="focusStep">
                 <li v-for="(step, index) in options" :key="index">
                     <button :id="`${id}-step-${index}`" type="button" class="form-action"
@@ -97,8 +107,8 @@ function focusStep(event) {
         <FormError v-if="error" :messages="error" />
         <div v-if="active" class="form-actions">
             <slot name="actions" :previous="previous" :next="next" :change="change" :finish="finish" :disabled="locked">
-                <button v-if="previous" type="button" class="form-action" :disabled="locked" @click="change(previous)">{{ previousLabel }}</button>
-                <button v-if="next" type="button" class="form-action form-action-primary" :disabled="locked" @click="change(next)">{{ nextLabel }}</button>
+                <button v-if="previous" type="button" class="form-action" :disabled="locked" @click="change(previous)">{{ previousLabel ?? t('jobForm.ui.back') }}</button>
+                <button v-if="next" type="button" class="form-action form-action-primary" :disabled="locked" @click="change(next)">{{ nextLabel ?? t('jobs.search.next') }}</button>
                 <button v-else-if="finishLabel" type="button" class="form-action form-action-primary" :disabled="locked" @click="finish">{{ finishLabel }}</button>
             </slot>
         </div>

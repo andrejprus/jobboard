@@ -4,44 +4,53 @@ namespace App\Http\Controllers\Localization\Admin;
 
 use App\Actions\Localization\ManageLanguages;
 use App\Http\Requests\Localization\ImportTranslationRequest;
+use App\Http\Requests\Localization\PublicTranslationsRequest;
 use App\Http\Requests\Localization\SaveManagedLanguageRequest;
 use App\Http\Requests\Localization\ShowTranslationVersionRequest;
+use App\Http\Requests\Support\PageRequest;
+use App\Http\Resources\Localization\AdminLanguageResource;
+use App\Http\Resources\Localization\AdminTranslationsResource;
+use App\Http\Resources\Localization\PublicLanguageResource;
+use App\Http\Resources\Localization\PublicTranslationsResource;
+use App\Http\Resources\Support\LinkedPageCollection;
 use App\Services\Localization\ManagedLanguage;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 final class LanguageController
 {
-    public function index(ManagedLanguage $languages): JsonResponse
+    public function index(ManagedLanguage $languages): AnonymousResourceCollection
     {
-        return response()->json(['data' => $languages->adminCatalog()]);
+        return AdminLanguageResource::collection($languages->adminCatalog());
     }
 
-    public function update(SaveManagedLanguageRequest $request, ManageLanguages $languages, string $locale): JsonResponse
+    public function update(SaveManagedLanguageRequest $request, ManageLanguages $languages, string $locale): AdminLanguageResource
     {
-        return response()->json(['data' => $languages->save($locale, $request->validated())]);
+        return new AdminLanguageResource($languages->save($locale, $request->validated()));
     }
 
-    public function show(ShowTranslationVersionRequest $request, ManagedLanguage $languages, string $locale): JsonResponse
+    public function show(ShowTranslationVersionRequest $request, ManagedLanguage $languages, string $locale): AdminTranslationsResource
     {
         $languages->requireAvailable($locale);
 
-        return response()->json(['data' => $languages->version($locale, $request->safe()->nullableInteger('version'))]);
+        return new AdminTranslationsResource($languages->version($locale, $request->safe()->nullableInteger('version')));
     }
 
-    public function import(ImportTranslationRequest $request, ManageLanguages $languages, string $locale): JsonResponse
+    public function import(ImportTranslationRequest $request, ManageLanguages $languages, string $locale): AdminTranslationsResource
     {
         $version = $languages->import($request->user(), $locale, $request->validated(), $request->safe()->nullableInteger('version'));
 
-        return response()->json(['data' => $version]);
+        return new AdminTranslationsResource($version);
     }
 
-    public function publicLanguages(ManagedLanguage $languages): JsonResponse
+    public function publicLanguages(PageRequest $request, ManagedLanguage $languages): LinkedPageCollection
     {
-        return response()->json(['data' => $languages->publicCatalog()]);
+        return new LinkedPageCollection($languages->publicCatalog($request->pageNumber()), PublicLanguageResource::class);
     }
 
-    public function publicTranslations(ManagedLanguage $languages, string $locale): JsonResponse
+    public function publicTranslations(PublicTranslationsRequest $request, ManagedLanguage $languages, string $locale): JsonResponse
     {
-        return response()->json(['data' => $languages->publishedVersion($locale)])->header('Content-Language', $locale);
+        return (new PublicTranslationsResource($languages->publishedVersion($locale, $request->groups())))
+            ->response()->header('Content-Language', $locale);
     }
 }

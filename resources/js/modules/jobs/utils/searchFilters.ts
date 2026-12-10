@@ -1,0 +1,85 @@
+import type { LocationQuery, LocationQueryRaw } from 'vue-router';
+
+export const scalarFilters = [
+    'q', 'profession_id', 'category_id', 'subcategory_id', 'company_id',
+    'country_code', 'region_id', 'city_id', 'radius_km', 'country', 'city', 'location',
+    'employment_type', 'work_mode', 'salary_min', 'salary_max', 'salary_currency', 'salary_period',
+    'experience_level', 'education_level', 'published_within',
+] as const;
+export const listFilters = ['skills', 'languages', 'benefits'] as const;
+export const flagFilters = ['has_salary', 'verified_company', 'no_experience', 'internship', 'relocation', 'visa_sponsorship', 'only_new'] as const;
+export const sortOptions = ['relevance', 'latest', 'oldest', 'salary_asc', 'salary_desc'] as const;
+export const payPeriods = ['hourly', 'daily', 'weekly', 'monthly', 'yearly'] as const;
+
+export type ScalarFilter = typeof scalarFilters[number];
+export type ListFilter = typeof listFilters[number];
+export type FlagFilter = typeof flagFilters[number];
+export type FilterKey = ScalarFilter | ListFilter | FlagFilter;
+export type SearchSort = typeof sortOptions[number];
+export type SearchFilters = Partial<Record<ScalarFilter, string> & Record<ListFilter, string[]> & Record<FlagFilter, '1'>>;
+export type SearchSelection = SearchFilters & { sort?: SearchSort };
+export type SearchParams = SearchSelection & { page: number };
+export type FilterLabels = Partial<Record<FilterKey | `${ListFilter}:${string}`, string>>;
+
+export const fieldLabels: Record<FilterKey, string> = {
+    q: 'common.ui.search', profession_id: 'candidate.search.profession', category_id: 'common.ui.category',
+    subcategory_id: 'jobForm.ui.subcategory', company_id: 'jobs.ui.company-name', country_code: 'geography.country',
+    region_id: 'geography.region', city_id: 'geography.city', radius_km: 'candidate.ui.search-radius-km',
+    country: 'geography.country', city: 'geography.city', location: 'geography.location',
+    employment_type: 'jobs.ui.job-type', work_mode: 'jobs.ui.work-format', salary_min: 'jobForm.ui.minimum-salary',
+    salary_max: 'jobForm.ui.maximum-salary', salary_currency: 'common.ui.currency', salary_period: 'common.ui.pay-period',
+    experience_level: 'jobForm.ui.career-level', education_level: 'jobForm.ui.education-level',
+    skills: 'common.ui.skills', languages: 'candidate.records.section.languages', benefits: 'company.public.field.benefits',
+    published_within: 'jobs.search.publishedWithin', has_salary: 'jobs.search.hasSalary',
+    verified_company: 'jobs.search.verifiedCompany', no_experience: 'jobs.search.noExperience', internship: 'jobs.search.internship',
+    relocation: 'jobForm.ui.relocation-assistance', visa_sponsorship: 'jobForm.ui.visa-sponsorship', only_new: 'jobs.search.onlyNew',
+};
+
+function first(query: LocationQuery, key: string) {
+    const value = query[key];
+    return typeof value === 'string' ? value.trim() : '';
+}
+
+export function searchSelection(query: LocationQuery): SearchSelection {
+    const filters: SearchSelection = {};
+    for (const field of scalarFilters) {
+        const value = first(query, field)
+            || (field === 'q' ? first(query, 'search') : field === 'employment_type' ? first(query, 'type') : '');
+        if (value) filters[field] = field === 'q' && !first(query, 'q') ? value.slice(0, 150) : value;
+    }
+    for (const field of listFilters) {
+        const raw = query[field] ?? query[field + '[]'];
+        const values = [...new Set((Array.isArray(raw) ? raw : [raw]).filter((item): item is string => Boolean(item)))];
+        if (values.length) filters[field] = values;
+    }
+    for (const field of flagFilters) {
+        if (['1', 'true'].includes(first(query, field))) filters[field] = '1';
+    }
+    const sort = sortOptions.find((option) => option === first(query, 'sort'));
+    if (sort && sort !== 'relevance') filters.sort = sort;
+    return filters;
+}
+
+export function searchPage(query: LocationQuery): number {
+    const page = Number(first(query, 'page'));
+    return Number.isInteger(page) && page >= 1 && page <= 1_000_000 ? page : 1;
+}
+
+export function searchQuery(filters: SearchSelection, page = 1, preview?: string): LocationQueryRaw {
+    return { ...filters, ...(page > 1 ? { page: String(page) } : {}), ...(preview ? { preview } : {}) };
+}
+
+export function withoutFilter(selection: SearchSelection, key: FilterKey): SearchSelection {
+    const next = { ...selection };
+    delete next[key];
+    if (key === 'category_id') delete next.subcategory_id;
+    if (key === 'country_code') delete next.region_id;
+    if (key === 'country_code' || key === 'region_id') delete next.city_id;
+    if (key === 'country_code' || key === 'region_id' || key === 'city_id') delete next.radius_km;
+    if (key === 'salary_currency' || key === 'salary_period') {
+        delete next.salary_min;
+        delete next.salary_max;
+        if (next.sort === 'salary_asc' || next.sort === 'salary_desc') delete next.sort;
+    }
+    return next;
+}

@@ -3,26 +3,43 @@
 namespace App\Actions\JobOffers;
 
 use App\Actions\AtsPipeline\TransitionApplicationStage;
+use App\Enums\Applications\ApplicationStatus;
+use App\Exceptions\ApiProblem;
 use App\Models\Applications\Application;
 use App\Queries\Applications\ApplicationQuery;
 use App\Services\AtsPipeline\RecruitmentStage;
 use App\Services\CompanyTeams\CompanyAccess;
+use App\Services\JobCategories\ReferenceCatalog;
 use App\Services\JobOffers\OfferLifecycle;
 use App\Services\Recruitment\RecruitmentScope;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-final class MoveApplicationStage
+final readonly class MoveApplicationStage
 {
-    public function handle(RecruitmentScope $scope, int $application, string $stageKey, ?string $closingReason = null): Application
+    public function __construct(private ReferenceCatalog $references) {}
+
+    public function handle(RecruitmentScope $scope, int $application, string $stageKey, ?string $closingReason = null, ?string $reasonCode = null): Application
     {
-        return DB::transaction(function () use ($scope, $application, $stageKey, $closingReason) {
+        return DB::transaction(function () use ($scope, $application, $stageKey, $closingReason, $reasonCode) {
             $record = ApplicationQuery::cards($scope, CompanyAccess::APPLICATIONS_MANAGE)->lockForUpdate()->findOrFail($application);
-            abort_if($record->withdrawn_at !== null, 409, __('recruitment_validation.pipeline.withdrawn'));
+            ApiProblem::when($record->withdrawn_at !== null, 409, 'recruitment_validation.pipeline.withdrawn');
             $stages = RecruitmentStage::forCompany($scope->company->id);
             $stage = $stages->firstWhere('key', $stageKey);
             if ($stage === null) {
                 throw ValidationException::withMessages(['stage_key' => __('recruitment_validation.pipeline.unknown_stage')]);
+            }
+
+            $status = $stage['public_status'] ?? $record->public_status ?? $record->status;
+            $canRecordReason = ApplicationStatus::tryFrom($status)?->acceptsClosingReason() ?? false;
+            $reasonId = null;
+            if ($reasonCode !== null) {
+                $reasonId = $canRecordReason
+                    ? $this->references->entries('rejection_reasons')->select('registry.id')->where('registry.code', $reasonCode)->value('registry.id')
+                    : null;
+                if ($reasonId === null) {
+                    throw ValidationException::withMessages(['closing_reason_code' => __('recruitment_validation.pipeline.closing_reason')]);
+                }
             }
 
             $previous = RecruitmentStage::currentKey($record, $stages);
@@ -32,11 +49,10 @@ final class MoveApplicationStage
                 return $record;
             }
 
-            $status = $stage['public_status'] ?? $record->public_status ?? $record->status;
             OfferLifecycle::assertManualStageAllowed($record, $scope->company->id, $status);
             TransitionApplicationStage::record(
                 $record, $scope->company->id, $scope->actor->id, $previous, $stage['key'], $status,
-                in_array($status, ['closed', 'rejected'], true) ? $closingReason : null,
+                $canRecordReason ? $closingReason : null, $reasonId === null ? null : (int) $reasonId,
             );
 
             return ApplicationQuery::cards($scope, CompanyAccess::APPLICATIONS_MANAGE)->findOrFail($application);

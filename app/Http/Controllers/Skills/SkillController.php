@@ -7,18 +7,19 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Skills\CreateSkillRequest;
 use App\Http\Requests\Skills\SearchSkillsRequest;
 use App\Http\Resources\Skills\SkillResource;
+use App\Http\Resources\Support\UnwrappedResourceCollection;
 use App\Queries\Skills\SkillSearch;
 use Illuminate\Http\JsonResponse;
 
 class SkillController extends Controller
 {
-    public function index(SearchSkillsRequest $request, SkillSearch $skills): JsonResponse
+    public function index(SearchSkillsRequest $request, SkillSearch $skills): UnwrappedResourceCollection
     {
-        return response()->json(SkillResource::collection($skills->search($request->validated('query')))->resolve($request));
+        return new UnwrappedResourceCollection($skills->search($request->validated('query')), SkillResource::class);
     }
 
     public function store(CreateSkillRequest $request, CreateSkill $create): JsonResponse
     {
-        return response()->json((new SkillResource($create->run($request->validated('name'))))->resolve($request), 201);
+        return (new SkillResource($create->run($request->validated('name'))))->response()->setStatusCode(201);
     }
 }

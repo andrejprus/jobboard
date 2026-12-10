@@ -4,10 +4,13 @@ namespace App\Actions\Identity;
 
 use App\Enums\Security\SecurityEventType;
 use App\Exceptions\Identity\AccountSuspended;
+use App\Exceptions\ApiProblem;
 use App\Models\Users\User;
 use App\Services\Identity\AuthenticationAttempts;
+use App\Services\Identity\TwoFactorAuthentication;
 use App\Services\Security\SecurityEventRecorder;
 use App\Support\Identity\AccountEmail;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -17,9 +20,10 @@ final class AuthenticateCredentials
     public function __construct(
         private readonly AuthenticationAttempts $attempts,
         private readonly SecurityEventRecorder $security,
+        private readonly TwoFactorAuthentication $factors,
     ) {}
 
-    public function handle(string $email, #[\SensitiveParameter] string $password, ?string $ip): User
+    public function handle(string $email, #[\SensitiveParameter] string $password, ?string $ip, #[\SensitiveParameter] ?string $code = null): User
     {
         $this->attempts->take('login', $email, $ip, perSource: 30, perAccount: 5);
         $user = AccountEmail::query($email)->first();
@@ -43,11 +47,45 @@ final class AuthenticateCredentials
             throw new AccountSuspended;
         }
 
+        if ($user->twoFactorEnabled()) {
+            $user = $this->verifySecondFactor($user, $code, $ip);
+        }
+
         $this->attempts->clearAccount('login', $email);
         User::withoutTimestamps(fn () => $user->forceFill(['last_login_at' => now()])->save());
         $this->security->record(SecurityEventType::LoginSucceeded, $user, $email);
 
         return $user;
+    }
+
+    private function verifySecondFactor(User $user, #[\SensitiveParameter] ?string $code, ?string $ip): User
+    {
+        if ($code === null) {
+            throw ValidationException::withMessages(['two_factor_code' => __('identity.two_factor_required')]);
+        }
+        $this->attempts->take('two-factor', $user->email, $ip, perSource: 25, perAccount: 5, decaySeconds: 120);
+
+        try {
+            $current = DB::transaction(function () use ($user, $code): User {
+                $current = User::query()->lockForUpdate()->findOrFail($user->id);
+                if ($current->isBlocked()) {
+                    throw new AccountSuspended;
+                }
+                ApiProblem::unless($current->two_factor_version === $user->two_factor_version
+                    && $current->getAuthPassword() === $user->getAuthPassword(), 409, 'identity.credentials_changed');
+                $this->factors->accept($current, $code);
+                $current->save();
+
+                return $current;
+            }, attempts: 3);
+        } catch (ValidationException $failure) {
+            $this->security->record(SecurityEventType::LoginFailed, $user, $user->email, ['reason' => 'invalid_second_factor']);
+
+            throw $failure;
+        }
+        $this->attempts->clearAccount('two-factor', $user->email);
+
+        return $current;
     }
 
     private function consumePasswordHashingTime(): false

@@ -1,0 +1,184 @@
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+import { parse } from 'vue/compiler-sfc';
+
+const root = resolve(import.meta.dirname, '../..');
+const source = (file) => readFileSync(file, 'utf8');
+
+function files(directory) {
+    return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+        const path = join(directory, entry.name);
+        return entry.isDirectory() ? files(path) : [path];
+    });
+}
+
+const rawColor = /#(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i;
+const colorAttributes = /(?:^|\s)(?::|v-bind:)?(?:color|fill|stroke|stop-color|flood-color|lighting-color)\s*=\s*(["'])(.*?)\1/gs;
+const headingSize = /<h[1-6]\b[^<>]*?\sclass\s*=\s*["'][^"'<>]*\btext-(?:xs|sm|base|lg|xl|[2-9]xl)\b/;
+const colorUtilities = /\b(?:bg|text|border(?:-[ensbtlrxy])?|ring(?:-offset)?|outline|decoration|from|via|to|fill|stroke|shadow|divide|accent|placeholder)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black|primary-\d+)(?:-\d+)?(?=[\s/'"`]|$)/;
+const arbitraryUtility = /\b[a-z][\w-]*-\[[^\]\s]+\]|(?:^|[\s'"`])\[[a-z-]+:[^\]\s]+\]/;
+const inlineStyle = /(?:\s|^)(?:v-bind:|:)?style(?:\.[a-z-]+)*\s*=/i;
+const styleBinding = /(?:\{|,)\s*(?:style\b|["']style["']|\[\s*["']style["']\s*\])\s*(?=[:},])/;
+const numericLayer = /\bz-index\s*:\s*-?\d+|\bz-\d+(?=[\s'"`]|$)/;
+const tailwindDirective = /@(?:theme|apply|tailwind|source|plugin|variant|utility|custom-variant|reference|config)\b|@import\s+["']tailwindcss\b/;
+const sassImport = /@(?:import|use|forward)\s+["'][^"'\n]+\.s[ac]ss["']/;
+const literalLength = /[{;]\s*[\w-]+:[^{};]*?(?<![\w.])(?:[1-9]\d*(?:\.\d+)?|\d*\.\d*[1-9]\d*)(?:px|rem)\b/;
+const nativeControl = /^(?:button|input|select|textarea)$/;
+
+function visualRulesOfElement(node) {
+    const properties = node.props ?? [];
+    const classes = new Set((properties.find((prop) => prop.name === 'class')?.value?.content ?? '').split(/\s+/));
+    const binding = properties.find((prop) => prop.name === 'bind' && !prop.arg && styleBinding.test(prop.exp?.content ?? ''));
+    const type = properties.find((prop) => prop.name === 'type')?.value?.content;
+    const rounded = [...classes].some((name) => /^rounded(?:-\w+)?$/.test(name));
+    const rules = [];
+    if (binding) rules.push('inline style in v-bind');
+    if (nativeControl.test(node.tag) && !['checkbox', 'radio', 'file'].includes(type)
+        && rounded && ['border-control', 'bg-primary', 'bg-action-hover'].some((name) => classes.has(name))) {
+        rules.push('native control with a custom appearance; use a shared component or control class');
+    }
+    if (['rounded-xl', 'border', 'border-subtle', 'bg-surface'].every((name) => classes.has(name))) {
+        rules.push('repeated surface appearance; use UiCard or ui-surface');
+    }
+    return rules;
+}
+
+function* elements(node) {
+    if (node.tag) yield node;
+    for (const child of node.children ?? []) {
+        if (typeof child === 'object') yield* elements(child);
+    }
+}
+
+assert(colorUtilities.test('hover:text-gray-700') && !colorUtilities.test('hover:text-secondary'));
+assert(inlineStyle.test('<div v-bind:style="props">') && inlineStyle.test('<div style="width: 3px">'));
+assert(inlineStyle.test('<div v-bind:style.camel="props">'));
+assert(styleBinding.test("{ ...attrs, ['style']: sizes }") && styleBinding.test('{ style }'));
+assert(!styleBinding.test("{ title: 'set style', ...attrs }"));
+assert(arbitraryUtility.test('lg:grid-cols-[1fr_auto]') && !arbitraryUtility.test('lg:layout-main-side'));
+assert(arbitraryUtility.test(' [color:red]') && !arbitraryUtility.test(' [value: string]'));
+assert(rawColor.test('#123456') && !rawColor.test('var(--ui-color-focus)'));
+assert([...'<path :fill="\'#2563eb\'" />'.matchAll(colorAttributes)].some((match) => rawColor.test(match[2])));
+assert(![...'<a href="#abc">Link</a>'.matchAll(colorAttributes)].length);
+assert(headingSize.test('<h1 class="text-3xl font-semibold">') && !headingSize.test('<h1 class="text-page-title">'));
+assert(numericLayer.test('z-index: 20') && !numericLayer.test('z-index: var(--ui-layer-menu)'));
+assert(tailwindDirective.test('@reference "tailwindcss";') && !tailwindDirective.test('@use "abstracts/functions";'));
+assert(sassImport.test('@import "../scss/app.scss";') && !sassImport.test('@import "./tokens.css";'));
+assert(literalLength.test('.panel { min-width: calc(100vw - 12rem); }'));
+assert(literalLength.test('.panel { margin: 0 .25rem; }'));
+assert(!literalLength.test('@container panel (width >= 28rem) { .panel { width: var(--ui-panel-width, 0px); } }'));
+
+const example = parse(`<template>
+    <button class="rounded-md border-control" />
+    <input class="form-control mt-1" />
+    <input type="checkbox" class="rounded border-control" />
+    <div class="p-4 border rounded-xl bg-surface border-subtle" />
+    <div v-bind="{ ...attrs, style }" />
+</template>`).descriptor.template.ast;
+assert.deepEqual([...elements(example)].map((node) => visualRulesOfElement(node).length), [1, 0, 0, 1, 1]);
+
+const problems = [];
+function check(file, text, rules) {
+    for (const [rule, pattern] of rules) {
+        const match = pattern.exec(text);
+        if (match) problems.push(`${relative(root, file)}: ${rule} (${match[0].trim()})`);
+    }
+}
+
+for (const directory of ['resources/js', 'resources/views', 'stories']) {
+    for (const file of files(join(root, directory))) {
+        if (!/\.(?:vue|[jt]s|blade\.php)$/.test(file) || /[/\\](?:tests|localization)[/\\]/.test(file)) continue;
+        const contents = source(file);
+        check(file, contents, [
+            ['inline style', inlineStyle],
+            ['palette utility', colorUtilities],
+            ['arbitrary utility', arbitraryUtility],
+            ['numeric layer', numericLayer],
+        ]);
+        if (file.endsWith('.vue')) {
+            const { script, scriptSetup, styles, template } = parse(contents).descriptor;
+            check(file, template?.content ?? '', [['non-semantic heading size', headingSize]]);
+            if (styles.length) problems.push(`${relative(root, file)}: place component styles in the shared CSS or Sass entry`);
+            if (template?.ast) {
+                for (const node of elements(template.ast)) {
+                    for (const rule of visualRulesOfElement(node)) {
+                        problems.push(`${relative(root, file)}:${node.loc.start.line}: ${rule}`);
+                    }
+                }
+            }
+            for (const block of [script, scriptSetup].filter(Boolean)) {
+                check(file, block.content, [['raw color', rawColor]]);
+            }
+            for (const [, , value] of (template?.content ?? '').matchAll(colorAttributes)) {
+                check(file, value, [['raw color attribute', rawColor]]);
+            }
+        }
+    }
+}
+
+const tokenFile = join(root, 'resources/css/tokens.css');
+const paletteDirectory = join(root, 'resources/css/themes');
+const paletteFiles = readdirSync(paletteDirectory).filter((file) => file.endsWith('.css'));
+assert(paletteFiles.includes('light.css'));
+const cssEntry = source(join(root, 'resources/css/app.css'));
+for (const directory of ['resources/css', 'resources/scss']) {
+    for (const file of files(join(root, directory))) {
+        if (!/\.s?css$/.test(file)) continue;
+        const contents = source(file);
+        if (!paletteFiles.some((palette) => file === join(paletteDirectory, palette))) {
+            check(file, contents, [['raw color', rawColor], ['numeric layer', numericLayer]]);
+        }
+        if (file.endsWith('.scss')) check(file, contents, [['Tailwind in Sass', tailwindDirective]]);
+        if (file.endsWith('.css')) check(file, contents, [['Sass in CSS', sassImport]]);
+        if (file !== tokenFile && file !== join(root, 'resources/css/theme.css')) {
+            check(file, contents, [['length outside the token files', literalLength]]);
+        }
+    }
+}
+
+const colorTokens = (css) => [...css.matchAll(/--ui-color-([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]);
+function linearColor(tokens, name, visited = new Set()) {
+    assert(!visited.has(name), `Circular color alias ${name}`);
+    const value = tokens.get(name);
+    assert(value, `Missing color token ${name}`);
+    const alias = value.match(/^var\(--ui-color-([\w-]+)\)$/);
+    if (alias) return linearColor(tokens, alias[1], visited.add(name));
+    assert.match(value, /^#[\da-f]{6}$/i);
+    return (value.slice(1).match(/../g)).map((component) => {
+        const channel = parseInt(component, 16) / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+}
+function luminance(tokens, name) {
+    const [red, green, blue] = linearColor(tokens, name);
+    return red * 0.2126 + green * 0.7152 + blue * 0.0722;
+}
+const ordinarySurfaces = ['canvas', 'surface', 'surface-muted'];
+const tones = ['success', 'warning', 'danger', 'info'];
+const tintedSurfaces = tones.map((tone) => tone + '-bg');
+const on = (foregrounds, backgrounds, minimum) => foregrounds.flatMap((foreground) =>
+    backgrounds.map((background) => [foreground, background, minimum]));
+const pairs = [
+    ...on(['text', 'text-secondary', 'text-muted', 'info', 'disabled'], ordinarySurfaces, 4.5),
+    ...on(['primary', 'primary-active', 'success', 'warning', 'danger'], ordinarySurfaces, 4.5),
+    ...on(['text', 'text-secondary', 'text-muted', 'primary-active'], tintedSurfaces, 4.5),
+    ...on(['on-primary'], ['primary', 'primary-hover', 'primary-active', 'danger', 'danger-hover'], 4.5),
+    ...tones.map((tone) => [tone, tone + '-bg', 4.5]),
+    ['selected', 'selected-bg', 4.5],
+    ...on(['input-border', 'focus', 'danger'], [...ordinarySurfaces, ...tintedSurfaces], 3),
+];
+for (const palette of paletteFiles) {
+    assert(cssEntry.includes(`./themes/${palette}`), `Palette ${palette} is missing from the CSS entry`);
+    const tokens = new Map([...colorTokens(source(tokenFile)), ...colorTokens(source(join(paletteDirectory, palette)))]);
+    for (const [foreground, background, minimum] of pairs) {
+        const levels = [luminance(tokens, foreground), luminance(tokens, background)];
+        const contrast = (Math.max(...levels) + 0.05) / (Math.min(...levels) + 0.05);
+        const result = `${palette} ${foreground} on ${background}: ${contrast.toFixed(3)} (min ${minimum})`;
+        if (contrast < minimum) problems.push(result);
+        if (process.argv.includes('--contrast-report')) console.log(result);
+    }
+}
+
+assert.equal(problems.length, 0, problems.join('\n'));
+console.log(`${pairs.length * paletteFiles.length} contrast checks · DESIGN SYSTEM VERIFIED`);

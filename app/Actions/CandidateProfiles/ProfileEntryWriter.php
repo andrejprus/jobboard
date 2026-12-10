@@ -11,6 +11,7 @@ use App\Rules\CandidateProfiles\ValidEmploymentPeriod;
 use App\Services\Certifications\CertificationEntry;
 use App\Services\Integrations\CareerFileStorage;
 use App\Services\Skills\ProfileSkills;
+use App\Support\CandidateProfiles\ProfileEvidence;
 use App\Support\CandidateProfiles\ProfileInput;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Arr;
@@ -44,9 +45,9 @@ final class ProfileEntryWriter
                 if ($errors !== []) {
                     throw ValidationException::withMessages($errors);
                 }
-                $data = ProfileTaxonomy::withLocation($data, $changes->fields, $stored);
+                $data = ProfileTaxonomy::withLocation($data, $changes->fields, $stored, inferRegion: in_array($type, ['work', 'education'], true));
                 $data = ValidEmploymentPeriod::normalize($type, $data);
-                self::validateLinks($user, $data);
+                self::validateLinks($user, $type, $data);
                 self::validateIdentity($entry, $data, $stored);
 
                 $obsolete = [];
@@ -102,7 +103,9 @@ final class ProfileEntryWriter
                 default => null,
             };
             if ($field !== null) {
-                ProfileEntry::query()->where('user_id', $user->id)->where('data->'.$field, $entry->id)
+                self::unlinkSkillEvidence($entry, $field);
+                ProfileEntry::query()->where('user_id', $user->id)
+                    ->whereRaw("CAST(json_extract(data, '$.{$field}') AS INTEGER) = ?", [$entry->id])
                     ->update(['data->'.$field => null]);
             }
 
@@ -116,20 +119,43 @@ final class ProfileEntryWriter
         }
     }
 
-    private static function validateLinks(User $user, array $data): void
+    private static function validateLinks(User $user, string $type, array &$data): void
     {
-        $types = ['certificate_id' => 'certificate', 'portfolio_id' => 'portfolio'];
-        $links = array_intersect_key(array_filter($data, fn ($value) => $value !== null), $types);
+        if ($type === 'skill') {
+            foreach (ProfileEvidence::GROUPS as $field => [$legacy]) {
+                $data[$field] = ProfileEvidence::ids($data, $field, $legacy);
+                $data[$legacy] = $data[$field][0] ?? null;
+            }
+        }
+        $links = ProfileEvidence::links($type, $data);
         if ($links === []) {
             return;
         }
 
         $entries = ProfileEntry::query()->where('user_id', $user->id)
-            ->whereKey(array_map(intval(...), array_values($links)))->pluck('type', 'id');
-        foreach ($links as $field => $id) {
-            if ($entries->get((int) $id) !== $types[$field]) {
-                throw ValidationException::withMessages([$field => __('career_validation.profile_link')]);
+            ->whereKey(array_values(array_unique(array_column($links, 0))))->pluck('type', 'id');
+        $errors = [];
+        foreach ($links as $field => [$id, $target]) {
+            if ($entries->get($id) !== $target) {
+                $errors[$field] = __('career_validation.profile_link');
             }
+        }
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+    }
+
+    private static function unlinkSkillEvidence(ProfileEntry $entry, string $legacy): void
+    {
+        $id = (int) $entry->id;
+        foreach (ProfileEvidence::GROUPS as $field => [$single]) {
+            if ($legacy !== $single) {
+                continue;
+            }
+            $remaining = "(SELECT json_group_array(value) FROM json_each(data, '$.{$field}') WHERE CAST(value AS INTEGER) <> {$id})";
+            ProfileEntry::query()->where(['user_id' => $entry->user_id, 'type' => 'skill'])
+                ->whereRaw("EXISTS (SELECT 1 FROM json_each(data, '$.{$field}') WHERE CAST(value AS INTEGER) = ?)", [$id])
+                ->update(['data' => DB::raw("json_set(data, '$.{$field}', json({$remaining}), '$.{$legacy}', json_extract({$remaining}, '$[0]'))")]);
         }
     }
 

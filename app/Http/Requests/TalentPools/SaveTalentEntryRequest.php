@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\TalentPools;
 
+use App\Data\TalentPools\TalentPoolEntry;
 use App\Http\Requests\Recruitment\CompanyRecruitmentRequest;
 use App\Queries\TalentPools\TalentPoolQuery;
 use App\Services\CompanyTeams\CompanyAccess;
@@ -25,7 +26,8 @@ final class SaveTalentEntryRequest extends CompanyRecruitmentRequest
         return [
             'tags' => FluentRule::array()->nullable()->max(12)
                 ->each(FluentRule::string()->required()->distinct()->max(40)),
-            'note' => FluentRule::string()->nullable()->max(4000),
+            'note' => FluentRule::string()->nullable()->max(TalentPoolEntry::NOTE_LIMIT),
+            'note_document' => FluentRule::array(['type', 'content'])->nullable(),
             'remind_at' => FluentRule::date()->nullable()->after('now')->beforeOrEqual('retain_until'),
             'retain_until' => FluentRule::date()->required()->afterToday()->beforeOrEqual(now()->addYear()->toDateString()),
         ];

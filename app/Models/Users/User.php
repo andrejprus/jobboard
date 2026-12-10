@@ -53,6 +53,9 @@ class User extends Authenticatable implements MustVerifyEmail
         'remember_token',
         'two_factor_secret',
         'two_factor_recovery_codes',
+        'two_factor_last_step',
+        'two_factor_confirmed_at',
+        'two_factor_version',
         'is_admin',
         'admin_level',
         'blocked_at',
@@ -73,6 +76,10 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'array',
+            'two_factor_last_step' => 'integer',
+            'two_factor_confirmed_at' => 'datetime',
             'is_admin' => 'boolean',
             'admin_level' => AdminLevel::class,
             'blocked_at' => 'datetime',
@@ -124,6 +131,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->blocked_at !== null || $this->account_deleted_at !== null;
     }
 
+    public function twoFactorEnabled(): bool
+    {
+        return $this->two_factor_confirmed_at !== null;
+    }
+
     /**
      * Candidate accounts (stored role `seeker`), never administrators.
      */
@@ -171,6 +183,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function company(): HasOne
     {
         return $this->hasOne(Company::class);
+    }
+
+    public function teamCompanies(): BelongsToMany
+    {
+        return $this->belongsToMany(Company::class, 'company_members')->withPivot(['role', 'active', 'joined_at', 'department_id', 'position', 'permissions']);
     }
 
     public function skills(): BelongsToMany

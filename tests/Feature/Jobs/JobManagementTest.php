@@ -1,0 +1,124 @@
+<?php
+
+namespace Tests\Feature\Jobs;
+
+use App\Models\Applications\Application;
+use App\Models\CompanyTeams\CompanyMember;
+use App\Models\Interviews\RecruitmentInterview;
+use App\Models\Jobs\JobFormDetails;
+use App\Models\Jobs\JobListing;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+final class JobManagementTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const API = '/api/v1/employer/jobs';
+
+    public function test_management_page_filters_sorts_and_reports_scoped_workload(): void
+    {
+        $owner = $this->employer();
+        $foreign = $this->employer();
+        $company = $owner->company;
+        $role = JobListing::factory()->for($company)->create(['title' => 'Platform engineer', 'views_count' => 17]);
+        JobListing::factory()->for($company)->create(['title' => 'Engineering manager']);
+        JobListing::factory()->for($foreign->company)->create(['title' => 'Platform engineer private']);
+        $department = DB::table('job_form_departments')->insertGetId(['company_id' => $company->id, 'name' => 'Platform']);
+        JobFormDetails::factory()->for($role, 'job')->create(['data' => ['department_id' => $department]]);
+        DB::table('recruitment_job_details')->insert([
+            'job_id' => $role->id, 'company_id' => $company->id, 'assigned_to' => $owner->id, 'priority' => 'high', 'openings' => 4,
+        ]);
+        $application = Application::factory()->for($role, 'job')->create(['status' => 'hired']);
+        DB::table('candidate_favorites')->insert(['job_id' => $role->id, 'user_id' => $application->user_id, 'created_at' => now()]);
+        RecruitmentInterview::factory()->for($application)->for($company)->create(['status' => 'confirmed']);
+        RecruitmentInterview::factory()->for($application)->for($company)->create(['status' => 'cancelled']);
+        DB::table('recruitment_stage_transitions')->insert([
+            'application_id' => $application->id, 'company_id' => $company->id, 'from_stage' => 'interview',
+            'to_stage' => 'offer', 'public_status' => 'offer', 'created_at' => now(),
+        ]);
+        Sanctum::actingAs($owner);
+
+        $this->getJson(self::API.'?view=management&search=platform&priority=high&sort=title&direction=asc&per_page=1')
+            ->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $role->id)
+            ->assertJsonPath('data.0.department.name', 'Platform')->assertJsonPath('data.0.recruiter.id', $owner->id)
+            ->assertJsonPath('data.0.openings', 4)->assertJsonPath('data.0.remaining', 3)
+            ->assertJsonPath('data.0.views_count', 17)->assertJsonPath('data.0.saves_count', 1)
+            ->assertJsonPath('data.0.applications_count', 1)->assertJsonPath('data.0.hired_count', 1)
+            ->assertJsonPath('data.0.interviews_count', 1)->assertJsonPath('data.0.offers_count', 1);
+        $this->getJson(self::API.'?view=management&sort=unexpected')->assertUnprocessable();
+        $this->getJson(self::API.'?view=management&sort=title&direction=asc&per_page=1&page=2')
+            ->assertOk()->assertJsonPath('meta.current_page', 2)->assertJsonPath('data.0.id', $role->id);
+    }
+
+    public function test_list_aggregates_do_not_add_queries_per_vacancy(): void
+    {
+        $owner = $this->employer();
+        $company = $owner->company;
+        $first = JobListing::factory()->for($company)->create();
+        Application::factory()->for($first, 'job')->create();
+        Sanctum::actingAs($owner);
+        $url = self::API.'?view=management&per_page=25';
+
+        $queries = function (int $rows) use ($url): int {
+            DB::enableQueryLog();
+            DB::flushQueryLog();
+            try {
+                $this->getJson($url)->assertOk()->assertJsonCount($rows, 'data');
+
+                return count(DB::getQueryLog());
+            } finally {
+                DB::disableQueryLog();
+                DB::flushQueryLog();
+            }
+        };
+        $baseline = $queries(1);
+        foreach (JobListing::factory()->count(10)->for($company)->create() as $job) {
+            Application::factory()->for($job, 'job')->create();
+        }
+        self::assertSame($baseline, $queries(11));
+    }
+
+    public function test_bulk_changes_are_atomic_when_a_vacancy_belongs_to_another_company_or_has_changed_state(): void
+    {
+        $owner = $this->employer();
+        $other = $this->employer();
+        $one = JobListing::factory()->for($owner->company)->create(['status' => 'active']);
+        $two = JobListing::factory()->for($owner->company)->create(['status' => 'closed', 'closed_at' => now()]);
+        $foreign = JobListing::factory()->for($other->company)->create(['status' => 'active']);
+        Sanctum::actingAs($owner);
+
+        $this->postJson(self::API.'/bulk-actions', ['job_ids' => [$one->id, $foreign->id], 'action' => 'pause'])->assertNotFound();
+        $this->postJson(self::API.'/bulk-actions', ['job_ids' => [$one->id, $two->id], 'action' => 'pause'])->assertUnprocessable();
+        self::assertSame('active', $one->refresh()->lifecycleStatus());
+        $this->postJson(self::API.'/bulk-actions', ['job_ids' => [$one->id, $two->id], 'action' => 'archive'])
+            ->assertOk()->assertJsonPath('data.updated_count', 2);
+        self::assertSame('archived', $one->refresh()->lifecycleStatus());
+        self::assertSame('active', $foreign->refresh()->lifecycleStatus());
+        $this->postJson(self::API.'/'.$one->id.'/actions', ['action' => 'pause'])->assertUnprocessable();
+    }
+
+    public function test_partial_recruiter_assignment_preserves_settings_and_viewers_do_not_get_recruitment_metrics(): void
+    {
+        $owner = $this->employer();
+        $company = $owner->company;
+        $job = JobListing::factory()->for($company)->create();
+        Application::factory()->for($job, 'job')->create();
+        $viewer = $this->employerWithoutCompany();
+        CompanyMember::factory()->for($company)->for($viewer)->create(['role' => 'viewer'])->jobs()->attach($job);
+        DB::table('recruitment_job_details')->insert(['job_id' => $job->id, 'company_id' => $company->id, 'priority' => 'urgent', 'openings' => 3]);
+        Sanctum::actingAs($owner);
+        $this->patchJson(self::API.'/'.$job->id.'/recruitment', ['assigned_to' => $owner->id])->assertOk()
+            ->assertJsonPath('data.assigned_to', $owner->id)->assertJsonPath('data.priority', 'urgent')->assertJsonPath('data.openings', 3);
+        $foreign = $this->employer();
+        $this->patchJson(self::API.'/'.$job->id.'/recruitment', ['assigned_to' => $foreign->id])->assertUnprocessable();
+
+        Sanctum::actingAs($viewer);
+        $this->getJson(self::API.'?view=management')->assertOk()->assertJsonPath('data.0.id', $job->id)
+            ->assertJsonPath('data.0.applications_count', null)->assertJsonPath('data.0.remaining', null)
+            ->assertJsonPath('data.0.actions', ['preview']);
+        $this->postJson(self::API.'/bulk-actions', ['job_ids' => [$job->id], 'action' => 'close'])->assertForbidden();
+    }
+}

@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Models\JobCategories\Category;
 use App\Models\Companies\Company;
-use App\Models\Jobs\JobListing;
+use App\Models\JobCategories\Category;
 use App\Models\JobCategories\JobType;
+use App\Models\Jobs\JobListing;
 use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -50,6 +50,25 @@ class JobTest extends TestCase
             'job_type_id' => $this->type->id,
             ...$overrides,
         ];
+    }
+
+    public function test_legacy_job_writes_bound_description_without_revalidating_omitted_values(): void
+    {
+        $owner = $this->employer();
+        Sanctum::actingAs($owner);
+        $tooLong = str_repeat('ž', 30_001);
+
+        $this->postJson('/api/jobs', $this->payload(['description' => $tooLong]))
+            ->assertUnprocessable()->assertJsonValidationErrors('description');
+        $this->postJson('/api/jobs', $this->payload(['description' => str_repeat('ž', 30_000)]))
+            ->assertCreated();
+
+        $job = $this->jobFor($owner, ['description' => $tooLong]);
+        $this->putJson('/api/jobs/'.$job->id, ['title' => 'Updated title'])->assertOk();
+        $this->assertSame($tooLong, $job->refresh()->description);
+        $this->putJson('/api/jobs/'.$job->id, ['description' => $tooLong.'!'])
+            ->assertUnprocessable()->assertJsonValidationErrors('description');
+        $this->assertSame($tooLong, $job->refresh()->description);
     }
 
     // ---- index -------------------------------------------------------------------------
@@ -151,7 +170,7 @@ class JobTest extends TestCase
         $this->assertSame('Engineering', $data['category']);
         $this->assertSame('Full-time', $data['type']);
         $this->assertSame('2026-01-02T03:04:05+00:00', $data['posted_at']);
-        $this->assertStringContainsString('ago', $data['created_at']);
+        $this->assertSame('2026-01-02T03:04:05+00:00', $data['created_at']);
         $this->assertSame([
             'id' => $employer->company->id,
             'name' => $employer->company->name,

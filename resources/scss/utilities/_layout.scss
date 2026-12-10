@@ -1,0 +1,27 @@
+@use '../abstracts/variables' as ui;
+@use '../abstracts/functions' as value;
+
+@layer utilities {
+  .layer-sticky { z-index: var(--ui-layer-sticky); }
+  .layer-menu { z-index: var(--ui-layer-menu); }
+  .layer-drawer { z-index: var(--ui-layer-drawer); }
+  .layer-skip-link { z-index: var(--ui-layer-skip-link); }
+  .motion-standard { transition-duration: var(--ui-motion-standard); }
+
+  .ui-stack[data-gap='0'], .ui-grid[data-gap='0'] { --ui-layout-gap: 0; }
+
+  @each $step in ui.$spacing-steps {
+    :is(.ui-stack, .ui-grid)[data-gap='#{$step}'] { --ui-layout-gap: #{value.token(space-#{$step})}; }
+  }
+
+  @each $columns in ui.$grid-columns {
+    .ui-grid[data-columns='#{$columns}'] { --ui-grid-columns: #{$columns}; }
+  }
+
+  @each $size in ui.$icon-sizes {
+    .ui-icon[data-size='#{$size}'] {
+      inline-size: value.token(icon-#{$size});
+      block-size: value.token(icon-#{$size});
+    }
+  }
+}

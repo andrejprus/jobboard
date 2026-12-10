@@ -2,6 +2,7 @@
 
 namespace App\Actions\AtsPipeline;
 
+use App\Exceptions\ApiProblem;
 use App\Models\Applications\Application;
 use App\Queries\Applications\ApplicationQuery;
 use App\Services\AtsPipeline\RecruitmentStage;
@@ -16,7 +17,7 @@ final class AssignApplication
     {
         return DB::transaction(function () use ($scope, $application, $assignedTo) {
             $record = ApplicationQuery::cards($scope, CompanyAccess::APPLICATIONS_MANAGE)->lockForUpdate()->findOrFail($application);
-            abort_if($record->withdrawn_at !== null, 409);
+            ApiProblem::when($record->withdrawn_at !== null, 409, 'recruitment_validation.pipeline.withdrawn');
             $scope->assertAssignable($assignedTo, $record->job_id);
             $previous = $record->assigned_to === null ? null : (int) $record->assigned_to;
             if ($previous === $assignedTo) {

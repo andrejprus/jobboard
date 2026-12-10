@@ -1,5 +1,6 @@
 <script setup>
 import { computed, nextTick, ref, watch, watchEffect } from 'vue';
+import { useLanguageStore } from '@/stores/language';
 import { fieldProps, optionList, useFormControl } from './formContext';
 
 defineOptions({ inheritAttrs: false });
@@ -9,14 +10,16 @@ const props = defineProps({
     selectedLabel: String,
     filter: { type: Boolean, default: true },
     clearable: Boolean,
+    resetOnSelect: Boolean,
     satisfied: Boolean,
-    emptyMessage: { type: String, default: 'No matching options.' },
-    requiredMessage: { type: String, default: 'Choose an option.' },
-    clearLabel: { type: String, default: 'Clear selection' },
+    emptyMessage: String,
+    requiredMessage: String,
+    clearLabel: String,
 });
-const model = defineModel({ default: null });
+const model = defineModel({ type: [String, Number, Boolean], default: null });
 const emit = defineEmits(['search', 'select', 'clear', 'open']);
 const control = useFormControl(props);
+const { text: t } = useLanguageStore();
 const { id, name, unavailable, locked, required, readonly } = control;
 const searchInput = ref(null);
 const text = ref('');
@@ -48,7 +51,8 @@ watch(locked, (value) => {
 });
 
 watchEffect(() => {
-    searchInput.value?.setCustomValidity(required.value && !props.satisfied && model.value == null && !locked.value ? props.requiredMessage : '');
+    const invalid = required.value && !props.satisfied && model.value == null && !locked.value;
+    searchInput.value?.setCustomValidity(invalid ? props.requiredMessage ?? t('components.combobox.required') : '');
 });
 
 function begin() {
@@ -65,6 +69,11 @@ function close() {
     text.value = displayedValue.value;
 }
 
+function dismiss() {
+    if (opened.value && props.resetOnSelect) emit('search', '');
+    close();
+}
+
 function search(event) {
     if (locked.value) return;
     begin();
@@ -75,9 +84,14 @@ function search(event) {
 
 function choose(item) {
     if (!item || item.disabled || locked.value) return;
-    model.value = item.value;
+    if (!props.resetOnSelect) model.value = item.value;
     close();
-    text.value = item.label;
+    if (props.resetOnSelect) {
+        text.value = '';
+        emit('search', '');
+    } else {
+        text.value = item.label;
+    }
     emit('select', item);
 }
 
@@ -113,13 +127,13 @@ function keyboard(event) {
     } else if (opened.value && ['Home', 'End'].includes(event.key) && (event.ctrlKey || event.metaKey)) {
         event.preventDefault();
         move(event.key === 'Home' ? 1 : -1, true);
-    } else if (opened.value && event.key === 'Enter' && active.value >= 0) {
+    } else if (event.key === 'Enter' && (opened.value || props.resetOnSelect)) {
         event.preventDefault();
-        choose(visibleChoices.value[active.value]);
+        if (opened.value) choose(visibleChoices.value[active.value]);
     } else if (opened.value && event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
-        close();
+        dismiss();
     }
 }
 </script>
@@ -131,19 +145,19 @@ function keyboard(event) {
                 :required="required && !satisfied && !readonly" autocomplete="off" type="text" role="combobox"
                 :aria-expanded="opened" :aria-controls="listId" :aria-activedescendant="activeId"
                 :aria-autocomplete="$attrs['aria-autocomplete'] || (filter ? 'list' : 'none')" class="form-control" :value="text"
-                @focus="begin" @blur="close" @input="search" @keydown="keyboard"
+                @focus="begin" @blur="dismiss" @input="search" @keydown="keyboard"
                 @compositionend="emit('search', text)">
-            <button v-if="clearable && model != null && !locked" type="button" class="form-action" @mousedown.prevent @click="clear">{{ clearLabel }}</button>
+            <button v-if="clearable && model != null && !locked" type="button" class="form-action" @mousedown.prevent @click="clear">{{ clearLabel ?? t('components.combobox.clear') }}</button>
         </div>
         <div v-show="opened" class="form-option-panel">
-            <ul :id="listId" role="listbox" :aria-labelledby="control.labelId?.value" :aria-label="control.labelId?.value ? undefined : ($attrs['aria-label'] || 'Options')">
+            <ul :id="listId" role="listbox" :aria-labelledby="control.labelId?.value" :aria-label="control.labelId?.value ? undefined : ($attrs['aria-label'] || t('components.combobox.options'))">
                 <li v-for="(item, index) in visibleChoices" :id="itemId(index)" :key="index" role="option"
                     class="form-option" :aria-selected="Object.is(model, item.value)" :aria-disabled="item.disabled || undefined"
                     :data-active="index === active" @mousedown.prevent @click="choose(item)">
                     <slot name="option" :option="item">{{ item.label }}</slot>
                 </li>
             </ul>
-            <p v-if="!visibleChoices.length" class="form-hint px-3 py-2" role="status"><slot name="empty">{{ emptyMessage }}</slot></p>
+            <p v-if="!visibleChoices.length" class="form-hint px-3 py-2" role="status"><slot name="empty">{{ emptyMessage ?? t('components.ui.no-matching-options') }}</slot></p>
         </div>
         <input v-if="name && model != null && !unavailable" type="hidden" :name="name" :value="model">
     </div>

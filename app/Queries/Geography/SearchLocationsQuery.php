@@ -63,13 +63,26 @@ final class SearchLocationsQuery
         $load = fn () => $query->paginate((int) ($filters['per_page'] ?? 20), page: (int) ($filters['page'] ?? 1));
         if ($kind === 'country' && ! $admin && ! isset($filters['q'])) {
             $revision = Cache::get(GeographyNames::CACHE_REVISION, 'initial');
-            $key = 'geography:countries:'.$revision.':'.hash('sha256', json_encode($filters, JSON_THROW_ON_ERROR));
-            $page = Cache::remember($key, now()->addMinutes(10), $load);
-        } else {
-            $page = $load();
+            $key = 'geography:countries:v2:'.$revision.':'.hash('sha256', json_encode($filters, JSON_THROW_ON_ERROR));
+            $cached = Cache::remember($key, now()->addMinutes(10), function () use ($load): array {
+                $page = $load();
+
+                return [
+                    'rows' => $page->getCollection()->map(fn (Country $country) => $country->getAttributes())->all(),
+                    'total' => $page->total(),
+                    'perPage' => $page->perPage(),
+                    'page' => $page->currentPage(),
+                ];
+            });
+            $country = new Country;
+            $rows = array_map($country->newFromBuilder(...), $cached['rows']);
+
+            return new LengthAwarePaginator($rows, $cached['total'], $cached['perPage'], $cached['page'], [
+                'path' => LengthAwarePaginator::resolveCurrentPath(),
+            ]);
         }
 
-        return $page;
+        return $load();
     }
 
     public function detail(string $kind, int|string $key, bool $admin): Model
@@ -89,7 +102,7 @@ final class SearchLocationsQuery
         $kinds = isset($filters['kind']) ? [$filters['kind']] : array_keys(self::MODELS);
         $union = null;
         foreach ($kinds as $kind) {
-            $part = $this->scope($kind, $filters, $admin)->select(['id', 'search_name'])->selectRaw('? as kind', [$kind])->toBase();
+            $part = $this->scope($kind, $filters, $admin)->select(['id', 'search_name', 'sort_order'])->selectRaw('? as kind', [$kind])->toBase();
             if ($union === null) {
                 $union = $part;
             } else {
@@ -98,6 +111,7 @@ final class SearchLocationsQuery
         }
 
         $page = DB::query()->fromSub($union, 'locations')
+            ->when(($filters['sort'] ?? null) === 'default', fn ($query) => $query->orderBy('sort_order'))
             ->orderBy('search_name')->orderBy('kind')->orderBy('id')
             ->paginate((int) ($filters['per_page'] ?? 20), page: (int) ($filters['page'] ?? 1));
         $groups = $page->getCollection()->groupBy('kind');

@@ -5,6 +5,7 @@ namespace Tests\Feature\Jobs;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
+use App\Services\Notifications\CandidateActivity;
 use App\Services\Reports\ReportFile;
 use App\Services\Resumes\ResumeDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -46,6 +47,53 @@ class ResumeManagerTest extends TestCase
 
         Sanctum::actingAs(User::factory()->create(['role' => 'seeker']));
         $this->get($built['versions'][0]['pdf_url'])->assertNotFound();
+    }
+
+    public function test_built_versions_keep_their_document_language_after_metadata_changes(): void
+    {
+        Storage::fake('local');
+        Sanctum::actingAs($this->seeker());
+        $built = $this->postJson(self::API, [
+            'title' => 'Tyrėja', 'language' => 'lt', 'template' => 'classic',
+            'content' => ['name' => 'Aistė Petrauskė', 'summary' => 'Sistemų tyrimai'],
+        ])->assertCreated()->assertJsonPath('data.versions.0.language', 'lt')->json('data');
+        $version = $built['versions'][0];
+        $this->patchJson(self::API.'/'.$built['id'], ['language' => 'en'])->assertOk();
+        $html = $this->get($version['preview_url'])->assertOk()->streamedContent();
+        $this->assertStringContainsString('lang="lt"', $html);
+        $this->assertStringContainsString('<h2>Profilis</h2>', $html);
+        $this->get($version['pdf_url'])->assertDownload('resume.pdf');
+
+        $next = $this->postJson(self::API.'/'.$built['id'].'/versions', [
+            'content' => ['name' => 'Aistė Petrauskė', 'summary' => 'Research'], 'template' => 'compact',
+        ])->assertCreated()->assertJsonPath('data.versions.0.language', 'en')->json('data.versions.0');
+        $this->assertStringContainsString('<h2>Profile</h2>', $this->get($next['preview_url'])->assertOk()->streamedContent());
+    }
+
+    public function test_access_history_pages_are_owner_scoped_and_do_not_expose_actor_ids(): void
+    {
+        Storage::fake('local');
+        $owner = $this->seeker();
+        $employer = $this->employer();
+        Sanctum::actingAs($owner);
+        $resume = $this->postJson(self::API, [
+            'title' => 'Engineer', 'language' => 'en', 'template' => 'classic', 'content' => ['name' => 'Engineer'],
+        ])->assertCreated()->json('data');
+        $version = $resume['versions'][0]['id'];
+        for ($entry = 0; $entry < 24; $entry++) {
+            CandidateActivity::record($owner, $entry % 2 === 0 ? 'resume_download' : 'resume_view', $employer, $employer->company, $version);
+        }
+        CandidateActivity::record($owner, 'profile_view', $employer, $employer->company, $version);
+        $path = self::API.'/'.$resume['id'].'/versions/'.$version.'/access-history';
+        $first = $this->getJson($path)->assertOk()->assertHeader('Cache-Control', 'no-store, private')
+            ->assertJsonCount(20, 'data')->assertJsonPath('data.0.company', $employer->company->name)
+            ->assertJsonPath('data.0.kind', 'resume_view')->assertJsonMissingPath('data.0.actor_id');
+        $next = $this->getJson($path.'?cursor='.$first->json('next_cursor'))->assertOk()
+            ->assertJsonCount(4, 'data')->assertJsonPath('next_cursor', null);
+        $this->assertGreaterThan($next->json('data.0.id'), $first->json('data.19.id'));
+        $this->getJson($path.'?cursor=invalid')->assertUnprocessable();
+        Sanctum::actingAs($this->seeker());
+        $this->getJson($path)->assertNotFound();
     }
 
     public function test_real_docx_is_text_previewed_while_invalid_documents_are_refused(): void

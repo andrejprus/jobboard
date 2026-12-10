@@ -10,5 +10,5 @@ defineProps({
 </script>
 
 <template>
-  <component :is="as" class="ui-stack" :style="{ '--ui-stack-direction': direction, '--ui-stack-gap': Number(gap) * 4 + 'px', '--ui-stack-align': align, '--ui-stack-justify': justify, '--ui-stack-wrap': wrap ? 'wrap' : 'nowrap' }"><slot /></component>
+  <component :is="as" class="ui-stack" :data-direction="direction" :data-gap="gap" :data-align="align" :data-justify="justify" :data-wrap="wrap"><slot /></component>
 </template>

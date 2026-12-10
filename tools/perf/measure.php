@@ -136,6 +136,18 @@ function perf_median(array $values): float
     return $n === 0 ? 0.0 : ($n % 2 ? (float) $values[intdiv($n, 2)] : ($values[intdiv($n, 2) - 1] + $values[intdiv($n, 2)]) / 2);
 }
 
+function perf_elapsed_percentiles(array $samples): array
+{
+    sort($samples);
+    $last = count($samples) - 1;
+
+    return [
+        'p50' => round(perf_median($samples), 2),
+        'p95' => round($samples[(int) ceil(0.95 * count($samples)) - 1], 2),
+        'p99' => round($samples[min($last, (int) ceil(0.99 * count($samples)) - 1)], 2),
+    ];
+}
+
 /** @return array{distinct: int, duplicates: int, duplicates_exact: int, top_repeated: list<array{count: int, sql: string}>} */
 function perf_summarize_queries(array $queries): array
 {
@@ -308,6 +320,9 @@ PerfDataset::assertIsolated($paths);
 
 // Both application upload disks must be isolated before the first request.
 config([
+    // Keep repeated endpoint samples within the independent fixture quota.
+    'api.rate_limits.anonymous_per_minute' => 100000,
+    'api.rate_limits.authenticated_per_minute' => 100000,
     'filesystems.disks.public.root' => $paths['uploads'].'/public',
     'filesystems.disks.local.root' => $paths['uploads'].'/private',
 ]);
@@ -456,6 +471,7 @@ foreach ($selected as $entry) {
         'top_repeated' => $summary['top_repeated'],
         'sql_ms' => round(perf_median(array_column($timed, 'sql_ms')), 2),
         'wall_ms' => round(perf_median(array_column($timed, 'wall_ms')), 2),
+        'latency_ms' => perf_elapsed_percentiles(array_column($timed, 'wall_ms')),
         'wall_ms_min' => round(min(array_column($timed, 'wall_ms')), 2),
         'wall_ms_max' => round(max(array_column($timed, 'wall_ms')), 2),
         'peak_bytes' => (int) perf_median(array_column($timed, 'peak_bytes')),

@@ -1,8 +1,12 @@
 import { defineStore } from 'pinia';
-import api, { errorMessage } from '@/services/api';
+import { setApiSession } from '@/api/client';
+import { sessionApi } from '@/modules/identity/api/session';
+import { errorMessage } from '@/localization/apiErrors';
 import { cabinetOf, homePath } from '@/modules/audiences';
+import { useLanguageStore } from '@/stores/language';
+import { validationErrors } from '@/components/forms/validationErrors';
 
-// Browser authentication runs through the versioned account endpoints and Sanctum cookies.
+// Browser authentication uses the versioned auth routes and Sanctum cookies.
 export const useAuthStore = defineStore('auth', {
     state: () => ({
         user: null,
@@ -39,35 +43,36 @@ export const useAuthStore = defineStore('auth', {
         },
 
         setUser(user) {
+            setApiSession(user?.id ?? null);
             this.user = user ?? null;
             this.isAuthenticated = !!user;
             this.loaded = true;
         },
 
         handleAuthError(error) {
+            const { text } = useLanguageStore();
             const status = error.response?.status;
             if (status === 422) {
-                this.errors = error.response.data?.errors ?? {};
+                this.errors = validationErrors(error);
                 if (!Object.keys(this.errors).length) {
-                    this.generalError = errorMessage(error, 'Please check the form and try again.');
+                    this.generalError = errorMessage(error, text('auth.failure.validation'));
                 }
             } else if (status === 419) {
-                this.generalError = 'Your session expired. Please refresh the page and try again.';
+                this.generalError = text('auth.failure.expired');
             } else if (status === 429) {
-                this.generalError = 'Too many attempts. Try again shortly.';
+                this.generalError = text('auth.failure.rateLimited');
             } else if (status === 403) {
                 // a blocked account: the server says so in its message
-                this.generalError = errorMessage(error, 'This account is suspended.');
+                this.generalError = errorMessage(error, text('auth.failure.suspended'));
             } else {
-                this.generalError = errorMessage(error, `Something went wrong (HTTP ${status}). Please try again.`);
+                this.generalError = errorMessage(error, status ? text('auth.failure.http', undefined, { status }) : undefined);
             }
         },
 
         async accountPost(path, data) {
             this.clearErrors();
             try {
-                await api.get('/sanctum/csrf-cookie', { baseURL: '' });
-                const response = await api.post(`/v1/account/${path}`, data);
+                const response = await sessionApi.submit(path, data);
                 return response.data;
             } catch (error) {
                 this.handleAuthError(error);
@@ -87,7 +92,7 @@ export const useAuthStore = defineStore('auth', {
 
         async logout() {
             try {
-                await api.post('/logout');
+                await sessionApi.signOut();
             } catch (error) {
                 console.error('Logout failed', error);
             } finally {
@@ -98,7 +103,7 @@ export const useAuthStore = defineStore('auth', {
 
         async fetchUser() {
             try {
-                const response = await api.get('/user');
+                const response = await sessionApi.current();
                 this.setUser(response.data);
             } catch (error) {
                 // 401 simply means "not logged in"; 403 is an account that was blocked since it signed in

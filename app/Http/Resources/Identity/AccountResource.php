@@ -3,13 +3,17 @@
 namespace App\Http\Resources\Identity;
 
 use App\Models\Users\User;
-use App\Services\Identity\Cabinets;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /** @mixin User */
 final class AccountResource extends JsonResource
 {
+    public function __construct(User $user, private readonly array $abilities)
+    {
+        parent::__construct($user);
+    }
+
     public function toArray(Request $request): array
     {
         return [
@@ -22,7 +26,7 @@ final class AccountResource extends JsonResource
             'email_verified' => $this->hasVerifiedEmail(),
             'cabinet' => $this->cabinet(),
             'admin_level' => $this->admin_level?->value,
-            'abilities' => Cabinets::abilitiesFor($this->resource),
+            'abilities' => $this->abilities,
         ];
     }
 }

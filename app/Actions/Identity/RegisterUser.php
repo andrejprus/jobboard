@@ -5,6 +5,7 @@ namespace App\Actions\Identity;
 use App\Actions\CandidateProfiles\CreateCandidateProfile;
 use App\Actions\Companies\CreateCompany;
 use App\Data\Identity\RegistrationData;
+use App\Exceptions\ApiProblem;
 use App\Models\Settings\PlatformSetting;
 use App\Models\Users\User;
 use App\Services\Identity\AuthenticationAttempts;
@@ -12,6 +13,7 @@ use App\Support\Identity\AccountEmail;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -25,12 +27,13 @@ final class RegisterUser
 
     public function __invoke(#[\SensitiveParameter] RegistrationData $data, ?string $ip): User
     {
-        abort_unless(PlatformSetting::get('registration_enabled'), 403, __('jobboard_validation.registration_closed'));
+        ApiProblem::unless(PlatformSetting::get('registration_enabled'), 403, 'jobboard_validation.registration_closed');
         $this->attempts->take('register', $data->email, $ip, perSource: 12, perAccount: 3);
         $email = AccountEmail::normalize($data->email);
+        $passwordHash = Hash::make($data->password);
 
         try {
-            return DB::transaction(function () use ($data, $email) {
+            return DB::transaction(function () use ($data, $email, $passwordHash) {
                 if (AccountEmail::query($email)->exists()) {
                     $this->rejectDuplicate();
                 }
@@ -38,7 +41,7 @@ final class RegisterUser
                 $user = new User([
                     'name' => $data->firstName.' '.$data->lastName,
                     'email' => $email,
-                    'password' => $data->password,
+                    'password' => $passwordHash,
                     'role' => $data->company === null ? 'seeker' : 'employer',
                 ]);
                 $user->forceFill([

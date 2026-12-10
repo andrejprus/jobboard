@@ -16,7 +16,9 @@ class ProfileEntryResource extends JsonResource
             'type' => $this->type,
             'details' => ProfileInput::entryProjection($this->type, $this->data),
             'sort_order' => $this->sort_order,
-            'skills' => $this->whenLoaded('skillOptions'),
+            'employment_type_label' => $this->when($this->type === 'work', fn () => $this->getAttribute('employment_type_label')),
+            'skills' => $this->whenLoaded('skillOptions', fn ($skills) => $skills->map->only(['id', 'name'])->values()->all()),
+            'evidence' => $this->whenHas('evidence_options'),
             'assets' => $this->type === 'portfolio' ? ProfileAssets::portfolioProjection($this->resource, 'candidate')['assets'] : [],
             'document_url' => isset($this->data['document_path'])
                 ? route('audience.candidate.profile.entries.document', ['id' => $this->id], false)

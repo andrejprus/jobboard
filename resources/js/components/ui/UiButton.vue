@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
-import UiSpinner from './UiSpinner.vue';
+import UiSpinner from '../feedback/UiSpinner.vue';
 
 const props = defineProps({
     variant: { type: String, default: 'primary' },
@@ -10,7 +10,7 @@ const props = defineProps({
     disabled: Boolean,
     readonly: Boolean,
     loading: Boolean,
-    loadingLabel: { type: String, default: 'Loading' },
+    loadingLabel: String,
     to: { type: [String, Object], default: undefined },
     href: { type: String, default: undefined },
 });

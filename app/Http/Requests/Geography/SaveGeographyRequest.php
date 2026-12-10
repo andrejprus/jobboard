@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\Geography;
 
-use App\Models\Geography\Country;
 use App\Rules\Fields;
 use App\Rules\Geography\ValidCountryCode;
 use App\Rules\Geography\ValidLocationHierarchy;
@@ -42,16 +41,12 @@ abstract class SaveGeographyRequest extends FormRequest
                 ->max(255),
             'labels' => FluentRule::array()
                 ->sometimes()
-                ->max(40),
-            'labels.*' => FluentRule::string()
-                ->required()
-                ->max(255),
+                ->max(40)
+                ->each(Fields::text(255)->required()),
             'alternate_names' => FluentRule::list()
                 ->sometimes()
-                ->max(100),
-            'alternate_names.*' => FluentRule::string()
-                ->required()
-                ->max(255),
+                ->max(100)
+                ->each(Fields::text(255)->required()),
             'description' => FluentRule::string()
                 ->nullable()
                 ->max(2000),
@@ -64,10 +59,8 @@ abstract class SaveGeographyRequest extends FormRequest
             ...match ($kind) {
                 'countries' => [
                     'code' => $create ? Fields::countryCode()->required()->bail()->rule(new ValidCountryCode)->unique('countries', 'code') : ['prohibited'],
-                    'code_alpha3' => ['nullable', 'regex:/^[A-Z]{3}$/D',
-                        Rule::unique('countries', 'code_alpha3')->ignore((int) $this->route('entry')),
-                        Rule::prohibitedIf($this->input('code') === 'XK' || $this->route('entry') &&
-                            Country::query()->whereKey((int) $this->route('entry'))->where('code', 'XK')->exists())],
+                    'code_alpha3' => FluentRule::field()->bail()->nullable()->rule('regex:/^[A-Z]{3}$/D')
+                        ->rule(Rule::unique('countries', 'code_alpha3')->ignore($create ? null : (int) $this->route('entry'))),
                     'currency_code' => FluentRule::field()->nullable()->rule(new ValidCurrencyCode),
                     'phone_code' => ['nullable', 'regex:/^\+?[0-9][0-9 -]{0,20}$/D'],
                     'allows_direct_cities' => FluentRule::boolean()->sometimes(),

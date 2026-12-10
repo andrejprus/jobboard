@@ -1,13 +1,11 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
-import PublicLayout from '@/layouts/PublicLayout.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useFlashStore } from '@/stores/flash'
 import { safeRedirect } from './redirect'
 import { adminRoutes } from '@/modules/admin/routes'
 import { candidateRoutes } from '@/modules/candidate/routes'
 import { employerRoutes } from '@/modules/employer/routes'
-import { LEGACY_REDIRECTS, NOT_AVAILABLE_NOTICE, homePath, legacyTarget } from '@/modules/audiences'
+import { LEGACY_REDIRECTS, homePath, legacyTarget } from '@/modules/audiences'
 
 // meta.requiresAuth: any logged-in user; meta.cabinet: only users of that cabinet ('admin' |
 // 'employer' | 'candidate', implies auth, set once on the cabinet's root route and inherited by
@@ -29,16 +27,16 @@ const legacyRoutes = LEGACY_REDIRECTS.map((entry) => ({
 export const routes = [
     {
         path: '/',
-        component: PublicLayout,
+        component: () => import('@/layouts/PublicLayout.vue'),
         children: [
-            { path: '', name: 'home', component: HomeView },
-            { path: 'jobs', name: 'jobs', component: () => import('../views/Jobs/JobIndex.vue') },
-            { path: 'jobs/:slug', name: 'job-details', component: () => import('../views/Jobs/JobShow.vue') },
-            { path: 'companies', name: 'companies', component: () => import('../views/CompanyIndexView.vue') },
-            { path: 'companies/:slug', name: 'company-details', component: () => import('../views/CompanyPublicView.vue') },
-            { path: 'candidates/:id', name: 'candidate-public', component: () => import('../views/Employer/CandidateDetail.vue') },
-            { path: 'about', name: 'about', component: () => import('../views/AboutView.vue') },
-            { path: 'contact', name: 'contact', component: () => import('../views/ContactView.vue') },
+            { path: '', name: 'home', component: () => import('@/modules/public/pages/HomeView.vue') },
+            { path: 'jobs', name: 'jobs', component: () => import('../modules/jobs/pages/JobIndex.vue') },
+            { path: 'jobs/:slug', name: 'job-details', component: () => import('../modules/jobs/pages/JobShow.vue') },
+            { path: 'companies', name: 'companies', component: () => import('../modules/companies/pages/CompanyIndexView.vue') },
+            { path: 'companies/:slug', name: 'company-details', component: () => import('../modules/companies/pages/CompanyShow.vue') },
+            { path: 'candidates/:id', name: 'candidate-public', component: () => import('../modules/candidate-profile/pages/CandidateDetail.vue') },
+            { path: 'about', name: 'about', component: () => import('../modules/public/pages/AboutView.vue') },
+            { path: 'contact', name: 'contact', component: () => import('../modules/public/pages/ContactView.vue') },
             ...legacyRoutes,
         ],
     },
@@ -46,22 +44,24 @@ export const routes = [
         path: '/',
         component: () => import('@/layouts/AuthLayout.vue'),
         children: [
-            { path: 'login', name: 'login', component: () => import('../views/Auth/LoginView.vue'), meta: { guestOnly: true } },
-            { path: 'register', name: 'register', component: () => import('../views/Auth/RegisterView.vue'), meta: { guestOnly: true } },
-            { path: 'register/candidate', name: 'register-candidate', component: () => import('../views/Auth/RegisterView.vue'), props: { audience: 'candidate' }, meta: { guestOnly: true } },
-            { path: 'register/employer', name: 'register-employer', component: () => import('../views/Auth/RegisterView.vue'), props: { audience: 'employer' }, meta: { guestOnly: true } },
-            { path: 'forgot-password', name: 'forgot-password', component: () => import('../views/Auth/ForgotPasswordView.vue'), meta: { guestOnly: true } },
-            { path: 'reset-password/:token', name: 'reset-password', component: () => import('../views/Auth/ResetPasswordView.vue') },
-            { path: 'email/verify', name: 'verify-email', component: () => import('../views/Auth/VerifyEmailView.vue'), meta: { requiresAuth: true } },
-            { path: 'email/verified', name: 'email-verified', component: () => import('../views/Auth/VerifyEmailView.vue'), props: { verified: true } },
-            { path: 'account/sessions', name: 'account-sessions', component: () => import('../views/Auth/SessionsView.vue'), meta: { requiresAuth: true } },
+            { path: 'company-invitation', name: 'company-invitation', component: () => import('../modules/companies/pages/CompanyInvitationView.vue') },
+            { path: 'login', name: 'login', component: () => import('../modules/identity/pages/LoginView.vue'), meta: { guestOnly: true } },
+            { path: 'register', name: 'register', component: () => import('../modules/identity/pages/RegisterView.vue'), meta: { guestOnly: true } },
+            { path: 'register/candidate', name: 'register-candidate', component: () => import('../modules/identity/pages/RegisterView.vue'), props: { audience: 'candidate' }, meta: { guestOnly: true } },
+            { path: 'register/employer', name: 'register-employer', component: () => import('../modules/identity/pages/RegisterView.vue'), props: { audience: 'employer' }, meta: { guestOnly: true } },
+            { path: 'forgot-password', name: 'forgot-password', component: () => import('../modules/identity/pages/ForgotPasswordView.vue'), meta: { guestOnly: true } },
+            { path: 'reset-password/:token', name: 'reset-password', component: () => import('../modules/identity/pages/ResetPasswordView.vue') },
+            { path: 'email/verify', name: 'verify-email', component: () => import('../modules/identity/pages/VerifyEmailView.vue'), meta: { requiresAuth: true } },
+            { path: 'email/verified', name: 'email-verified', component: () => import('../modules/identity/pages/VerifyEmailView.vue'), props: { verified: true } },
+            { path: 'account/sessions', name: 'account-sessions', component: () => import('../modules/identity/pages/SessionsView.vue'), meta: { requiresAuth: true } },
+            { path: 'account/security', name: 'account-security', component: () => import('../modules/identity/pages/AccountSecurityView.vue'), meta: { requiresAuth: true } },
         ],
     },
     {
         path: '/:pathMatch(.*)*',
         component: () => import('@/layouts/ErrorLayout.vue'),
         children: [
-            { path: '', name: 'not-found', component: () => import('../views/NotFoundView.vue') },
+            { path: '', name: 'not-found', component: () => import('../modules/public/pages/NotFoundView.vue') },
         ],
     },
     ...adminRoutes,
@@ -72,7 +72,7 @@ export const routes = [
 const legacyByName = Object.fromEntries(LEGACY_REDIRECTS.map((entry) => [entry.name, entry]));
 
 function notAvailable(auth) {
-    useFlashStore().push(NOT_AVAILABLE_NOTICE, 'warning');
+    useFlashStore().push('errors.workspaceUnavailable', 'warning', true);
     return auth.homePath;
 }
 
@@ -111,7 +111,10 @@ export async function authGuard(to) {
 }
 
 export function scrollBehavior(to, from, savedPosition) {
-    return savedPosition || { top: 0 };
+    if (savedPosition) return savedPosition;
+    // The vacancy page focuses and scrolls to these sections after its data loads.
+    if (to.name === 'job-details' && ['#apply', '#report'].includes(to.hash)) return false;
+    return { top: 0 };
 }
 
 // What has been on screen through one navigation goes; what was just pushed stays for the next page.

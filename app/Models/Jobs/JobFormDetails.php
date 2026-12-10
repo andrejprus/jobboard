@@ -3,21 +3,66 @@
 namespace App\Models\Jobs;
 
 use App\Services\ContentManagement\RichTextDocument;
+use App\Support\SalaryAmounts;
+use Database\Factories\Jobs\JobFormDetailsFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Arr;
 
 /** @property array<string, mixed> $data */
 class JobFormDetails extends Model
 {
+    /** @use HasFactory<JobFormDetailsFactory> */
+    use HasFactory;
+
     protected $primaryKey = 'job_id';
 
     public $incrementing = false;
 
     protected $fillable = ['job_id', 'data'];
 
+    protected $hidden = ['salary_min_minor', 'salary_max_minor'];
+
     protected function casts(): array
     {
-        return ['data' => 'array'];
+        return ['data' => 'array', 'salary_min_minor' => 'integer', 'salary_max_minor' => 'integer'];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(static function (self $model): void {
+            if ($model->isDirty('data')) {
+                $model->forceFill(SalaryAmounts::jobForm($model->data ?? []));
+            }
+        });
+    }
+
+    /** @return BelongsTo<JobListing, $this> */
+    public function job(): BelongsTo
+    {
+        return $this->belongsTo(JobListing::class);
+    }
+
+    public function scopeCardFields(Builder $query): void
+    {
+        $query->leftJoin('reference_entries as level', function ($join): void {
+            $join->where('level.kind', 'experience_levels')
+                ->whereRaw("level.code = json_extract(job_form_details.data, '$.career_level')");
+        })->select([
+            'job_form_details.job_id', 'job_form_details.salary_min_minor', 'job_form_details.salary_max_minor',
+            'level.name as experience_name', 'level.labels as experience_labels',
+        ])->selectRaw(<<<'SQL'
+            json_object(
+                'summary', json_extract(job_form_details.data, '$.summary'),
+                'work_format', json_extract(job_form_details.data, '$.work_format'),
+                'career_level', json_extract(job_form_details.data, '$.career_level'),
+                'required_skill_ids', json_extract(job_form_details.data, '$.required_skill_ids'),
+                'salary', json_extract(job_form_details.data, '$.salary'),
+                'application_deadline', json_extract(job_form_details.data, '$.conditions.application_deadline')
+            ) AS data
+            SQL);
     }
 
     public static function forJob(JobListing $job): ?self
@@ -44,7 +89,12 @@ class JobFormDetails extends Model
         $salary = ! empty($data['salary']['visible'])
             ? Arr::only($data['salary'], ['min', 'max', 'currency', 'period', 'basis', 'negotiable'])
             : null;
-        $application = Arr::only($data['application'] ?? [], ['method', 'external_url', 'resume_required', 'cover_letter_required']);
+        $application = Arr::only($data['application'] ?? [], ['method', 'external_url', 'resume_required', 'resume_upload_allowed', 'cover_letter_required']);
+        foreach (['resume_required', 'resume_upload_allowed', 'cover_letter_required'] as $setting) {
+            if (isset($application[$setting])) {
+                $application[$setting] = (bool) $application[$setting];
+            }
+        }
         if (($application['method'] ?? null) !== 'external') {
             unset($application['external_url']);
         }
@@ -52,13 +102,16 @@ class JobFormDetails extends Model
         return [
             ...Arr::only($data, [
                 'language', 'work_format', 'career_level', 'summary', 'description', 'responsibilities', 'requirements',
-                'preferred_qualifications', 'benefits', 'hiring_process', 'hiring_process_document', 'education_level',
+                'preferred_qualifications', 'benefits', 'benefit_codes', 'hiring_process', 'hiring_process_document', 'education_level',
                 'required_skill_ids', 'preferred_skill_ids', 'languages', 'experience_min', 'experience_max',
                 'certificates',
             ]),
             'salary' => $salary,
-            'location' => Arr::only($data['location'] ?? [], ['country', 'region_id', 'city_id', 'city_name', 'postal_code', 'remote_countries', 'relocation', 'visa_sponsorship']),
-            'conditions' => Arr::only($data['conditions'] ?? [], ['weekly_hours', 'schedule', 'contract_type', 'starts_on', 'application_deadline', 'probation_months', 'travel_percent']),
+            'location' => Arr::only($data['location'] ?? [], ['country', 'region_id', 'city_id', 'city_name', 'address', 'postal_code', 'remote_countries', 'relocation', 'visa_sponsorship']),
+            'conditions' => Arr::only($data['conditions'] ?? [], [
+                'weekly_hours', 'schedule', 'schedule_type', 'contract_type', 'starts_on', 'application_deadline',
+                'probation_months', 'probation_period', 'probation_period_unit', 'business_travel_required', 'travel_percent',
+            ]),
             'application' => $application,
             'contact' => ($data['contact']['visibility'] ?? null) === 'public'
                 ? Arr::only($data['contact'], ['name', 'email', 'phone'])

@@ -2,50 +2,121 @@
 
 namespace App\Queries\Jobs;
 
-use App\Filters\Geography\LocationFilters;
+use App\Filters\Jobs\JobSearchFilters;
 use App\Models\Audit\AuditLog;
 use App\Models\Companies\Company;
 use App\Models\Jobs\JobListing;
 use App\Models\Users\User;
 use App\Services\CompanyTeams\CompanyAccess;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 final class JobQuery
 {
     public const RELATIONS = ['company', 'category', 'jobType', 'skills'];
 
+    private const REFERENCE_RELATIONS = ['category:id,name', 'jobType:id,name'];
+
+    private const COMPANY_COLUMNS = ['id', 'name', 'slug', 'logo', 'website', 'description'];
+
+    private const LIST_COLUMNS = [
+        'id', 'company_id', 'category_id', 'job_type_id', 'title', 'slug', 'description',
+        'country', 'city', 'currency', 'location', 'salary_range', 'screening_questions', 'status', 'created_at', 'published_at',
+    ];
+
     /** @return LengthAwarePaginator<int, JobListing> */
     public function search(array $filters, array $location): LengthAwarePaginator
     {
-        return LocationFilters::jobsAt(JobListing::with(self::RELATIONS)->available()->filter($filters), $location)
-            ->when(isset($filters['country']), fn ($q) => $q->where('country', $filters['country']))
-            ->when(isset($filters['city']), fn ($q) => $q->where('city', $filters['city']))
-            ->when(isset($filters['company_id']), fn ($q) => $q->where('company_id', $filters['company_id']))
-            ->latest()->orderByDesc('id')->paginate(10, page: (int) ($filters['page'] ?? 1));
+        $jobs = JobSearchFilters::apply($this->publicList(), $filters, $location);
+
+        return JobSearchFilters::order($jobs, $filters)->paginate(10, page: (int) ($filters['page'] ?? 1));
+    }
+
+    /** @return Collection<int, JobListing> */
+    public function latestPublic(): Collection
+    {
+        return $this->compactPublicList()
+            ->orderByRaw('COALESCE(published_at, created_at) DESC')->orderByDesc('id')->limit(6)->get();
+    }
+
+    /** @return Collection<int, JobListing> */
+    public function similarTo(string $slug): Collection
+    {
+        $source = JobListing::query()->publiclyVisible()->where('slug', $slug)
+            ->with('skills:id')->firstOrFail(['id', 'category_id']);
+        $skillIds = $source->skills->modelKeys();
+        if ($source->category_id === null && $skillIds === []) {
+            return new Collection;
+        }
+
+        $sharedSkills = fn (Builder $skills) => $skills->whereKey($skillIds);
+
+        return $this->compactPublicList()->whereKeyNot($source->id)
+            ->where(function (Builder $query) use ($source, $sharedSkills): void {
+                $query->whereHas('skills', $sharedSkills);
+                if ($source->category_id !== null) {
+                    $query->orWhere('category_id', $source->category_id);
+                }
+            })
+            ->withCount(['skills as shared_skills' => $sharedSkills])
+            ->orderByDesc('shared_skills')->orderByRaw('COALESCE(published_at, created_at) DESC')->orderByDesc('id')
+            ->limit(4)->get();
+    }
+
+    /** @return Builder<JobListing> */
+    private function compactPublicList(): Builder
+    {
+        return JobListing::query()->available()
+            ->select(['id', 'company_id', 'job_type_id', 'title', 'slug', 'location', 'country', 'city', 'salary_range', 'currency', 'created_at', 'published_at'])
+            ->selectRaw('SUBSTR(description, 1, 1000) AS description')
+            ->withCardDetails()->with(['company:id,name,logo,verified_at', 'jobType:id,name']);
+    }
+
+    /** @return Builder<JobListing> */
+    private function publicList(): Builder
+    {
+        return JobListing::select(self::LIST_COLUMNS)->withCardDetails()->with([
+            ...self::REFERENCE_RELATIONS,
+            'company' => fn ($company) => $company->select([...self::COMPANY_COLUMNS, 'verified_at']),
+        ])->available();
     }
 
     /** @return LengthAwarePaginator<int, JobListing> */
     public function employerPage(User $user, Company $company, array $params): LengthAwarePaginator
     {
-        return $company->jobs()->with(self::RELATIONS)->withCount('applications')
+        return $company->jobs()->with(self::RELATIONS)
+            ->when(CompanyAccess::hasAbility($user, $company, CompanyAccess::APPLICATIONS_VIEW), fn (Builder $jobs) => $jobs->withCount('applications'))
             ->when(CompanyAccess::isAssignedOnly($user, $company), fn ($q) => $q->whereIn('id', CompanyAccess::assignedJobIds($user, $company)))
             ->when(isset($params['status']), fn ($q) => $q->where('status', $params['status']))
+            ->when(isset($params['lifecycle']), fn ($q) => $q->lifecycle($params['lifecycle']))
             ->latest()->orderByDesc('id')->paginate((int) ($params['per_page'] ?? 15), page: (int) ($params['page'] ?? 1));
     }
 
     public function publiclyVisible(string $slug): JobListing
     {
-        return JobListing::with([...self::RELATIONS, 'jobFormDetails'])->publiclyVisible()->where('slug', $slug)->firstOrFail();
+        return $this->detailQuery()->publiclyVisible()->where('slug', $slug)->firstOrFail();
     }
 
     public function visibleTo(string $slug, ?User $viewer): JobListing
     {
-        return JobListing::with([...self::RELATIONS, 'jobFormDetails'])->visibleTo($viewer)->where('slug', $slug)->firstOrFail();
+        return $this->detailQuery()->visibleTo($viewer)->where('slug', $slug)->firstOrFail();
+    }
+
+    /** @return Builder<JobListing> */
+    private function detailQuery(): Builder
+    {
+        return JobListing::with([
+            ...self::REFERENCE_RELATIONS, 'skills:id,name', 'jobFormDetails',
+            'company' => fn ($company) => $company->select(self::COMPANY_COLUMNS)
+                ->withAggregate('publicProfile as public_description_document', 'description_document')
+                ->withCasts(['public_description_document' => 'array']),
+        ]);
     }
 
     public function employerJob(int $id): JobListing
     {
-        return JobListing::with(self::RELATIONS)->withCount('applications')->findOrFail($id);
+        return JobListing::with(self::RELATIONS)->findOrFail($id);
     }
 
     public function forWrite(string|int $id): JobListing
@@ -59,6 +130,7 @@ final class JobQuery
         $job->setRelation('jobHistory', AuditLog::query()
             ->where('subject_type', $job->getMorphClass())->where('subject_id', $job->id)
             ->whereIn('action', ['job.created', 'job.updated', 'job.lifecycle'])
+            ->where(fn ($query) => $query->whereNull('meta->sensitive')->orWhere('meta->sensitive', false))
             ->latest()->limit(50)->get(['id', 'actor_id', 'action', 'meta', 'created_at']));
     }
 

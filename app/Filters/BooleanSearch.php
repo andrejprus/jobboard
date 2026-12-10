@@ -97,4 +97,35 @@ class BooleanSearch
 
         return $query->whereRaw("{$wrapped} LIKE ? ESCAPE '\\'", ['%'.addcslashes($term, '%_\\').'%'], $boolean);
     }
+
+    /**
+     * SQLite's built-in LIKE folds ASCII. Include the common Unicode case forms in the SQL fallback.
+     *
+     * @param  list<string>  $columns
+     * @param  list<string>  $terms
+     */
+    public static function whereContainsAny(Builder $query, array $columns, array $terms, string $boolean = 'and'): void
+    {
+        if ($terms === []) {
+            return;
+        }
+
+        $variants = $terms;
+        foreach ($terms as $term) {
+            if (preg_match('/\p{Cyrillic}/u', $term)) {
+                $variants[] = mb_strtolower($term);
+                $variants[] = mb_strtoupper($term);
+                $variants[] = mb_convert_case($term, MB_CASE_TITLE);
+                $variants[] = mb_strtoupper(mb_substr($term, 0, 1)).mb_strtolower(mb_substr($term, 1));
+            }
+        }
+
+        $query->where(function (Builder $matches) use ($columns, $variants): void {
+            foreach (array_unique($variants) as $variant) {
+                foreach ($columns as $column) {
+                    self::whereContains($matches, $column, $variant, 'or');
+                }
+            }
+        }, boolean: $boolean);
+    }
 }

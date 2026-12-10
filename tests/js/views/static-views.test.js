@@ -1,35 +1,49 @@
 import { describe, it, expect, vi } from 'vitest';
-import AboutView from '@/views/AboutView.vue';
-import ContactView from '@/views/ContactView.vue';
-import NotFoundView from '@/views/NotFoundView.vue';
-import { mountPage } from '../helpers';
+import AboutView from '@/modules/public/pages/AboutView.vue';
+import ContactView from '@/modules/public/pages/ContactView.vue';
+import NotFoundView from '@/modules/public/pages/NotFoundView.vue';
+import api from '@/api/client';
+import { deferred, flushPromises, mountPage } from '../helpers';
+
+vi.mock('@/api/client', async (importOriginal) => ({
+    ...(await importOriginal()),
+    default: { post: vi.fn() },
+}));
 
 describe('AboutView', () => {
-    it('renders the about text with typography (prose) styles', async () => {
+    it('uses the shared heading and links to jobs and support', async () => {
         const { wrapper } = await mountPage(AboutView, { path: '/about' });
         expect(wrapper.find('h1').text()).toBe('About Us');
-        expect(wrapper.find('.prose').classes()).toEqual(expect.arrayContaining(['prose', 'prose-blue']));
+        expect(wrapper.get('h1').classes()).toContain('ui-heading');
+        expect(wrapper.findAll('a').map((link) => link.attributes('href'))).toEqual(['/jobs', '/contact']);
     });
 });
 
 describe('ContactView', () => {
     it('submits the form, thanks the visitor and can start over', async () => {
-        const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+        const pending = deferred();
+        api.post.mockReturnValue(pending.promise);
         const { wrapper } = await mountPage(ContactView, { path: '/contact' });
 
-        await wrapper.find('#name').setValue('Sam');
-        await wrapper.find('#email').setValue('sam@example.com');
-        await wrapper.find('#message').setValue('Hello there');
+        await wrapper.find('#contact-name').setValue('Sam');
+        await wrapper.find('#contact-email').setValue('sam@example.com');
+        await wrapper.find('#contact-message').setValue('Hello there');
         await wrapper.find('form').trigger('submit');
 
-        expect(log).toHaveBeenCalledWith('Form submitted:', { name: 'Sam', email: 'sam@example.com', message: 'Hello there' });
-        expect(wrapper.text()).toContain("Thank you for contacting us! We'll get back to you soon.");
+        expect(api.post).toHaveBeenCalledWith('/v1/public/contact', { name: 'Sam', email: 'sam@example.com', message: 'Hello there' }, {
+            signal: expect.any(AbortSignal),
+        });
+        expect(wrapper.find('form').attributes('aria-busy')).toBe('true');
+        expect(wrapper.text()).not.toContain('Thank you');
+        pending.resolve({ data: { data: { received: true } }, status: 201 });
+        await flushPromises();
+        expect(wrapper.get('[role="status"]').text()).toContain('The JobBoard team has received your message.');
         expect(wrapper.find('form').exists()).toBe(false);
 
         await wrapper.find('button').trigger('click');
         expect(wrapper.find('form').exists()).toBe(true);
-        expect(wrapper.find('#name').element.value).toBe('');
-        expect(wrapper.find('#message').element.value).toBe('');
+        expect(wrapper.find('#contact-name').element.value).toBe('');
+        expect(wrapper.find('#contact-message').element.value).toBe('');
     });
 });
 

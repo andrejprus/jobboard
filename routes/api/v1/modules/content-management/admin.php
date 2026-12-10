@@ -1,10 +1,15 @@
 <?php
 
+use App\Http\Controllers\ContentManagement\Admin\ContactMessageController;
 use App\Http\Controllers\ContentManagement\Admin\ContentController;
 use App\Services\Localization\ManagedLanguage;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('can:admin.moderation')->group(function () {
+    Route::get('/contact-messages', [ContactMessageController::class, 'index'])->name('contact-messages.index');
+    Route::patch('/contact-messages/{contactMessage}/resolve', [ContactMessageController::class, 'resolve'])
+        ->whereNumber('contactMessage')->name('contact-messages.resolve');
+
     Route::get('/content', [ContentController::class, 'index'])->name('content.index');
     Route::put('/content/{slug}/{locale}', [ContentController::class, 'update'])->where(['slug' => '[a-z0-9][a-z0-9-]{0,79}', 'locale' => ManagedLanguage::CODE])->name('content.update');
 });

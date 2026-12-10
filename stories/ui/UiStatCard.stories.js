@@ -10,6 +10,14 @@ export default {
 export const Default = {};
 export const Loading = { args: { loading: true, value: null } };
 export const NoRecordedData = { args: { label: 'Average offer acceptance rate', value: null, hint: 'Available after candidates respond to an offer.' } };
+export const CustomValue = {
+    args: { label: 'Average response time', value: 18, hint: '' },
+    render: slotStory({ UiStatCard }, `
+        <UiStatCard v-bind="args">
+            <template #value="{ formatted }">{{ formatted }} hours</template>
+        </UiStatCard>
+    `),
+};
 export const RecruiterMetrics = {
     globals: narrowViewport,
     render: slotStory({ UiGrid, UiStatCard }, `

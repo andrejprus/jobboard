@@ -1,0 +1,169 @@
+import { richTextPlain, safeRichTextUrl } from '@/components/forms/richTextContent';
+
+export const steps = [
+    { value: 'basics', labelKey: 'common.ui.vacancy-details' },
+    { value: 'description', labelKey: 'editor.referenceDescription' },
+    { value: 'location', labelKey: 'jobs.editor.locationAndPay' },
+    { value: 'qualifications', labelKey: 'jobForm.ui.qualifications' },
+    { value: 'conditions', labelKey: 'company.public.field.work_conditions' },
+    { value: 'application', labelKey: 'navigation.admin.applications' },
+    { value: 'preview', labelKey: 'common.ui.preview' },
+];
+
+export const taskLists = {
+    responsibilities: 'candidate.profile.responsibilities',
+    requirements: 'jobs.editor.requirements',
+    preferred_qualifications: 'jobs.editor.preferredQualifications',
+    benefits: 'jobForm.benefits.additional',
+};
+
+export function defaults() {
+    return {
+        title: '', category_id: null, subcategory_id: null, job_type_id: null, language: 'en', work_format: 'onsite', expires_on: null,
+        career_level: null, department_id: null, recruiter_id: null, priority: 'normal', openings: 1,
+        summary: '', description: { type: 'doc', content: [{ type: 'paragraph' }] }, responsibilities: [],
+        requirements: [], preferred_qualifications: [], benefits: [], benefit_codes: [], hiring_process: '', hiring_process_document: null, education_level: null,
+        salary: { min: null, max: null, currency: null, period: null, basis: 'unknown', negotiable: false, visible: true },
+        location: { country: null, region_id: null, city_id: null, city_name: '', address: '', postal_code: '', latitude: null, longitude: null,
+            remote_countries: [], relocation: false, visa_sponsorship: false },
+        required_skill_ids: [], preferred_skill_ids: [], languages: [], experience_min: null, experience_max: null, certificates: [],
+        conditions: { weekly_hours: null, schedule: '', schedule_type: null, contract_type: null, starts_on: null, application_deadline: null,
+            probation_months: null, probation_period: null, probation_period_unit: null, business_travel_required: null, travel_percent: null },
+        application: { method: 'internal', external_url: '', resume_required: true, resume_upload_allowed: true, cover_letter_required: false },
+        contact: { visibility: 'hidden', name: '', email: '', phone: '' },
+        screening_questions: [],
+    };
+}
+
+export function hydrate(form = {}) {
+    const initial = defaults();
+    const values = {
+        ...initial,
+        ...form,
+        salary: { ...initial.salary, ...form.salary },
+        location: { ...initial.location, ...form.location },
+        conditions: { ...initial.conditions, ...form.conditions },
+        application: { ...initial.application, ...form.application },
+        contact: { ...initial.contact, ...form.contact },
+    };
+    for (const name of ['title', 'summary', 'hiring_process']) values[name] ??= '';
+    for (const name of [...Object.keys(taskLists), 'benefit_codes', 'required_skill_ids', 'preferred_skill_ids', 'languages', 'certificates', 'screening_questions']) {
+        if (!Array.isArray(values[name])) values[name] = [];
+    }
+    values.description ??= initial.description;
+    values.location.remote_countries ??= [];
+    for (const setting of ['resume_required', 'resume_upload_allowed', 'cover_letter_required']) {
+        values.application[setting] = [true, 1, '1'].includes(values.application[setting] ?? initial.application[setting]);
+    }
+    if (!Object.hasOwn(form, 'expires_on')) values.expires_on = form.conditions?.application_deadline ?? null;
+    if (values.conditions.probation_period == null && values.conditions.probation_months != null) {
+        values.conditions.probation_period = values.conditions.probation_months;
+        values.conditions.probation_period_unit = 'months';
+    }
+    values.conditions.probation_months = null;
+    if (values.conditions.business_travel_required == null && values.conditions.travel_percent > 0) {
+        values.conditions.business_travel_required = true;
+    }
+
+    return values;
+}
+
+const stages = {
+    title: 'basics', category_id: 'basics', subcategory_id: 'basics', job_type_id: 'basics',
+    language: 'basics', work_format: 'basics', career_level: 'basics', department_id: 'basics',
+    recruiter_id: 'basics', priority: 'basics', openings: 'basics',
+    summary: 'description', description: 'description', hiring_process: 'description', hiring_process_document: 'description',
+    ...Object.fromEntries(Object.keys(taskLists).map((field) => [field, 'description'])),
+    benefit_codes: 'description',
+    salary: 'location', location: 'location',
+    education_level: 'qualifications', required_skill_ids: 'qualifications', preferred_skill_ids: 'qualifications',
+    experience_min: 'qualifications', experience_max: 'qualifications', languages: 'qualifications', certificates: 'qualifications',
+    conditions: 'conditions', expires_on: 'conditions', application: 'application', contact: 'application', screening_questions: 'application',
+};
+
+export const fieldStage = (field) => stages[field.split('.')[0]] ?? 'preview';
+export const fieldId = (field) => 'job-form-' + field.replaceAll('.', '-');
+
+export function lines(value) {
+    return String(value ?? '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+}
+
+export const documentText = richTextPlain;
+
+function comparableSalary(value) {
+    const match = /^(\d{1,10})(?:\.(\d{1,4}))?$/.exec(String(value ?? ''));
+    return match ? BigInt(match[1] + (match[2] ?? '').padEnd(4, '0')) : null;
+}
+
+export function validateStep(step, form, text) {
+    const messages = {};
+    if (step === 'basics') {
+        const titleLength = [...form.title.trim()].length;
+        if (titleLength < 3) messages.title = [text('jobs.editor.validation.title')];
+        else if (titleLength > 150) messages.title = [text('jobForm.errors.titleMax')];
+        for (const [field, key] of Object.entries({
+            category_id: 'category', job_type_id: 'employmentType', language: 'language',
+            work_format: 'format', career_level: 'level', priority: 'priority',
+        })) {
+            if (!form[field]) messages[field] = [text('jobs.editor.validation.' + key)];
+        }
+        if (!Number.isInteger(Number(form.openings)) || form.openings < 1 || form.openings > 1000) {
+            messages.openings = [text('jobs.editor.validation.openings')];
+        }
+    }
+    if (step === 'description') {
+        const length = [...documentText(form.description).trim()].length;
+        if (length < 50) messages.description = [text('jobs.editor.validation.description')];
+        if (length > 30000) messages.description = [text('jobForm.errors.descriptionMax')];
+        if ([...documentText(form.hiring_process_document ?? form.hiring_process).trim()].length > 5000) {
+            messages.hiring_process_document = [text('jobForm.errors.hiringMax')];
+        }
+    }
+    if (step === 'location') {
+        if (form.work_format !== 'remote' && !form.location.country) {
+            messages['location.country'] = [text('jobs.editor.validation.country')];
+        }
+        const minimum = comparableSalary(form.salary.min);
+        const maximum = comparableSalary(form.salary.max);
+        for (const [name, value] of [['min', minimum], ['max', maximum]]) {
+            if (form.salary[name] != null && form.salary[name] !== '' && (value === null || value > 10000000000000n)) {
+                messages['salary.' + name] = [text('jobForm.errors.salaryAmount')];
+            }
+        }
+        if (minimum !== null && maximum !== null && minimum > maximum) {
+            messages['salary.max'] = [text('jobs.editor.validation.salary')];
+        }
+        if (minimum !== null || maximum !== null) {
+            if (!form.salary.currency) messages['salary.currency'] = [text('jobForm.errors.salaryCurrency')];
+            if (!form.salary.period) messages['salary.period'] = [text('jobForm.errors.salaryPeriod')];
+        }
+    }
+    if (step === 'conditions') {
+        const conditions = form.conditions;
+        const deadline = conditions.application_deadline;
+        if (form.expires_on && deadline && form.expires_on < deadline) messages.expires_on = [text('jobForm.errors.expiryOrder')];
+        if (conditions.starts_on && deadline && conditions.starts_on < deadline) {
+            messages['conditions.starts_on'] = [text('jobForm.errors.startOrder')];
+        }
+        if (conditions.probation_period != null && conditions.probation_period !== '' && !conditions.probation_period_unit) {
+            messages['conditions.probation_period_unit'] = [text('jobForm.errors.probationUnit')];
+        }
+    }
+    if (step === 'application' && form.application.method === 'external' && !safeRichTextUrl(form.application.external_url)) {
+        messages['application.external_url'] = [text('editor.invalidUrl')];
+    }
+    return messages;
+}
+
+export function optionRows(rows = [], key = 'id', selected = []) {
+    const options = rows.map((row) => ({ value: row[key], label: row.name }));
+    const values = new Set(options.map(({ value }) => String(value)));
+    for (const value of [selected].flat()) {
+        if (value != null && value !== '' && !values.has(String(value))) options.push({ value, label: String(value) });
+    }
+    return options;
+}
+
+export function enumRows(items, text, prefix = 'jobForm.choice.') {
+    return (items ?? []).map((value) => ({ value, label: text(prefix + value) }));
+}

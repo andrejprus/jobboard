@@ -15,9 +15,11 @@ export const CABINET_HOME = { admin: '/admin', employer: '/employer', candidate:
 export const DEFAULT_HOME = '/jobs';
 
 // The one link the public header shows a signed-in user.
-export const CABINET_LABELS = { admin: 'Admin panel', employer: 'Employer cabinet', candidate: 'My cabinet' };
-
-export const NOT_AVAILABLE_NOTICE = 'That area is not available for your account';
+export const CABINET_LABEL_KEYS = {
+    admin: 'navigation.workspace.admin',
+    employer: 'navigation.workspace.employer',
+    candidate: 'navigation.workspace.candidate',
+};
 
 /**
  * Which cabinet a user works in. `GET /api/user` sends `cabinet`; until it does, the stored
@@ -61,10 +63,9 @@ export function legacyTarget(entry, cabinet, params = {}) {
 }
 
 /** Is `to` the page the user is on? `exact` items (dashboards) only match their own path. */
-export function pathIsActive(currentPath, to, { exact = false } = {}) {
-    if (typeof to !== 'string') return false;
-    if (currentPath === to) return true;
-    return !exact && currentPath.startsWith(`${to}/`);
+export function pathIsActive(currentPath, to, { exact = false, activePaths = [] } = {}) {
+    return [to, ...activePaths].some((path) => typeof path === 'string'
+        && (currentPath === path || (!exact && currentPath.startsWith(`${path}/`))));
 }
 
 /**

@@ -4,13 +4,13 @@ namespace App\Queries\Notifications;
 
 use App\Models\Notifications\ResumeAlert;
 use App\Models\Users\User;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\CursorPaginator;
 
 final class ResumeAlerts
 {
-    /** @return Collection<int, ResumeAlert> */
-    public function for(User $actor): Collection
+    /** @return CursorPaginator<int, ResumeAlert> */
+    public function paginate(User $actor, int $limit, ?string $cursor): CursorPaginator
     {
-        return $actor->resumeAlerts()->latest()->latest('id')->get();
+        return $actor->resumeAlerts()->whereNull('company_id')->latest()->latest('id')->cursorPaginate($limit, cursor: $cursor);
     }
 }

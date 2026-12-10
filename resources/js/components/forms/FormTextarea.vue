@@ -8,5 +8,5 @@ const control = useFormControl(props);
 </script>
 
 <template>
-    <textarea v-model="model" v-bind="{ ...$attrs, ...control.attributes($attrs) }" :rows="rows" class="form-control form-textarea" />
+    <textarea v-model="model" v-bind="{ ...$attrs, ...control.attributes($attrs) }" :rows="rows" class="form-control" />
 </template>

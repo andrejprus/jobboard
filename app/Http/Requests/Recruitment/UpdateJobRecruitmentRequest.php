@@ -20,9 +20,9 @@ final class UpdateJobRecruitmentRequest extends CompanyRecruitmentRequest
     public function rules(): array
     {
         return [
-            'assigned_to' => FluentRule::integer()->present()->nullable()->min(1),
-            'priority' => FluentRule::field()->required()->in(TaskInput::PRIORITIES),
-            'openings' => FluentRule::integer()->required()->between(1, 10000),
+            'assigned_to' => FluentRule::integer()->sometimes()->nullable()->min(1),
+            'priority' => FluentRule::field()->sometimes()->required()->in(TaskInput::PRIORITIES),
+            'openings' => FluentRule::integer()->sometimes()->required()->between(1, 10000),
         ];
     }
 }

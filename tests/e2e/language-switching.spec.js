@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { signIn } from './helpers';
+import { sessionHeaders, signIn } from './helpers';
 
 const supported = ['en', 'lt', 'lv', 'et', 'ru', 'pl', 'uk', 'de', 'fr', 'es', 'it', 'pt'];
-const dictionary = (locale) => JSON.parse(readFileSync(new URL(`../../resources/js/locales/${locale}.json`, import.meta.url), 'utf8'));
+const dictionary = (locale) => JSON.parse(readFileSync(new URL(`../../resources/js/localization/locales/${locale}.json`, import.meta.url), 'utf8'));
 const selector = (page) => page.getByTestId('interface-language');
 
 async function chooseLanguage(page, locale) {
@@ -12,7 +12,23 @@ async function chooseLanguage(page, locale) {
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
 }
 
-test('loads all registered languages and changes the public pages without navigating', async ({ page }) => {
+test.afterEach(async ({ page }) => {
+    const csrf = (await page.context().cookies()).find(({ name }) => name === 'XSRF-TOKEN');
+    if (!csrf) return;
+
+    const headers = sessionHeaders(page);
+    const account = await page.request.get('/api/user', { headers });
+    if (account.status() === 401) return;
+    expect(account.ok()).toBe(true);
+
+    const reset = await page.request.patch('/api/v1/auth/preferences/language', {
+        headers: { ...headers, 'X-XSRF-TOKEN': decodeURIComponent(csrf.value) },
+        data: { preferred_locale: 'en' },
+    });
+    expect(reset.status()).toBe(204);
+});
+
+test('loads all registered languages and changes the public pages without navigating', { tag: '@public-locale-sweep' }, async ({ page }) => {
     await page.goto('/');
     await expect(selector(page).locator('option')).toHaveCount(supported.length);
     for (const locale of supported) {
@@ -44,6 +60,25 @@ test('registration and error pages share the global switcher on mobile', async (
     await expect(selector(page)).toHaveAccessibleName(dictionary('et')['navigation.language.label']);
 });
 
+test('translates company and vacancy editing without clearing the form', async ({ page }) => {
+    await signIn(page, 'employer', '/employer/company');
+    const companyName = 'Company name before changing language';
+    await page.getByRole('textbox', { name: dictionary('en')['auth.companyName'], exact: true }).fill(companyName);
+
+    await chooseLanguage(page, 'lt');
+    const lt = dictionary('lt');
+    await expect(page.getByRole('textbox', { name: lt['auth.companyName'], exact: true })).toHaveValue(companyName);
+    await expect(page.getByLabel(lt['company.editor.field.legal_name'], { exact: true })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: lt['company.editor.field.description'], exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: lt['employer.ui.save-company-profile'], exact: true })).toBeVisible();
+
+    await page.goto('/employer/jobs/new');
+    await expect(page.getByRole('heading', { name: lt['common.ui.create-vacancy'], exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: lt['common.ui.vacancy-details'], exact: true })).toBeVisible();
+    await page.getByRole('button', { name: lt['jobForm.ui.continue'], exact: true }).click();
+    await expect(page.getByRole('link', { name: lt['jobs.editor.validation.title'], exact: true })).toHaveAttribute('href', '#job-form-title');
+});
+
 for (const [account, path, locale, area] of [
     ['seeker', '/candidate', 'pl', 'candidate'],
     ['employer', '/employer', 'de', 'employer'],
@@ -58,20 +93,63 @@ for (const [account, path, locale, area] of [
         if (area === 'candidate') {
             const greeting = dictionary(locale)['dashboard.candidate.welcome'].split('{name}')[0].trim();
             await expect(page.getByRole('heading', { name: new RegExp(`^${greeting}`) })).toBeVisible();
+            await expect(page.getByText('Pracodawcy, którzy wyświetlili Twój profil', { exact: true })).toBeVisible();
+            await expect(page.getByRole('link', { name: 'Wyświetl nowe oferty', exact: true })).toBeVisible();
         } else {
             await expect(page.getByRole('heading', { name: dictionary(locale)[`dashboard.${area}.title`] })).toBeVisible();
+            if (area === 'employer') {
+                await expect(page.getByText('Aktive Stellen', { exact: true })).toBeVisible();
+            } else {
+                await expect(page.getByRole('heading', { name: 'Comptes', exact: true })).toBeVisible();
+                await expect(page.getByRole('link', { name: 'Offres actives', exact: true })).toBeVisible();
+            }
         }
         const layout = await page.evaluate(() => ({
             document: document.documentElement.scrollWidth,
             viewport: window.innerWidth,
-            overflow: [...document.querySelectorAll('header *')]
+            overflow: [...document.querySelectorAll('header *, main *')]
                 .filter((element) => element.getBoundingClientRect().right > window.innerWidth + 1)
                 .map((element) => element.getAttribute('data-test') ?? element.tagName)
                 .slice(0, 8),
         }));
         expect(layout.document, `Overflow in ${area}: ${JSON.stringify(layout)}`).toBeLessThanOrEqual(layout.viewport);
+        await page.evaluate(() => localStorage.removeItem('jobboard-locale'));
         await page.reload();
         await expect(selector(page)).toHaveValue(locale);
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
     });
 }
+
+test('negotiates a new RTL language without bundling it and fetches only the login dictionaries', async ({ page, browser, baseURL }) => {
+    await signIn(page, 'admin', '/admin');
+    const { value: csrf } = (await page.context().cookies()).find(({ name }) => name === 'XSRF-TOKEN');
+    const headers = { ...sessionHeaders(page), 'X-XSRF-TOKEN': decodeURIComponent(csrf) };
+    const language = await page.request.put('/api/v1/admin/languages/ar', {
+        headers, data: { name: 'العربية', active: true },
+    });
+    expect(language.ok(), await language.text()).toBe(true);
+    const imported = await page.request.put('/api/v1/admin/translations/ar', {
+        headers, data: { entries: { 'auth.signInTitle': 'تسجيل الدخول إلى JobBoard' } },
+    });
+    expect(imported.ok(), await imported.text()).toBe(true);
+
+    const context = await browser.newContext({ baseURL, locale: 'ar' });
+    try {
+        const visitor = await context.newPage();
+        const translation = visitor.waitForResponse((response) =>
+            new URL(response.url()).pathname === '/api/v1/public/translations/ar');
+        await visitor.goto('/login');
+        const response = await translation;
+        const { data } = await response.json();
+        expect(data.groups).toContain('auth');
+        expect(data.groups).not.toContain('admin');
+        expect(data.entries['admin.ui.managed-languages']).toBeUndefined();
+        await expect(visitor.locator('html')).toHaveAttribute('lang', 'ar');
+        await expect(visitor.locator('html')).toHaveAttribute('dir', 'rtl');
+        await expect(visitor.getByRole('heading', { name: 'تسجيل الدخول إلى JobBoard' })).toBeVisible();
+        await chooseLanguage(visitor, 'en');
+        await expect(visitor.locator('html')).toHaveAttribute('dir', 'ltr');
+    } finally {
+        await context.close();
+    }
+});

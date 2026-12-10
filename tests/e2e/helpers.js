@@ -23,6 +23,20 @@ export async function chooseCountry(page, field, name) {
     await page.getByRole('listbox', { name: field, exact: true }).getByRole('option', { name }).click();
 }
 
+export async function registerCandidate(page, email) {
+    await page.goto('/register/candidate');
+    await page.getByLabel('First name').fill('Aistė');
+    await page.getByLabel('Last name').fill('Jonaitė');
+    await page.getByRole('textbox', { name: 'Email address', exact: true }).fill(email);
+    await chooseCountry(page, 'Your country', 'Lithuania');
+    await page.getByLabel('Preferred language').selectOption('en');
+    await page.locator('#password').fill('Candidate browser verification fixture');
+    await page.locator('#password_confirmation').fill('Candidate browser verification fixture');
+    await page.getByRole('checkbox', { name: /accept the JobBoard terms/i }).check();
+    await page.getByRole('button', { name: /create account/i }).click();
+    await expect(page).toHaveURL(/\/email\/verify/);
+}
+
 export function pdfDocument() {
     const stream = 'BT /F1 14 Tf 50 700 Td (Fixture candidate resume) Tj ET';
     const objects = [

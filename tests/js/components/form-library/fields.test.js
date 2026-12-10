@@ -1,4 +1,5 @@
 import { mount } from '@vue/test-utils';
+import { createPinia } from 'pinia';
 import { defineComponent, h, nextTick, ref } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 import * as forms from '@/components/forms';
@@ -15,7 +16,7 @@ function modelView(Component, initial, props = {}, slots = {}) {
     const value = ref(initial);
     const wrapper = mount(defineComponent({
         setup: () => () => h(Component, { ...props, modelValue: value.value, 'onUpdate:modelValue': (change) => { value.value = change; } }, slots),
-    }));
+    }), { global: { plugins: [createPinia()] } });
 
     return { wrapper, value };
 }
@@ -136,5 +137,21 @@ describe('shared form controls', () => {
         await next().trigger('click');
         expect(value.value).toBe('review');
         expect(wrapper.get('[aria-current=step]').text()).toContain('Review');
+    });
+
+    it('does not replace a new step supplied by the parent while a guard is pending', async () => {
+        let accept;
+        const guard = new Promise((resolve) => { accept = resolve; });
+        const { wrapper, value } = modelView(forms.FormStepper, 'profile', {
+            steps: ['profile', 'review', 'submit'], beforeChange: () => guard,
+        });
+        await wrapper.findAll('button').find((button) => button.text() === 'review').trigger('click');
+        expect(wrapper.attributes('aria-busy')).toBe('true');
+        value.value = 'submit';
+        await nextTick();
+        accept(true);
+        await nextTick();
+        await nextTick();
+        expect(value.value).toBe('submit');
     });
 });

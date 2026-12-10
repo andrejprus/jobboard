@@ -1,0 +1,15 @@
+@use 'functions' as ui;
+
+@mixin focus-ring($offset: ui.token(focus-offset)) {
+  outline: ui.token(border-emphasis-width) solid ui.token(color-focus);
+  outline-offset: $offset;
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  inline-size: ui.token(size-visually-hidden);
+  block-size: ui.token(size-visually-hidden);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

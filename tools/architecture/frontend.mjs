@@ -17,6 +17,14 @@ const knownFiles = new Set();
 const dependencyNames = new Set();
 const imports = new Map();
 const graph = new Map();
+const iconPackage = 'lucide-vue-next';
+const registryPath = 'resources/js/components/icons/registry.ts';
+const requiredDirectories = [
+    'api', 'composables', 'layouts', 'modules', 'router', 'stores', 'types', 'utils', 'localization',
+    ...['ui', 'forms', 'navigation', 'feedback', 'data-display', 'overlays', 'icons', 'charts', 'tables'].map((name) => `components/${name}`),
+    ...['admin', 'candidate', 'employer', 'jobs', 'companies', 'resumes', 'applications', 'recruitment', 'interviews',
+        'talent-pool', 'offers', 'messaging', 'notifications', 'analytics', 'reports', 'settings'].map((name) => `modules/${name}`),
+];
 
 function files(directory) {
     if (!existsSync(directory)) return [];
@@ -24,6 +32,11 @@ function files(directory) {
         const file = path.join(directory, entry.name);
         return entry.isDirectory() ? files(file) : [file];
     });
+}
+
+for (const directory of requiredDirectories) {
+    const sources = files(path.join(frontend, directory));
+    if (!sources.some((file) => !file.split(path.sep).includes('tests'))) invalid.push(`Missing frontend code in ${directory}`);
 }
 
 function report(code, file, value) {
@@ -37,9 +50,12 @@ function report(code, file, value) {
 
 function reference(file, specifier, dynamic) {
     if (!specifier) return;
-    if (specifier === 'lucide-vue-next' && file.startsWith(frontend)
-        && relative(file) !== 'resources/js/components/icons/registry.ts') {
-        invalid.push(`Lucide import bypasses UiIcon in ${relative(file)}`);
+    if (/^(?:@heroicons\/|heroicons(?:\/|$)|@lucide\/vue(?:\/|$))/.test(specifier)) {
+        invalid.push(`Use ${iconPackage} through UiIcon instead of ${specifier} in ${relative(file)}`);
+    }
+    if ((specifier === iconPackage || specifier.startsWith(iconPackage + '/'))
+        && (relative(file) !== registryPath || dynamic || specifier !== iconPackage)) {
+        invalid.push(`Lucide imports belong in ${registryPath} and must be static in ${relative(file)}`);
     }
     if (!specifier.startsWith('.') && !specifier.startsWith('@/')) {
         const parts = specifier.split('/');
@@ -57,6 +73,15 @@ function reference(file, specifier, dynamic) {
     }
 
     imports.set(target, (imports.get(target) ?? 0) + 1);
+    if (file.startsWith(frontend) && file.endsWith('.vue') && /^(?:resources\/js\/api\/(?:client|scoped|admin|candidate|employer))\.ts$/.test(relative(target))) {
+        invalid.push(`Vue component must import a feature API: ${relative(file)} → ${relative(target)}`);
+    }
+    if (file.startsWith(frontend) && relative(target).startsWith('resources/js/modules/') && relative(target).includes('/pages/')) {
+        const from = relative(file);
+        if (!(from.startsWith('resources/js/router/') || from.includes('/pages/') || /\/routes\.[jt]s$/.test(from))) {
+            invalid.push(`Import a feature page from routing or another page: ${from} → ${relative(target)}`);
+        }
+    }
     if (!dynamic && file.startsWith(frontend) && target.startsWith(frontend) && knownFiles.has(target)) {
         graph.get(file).add(target);
     }
@@ -67,9 +92,18 @@ function importsIn(file, content, template = '') {
     const declared = [];
     const identifiers = new Set();
     function walk(node) {
+        if (node.kind === ts.SyntaxKind.AnyKeyword && file.startsWith(frontend)) report('explicit-any', file, node.getText(source));
+        if (file.startsWith(frontend) && file.endsWith('.vue') && ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'fetch') {
+            invalid.push(`Vue component must use the shared HTTP transport: ${relative(file)}`);
+        }
         if (ts.isImportDeclaration(node)) {
             reference(file, node.moduleSpecifier.text, false);
             const clause = node.importClause;
+            if (node.moduleSpecifier.text === iconPackage
+                && (clause?.name || !clause?.namedBindings || !ts.isNamedImports(clause.namedBindings)
+                    || clause.namedBindings.elements.some((binding) => (binding.propertyName ?? binding.name).text === 'icons'))) {
+                invalid.push(`Import individual Lucide icons by name in ${relative(file)}`);
+            }
             if (clause?.name) declared.push(clause.name.text);
             if (clause?.namedBindings && ts.isNamespaceImport(clause.namedBindings)) declared.push(clause.namedBindings.name.text);
             if (clause?.namedBindings && ts.isNamedImports(clause.namedBindings)) {
@@ -77,7 +111,10 @@ function importsIn(file, content, template = '') {
             }
             return;
         }
-        if (ts.isExportDeclaration(node) && node.moduleSpecifier) reference(file, node.moduleSpecifier.text, false);
+        if (ts.isExportDeclaration(node) && node.moduleSpecifier) {
+            reference(file, node.moduleSpecifier.text, false);
+            if (node.moduleSpecifier.text === iconPackage) invalid.push(`Re-export semantic icon names through UiIcon in ${relative(file)}`);
+        }
         if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword && ts.isStringLiteral(node.arguments[0])) {
             reference(file, node.arguments[0].text, true);
         }
@@ -95,14 +132,17 @@ function importsIn(file, content, template = '') {
     }
 }
 
-const textAttributes = new Set(['alt', 'aria-label', 'description', 'empty-title', 'error-message', 'label', 'placeholder', 'title']);
-const english = JSON.parse(read(path.join(frontend, 'locales/en.json')));
-const russian = JSON.parse(read(path.join(frontend, 'locales/ru.json')));
+const textAttributes = new Set(['alt', 'aria-label', 'aria-description', 'caption', 'description', 'empty-text', 'empty-title', 'error-message', 'label', 'placeholder', 'title']);
+const english = JSON.parse(read(path.join(frontend, 'localization/locales/en.json')));
+const russian = JSON.parse(read(path.join(frontend, 'localization/locales/ru.json')));
 
 function templateIn(file, rootNode) {
     function walk(node, ignored = false) {
         const skip = ignored || ['style', 'script', 'code', 'pre'].includes(node.tag);
         if (!skip && node.type === 2 && /\p{L}{2}/u.test(node.content)) report('literal-display-text', file, node.content);
+        if (!skip && node.type === 2 && /\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F/u.test(node.content)) {
+            invalid.push(`Use UiIcon for template pictograms in ${relative(file)}`);
+        }
         if (!skip) for (const prop of node.props ?? []) {
             if (prop.type === 6 && prop.name === 'style') report('static-inline-style', file, prop.value?.content ?? 'style');
             if (prop.type === 6 && textAttributes.has(prop.name) && /\p{L}{2}/u.test(prop.value?.content ?? '')) {
@@ -117,12 +157,12 @@ function templateIn(file, rootNode) {
 }
 
 function localeKeys(text, file) {
-    for (const [, key] of text.matchAll(/\blanguage\.text\(\s*['"]([\w.-]+)['"]\s*[,)]/g)) {
+    for (const [, key] of text.matchAll(/\b(?:language\.text|uiText|t)\(\s*['"]([\w-]+(?:\.[\w-]+)+)['"]\s*[,)]/g)) {
         if (!english[key]?.trim()) invalid.push(`Missing default locale key ${key} in ${relative(file)}`);
     }
 }
 
-for (const file of files(frontend).filter((file) => /\.(?:vue|js|ts)$/.test(file))) {
+for (const file of files(frontend).filter((file) => /\.(?:vue|js|ts)$/.test(file) && !file.split(path.sep).includes('tests'))) {
     knownFiles.add(file);
     graph.set(file, new Set());
 }
@@ -148,7 +188,7 @@ for (const [sectionName, sections] of Object.entries({ admin, candidate, employe
         const prefix = `navigation.${sectionName}`;
         const keys = section.label ? [`${prefix}.section.${section.id}`] : [];
         for (const item of section.items) {
-            keys.push(`${prefix}.${item.id}`);
+            keys.push(item.labelKey ?? `${prefix}.${item.id}`);
             if (item.mobileLabel) keys.push(`${prefix}.mobile.${item.id}`);
         }
         for (const key of keys) {
@@ -187,6 +227,10 @@ for (const file of knownFiles) visit(file);
 for (const cycle of cycles) invalid.push(`Static import cycle: ${cycle}`);
 
 const dependencies = JSON.parse(read(path.join(root, 'package.json'))).dependencies;
+const installed = JSON.parse(read(path.join(root, 'package-lock.json'))).packages;
+if (Object.keys(installed).some((entry) => /(?:^|\/)node_modules\/(?:@heroicons\/|heroicons$|@lucide\/vue$)/.test(entry))) {
+    invalid.push(`The lock file must use only ${iconPackage} for Lucide and contain no Heroicons`);
+}
 for (const dependency of Object.keys(dependencies)) {
     if (!dependencyNames.has(dependency)) invalid.push(`Runtime dependency has no source import: ${dependency}`);
 }

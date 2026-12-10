@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Http\Resources\Localization;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class PublicTranslationsResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'locale' => $this->resource['locale'],
+            'version' => $this->resource['version'],
+            'entries' => $this->resource['entries'],
+            'groups' => $this->when(isset($this->resource['groups']), $this->resource['groups'] ?? null),
+        ];
+    }
+}

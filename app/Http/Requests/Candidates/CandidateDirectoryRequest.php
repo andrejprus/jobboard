@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Candidates;
 
-use App\Filters\Geography\LocationFilters;
 use App\Http\Requests\Companies\CompanyPageRequest;
-use App\Rules\ValidCurrencyCode;
+use App\Rules\Candidates\CandidateSearchFilters;
+use App\Rules\Fields;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
 use SanderMuller\FluentValidation\FluentRule;
@@ -42,52 +42,8 @@ final class CandidateDirectoryRequest extends CompanyPageRequest
     {
         return [
             ...parent::rules(),
-            ...LocationFilters::rules(),
-            'skills' => FluentRule::list()->nullable()->max(50)->each(FluentRule::integer()->min(1)),
-            'search' => FluentRule::string()
-                ->nullable()
-                ->max(255),
-            'profession' => FluentRule::string()
-                ->nullable()
-                ->max(100),
-            'country' => FluentRule::string()
-                ->nullable()
-                ->max(100),
-            'city' => FluentRule::string()
-                ->nullable()
-                ->max(100),
-            'qualification' => FluentRule::string()
-                ->nullable()
-                ->max(100),
-            'experience' => FluentRule::numeric()
-                ->nullable()
-                ->min(0)
-                ->max(100),
-            'relocate' => FluentRule::boolean()
-                ->nullable(),
-            'language' => FluentRule::string()
-                ->nullable()
-                ->max(100),
-            'education' => FluentRule::string()
-                ->nullable()
-                ->max(150),
-            'certificate' => FluentRule::string()
-                ->nullable()
-                ->max(150),
-            'work_format' => FluentRule::string()
-                ->nullable()
-                ->max(150),
-            'available_by' => FluentRule::field()
-                ->nullable()
-                ->rule('date_format:Y-m-d'),
-            'salary_max' => FluentRule::numeric()
-                ->nullable()
-                ->min(0)
-                ->max(1000000000),
-            'currency' => FluentRule::field()
-                ->requiredWith('salary_max')
-                ->nullable()
-                ->rule(new ValidCurrencyCode(allowLowercase: true)),
+            ...CandidateSearchFilters::rules(),
+            'compare_ids' => FluentRule::list()->sometimes()->min(2)->max(4)->each(Fields::id()->required()->distinct()),
         ];
     }
 
@@ -96,7 +52,7 @@ final class CandidateDirectoryRequest extends CompanyPageRequest
         return [function (Validator $validator): void {
             if ($validator->errors()->isEmpty()) {
                 try {
-                    $this->location = LocationFilters::resolve($validator->validated());
+                    $this->location = CandidateSearchFilters::resolve($validator->validated());
                 } catch (ValidationException $exception) {
                     $validator->errors()->merge($exception->errors());
                 }
