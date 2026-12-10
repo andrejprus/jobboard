@@ -21,6 +21,8 @@ from urllib.request import Request, urlopen
 from uuid import uuid4
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from deployment_data import collect_data, sync_data
+
 
 PROJECT = Path(__file__).resolve().parents[2]
 MANIFEST = 'jobboard/.deploy-manifest.json'
@@ -551,6 +553,19 @@ def connection_settings():
 
 
 def run(ftp, directory, release, args):
+    if args.data_only:
+        ftp.cwd(directory)
+        remote = Remote(ftp, direct=True)
+        active_rules = public_router_status(remote)
+        if args.dry_run:
+            collect_data(PROJECT, args.data_source)
+            print('Предварительная проверка завершена. На сервере изменений нет.')
+            return
+        with remote.lock():
+            verify_web_root(remote, args.web_root, active_rules)
+            sync_data(remote, PROJECT, args.web_root, args.data_source)
+        return
+
     print('Проверяю состав выпуска и вычисляю контрольные суммы.')
     files = release_files(release)
     ftp.cwd(directory)
@@ -566,6 +581,8 @@ def run(ftp, directory, release, args):
     for path in obsolete:
         print(f'  удалить {path}')
     if args.dry_run:
+        if args.merge_data:
+            collect_data(PROJECT, args.data_source)
         print('Предварительная проверка завершена. На сервере изменений нет.')
         return
     with remote.lock():
@@ -581,6 +598,8 @@ def run(ftp, directory, release, args):
         if args.initialize:
             initialize_site(remote, release, args.web_root)
         publish(remote, files, plan, bundle_url)
+        if args.merge_data:
+            sync_data(remote, PROJECT, args.web_root, args.data_source)
     print(f'Публикация завершена. Загружено {len(uploads)} файлов, удалено {len(obsolete)}.')
     print('Проверьте сайт по HTTPS и выполните необходимые команды обслуживания через панель хостинга.')
 
@@ -593,11 +612,16 @@ def main():
     parser.add_argument('--release-dir', type=Path, help='использовать готовый каталог выпуска')
     parser.add_argument('--web-root', metavar='HTTPS_URL', help='публиковать через FTP-аккаунт с корнем в веб-каталоге Apache')
     parser.add_argument('--initialize', action='store_true', help='создать настройки и новую SQLite для первого запуска')
+    parser.add_argument('--merge-data', action='store_true', help='объединить локальные записи с данными сервера после загрузки кода')
+    parser.add_argument('--data-only', action='store_true', help='объединить данные без публикации кода')
     args = parser.parse_args()
     password = None
     try:
         if args.initialize and not args.web_root:
             raise ValueError('Для --initialize укажите также --web-root.')
+        if (args.merge_data or args.data_only) and not args.web_root:
+            raise ValueError('Для объединения данных укажите --web-root.')
+        args.data_source = os.getenv('DEPLOY_FTP_DATA_SOURCE', 'jobboard-local')
         if args.web_root:
             args.web_root = args.web_root.rstrip('/')
             url = urlsplit(args.web_root)
@@ -610,7 +634,7 @@ def main():
         client = ftplib.FTP_TLS(context=tls, timeout=30) if tls else ftplib.FTP(timeout=30)
         with tempfile.TemporaryDirectory(prefix='jobboard-deploy-') as scratch:
             release = args.release_dir
-            if release is None:
+            if release is None and not args.data_only:
                 print('Собираю production-выпуск JobBoard.')
                 release = Path(scratch) / 'release'
                 environment = {key: value for key, value in os.environ.items() if not key.startswith('DEPLOY_FTP_')}

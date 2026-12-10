@@ -206,6 +206,10 @@
                 {
                     "id": "php-runtime-confirmation",
                     "text": "Patvirtinus PHP versijos pakeitimą, dar kartą patikrinta, kad atsidaro pradinis puslapis ir pakeitimų istorija bei veikia darbo skelbimų katalogas."
+                },
+                {
+                    "id": "merge-local-data-on-release",
+                    "text": "Į svetainę perkelti darbo skelbimai, įmonės ir susiję duomenys. Atnaujinant svetainę nauji įrašai sujungiami su esamais, o bandytojų pakeitimai išsaugomi."
                 }
             ]
         }
