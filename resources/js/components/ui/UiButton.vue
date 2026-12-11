@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
-import UiIcon from '../icons/UiIcon.vue';
+import UiIcon from '../icons/lazyUiIcon';
 import UiSpinner from '../feedback/UiSpinner.vue';
 
 const props = defineProps({

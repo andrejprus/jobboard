@@ -1,0 +1,38 @@
+// Сгенерировано командой php tools/api/client-routes.php из именованных маршрутов Laravel.
+import { segment, type RouteKey } from './segment';
+
+export const audiencePublicCandidateAvatar = (candidate: RouteKey) => `/v1/public/candidates/${segment(candidate)}/avatar` as const;
+export const audiencePublicCandidatePortfolioAsset = (candidate: RouteKey, id: RouteKey, asset: RouteKey) => `/v1/public/candidates/${segment(candidate)}/portfolio/${segment(id)}/assets/${segment(asset)}` as const;
+export const audiencePublicCandidatesShow = (candidate: RouteKey) => `/v1/public/candidates/${segment(candidate)}` as const;
+export const audiencePublicCategoriesIndex = () => '/v1/public/categories' as const;
+export const audiencePublicCompaniesIndex = () => '/v1/public/companies' as const;
+export const audiencePublicCompaniesShow = (slug: RouteKey) => `/v1/public/companies/${segment(slug)}` as const;
+export const audiencePublicCompanyDocumentsDownload = (company: RouteKey, document: RouteKey) => `/v1/public/companies/${segment(company)}/documents/${segment(document)}` as const;
+export const audiencePublicCompanyMediaShow = (company: RouteKey, file: RouteKey) => `/v1/public/company-media/${segment(company)}/${segment(file)}` as const;
+export const audiencePublicContactStore = () => '/v1/public/contact' as const;
+export const audiencePublicContentShow = (slug: RouteKey) => `/v1/public/content/${segment(slug)}` as const;
+export const audiencePublicEnumsIndex = () => '/v1/public/enums' as const;
+export const audiencePublicEnumsShow = (enumGroup: RouteKey) => `/v1/public/enums/${segment(enumGroup)}` as const;
+export const audiencePublicGeographyCity = (city: RouteKey) => `/v1/public/cities/${segment(city)}` as const;
+export const audiencePublicGeographyCountries = () => '/v1/public/countries' as const;
+export const audiencePublicGeographyCountry = (country: RouteKey) => `/v1/public/countries/${segment(country)}` as const;
+export const audiencePublicGeographyCountryCities = (country: RouteKey) => `/v1/public/countries/${segment(country)}/cities` as const;
+export const audiencePublicGeographyRegion = (region: RouteKey) => `/v1/public/regions/${segment(region)}` as const;
+export const audiencePublicGeographyRegionCities = (region: RouteKey) => `/v1/public/regions/${segment(region)}/cities` as const;
+export const audiencePublicGeographyRegions = (country: RouteKey) => `/v1/public/countries/${segment(country)}/regions` as const;
+export const audiencePublicGeographySearch = () => '/v1/public/locations/search' as const;
+export const audiencePublicHomeShow = () => '/v1/public/home' as const;
+export const audiencePublicJobDiscoveryIndex = (kind: RouteKey) => `/v1/public/job-discovery/${segment(kind)}` as const;
+export const audiencePublicJobDiscoveryShow = (kind: RouteKey, entry: RouteKey) => `/v1/public/job-discovery/${segment(kind)}/${segment(entry)}` as const;
+export const audiencePublicJobTypesIndex = () => '/v1/public/job-types' as const;
+export const audiencePublicJobsIndex = () => '/v1/public/jobs' as const;
+export const audiencePublicJobsShow = (slug: RouteKey) => `/v1/public/jobs/${segment(slug)}` as const;
+export const audiencePublicJobsSimilar = (slug: RouteKey) => `/v1/public/jobs/${segment(slug)}/similar` as const;
+export const audiencePublicLanguagesIndex = () => '/v1/public/languages' as const;
+export const audiencePublicMediaImage = (fingerprint: RouteKey) => `/v1/public/media/images/${segment(fingerprint)}` as const;
+export const audiencePublicOpenapi = () => '/v1/public/openapi.json' as const;
+export const audiencePublicReferencesIndex = (kind: RouteKey) => `/v1/public/references/${segment(kind)}` as const;
+export const audiencePublicReferencesProfessionsRecommendations = (profession: RouteKey) => `/v1/public/references/professions/${segment(profession)}/recommendations` as const;
+export const audiencePublicSettings = () => '/v1/public/settings' as const;
+export const audiencePublicTranslationsManifest = (locale: RouteKey) => `/v1/public/translations-manifest/${segment(locale)}` as const;
+export const audiencePublicTranslationsShow = (locale: RouteKey) => `/v1/public/translations/${segment(locale)}` as const;

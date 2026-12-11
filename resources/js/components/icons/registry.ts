@@ -1,6 +1,6 @@
 import type { Component } from 'vue';
 import {
-    IconAdjustments, IconAlertCircle, IconAlertTriangle, IconArrowDown, IconArrowLeft,
+    IconAdjustments, IconAlertCircle, IconAlertTriangle, IconArchive, IconArrowDown, IconArrowLeft,
     IconArrowRight, IconArrowUp, IconArrowsSort, IconBan, IconBell, IconBellFilled, IconBookmark,
     IconBookmarkFilled, IconBriefcase, IconBuilding, IconCalendar, IconCategory,
     IconChartBar, IconCheck, IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp,
@@ -127,3 +127,6 @@ export const publicCategoryIcons = {
     'tabler:coins': IconCoins,
     'tabler:users-group': IconUsersGroup,
 } as const satisfies Readonly<Record<TablerIconName, Component>>;
+
+// This catalog glyph must also be available when the connection disappears.
+export const immediateTablerIcons = { ...publicCategoryIcons, 'tabler:archive': IconArchive } as const;

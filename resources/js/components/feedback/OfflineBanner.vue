@@ -1,7 +1,7 @@
 <script setup>
 import { pagePath } from '../../router/pagePath.ts';
 import UiButton from '@/components/ui/UiButton.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
+import UiIcon from '@/components/icons/lazyUiIcon';
 import { onScopeDispose, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
@@ -51,7 +51,7 @@ onScopeDispose(() => request?.abort());
               :aria-busy="checking || undefined" :disabled="checking" @click="retryConnection">
             <UiSpinner v-if="checking" size="sm" /><UiIcon v-else name="refresh" />{{ t('components.pwa.checkConnection') }}
           </UiButton>
-          <UiButton variant="secondary" v-if="offline && pwaReady" href="/pwa/jobs" class="ui-button" data-variant="ghost" data-size="md"><UiIcon name="archive" size="inline" /> {{ t('components.pwa.snapshot') }}</UiButton>
+          <UiButton variant="secondary" v-if="offline && pwaReady" href="/pwa/jobs" class="ui-button" data-variant="ghost" data-size="md"><UiIcon name="tabler:archive" size="inline" /> {{ t('components.pwa.snapshot') }}</UiButton>
           <UiButton variant="secondary" v-if="auth.logoutPending" type="button" class="ui-button" data-variant="secondary" data-size="md"
               :aria-busy="auth.signingOut || undefined" :disabled="offline || auth.signingOut" @click="retrySignOut">
             <UiSpinner v-if="auth.signingOut" size="sm" /><UiIcon v-else name="logout" />{{ t('components.pwa.retrySignOut') }}

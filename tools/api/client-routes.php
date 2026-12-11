@@ -10,6 +10,7 @@ require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
+$groups = [];
 $names = [];
 foreach ($app->make(Router::class)->getRoutes() as $route) {
     $uri = $route->uri();
@@ -34,26 +35,38 @@ foreach ($app->make(Router::class)->getRoutes() as $route) {
     }
     $args = implode(', ', array_map(static fn ($key) => "{$key}: RouteKey", $parameters));
     $value = $parameters ? "`{$path}`" : "'{$path}'";
-    $names[$identifier] = "export const {$identifier} = ({$args}) => {$value} as const;";
+    $names[$identifier] = true;
+    $parts = explode('.', $name);
+    $group = $parts[0] === 'audience' ? $parts[1] : $parts[0];
+    $groups[$group][$identifier] = "export const {$identifier} = ({$args}) => {$value} as const;";
 }
-ksort($names);
-$source = <<<'TS'
-// Сгенерировано командой php tools/api/client-routes.php из именованных маршрутов Laravel.
-type RouteKey = number | string;
-
-function segment(value: RouteKey): string {
-    return encodeURIComponent(value);
+ksort($groups);
+$directory = $root.'/resources/js/generated';
+$header = "// Сгенерировано командой php tools/api/client-routes.php из именованных маршрутов Laravel.\n";
+$outputs = [];
+$exports = [];
+foreach ($groups as $group => $routes) {
+    ksort($routes);
+    $body = implode("\n", $routes)."\n";
+    $helpers = str_contains($body, ': RouteKey') ? "import { segment, type RouteKey } from './segment';\n\n" : '';
+    $outputs["apiRoutes/{$group}.ts"] = $header.$helpers.$body;
+    $exports[] = "export * from './apiRoutes/{$group}';";
 }
-
-TS;
-$source .= "\n".implode("\n", $names)."\n";
-$target = $root.'/resources/js/generated/apiRoutes.ts';
-if (in_array('--check', $argv, true)) {
-    if (! is_file($target) || file_get_contents($target) !== $source) {
-        fwrite(STDERR, "Обновите маршруты командой php tools/api/client-routes.php.\n");
-        exit(1);
+$outputs['apiRoutes/segment.ts'] = $header."export type RouteKey = number | string;\n\nexport function segment(value: RouteKey): string {\n    return encodeURIComponent(value);\n}\n";
+$outputs['apiRoutes.ts'] = $header.implode("\n", $exports)."\n";
+$check = in_array('--check', $argv, true);
+if (! $check && ! is_dir($directory.'/apiRoutes')) {
+    mkdir($directory.'/apiRoutes', 0777, true);
+}
+foreach ($outputs as $relative => $source) {
+    $target = $directory.'/'.$relative;
+    if ($check) {
+        if (! is_file($target) || file_get_contents($target) !== $source) {
+            fwrite(STDERR, "Обновите маршруты командой php tools/api/client-routes.php.\n");
+            exit(1);
+        }
+    } else {
+        file_put_contents($target, $source);
     }
-} else {
-    file_put_contents($target, $source);
 }
 echo "Именованные маршруты API сверены.\n";

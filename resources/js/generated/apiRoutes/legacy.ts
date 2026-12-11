@@ -1,0 +1,33 @@
+// Сгенерировано командой php tools/api/client-routes.php из именованных маршрутов Laravel.
+import { segment, type RouteKey } from './segment';
+
+export const legacyAlertsDestroy = (resumeAlert: RouteKey) => `/alerts/${segment(resumeAlert)}` as const;
+export const legacyAlertsIndex = () => '/alerts' as const;
+export const legacyAlertsStore = () => '/alerts' as const;
+export const legacyApplicationsStore = (id: RouteKey) => `/jobs/${segment(id)}/apply` as const;
+export const legacyAuthLogin = () => '/login' as const;
+export const legacyAuthLogout = () => '/logout' as const;
+export const legacyAuthRegister = () => '/register' as const;
+export const legacyAuthUser = () => '/user' as const;
+export const legacyCandidatesIndex = () => '/candidates' as const;
+export const legacyCategoriesIndex = () => '/categories' as const;
+export const legacyCompaniesIndex = () => '/companies' as const;
+export const legacyCompaniesShow = (slug: RouteKey) => `/companies/${segment(slug)}` as const;
+export const legacyCompaniesStore = () => '/companies' as const;
+export const legacyCompaniesUpdate = (id: RouteKey) => `/companies/${segment(id)}` as const;
+export const legacyConversationsIndex = () => '/conversations' as const;
+export const legacyConversationsMessagesStore = (conversation: RouteKey) => `/conversations/${segment(conversation)}/messages` as const;
+export const legacyConversationsShow = (conversation: RouteKey) => `/conversations/${segment(conversation)}` as const;
+export const legacyConversationsStore = () => '/conversations' as const;
+export const legacyEmployerApplicationsIndex = () => '/employer/applications' as const;
+export const legacyJobTypesIndex = () => '/job-types' as const;
+export const legacyJobsDestroy = (id: RouteKey) => `/jobs/${segment(id)}` as const;
+export const legacyJobsIndex = () => '/jobs' as const;
+export const legacyJobsMatches = (id: RouteKey) => `/jobs/${segment(id)}/matches` as const;
+export const legacyJobsShow = (slug: RouteKey) => `/jobs/${segment(slug)}` as const;
+export const legacyJobsStore = () => '/jobs' as const;
+export const legacyJobsUpdate = (id: RouteKey) => `/jobs/${segment(id)}` as const;
+export const legacyProfileSkillsUpdate = () => '/profile/skills' as const;
+export const legacySeekerApplicationsIndex = () => '/seeker/applications' as const;
+export const legacySkillsIndex = () => '/skills' as const;
+export const legacySkillsStore = () => '/skills' as const;

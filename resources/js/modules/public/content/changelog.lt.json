@@ -235,6 +235,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "lighter-public-page-startup",
+                    "icon": "layout",
+                    "text": "Atveriant pradinį puslapį ar darbo skelbimą naršyklė atsisiunčia mažiau duomenų. Formų patarimai įkeliami atvėrus formą."
+                },
+                {
                     "id": "live-field-guidance",
                     "icon": "forms",
                     "text": "Pildant formą patarimai rodomi pasirinkta svetainės kalba. Jei laukelyje reikia ką nors pataisyti, iškart pamatysite ką. Pataisius reikšmę pranešimas išnyks dar prieš siunčiant formą."
