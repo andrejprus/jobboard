@@ -21,7 +21,7 @@ from urllib.request import Request, urlopen
 from uuid import uuid4
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from deployment_data import collect_data, migrate_release, release_migrations, sync_data
+from deployment_data import collect_data, migrate_release, release_migrations, seed_release, sync_data
 
 
 PROJECT = Path(__file__).resolve().parents[2]
@@ -602,6 +602,8 @@ def run(ftp, directory, release, args):
     inventory = release_migrations(release) if args.migrate else None
     if inventory:
         print(f'Для сверки и применения подготовлены миграции выпуска: {inventory[0]}.')
+    if args.seed_system:
+        print('После сверки миграций будет выполнено системное заполнение базы на сервере.')
     ftp.cwd(directory)
     print(f'Проверяю файлы в каталоге сервера {ftp.pwd()}.')
     remote = Remote(ftp, direct=bool(args.web_root))
@@ -634,6 +636,8 @@ def run(ftp, directory, release, args):
         publish(remote, files, plan, bundle_url)
         if args.migrate:
             migrate_release(remote, args.web_root, inventory)
+        if args.seed_system:
+            seed_release(remote, args.web_root, inventory)
         if uploads or obsolete or pending:
             remote.write_state({path: file.digest for path, file in files.items()}, set())
         if args.merge_data:
@@ -650,12 +654,15 @@ def main():
     parser.add_argument('--release-dir', type=Path, help='использовать готовый каталог выпуска')
     parser.add_argument('--web-root', metavar='HTTPS_URL', help='публиковать через FTP-аккаунт с корнем в веб-каталоге Apache')
     parser.add_argument('--initialize', action='store_true', help='создать настройки и новую SQLite для первого запуска')
-    parser.add_argument('--migrate', action='store_true', help='применить только миграции выпуска в существующей базе сервера')
+    parser.add_argument('--migrate', action='store_true', help='применить миграции выпуска в существующей базе сервера')
+    parser.add_argument('--seed-system', action='store_true', help='запустить системные сидеры после применения миграций на сервере')
     parser.add_argument('--merge-data', action='store_true', help='объединить локальные записи с данными сервера после загрузки кода')
     parser.add_argument('--data-only', action='store_true', help='объединить данные без публикации кода')
     args = parser.parse_args()
     password = None
     try:
+        if args.seed_system and not args.migrate:
+            raise ValueError('Для --seed-system укажите --migrate и --web-root.')
         if args.migrate and (not args.web_root or args.initialize or args.merge_data or args.data_only):
             raise ValueError('Для --migrate нужен --web-root без --initialize, --merge-data и --data-only.')
         if args.initialize and not args.web_root:

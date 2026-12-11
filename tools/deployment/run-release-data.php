@@ -1,8 +1,14 @@
 <?php
 
 declare(strict_types=1);
+use App\Models\ContentManagement\EditorialPublication;
+use App\Models\JobCategories\ReferenceEntry;
+use App\Models\Localization\ManagedLocale;
 use App\Models\Settings\Theme;
+use App\Models\SystemHealth\SqliteForeignKeyViolation as ReleaseForeignKeyViolation;
+use App\Models\SystemHealth\SqliteIntegrityCheck;
 use App\Models\Users\User;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\QueryException as ReleaseQueryException;
 
@@ -10,6 +16,7 @@ $expectedKeyHash = '__KEY_HASH__';
 $expectedBodyHash = '__BODY_HASH__';
 $expiresAt = (int) '__EXPIRES_AT__';
 $maxPayload = (int) '__PAYLOAD_LIMIT__';
+$operation = '__OPERATION__';
 $key = $_SERVER['HTTP_X_JOBBOARD_RELEASE_KEY'] ?? '';
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || time() > $expiresAt || ! hash_equals($expectedKeyHash, hash('sha256', $key))) {
     http_response_code(404);
@@ -31,6 +38,9 @@ try {
     }
     $payload = json_decode($body, true, flags: JSON_THROW_ON_ERROR);
     unset($body);
+    if ($operation === 'seed-system' && ! @unlink(__FILE__)) {
+        throw new RuntimeException('Unable to consume the release action');
+    }
     $phase = 'bootstrap';
     require __DIR__.'/vendor/autoload.php';
     $app = require __DIR__.'/bootstrap/app.php';
@@ -42,29 +52,52 @@ try {
     $phase = 'migration';
     $migrator = $app->make('migrator');
     $migrations = array_keys($migrator->getMigrationFiles(database_path('migrations')));
-    $migrateOnly = '__OPERATION__' === 'migrate';
-    if ($migrateOnly) {
+    if ($operation !== 'merge') {
         $repository = $migrator->getRepository();
-        if (! $repository->repositoryExists() || array_diff($repository->getRan(), $migrations) !== []
-            || ! hash_equals(hash('sha256', implode("\n", $migrations)), $payload['migration_digest'] ?? '')) {
+        if (! is_array($payload) || array_keys($payload) !== ['migration_digest'] || ! is_string($payload['migration_digest'])
+            || ! hash_equals(hash('sha256', implode("\n", $migrations)), $payload['migration_digest'])
+            || ! $repository->repositoryExists() || array_diff($repository->getRan(), $migrations) !== []) {
             throw new RuntimeException('Unexpected migration inventory');
         }
     }
-    if ($kernel->call('migrate', ['--force' => true]) !== 0) {
+    if ($operation !== 'seed-system' && $kernel->call('migrate', ['--force' => true]) !== 0) {
         throw new RuntimeException('Migration failed');
     }
     $applied = $migrator->getRepository()->getRan();
     if (array_diff($migrations, $applied) !== []) {
-        throw new RuntimeException('Migration failed');
+        throw new RuntimeException($operation === 'seed-system' ? 'Unexpected migration inventory' : 'Migration failed');
     }
-    if ($migrateOnly) {
+    if ($operation !== 'merge') {
         sort($applied, SORT_STRING);
         $digest = hash('sha256', implode("\n", $applied));
         if (! hash_equals($payload['migration_digest'], $digest)) {
             throw new RuntimeException('Unexpected migration inventory');
         }
-        echo json_encode(['complete' => true, 'applied_release_migrations' => count($applied),
-            'migration_digest' => $digest], JSON_THROW_ON_ERROR);
+        $receipt = ['complete' => true, 'applied_release_migrations' => count($applied), 'migration_digest' => $digest];
+        if ($operation === 'seed-system') {
+            $phase = 'seed';
+            if ($kernel->call('db:seed', ['--class' => DatabaseSeeder::class, '--force' => true]) !== 0) {
+                throw new RuntimeException('System seeding failed');
+            }
+            $phase = 'integrity';
+            if (! SqliteIntegrityCheck::passes()) {
+                throw new RuntimeException('SQLite integrity check failed');
+            }
+            if (ReleaseForeignKeyViolation::query()->exists()) {
+                throw new RuntimeException('Foreign key check failed');
+            }
+            $receipt += [
+                'system_seeded' => true, 'integrity_valid' => true, 'foreign_keys_valid' => true,
+                'system_counts' => [
+                    'active_languages' => ManagedLocale::query()->where('active', true)->count(),
+                    'references' => ReferenceEntry::query()->count(),
+                    'professions' => ReferenceEntry::query()->where('kind', 'professions')->count(),
+                    'published_policies' => EditorialPublication::query()->whereIn('slug', ['privacy', 'terms', 'cookies', 'accessibility'])
+                        ->whereNotNull('published_at')->count(),
+                ],
+            ];
+        }
+        echo json_encode($receipt, JSON_THROW_ON_ERROR);
 
         return;
     }
@@ -97,17 +130,26 @@ try {
     $issue = match ($error->getMessage()) {
         'Geography references require a versioned update' => 'geography-version',
         'Foreign key check failed' => 'foreign-keys',
+        'SQLite integrity check failed' => 'sqlite-integrity',
         'Migration failed' => 'migration-failed',
         'Unexpected migration inventory' => 'migration-inventory',
+        'System seeding failed' => 'seed-failed',
         default => $error instanceof ReleaseQueryException ? (string) ($error->errorInfo[0] ?? 'database') : 'runtime',
     };
-    if (str_starts_with($error->getMessage(), 'Deployment schema mismatch for ')) {
+    if ($operation === 'merge' && str_starts_with($error->getMessage(), 'Deployment schema mismatch for ')) {
         $issue = $error->getMessage();
     }
-    if ($error instanceof ReleaseQueryException && in_array((int) ($error->errorInfo[1] ?? 0), [5, 6], true)) {
-        $issue = 'sqlite-busy';
+    if ($error instanceof ReleaseQueryException) {
+        $issue = match ((int) ($error->errorInfo[1] ?? 0)) {
+            5, 6 => 'sqlite-busy',
+            13 => 'sqlite-full',
+            14 => 'sqlite-storage',
+            default => $issue,
+        };
     }
     echo json_encode(['complete' => false, 'phase' => $phase, 'issue' => $issue], JSON_THROW_ON_ERROR);
 } finally {
-    unlink(__FILE__);
+    if (is_file(__FILE__)) {
+        @unlink(__FILE__);
+    }
 }

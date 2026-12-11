@@ -128,14 +128,18 @@ def collect_data(project, source, destination):
     return payload, excluded
 
 
-def render_release_handler(body, token, migrate_only=False):
-    engine = '' if migrate_only else (TOOLS / 'merge-release-data.php').read_text(encoding='utf-8').split('declare(strict_types=1);', 1)[1]
+def render_release_handler(body, token, migrate_only=False, *, seed_system=False):
+    if migrate_only and seed_system:
+        raise ValueError('Миграции и системное заполнение выполняются отдельными операциями.')
+    operation = 'seed-system' if seed_system else 'migrate' if migrate_only else 'merge'
+    engine = '' if operation != 'merge' else (TOOLS / 'merge-release-data.php').read_text(encoding='utf-8').split('declare(strict_types=1);', 1)[1]
     handler = (TOOLS / 'run-release-data.php').read_text(encoding='utf-8')
     replacements = {
         '__KEY_HASH__': sha256(token.encode()).hexdigest(), '__BODY_HASH__': sha256(body).hexdigest(),
         '__EXPIRES_AT__': str(int(time()) + 600), '__PAYLOAD_LIMIT__': str(MAX_PAYLOAD),
-        '__OPERATION__': 'migrate' if migrate_only else 'merge',
-        '__DATA_REGISTRY__': '{}' if migrate_only else json.dumps(load_registry(), separators=(',', ':')), '/* __MERGE_ENGINE__ */': engine,
+        '__OPERATION__': operation,
+        '__DATA_REGISTRY__': json.dumps(load_registry(), separators=(',', ':')) if operation == 'merge' else '{}',
+        '/* __MERGE_ENGINE__ */': engine,
     }
     for marker, value in replacements.items():
         handler = handler.replace(marker, value, 1)
@@ -143,10 +147,10 @@ def render_release_handler(body, token, migrate_only=False):
     return handler
 
 
-def send_data(remote, url, body, *, migrate_only=False):
+def send_data(remote, url, body, *, migrate_only=False, seed_system=False):
     token = token_hex(32)
     name = f'jobboard-stage-{uuid4().hex}.php'
-    handler = render_release_handler(body, token, migrate_only)
+    handler = render_release_handler(body, token, migrate_only, seed_system=seed_system)
     remote.put_bytes(name, handler.encode())
     try:
         request = Request(f'{url}/{name}', method='POST', data=body,
@@ -178,6 +182,26 @@ def migrate_release(remote, url, inventory):
     if result.get('migration_digest') != digest or result.get('applied_release_migrations') != count:
         raise ValueError('Журнал применённых миграций не соответствует выпуску.')
     print('Журнал применённых миграций сверен с выпуском.')
+
+
+def seed_release(remote, url, inventory):
+    count, digest = inventory
+    body = json.dumps({'migration_digest': digest}).encode()
+    result = send_data(remote, url, body, seed_system=True)
+    if result.get('complete') is not True:
+        raise ValueError('Сервер остановил системное заполнение. Этап {}, код {}.'.format(result.get('phase'), result.get('issue')))
+    if result.get('migration_digest') != digest or result.get('applied_release_migrations') != count:
+        raise ValueError('Журнал применённых миграций не соответствует выпуску.')
+    if any(result.get(key) is not True for key in ('system_seeded', 'integrity_valid', 'foreign_keys_valid')):
+        raise ValueError('Сервер не подтвердил системное заполнение и целостность SQLite.')
+    counts = result.get('system_counts')
+    labels = {'active_languages': 'активных языков', 'references': 'справочных записей',
+              'professions': 'профессий', 'published_policies': 'опубликованных документов'}
+    if not isinstance(counts, dict) or set(counts) != labels.keys() or any(type(value) is not int or value < 0 for value in counts.values()):
+        raise ValueError('Сервер вернул неполные показатели системного заполнения.')
+    print('Системное заполнение завершено. Целостность SQLite и внешние ключи проверены.')
+    print('На сервере: ' + ', '.join(f'{label} — {counts[key]}' for key, label in labels.items()) + '.')
+    return result
 
 
 def sync_data(remote, project, url, source):

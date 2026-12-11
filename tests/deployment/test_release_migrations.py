@@ -10,7 +10,7 @@ import time
 import unittest
 from unittest.mock import MagicMock, Mock, patch
 
-from tools.deployment.deployment_data import migrate_release, release_migrations, send_data
+from tools.deployment.deployment_data import migrate_release, release_migrations, seed_release, send_data
 
 PROJECT = Path(__file__).resolve().parents[2]
 MIGRATIONS = PROJECT / 'database/migrations'
@@ -38,11 +38,26 @@ class MigrationReleaseTest(unittest.TestCase):
             """)
             (release / 'database.sqlite').touch()
             storage = release / 'storage'
-            for path in ['logs', 'framework/views', 'framework/cache', 'framework/sessions']:
+            for path in ['logs', 'app/private', 'framework/views', 'framework/cache', 'framework/sessions']:
                 (storage / path).mkdir(parents=True)
+            geography = release / 'geography'
+            fixture = json.loads(subprocess.check_output(
+                ['php', '-r', "echo json_encode(require 'tools/testing/browser-geography.php', JSON_THROW_ON_ERROR);"],
+                cwd=PROJECT, text=True,
+            ))
+            files = {}
+            for name, records in fixture.items():
+                target = geography / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                payload = json.dumps(records, ensure_ascii=False).encode()
+                target.write_bytes(payload)
+                files[name] = {'sha256': sha256(payload).hexdigest(), 'records': len(records)}
+            (geography / 'manifest.json').write_text(json.dumps({'version': 'release-fixture-v1', 'files': files}))
             env = dict(os.environ, APP_ENV='production', APP_KEY='base64:MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=',
-                       DB_CONNECTION='sqlite', DB_DATABASE=str(release / 'database.sqlite'), LOG_CHANNEL='null',
+                       DB_CONNECTION='sqlite', DB_DATABASE=str(release / 'database.sqlite'), DB_URL='', LOG_CHANNEL='null',
+                       CACHE_STORE='database', DB_CACHE_CONNECTION='sqlite', DB_CACHE_TABLE='cache',
                        RELEASE_PROJECT=str(PROJECT), LARAVEL_STORAGE_PATH=str(storage),
+                       GEOGRAPHY_DATASET_PATH=str(geography),
                        APP_CONFIG_CACHE=str(release / 'config.cache'), APP_ROUTES_CACHE=str(release / 'routes.cache'),
                        APP_SERVICES_CACHE=str(release / 'services.php'), APP_PACKAGES_CACHE=str(release / 'packages.php'))
             bootstrap = """require 'vendor/autoload.php'; $app = require 'bootstrap/app.php';
@@ -84,11 +99,41 @@ class MigrationReleaseTest(unittest.TestCase):
                     rejected = send_data(remote, url, json.dumps({'migration_digest': sha256(b'mismatch').hexdigest()}).encode(),
                                          migrate_only=True)
                     self.assertEqual(rejected, {'complete': False, 'phase': 'migration', 'issue': 'migration-inventory'})
+                    inventory = release_migrations(release)
+                    pending = send_data(remote, url, json.dumps({'migration_digest': inventory[1]}).encode(), seed_system=True)
+                    self.assertEqual(pending, {'complete': False, 'phase': 'migration', 'issue': 'migration-inventory'})
                     self.assertEqual(php("echo json_encode(Illuminate\\Support\\Facades\\Schema::hasColumn('companies','company_status'));"), 'false')
                     for _ in range(2):
-                        migrate_release(remote, url, release_migrations(release))
+                        migrate_release(remote, url, inventory)
                         self.assertEqual(json.loads(php(read_company)), before)
                     self.assertEqual(php("echo App\\Models\\Companies\\Company::query()->sole()->company_status->value;"), 'active')
+                    unexpected = send_data(remote, url, json.dumps({
+                        'migration_digest': inventory[1], 'class': 'DevelopmentSeeder',
+                    }).encode(), seed_system=True)
+                    self.assertEqual(unexpected, {'complete': False, 'phase': 'migration', 'issue': 'migration-inventory'})
+
+                    receipt = seed_release(remote, url, inventory)
+                    self.assertIs(receipt['integrity_valid'], True)
+                    self.assertIs(receipt['foreign_keys_valid'], True)
+                    self.assertEqual(set(receipt), {
+                        'complete', 'applied_release_migrations', 'migration_digest',
+                        'system_seeded', 'integrity_valid', 'foreign_keys_valid', 'system_counts',
+                    })
+                    for count in receipt['system_counts'].values():
+                        self.assertGreater(count, 0)
+                    php("""App\\Models\\JobCategories\\ReferenceEntry::query()->where('kind','benefits')->firstOrFail()
+                        ->forceFill(['name'=>'Administrator benefit'])->save();
+                        App\\Models\\ContentManagement\\EditorialPublication::query()->where('slug','privacy')->where('locale','en')
+                        ->firstOrFail()->forceFill(['title'=>'Administrator privacy policy'])->save();""")
+                    self.assertEqual(seed_release(remote, url, inventory), receipt)
+                    sample = json.loads(php("""echo json_encode([
+                        App\\Models\\JobCategories\\ReferenceEntry::query()->where('kind','benefits')->where('name','Administrator benefit')->count(),
+                        App\\Models\\ContentManagement\\EditorialPublication::query()->where('slug','privacy')->where('locale','en')->value('title'),
+                        App\\Models\\Users\\User::query()->count(),
+                        App\\Models\\Users\\User::query()->where('is_demo', true)->count(),
+                    ]);"""))
+                    self.assertEqual(sample, [1, 'Administrator privacy policy', 1, 0])
+                    self.assertEqual(json.loads(php(read_company)), before)
                     failed = migrations / '9999_01_01_000000_fixture.php'
                     failed.write_text("""<?php return new class extends Illuminate\\Database\\Migrations\\Migration {
                         public function up(): void { throw new RuntimeException('fixture failure'); }
@@ -113,28 +158,52 @@ class MigrationReleaseTest(unittest.TestCase):
             migrations = release / 'jobboard/database/migrations'
             migrations.mkdir(parents=True)
             (migrations / '2026_01_01_fixture.php').touch()
-            args = Mock(data_only=False, web_root='https://test.invalid', dry_run=True, merge_data=False, migrate=True)
-            with patch.object(ftp_release, 'release_files', return_value={'public_html/.htaccess': None}), \
+            args = Mock(data_only=False, web_root='https://test.invalid', dry_run=True, merge_data=False, migrate=True, seed_system=True)
+            with patch.object(ftp_release, 'release_files', side_effect=lambda *unused: {'public_html/.htaccess': None}), \
                     patch.object(ftp_release, 'public_router_status'), patch.object(ftp_release, 'make_plan', return_value=({}, set(), [], [])), \
-                    patch.object(ftp_release, 'migrate_release') as migrate, patch.object(ftp_release, 'collect_data') as collect, \
+                    patch.object(ftp_release, 'migrate_release') as migrate, patch.object(ftp_release, 'seed_release') as seed, \
+                    patch.object(ftp_release, 'collect_data') as collect, \
                     patch.object(ftp_release, 'publish') as publish:
                 ftp_release.run(Mock(), '/', release, args)
                 migrate.assert_not_called()
+                seed.assert_not_called()
                 collect.assert_not_called()
                 publish.assert_not_called()
 
             args.dry_run = False
             args.initialize = False
             remote = MagicMock()
-            with patch.object(ftp_release, 'release_files', return_value={'public_html/.htaccess': None}), \
+            with patch.object(ftp_release, 'release_files', side_effect=lambda *unused: {'public_html/.htaccess': None}), \
                     patch.object(ftp_release, 'public_router_status'), patch.object(ftp_release, 'Remote', return_value=remote), \
                     patch.object(ftp_release, 'make_plan', return_value=({}, {'pending'}, [], [])), \
                     patch.object(ftp_release, 'verify_web_root'), patch.object(ftp_release, 'publish') as publish, \
-                    patch.object(ftp_release, 'migrate_release', side_effect=ValueError('fixture failure')):
+                    patch.object(ftp_release, 'migrate_release', side_effect=ValueError('fixture failure')) as migrate, \
+                    patch.object(ftp_release, 'seed_release') as seed:
                 with self.assertRaisesRegex(ValueError, 'fixture failure'):
                     ftp_release.run(Mock(), '/', release, args)
                 publish.assert_called_once()
+                seed.assert_not_called()
                 remote.write_state.assert_not_called()
+
+                migrate.side_effect = None
+                seed.side_effect = ValueError('seed fixture failure')
+                with self.assertRaisesRegex(ValueError, 'seed fixture failure'):
+                    ftp_release.run(Mock(), '/', release, args)
+                remote.write_state.assert_not_called()
+
+                order = []
+                publish.side_effect = lambda *unused: order.append('publish')
+                migrate.side_effect = lambda *unused: order.append('migrate')
+                seed.side_effect = lambda *unused: order.append('seed')
+                remote.write_state.side_effect = lambda *unused: order.append('state')
+                ftp_release.run(Mock(), '/', release, args)
+                self.assertEqual(order, ['publish', 'migrate', 'seed', 'state'])
+
+    def test_seed_system_requires_verified_migrations(self):
+        command = [sys.executable, str(PROJECT / 'tools/deployment/ftp_release.py'), '--seed-system', '--web-root', 'https://test.invalid']
+        result = subprocess.run(command, cwd=PROJECT, text=True, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Для --seed-system укажите --migrate', result.stderr)
 
     def test_rejects_conflicting_options_before_connecting(self):
         command = [sys.executable, str(PROJECT / 'tools/deployment/ftp_release.py'), '--migrate', '--web-root', 'https://test.invalid']
@@ -153,3 +222,11 @@ class MigrationReleaseTest(unittest.TestCase):
                     'complete': True, 'applied_release_migrations': 1, 'migration_digest': 'different',
             }), self.assertRaisesRegex(ValueError, 'Журнал'):
                 migrate_release(Mock(), 'https://test.invalid', release_migrations(Path(root)))
+
+    def test_seed_receipt_requires_verified_integrity(self):
+        digest = sha256(b'migrations').hexdigest()
+        with patch('tools.deployment.deployment_data.send_data', return_value={
+            'complete': True, 'applied_release_migrations': 1, 'migration_digest': digest,
+            'system_seeded': True, 'foreign_keys_valid': True, 'integrity_valid': False,
+        }), self.assertRaisesRegex(ValueError, 'целостность SQLite'):
+            seed_release(Mock(), 'https://test.invalid', (1, digest))

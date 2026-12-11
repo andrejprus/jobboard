@@ -230,6 +230,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "production-database-and-catalog-refresh",
+                    "icon": "database",
+                    "text": "Diegiant naują svetainės versiją atnaujinama duomenų bazės struktūra ir sistemos sąrašai. Serveris patikrina duomenų vientisumą, o esami naudotojų įrašai išsaugomi."
+                },
+                {
                     "id": "component-preview-retired",
                     "icon": "forms",
                     "text": "Atskira komponentų demonstravimo aplinka pašalinta. Sąsajos elementai toliau tikrinami svetainės puslapiuose ir naršyklėje."
