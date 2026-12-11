@@ -338,7 +338,7 @@
       "module": "saved-searches",
       "pages": 0,
       "components": 0,
-      "apiOperations": 4,
+      "apiOperations": 5,
       "factories": 1,
       "translatedEnums": 0,
       "enumCases": 0
@@ -482,15 +482,15 @@
       "key": "api-schemas",
       "label": "Схема ответа в core.json",
       "unit": "Зарегистрированные операции API",
-      "numerator": 204,
-      "denominator": 431
+      "numerator": 205,
+      "denominator": 432
     },
     {
       "key": "api-resource-references",
       "label": "Явная ссылка на Resource в методе",
       "unit": "Зарегистрированные операции API",
-      "numerator": 358,
-      "denominator": 431
+      "numerator": 359,
+      "denominator": 432
     }
   ],
   "enumLocales": [

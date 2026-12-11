@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { SavedJobSearch } from '@/types/openapi.generated';
 import { ref, watch } from 'vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
@@ -12,7 +13,7 @@ import type { SearchSelection } from '../utils/searchFilters';
 
 const props = defineProps<{ filters: SearchSelection; candidate: boolean; redirect: string }>();
 const open = defineModel<boolean>('open', { required: true });
-const emit = defineEmits<{ saved: [] }>();
+const emit = defineEmits<{ saved: [search: SavedJobSearch] }>();
 const { text: t } = useLanguageStore();
 const title = ref('');
 const busy = ref(false);
@@ -24,7 +25,7 @@ watch(open, (shown) => {
     title.value = props.filters.q?.slice(0, 100) ?? '';
     error.value = '';
     titleError.value = '';
-});
+}, { immediate: true });
 
 async function submit() {
     if (busy.value) return;
@@ -32,9 +33,9 @@ async function submit() {
     titleError.value = '';
     error.value = '';
     try {
-        await saveSearch({ ...props.filters, title: title.value.trim() });
+        const { data } = await saveSearch({ ...props.filters, title: title.value.trim() });
         open.value = false;
-        emit('saved');
+        emit('saved', data);
     } catch (reason) {
         const errors = validationErrors(reason);
         titleError.value = errors.title?.[0] ?? '';

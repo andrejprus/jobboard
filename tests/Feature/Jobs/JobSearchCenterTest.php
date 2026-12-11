@@ -64,6 +64,30 @@ final class JobSearchCenterTest extends TestCase
             ->assertJsonPath('data.filters.work_mode', 'remote');
     }
 
+    public function test_saved_search_filters_are_replaced_in_place_and_only_by_the_owner(): void
+    {
+        $endpoint = self::CANDIDATE.'/saved-searches';
+        $owner = User::factory()->seeker()->create();
+        $this->actingAs($owner);
+        $id = $this->postJson($endpoint, ['title' => 'My search', 'search' => 'php', 'has_salary' => true])
+            ->assertCreated()->json('data.id');
+        $url = $endpoint.'/'.$id;
+        $update = ['q' => 'Laravel', 'work_mode' => 'hybrid'];
+
+        $this->putJson($url, ['q' => str_repeat('x', 151)])->assertUnprocessable();
+        $this->getJson($endpoint)->assertJsonPath('data.0.filters.search', 'php');
+        $this->actingAs(User::factory()->seeker()->create());
+        $this->putJson($url, $update)->assertNotFound();
+        $this->actingAs($owner);
+        foreach (range(1, 2) as $attempt) {
+            $this->putJson($url, $update)->assertOk()->assertJsonPath('data.id', $id)
+                ->assertJsonPath('data.title', 'My search')->assertJsonPath('data.filters.q', 'Laravel')
+                ->assertJsonMissingPath('data.filters.search')->assertJsonMissingPath('data.filters.has_salary');
+        }
+        $this->getJson($endpoint)->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.filters.work_mode', 'hybrid');
+        $this->putJson($url, [])->assertOk()->assertJsonCount(0, 'data.filters');
+    }
+
     public function test_radius_matches_other_cities_and_rejects_missing_center(): void
     {
         $country = Country::factory()->create(['code' => 'XY', 'allows_direct_cities' => true]);

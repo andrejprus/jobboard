@@ -91,7 +91,7 @@ export function searchQuery(filters: SearchSelection, page = 1, preview?: string
     return { ...filters, ...(page > 1 ? { page: String(page) } : {}), ...(preview ? { preview } : {}) };
 }
 
-export function savedSearchLocation(filters: Record<string, unknown>) {
+export function savedSearchSelection(filters: Record<string, unknown>): SearchSelection {
     const query: LocationQuery = {};
     for (const key of [...scalarFilters, ...listFilters, ...flagFilters, 'search', 'type', 'sort']) {
         const value = filters[key];
@@ -102,7 +102,17 @@ export function savedSearchLocation(filters: Record<string, unknown>) {
         }
     }
 
-    return { name: 'candidate.jobs', query: searchQuery(searchSelection(query)) };
+    return searchSelection(query);
+}
+
+export function savedSearchLocation(search: { id: number; filters: Record<string, unknown> }) {
+    return { name: 'candidate.jobs', query: { ...savedSearchSelection(search.filters), saved_search_id: String(search.id) } };
+}
+
+export function searchSignature(selection: Record<string, unknown>): string {
+    const normalized = savedSearchSelection(selection);
+    for (const field of listFilters) normalized[field]?.sort();
+    return JSON.stringify(normalized);
 }
 
 export function withoutFilter(selection: SearchSelection, key: FilterKey): SearchSelection {

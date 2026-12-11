@@ -13,14 +13,15 @@ import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { usePlatformUi } from '@/composables/usePlatformUi';
 import type { PageMeta } from '@/types/api';
-import type { PublicJob } from '@/types/openapi.generated';
+import { useSavedJobSearch } from '../composables/useSavedJobSearch';
+import type { PublicJob, SavedJobSearch } from '@/types/openapi.generated';
 import { publicJobs } from '../api/publicJobs';
 import JobList from '@/components/jobs/JobList.vue';
 import JobListSkeleton from '@/components/jobs/JobListSkeleton.vue';
 import JobSearchEmptyState from '@/components/jobs/JobSearchEmptyState.vue';
 import JobResultsHeader from '../components/JobResultsHeader.vue';
 import JobSearchBar from '../components/JobSearchBar.vue';
-import { activeFilterLabels, hasFilters, jobSearchFiltersId, listFilters, searchPage, searchQuery, searchSelection, withoutFilter, type FilterKey, type FilterLabels, type SearchParams, type SearchSelection, type SearchSort } from '../utils/searchFilters';
+import { activeFilterLabels, hasFilters, jobSearchFiltersId, listFilters, savedSearchLocation, searchPage, searchQuery, searchSelection, withoutFilter, type FilterKey, type FilterLabels, type SearchParams, type SearchSelection, type SearchSort } from '../utils/searchFilters';
 
 type Listing = PublicJob & { is_favorite?: boolean };
 type PreviewMode = 'none' | 'drawer' | 'inline';
@@ -50,6 +51,13 @@ const saveOpen = ref(false);
 const notice = ref(false);
 const labels = shallowRef<FilterLabels>({});
 const filters = shallowRef<SearchSelection>(searchSelection(route.query));
+const filterDraft = shallowRef<SearchSelection>();
+const keywordDraft = ref<string>();
+const draft = computed<SearchSelection>(() => ({ ...(filterDraft.value ?? filters.value), q: keywordDraft.value ?? filters.value.q }));
+const { active: savedSearch, changed, pending: findingSearch, failed: lookupFailed, retry: retryLookup, remember } =
+    useSavedJobSearch(() => Boolean(props.candidate), draft);
+const savingChanges = ref(false);
+const saveError = ref('');
 const page = computed(() => searchPage(route.query));
 const advanced = computed(() => route.query.advanced === '1');
 const preview = computed(() => typeof route.query.preview === 'string' ? route.query.preview : undefined);
@@ -105,11 +113,14 @@ onBeforeRouteLeave((to, from) => {
     }
 });
 
-watch([loading, columns], ([pending, element]) => {
-    if (pending || !element || scrollToRestore === undefined) return;
-    // Vue Router can apply the saved offset while the shorter loading skeleton is visible.
+function restoreResultsScroll() {
+    if (scrollToRestore === undefined) return;
     window.scrollTo({ top: scrollToRestore, behavior: 'instant' });
     scrollToRestore = undefined;
+}
+
+watch([loading, columns], ([pending, element]) => {
+    if (!pending && element && !visiblePreview.value) restoreResultsScroll();
 }, { flush: 'post' });
 
 watch([advanced, filterTrigger, filterPanel], ([open, trigger, panel], [wasOpen]) => {
@@ -127,13 +138,17 @@ watch([advanced, filterTrigger, filterPanel], ([open, trigger, panel], [wasOpen]
 }, { flush: 'post' });
 
 watch(() => JSON.stringify(searchSelection(route.query)), (serialized) => {
+    filterDraft.value = undefined;
+    keywordDraft.value = undefined;
+    saveError.value = '';
     filters.value = JSON.parse(serialized) as SearchSelection;
     labels.value = activeFilterLabels(filters.value, {}, labels.value);
     notice.value = false;
 });
 
 function updateLabels(resolved: FilterLabels) {
-    labels.value = activeFilterLabels(filters.value, resolved, labels.value);
+    const next = activeFilterLabels(filters.value, resolved, labels.value);
+    if (JSON.stringify(next) !== JSON.stringify(labels.value)) labels.value = next;
 }
 
 watch([filters, page, retry, () => props.candidate, () => language.current], async ([selection, currentPage, revision, candidate], _, onCleanup) => {
@@ -154,7 +169,7 @@ watch([filters, page, retry, () => props.candidate, () => language.current], asy
         jobs.value = response.data;
         meta.value = response.meta ?? {};
         if (page.value > (meta.value.last_page ?? 1)) {
-            void router.replace({ path: route.path, query: searchQuery(filters.value, meta.value.last_page) });
+            void router.replace({ path: route.path, query: resultQuery(filters.value, meta.value.last_page) });
         }
     } catch (reason) {
         if (!controller.signal.aborted) {
@@ -167,9 +182,51 @@ watch([filters, page, retry, () => props.candidate, () => language.current], asy
     }
 }, { immediate: true });
 
+function resultQuery(selection: SearchSelection, currentPage = 1) {
+    const id = props.candidate ? (route.query.saved_search_id ?? savedSearch.value?.id) : undefined;
+    return { ...searchQuery(selection, currentPage), ...(id ? { saved_search_id: String(id) } : {}) };
+}
+
+async function startSaving() {
+    const record = savedSearch.value;
+    const selection = { ...draft.value };
+    if (!selection.q) delete selection.q;
+    if (savingChanges.value) return;
+    if (!props.candidate) {
+        saveOpen.value = true;
+        return;
+    }
+    savingChanges.value = true;
+    saveError.value = '';
+    try {
+        await apply(selection);
+        if (!record) {
+            saveOpen.value = true;
+            return;
+        }
+        const { updateSavedSearch } = await import('../api/candidateJobs');
+        const { data } = await updateSavedSearch(record.id, selection);
+        remember(data);
+        if (savedSearch.value?.id === record.id) notice.value = true;
+    } catch (reason) {
+        saveError.value = errorMessage(reason, t('jobs.search.saveFailed'));
+        fieldErrors.value = validationErrors(reason);
+    } finally {
+        savingChanges.value = false;
+    }
+}
+
+async function created(record: SavedJobSearch) {
+    if (props.candidate) {
+        remember(record);
+        await router.replace(savedSearchLocation(record));
+    }
+    notice.value = true;
+}
+
 function apply(selection: SearchSelection) {
     if (drawer.value) closeDrawer();
-    return router.push({ path: route.path, query: searchQuery(selection) });
+    return router.push({ path: route.path, query: resultQuery(selection) });
 }
 
 async function reset() {
@@ -197,6 +254,7 @@ function openDrawer() {
 }
 
 function closeDrawer() {
+    filterDraft.value = undefined;
     drawer.value = false;
     void nextTick(() => filterTrigger.value?.querySelector('button')?.focus({ preventScroll: true }));
 }
@@ -228,7 +286,7 @@ function changePreview(slug?: string) {
 }
 
 async function goToPage(next: number) {
-    await router.push({ path: route.path, query: searchQuery(filters.value, next) });
+    await router.push({ path: route.path, query: resultQuery(filters.value, next) });
     focusResults();
 }
 </script>
@@ -238,18 +296,23 @@ async function goToPage(next: number) {
         <header class="space-y-3">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <h1 class="text-page-title">{{ t('jobs.search.title') }}</h1>
-                <UiButton v-if="canSave" variant="secondary" @click="saveOpen = true">
-                    <UiIcon name="favorites" size="button" />{{ t('candidate.ui.save-search') }}
+                <UiButton v-if="lookupFailed" variant="secondary" icon="refresh" @click="retryLookup">{{ t('jobs.search.retry') }}</UiButton>
+                <UiButton v-else-if="canSave && (changed || !savedSearch)" :variant="changed ? 'primary' : 'secondary'"
+                    :disabled="findingSearch" :loading="savingChanges" :icon="changed ? 'save' : 'favorites'" @click="startSaving">
+                    {{ t(changed ? 'jobs.ui.save-changes' : 'candidate.ui.save-search') }}
                 </UiButton>
             </div>
-            <JobSearchBar :keyword="filters.q ?? ''" :errors="fieldErrors.q" :pending="loading" @search="apply({ ...filters, q: $event || undefined })" />
+            <p v-if="savedSearch" class="text-sm text-secondary"><RouterLink :to="{ name: 'candidate.saved-searches' }" class="text-primary underline">{{ t('navigation.candidate.saved-searches') }}</RouterLink> · {{ savedSearch.title }}</p>
+            <p v-if="lookupFailed" role="alert" class="text-sm text-danger">{{ t('errors.sectionLoadFailed') }}</p>
+            <p v-if="saveError" role="alert" class="text-sm text-danger">{{ saveError }}</p>
+            <JobSearchBar :keyword="filters.q ?? ''" :errors="fieldErrors.q" :pending="loading" @draft="keywordDraft = $event" @search="apply({ ...filters, q: $event || undefined })" />
             <JobFilterChips v-if="hasFilters(filters)" :filters="filters" :labels="labels" @remove="remove" @reset="reset" />
             <div ref="filterTrigger" class="job-filter-trigger">
                 <UiButton variant="secondary" :aria-expanded="drawer" @click="openDrawer">
                     <UiIcon name="filters" size="button" />{{ t('home.search.filters') }}
                 </UiButton>
             </div>
-            <p v-if="notice" role="status" class="flex flex-wrap items-center gap-2 text-sm text-success">
+            <p v-if="notice && !changed" role="status" class="flex flex-wrap items-center gap-2 text-sm text-success">
                 <UiIcon name="success" />{{ t('jobs.search.saved') }}
                 <RouterLink class="text-primary underline" :to="{ name: 'candidate.saved-searches' }">{{ t('navigation.candidate.saved-searches') }}</RouterLink>
             </p>
@@ -258,7 +321,7 @@ async function goToPage(next: number) {
         <div ref="columns" class="job-search-columns mt-4" :data-preview="Boolean(visiblePreview && previewMode === 'inline')">
             <aside :id="jobSearchFiltersId" ref="filterPanel" tabindex="-1" class="job-search-sidebar job-search-panel" :aria-label="t('home.search.filters')">
                 <h2 class="mb-4 text-card-title">{{ t('home.search.filters') }}</h2>
-                <JobFilters v-if="desktopFilters && !drawer" :filters="filters" :errors="fieldErrors" @apply="apply" @labels="updateLabels" />
+                <JobFilters v-if="desktopFilters && !drawer" :filters="filters" :errors="fieldErrors" @draft="filterDraft = $event" @apply="apply({ ...$event, q: keywordDraft ?? filters.q })" @labels="updateLabels" />
             </aside>
 
             <section class="min-w-0 space-y-4" aria-labelledby="job-search-results">
@@ -286,12 +349,15 @@ async function goToPage(next: number) {
                 </div>
             </section>
 
-            <JobQuickPreview v-if="visiblePreview" :slug="visiblePreview" :drawer="previewMode === 'drawer'" @close="changePreview()" />
+            <JobQuickPreview v-if="visiblePreview" :slug="visiblePreview" :drawer="previewMode === 'drawer'" @close="changePreview()" @ready="restoreResultsScroll" />
         </div>
         <JobFilterDrawer v-if="drawer" :open="drawer" :filtered="hasFilters(filters)" @update:open="changeDrawer" @reset="reset">
-            <JobFilters v-if="drawer" :filters="filters" :errors="fieldErrors" external-submit @apply="apply" @labels="updateLabels" />
+            <template #save>
+                <UiButton v-if="changed && !lookupFailed" icon="save" :disabled="findingSearch" :loading="savingChanges" @click="startSaving">{{ t('jobs.ui.save-changes') }}</UiButton>
+            </template>
+            <JobFilters v-if="drawer" :filters="filters" :errors="fieldErrors" external-submit @draft="filterDraft = $event" @apply="apply({ ...$event, q: keywordDraft ?? filters.q })" @labels="updateLabels" />
         </JobFilterDrawer>
         <SavedSearchDialog v-if="saveOpen" v-model:open="saveOpen" :filters="filters" :candidate="Boolean(candidate || auth.isSeeker)" :redirect="route.fullPath"
-            @saved="notice = true" />
+            @saved="created" />
     </div>
 </template>

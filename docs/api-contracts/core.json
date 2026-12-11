@@ -103,6 +103,7 @@
     "audience.candidate.jobs.card-states": {"method": "GET", "uri": "api/v1/candidate/jobs/card-states", "schema": "JobCardStatesResponse", "middleware": ["can:applications.own"]},
     "audience.candidate.jobs": {"method": "GET", "uri": "api/v1/candidate/jobs", "schema": "CandidateJobSearchPage"},
     "audience.candidate.saved-searches.store": {"method": "POST", "uri": "api/v1/candidate/saved-searches", "schema": "SavedJobSearchResponse"},
+    "audience.candidate.saved-searches.update": {"method": "PUT", "uri": "api/v1/candidate/saved-searches/{id}", "schema": "SavedJobSearchResponse"},
     "audience.candidate.saved-searches.index": {"method": "GET", "uri": "api/v1/candidate/saved-searches", "schema": "SavedJobSearchPage"},
     "audience.candidate.saved-matches.index": {"method": "GET", "uri": "api/v1/candidate/saved-matches", "schema": "CandidateJobSearchPage", "description": "Возвращает новые открытые вакансии, подходящие хотя бы одному сохранённому поиску текущего соискателя."},
     "audience.public.contact.store": {"method":"POST","uri":"api/v1/public/contact","request":"ContactMessageRequest","schema":"ContactReceiptResponse","middleware":["throttle:5,60"],"status":"201","description":"Принимает обращение и сохраняет его во входящих администратора. Допускает до пяти попыток в час с одного адреса. Расширенная форма передаёт form_version 2, категорию, тему и подтверждение обработки данных обращения."},

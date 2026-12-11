@@ -8,7 +8,7 @@ import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
 
 const props = withDefaults(defineProps<{ keyword: string; errors?: string[]; debounce?: number; pending?: boolean }>(), { debounce: searchDebounceMs });
-const emit = defineEmits<{ search: [keyword: string] }>();
+const emit = defineEmits<{ search: [keyword: string]; draft: [keyword: string] }>();
 const keyword = ref(props.keyword);
 const { text: t } = useLanguageStore();
 
@@ -22,6 +22,7 @@ function submit() {
 
 function input(value: string) {
     keyword.value = value;
+    emit('draft', value.trim());
     clearTimeout(timer);
     timer = setTimeout(submit, props.debounce);
 }

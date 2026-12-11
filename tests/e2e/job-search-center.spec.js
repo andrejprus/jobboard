@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { checkPublicLocales, signIn, horizontalOverflow } from './helpers';
+import { checkPublicLocales, signIn, horizontalOverflow, sessionHeaders } from './helpers';
 
 const fixture = 'Platform Engineer E2E';
 
@@ -311,7 +311,7 @@ test('mobile candidate opens the filter drawer and restores a saved search', asy
     await expect(page).toHaveURL(/work_mode=hybrid/);
     await expect(page.getByRole('heading', { name: fixture, exact: true })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Save search', exact: true }).click();
+    await page.getByRole('button', { name: 'Save changes', exact: true }).click();
     const saveDialog = page.getByRole('dialog', { name: 'Save search' });
     const savedSearch = `Hybrid platform roles (${testInfo.project.name})`;
     await saveDialog.getByLabel('Name this search').fill(savedSearch);
@@ -325,4 +325,65 @@ test('mobile candidate opens the filter drawer and restores a saved search', asy
     await expect(page).toHaveURL(/\/candidate\/jobs\?.*work_mode=hybrid/);
     await expect(page.getByRole('heading', { name: fixture, exact: true })).toBeVisible();
     expect(await horizontalOverflow(page)).toBe(0);
+});
+
+test('editing a saved search updates the named entry from a filter-only link and the saved list', async ({ page }) => {
+    await signIn(page, 'seeker', '/candidate/saved-searches');
+    const link = page.getByRole('link', { name: 'Infrastructure watch', exact: true });
+    const savedUrl = new URL(await link.getAttribute('href'), page.url());
+    const id = savedUrl.searchParams.get('saved_search_id');
+    expect(id).toMatch(/^\d+$/);
+    savedUrl.searchParams.delete('saved_search_id');
+    await page.goto(savedUrl.href);
+    const save = page.getByRole('button', { name: 'Save changes', exact: true });
+    const mode = page.getByLabel('Work format', { exact: true });
+    await expect(page.getByText('Infrastructure watch', { exact: false }).last()).toBeVisible();
+    await expect(save).toHaveCount(0);
+    await mode.selectOption('hybrid');
+    await expect(save).toBeVisible();
+    await mode.selectOption('');
+    await expect(save).toHaveCount(0);
+    await mode.selectOption('remote');
+    const update = page.waitForResponse(r => r.url().endsWith('/candidate/saved-searches/' + id) && r.request().method() === 'PUT');
+    await save.click();
+    expect((await update).status()).toBe(200);
+    await expect(save).toHaveCount(0);
+    await expect(page).toHaveURL(/work_mode=remote/);
+    await page.goto('/candidate/saved-searches');
+    await expect(link).toHaveCount(1);
+    await link.click();
+    await expect(page).toHaveURL(new RegExp('saved_search_id=' + id));
+    await page.reload();
+    await expect(mode).toHaveValue('remote');
+    await expect(save).toHaveCount(0);
+    await page.setViewportSize({ width: 390, height: 850 });
+    await page.getByRole('button', { name: 'Search filters', exact: true }).click();
+    const drawer = page.getByRole('dialog', { name: 'Search filters' });
+    await drawer.getByLabel('Work format').selectOption('hybrid');
+    await drawer.getByRole('button', { name: 'Save changes', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Search saved.' })).toBeVisible();
+    await page.reload();
+    await expect(page).toHaveURL(/work_mode=hybrid/);
+});
+
+test('a direct link shared by two saved searches leaves the choice of entry to the candidate', async ({ page }) => {
+    await signIn(page, 'seeker', '/candidate');
+    const q = 'duplicate-filter-e2e';
+    const { value: csrf } = (await page.context().cookies()).find(({ name }) => name === 'XSRF-TOKEN');
+    const headers = { ...sessionHeaders(page), 'X-XSRF-TOKEN': decodeURIComponent(csrf) };
+    for (const title of ['First duplicate', 'Second duplicate']) {
+        const response = await page.request.post('/api/v1/candidate/saved-searches', { headers, data: { title, q } });
+        expect(response.status()).toBe(201);
+    }
+    await page.goto('/candidate/jobs?q=' + q);
+    const keyword = page.getByRole('searchbox', { name: 'Profession or skill' });
+    await keyword.fill('modified-duplicate-filter');
+    await page.getByRole('button', { name: 'Save changes', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Save search' });
+    await expect(dialog.getByLabel('Name this search')).toHaveValue('modified-duplicate-filter');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await page.goto('/candidate/saved-searches');
+    for (const title of ['First duplicate', 'Second duplicate']) {
+        await expect(page.getByRole('link', { name: title, exact: true })).toHaveAttribute('href', /q=duplicate-filter-e2e&saved_search_id=\d+/);
+    }
 });

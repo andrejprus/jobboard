@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
-import { computed, ref, watch, watchEffect } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { loadReferencePage } from '@/api/references';
 import { JobDateFilter } from '@/generated/enums';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
@@ -21,7 +21,7 @@ import JobSearchCatalog from '@/components/jobs/JobSearchCatalog.vue';
 import { fieldLabels, flagFilters, isSalarySort, jobSearchFilterFormId, listFilters, payPeriods, scalarFilters, withoutFilter, type FilterKey, type FilterLabels, type FlagFilter, type ScalarFilter, type SearchSelection } from '../utils/searchFilters';
 
 const props = defineProps<{ filters: SearchSelection; errors?: ReturnType<typeof validationErrors>; externalSubmit?: boolean }>();
-const emit = defineEmits<{ apply: [filters: SearchSelection]; labels: [labels: FilterLabels] }>();
+const emit = defineEmits<{ apply: [filters: SearchSelection]; draft: [filters: SearchSelection]; labels: [labels: FilterLabels] }>();
 const language = useLanguageStore();
 const platform = usePlatformUi();
 const { text: t } = language;
@@ -76,10 +76,16 @@ const skillsModel = computed({
     },
 });
 
-watch(() => props.filters, (next) => {
+// Keyword and sorting have their own controls. Preserve pending sidebar edits when only those change.
+watch(() => JSON.stringify({ ...props.filters, q: undefined, sort: undefined }), () => {
+    const next = props.filters;
     draft.value = { ...next };
     if (!next.salary_currency || !next.salary_period) salaryOpen.value ||= Boolean(next.salary_min || next.salary_max || isSalarySort(next.sort));
 }, { immediate: true });
+
+watch([() => props.filters.q, () => props.filters.sort], ([q, sort]) => {
+    Object.assign(draft.value, { q, sort });
+});
 
 watch([storedSkills, locale], async ([serialized, currentLocale], [, previousLocale], onCleanup) => {
     const ids = serialized ? serialized.split(',') : [];
@@ -98,7 +104,7 @@ watch([storedSkills, locale], async ([serialized, currentLocale], [, previousLoc
     }
 }, { immediate: true });
 
-watchEffect(() => {
+const displayedLabels = computed(() => {
     const next: FilterLabels = {};
     for (const field of scalarFilters) {
         const entry = labels.value[field];
@@ -115,13 +121,18 @@ watchEffect(() => {
     for (const language of languageOptions.value) next[`languages:${language.value}`] = language.label;
     for (const benefit of benefitOptions.value) next[`benefits:${benefit.value}`] = benefit.label;
     for (const skill of skills.value) next[`skills:${skill.id}`] = skill.name;
-    emit('labels', next);
+    return next;
 });
+
+watch(displayedLabels, (next) => emit('labels', next), { immediate: true });
 
 function recordLabel(field: ScalarFilter, label?: string) {
     const value = draft.value[field];
-    if (value && label) labels.value[field] = { value, label };
-    else delete labels.value[field];
+    if (!value || !label) {
+        delete labels.value[field];
+    } else if (labels.value[field]?.value !== value || labels.value[field]?.label !== label) {
+        labels.value[field] = { value, label };
+    }
 }
 
 function setCatalog(selection: { parentId: number | null; category?: string; employment?: string; mode?: string }) {
@@ -160,18 +171,20 @@ function setSalaryUnit(field: 'salary_currency' | 'salary_period', value: string
     else draft.value = withoutFilter(draft.value, field);
 }
 
-function apply() {
-    const selection: SearchSelection = {};
-    for (const field of scalarFilters) if (draft.value[field]?.trim()) selection[field] = draft.value[field]?.trim();
-    for (const field of listFilters) if (draft.value[field]?.length) selection[field] = draft.value[field];
-    for (const field of flagFilters) if (draft.value[field]) selection[field] = '1';
-    if (draft.value.sort) selection.sort = draft.value.sort;
-    emit('apply', selection);
-}
+const selection = computed(() => {
+    const result: SearchSelection = {};
+    for (const field of scalarFilters) if (draft.value[field]?.trim()) result[field] = draft.value[field]?.trim();
+    for (const field of listFilters) if (draft.value[field]?.length) result[field] = draft.value[field];
+    for (const field of flagFilters) if (draft.value[field]) result[field] = '1';
+    if (draft.value.sort) result.sort = draft.value.sort;
+    return result;
+});
+
+watch(selection, (next) => emit('draft', next));
 </script>
 
 <template>
-    <form :id="jobSearchFilterFormId" class="job-filter-form" :aria-label="t('home.search.filters')" @submit.prevent="apply">
+    <form :id="jobSearchFilterFormId" class="job-filter-form" :aria-label="t('home.search.filters')" @submit.prevent="emit('apply', selection)">
         <div class="job-filter-group">
             <JobSearchCatalog v-model:category="category" v-model:employment="employment" v-model:mode="mode" @selection="setCatalog" />
             <JobFilterLookup v-if="!draft.category_id || parentId || draft.subcategory_id"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, useId, watch } from 'vue';
+import { computed, nextTick, ref, shallowRef, useId, watch } from 'vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
@@ -17,7 +17,7 @@ import { publicJobs } from '../api/publicJobs';
 import { asJobRecord, jobWorkLabels } from '../utils/jobPresentation';
 
 const props = defineProps<{ slug: string; drawer: boolean }>();
-const emit = defineEmits<{ close: [] }>();
+const emit = defineEmits<{ close: []; ready: [] }>();
 const language = useLanguageStore();
 const { text: t } = language;
 const heading = ref<HTMLElement>();
@@ -57,7 +57,11 @@ watch([() => props.slug, retry, () => language.current], async ([slug], _, onCle
             errorState.value = readFailure(reason).state;
         }
     } finally {
-        if (!controller.signal.aborted) pending.value = false;
+        if (!controller.signal.aborted) {
+            pending.value = false;
+            await nextTick();
+            emit('ready');
+        }
     }
 }, { immediate: true });
 

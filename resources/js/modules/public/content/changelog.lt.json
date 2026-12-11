@@ -2,6 +2,13 @@
     {
         "date": "2026-12-11",
         "sections": {
+            "jobSeekers": [
+                {
+                    "id": "candidate-update-saved-job-search",
+                    "icon": "search",
+                    "text": "Pakeitę išsaugotos darbo paieškos raktažodį ar filtrus, spauskite „Išsaugoti pakeitimus“. Skiltyje „Išsaugotos paieškos“ rasite tą pačią paiešką su atnaujintomis sąlygomis."
+                }
+            ],
             "translations": [
                 {
                     "id": "profile-actions-and-interface-translation-review",

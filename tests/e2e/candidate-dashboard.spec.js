@@ -17,7 +17,7 @@ test('candidate dashboard links real saved searches and private cabinet pages on
     await headline.click();
     await expect(main.getByLabel('Professional headline')).toBeVisible();
     await page.goto('/candidate');
-    await expect(searches.getByRole('link', { name: 'Infrastructure watch' })).toHaveAttribute('href', '/candidate/jobs?q=Infrastructure+Specialist+E2E');
+    await expect(searches.getByRole('link', { name: 'Infrastructure watch' })).toHaveAttribute('href', /\/candidate\/jobs\?q=Infrastructure\+Specialist\+E2E&saved_search_id=\d+$/);
     await expect(main.getByText('Resume checklist')).toBeVisible();
     expect(await horizontalOverflow(page)).toBe(0);
     const audit = await new AxeBuilder({ page }).include('main')

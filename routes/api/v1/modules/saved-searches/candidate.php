@@ -9,4 +9,5 @@ Route::get('/saved-matches', [DiscoveryController::class, 'savedMatches'])->name
 
 Route::post('/saved-searches', [DiscoveryController::class, 'saveSearch'])->name('saved-searches.store');
 
+Route::put('/saved-searches/{id}', [DiscoveryController::class, 'updateSearch'])->where(RouteId::constraints('id'))->name('saved-searches.update');
 Route::delete('/saved-searches/{id}', [DiscoveryController::class, 'removeSearch'])->where(RouteId::constraints('id'))->name('saved-searches.delete');

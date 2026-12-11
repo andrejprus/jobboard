@@ -30,5 +30,8 @@ export const removeFavorite = (jobId: string | number, ...request: [options?: Re
 export const saveSearch = (...request: [input?: unknown, options?: RequestOptions]) =>
     candidateApi.post<SavedJobSearchResponse>('/saved-searches', ...request);
 
+export const updateSavedSearch = (id: number, filters: Record<string, unknown>) =>
+    candidateApi.put<SavedJobSearchResponse>(`/saved-searches/${id}`, filters);
+
 export const submitApplication = (jobId: string | number, ...request: [input: FormData, options?: RequestOptions]) =>
     api.post<ApplicationSubmissionResponse>(`/v1/candidate/jobs/${jobId}/apply`, ...request);

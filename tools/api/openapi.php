@@ -589,7 +589,7 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
                 'application/json' => jsonMedia(reference('schemas', 'ScopedTokenRequest')),
             ]];
         }
-        if ($name === 'audience.candidate.saved-searches.store') {
+        if (in_array($name, ['audience.candidate.saved-searches.store', 'audience.candidate.saved-searches.update'], true)) {
             $filters = [];
             foreach ($queryFilters['audience.candidate.jobs'] as $parameter => $schema) {
                 if ($parameter === 'page') {
@@ -604,10 +604,13 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
                 }
                 $filters[rtrim($parameter, '[]')] = $schema;
             }
+            $body = ['type' => 'object', 'properties' => $filters];
+            if ($name === 'audience.candidate.saved-searches.store') {
+                $body['required'] = ['title'];
+                $body['properties'] = ['title' => ['type' => 'string', 'maxLength' => 100], ...$filters];
+            }
             $operation['requestBody'] = ['required' => true, 'content' => [
-                'application/json' => jsonMedia(['type' => 'object', 'required' => ['title'], 'properties' => [
-                    'title' => ['type' => 'string', 'maxLength' => 100], ...$filters,
-                ]]),
+                'application/json' => jsonMedia($body),
             ]];
         }
         if ($name === 'auth.preferences.language') {

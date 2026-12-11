@@ -17,7 +17,7 @@ const { text: t } = useLanguageStore();
         <p v-if="!searches.length" class="mt-4 text-sm text-secondary">{{ t('candidate.savedSearches.emptyHint') }}</p>
         <ul v-else class="mt-2 divide-y divide-subtle">
             <li v-for="search in searches" :key="search.id" class="flex flex-wrap justify-between gap-2 py-3 text-sm">
-                <RouterLink :to="savedSearchLocation(search.filters)" :class="link" class="min-w-0 wrap-anywhere">{{ search.title }}</RouterLink>
+                <RouterLink :to="savedSearchLocation(search)" :class="link" class="min-w-0 wrap-anywhere">{{ search.title }}</RouterLink>
                 <time v-if="search.created_at" :datetime="search.created_at" class="text-secondary">{{ day(search.created_at) }}</time>
             </li>
         </ul>

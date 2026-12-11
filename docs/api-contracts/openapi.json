@@ -21196,14 +21196,512 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": [
-                                    "title"
-                                ],
                                 "properties": {
                                     "title": {
                                         "type": "string",
                                         "maxLength": 100
                                     },
+                                    "country_code": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z]{2}$"
+                                    },
+                                    "region_id": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "minimum": 1
+                                            },
+                                            {
+                                                "type": "string",
+                                                "pattern": "^[0-9]+$"
+                                            }
+                                        ]
+                                    },
+                                    "city_id": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "minimum": 1
+                                            },
+                                            {
+                                                "type": "string",
+                                                "pattern": "^[0-9]+$"
+                                            }
+                                        ]
+                                    },
+                                    "country": {
+                                        "type": "string",
+                                        "maxLength": 100
+                                    },
+                                    "city": {
+                                        "type": "string",
+                                        "maxLength": 100
+                                    },
+                                    "location": {
+                                        "type": "string",
+                                        "maxLength": 150
+                                    },
+                                    "search": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "q": {
+                                        "type": "string",
+                                        "maxLength": 150
+                                    },
+                                    "category_id": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "minimum": 1
+                                            },
+                                            {
+                                                "type": "string",
+                                                "pattern": "^[0-9]+$"
+                                            }
+                                        ]
+                                    },
+                                    "subcategory_id": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "minimum": 1
+                                            },
+                                            {
+                                                "type": "string",
+                                                "pattern": "^[0-9]+$"
+                                            }
+                                        ]
+                                    },
+                                    "profession_id": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "minimum": 1
+                                            },
+                                            {
+                                                "type": "string",
+                                                "pattern": "^[0-9]+$"
+                                            }
+                                        ]
+                                    },
+                                    "company_id": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "minimum": 1
+                                            },
+                                            {
+                                                "type": "string",
+                                                "pattern": "^[0-9]+$"
+                                            }
+                                        ]
+                                    },
+                                    "type": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "description": "Прежний идентификатор типа занятости."
+                                            },
+                                            {
+                                                "type": "string",
+                                                "pattern": "^[0-9]+$"
+                                            }
+                                        ]
+                                    },
+                                    "employment_type": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "description": "Идентификатор активного типа занятости."
+                                            },
+                                            {
+                                                "type": "string",
+                                                "pattern": "^[0-9]+$"
+                                            }
+                                        ]
+                                    },
+                                    "work_mode": {
+                                        "type": "string",
+                                        "description": "Established discovery API work-mode shortcuts backed by codes in the editable catalog.\n",
+                                        "enum": [
+                                            "office",
+                                            "hybrid",
+                                            "remote"
+                                        ]
+                                    },
+                                    "radius_km": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "maximum": 500,
+                                                "description": "Радиус от города с координатами, в пределах выбранной страны."
+                                            },
+                                            {
+                                                "type": "string",
+                                                "pattern": "^[0-9]+$"
+                                            }
+                                        ]
+                                    },
+                                    "salary_min": {
+                                        "type": "string",
+                                        "pattern": "^(?:0|[1-9][0-9]{0,8})(?:[.][0-9]{1,4})?$",
+                                        "description": "Точная сумма в основных денежных единицах. Требует salary_currency и salary_period."
+                                    },
+                                    "salary_max": {
+                                        "type": "string",
+                                        "pattern": "^(?:0|[1-9][0-9]{0,8})(?:[.][0-9]{1,4})?$",
+                                        "description": "Точная сумма в основных денежных единицах. Требует salary_currency и salary_period."
+                                    },
+                                    "salary_currency": {
+                                        "type": "string",
+                                        "pattern": "^[A-Z]{3}$"
+                                    },
+                                    "salary_period": {
+                                        "type": "string",
+                                        "enum": [
+                                            "hourly",
+                                            "daily",
+                                            "weekly",
+                                            "monthly",
+                                            "yearly"
+                                        ]
+                                    },
+                                    "experience_level": {
+                                        "type": "string",
+                                        "maxLength": 80
+                                    },
+                                    "education_level": {
+                                        "type": "string",
+                                        "maxLength": 80
+                                    },
+                                    "published_within": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "enum": [
+                                                    1,
+                                                    7,
+                                                    30
+                                                ]
+                                            },
+                                            {
+                                                "type": "string",
+                                                "pattern": "^[0-9]+$"
+                                            }
+                                        ]
+                                    },
+                                    "sort": {
+                                        "type": "string",
+                                        "enum": [
+                                            "relevance",
+                                            "latest",
+                                            "oldest",
+                                            "salary_asc",
+                                            "salary_desc"
+                                        ],
+                                        "description": "Для сортировки по зарплате нужны единые валюта и период оплаты. Скрытые суммы не участвуют."
+                                    },
+                                    "has_salary": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "enum": [
+                                                    0,
+                                                    1
+                                                ]
+                                            },
+                                            {
+                                                "type": "boolean"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "0",
+                                                    "1"
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "verified_company": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "enum": [
+                                                    0,
+                                                    1
+                                                ]
+                                            },
+                                            {
+                                                "type": "boolean"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "0",
+                                                    "1"
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "no_experience": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "enum": [
+                                                    0,
+                                                    1
+                                                ]
+                                            },
+                                            {
+                                                "type": "boolean"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "0",
+                                                    "1"
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "internship": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "enum": [
+                                                    0,
+                                                    1
+                                                ]
+                                            },
+                                            {
+                                                "type": "boolean"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "0",
+                                                    "1"
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "relocation": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "enum": [
+                                                    0,
+                                                    1
+                                                ]
+                                            },
+                                            {
+                                                "type": "boolean"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "0",
+                                                    "1"
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "visa_sponsorship": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "enum": [
+                                                    0,
+                                                    1
+                                                ]
+                                            },
+                                            {
+                                                "type": "boolean"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "0",
+                                                    "1"
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "only_new": {
+                                        "anyOf": [
+                                            {
+                                                "type": "integer",
+                                                "enum": [
+                                                    0,
+                                                    1
+                                                ]
+                                            },
+                                            {
+                                                "type": "boolean"
+                                            },
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "0",
+                                                    "1"
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "skills": {
+                                        "type": "array",
+                                        "maxItems": 20,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "pattern": "^[1-9][0-9]*$"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "languages": {
+                                        "type": "array",
+                                        "maxItems": 12,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "type": "string",
+                                            "maxLength": 20
+                                        }
+                                    },
+                                    "benefits": {
+                                        "type": "array",
+                                        "maxItems": 20,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "type": "string",
+                                            "maxLength": 80
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "title"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Операция выполнена.",
+                        "headers": {
+                            "X-Request-ID": {
+                                "description": "Идентификатор запроса для сопоставления с журналом.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-API-Version": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "1"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SavedJobSearchResponse"
+                                }
+                            },
+                            "application/vnd.jobboard.v1+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Response401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Response403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Response404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Response409"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Response419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Response422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Response429"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Response500"
+                    }
+                }
+            }
+        },
+        "/api/v1/candidate/saved-searches/{id}": {
+            "put": {
+                "operationId": "audience_candidate_saved-searches_update",
+                "summary": "audience.candidate.saved-searches.update",
+                "tags": [
+                    "candidate"
+                ],
+                "x-jobboard-module": "saved-searches",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/RequestId"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Language"
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(?:0*(?:9223372036854775807|[0-9]{1,18}|[0-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6][0-9]{0}))$"
+                        }
+                    }
+                ],
+                "security": [
+                    {
+                        "BrowserSession": []
+                    },
+                    {
+                        "DeviceToken": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
                                     "country_code": {
                                         "type": "string",
                                         "pattern": "^[A-Za-z]{2}$"
@@ -21596,7 +22094,7 @@
                     }
                 },
                 "responses": {
-                    "201": {
+                    "200": {
                         "description": "Операция выполнена.",
                         "headers": {
                             "X-Request-ID": {
@@ -21660,9 +22158,7 @@
                         "$ref": "#/components/responses/Response500"
                     }
                 }
-            }
-        },
-        "/api/v1/candidate/saved-searches/{id}": {
+            },
             "delete": {
                 "operationId": "audience_candidate_saved-searches_delete",
                 "summary": "audience.candidate.saved-searches.delete",

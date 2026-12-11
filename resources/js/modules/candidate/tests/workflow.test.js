@@ -39,7 +39,7 @@ describe('candidate workspace', () => {
         expect(wrapper.find('a[href="/candidate/applications?status_group=active"]').text()).toContain('Active applications');
         expect(wrapper.find('a[href="/candidate/applications?application_id=1"]').text()).toBe(job.title);
         expect(wrapper.find('a[href="/candidate/saved-searches/matches"]').text()).toBe('View new jobs');
-        expect(wrapper.find('a[href="/candidate/jobs?q=platform&skills=2&skills=4&has_salary=1"]').text()).toBe('Find platform roles');
+        expect(wrapper.find('a[href="/candidate/jobs?q=platform&skills=2&skills=4&has_salary=1&saved_search_id=8"]').text()).toBe('Find platform roles');
         expect(wrapper.find('a[href="/candidate/offers?offer_id=44"]').text()).toBe('Engineering offer');
         expect(wrapper.text()).toContain('An interview was updated');
         expect(api.get.mock.calls.some(([url]) => url.startsWith('/v1/admin') || url.startsWith('/v1/employer'))).toBe(false);
