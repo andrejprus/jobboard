@@ -70,6 +70,10 @@
             ],
             "maintenance": [
                 {
+                    "id": "production-release-december-11",
+                    "text": "Svetainės atnaujinimas apima paskyrų išdėstymą, kalbų vėliavas ir nuotraukų rodymą. Naujausius pakeitimus pamatysite iš naujo įkėlę puslapį."
+                },
+                {
                     "id": "changelog-cabinet-and-photo-guide",
                     "text": "Gruodžio 11 d. įrašai papildyti paaiškinimais, kaip suskleisti paskyros meniu ir kur rasti bandomosios įmonės biuro nuotraukas. Abu įrašus rasite pasirinkę skiltį „Svetainė ir paieška“."
                 },

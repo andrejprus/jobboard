@@ -6,6 +6,7 @@ from pathlib import Path, PurePosixPath
 from secrets import token_hex
 import shlex
 import os
+import re
 import subprocess
 from time import time
 from urllib.error import HTTPError, URLError
@@ -20,8 +21,10 @@ OPERATIONAL = frozenset({
     'api_request_metrics', 'audit_logs', 'cache', 'cache_locks', 'failed_jobs', 'job_batches', 'jobs',
     'migrations', 'password_reset_tokens', 'personal_access_tokens', 'sessions', 'security_events',
     'deployment_data_links', 'translation_provider_credentials', 'idempotency_keys',
+    'seo_audit_runs', 'recruitment_activities',
 })
-
+RELEASE_CATALOGS = {'icon_entries', 'avatar_assets', 'themes', 'theme_publications'}
+EDITORIAL = {'platform_content', 'platform_content_revisions'}
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -46,6 +49,13 @@ def database_path(project):
 
 
 def linked_files(table, row):
+    if table == 'media_assets':
+        return [row['path']]
+    if table == 'company_profiles':
+        return [f"company-media/{row['company_id']}/{name}" for name in json.loads(row.get('media') or '{}')]
+    if table == 'companies':
+        logo = re.fullmatch(r'/api/v1/public/(company-media/[0-9]+/[0-9a-f-]+\.(?:jpg|png|webp))', row.get('logo') or '')
+        return [logo.group(1)] if logo else []
     fields = {'applications': 'resume_path', 'resume_versions': 'path', 'message_attachments': 'storage_path'}
     if table in fields:
         return [row.get(fields[table])]
@@ -58,13 +68,14 @@ def collect_data(project, source):
     db_path = database_path(project)
     extracted = subprocess.run(
         [os.environ.get('PHP_BIN', 'php'), str(TOOLS / 'export-release-data.php'), str(db_path)],
-        input=json.dumps(sorted(OPERATIONAL)), text=True, capture_output=True, check=False,
+        input=json.dumps(sorted(OPERATIONAL | RELEASE_CATALOGS | EDITORIAL)), text=True, capture_output=True, check=False,
     )
     if extracted.returncode:
         raise ValueError(extracted.stderr.strip() or 'Локальная SQLite недоступна для чтения.')
     database = json.loads(extracted.stdout)
     excluded = database['excluded']
-    payload = {'source': source, 'tables': database['tables'], 'files': {}, 'geography': database['geography']}
+    payload = {'source': source, 'tables': database['tables'], 'files': {}, 'geography': database['geography'],
+               'avatars': database['avatars']}
     size = 0
     missing_files = 0
     storage = (project / 'storage/app/private').resolve()
@@ -149,6 +160,10 @@ def sync_data(remote, project, url, source):
         phase = result.get('phase', 'unknown')
         issue = result.get('issue', 'unknown')
         raise ValueError(f'Сервер остановил синхронизацию. Этап {phase}, код {issue}.')
+    names = sorted(path.stem for path in (project / 'database/migrations').glob('*_*.php'))
+    expected_migrations = sha256('\n'.join(names).encode()).hexdigest()
+    if result.get('migration_digest') != expected_migrations or result.get('foreign_keys_valid') is not True:
+        raise ValueError('Миграции рабочего сервера или внешние ключи не прошли сверку.')
     result['unsupported_tables'] = unsupported
     report = project / '.unlazy/deploy-data/last-result.json'
     report.parent.mkdir(parents=True, exist_ok=True)
@@ -157,4 +172,8 @@ def sync_data(remote, project, url, source):
           f'без изменений {result["unchanged"]}, конфликтов {result["conflicts"]}.')
     if result['conflicts'] or unsupported:
         print(f'Безопасные изменения применены. Разбор остальных записей в {report.relative_to(project)}.')
+        raise ValueError('Перенос требует разбора конфликтов или таблиц без правила.')
+    total = sum(len(rows) for rows in payload['tables'].values())
+    if sum(result[key] for key in ('inserted', 'updated', 'unchanged')) != total:
+        raise ValueError('Число обработанных записей на сервере отличается от переданного.')
     return result

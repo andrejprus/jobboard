@@ -1,4 +1,5 @@
 import hashlib
+import base64
 import json
 from pathlib import Path
 import subprocess
@@ -39,6 +40,33 @@ class ReleaseDataTest(unittest.TestCase):
         handler = render_merge_handler(b'{}', 'fixture-token')
         subprocess.run(['php', '-l'], input=handler, text=True, capture_output=True, check=True)
 
+    def test_media_references_use_target_ids_and_reject_corrupt_images(self):
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name) / 'fixture.sqlite'
+            path.touch()
+            result = php_fixture(path, r'''
+                $ids = ['avatar_assets' => ['1' => 80], 'job_listings' => ['2' => 90]];
+                $user = deploymentDataRow('users', ['role' => 'seeker', 'avatar_asset_id' => 1], [], $ids);
+                $cover = deploymentDataRow('media_attachments', [
+                    'attachable_type' => 'App\\Models\\JobListing', 'attachable_id' => 2,
+                ], [], $ids);
+                $sha = hash('sha256', 'fixture image');
+                $target = 'studio-media/'.$sha.'.webp';
+                $asset = ['path' => $target, 'sha256' => $sha];
+                $written = [];
+                try {
+                    deploymentDataWriteFiles('media_assets', $asset, [$target => base64_encode('incorrect')],
+                        dirname($argv[2]), $written);
+                    throw new RuntimeException('Corrupt file accepted');
+                } catch (DeploymentDataConflict $conflict) {
+                    $issue = $conflict->getMessage();
+                }
+                deploymentDataWriteFiles('media_assets', $asset, [$target => base64_encode('fixture image')],
+                    dirname($argv[2]), $written);
+                echo json_encode([$user['avatar_asset_id'], $cover['attachable_id'], $issue, count($written)]);
+            ''')
+            self.assertEqual(result, [80, 90, 'media-checksum', 1])
+
     def test_import_remaps_ids_and_preserves_simultaneous_remote_field_changes(self):
         with tempfile.TemporaryDirectory() as name:
             path = Path(name) / 'fixture.sqlite'
@@ -54,12 +82,19 @@ class ReleaseDataTest(unittest.TestCase):
                     $table->string('slug')->unique();
                     $table->string('name');
                     $table->string('website');
+                    $table->string('logo')->nullable();
+                });
+                $schema->create('company_profiles', function (Blueprint $table): void {
+                    $table->foreignId('company_id')->primary()->constrained();
+                    $table->text('media');
+                    $table->string('cover_url');
                 });
                 $schema->create('job_listings', function (Blueprint $table): void {
                     $table->id();
                     $table->string('slug')->unique();
                     $table->string('title');
                     $table->string('title_echo')->virtualAs('title');
+                    $table->unsignedInteger('views_count')->default(0);
                     $table->foreignId('category_id')->constrained();
                     $table->foreignId('company_id')->constrained();
                 });
@@ -79,20 +114,36 @@ class ReleaseDataTest(unittest.TestCase):
                     'slug' => 'server-only', 'title' => 'Server job', 'category_id' => $category->getKey(), 'company_id' => $company->getKey(),
                 ]);
             ''')
+            filename = '11111111-2222-3333-4444-555555555555.webp'
+            company_photo = f'/api/v1/public/company-media/1/{filename}'
             rows = {
                 'categories': [{'id': 1, 'slug': 'engineering', 'name': 'Engineering'}],
-                'companies': [{'id': 1, 'slug': 'fixture-company', 'name': 'Fixture company', 'website': 'https://one.example'}],
+                'companies': [{'id': 1, 'slug': 'fixture-company', 'name': 'Fixture company',
+                               'website': 'https://one.example', 'logo': company_photo}],
+                'company_profiles': [{'company_id': 1, 'cover_url': company_photo, 'media': json.dumps({filename: 'cover'})}],
                 'job_listings': [{'id': 1, 'slug': 'fixture-job', 'title': 'Fixture job', 'category_id': 1, 'company_id': 1,
-                                  'title_echo': 'incorrect generated value'}],
+                                  'title_echo': 'incorrect generated value', 'views_count': 3}],
             }
 
             def merge():
                 return php_fixture(path, r'''
                     echo json_encode(mergeDeploymentData($database, json_decode(stream_get_contents(STDIN), true), dirname($argv[2])));
-                ''', {'source': 'automated-test', 'tables': rows})
+                ''', {'source': 'automated-test', 'tables': rows, 'files': {
+                    f'company-media/1/{filename}': base64.b64encode(b'fixture image').decode(),
+                }})
 
-            self.assertEqual(merge()['inserted'], 3)
+            self.assertEqual(merge()['inserted'], 4)
             self.assertEqual(merge()['inserted'], 0)
+            self.assertEqual((path.parent / 'company-media' / '2' / filename).read_bytes(), b'fixture image')
+            self.assertFalse((path.parent / 'company-media' / '1' / filename).exists())
+            urls = php_fixture(path, r'''
+                echo json_encode([deploymentDataQuery($database, 'companies')->whereKey(2)->value('logo'),
+                    deploymentDataQuery($database, 'company_profiles')->where('company_id', 2)->value('cover_url')]);
+                deploymentDataQuery($database, 'job_listings')->whereKey(2)->update(['views_count' => 17]);
+            ''')
+            self.assertEqual(urls, [company_photo.replace('/1/', '/2/')] * 2)
+            rows['job_listings'][0]['views_count'] = 5
+            self.assertEqual(merge()['conflicts'], 0)
             imported = php_fixture(path, r'''
                 $imported = deploymentDataQuery($database, 'job_listings')->where('slug', 'fixture-job')->firstOrFail();
                 echo json_encode($imported->getAttributes());
@@ -100,6 +151,7 @@ class ReleaseDataTest(unittest.TestCase):
             ''')
             self.assertEqual((imported['id'], imported['company_id'], imported['category_id']), (2, 2, 2))
             self.assertEqual(imported['title_echo'], 'Fixture job')
+            self.assertEqual(imported['views_count'], 17)
             rows['companies'][0].update(name='Local edit', website='https://two.example')
             self.assertEqual(merge()['conflicts'], 1)
             saved = php_fixture(path, r'''

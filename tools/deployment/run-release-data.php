@@ -1,6 +1,8 @@
 <?php
 
 declare(strict_types=1);
+use App\Models\Settings\Theme;
+use App\Models\Users\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\QueryException as ReleaseQueryException;
 
@@ -41,10 +43,37 @@ try {
     if ($kernel->call('migrate', ['--force' => true]) !== 0) {
         throw new RuntimeException('Migration failed');
     }
+    $migrator = $app->make('migrator');
+    $migrations = array_keys($migrator->getMigrationFiles(database_path('migrations')));
+    $applied = $migrator->getRepository()->getRan();
+    if (array_diff($migrations, $applied) !== []) {
+        throw new RuntimeException('Migration failed');
+    }
+    $phase = 'catalogs';
+    foreach (['IconRegistrySeeder', 'PlatformThemeSeeder'] as $seeder) {
+        if ($kernel->call('db:seed', ['--class' => $seeder, '--force' => true]) !== 0) {
+            throw new RuntimeException('Catalog installation failed');
+        }
+    }
+    if ($kernel->call('avatars:import') !== 0) {
+        throw new RuntimeException('Avatar catalog installation failed');
+    }
     $phase = 'merge';
     $registry = json_decode('__DATA_REGISTRY__', true, flags: JSON_THROW_ON_ERROR);
     $result = mergeDeploymentData($app->make('db')->connection(), $payload, config('filesystems.disks.local.root'), $registry);
-    echo deploymentDataJson(['complete' => true, ...$result]);
+    $users = User::query()->accountAvailable();
+    $roles = [
+        'admin' => (clone $users)->where('is_admin', true)->exists(),
+        'employer' => (clone $users)->employers()->exists(),
+        'candidate' => (clone $users)->candidates()->exists(),
+    ];
+    $themePublished = Theme::query()->where('code', Theme::LIGHT)->has('publications')->exists();
+    if (! $themePublished) {
+        throw new RuntimeException('Default theme missing');
+    }
+    echo deploymentDataJson(['complete' => true, 'applied_release_migrations' => count($migrations),
+        'migration_digest' => hash('sha256', implode("\n", $migrations)), 'foreign_keys_valid' => true,
+        'available_roles' => $roles, 'theme_published' => $themePublished, ...$result]);
 } catch (Throwable $error) {
     $issue = match ($error->getMessage()) {
         'Geography references require a versioned update' => 'geography-version',

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\Avatars\AvatarAsset;
 use App\Models\Geography\City;
 use App\Models\Geography\Country;
 use App\Models\Geography\Region;
@@ -61,6 +62,9 @@ try {
                 $columns = array_values(array_diff($columns, $userSecrets));
             }
             $query = deploymentDataQuery($database, $table)->select($columns);
+            if ($table === 'users' && in_array('is_admin', $columns, true)) {
+                $query->where('is_admin', false)->whereIn('role', ['employer', 'seeker'])->whereNull('account_deleted_at');
+            }
             foreach ($primary as $column) {
                 $query->orderBy($column);
             }
@@ -73,6 +77,9 @@ try {
                 }
                 $records[$table][] = $row;
                 collectGeographyReferences($row, $geo, $ids);
+                if ($table === 'media_attachments' && $row['attachable_type'] === 'App\\Models\\City') {
+                    $ids[City::class][(int) $row['attachable_id']] = true;
+                }
             }
         }
         foreach ($ids as $class => $keys) {
@@ -101,7 +108,10 @@ try {
         }
         sort($excluded);
 
-        return ['tables' => $records, 'geography' => $geography, 'excluded' => $excluded];
+        $avatars = in_array((new AvatarAsset)->getTable(), $tables, true)
+            ? AvatarAsset::query()->select(['id', 'sha256'])->get()->toArray() : [];
+
+        return ['tables' => $records, 'geography' => $geography, 'avatars' => $avatars, 'excluded' => $excluded];
     });
     echo deploymentDataJson($report);
 } catch (Throwable) {

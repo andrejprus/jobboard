@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use App\Filters\BooleanSearch;
+use App\Models\Avatars\AvatarAsset;
 use App\Models\Settings\DeploymentDataLink;
 use App\Models\SystemHealth\SqliteForeignKeyViolation;
+use App\Services\Companies\CompanyMedia;
 use App\Support\Settings\ReferenceSearchTerms;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder;
@@ -73,6 +75,7 @@ function deploymentDataJsonReferences(array $data, array $ids): array
 
 function deploymentDataRow(string $table, array $row, array $references, array $ids): array
 {
+    $sourceCompany = $row['company_id'] ?? null;
     foreach ($references as $reference) {
         foreach ($reference['columns'] as $index => $column) {
             if (isset($row[$column]) && $reference['foreign_columns'][$index] === 'id') {
@@ -118,6 +121,30 @@ function deploymentDataRow(string $table, array $row, array $references, array $
             'blocked_reason', 'blocked_at', 'account_deleted_at', 'two_factor_secret', 'two_factor_recovery_codes',
             'two_factor_last_step', 'two_factor_confirmed_at', 'two_factor_version',
         ]));
+        if (isset($row['avatar_asset_id'])) {
+            $row['avatar_asset_id'] = deploymentDataForeignId($ids, 'avatar_assets', $row['avatar_asset_id']);
+        }
+    }
+    if ($table === 'media_attachments') {
+        $parent = match ($row['attachable_type']) {
+            'App\\Models\\JobListing' => 'job_listings',
+            'App\\Models\\Category' => 'categories',
+            'App\\Models\\City' => 'cities',
+            default => throw new DeploymentDataConflict('unsupported-media-owner'),
+        };
+        $row['attachable_id'] = deploymentDataForeignId($ids, $parent, $row['attachable_id']);
+    }
+    if ($table === 'company_profiles') {
+        foreach (['cover_url', 'office_photos'] as $field) {
+            if (! empty($row[$field])) {
+                if ($field === 'office_photos') {
+                    $photos = json_decode($row[$field], true, flags: JSON_THROW_ON_ERROR);
+                    $row[$field] = deploymentDataJson(array_map(fn ($url) => deploymentCompanyUrl($url, $sourceCompany, $row['company_id']), $photos));
+                } else {
+                    $row[$field] = deploymentCompanyUrl($row[$field], $sourceCompany, $row['company_id']);
+                }
+            }
+        }
     }
     if ($table === 'managed_languages') {
         unset($row['is_default']);
@@ -126,9 +153,44 @@ function deploymentDataRow(string $table, array $row, array $references, array $
     return $row;
 }
 
+function deploymentCompanyUrl(string $url, int $source, int $target): string
+{
+    $prefix = '/api/v1/public/company-media/';
+    if (! str_starts_with($url, $prefix)) {
+        return $url;
+    }
+    if (! preg_match('~^'.preg_quote($prefix.$source.'/', '~').'('.CompanyMedia::FILE_PATTERN.')$~D', $url, $match)) {
+        throw new DeploymentDataConflict('company-media-owner');
+    }
+
+    return $prefix.$target.'/'.$match[1];
+}
+
 function deploymentDataFiles(string $table, array $row): array
 {
+    if ($table === 'media_assets') {
+        $path = $row['path'];
+        if ($path !== 'studio-media/'.$row['sha256'].'.webp'
+            && ! preg_match('~^library-images/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\.webp$~D', $path)) {
+            throw new DeploymentDataConflict('media-path');
+        }
+
+        return [$path];
+    }
+    if ($table === 'company_profiles') {
+        $paths = [];
+        foreach (array_keys(json_decode($row['media'] ?? '{}', true, flags: JSON_THROW_ON_ERROR)) as $file) {
+            if (! preg_match('~^'.CompanyMedia::FILE_PATTERN.'$~D', $file)) {
+                throw new DeploymentDataConflict('company-media-name');
+            }
+            $paths[] = CompanyMedia::path($row['company_id'], $file);
+        }
+
+        return $paths;
+    }
     $path = match ($table) {
+        'companies' => str_starts_with($row['logo'] ?? '', '/api/v1/public/company-media/')
+            ? substr($row['logo'], strlen('/api/v1/public/')) : null,
         'message_attachments' => $row['storage_path'] ?? null,
         'applications' => $row['resume_path'] ?? null,
         'resume_versions' => $row['path'] ?? null,
@@ -139,7 +201,7 @@ function deploymentDataFiles(string $table, array $row): array
     return is_string($path) && $path !== '' ? [$path] : [];
 }
 
-function deploymentDataWriteFiles(string $table, array $row, array $files, string $storage, array &$written): void
+function deploymentDataWriteFiles(string $table, array $row, array $files, string $storage, array &$written, ?int $sourceCompany = null): void
 {
     foreach (deploymentDataFiles($table, $row) as $path) {
         if (! preg_match('~^[a-zA-Z0-9][a-zA-Z0-9_./-]*$~D', $path) || array_intersect(['', '.', '..'], explode('/', $path))) {
@@ -156,7 +218,15 @@ function deploymentDataWriteFiles(string $table, array $row, array $files, strin
         if (is_link($target)) {
             throw new DeploymentDataConflict('file-symlink');
         }
-        $value = isset($files[$path]) ? base64_decode($files[$path], true) : null;
+        $sourcePath = $sourceCompany !== null && str_starts_with($path, 'company-media/')
+            ? CompanyMedia::path($sourceCompany, basename($path)) : $path;
+        $value = isset($files[$sourcePath]) ? base64_decode($files[$sourcePath], true) : null;
+        if ($table === 'media_assets') {
+            $checksum = is_string($value) ? hash('sha256', $value) : (is_file($target) ? hash_file('sha256', $target) : '');
+            if (! hash_equals($row['sha256'], $checksum)) {
+                throw new DeploymentDataConflict('media-checksum');
+            }
+        }
         if (is_file($target)) {
             if ($value !== null && ($value === false || ! hash_equals(hash_file('sha256', $target), hash('sha256', $value)))) {
                 throw new DeploymentDataConflict('file-content');
@@ -192,6 +262,13 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
         throw new RuntimeException('Invalid deployment data payload');
     }
     $ids = [];
+    if ($avatars = $payload['avatars'] ?? []) {
+        $assets = AvatarAsset::on($database->getName())->whereIn('sha256', array_column($avatars, 'sha256'))->pluck('id', 'sha256');
+        foreach ($avatars as $avatar) {
+            $ids['avatar_assets'][(string) $avatar['id']] = $assets->get($avatar['sha256'])
+                ?? throw new RuntimeException('Avatar catalog mismatch');
+        }
+    }
     foreach (($payload['geography'] ?? []) as $table => $records) {
         if (! in_array($table, ['countries', 'regions', 'cities'], true)) {
             throw new RuntimeException('Invalid geography table');
@@ -247,6 +324,11 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                             }
                             $key = $link ? json_decode($link['target_key'], true, flags: JSON_THROW_ON_ERROR) : [];
                             $base = $link ? json_decode($link['field_hashes'], true, flags: JSON_THROW_ON_ERROR) : [];
+                            $sourceCompany = match ($table) {
+                                'company_profiles' => (int) $sourceRow['company_id'],
+                                'companies' => (int) $sourceRow['id'],
+                                default => null,
+                            };
                             $remote = $key ? deploymentDataSelect($database, $table, $key) : null;
                             if ($link && ! $remote) {
                                 throw new DeploymentDataConflict('deleted-on-server');
@@ -266,7 +348,6 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                                     }
                                     $row['password'] = password_hash(bin2hex(random_bytes(32)), PASSWORD_BCRYPT);
                                 }
-                                deploymentDataWriteFiles($table, $row, $payload['files'] ?? [], $storage, $rowWrites);
                                 $key = array_intersect_key($row, array_flip($primary));
                                 $insert = deploymentDataQuery($database, $table);
                                 $values = deploymentReferenceSearchTerms($table, $row);
@@ -275,6 +356,11 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                                 } else {
                                     $insert->insert($values);
                                 }
+                                if ($table === 'companies' && filled($row['logo'] ?? null)) {
+                                    $row['logo'] = deploymentCompanyUrl($row['logo'], $sourceCompany, $key['id']);
+                                    deploymentDataQuery($database, $table)->where($key)->update(['logo' => $row['logo']]);
+                                }
+                                deploymentDataWriteFiles($table, $row, $payload['files'] ?? [], $storage, $rowWrites, $sourceCompany);
                                 $base = array_map(function ($value) {
                                     $hash = hash('sha256', deploymentDataJson($value));
 
@@ -285,6 +371,12 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                                 $key = array_intersect_key($remote, array_flip([...$primary, 'created_at']));
                                 $changes = [];
                                 $immutable = [...$primary, 'created_at', 'updated_at', 'password'];
+                                if ($table === 'job_listings') {
+                                    $immutable[] = 'views_count';
+                                }
+                                if ($table === 'companies' && filled($row['logo'] ?? null)) {
+                                    $row['logo'] = deploymentCompanyUrl($row['logo'], $sourceCompany, $remote['id']);
+                                }
                                 if ($table === 'users') {
                                     array_push($immutable, 'email', 'role');
                                 }
@@ -305,8 +397,8 @@ function mergeDeploymentData(Connection $database, array $payload, string $stora
                                         $result['details'][] = ['table' => $table, 'record' => $key, 'field' => $column, 'reason' => 'server-edit'];
                                     }
                                 }
+                                deploymentDataWriteFiles($table, array_replace($remote, $changes), $payload['files'] ?? [], $storage, $rowWrites, $sourceCompany);
                                 if ($changes) {
-                                    deploymentDataWriteFiles($table, array_replace($remote, $changes), $payload['files'] ?? [], $storage, $rowWrites);
                                     deploymentDataQuery($database, $table)->where($key)->update(deploymentReferenceSearchTerms($table, $changes));
                                 }
                                 $status = $changes ? 'updated' : 'unchanged';
