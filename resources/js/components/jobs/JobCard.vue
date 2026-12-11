@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiCard from '@/components/ui/UiCard.vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import { JobStatus } from '@/generated/enums';
 import { computed, useId } from 'vue';
@@ -64,7 +65,7 @@ const applyLabel = computed(() => props.job.card?.external_application ? 'jobs.d
 </script>
 
 <template>
-    <article data-test="job-card" class="group ui-surface flex h-full min-w-0 flex-col gap-3 p-4 focus-within:border-primary hover:border-control"
+    <UiCard variant="surface" as="article" data-test="job-card" class="group flex h-full min-w-0 flex-col gap-3 p-4 focus-within:border-primary hover:border-control"
         :aria-labelledby="titleId" :data-variant="compact ? 'compact' : 'standard'"
         :class="[compact ? '' : 'sm:p-5', selected ? 'border-primary ring-1 ring-primary' : '']">
         <header class="flex items-center gap-3">
@@ -116,11 +117,11 @@ const applyLabel = computed(() => props.job.card?.external_application ? 'jobs.d
                     {{ t('jobs.ui.view-details') }}
                 </RouterLink>
                 <slot name="actions" />
-                <UiButton v-if="application" :to="applicationLink" variant="secondary" data-test="job-apply">{{ t('jobs.card.viewApplication') }}</UiButton>
-                <UiButton v-else-if="mayApply" :to="applicationLink" :variant="favoriteLink ? 'secondary' : 'primary'" data-test="job-apply">
+                <UiButton icon="resume" v-if="application" :to="applicationLink" variant="secondary" data-test="job-apply">{{ t('jobs.card.viewApplication') }}</UiButton>
+                <UiButton icon="forward" v-else-if="mayApply" :to="applicationLink" :variant="favoriteLink ? 'secondary' : 'primary'" data-test="job-apply">
                     {{ t(applyLabel) }}
                 </UiButton>
             </div>
         </footer>
-    </article>
+    </UiCard>
 </template>

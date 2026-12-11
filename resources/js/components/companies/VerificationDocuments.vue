@@ -1,4 +1,9 @@
 <script setup>
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiButton from '@/components/ui/UiButton.vue';
+import UiForm from '@/components/forms/UiForm.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { uploadVerificationDocument } from '@/modules/companies/api';
 import { useLanguageStore } from '@/stores/language';
 import { ref } from 'vue';
@@ -10,7 +15,7 @@ import { FormErrorSummary, FormField, FormFileUpload } from '@/components/forms'
 import { formatDate, panel, secondaryButton, useOperation, useWorkspaceData } from '@/composables/employerWorkspace.js';
 
 const props = defineProps({ companyId: { type: Number, required: true } });
-const path = () => `/companies/${props.companyId}/verification-documents`;
+const path = () => apiRoutes.audienceEmployerCompaniesDocumentsIndex(props.companyId);
 const { data, loading, error, errorState, load } = useWorkspaceData(path);
 const { saving, notice, problem, errors, submit } = useOperation();
 const file = ref(null);
@@ -22,7 +27,7 @@ function upload() {
         if (!document) return;
         const payload = new FormData();
         payload.append('document', document);
-        await uploadProgress.send((onUploadProgress) => uploadVerificationDocument(path(), payload, { onUploadProgress }));
+        await uploadProgress.send((onUploadProgress) => uploadVerificationDocument(apiRoutes.audienceEmployerCompaniesDocumentsStore(props.companyId), payload, { onUploadProgress }));
         file.value = null;
         await load();
     }, uiText('employer.ui.verification-document-submitted'));
@@ -42,15 +47,15 @@ const { text: uiText } = useLanguageStore();
       </ul>
       <p v-else class="text-sm text-secondary">{{ uiText('employer.ui.no-documents-submitted') }}</p>
     </WorkspaceStatus>
-    <form class="space-y-2" @submit.prevent="upload">
+    <UiForm class="space-y-2" @submit="upload">
       <FormErrorSummary :errors="errors" focus-on-error />
-      <FormField name="document" class="max-w-lg" :label="uiText('common.ui.verification-documents')"
+      <FormField icon="security" name="document" class="max-w-lg" :label="uiText('common.ui.verification-documents')"
         :description="uiText('employer.verification.fileRequirements')" :loading="saving" :error="errors.document" required>
         <FormFileUpload v-model="file" accept=".pdf,.jpeg,.jpg,.png" />
       </FormField>
       <UiProgress v-if="uploadProgress.active.value" :value="uploadProgress.percent.value" :label="uiText('employer.ui.upload-file')" show-value />
       <OperationNotice :notice="notice" :problem="problem" />
-      <button type="submit" :class="secondaryButton" :disabled="saving">{{ uiText('employer.ui.upload-file') }}</button>
-    </form>
+      <UiButton variant="secondary" type="submit" :class="secondaryButton" :disabled="saving"><UiIcon name="upload" size="inline" /> {{ uiText('employer.ui.upload-file') }}</UiButton>
+    </UiForm>
   </section>
 </template>

@@ -69,7 +69,7 @@ async function resolve(id: number) {
 <template>
   <section class="space-y-5">
     <PageHeader :title="t('navigation.admin.contact-messages')" :description="t('admin.contact.description')" />
-    <FormField class="max-w-xs" :label="t('common.ui.status')" :disabled="saving !== null">
+    <FormField icon="verification" class="max-w-xs" :label="t('common.ui.status')" :disabled="saving !== null">
       <FormSelect v-model="status" :options="statusOptions" />
     </FormField>
     <div v-if="result" ref="notice" tabindex="-1">
@@ -100,7 +100,7 @@ async function resolve(id: number) {
             <p v-if="row.resolved_at" class="text-sm text-secondary">
               {{ t('enums.contact_message_status.resolved.label') }} · <time :datetime="row.resolved_at">{{ formatDate(row.resolved_at, dateOptions, language.current) }}</time>
             </p>
-            <UiButton v-else variant="secondary" :disabled="saving !== null && saving !== row.id" :loading="saving === row.id"
+            <UiButton icon="confirm" v-else variant="secondary" :disabled="saving !== null && saving !== row.id" :loading="saving === row.id"
               :loading-label="t('components.loading')" @click="resolve(row.id)">{{ t('admin.contact.resolve') }}</UiButton>
           </div>
         </UiCard>

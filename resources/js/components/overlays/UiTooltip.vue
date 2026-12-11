@@ -1,4 +1,5 @@
 <script setup>
+import UiButton from '@/components/ui/UiButton.vue';
 import { computed, ref, useId, watch } from 'vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
@@ -80,9 +81,9 @@ watch([visible, () => props.placement], ([shown, placement], _, onCleanup) => {
   <span ref="anchor" class="ui-float-root" @mouseenter="reveal(); hovered = true" @mouseleave="hovered = false"
     @focusin="reveal(); focused = true" @focusout="focused = false">
     <slot :described-by="id" :attrs="{ 'aria-describedby': disabled ? undefined : id }">
-      <button type="button" class="ui-tooltip-anchor" :aria-label="label ?? language.text('common.ui.details')" :aria-describedby="disabled ? undefined : id" :disabled="disabled">
+      <UiButton unstyled type="button" class="ui-tooltip-anchor" :aria-label="label ?? language.text('common.ui.details')" :aria-describedby="disabled ? undefined : id" :disabled="disabled">
         <UiIcon name="info" size="button" />
-      </button>
+      </UiButton>
     </slot>
     <span v-show="visible" :id="id" ref="panel" class="ui-tooltip" :data-placement="placement" role="tooltip">
       <slot name="content">{{ text }}</slot>

@@ -15,7 +15,7 @@ test('a candidate filters unread notices by URL and clears their unread count on
         await details.getByRole('combobox', { name: 'Action', exact: true }).selectOption('notify');
         await details.getByRole('combobox', { name: 'Category', exact: true }).selectOption(index ? 'security' : 'system');
         await details.getByRole('textbox', { name: 'Title', exact: true }).fill(subject);
-        await details.getByRole('textbox', { name: 'Message', exact: true }).fill('Open your JobBoard workspace to review this notice.');
+        await details.getByRole('textbox', { name: 'Message', exact: true }).fill('Open your Portal Fixture workspace to review this notice.');
         const sent = page.waitForResponse(response => response.request().method() === 'PATCH' && /\/api\/v1\/admin\/users\/\d+$/.test(response.url()));
         await details.getByRole('button', { name: 'Apply action' }).click();
         expect((await sent).status()).toBe(200);

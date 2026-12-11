@@ -31,6 +31,7 @@ return [
     ],
     'pages' => [
         'breadcrumbs' => 'Fil d’Ariane',
+        'home_link' => 'Accueil',
         'home_title' => 'Trouvez votre prochain emploi',
         'home_description' => 'Découvrez les offres disponibles et les employeurs par métier ou lieu de travail.',
         'jobs_title' => 'Offres disponibles',
@@ -53,7 +54,7 @@ return [
         'related_categories' => 'Catégories d’emploi associées',
         'related_professions' => 'Métiers associés',
         'related_locations' => 'Lieux associés',
-        'salary_summary' => 'Salaire médian proposé',
+        'salary_summary' => 'Bornes médianes des fourchettes de salaire annoncées',
         'salary_sample' => 'Nombre d’offres comparables – :count',
         'remote' => [
             'title' => 'Offres en télétravail',

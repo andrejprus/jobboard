@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiForm from '@/components/forms/UiForm.vue';
 import LocationSearchField from '@/components/geography/LocationSearchField.vue';
 import type { Place } from '@/modules/geography/searchPlaces';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
@@ -124,20 +125,20 @@ function changePage(next: number) {
                     <UiButton icon="jobs" :to="{ name: 'jobs', query: data.jobs_count ? data.filters : {} }">{{ t('navigation.browseJobs') }}</UiButton>
                 </template>
             </PageHeader>
-            <form v-if="root === 'countries' && !entry" class="mt-4 max-w-2xl border-t border-subtle pt-4" @submit.prevent="openPlace">
+            <UiForm v-if="root === 'countries' && !entry" class="mt-4 w-full min-w-0 border-t border-subtle pt-4" @submit="openPlace">
                 <LocationSearchField v-model="place">
                     <template #actions>
                         <UiButton type="submit" icon="forward" :disabled="!place">{{ t('common.ui.open') }}</UiButton>
                     </template>
                 </LocationSearchField>
-            </form>
+            </UiForm>
         </div>
 
         <MediaGallery v-if="root === 'countries' && activeNode?.image" :images="[activeNode.image]" :title="activeNode.name"
             :synthetic="activeNode.image.synthetic" featured />
 
         <StateBlock v-if="notFound" :title="t('errors.notFound.description')">
-            <template #action><UiButton :to="discoveryLink(root, localizedUrl)" variant="secondary">{{ rootTitle }}</UiButton></template>
+            <template #action><UiButton icon="category" :to="discoveryLink(root, localizedUrl)" variant="secondary">{{ rootTitle }}</UiButton></template>
         </StateBlock>
         <StateBlock v-else-if="error" state="error" :message="error" :action-label="t('jobs.search.retry')" @action="retry++" />
         <StateBlock v-else-if="loading && !data" state="loading" />

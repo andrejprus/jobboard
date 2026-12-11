@@ -108,6 +108,8 @@ for (const [cabinet, account, routes] of [
                     const sidebar = document.querySelector('.workspace-sidebar');
                     const content = document.querySelector('.workspace-content').getBoundingClientRect();
                     return { bar: rightEdge(bar), main: rightEdge(main),
+                        navigation: rightEdge(document.querySelector('.public-navigation')),
+                        footer: rightEdge(document.querySelector('.site-footer > .ui-container')),
                         contentLeft: content.left, contentRight: content.right,
                         sidebarLeft: sidebar.getBoundingClientRect().left,
                         sidebarRight: sidebar.getBoundingClientRect().right,
@@ -115,6 +117,8 @@ for (const [cabinet, account, routes] of [
                         overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth };
                 });
                 expect(sides.main).toBeCloseTo(sides.bar, 0);
+                expect(sides.main).toBeCloseTo(sides.navigation, 0);
+                expect(sides.main).toBeCloseTo(sides.footer, 0);
                 expect(sides.contentRight).toBeCloseTo(sides.viewport, 0);
                 expect(sides.contentLeft).toBeCloseTo(width > 1000 ? sides.sidebarRight : 0, 0);
                 if (width > 1000) expect(sides.sidebarLeft).toBeCloseTo(0, 0);

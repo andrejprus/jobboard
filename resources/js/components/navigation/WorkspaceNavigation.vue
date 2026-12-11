@@ -1,9 +1,14 @@
 <script setup>
 import { RouterLink, useRoute } from 'vue-router';
+import WorkspaceNavigationSearch from './WorkspaceNavigationSearch.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
 
+defineOptions({ inheritAttrs: false });
 defineProps({
+    searchable: Boolean,
+    searchClass: { type: String, default: 'mx-2 mt-2' },
+    mobileTarget: { type: Object, default: undefined },
     sections: { type: Array, required: true },
     label: { type: String, required: true },
     destination: { type: Function, default: (to) => to },
@@ -24,7 +29,8 @@ function follow(event, navigate) {
 </script>
 
 <template>
-    <nav :aria-label="label">
+    <WorkspaceNavigationSearch v-if="searchable" :sections="sections" :destination="destination" :mobile-target="mobileTarget" :class="searchClass" />
+    <nav v-bind="$attrs" :aria-label="label">
         <section v-for="section in sections" :key="section.id" class="workspace-nav-section" :data-section="section.id">
             <h2 v-if="section.labelKey" class="workspace-nav-heading vertical-menu-item">
                 <UiIcon :name="section.icon" size="navigation" />
@@ -49,7 +55,7 @@ function follow(event, navigate) {
                 </li>
             </ul>
         </section>
-        <RouterLink v-if="backToSite" v-slot="{ href, navigate }" to="/" custom>
+        <RouterLink v-if="backToSite" v-slot="{ href, navigate }" :to="{ name: 'home' }" custom>
             <a :href="href" class="workspace-action vertical-menu-item mt-6 rounded-md px-3 py-2 text-sm"
                 :title="collapsed ? t('navigation.backToSite') : undefined" data-test="back-to-site" @click="follow($event, navigate)">
                 <UiIcon name="home" size="navigation" />

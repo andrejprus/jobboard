@@ -1,4 +1,6 @@
 <script setup>
+import UiButton from '@/components/ui/UiButton.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { computed, nextTick, ref, useId } from 'vue';
 
 const props = defineProps({
@@ -47,10 +49,10 @@ function keydown(event, index) {
   <div class="ui-accordion">
     <section v-for="(item, index) in items" :key="item.id" class="ui-accordion-item">
       <h3>
-        <button :id="headerId(index)" class="ui-accordion-trigger" type="button" :disabled="disabled || item.disabled"
+        <UiButton unstyled :id="headerId(index)" class="ui-accordion-trigger" type="button" :disabled="disabled || item.disabled"
           :aria-expanded="opened.includes(item.id)" :aria-controls="contentId(index)" @click="toggle(item)" @keydown="keydown($event, index)">
-          <slot name="title" :item="item">{{ item.label }}</slot>
-        </button>
+          <UiIcon :name="opened.includes(item.id) ? 'collapse' : 'expand'" size="inline" /> <slot name="title" :item="item">{{ item.label }}</slot>
+        </UiButton>
       </h3>
       <div v-show="opened.includes(item.id)" :id="contentId(index)" class="ui-accordion-content" role="region" :aria-labelledby="headerId(index)">
         <slot :name="item.id" :item="item"><slot name="content" :item="item">{{ item.content }}</slot></slot>

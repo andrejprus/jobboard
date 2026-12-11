@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiForm from '@/components/forms/UiForm.vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { LocationQuery } from 'vue-router';
@@ -12,6 +13,7 @@ import type { IconName, SemanticIconName } from '@/components/icons/registry';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import copy from '@/localization/fixed/changelog.lt.json';
+import { formatApplicationName } from '@/localization/applicationName';
 import { formatDate, formatNumber } from '@/localization/format';
 import history from '../content/changelog.lt.json';
 
@@ -78,7 +80,7 @@ const results = computed(() => {
         const matches = sections.flatMap((key) => {
             const changes = day.sections[key] ?? [];
             const entries = terms.length ? changes.filter(({ text }) => {
-                const searchable = normalize(`${copy.sections[key]} ${text}`);
+                const searchable = normalize(`${copy.sections[key]} ${formatApplicationName(text)}`);
                 return terms.every((term) => searchable.includes(term));
             }) : changes;
             return entries.length ? [{ key, entries }] : [];
@@ -121,13 +123,13 @@ function clearFilters() {
       <UiHeading as="h1" size="xl" id="changelog-title" class="flex items-center gap-3">
         <UiIcon name="history" size="category" class="text-primary" />{{ copy.title }}
       </UiHeading>
-      <p class="wrap-anywhere text-secondary">{{ copy.intro }}</p>
+      <p class="wrap-anywhere text-secondary">{{ formatApplicationName(copy.intro) }}</p>
     </header>
 
     <div class="grid gap-4">
-      <form :aria-label="copy.filters.label" class="ui-surface grid gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4"
-        @submit.prevent="applyFilters">
-        <FormField id="changelog-query" :label="copy.filters.query" class="min-w-0 sm:col-span-2">
+      <UiForm :aria-label="copy.filters.label" class="ui-surface grid gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4"
+        @submit="applyFilters">
+        <FormField icon="search" id="changelog-query" :label="copy.filters.query" class="min-w-0 sm:col-span-2">
           <template #label><UiIcon name="search" class="me-1" />{{ copy.filters.query }}</template>
           <FormSearchActions>
             <FormSearchInput v-model="draft.q" :clearable="false" />
@@ -141,15 +143,15 @@ function clearFilters() {
             </template>
           </FormSearchActions>
         </FormField>
-        <FormField id="changelog-section" :label="copy.filters.section" class="min-w-0">
+        <FormField icon="category" id="changelog-section" :label="copy.filters.section" class="min-w-0">
           <template #label><UiIcon name="category" class="me-1" />{{ copy.filters.section }}</template>
           <FormSelect v-model="draft.section" :clearable="false" :options="sectionOptions" />
         </FormField>
-        <FormField id="changelog-date" :label="copy.filters.date" class="min-w-0">
+        <FormField icon="calendar" id="changelog-date" :label="copy.filters.date" class="min-w-0">
           <template #label><UiIcon name="calendar" class="me-1" />{{ copy.filters.date }}</template>
           <FormSelect v-model="draft.date" :clearable="false" :options="dateOptions" />
         </FormField>
-      </form>
+      </UiForm>
 
       <p role="status" aria-atomic="true" :class="matchCount ? 'flex items-center gap-2 text-sm text-secondary' : 'sr-only'">
         <UiIcon name="document" />{{ resultMessage }}
@@ -172,7 +174,7 @@ function clearFilters() {
               <ul role="list" class="grid gap-3 text-secondary">
                 <li v-for="change in section.entries" :key="change.id" class="flex items-start gap-3">
                   <UiIcon :name="change.icon as IconName" class="mt-1" />
-                  <span class="min-w-0">{{ change.text }}</span>
+                  <span class="min-w-0">{{ formatApplicationName(change.text) }}</span>
                 </li>
               </ul>
             </div>

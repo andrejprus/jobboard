@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiHeading from '@/components/ui/UiHeading.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import type { EmployerApplicationDetail } from '@/types/openapi.generated';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -12,7 +13,7 @@ const label = (key: string) => props.application.stages.find((stage) => stage.ke
 
 <template>
   <section :class="panel" class="min-w-0 wrap-anywhere">
-    <h3 class="font-semibold">{{ t('employer.ui.stage-history') }}</h3>
+    <UiHeading as="h3" class="font-semibold">{{ t('employer.ui.stage-history') }}</UiHeading>
     <ul v-if="application.history.length" class="mt-2 divide-y divide-subtle">
       <li v-for="step in application.history" :key="step.id" class="py-2 text-sm text-secondary">
         <div v-if="step.actor" class="mb-1 flex items-center gap-2">

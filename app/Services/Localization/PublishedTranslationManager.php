@@ -56,9 +56,21 @@ final class PublishedTranslationManager extends TranslationLoaderManager
             || $this->isUnsafePathSegment($locale)
             || $this->isUnsafePathSegment($group)
             || ! VendorTranslationCatalog::allows($namespace, $group)) {
-            return $lines;
+            return $this->renderApplicationName($lines);
         }
 
-        return array_replace_recursive($lines, $this->getTranslationsForTranslationLoaders($locale, $group, $namespace));
+        return $this->renderApplicationName(array_replace_recursive($lines, $this->getTranslationsForTranslationLoaders($locale, $group, $namespace)));
+    }
+
+    private function renderApplicationName(array $lines): array
+    {
+        $name = (string) config('app.name');
+        array_walk_recursive($lines, static function (&$value) use ($name): void {
+            if (is_string($value)) {
+                $value = str_replace('{appName}', $name, $value);
+            }
+        });
+
+        return $lines;
     }
 }

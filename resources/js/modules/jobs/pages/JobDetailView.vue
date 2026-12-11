@@ -1,4 +1,12 @@
 <script setup>
+import { pagePath } from '../../../router/pagePath.ts';
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiButton from '@/components/ui/UiButton.vue';
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import { fieldIcon } from '@/components/forms/fieldIcons';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { FormErrorSummary, FormField, FormInput } from '@/components/forms';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import { useFieldValidation } from '@/components/forms/validationErrors';
@@ -20,9 +28,9 @@ const route = useRoute();
 const router = useRouter();
 const { text: t } = useLanguageStore();
 const id = computed(() => route.params.id);
-const { data: job, loading, error, errorState, load, params, scoped } = useWorkspaceData(() => `/jobs/${id.value}`);
-const { data: details, load: loadDetails } = useWorkspaceData(() => `/jobs/${id.value}/recruitment`);
-const { data: recruiters, hasNext: moreRecruiters, loadNext: loadRecruiters, loading: recruitersBusy, error: recruiterError } = useWorkspaceData('/team/eligible', { filters: () => ({ job_id: id.value }) });
+const { data: job, loading, error, errorState, load, params, scoped } = useWorkspaceData(() => apiRoutes.audienceEmployerJobsShow(id.value));
+const { data: details, load: loadDetails } = useWorkspaceData(() => apiRoutes.audienceEmployerJobsRecruitmentShow(id.value));
+const { data: recruiters, hasNext: moreRecruiters, loadNext: loadRecruiters, loading: recruitersBusy, error: recruiterError } = useWorkspaceData(apiRoutes.audienceEmployerTeamEligible(), { filters: () => ({ job_id: id.value }) });
 const { saving, notice, problem, errors, submit } = useOperation();
 const validation = useFieldValidation(errors);
 const lifecycleErrors = computed(() => validation.pick('action', 'expires_at'));
@@ -51,11 +59,11 @@ function lifecycle() {
         const action = selectedAction.value;
         if (action === JobCommand.Copy) {
             const result = await duplicateJob(id.value, {}, { params: params.value });
-            await router.push(scoped('/employer/jobs/new', { draft_id: result.data.id }));
+            await router.push(scoped(pagePath('employer.jobs.new'), { draft_id: result.data.id }));
             return;
         }
         if (action === JobCommand.Publish) {
-            await router.push(scoped(`/employer/jobs/${id.value}/edit`));
+            await router.push(scoped(pagePath('employer.jobs.edit', { id: id.value })));
             return;
         }
         const values = { action };
@@ -78,9 +86,9 @@ function saveDetails() {
 <template>
   <PageHeader :title="job?.title ?? t('common.ui.vacancy-details')" :description="description">
     <template v-if="job" #actions>
-      <RouterLink :to="scoped('/employer/jobs')" :class="secondaryButton">{{ t('employer.ui.all-vacancies') }}</RouterLink>
-      <RouterLink v-if="job.actions?.includes('matches')" :to="scoped(`/employer/jobs/${id}/matches`)" :class="secondaryButton">{{ t('employer.ui.candidate-matches') }}</RouterLink>
-      <RouterLink v-if="job.actions?.includes('edit')" :to="scoped(`/employer/jobs/${id}/edit`)" :class="primaryButton">{{ t('common.ui.edit-vacancy') }}</RouterLink>
+      <UiButton icon="jobs" variant="secondary" :to="scoped(pagePath('employer.jobs'))" :class="secondaryButton">{{ t('employer.ui.all-vacancies') }}</UiButton>
+      <UiButton icon="candidate-search" variant="secondary" v-if="job.actions?.includes('matches')" :to="scoped(pagePath('employer.jobs.matches', { id }))" :class="secondaryButton">{{ t('employer.ui.candidate-matches') }}</UiButton>
+      <UiButton icon="edit" v-if="job.actions?.includes('edit')" :to="scoped(pagePath('employer.jobs.edit', { id }))" :class="primaryButton">{{ t('common.ui.edit-vacancy') }}</UiButton>
     </template>
   </PageHeader>
   <WorkspaceStatus layout="detail" :loading="loading" :error="error" :error-state="errorState" @retry="load">
@@ -93,18 +101,18 @@ function saveDetails() {
       <OperationNotice :notice="notice" :problem="problem" />
       <div class="grid gap-5" :class="{ 'xl:grid-cols-2': actions.length || details }">
         <section :class="panel" class="ui-section-flow">
-          <h2 class="font-semibold">{{ t('employer.ui.vacancy-preview') }}</h2>
+          <UiHeading as="h2" class="font-semibold">{{ t('employer.ui.vacancy-preview') }}</UiHeading>
           <p class="text-sm text-secondary">{{ t('employer.ui.published-value1-expires-value2', undefined, { value1: (formatDate(job.published_at)), value2: (formatDate(job.expires_at)) }) }}</p>
           <RichTextContent :value="job.form?.description ?? job.description" class="text-sm text-strong" />
           <div v-if="job.form?.hiring_process_document || job.form?.hiring_process" class="ui-section-flow">
-            <h3 class="text-card-title">{{ t('editor.hiringProcess') }}</h3>
+            <UiHeading as="h3" class="text-card-title">{{ t('editor.hiringProcess') }}</UiHeading>
             <RichTextContent :value="job.form.hiring_process_document ?? job.form.hiring_process" class="text-sm text-strong" />
           </div>
         </section>
 
         <div v-if="actions.length || details" class="space-y-5">
-          <form v-if="actions.length" :class="panel" class="space-y-3" @submit.prevent="lifecycle">
-            <h2 class="font-semibold">{{ t('jobs.lifecycle.title') }}</h2>
+          <UiForm v-if="actions.length" :class="panel" class="space-y-3" @submit="lifecycle">
+            <UiHeading as="h2" class="font-semibold">{{ t('jobs.lifecycle.title') }}</UiHeading>
             <FormErrorSummary :errors="lifecycleErrors" focus-on-error />
             <FormField name="action" :label="t('common.ui.action')" :loading="saving" :error="errors.action" required>
               <FormSelect v-model="selectedAction" :placeholder="t('employer.ui.choose-an-action')"
@@ -113,21 +121,21 @@ function saveDetails() {
             <FormField name="expires_at" :error="errors.expires_at" :loading="saving" :label="t('employer.ui.new-expiration')" v-if="selectedAction === JobCommand.Extend" required>
               <FormInput v-model="expiresAt" type="datetime-local" />
             </FormField>
-            <button type="submit" :class="primaryButton" :disabled="saving || !canRunAction">{{ t('common.ui.apply-action') }}</button>
-          </form>
+            <UiButton type="submit" :class="primaryButton" :disabled="saving || !canRunAction"><UiIcon name="confirm" size="inline" /> {{ t('common.ui.apply-action') }}</UiButton>
+          </UiForm>
 
-          <form v-if="details" :class="panel" class="space-y-3" @submit.prevent="saveDetails">
-            <h2 class="font-semibold">{{ t('employer.ui.recruitment-targets') }}</h2>
+          <UiForm v-if="details" :class="panel" class="space-y-3" @submit="saveDetails">
+            <UiHeading as="h2" class="font-semibold">{{ t('employer.ui.recruitment-targets') }}</UiHeading>
             <p v-if="details.remaining !== null" class="text-sm text-secondary">{{ t('employer.ui.value1-open-positions', undefined, { value1: (details.remaining) }) }}</p>
             <FormErrorSummary :errors="recruitmentErrors" focus-on-error />
             <fieldset :disabled="!canAssign || saving" class="grid gap-3 sm:grid-cols-2">
               <FormField name="priority" :label="t('common.ui.priority')" :error="errors.priority" :loading="saving">
                 <FormSelect v-model="form.priority" :options="jobPriorities.map((value) => ({ value, label: t('common.priority.' + value) }))" />
               </FormField>
-              <FormField :label="t('employer.ui.number-of-openings')" required name="openings" :error="errors.openings" :loading="saving">
+              <FormField icon="statistics" :label="t('employer.ui.number-of-openings')" required name="openings" :error="errors.openings" :loading="saving">
                 <FormInput v-model.number="form.openings" type="number" min="1" max="10000" />
               </FormField>
-              <FormField :label="t('common.ui.responsible-recruiter')" name="assigned_to" :error="errors.assigned_to" :loading="saving" class="sm:col-span-2">
+              <FormField icon="candidates" :label="t('common.ui.responsible-recruiter')" name="assigned_to" :error="errors.assigned_to" :loading="saving" class="sm:col-span-2">
                 <FormSelect v-model="form.assigned_to">
                   <template #options>
                     <option :value="null">{{ t('employer.ui.unassigned') }}</option>
@@ -135,17 +143,17 @@ function saveDetails() {
                   </template>
                 </FormSelect>
               </FormField>
-              <button v-if="moreRecruiters" type="button" :class="secondaryButton" :disabled="recruitersBusy" @click="loadRecruiters">
-                {{ t('jobs.search.next') }}
-              </button>
+              <UiButton variant="secondary" v-if="moreRecruiters" type="button" :class="secondaryButton" :disabled="recruitersBusy" @click="loadRecruiters">
+                <UiIcon name="forward" size="inline" /> {{ t('jobs.search.next') }}
+              </UiButton>
               <p v-if="recruiterError && recruiters?.length" class="text-sm text-danger" role="alert">{{ recruiterError }}</p>
             </fieldset>
-            <button v-if="canAssign" type="submit" :class="secondaryButton" :disabled="saving">{{ t('employer.ui.save-recruitment-targets') }}</button>
-          </form>
+            <UiButton variant="secondary" v-if="canAssign" type="submit" :class="secondaryButton" :disabled="saving"><UiIcon name="save" size="inline" /> {{ t('employer.ui.save-recruitment-targets') }}</UiButton>
+          </UiForm>
         </div>
       </div>
       <section v-if="job.history?.length" :class="panel" class="ui-section-flow">
-        <h2 class="font-semibold">{{ t('common.ui.change-history') }}</h2>
+        <UiHeading as="h2" class="font-semibold">{{ t('common.ui.change-history') }}</UiHeading>
         <ol class="divide-y divide-subtle text-sm">
           <li v-for="change in job.history" :key="change.id" class="py-2">
             {{ change.action.replaceAll('.', ' ') }} · {{ formatDate(change.created_at) }}
@@ -154,7 +162,7 @@ function saveDetails() {
               <summary class="cursor-pointer">{{ t('employer.ui.changed-fields') }}</summary>
               <dl class="mt-2 space-y-2 pl-3">
                 <div v-for="(value, key) in change.meta.after" :key="key">
-                  <dt class="font-medium">{{ humanize(key) }}</dt>
+                  <dt class="font-medium"><UiIcon :name="fieldIcon(key)" class="me-1" decorative /> {{ humanize(key) }}</dt>
                   <dd class="break-words whitespace-pre-wrap text-secondary">{{ t('employer.ui.previous-value1-updated-value2', undefined, { value1: (change.meta.before?.[key] ?? '—'), value2: (value ?? '—') }) }}</dd>
                 </div>
               </dl>

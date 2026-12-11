@@ -1,4 +1,11 @@
 <script setup>
+import { pagePath } from '../../../router/pagePath.ts';
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiButton from '@/components/ui/UiButton.vue';
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import { FormInput } from '@/components/forms';
@@ -22,10 +29,10 @@ const filter = ref('');
 const editing = ref(null);
 const language = useLanguageStore();
 const form = reactive({ title: '', description: '', priority: TaskPriority.Normal, status: TaskStatus.Open, job_id: null, application_id: null, assigned_to: null, due_at: '' });
-const { data, meta, loading, error, errorState, load, params, scoped } = useWorkspaceData('/tasks', { filters: () => ({ page: page.value, status: filter.value || undefined }) });
-const { data: jobs } = useWorkspaceData('/jobs', { filters: () => ({ per_page: 50 }) });
-const { data: applications } = useWorkspaceData(() => form.job_id ? '/applications' : null, { filters: () => ({ job_id: form.job_id, per_page: 50 }) });
-const { data: recruiters, hasNext: moreRecruiters, loadNext: loadRecruiters, loading: recruitersBusy, error: recruiterError } = useWorkspaceData(() => form.job_id ? '/team/eligible' : null, { filters: () => ({ job_id: form.job_id, ability: 'tasks.manage' }) });
+const { data, meta, loading, error, errorState, load, params, scoped } = useWorkspaceData(apiRoutes.audienceEmployerTasksIndex(), { filters: () => ({ page: page.value, status: filter.value || undefined }) });
+const { data: jobs } = useWorkspaceData(apiRoutes.audienceEmployerJobsIndex(), { filters: () => ({ per_page: 50 }) });
+const { data: applications } = useWorkspaceData(() => form.job_id ? apiRoutes.audienceEmployerApplicationsIndex() : null, { filters: () => ({ job_id: form.job_id, per_page: 50 }) });
+const { data: recruiters, hasNext: moreRecruiters, loadNext: loadRecruiters, loading: recruitersBusy, error: recruiterError } = useWorkspaceData(() => form.job_id ? apiRoutes.audienceEmployerTeamEligible() : null, { filters: () => ({ job_id: form.job_id, ability: 'tasks.manage' }) });
 const { saving, notice, problem, errors, submit } = useOperation();
 const validation = useFieldValidation(errors);
 const columns = [{ key: 'title', labelKey: 'employer.ui.task' }, { key: 'status', labelKey: 'common.ui.status' }, { key: 'priority', labelKey: 'common.ui.priority' }, { key: 'due_at', labelKey: 'employer.ui.due' }, { key: 'actions', labelKey: 'common.ui.actions' }];
@@ -80,13 +87,13 @@ const priorityOptions = computed(() => Object.values(TaskPriority).map(value => 
   <OperationNotice class="mb-4" :notice="notice" :problem="problem" />
   <div class="grid items-start gap-5 xl:layout-main-side">
     <div>
-      <FormField class="mb-4 max-w-xs" :label="uiText('common.ui.status')">
+      <FormField icon="verification" class="mb-4 max-w-xs" :label="uiText('common.ui.status')">
         <FormSelect v-model="filter" :options="statusOptions" :placeholder="uiText('employer.ui.all-tasks')" @update:model-value="page = 1" />
       </FormField>
       <UiDataTable table-key="employer.tasks" :columns="columns" :rows="data ?? []" :caption="uiText('employer.ui.company-tasks')" :loading="loading" :error="error" :error-state="errorState"
         :page="meta.current_page ?? page" :last-page="meta.last_page ?? 1" :total="meta.total ?? null" @retry="load" @update:page="page = $event">
         <template #cell-title="{ row }">
-          <button type="button" class="font-semibold text-info hover:underline" @click="edit(row)">{{ row.title }}</button>
+          <UiButton unstyled type="button" class="font-semibold text-info hover:underline" @click="edit(row)"><UiIcon name="edit" size="inline" /> {{ row.title }}</UiButton>
           <RichTextContent v-if="row.description" :value="row.description_document ?? row.description" class="mt-1 text-xs text-secondary" />
           <p v-if="row.assignee?.name" class="mt-2 flex items-center gap-2 text-sm text-secondary">
             <UiAvatar :name="row.assignee.name" :src="row.assignee.avatar_url" :size="24" decorative />
@@ -97,22 +104,22 @@ const priorityOptions = computed(() => Object.values(TaskPriority).map(value => 
         <template #cell-priority="{ row }">{{ priorityLabel(row.priority) }}</template>
         <template #cell-due_at="{ row }">{{ formatDate(row.due_at) }}</template>
         <template #cell-actions="{ row }">
-          <RouterLink v-if="row.application_id" :to="scoped(`/employer/applications/${row.application_id}`)" class="block text-xs text-info">{{ uiText('common.ui.application') }}</RouterLink>
-          <button v-if="row.status !== TaskStatus.Done" type="button" class="text-xs font-semibold text-info" :disabled="saving" @click="complete(row.id)">{{ uiText('employer.ui.complete') }}</button>
+          <RouterLink v-if="row.application_id" :to="scoped(pagePath('employer.applications.show', { id: row.application_id }))" class="block text-xs text-info">{{ uiText('common.ui.application') }}</RouterLink>
+          <UiButton unstyled v-if="row.status !== TaskStatus.Done" type="button" class="text-xs font-semibold text-info" :disabled="saving" @click="complete(row.id)"><UiIcon name="confirm" size="inline" /> {{ uiText('employer.ui.complete') }}</UiButton>
         </template>
       </UiDataTable>
     </div>
 
-    <form v-if="!error" :class="panel" class="space-y-3" @submit.prevent="save">
+    <UiForm v-if="!error" :class="panel" class="space-y-3" @submit="save">
       <FormErrorSummary :errors="errors" focus-on-error />
-      <h2 class="font-semibold">{{ editing ? uiText('employer.ui.edit-task') : uiText('employer.ui.new-task') }}</h2>
+      <UiHeading as="h2" class="font-semibold">{{ editing ? uiText('employer.ui.edit-task') : uiText('employer.ui.new-task') }}</UiHeading>
       <FormField :label="uiText('common.ui.title')" required name="title" :error="validation.messages('title')" :loading="saving">
         <FormInput v-model="form.title" maxlength="150" />
       </FormField>
       <FormField id="recruitment-task-description" name="description_document" :error="errors.description_document ?? errors.description" :label="language.text('editor.taskDescription')" :disabled="saving">
         <FormRichTextEditor v-model="form.description" format="json" />
       </FormField>
-      <FormField :label="uiText('employer.ui.due-date')" name="due_at" :error="validation.messages('due_at')" :loading="saving">
+      <FormField icon="calendar" :label="uiText('employer.ui.due-date')" name="due_at" :error="validation.messages('due_at')" :loading="saving">
         <FormInput v-model="form.due_at" type="datetime-local" />
       </FormField>
       <FormField name="priority" :label="uiText('common.ui.priority')" :error="validation.messages('priority')" :loading="saving">
@@ -137,7 +144,7 @@ const priorityOptions = computed(() => Object.values(TaskPriority).map(value => 
           </template>
         </FormSelect>
       </FormField>
-      <FormField :label="uiText('employer.ui.assignee')" v-if="form.job_id" name="assigned_to" :error="validation.messages('assigned_to')" :loading="saving">
+      <FormField icon="candidates" :label="uiText('employer.ui.assignee')" v-if="form.job_id" name="assigned_to" :error="validation.messages('assigned_to')" :loading="saving">
         <FormSelect v-model="form.assigned_to">
           <template #options>
             <option :value="null">{{ uiText('employer.ui.unassigned') }}</option>
@@ -145,14 +152,14 @@ const priorityOptions = computed(() => Object.values(TaskPriority).map(value => 
           </template>
         </FormSelect>
       </FormField>
-      <button v-if="moreRecruiters" type="button" :class="secondaryButton" :disabled="recruitersBusy" @click="loadRecruiters">
-        {{ language.text('jobs.search.next') }}
-      </button>
+      <UiButton variant="secondary" v-if="moreRecruiters" type="button" :class="secondaryButton" :disabled="recruitersBusy" @click="loadRecruiters">
+        <UiIcon name="forward" size="inline" /> {{ language.text('jobs.search.next') }}
+      </UiButton>
       <p v-if="recruiterError && recruiters?.length" class="text-sm text-danger" role="alert">{{ recruiterError }}</p>
       <div class="flex gap-2">
-        <button type="submit" :class="primaryButton" :disabled="saving">{{ uiText('employer.ui.save-task') }}</button>
-        <button v-if="editing" type="button" :class="secondaryButton" @click="edit(null)">{{ uiText('editor.cancel') }}</button>
+        <UiButton type="submit" :class="primaryButton" :disabled="saving"><UiIcon name="save" size="inline" /> {{ uiText('employer.ui.save-task') }}</UiButton>
+        <UiButton variant="secondary" v-if="editing" type="button" :class="secondaryButton" @click="edit(null)"><UiIcon name="close" size="inline" /> {{ uiText('editor.cancel') }}</UiButton>
       </div>
-    </form>
+    </UiForm>
   </div>
 </template>

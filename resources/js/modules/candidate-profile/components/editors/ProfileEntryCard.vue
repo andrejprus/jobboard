@@ -1,4 +1,9 @@
 <script setup>
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiLink from '@/components/ui/UiLink.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, useId } from 'vue';
 import RichTextContent from '@/components/data-display/RichTextContent.vue';
@@ -73,7 +78,7 @@ const urlLabels = {
     <div class="min-w-0 space-y-3 rounded-lg border border-subtle bg-canvas p-4">
         <div class="flex flex-wrap justify-between gap-3">
             <div class="min-w-0 space-y-1 wrap-anywhere">
-                <h3 :id="titleId" class="font-semibold text-strong"><UiFlagLabel v-if="record.type === 'language'" :locale="catalog.language_code ?? details.language" :label="title" /><template v-else>{{ title }}</template></h3>
+                <UiHeading as="h3" :id="titleId" class="font-semibold text-strong"><UiFlagLabel v-if="record.type === 'language'" :locale="catalog.language_code ?? details.language" :label="title" /><template v-else>{{ title }}</template></UiHeading>
                 <p v-if="subtitle" class="text-sm text-secondary">{{ subtitle }}</p>
                 <p v-if="(isWork || record.type === 'education') && (record.employment_type_label || location)" class="text-sm text-secondary">
                     <UiFlagLabel :code="catalog.country_code ?? details.country" :label="[record.employment_type_label, location].filter(Boolean).join(' · ')" />
@@ -99,57 +104,56 @@ const urlLabels = {
                 <p v-if="details.completed_at" class="text-sm text-secondary">{{ t('candidate.ui.completed-value1', undefined, { value1: day(details.completed_at) }) }}</p>
             </div>
             <div class="flex flex-wrap items-start gap-2">
-                <button v-if="isWork" type="button" :class="button" :aria-describedby="titleId" :disabled="busy || !canMoveUp" @click="emit('move-up')">{{ t('candidate.ui.move-up') }}</button>
-                <button v-if="isWork" type="button" :class="button" :aria-describedby="titleId" :disabled="busy || !canMoveDown" @click="emit('move-down')">{{ t('candidate.ui.move-down') }}</button>
-                <button type="button" :class="button" :aria-describedby="titleId" :disabled="busy" @click="emit('edit')">{{ t('common.ui.edit') }}</button>
-                <button type="button" :class="button" :aria-describedby="titleId" :aria-expanded="confirming" :disabled="busy" @click="emit('remove')">{{ t('common.ui.remove') }}</button>
+                <UiButton variant="secondary" v-if="isWork" type="button" :class="button" :aria-describedby="titleId" :disabled="busy || !canMoveUp" @click="emit('move-up')"><UiIcon name="trend-up" size="inline" /> {{ t('candidate.ui.move-up') }}</UiButton>
+                <UiButton variant="secondary" v-if="isWork" type="button" :class="button" :aria-describedby="titleId" :disabled="busy || !canMoveDown" @click="emit('move-down')"><UiIcon name="trend-down" size="inline" /> {{ t('candidate.ui.move-down') }}</UiButton>
+                <UiButton variant="secondary" type="button" :class="button" :aria-describedby="titleId" :disabled="busy" @click="emit('edit')"><UiIcon name="edit" size="inline" /> {{ t('common.ui.edit') }}</UiButton>
+                <UiButton variant="secondary" type="button" :class="button" :aria-describedby="titleId" :aria-expanded="confirming" :disabled="busy" @click="emit('remove')"><UiIcon name="delete" size="inline" /> {{ t('common.ui.remove') }}</UiButton>
             </div>
         </div>
 
         <div v-for="key in textSections" :key="key" class="wrap-anywhere text-sm text-secondary">
-            <h4 v-if="isWork" class="mb-1 text-card-title text-strong">{{ t(narrativeLabels[key]) }}</h4>
+            <UiHeading as="h4" v-if="isWork" class="mb-1 text-card-title text-strong">{{ t(narrativeLabels[key]) }}</UiHeading>
             <RichTextContent :value="narrative(key)" />
         </div>
         <div v-if="(isWork || record.type === 'portfolio') && record.skills?.length">
-            <h4 class="mb-1 text-card-title text-strong">{{ t('components.ui.professional-skills') }}</h4>
+            <UiHeading as="h4" class="mb-1 text-card-title text-strong">{{ t('components.ui.professional-skills') }}</UiHeading>
             <ul class="flex flex-wrap gap-2">
                 <li v-for="skill in record.skills" :key="skill.id" class="wrap-anywhere rounded-md bg-info-surface px-2 py-1 text-sm text-info">{{ skill.name }}</li>
             </ul>
         </div>
         <dl v-if="record.type === 'language'" class="flex flex-wrap gap-3 text-sm text-secondary">
             <template v-for="(label, field) in languageSkills" :key="field">
-                <div v-if="details[field]">
-                    <dt>{{ t(label) }}</dt>
-                    <dd class="font-medium">{{ catalog[field] ?? details[field] }}</dd>
-                </div>
+                <UiDescriptionItem v-if="details[field]" icon="document" :label="t(label)" value-class="font-medium">
+                    {{ catalog[field] ?? details[field] }}
+                </UiDescriptionItem>
             </template>
         </dl>
         <div v-if="record.evidence?.length" class="text-sm text-secondary">
-            <h4 class="mb-1 text-card-title text-strong">{{ t('candidate.records.supportingEvidence') }}</h4>
+            <UiHeading as="h4" class="mb-1 text-card-title text-strong">{{ t('candidate.records.supportingEvidence') }}</UiHeading>
             <ul class="flex flex-wrap gap-2">
                 <li v-for="item in record.evidence" :key="item.id" class="wrap-anywhere">{{ item.title }}</li>
             </ul>
         </div>
         <div v-if="isWork && details.technologies?.length">
-            <h4 class="mb-1 text-card-title text-strong">{{ t('candidate.profile.technologies') }}</h4>
+            <UiHeading as="h4" class="mb-1 text-card-title text-strong">{{ t('candidate.profile.technologies') }}</UiHeading>
             <p class="wrap-anywhere text-sm text-secondary">{{ details.technologies.join(', ') }}</p>
         </div>
         <div v-if="record.assets?.length" class="space-y-2">
             <template v-for="asset in record.assets" :key="asset.id">
                 <img v-if="asset.kind === 'image'" :src="asset.url" :alt="details.title" class="max-h-48 max-w-full rounded-lg object-contain">
-                <a v-else :href="asset.url" :class="link" class="block break-words text-sm">{{ asset.name }}</a>
+                <UiLink v-else :href="asset.url" :class="link" class="block break-words text-sm">{{ asset.name }}</UiLink>
             </template>
         </div>
         <div class="flex flex-wrap gap-3 text-sm">
-            <a v-if="record.document_url" :href="record.document_url" :class="link">{{ t('candidate.ui.download-certificate') }}</a>
-            <a v-for="key in Object.keys(urlLabels).filter((key) => safeRichTextUrl(details[key]))" :key="key" :href="details[key]" :class="link" rel="noopener noreferrer" target="_blank">
+            <UiLink v-if="record.document_url" :href="record.document_url" :class="link">{{ t('candidate.ui.download-certificate') }}</UiLink>
+            <UiLink v-for="key in Object.keys(urlLabels).filter((key) => safeRichTextUrl(details[key]))" :key="key" :href="details[key]" :class="link" rel="noopener noreferrer" target="_blank">
                 {{ t(urlLabels[key]) }}
-            </a>
+            </UiLink>
         </div>
         <div v-if="confirming" class="flex flex-wrap items-center gap-2 text-sm text-secondary">
             {{ t('candidate.ui.remove-this-value1', undefined, { value1: category }) }}
-            <button type="button" :class="primary" :disabled="busy" @click="emit('confirm')">{{ t('common.ui.confirm-removal') }}</button>
-            <button type="button" :class="button" @click="emit('cancel')">{{ t('editor.cancel') }}</button>
+            <UiButton type="button" :class="primary" :disabled="busy" @click="emit('confirm')"><UiIcon name="delete" size="inline" /> {{ t('common.ui.confirm-removal') }}</UiButton>
+            <UiButton variant="secondary" type="button" :class="button" @click="emit('cancel')"><UiIcon name="close" size="inline" /> {{ t('editor.cancel') }}</UiButton>
         </div>
     </div>
 </template>

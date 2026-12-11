@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiCard from '@/components/ui/UiCard.vue';
+import { pagePath } from '../../../router/pagePath.ts';
 import { computed, defineAsyncComponent, onMounted, ref, shallowRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import JobList from '@/components/jobs/JobList.vue';
@@ -84,7 +86,7 @@ watch([() => route.query.section, loading], ([section, pending]) => {
 <template>
     <div>
         <section class="home-hero border-b border-subtle bg-surface" aria-labelledby="home-title">
-            <UiContainer size="md" class="grid gap-5 py-6 sm:gap-6 sm:py-12 lg:py-16">
+            <UiContainer size="page" class="grid gap-5 py-6 sm:gap-6 sm:py-12 lg:py-16">
                 <header class="ui-section-flow sm:text-center">
                     <UiHeading id="home-title" as="h1" size="xl" class="text-balance wrap-anywhere">{{ t('home.title') }}</UiHeading>
                     <p class="text-pretty text-body text-secondary">{{ t('home.description') }}</p>
@@ -112,7 +114,7 @@ watch([() => route.query.section, loading], ([section, pending]) => {
             <section class="ui-section-flow" aria-labelledby="home-latest">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <UiHeading id="home-latest" as="h2">{{ t('home.featuredJobs') }}</UiHeading>
-                    <UiButton to="/jobs" variant="ghost">
+                    <UiButton :to="{ name: 'jobs' }" variant="ghost">
                         {{ t('home.allJobs') }}
                         <template #trailing><UiIcon name="forward" size="inline" /></template>
                     </UiButton>
@@ -160,7 +162,7 @@ watch([() => route.query.section, loading], ([section, pending]) => {
                 <section v-if="platform.settings.ui_home_companies && overview.companies.length" class="ui-section-flow" aria-labelledby="home-companies">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <UiHeading id="home-companies" as="h2">{{ t('home.companies') }}</UiHeading>
-                        <UiButton to="/companies" variant="ghost">
+                        <UiButton icon="companies" :to="{ name: 'companies' }" variant="ghost">
                             {{ t('navigation.public.companies') }}
                         </UiButton>
                     </div>
@@ -180,22 +182,22 @@ watch([() => route.query.section, loading], ([section, pending]) => {
             </template>
 
             <div class="grid gap-4 md:grid-cols-2">
-                <section class="ui-surface space-y-3 p-5" aria-labelledby="home-candidate">
+                <UiCard variant="surface" class="space-y-3 p-5" aria-labelledby="home-candidate">
                     <UiIcon name="resume" size="primary" class="text-info" />
                     <UiHeading id="home-candidate" as="h2" tabindex="-1" class="scroll-mt-24">{{ t('home.candidateTitle') }}</UiHeading>
                     <p class="text-secondary">{{ t('home.candidateText') }}</p>
-                    <UiButton :to="auth.isSeeker ? '/candidate/profile' : auth.isAuthenticated ? '/jobs' : '/register/candidate'" variant="secondary">
+                    <UiButton :icon="auth.isSeeker ? 'profile' : auth.isAuthenticated ? 'jobs' : 'register'" :to="auth.isSeeker ? pagePath('candidate.profile') : auth.isAuthenticated ? pagePath('jobs') : pagePath('register-candidate')" variant="secondary">
                         {{ t(auth.isSeeker ? 'navigation.candidate.profile' : auth.isAuthenticated ? 'navigation.browseJobs' : 'home.candidateAction') }}
                     </UiButton>
-                </section>
-                <section class="ui-surface space-y-3 p-5" aria-labelledby="home-employer">
+                </UiCard>
+                <UiCard variant="surface" class="space-y-3 p-5" aria-labelledby="home-employer">
                     <UiIcon name="companies" size="primary" class="text-info" />
                     <UiHeading id="home-employer" as="h2" tabindex="-1" class="scroll-mt-24">{{ t('home.employerTitle') }}</UiHeading>
                     <p class="text-secondary">{{ t('home.employerText') }}</p>
-                    <UiButton :to="auth.isEmployer ? '/employer' : auth.isAuthenticated ? '/companies' : '/register/employer'" variant="secondary">
+                    <UiButton :icon="auth.isEmployer ? 'dashboard' : auth.isAuthenticated ? 'companies' : 'register'" :to="auth.isEmployer ? pagePath('employer.dashboard') : auth.isAuthenticated ? pagePath('companies') : pagePath('register-employer')" variant="secondary">
                         {{ t(auth.isEmployer ? 'navigation.workspace.employer' : auth.isAuthenticated ? 'navigation.public.companies' : 'home.employerAction') }}
                     </UiButton>
-                </section>
+                </UiCard>
             </div>
 
             <div class="grid gap-8 lg:grid-cols-2">
@@ -210,11 +212,11 @@ watch([() => route.query.section, loading], ([section, pending]) => {
                         <p class="text-secondary">{{ t('home.guides.jobText') }}</p>
                     </article>
                 </section>
-                <section class="ui-surface grid content-start gap-3 p-5" aria-labelledby="home-faq">
+                <UiCard variant="surface" class="grid content-start gap-3 p-5" aria-labelledby="home-faq">
                     <UiHeading id="home-faq" as="h2">{{ t(faqLink.labelKey) }}</UiHeading>
                     <p class="text-secondary">{{ t('public.contact.faqHelp') }}</p>
-                    <UiButton :to="faqLink.to" variant="secondary" class="justify-self-start">{{ t('public.faq.open') }}</UiButton>
-                </section>
+                    <UiButton icon="help" :to="faqLink.to" variant="secondary" class="justify-self-start">{{ t('public.faq.open') }}</UiButton>
+                </UiCard>
             </div>
         </UiContainer>
     </div>

@@ -1,4 +1,9 @@
 <script setup>
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiButton from '@/components/ui/UiButton.vue';
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
 import { FormCheckbox } from '@/components/forms';
 import { deleteProfileEntry, listProfileEntries, reorderExperience, storeProfileEntry, updateProfileEntry } from '@/modules/candidate-profile/api';
 import { validationErrors } from '@/components/forms/validationErrors';
@@ -132,7 +137,7 @@ async function savePortfolioImage(image) {
     if (props.type !== 'portfolio' || !editor.value?.id) return;
     const id = editor.value.id;
     await run(async () => {
-        const response = await storeProfileEntry(`/profile/entries/${id}`, multipart('portfolio', { image }, true));
+        const response = await storeProfileEntry(apiRoutes.audienceCandidateProfileEntriesUpdate(id), multipart('portfolio', { image }, true));
         editor.value = response.data;
         delete draft.value.image;
         await refresh(meta.value.current_page);
@@ -150,7 +155,7 @@ async function save() {
 
     await run(async () => {
         const editing = editor.value.id;
-        const path = editing ? `/profile/entries/${editing}` : '/profile/entries';
+        const path = editing ? apiRoutes.audienceCandidateProfileEntriesUpdate(editing) : apiRoutes.audienceCandidateProfileEntriesStore();
         const values = { ...draft.value };
         const attachments = Object.values(values).some((value) => value instanceof File || (Array.isArray(value) && value.some((file) => file instanceof File)));
         if (attachments) {
@@ -225,32 +230,32 @@ function fieldId(path) {
 <template>
     <section :class="card" class="space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
-            <h2 class="text-section-heading text-strong">{{ category.title }}</h2>
-            <button type="button" :class="primary" :disabled="busy || pending" @click="start()">{{ t('candidate.ui.add-value1', undefined, { value1: (category.singular) }) }}</button>
+            <UiHeading as="h2" class="text-section-heading text-strong">{{ category.title }}</UiHeading>
+            <UiButton type="button" :class="primary" :disabled="busy || pending" @click="start()"><UiIcon name="add" size="inline" /> {{ t('candidate.ui.add-value1', undefined, { value1: (category.singular) }) }}</UiButton>
         </div>
 
         <p v-if="problem && !editor" role="alert" class="text-sm text-danger">{{ problem }}</p>
         <p v-if="notice" role="status" class="text-sm text-success">{{ notice }}</p>
-        <form v-if="editor" class="space-y-4 rounded-lg border border-subtle bg-canvas p-4" @submit.prevent="save">
-            <h3 class="font-semibold text-strong">{{ editor.id ? t('candidate.records.edit', undefined, { entry: category.singular }) : t('candidate.ui.add-value1', undefined, { value1: category.singular }) }}</h3>
+        <UiForm v-if="editor" class="space-y-4 rounded-lg border border-subtle bg-canvas p-4" @submit="save">
+            <UiHeading as="h3" class="font-semibold text-strong">{{ editor.id ? t('candidate.records.edit', undefined, { entry: category.singular }) : t('candidate.ui.add-value1', undefined, { value1: category.singular }) }}</UiHeading>
             <FormErrorSummary :errors="errors" :title="t('auth.failure.validation')"
                 :field-ids="Object.fromEntries(Object.keys(errors).map((key) => [key, fieldId(key)]))" focus-on-error />
             <p v-if="problem && !Object.keys(errors).length" role="alert" class="text-sm text-danger">{{ problem }}</p>
             <component :is="category.component" v-model="draft" :errors="errors" :busy="pending" :skills="editingSkills" :evidence="editor.evidence ?? []"
                 v-bind="type === 'work' ? { legacyAchievements: legacyWorkAchievements } : {}"
                 v-on="type === 'portfolio' ? { imageReady: savePortfolioImage } : {}" />
-            <FormCheckbox v-if="editor.document_url" id="candidate-entry-remove_document" v-model="draft.remove_document" class="mr-2" :label="t('candidate.ui.remove-attached-certificate-document')" />
+            <FormCheckbox icon="security" v-if="editor.document_url" id="candidate-entry-remove_document" v-model="draft.remove_document" class="mr-2" :label="t('candidate.ui.remove-attached-certificate-document')" />
             <fieldset v-if="editor.assets?.length" id="candidate-entry-assets" tabindex="-1" class="space-y-2">
-                <legend class="font-medium text-strong">{{ t('candidate.ui.existing-files') }}</legend>
-                <FormCheckbox v-for="asset in editor.assets" :key="asset.id" class="mr-2"
+                <legend class="font-medium text-strong"><UiIcon name="file" class="me-1" decorative /> {{ t('candidate.ui.existing-files') }}</legend>
+                <FormCheckbox icon="photo" v-for="asset in editor.assets" :key="asset.id" class="mr-2"
                     :model-value="Boolean(draft.remove_asset_ids?.includes(asset.id))" :disabled="pending"
                     :label="t('candidate.ui.remove-value1', undefined, { value1: asset.name })" @update:model-value="assetRemoval(asset)" />
             </fieldset>
             <div class="flex flex-wrap gap-2">
-                <button :class="primary" :disabled="pending">{{ t('candidate.ui.save-value1', undefined, { value1: (category.singular) }) }}</button>
-                <button type="button" :class="button" :disabled="pending" @click="editor = null; problem = ''">{{ t('editor.cancel') }}</button>
+                <UiButton :class="primary" :disabled="pending"><UiIcon name="save" size="inline" /> {{ t('candidate.ui.save-value1', undefined, { value1: (category.singular) }) }}</UiButton>
+                <UiButton variant="secondary" type="button" :class="button" :disabled="pending" @click="editor = null; problem = ''"><UiIcon name="close" size="inline" /> {{ t('editor.cancel') }}</UiButton>
             </div>
-        </form>
+        </UiForm>
 
         <StateBlock v-if="busy" state="loading" />
         <StateBlock v-else-if="error" :state="errorState" :message="error" :action-label="t('jobs.search.retry')" @action="refresh()" />
@@ -266,7 +271,7 @@ function fieldId(path) {
         </UiTimeline>
         <div v-else class="space-y-4">
             <div v-for="group in entryGroups" :key="group.key">
-                <h3 v-if="group.labelKey" class="mb-2 text-card-title">{{ t(group.labelKey) }}</h3>
+                <UiHeading as="h3" v-if="group.labelKey" class="mb-2 text-card-title">{{ t(group.labelKey) }}</UiHeading>
                 <ol class="space-y-3">
                     <li v-for="record in group.records" :key="record.id">
                         <ProfileEntryCard :record="record" :category="category.singular" :skills="skills" :busy="pending"
@@ -275,7 +280,7 @@ function fieldId(path) {
                     </li>
                     <li v-for="skill in group.legacy" :key="`legacy-${skill.id}`" class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-subtle bg-canvas p-4">
                         <span class="font-medium">{{ skill.name }}</span>
-                        <button type="button" :class="button" @click="start(null, { skill_id: skill.id })">{{ t('candidate.ui.add-skill-details') }}</button>
+                        <UiButton variant="secondary" type="button" :class="button" @click="start(null, { skill_id: skill.id })"><UiIcon name="add" size="inline" /> {{ t('candidate.ui.add-skill-details') }}</UiButton>
                     </li>
                 </ol>
             </div>

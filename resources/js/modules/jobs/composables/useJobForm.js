@@ -1,3 +1,4 @@
+import { pagePath } from '../../../router/pagePath.ts';
 import { computed, nextTick, onScopeDispose, reactive, ref, watch } from 'vue';
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { JobDraftStatus, JobFormIntent } from '@/generated/enums';
@@ -338,7 +339,7 @@ export function useJobForm() {
             checkedSections.clear();
             if (response.data.published_job?.id) {
                 await router.push({
-                    path: `/employer/jobs/${response.data.published_job.id}`,
+                    path: pagePath('employer.jobs.show', { id: response.data.published_job.id }),
                     query: { ...params.value, setup: route.query.setup === '1' ? '1' : undefined },
                 });
             }

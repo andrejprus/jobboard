@@ -1,4 +1,9 @@
 <script setup>
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiButton from '@/components/ui/UiButton.vue';
+import UiForm from '@/components/forms/UiForm.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { FormErrorSummary, FormField, FormSelect } from '@/components/forms';
 import { JobStatus } from '@/generated/enums';
 import NotificationSettings from '@/components/notifications/NotificationSettings.vue';
@@ -11,7 +16,7 @@ import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
 import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import { panel, primaryButton, useWorkspaceData, useOperation } from '../../../composables/employerWorkspace';
 
-const { data, error, errorState, loading, load } = useWorkspaceData('/settings');
+const { data, error, errorState, loading, load } = useWorkspaceData(apiRoutes.audienceEmployerSettingsShow());
 const { saving, notice, problem, errors, submit } = useOperation();
 const validation = useFieldValidation(errors);
 const form = reactive({});
@@ -28,7 +33,7 @@ const { text: uiText } = useLanguageStore();
   <PageHeader :title="uiText('employer.ui.employer-settings')" :description="uiText('employer.settings.intro')" />
   <NotificationSettings audience="employer" />
   <WorkspaceStatus layout="form" :loading="loading" :error="error" :error-state="errorState" @retry="load">
-    <form v-if="data" :class="panel" class="min-w-0 space-y-5" @submit.prevent="save">
+    <UiForm v-if="data" :class="panel" class="min-w-0 space-y-5" @submit="save">
       <FormErrorSummary :errors="errors" focus-on-error />
       <FormField :label="uiText('employer.ui.default-vacancy-visibility')" name="default_job_visibility" :loading="saving"
         :error="validation.messages('default_job_visibility')" class="sm:max-w-sm">
@@ -40,7 +45,7 @@ const { text: uiText } = useLanguageStore();
         </FormSelect>
       </FormField>
       <OperationNotice :notice="notice" :problem="problem" />
-      <button type="submit" :class="primaryButton" :disabled="saving">{{ uiText('common.ui.save-settings') }}</button>
-    </form>
+      <UiButton type="submit" :class="primaryButton" :disabled="saving"><UiIcon name="save" size="inline" /> {{ uiText('common.ui.save-settings') }}</UiButton>
+    </UiForm>
   </WorkspaceStatus>
 </template>

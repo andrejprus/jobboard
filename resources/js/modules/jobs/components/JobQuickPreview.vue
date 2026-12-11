@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiHeading from '@/components/ui/UiHeading.vue';
 import { computed, nextTick, ref, shallowRef, useId, watch } from 'vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
@@ -80,10 +81,10 @@ function changeOpen(open: boolean) {
 <template>
     <component :is="surface" v-bind="surfaceAttributes" @update:open="changeOpen">
         <template v-if="drawer" #header>
-            <h2 data-autofocus tabindex="-1">{{ title }}</h2>
+            <UiHeading as="h2" data-autofocus tabindex="-1">{{ title }}</UiHeading>
         </template>
         <div v-if="!drawer" class="flex items-start justify-between gap-2">
-            <h2 :id="headingId" ref="heading" tabindex="-1" class="text-card-title">{{ title }}</h2>
+            <UiHeading as="h2" :id="headingId" :ref="el => { heading = el && '$el' in el ? el.$el : null }" tabindex="-1" class="text-card-title">{{ title }}</UiHeading>
             <UiIconButton variant="ghost" size="sm" :label="closeLabel" @click="emit('close')"><UiIcon name="close" /></UiIconButton>
         </div>
         <p class="sr-only" aria-live="polite">{{ job?.title }}</p>
@@ -91,7 +92,7 @@ function changeOpen(open: boolean) {
         <StateBlock v-else-if="error" :state="errorState" :message="error" :action-label="t('jobs.search.retry')" @action="retry += 1" />
         <div v-else-if="job" class="space-y-4 wrap-anywhere">
             <div>
-                <h3 class="text-card-title">{{ job.title }}</h3>
+                <UiHeading as="h3" class="text-card-title">{{ job.title }}</UiHeading>
                 <p class="text-sm text-secondary">{{ job.company?.name }}</p>
             </div>
             <ul v-if="job.location || work.length" class="flex flex-wrap gap-2" role="list">

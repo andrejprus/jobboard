@@ -16,7 +16,7 @@ const options = computed(() => sortOptions.filter((value) => props.salaryControl
 </script>
 
 <template>
-    <FormField id="job-search-sort" :label="t('jobs.search.sort')" :description="salaryComparable || salaryControls === false ? undefined : t('jobs.search.salarySortHint')">
+    <FormField icon="sort" id="job-search-sort" :label="t('jobs.search.sort')" :description="salaryComparable || salaryControls === false ? undefined : t('jobs.search.salarySortHint')">
         <FormSelect v-model="sort" :options="options" />
     </FormField>
 </template>

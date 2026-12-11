@@ -33,7 +33,7 @@ const { text: uiText } = useLanguageStore();
 <template>
     <PageHeader :title="uiText(copy[mode].title)">
         <template v-if="mode === 'saved-matches'" #actions>
-            <UiButton variant="secondary" :to="{ name: 'candidate.saved-searches' }">{{ uiText('navigation.candidate.saved-searches') }}</UiButton>
+            <UiButton icon="search" variant="secondary" :to="{ name: 'candidate.saved-searches' }">{{ uiText('navigation.candidate.saved-searches') }}</UiButton>
         </template>
     </PageHeader>
     <StateBlock v-if="busy" state="loading" />

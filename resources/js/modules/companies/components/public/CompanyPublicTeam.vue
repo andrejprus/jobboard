@@ -1,4 +1,6 @@
 <script setup>
+import UiCard from '@/components/ui/UiCard.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import { safePhoneUri } from '@/components/forms/phoneValue';
@@ -12,7 +14,7 @@ const { text: t } = useLanguageStore();
     <section class="ui-section-flow">
         <UiHeading as="h2" size="md">{{ t('company.manager.field.public_team_members') }}</UiHeading>
         <ul class="grid gap-3 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-full">
-            <li v-for="member in members" :key="member.id" class="ui-surface ui-section-flow content-start p-4">
+            <UiCard variant="surface" as="li" v-for="member in members" :key="member.id" class="ui-section-flow content-start p-4">
                 <div class="flex items-center gap-3">
                     <UiAvatar :name="member.name ?? ''" decorative />
                     <div class="grid min-w-0 gap-1">
@@ -22,10 +24,10 @@ const { text: t } = useLanguageStore();
                 </div>
                 <p v-if="member.description" class="whitespace-pre-line text-secondary wrap-anywhere">{{ member.description }}</p>
                 <div v-if="member.work_email || member.work_phone" class="flex flex-wrap gap-3 text-info wrap-anywhere">
-                    <a v-if="member.work_email" :href="'mailto:' + member.work_email" class="underline">{{ member.work_email }}</a>
-                    <a v-if="safePhoneUri(member.work_phone)" :href="safePhoneUri(member.work_phone)" class="underline">{{ member.work_phone }}</a>
+                    <UiLink v-if="member.work_email" :href="'mailto:' + member.work_email" class="underline">{{ member.work_email }}</UiLink>
+                    <UiLink v-if="safePhoneUri(member.work_phone)" :href="safePhoneUri(member.work_phone)" class="underline">{{ member.work_phone }}</UiLink>
                 </div>
-            </li>
+            </UiCard>
         </ul>
     </section>
 </template>

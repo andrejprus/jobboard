@@ -1,6 +1,35 @@
 import { expect, test } from '@playwright/test';
 import { checkPublicLocales, horizontalOverflow } from './helpers';
 
+test('home search, vacancy list and footer align with the public navigation', async ({ page }) => {
+    await page.goto('/');
+    const form = page.locator('.home-hero form');
+    await expect(form).toBeVisible();
+    for (const width of [390, 768, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        const bounds = await page.evaluate(() => {
+            const edges = (selector) => {
+                const { left, right } = document.querySelector(selector).getBoundingClientRect();
+                return [left, right];
+            };
+            const footer = document.querySelector('.site-footer > .ui-container');
+            const footerBox = footer.getBoundingClientRect();
+            const footerStyle = getComputedStyle(footer);
+            return [
+                edges('.public-navigation-bar'),
+                edges('.home-hero form'),
+                edges('[aria-labelledby="home-latest"]'),
+                [footerBox.left + parseFloat(footerStyle.paddingLeft), footerBox.right - parseFloat(footerStyle.paddingRight)],
+            ];
+        });
+        const [navigation, ...sections] = bounds;
+        for (const [left, right] of sections) {
+            expect(left).toBeCloseTo(navigation[0], 0);
+            expect(right).toBeCloseTo(navigation[1], 0);
+        }
+    }
+});
+
 test('active locales render the home search at 320 pixels', { tag: '@public-locale-sweep' }, async ({ page }) => {
     await checkPublicLocales(page, '/', 'home.title', async (page, catalog) => {
         const search = page.getByRole('form', { name: catalog['home.search.form'] });

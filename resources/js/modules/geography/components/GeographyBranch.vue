@@ -26,7 +26,7 @@ const opened = reactive(new Set());
 const country = computed(() => props.trail[0]);
 const region = computed(() => props.trail[1]);
 const activeParents = computed(() => props.trail.every((ancestor) => ancestor.is_active));
-const path = computed(() => geographyPath(props.kind, { country: country.value?.code, region: region.value?.id }));
+const path = computed(() => geographyPath(props.kind, { country: country.value?.code, region: region.value?.id }, 'admin'));
 const { records, loading, error, page, lastPage, reload } = useGeographyPage({
     path, scope: () => 'admin', locale, query: () => props.query, perPage: props.kind === 'countries' ? 50 : 25,
 });

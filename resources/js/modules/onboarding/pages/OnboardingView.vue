@@ -71,26 +71,26 @@ async function act(operation: 'skip' | 'review' | 'finish') {
 <template>
     <PageHeader :title="t('onboarding.title')" :description="t('onboarding.description')">
         <template #actions>
-            <UiButton :to="dashboard" variant="secondary">{{ t('onboarding.dashboard') }}</UiButton>
+            <UiButton icon="dashboard" :to="dashboard" variant="secondary">{{ t('onboarding.dashboard') }}</UiButton>
         </template>
     </PageHeader>
 
     <StateBlock v-if="error" state="error" :message="error" :action-label="t('common.retry')" @action="refresh" />
     <StateBlock v-else-if="loading && !data" state="loading" />
     <StateBlock v-else-if="!steps.length" :title="t('onboarding.companyNeeded')">
-        <template #action><UiButton :to="{ name: 'employer.company', query: { setup: '1' } }">{{ t('employer.ui.create-company') }}</UiButton></template>
+        <template #action><UiButton icon="add" :to="{ name: 'employer.company', query: { setup: '1' } }">{{ t('employer.ui.create-company') }}</UiButton></template>
     </StateBlock>
     <UiCard v-else-if="completed">
         <div class="ui-section-flow">
             <UiHeading as="h2">{{ t('onboarding.finished') }}</UiHeading>
             <p class="text-secondary">{{ t('onboarding.finishedDescription') }}</p>
-            <UiButton :to="dashboard" class="justify-self-start">{{ t('onboarding.dashboard') }}</UiButton>
+            <UiButton icon="dashboard" :to="dashboard" class="justify-self-start">{{ t('onboarding.dashboard') }}</UiButton>
         </div>
     </UiCard>
     <div v-else class="min-w-0 space-y-5">
-        <div class="ui-surface p-4">
+        <UiCard variant="surface" as="div" class="p-4">
             <UiProgress :value="resolved" :max="available.length" :label="t('onboarding.progress')" show-value />
-        </div>
+        </UiCard>
 
         <FormStepper v-model="activeStep" :steps="steps" :label="t('onboarding.title')" :loading="loading"
             :disabled="saving" :before-change="visit" focus-on-change>
@@ -98,7 +98,7 @@ async function act(operation: 'skip' | 'review' | 'finish') {
                 <UiBadge :variant="step.tone" size="sm">{{ step.status }}</UiBadge>
             </template>
             <template #default="{ step }">
-                <div v-if="selected" class="ui-surface min-w-0 space-y-3 p-4 sm:p-5">
+                <UiCard variant="surface" as="div" v-if="selected" class="min-w-0 space-y-3 p-4 sm:p-5">
                     <div class="flex flex-wrap items-baseline justify-between gap-2">
                         <UiHeading as="h2" class="wrap-anywhere">{{ step.label }}</UiHeading>
                         <span class="text-sm text-secondary">{{ selected.required ? t('onboarding.required') : t('onboarding.optional') }}</span>
@@ -106,21 +106,21 @@ async function act(operation: 'skip' | 'review' | 'finish') {
                     <p v-if="selected.id === 'privacy'" class="text-sm text-secondary">{{ t('onboarding.privacyHelp') }}</p>
                     <p v-if="selected.id === 'verification'" class="text-sm text-secondary">{{ t('onboarding.verificationHelp') }}</p>
                     <div class="flex flex-wrap items-center gap-2">
-                        <UiButton :to="destination(selected.id, data?.company_id, selected.status === 'done')"
+                        <UiButton icon="forward" :to="destination(selected.id, data?.company_id, selected.status === 'done')"
                             :variant="selected.status === 'done' ? 'secondary' : 'primary'" :disabled="saving || loading">
                             {{ actionLabel }}
                         </UiButton>
-                        <UiButton v-if="selected.id === 'privacy' && selected.status !== 'done'" variant="secondary"
+                        <UiButton icon="confirm" v-if="selected.id === 'privacy' && selected.status !== 'done'" variant="secondary"
                             :disabled="saving || loading" @click="act('review')">{{ t('onboarding.reviewed') }}</UiButton>
-                        <UiButton v-if="!selected.required && selected.status === 'pending'" variant="ghost"
+                        <UiButton icon="forward" v-if="!selected.required && selected.status === 'pending'" variant="ghost"
                             :disabled="saving || loading" @click="act('skip')">{{ t('onboarding.skip') }}</UiButton>
                     </div>
-                </div>
+                </UiCard>
             </template>
             <template #actions="{ previous, next, change, disabled }">
-                <UiButton v-if="previous" variant="secondary" :disabled="disabled" @click="change(previous)">{{ t('jobs.search.previous') }}</UiButton>
-                <UiButton v-if="next" variant="secondary" :disabled="disabled" @click="change(next)">{{ t('jobs.search.next') }}</UiButton>
-                <UiButton v-if="data?.can_finish" :loading="saving" :disabled="disabled" @click="act('finish')">{{ t('onboarding.finish') }}</UiButton>
+                <UiButton icon="back" v-if="previous" variant="secondary" :disabled="disabled" @click="change(previous)">{{ t('jobs.search.previous') }}</UiButton>
+                <UiButton icon="forward" v-if="next" variant="secondary" :disabled="disabled" @click="change(next)">{{ t('jobs.search.next') }}</UiButton>
+                <UiButton icon="confirm" v-if="data?.can_finish" :loading="saving" :disabled="disabled" @click="act('finish')">{{ t('onboarding.finish') }}</UiButton>
             </template>
         </FormStepper>
         <UiAlert v-if="feedback" variant="danger" announce>{{ feedback }}</UiAlert>

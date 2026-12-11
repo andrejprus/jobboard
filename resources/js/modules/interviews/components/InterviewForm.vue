@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
 import { computed, defineAsyncComponent, reactive, ref, watch, type Ref } from 'vue';
 import { FormErrorSummary, FormField, FormInput, FormMultiSelect, FormSelect, FormTextarea } from '@/components/forms';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -41,11 +45,11 @@ const form = reactive({
 const errors = computed(() => ({ ...props.errors, ...localErrors.value }));
 const typeOptions = computed(() => Object.values(InterviewType).map((value) => ({ value, label: t(interviewTypeKey(value)) })));
 
-const applicants = useWorkspaceData('/applications', { request: listEmployerApplications, filters: () => ({ per_page: 50 }) });
+const applicants = useWorkspaceData(apiRoutes.audienceEmployerApplicationsIndex(), { request: listEmployerApplications, filters: () => ({ per_page: 50 }) });
 const applicationRows = applicants.data as Ref<EmployerApplication[] | null>;
 const extraApplication = computed(() => form.application_id && !applicationRows.value?.some(({ id }) => id === form.application_id)
     ? form.application_id : null);
-const outsidePage = useWorkspaceData(() => extraApplication.value ? `/applications/${extraApplication.value}` : null, {
+const outsidePage = useWorkspaceData(() => extraApplication.value ? apiRoutes.audienceEmployerApplicationsShow(extraApplication.value) : null, {
     request: (options: Parameters<typeof loadEmployerApplication>[1]) => extraApplication.value ? loadEmployerApplication(extraApplication.value, options) : Promise.resolve({ data: null }),
 });
 const extraRow = outsidePage.data as Ref<EmployerApplication | null>;
@@ -55,7 +59,7 @@ const choices = computed((): EmployerApplication[] => {
     return selected && !listed.some(({ id }) => id === selected.id) ? [selected, ...listed] : listed;
 });
 const job = computed(() => choices.value.find(({ id }) => id === form.application_id)?.job?.id ?? props.interview?.job?.id);
-const team = useWorkspaceData(() => job.value ? '/team/eligible' : null, {
+const team = useWorkspaceData(() => job.value ? apiRoutes.audienceEmployerTeamEligible() : null, {
     request: (options: Parameters<typeof listEligibleTeam>[0]) => job.value ? listEligibleTeam(options) : Promise.resolve({ data: [] }),
     filters: () => ({ job_id: job.value, ability: 'applications.view' }),
 });
@@ -124,14 +128,14 @@ function save() {
 </script>
 
 <template>
-  <form class="min-w-0 space-y-4" @submit.prevent="save">
-    <h2 class="font-semibold">{{ t(interview ? 'employer.ui.reschedule-interview' : 'employer.ui.invite-to-interview') }}</h2>
+  <UiForm class="min-w-0 space-y-4" @submit="save">
+    <UiHeading as="h2" class="font-semibold">{{ t(interview ? 'employer.ui.reschedule-interview' : 'employer.ui.invite-to-interview') }}</UiHeading>
     <FormErrorSummary :errors="errors" focus-on-error />
     <FormField id="interview-application" name="application_id" :loading="saving" :label="t('common.ui.application')" :error="fieldError('application_id')" required>
       <FormSelect :model-value="form.application_id" :options="choices.map(({ id, candidate, job: vacancy }) => ({ value: id, label: candidate.name + ' · ' + vacancy.title }))"
         :placeholder="t('employer.ui.choose-an-application')" :disabled="saving || Boolean(interview)" @update:model-value="changeApplication($event)" />
     </FormField>
-    <UiButton v-if="applicants.hasNext.value && !interview" variant="ghost" size="sm" :loading="applicants.loading.value" @click="applicants.loadNext()">
+    <UiButton icon="forward" v-if="applicants.hasNext.value && !interview" variant="ghost" size="sm" :loading="applicants.loading.value" @click="applicants.loadNext()">
       {{ t('interviews.form.moreApplications') }}
     </UiButton>
     <p v-if="applicants.error.value || outsidePage.error.value" class="text-sm text-danger" role="alert">{{ applicants.error.value || outsidePage.error.value }}</p>
@@ -143,20 +147,20 @@ function save() {
       <FormSelect v-model="form.interview_type" :options="typeOptions" />
     </FormField>
     <div class="grid min-w-0 gap-3 sm:grid-cols-2">
-      <FormField id="interview-start" name="starts_at" :loading="saving" :label="t('interviews.start')" :error="fieldError('starts_at')" required>
+      <FormField icon="calendar" id="interview-start" name="starts_at" :loading="saving" :label="t('interviews.start')" :error="fieldError('starts_at')" required>
         <FormInput v-model="form.starts_at" type="datetime-local" />
       </FormField>
-      <FormField id="interview-end" name="ends_at" :loading="saving" :label="t('interviews.end')" :error="fieldError('ends_at')" required>
+      <FormField icon="calendar" id="interview-end" name="ends_at" :loading="saving" :label="t('interviews.end')" :error="fieldError('ends_at')" required>
         <FormInput v-model="form.ends_at" type="datetime-local" />
       </FormField>
     </div>
-    <FormField v-if="form.interview_type === InterviewType.Online" id="interview-url" :label="t('interviews.form.meetingUrl')" :error="fieldError('meeting_url')" required>
+    <FormField icon="link" v-if="form.interview_type === InterviewType.Online" id="interview-url" :label="t('interviews.form.meetingUrl')" :error="fieldError('meeting_url')" required>
       <FormInput v-model.trim="form.meeting_url" type="url" :maxlength="500" />
     </FormField>
-    <FormField v-if="form.interview_type === InterviewType.Onsite" id="interview-address" :label="t('common.ui.location')" :error="fieldError('location')" required>
+    <FormField icon="location" v-if="form.interview_type === InterviewType.Onsite" id="interview-address" :label="t('common.ui.location')" :error="fieldError('location')" required>
       <FormInput v-model.trim="form.location" :maxlength="500" />
     </FormField>
-    <FormField id="interview-contact" name="contact" :loading="saving" :label="t('employer.ui.candidate-contact-person')" :error="fieldError('contact')">
+    <FormField icon="messages" id="interview-contact" name="contact" :loading="saving" :label="t('employer.ui.candidate-contact-person')" :error="fieldError('contact')">
       <FormInput v-model.trim="form.contact" :maxlength="255" />
     </FormField>
     <FormField id="interview-team" name="interviewers" :loading="saving" :label="t('interviews.form.interviewers')" :error="fieldError('interviewers')">
@@ -177,8 +181,8 @@ function save() {
       <RichEditor v-model="form.instructions" format="json" />
     </FormField>
     <div class="flex flex-wrap gap-2">
-      <UiButton type="submit" :loading="saving" :disabled="!form.application_id">{{ t(interview ? 'employer.ui.send-new-time' : 'common.ui.send-invitation') }}</UiButton>
-      <UiButton v-if="interview" variant="secondary" :disabled="saving" @click="emit('discard')">{{ t('employer.ui.discard') }}</UiButton>
+      <UiButton icon="send" type="submit" :loading="saving" :disabled="!form.application_id">{{ t(interview ? 'employer.ui.send-new-time' : 'common.ui.send-invitation') }}</UiButton>
+      <UiButton icon="close" v-if="interview" variant="secondary" :disabled="saving" @click="emit('discard')">{{ t('employer.ui.discard') }}</UiButton>
     </div>
-  </form>
+  </UiForm>
 </template>

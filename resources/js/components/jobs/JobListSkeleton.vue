@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiCard from '@/components/ui/UiCard.vue';
 import UiSkeleton from '@/components/feedback/UiSkeleton.vue';
 import UiLoadingState from '@/components/feedback/UiLoadingState.vue';
 
@@ -9,7 +10,7 @@ withDefaults(defineProps<{ label: string; columns?: 2 | 3; cards?: number; compa
     <UiLoadingState :label="label">
       <template #skeleton>
         <div class="grid min-w-0 gap-4" :class="{ 'sm:grid-cols-2': columns, 'lg:grid-cols-3': columns === 3 }" aria-hidden="true">
-            <div v-for="card in cards" :key="card" class="ui-surface space-y-3 p-4" :class="{ 'sm:p-5': !compact }">
+            <UiCard variant="surface" as="div" v-for="card in cards" :key="card" class="space-y-3 p-4" :class="{ 'sm:p-5': !compact }">
                 <div class="flex items-start gap-3">
                     <div class="shrink-0" :class="compact ? 'size-8' : 'size-10'">
                         <UiSkeleton shape="circle" class="min-h-full" />
@@ -26,7 +27,7 @@ withDefaults(defineProps<{ label: string; columns?: 2 | 3; cards?: number; compa
                     <UiSkeleton width="40%" />
                     <UiSkeleton width="40%" />
                 </div>
-            </div>
+            </UiCard>
         </div>
       </template>
     </UiLoadingState>

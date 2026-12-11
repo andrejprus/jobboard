@@ -124,18 +124,23 @@
         <dl class="flex flex-wrap gap-x-6 gap-y-2">
             @foreach (['postedAt' => 'seo.jobs.posted', 'validThrough' => 'seo.jobs.deadline'] as $field => $label)
                 @if (filled($content[$field] ?? null))
-                    <div><dt>{{ __($label) }}</dt><dd><time datetime="{{ $content[$field] }}">{{ \Carbon\CarbonImmutable::parse($content[$field])->locale(app()->getLocale())->isoFormat('LL') }}</time></dd></div>
+                    <div>
+                        <dt>
+                            <x-tabler-icon name="calendar" size="16" class="me-1 inline-block align-middle" />
+                            {{ __($label) }}
+                        </dt>
+                        <dd><time datetime="{{ $content[$field] }}">{{ \Carbon\CarbonImmutable::parse($content[$field])->locale(app()->getLocale())->isoFormat('LL') }}</time></dd></div>
                 @endif
             @endforeach
         </dl>
     @endif
     @if (!empty($content['apply']))
-        <a class="ui-button" href="{{ $content['apply']['url'] }}" @if ($content['apply']['external']) rel="noopener noreferrer" @endif>
+        <x-action icon="send" :href="$content['apply']['url']" :rel="$content['apply']['external'] ? 'noopener noreferrer' : null">
             {{ __($content['apply']['external'] ? 'seo.jobs.apply_external' : 'seo.jobs.apply') }}
-        </a>
+        </x-action>
     @endif
     @if (!empty($content['searchPath']))
-        <a class="ui-button" href="{{ url()->query($content['searchPath'], $languageQuery) }}">{{ __('seo.pages.jobs_title') }}</a>
+        <x-action icon="search" :href="url()->query($content['searchPath'], $languageQuery)">{{ __('seo.pages.jobs_title') }}</x-action>
     @endif
     @isset($content['landingInsights'])
         @include('seo.landing-insights', ['insights' => $content['landingInsights']])
@@ -166,7 +171,7 @@
             <ul class="space-y-2">
                 @foreach ($content['jobs'] as $listing)
                     <li>
-                        <a class="font-semibold text-primary underline" href="{{ $linkTo('/jobs/'.rawurlencode($listing->slug)) }}">{{ $listing->title }}</a>
+                        <a class="font-semibold text-primary underline" href="{{ $linkTo(route('web.jobs.show', ['slug' => $listing->slug], absolute: false)) }}">{{ $listing->title }}</a>
                         @if ($listing->company?->name)
                             <p>{{ $listing->company->name }}{{ $listing->city ? ' · '.$listing->city : '' }}</p>
                         @endif
@@ -180,7 +185,7 @@
             <h2 class="text-section-heading">{{ __('seo.pages.companies_title') }}</h2>
             <ul class="space-y-2">
                 @foreach ($content['companies'] as $company)
-                    <li><a class="text-primary underline" href="{{ $linkTo('/companies/'.rawurlencode($company->slug)) }}">{{ $company->name }}</a></li>
+                    <li><a class="text-primary underline" href="{{ $linkTo(route('web.public.company', ['slug' => $company->slug], absolute: false)) }}">{{ $company->name }}</a></li>
                 @endforeach
             </ul>
         </section>
@@ -190,7 +195,7 @@
             <h2 class="text-section-heading">{{ __('seo.discovery.categories') }}</h2>
             <ul class="space-y-2">
                 @foreach ($content['categories'] as $node)
-                    <li><a class="text-primary underline" href="{{ $linkTo('/job-categories/categories/'.$node['id']) }}">{{ $node['name'] }}</a></li>
+                    <li><a class="text-primary underline" href="{{ $linkTo(route('web.discovery.taxonomy', ['kind' => 'categories', 'entry' => $node['id']], absolute: false)) }}">{{ $node['name'] }}</a></li>
                 @endforeach
             </ul>
         </section>
@@ -199,7 +204,7 @@
         <ul class="space-y-2">
             @foreach ($content['nodes'] as $node)
                 <li>
-                    <a class="text-primary underline" href="{{ $linkTo($content['root'].'/'.$node['kind'].'/'.$node['id']) }}">{{ $node['name'] }}</a>
+                    <a class="text-primary underline" href="{{ $linkTo($node['url']) }}">{{ $node['name'] }}</a>
                     @if (filled($node['description']))
                         <p>{{ \App\Support\PublicPage::plain($node['description']) }}</p>
                     @endif
@@ -220,7 +225,8 @@
         </div>
     @endif
     <nav class="flex flex-wrap gap-4">
-        @foreach (['/jobs' => 'seo.pages.jobs_title', '/companies' => 'seo.pages.companies_title', '/job-categories' => 'seo.discovery.categories', '/job-locations' => 'seo.discovery.locations'] as $path => $label)
+        @foreach (['web.public.jobs' => 'seo.pages.jobs_title', 'web.public.companies' => 'seo.pages.companies_title', 'web.discovery.taxonomy' => 'seo.discovery.categories', 'web.discovery.geography' => 'seo.discovery.locations'] as $routeName => $label)
+            @php($path = route($routeName, absolute: false))
             @if (request()->path() !== trim($path, '/'))
                 <a class="text-primary underline" href="{{ $linkTo($path) }}">{{ __($label) }}</a>
             @endif

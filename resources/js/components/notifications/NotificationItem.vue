@@ -74,7 +74,7 @@ const target = computed<RouteLocationRaw | undefined>(() => {
                 </div>
                 <RichTextContent v-if="!compact && (entry.message_document || entry.message)"
                     :value="entry.message_document ?? entry.message" class="wrap-anywhere text-sm text-secondary" />
-                <UiButton v-if="!entry.read_at" size="sm" variant="secondary" :disabled="busy" @click="$emit('read', entry.id)">
+                <UiButton icon="confirm" v-if="!entry.read_at" size="sm" variant="secondary" :disabled="busy" @click="$emit('read', entry.id)">
                     {{ t('notifications.ui.mark-as-read') }}
                 </UiButton>
             </div>

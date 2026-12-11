@@ -6,7 +6,7 @@ import { anonymousJob, jsonFrom, publishFixtureVacancy } from './employer-helper
 test('active locales render the company directory at 320 pixels', { tag: '@public-locale-sweep' }, async ({ page }) => {
     await checkPublicLocales(page, '/companies?q=Tech+Corp', 'navigation.public.companies', async (page, catalog) => {
         const filters = page.getByRole('form', { name: catalog['common.ui.apply-filters'] });
-        await expect(filters.getByRole('searchbox', { name: catalog['common.ui.search'], exact: true })).toHaveValue('Tech Corp');
+        await expect(filters.getByRole('searchbox', { name: catalog['common.fields.search'], exact: true })).toHaveValue('Tech Corp');
         await expect(page.getByRole('heading', { name: 'Tech Corp', exact: true })).toBeVisible();
     });
 });

@@ -1,4 +1,8 @@
 <script setup>
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
+import UiCard from '@/components/ui/UiCard.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { listCandidateCardResumes, loadCandidateCard } from '@/modules/candidate-profile/api';
 import { computed, inject, ref, watch } from 'vue';
@@ -73,11 +77,10 @@ watch(() => [route.params.id, route.query.company_id, isEmployer.value], async (
     error.value = '';
     invitationOpen.value = false;
     favoriteError.value = '';
-    const endpoint = employer ? '/v1/employer/candidates' : '/v1/public/candidates';
     const options = { params: params.value, signal: controller.signal };
     const [page, sharedDocuments] = await Promise.allSettled([
-        loadCandidateCard(endpoint, id, options),
-        employer ? listCandidateCardResumes(endpoint, id, options) : Promise.resolve(null),
+        loadCandidateCard(employer, id, options),
+        employer ? listCandidateCardResumes(id, options) : Promise.resolve(null),
     ]);
     if (controller.signal.aborted) return;
     if (page.status === 'fulfilled') candidate.value = page.value.data.data;
@@ -124,12 +127,12 @@ function period(entry) {
     <StateBlock v-if="loading" state="loading" />
     <StateBlock v-else-if="error && resumes.length === 0" state="error" :title="t('candidate.ui.profile-unavailable')" :message="error" />
     <template v-else-if="candidate">
-      <header class="ui-surface p-6">
+      <UiCard variant="surface" as="header" class="p-6">
         <div class="flex flex-wrap items-center gap-4">
           <UiAvatar :src="profile.avatar_url ?? profile.avatar ?? candidate.avatar_url" :name="candidate.name" size="xl" decorative />
           <div class="min-w-0 flex-1">
             <p v-if="profile.headline" class="text-sm font-semibold text-info">{{ profile.headline }}</p>
-            <h1 class="mt-1 text-page-title text-strong">{{ candidate.name }}</h1>
+            <UiHeading as="h1" class="mt-1 text-page-title text-strong">{{ candidate.name }}</UiHeading>
           </div>
           <UiButton v-if="isEmployer" variant="secondary" :loading="savingFavorite" :aria-pressed="candidate.is_favorite" @click="toggleFavorite">
             <UiIcon name="favorites" size="button" />
@@ -143,95 +146,102 @@ function period(entry) {
         <ul v-if="candidate.skills.length" class="mt-4 flex flex-wrap gap-2" :aria-label="t('common.ui.skills')">
           <li v-for="skill in candidate.skills" :key="skill.id" class="rounded-md bg-surface-muted px-2 py-1 text-sm text-secondary">{{ skill.name }}</li>
         </ul>
-      </header>
+      </UiCard>
 
-      <section v-if="profile.achievements_document || profile.achievements" class="ui-surface ui-section-flow p-5">
-        <h2 class="font-semibold text-strong">{{ t('candidate.profile.achievements') }}</h2>
+      <UiCard variant="surface" v-if="profile.achievements_document || profile.achievements" class="ui-section-flow p-5">
+        <UiHeading as="h2" class="font-semibold text-strong">{{ t('candidate.profile.achievements') }}</UiHeading>
         <RichTextContent :value="profile.achievements_document ?? profile.achievements" class="text-secondary" />
-      </section>
+      </UiCard>
 
-      <section v-if="profile.recommendations_document || profile.recommendations" class="ui-surface ui-section-flow p-5">
-        <h2 class="font-semibold text-strong">{{ t('candidate.profile.recommendations') }}</h2>
+      <UiCard variant="surface" v-if="profile.recommendations_document || profile.recommendations" class="ui-section-flow p-5">
+        <UiHeading as="h2" class="font-semibold text-strong">{{ t('candidate.profile.recommendations') }}</UiHeading>
         <RichTextContent :value="profile.recommendations_document ?? profile.recommendations" class="text-secondary" />
-      </section>
+      </UiCard>
 
-      <section v-if="Object.keys(preferences).length || searchStatus" class="ui-surface ui-section-flow p-5">
-        <h2 class="font-semibold text-strong">{{ t('navigation.candidate.preferences') }}</h2>
+      <UiCard variant="surface" v-if="Object.keys(preferences).length || searchStatus" class="ui-section-flow p-5">
+        <UiHeading as="h2" class="font-semibold text-strong">{{ t('navigation.candidate.preferences') }}</UiHeading>
         <dl class="grid gap-3 text-sm sm:grid-cols-2">
-          <div v-if="searchStatus" class="only:col-span-full"><dt class="text-muted"><UiIcon name="search" class="me-1" decorative /> {{ t('candidate.ui.job-search-status') }}</dt><dd>{{ t(searchStatus) }}</dd></div>
-          <div v-if="workFormats" class="only:col-span-full"><dt class="text-muted"><UiIcon name="category" class="me-1" decorative /> {{ t('common.ui.format') }}</dt><dd>{{ workFormats }}</dd></div>
-          <div v-if="preferences.available_from" class="only:col-span-full"><dt class="text-muted"><UiIcon name="verification" class="me-1" decorative /> {{ t('candidate.ui.available-from') }}</dt><dd>{{ formatDate(preferences.available_from, { dateStyle: 'medium' }, language.current) }}</dd></div>
-          <div v-if="preferences.minimum_salary != null || preferences.desired_salary != null" class="only:col-span-full">
-            <dt class="text-muted"><UiIcon name="salary" class="me-1" decorative /> {{ t('candidate.ui.salary-expectations') }}</dt>
-            <dd>{{ salaryPeriod ? `${salaryRange} / ${salaryPeriod}` : salaryRange }}</dd>
-          </div>
-          <div v-if="preferences.desired_positions?.length" class="only:col-span-full"><dt class="text-muted"><UiIcon name="jobs" class="me-1" decorative /> {{ t('candidate.ui.desired-positions') }}</dt><dd>{{ preferences.desired_positions.join(', ') }}</dd></div>
+          <UiDescriptionItem v-if="searchStatus" class="only:col-span-full" icon="search" :label="t('candidate.ui.job-search-status')" term-class="text-muted">
+              {{ t(searchStatus) }}
+          </UiDescriptionItem>
+          <UiDescriptionItem v-if="workFormats" class="only:col-span-full" icon="category" :label="t('common.ui.format')" term-class="text-muted">
+              {{ workFormats }}
+          </UiDescriptionItem>
+          <UiDescriptionItem v-if="preferences.available_from" class="only:col-span-full" icon="verification" :label="t('candidate.ui.available-from')" term-class="text-muted">
+              {{ formatDate(preferences.available_from, { dateStyle: 'medium' }, language.current) }}
+          </UiDescriptionItem>
+          <UiDescriptionItem v-if="preferences.minimum_salary != null || preferences.desired_salary != null" class="only:col-span-full" icon="salary" :label="t('candidate.ui.salary-expectations')" term-class="text-muted">
+              {{ salaryPeriod ? `${salaryRange} / ${salaryPeriod}` : salaryRange }}
+          </UiDescriptionItem>
+          <UiDescriptionItem v-if="preferences.desired_positions?.length" class="only:col-span-full" icon="jobs" :label="t('candidate.ui.desired-positions')" term-class="text-muted">
+              {{ preferences.desired_positions.join(', ') }}
+          </UiDescriptionItem>
         </dl>
-      </section>
+      </UiCard>
 
-      <section v-for="section in sections" :key="section.type" class="ui-surface ui-section-flow p-5">
-        <h2 class="font-semibold text-strong">{{ section.label }}</h2>
+      <UiCard variant="surface" v-for="section in sections" :key="section.type" class="ui-section-flow p-5">
+        <UiHeading as="h2" class="font-semibold text-strong">{{ section.label }}</UiHeading>
         <ol class="space-y-4 border-l border-subtle pl-4">
           <li v-for="entry in section.rows" :key="entry.id" class="text-sm text-secondary">
-            <h3 class="font-semibold text-strong"><UiFlagLabel v-if="section.type === 'language'" :locale="entry.language_code ?? entry.language" :label="title(entry)" /><template v-else>{{ title(entry) }}</template></h3>
+            <UiHeading as="h3" class="font-semibold text-strong"><UiFlagLabel v-if="section.type === 'language'" :locale="entry.language_code ?? entry.language" :label="title(entry)" /><template v-else>{{ title(entry) }}</template></UiHeading>
             <p><UiFlagLabel :code="entry.country_code ?? entry.country" :label="[entry.company, entry.issuer, entry.specialty, entry.proficiency, entry.city, entry.country].filter(Boolean).join(' · ')" /></p>
             <p v-if="entry.starts_at || entry.ends_at || entry.current || entry.ongoing" class="mt-1 text-muted">{{ period(entry) }}</p>
             <div v-if="entry.description_document || entry.description" class="ui-section-flow mt-2">
-              <h4 v-if="entry.type === 'work'" class="font-medium text-strong">{{ t('candidate.profile.description') }}</h4>
+              <UiHeading as="h4" v-if="entry.type === 'work'" class="font-medium text-strong">{{ t('candidate.profile.description') }}</UiHeading>
               <RichTextContent :value="entry.description_document ?? entry.description" />
             </div>
             <div v-if="entry.duties_document || entry.duties" class="ui-section-flow mt-2">
-              <h4 class="font-medium text-strong">{{ t('candidate.profile.responsibilities') }}</h4>
+              <UiHeading as="h4" class="font-medium text-strong">{{ t('candidate.profile.responsibilities') }}</UiHeading>
               <RichTextContent :value="entry.duties_document ?? entry.duties" />
             </div>
             <div v-if="entry.achievements_document || entry.achievements" class="ui-section-flow mt-2">
-              <h4 class="font-medium text-strong">{{ t('candidate.profile.achievements') }}</h4>
+              <UiHeading as="h4" class="font-medium text-strong">{{ t('candidate.profile.achievements') }}</UiHeading>
               <RichTextContent :value="entry.achievements_document ?? entry.achievements" />
             </div>
-            <a v-if="safeUrl(entry.verification_url || entry.proof_url)" :href="entry.verification_url || entry.proof_url" class="text-info underline" rel="noopener noreferrer" target="_blank">{{ t('candidate.ui.view-supporting-link') }}</a>
+            <UiLink v-if="safeUrl(entry.verification_url || entry.proof_url)" :href="entry.verification_url || entry.proof_url" class="text-info underline" rel="noopener noreferrer" target="_blank">{{ t('candidate.ui.view-supporting-link') }}</UiLink>
           </li>
         </ol>
-      </section>
+      </UiCard>
 
-      <section v-if="candidate.portfolio?.length" class="ui-surface ui-section-flow p-5">
-        <h2 class="font-semibold text-strong">{{ t('candidate.ui.portfolio') }}</h2>
+      <UiCard variant="surface" v-if="candidate.portfolio?.length" class="ui-section-flow p-5">
+        <UiHeading as="h2" class="font-semibold text-strong">{{ t('candidate.ui.portfolio') }}</UiHeading>
         <ul class="grid gap-4" :class="{ 'sm:grid-cols-2': candidate.portfolio.length > 1 }">
           <li v-for="item in candidate.portfolio" :key="item.id" class="min-w-0 space-y-2 rounded-lg border border-subtle p-4 text-sm">
-            <h3 class="font-semibold text-strong">{{ item.details.title }}</h3>
+            <UiHeading as="h3" class="font-semibold text-strong">{{ item.details.title }}</UiHeading>
             <p v-if="item.details.completed_at" class="text-muted">{{ item.details.completed_at }}</p>
             <RichTextContent v-if="item.details.description_document || item.details.description"
               :value="item.details.description_document ?? item.details.description" class="text-secondary" />
             <ul class="space-y-2">
-              <li v-if="safeUrl(item.details.project_url)"><a :href="item.details.project_url" target="_blank" rel="noopener noreferrer" class="text-info underline">{{ t('candidate.ui.project-website') }}</a></li>
-              <li v-if="safeUrl(item.details.repository_url)"><a :href="item.details.repository_url" target="_blank" rel="noopener noreferrer" class="text-info underline">{{ t('candidate.ui.repository') }}</a></li>
-              <li v-for="asset in item.assets" :key="asset.id"><a :href="asset.url" target="_blank" rel="noopener noreferrer" class="break-words text-info underline">{{ asset.name }}</a></li>
+              <li v-if="safeUrl(item.details.project_url)"><UiLink :href="item.details.project_url" target="_blank" rel="noopener noreferrer" class="text-info underline">{{ t('candidate.ui.project-website') }}</UiLink></li>
+              <li v-if="safeUrl(item.details.repository_url)"><UiLink :href="item.details.repository_url" target="_blank" rel="noopener noreferrer" class="text-info underline">{{ t('candidate.ui.repository') }}</UiLink></li>
+              <li v-for="asset in item.assets" :key="asset.id"><UiLink :href="asset.url" target="_blank" rel="noopener noreferrer" class="break-words text-info underline">{{ asset.name }}</UiLink></li>
             </ul>
           </li>
         </ul>
-      </section>
+      </UiCard>
 
-      <section v-if="candidate.email || Object.keys(candidate.contacts ?? {}).length" class="ui-surface ui-section-flow p-5">
-        <h2 class="font-semibold text-strong">{{ t('candidate.ui.professional-contacts') }}</h2>
+      <UiCard variant="surface" v-if="candidate.email || Object.keys(candidate.contacts ?? {}).length" class="ui-section-flow p-5">
+        <UiHeading as="h2" class="font-semibold text-strong">{{ t('candidate.ui.professional-contacts') }}</UiHeading>
         <ul class="space-y-2 wrap-anywhere text-sm text-secondary">
           <li v-if="candidate.email">{{ candidate.email }}</li>
           <template v-for="(value, key) in candidate.contacts" :key="key">
             <li v-if="value && typeof value === 'string'">
-              <a v-if="safeUrl(value)" :href="value" class="font-medium text-info underline" rel="noopener noreferrer" target="_blank">{{ key }}</a>
+              <UiLink v-if="safeUrl(value)" :href="value" class="font-medium text-info underline" rel="noopener noreferrer" target="_blank">{{ key }}</UiLink>
               <span v-else>{{ value }}</span>
             </li>
           </template>
         </ul>
-      </section>
+      </UiCard>
 
-      <section v-if="candidate.interactions?.length" class="ui-surface ui-section-flow p-5">
-        <h2 class="font-semibold text-strong">{{ t('candidate.ui.applications-to-your-company') }}</h2>
+      <UiCard variant="surface" v-if="candidate.interactions?.length" class="ui-section-flow p-5">
+        <UiHeading as="h2" class="font-semibold text-strong">{{ t('candidate.ui.applications-to-your-company') }}</UiHeading>
         <ul class="space-y-2 text-sm text-secondary">
           <li v-for="application in candidate.interactions" :key="application.id" class="flex flex-wrap justify-between gap-2">
             <RouterLink :to="{ name: 'employer.jobs.show', params: { id: application.job_id }, query: params }" class="font-medium text-info">{{ application.job_title }}</RouterLink>
             <span>{{ application.status }}</span>
           </li>
         </ul>
-      </section>
+      </UiCard>
 
       <details v-if="canInvite" class="ui-surface p-5" @toggle="invitationOpen = $event.target.open">
         <summary class="cursor-pointer font-semibold text-strong">{{ t('candidate.ui.invite-to-apply') }}</summary>
@@ -240,14 +250,14 @@ function period(entry) {
 
       <ReportContent target-type="candidate" :target-id="candidate.id" :company-id="Number(route.query.company_id) || null" />
     </template>
-    <section v-if="resumes.length" class="ui-surface ui-section-flow p-5">
+    <UiCard variant="surface" v-if="resumes.length" class="ui-section-flow p-5">
       <component :is="candidate ? 'h2' : 'h1'" class="font-semibold text-strong">{{ t('candidate.ui.shared-r-sum-s') }}</component>
       <ul class="space-y-3">
         <li v-for="document in resumes" :key="document.id" class="flex flex-wrap items-center justify-between gap-2 text-sm text-secondary">
           <UiFlagLabel :locale="document.language" :label="t('candidate.ui.value1-version-value2-value3', undefined, { value1: document.title, value2: document.version, value3: document.language })" />
-          <a :href="document.download_url" class="font-semibold text-info underline">{{ t('candidate.ui.download-r-sum') }}</a>
+          <UiLink :href="document.download_url" class="font-semibold text-info underline">{{ t('candidate.ui.download-r-sum') }}</UiLink>
         </li>
       </ul>
-    </section>
+    </UiCard>
   </div>
 </template>

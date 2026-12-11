@@ -1,4 +1,6 @@
 <script setup>
+import UiForm from '@/components/forms/UiForm.vue';
+import { fieldIcon } from '@/components/forms/fieldIcons';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { useFieldValidation, validationErrors } from '@/components/forms/validationErrors';
 import { computed, reactive, ref } from 'vue';
@@ -135,10 +137,10 @@ async function submit() {
 <template>
     <UiDrawer open :title="edit ? text('editTitle') : text('add', { kind: text(kind) })"
         :close-label="text('close')" :busy="busy" @close="emit('close')">
-        <form class="space-y-4" @submit.prevent="submit">
+        <UiForm class="space-y-4" @submit="submit">
             <UiBreadcrumbs :items="crumbs" :label="text('breadcrumb')" />
             <FormErrorSummary :errors="errors" :field-ids="{ country_id: 'geography-editor-country', region_id: 'geography-editor-region' }" focus-on-error />
-            <FormField v-if="!edit && kind !== 'country'" id="geography-editor-country" :label="text('location')" :loading="busy"
+            <FormField icon="location" v-if="!edit && kind !== 'country'" id="geography-editor-country" :label="text('location')" :loading="busy"
                 :error="[...(errors.country_id ?? []), ...(errors.region_id ?? [])]">
                 <FormLocationSelect v-model="position" region-id="geography-editor-region"
                     :max-level="kind === 'region' ? 'country' : 'region'" :required-level="kind === 'region' ? 'country' : 'region'"
@@ -153,7 +155,7 @@ async function submit() {
             </div>
             <div class="flex flex-col gap-2">
                 <FormField v-for="key in flags" :key="key" :name="key" :error="errors[key]" :loading="busy">
-                    <FormCheckbox v-model="form[key]" :label="text(flagLabels[key])" />
+                    <FormCheckbox :icon="fieldIcon(key)" v-model="form[key]" :label="text(flagLabels[key])" />
                 </FormField>
             </div>
             <details :open="Object.keys(errors).some((key) => key.startsWith('labels.')) || undefined">
@@ -166,14 +168,14 @@ async function submit() {
                     </FormField>
                 </div>
             </details>
-            <FormField name="alternate_names" :label="text('aliases')" :loading="busy" :error="validation.messages('alternate_names')">
+            <FormField icon="document" name="alternate_names" :label="text('aliases')" :loading="busy" :error="validation.messages('alternate_names')">
                 <FormTextarea v-model="aliases" rows="3" />
             </FormField>
             <FormError v-if="notice && !Object.keys(errors).length" :messages="notice" />
             <div class="flex flex-wrap justify-end gap-2">
-                <UiButton variant="secondary" :disabled="busy" @click="emit('close')">{{ text('cancel') }}</UiButton>
-                <UiButton type="submit" :loading="busy" :loading-label="text('loading')">{{ text('save') }}</UiButton>
+                <UiButton icon="close" variant="secondary" :disabled="busy" @click="emit('close')">{{ text('cancel') }}</UiButton>
+                <UiButton icon="save" type="submit" :loading="busy" :loading-label="text('loading')">{{ text('save') }}</UiButton>
             </div>
-        </form>
+        </UiForm>
     </UiDrawer>
 </template>

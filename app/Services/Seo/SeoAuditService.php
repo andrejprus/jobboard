@@ -159,7 +159,7 @@ final class SeoAuditService
             }
         }
         foreach ($this->landings->emptyPublished() as $empty) {
-            $findings[] = $this->issue('empty_landing', PublicPage::absoluteUrl('/landing/'.rawurlencode($empty['slug'])), ['locale' => $empty['locale']]);
+            $findings[] = $this->issue('empty_landing', PublicPage::absoluteUrl(route('web.public.landing', ['slug' => $empty['slug']], absolute: false)), ['locale' => $empty['locale']]);
         }
         array_push($findings, ...$this->expiredFindings($urls, $limit));
         if (Schema::hasTable((new SeoRedirect)->getTable())) {
@@ -253,11 +253,11 @@ final class SeoAuditService
     /** @return array{list<string>, list<string>, list<array<string,mixed>>} */
     public function sitemaps(): array
     {
-        $index = PublicPage::absoluteUrl('/sitemap.xml');
+        $index = PublicPage::absoluteUrl(route('web.sitemap.index', absolute: false));
         $findings = [];
-        $robots = $this->request(PublicPage::absoluteUrl('/robots.txt'));
+        $robots = $this->request(PublicPage::absoluteUrl(route('web.robots', absolute: false)));
         if ($robots->getStatusCode() !== 200 || ! str_contains($robots->getContent() ?: '', 'Sitemap: '.$index)) {
-            $findings[] = $this->issue('sitemap', PublicPage::absoluteUrl('/robots.txt'));
+            $findings[] = $this->issue('sitemap', PublicPage::absoluteUrl(route('web.robots', absolute: false)));
         }
         $maps = $this->locations($index, 'sitemapindex', $findings);
         $urls = [];
@@ -292,7 +292,7 @@ final class SeoAuditService
             if ($job->status !== JobStatus::Closed && $this->eligibility->deadline($job)?->lessThanOrEqualTo(now()) !== true) {
                 continue;
             }
-            $url = PublicPage::absoluteUrl('/jobs/'.rawurlencode($job->slug));
+            $url = PublicPage::absoluteUrl(route('web.jobs.show', ['slug' => $job->slug], absolute: false));
             $response = $this->request($url);
             if (isset($listed[$url]) || ($response->isSuccessful() && ! $this->isNoindex($response, $this->html($response)))) {
                 $findings[] = $this->issue('expired_job', $url);
@@ -370,7 +370,7 @@ final class SeoAuditService
 
     private function isLocal(string $url): bool
     {
-        $origin = PublicPage::absoluteUrl('/');
+        $origin = PublicPage::absoluteUrl(route('web.public.home', absolute: false));
 
         return $url === $origin || str_starts_with($url, $origin.'/') || str_starts_with($url, $origin.'?');
     }

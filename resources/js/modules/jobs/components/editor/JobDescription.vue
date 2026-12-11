@@ -35,7 +35,7 @@ function updateList(field: keyof typeof taskLists | 'benefit_codes', value: unkn
       :control="FormTextarea" :rows="3" :maxlength="jobDescriptionLimits.summary"
       @update:model-value="(value) => typeof value === 'string' && emit('change', { summary: value })" />
     <JobField name="description" :label="t('editor.description')" :description="t('editor.descriptionHint')" :errors="errors" required>
-      <FormRichTextEditor :model-value="form.description" format="json" @update:model-value="emit('change', { description: $event })" />
+      <FormRichTextEditor icon="document" :model-value="form.description" format="json" @update:model-value="emit('change', { description: $event })" />
     </JobField>
     <JobField v-if="options.references.benefits?.length || form.benefit_codes.length" :model-value="form.benefit_codes" name="benefit_codes"
       :label="t('company.public.field.benefits')" :errors="errors" :control="FormMultiSelect"
@@ -47,7 +47,7 @@ function updateList(field: keyof typeof taskLists | 'benefit_codes', value: unkn
       </JobField>
     </div>
     <JobField name="hiring_process_document" :label="t('editor.hiringProcess')" :errors="errors">
-      <FormRichTextEditor format="json" :model-value="form.hiring_process_document ?? form.hiring_process"
+      <FormRichTextEditor icon="document" format="json" :model-value="form.hiring_process_document ?? form.hiring_process"
         @update:model-value="updateHiringProcess" />
     </JobField>
   </section>

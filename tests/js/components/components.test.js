@@ -139,7 +139,7 @@ describe('Footer', () => {
         const hrefs = wrapper.findAll('a').map((a) => a.attributes('href'));
         expect(hrefs).toEqual(expect.arrayContaining(['/jobs', '/companies', '/about', '/contact']));
         expect(wrapper.text()).not.toContain('GitHub');
-        expect(wrapper.text()).toContain(english['navigation.footer.copyright']);
+        expect(wrapper.text()).toContain(english['navigation.footer.copyright'].replace('{appName}', 'Portal Fixture'));
     });
 });
 

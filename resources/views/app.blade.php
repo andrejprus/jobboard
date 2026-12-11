@@ -4,8 +4,9 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="manifest" href="{{ route('web.pwa.manifest', absolute: false) }}" />
     <link rel="apple-touch-icon" sizes="180x180" href="/pwa/apple-touch-icon.png" />
+    <meta name="pwa-connection-url" content="{{ route('web.pwa.offline', absolute: false) }}" />
     <meta name="theme-color" content="#2563eb" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     {{-- Client navigation tracks the page-specific metadata between the title and site identity. --}}
@@ -59,7 +60,7 @@
     @if (app()->environment(['local', 'testing']))
     <script id="development-sign-in" type="application/json">@json(config('identity.development_sign_in'))</script>
     @endif
-    @vite(['resources/css/app.css', 'resources/scss/app.scss',
+    @vite(['resources/scss/app.scss',
         ...empty($staticPublicPage) ? ['resources/js/app.js'] : [],
         ...isset($publicEntry) ? ['resources/js/components/layouts/PublicLayout.vue', $publicEntry] : []])
     @isset($recovery)
@@ -93,7 +94,7 @@
         @endunless
         <div id="app-startup-error" role="alert" hidden>
           <p class="text-strong">{{ __('runtime.startup.failed') }}</p>
-          <a class="ui-button mt-3" href="">{{ __('runtime.startup.retry') }}</a>
+          <x-action class="mt-3" href="" icon="refresh">{{ __('runtime.startup.retry') }}</x-action>
         </div>
       </div>
     </div>

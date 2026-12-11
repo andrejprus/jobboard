@@ -1,4 +1,10 @@
 <script setup>
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
+import UiButton from '@/components/ui/UiButton.vue';
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiLink from '@/components/ui/UiLink.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { FormField, FormInput } from '@/components/forms';
 import { InterviewFormat, InterviewResponse, InterviewStatus, InterviewStatusUpcoming } from '@/generated/enums';
 import { answerInterview, listCandidateInterviews } from '@/modules/interviews/api';
@@ -41,7 +47,7 @@ const { text: uiText } = useLanguageStore();
 <template>
     <PageHeader :title="uiText('common.ui.interview-calendar')" :description="uiText('interviews.calendar.intro')">
         <template v-if="route.query.application_id || route.query.interview_id" #actions>
-            <RouterLink to="/candidate/interviews" :class="button">{{ uiText('interviews.ui.all-interviews') }}</RouterLink>
+            <UiButton icon="interview" variant="secondary" :to="{ name: 'candidate.interviews' }" :class="button">{{ uiText('interviews.ui.all-interviews') }}</UiButton>
         </template>
     </PageHeader>
     <p v-if="issue" role="alert" class="mb-3 text-sm text-danger">{{ issue }}</p>
@@ -53,45 +59,53 @@ const { text: uiText } = useLanguageStore();
         <li v-for="entry in data" :id="`interview-${entry.id}`" :key="entry.id" :class="card" class="target:ring-2 target:ring-primary">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div class="min-w-0 space-y-1">
-                    <h2 class="font-semibold text-strong">{{ entry.title ?? entry.job?.title }}</h2>
+                    <UiHeading as="h2" class="font-semibold text-strong">{{ entry.title ?? entry.job?.title }}</UiHeading>
                     <p v-if="entry.company?.name" class="text-sm text-secondary">{{ entry.company.name }}</p>
                     <p v-if="entry.job?.title && entry.job.title !== entry.title" class="text-sm text-secondary">{{ entry.job.title }}</p>
                 </div>
                 <span class="rounded-sm bg-info-surface px-3 py-1 text-sm font-medium text-info">{{ uiText(interviewStatusKey(entry.status)) }}</span>
             </div>
             <dl class="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-                <div><dt class="font-medium">{{ language.text('interviews.start') }}</dt><dd><time :datetime="entry.starts_at">{{ moment(entry.starts_at) }}</time></dd></div>
-                <div><dt class="font-medium">{{ language.text('interviews.end') }}</dt><dd><time :datetime="entry.ends_at">{{ moment(entry.ends_at) }}</time></dd></div>
-                <div><dt class="font-medium">{{ uiText('common.ui.format') }}</dt><dd>{{ uiText(interviewTypeKey(entry.interview_type, entry.format)) }}</dd></div>
-                <div v-if="entry.contact"><dt class="font-medium">{{ uiText('interviews.ui.contact') }}</dt><dd>{{ entry.contact }}</dd></div>
-                <div v-if="entry.location">
-                    <dt class="font-medium">{{ video(entry) ? uiText('interviews.ui.video-conference') : uiText('common.ui.location') }}</dt>
-                    <dd><a v-if="video(entry)" :href="entry.location" :class="link" target="_blank" rel="noopener noreferrer">{{ uiText('interviews.ui.open-meeting-link') }}</a><template v-else>{{ entry.location }}</template></dd>
-                </div>
-                <div v-if="entry.instructions" class="sm:col-span-2">
-                    <dt class="font-medium">{{ uiText('interviews.ui.preparation') }}</dt>
-                    <dd><RichTextContent :value="entry.instructions_document ?? entry.instructions" /></dd>
-                </div>
-                <div v-if="entry.description" class="sm:col-span-2">
-                    <dt class="font-medium">{{ uiText('candidate.profile.description') }}</dt><dd class="whitespace-pre-line wrap-anywhere">{{ entry.description }}</dd>
-                </div>
-                <div v-if="entry.candidate_message" class="sm:col-span-2">
-                    <dt class="font-medium">{{ uiText('interviews.form.candidateMessage') }}</dt><dd class="whitespace-pre-line wrap-anywhere">{{ entry.candidate_message }}</dd>
-                </div>
-                <div v-if="entry.proposed_at"><dt class="font-medium">{{ language.text('interviews.proposedTime') }}</dt><dd><time :datetime="entry.proposed_at">{{ moment(entry.proposed_at) }}</time></dd></div>
+                <UiDescriptionItem icon="calendar" :label="language.text('interviews.start')" term-class="font-medium">
+                    <time :datetime="entry.starts_at">{{ moment(entry.starts_at) }}</time>
+                </UiDescriptionItem>
+                <UiDescriptionItem icon="calendar" :label="language.text('interviews.end')" term-class="font-medium">
+                    <time :datetime="entry.ends_at">{{ moment(entry.ends_at) }}</time>
+                </UiDescriptionItem>
+                <UiDescriptionItem icon="category" :label="uiText('common.ui.format')" term-class="font-medium">
+                    {{ uiText(interviewTypeKey(entry.interview_type, entry.format)) }}
+                </UiDescriptionItem>
+                <UiDescriptionItem v-if="entry.contact" icon="messages" :label="uiText('interviews.ui.contact')" term-class="font-medium">
+                    {{ entry.contact }}
+                </UiDescriptionItem>
+                <UiDescriptionItem v-if="entry.location" icon="remote" :label="video(entry) ? uiText('interviews.ui.video-conference') : uiText('common.ui.location')" term-class="font-medium">
+                    <UiLink v-if="video(entry)" :href="entry.location" :class="link" target="_blank" rel="noopener noreferrer">{{ uiText('interviews.ui.open-meeting-link') }}</UiLink><template v-else>{{ entry.location }}</template>
+                </UiDescriptionItem>
+                <UiDescriptionItem v-if="entry.instructions" class="sm:col-span-2" icon="document" :label="uiText('interviews.ui.preparation')" term-class="font-medium">
+                    <RichTextContent :value="entry.instructions_document ?? entry.instructions" />
+                </UiDescriptionItem>
+                <UiDescriptionItem v-if="entry.description" class="sm:col-span-2" icon="document" :label="uiText('candidate.profile.description')" term-class="font-medium" value-class="whitespace-pre-line wrap-anywhere">
+                    {{ entry.description }}
+                </UiDescriptionItem>
+                <UiDescriptionItem v-if="entry.candidate_message" class="sm:col-span-2" icon="messages" :label="uiText('interviews.form.candidateMessage')" term-class="font-medium" value-class="whitespace-pre-line wrap-anywhere">
+                    {{ entry.candidate_message }}
+                </UiDescriptionItem>
+                <UiDescriptionItem v-if="entry.proposed_at" icon="time" :label="language.text('interviews.proposedTime')" term-class="font-medium">
+                    <time :datetime="entry.proposed_at">{{ moment(entry.proposed_at) }}</time>
+                </UiDescriptionItem>
             </dl>
             <div v-if="responsive(entry)" class="mt-4 flex flex-wrap gap-2">
-                <button v-if="entry.status !== InterviewStatus.Accepted" type="button" :class="primary" :disabled="saving" @click="respond(entry, InterviewResponse.Accepted)">{{ uiText('offers.confirm') }}</button>
-                <button type="button" :class="button" :disabled="saving" @click="respond(entry, InterviewResponse.Declined)">{{ uiText('interviews.ui.decline') }}</button>
-                <button type="button" :class="button" @click="proposing = entry.id; date = ''">{{ uiText('interviews.ui.propose-another-time') }}</button>
+                <UiButton v-if="entry.status !== InterviewStatus.Accepted" type="button" :class="primary" :disabled="saving" @click="respond(entry, InterviewResponse.Accepted)"><UiIcon name="confirm" size="inline" /> {{ uiText('offers.confirm') }}</UiButton>
+                <UiButton variant="secondary" type="button" :class="button" :disabled="saving" @click="respond(entry, InterviewResponse.Declined)"><UiIcon name="reject" size="inline" /> {{ uiText('interviews.ui.decline') }}</UiButton>
+                <UiButton variant="secondary" type="button" :class="button" @click="proposing = entry.id; date = ''"><UiIcon name="calendar" size="inline" /> {{ uiText('interviews.ui.propose-another-time') }}</UiButton>
             </div>
-            <form v-if="proposing === entry.id" class="mt-3 flex flex-wrap items-end gap-2" @submit.prevent="respond(entry, InterviewResponse.RescheduleRequested)">
-                <FormField :label="language.text('interviews.proposedDateTime')" required>
+            <UiForm v-if="proposing === entry.id" class="mt-3 flex flex-wrap items-end gap-2" @submit="respond(entry, InterviewResponse.RescheduleRequested)">
+                <FormField icon="time" :label="language.text('interviews.proposedDateTime')" required>
                   <FormInput v-model="date" type="datetime-local" :class="input" />
                 </FormField>
-                <button :class="primary" :disabled="saving">{{ uiText('interviews.ui.send-proposal') }}</button>
-                <button type="button" :class="button" @click="proposing = null">{{ uiText('editor.cancel') }}</button>
-            </form>
+                <UiButton :class="primary" :disabled="saving"><UiIcon name="send" size="inline" /> {{ uiText('interviews.ui.send-proposal') }}</UiButton>
+                <UiButton variant="secondary" type="button" :class="button" @click="proposing = null"><UiIcon name="close" size="inline" /> {{ uiText('editor.cancel') }}</UiButton>
+            </UiForm>
         </li>
     </ol>
     <UiPagination class="mt-5" :page="meta.current_page" :last-page="meta.last_page" :loading="busy" size="md" compact @update:page="refresh" />

@@ -1,4 +1,8 @@
 <script setup>
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
+import { fieldIcon } from '@/components/forms/fieldIcons';
 import { computed, reactive, ref } from 'vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import { FormCheckbox, FormField, FormInput, FormSelect, FormTextarea } from '@/components/forms';
@@ -120,7 +124,7 @@ function confirmAction() {
 
 <template>
   <UiModal open size="xl" :title="t(`seo_admin.sections.${section}`)" :busy="!!pending" :close-on-backdrop="false" @close="emit('close')">
-    <form id="seo-document-form" class="space-y-4" @submit.prevent="save">
+    <UiForm id="seo-document-form" class="space-y-4" @submit="save">
       <UiAlert v-if="error" variant="danger" :message="error" announce />
       <FormErrorSummary :errors="errors" focus-on-error />
       <UiAlert v-if="saved" variant="success" :message="t('seo_admin.saved')" announce />
@@ -130,7 +134,7 @@ function confirmAction() {
         <FormField v-for="field in controls" :key="field.key" :name="field.key" :description="description(field)"
           :label="field.kind === 'flag' ? undefined : label(field.key)" :required="field.required" :disabled="!!pending"
           :error="errors[field.key]" :class="{ 'sm:col-span-2': field.kind === 'textarea' }">
-          <FormCheckbox v-if="field.kind === 'flag'" v-model="form[field.key]" :label="label(field.key)" />
+          <FormCheckbox :icon="fieldIcon(field.key)" v-if="field.kind === 'flag'" v-model="form[field.key]" :label="label(field.key)" />
           <FormSelect v-else-if="field.options || field.key === 'locale'" v-model="form[field.key]" :options="options(field)" :flag-kind="field.key === 'locale' ? 'language' : undefined"
             :placeholder="!field.required ? t('seo_admin.default_value') : undefined" />
           <FormTextarea v-else-if="field.kind === 'textarea'" v-model="form[field.key]" :maxlength="field.max" :rows="field.key === 'body' ? 6 : 3" />
@@ -140,32 +144,32 @@ function confirmAction() {
       <details v-if="section === 'templates'" class="rounded-lg border border-subtle bg-surface-muted p-3">
         <summary class="cursor-pointer font-semibold">{{ t('seo_admin.preview_context') }}</summary>
         <div class="mt-3 grid gap-3 sm:grid-cols-2">
-          <FormField v-for="key in templateContext" :key="key" :label="label(key)" :disabled="!!pending" :error="errors[`context.${key}`]">
+          <FormField :icon="fieldIcon(key)" v-for="key in templateContext" :key="key" :label="label(key)" :disabled="!!pending" :error="errors[`context.${key}`]">
             <FormInput v-model="context[key]" maxlength="400" />
           </FormField>
         </div>
       </details>
       <section v-if="preview" class="space-y-2 rounded-lg border border-subtle bg-surface-muted p-4" aria-live="polite">
-        <h3 class="font-semibold">{{ t('common.ui.preview') }}</h3>
+        <UiHeading as="h3" class="font-semibold">{{ t('common.ui.preview') }}</UiHeading>
         <dl v-if="previewFields.length" class="grid gap-3 sm:grid-cols-2">
           <div v-for="key in previewFields" :key="key" class="min-w-0">
-            <dt class="text-sm text-secondary">{{ label(key) }}</dt>
+            <dt class="text-sm text-secondary"><UiIcon :name="fieldIcon(key)" class="me-1" decorative /> {{ label(key) }}</dt>
             <dd class="whitespace-pre-wrap wrap-anywhere">{{ preview[key] }}</dd>
           </div>
         </dl>
         <p v-else class="text-sm text-secondary">{{ t('seo_admin.preview_empty') }}</p>
       </section>
-    </form>
+    </UiForm>
     <template #footer>
-      <UiButton v-if="current.id" variant="ghost" :disabled="!!pending" @click="confirmation = 'delete'">{{ actionLabel('delete') }}</UiButton>
-      <UiButton v-if="isLanding && current.published_at" variant="secondary" :disabled="!!pending" @click="confirmation = 'unpublish'">
+      <UiButton icon="delete" v-if="current.id" variant="ghost" :disabled="!!pending" @click="confirmation = 'delete'">{{ actionLabel('delete') }}</UiButton>
+      <UiButton icon="archive" v-if="isLanding && current.published_at" variant="secondary" :disabled="!!pending" @click="confirmation = 'unpublish'">
         {{ actionLabel('unpublish') }}
       </UiButton>
-      <UiButton v-if="isLanding && current.id && !current.approved" variant="secondary" :disabled="changed || !!pending"
+      <UiButton icon="send" v-if="isLanding && current.id && !current.approved" variant="secondary" :disabled="changed || !!pending"
         @click="confirmation = 'publish'">{{ actionLabel('publish') }}</UiButton>
-      <UiButton variant="secondary" :loading="pending === 'preview'" :disabled="!!pending" @click="generatePreview">{{ t('common.ui.preview') }}</UiButton>
-      <UiButton variant="secondary" :disabled="!!pending" @click="emit('close')">{{ t('common.ui.close') }}</UiButton>
-      <UiButton type="submit" form="seo-document-form" :loading="pending === 'save'" :disabled="!!pending || (!!current.id && !changed)">
+      <UiButton icon="view" variant="secondary" :loading="pending === 'preview'" :disabled="!!pending" @click="generatePreview">{{ t('common.ui.preview') }}</UiButton>
+      <UiButton icon="close" variant="secondary" :disabled="!!pending" @click="emit('close')">{{ t('common.ui.close') }}</UiButton>
+      <UiButton icon="save" type="submit" form="seo-document-form" :loading="pending === 'save'" :disabled="!!pending || (!!current.id && !changed)">
         {{ t('common.ui.save-settings') }}
       </UiButton>
     </template>

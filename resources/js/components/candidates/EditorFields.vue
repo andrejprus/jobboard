@@ -1,4 +1,5 @@
 <script setup>
+import { fieldIcon } from '@/components/forms/fieldIcons';
 import { defineAsyncComponent, computed, ref, watch } from 'vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormDatePicker from '@/components/forms/FormDatePicker.vue';
@@ -156,7 +157,7 @@ function issue(field) {
                 maxlength="30" :autocomplete="field.autocomplete" @update:model-value="set(field.key, $event)" />
             <FormDatePicker v-else-if="field.type === 'date'" :model-value="model[field.key]" :min="field.minFrom ? model[field.minFrom] : undefined"
                 @update:model-value="set(field.key, $event)" />
-            <FormCheckbox v-else-if="field.type === 'checkbox'" :model-value="Boolean(model[field.key])"
+            <FormCheckbox :icon="fieldIcon(field.key)" v-else-if="field.type === 'checkbox'" :model-value="Boolean(model[field.key])"
                 :label="field.labelKey ? languageStore.text(field.labelKey) : field.label"
                 @update:model-value="set(field.key, $event)" />
             <FormSelect v-else-if="['choices', 'reference', 'managed-language'].includes(field.type)"

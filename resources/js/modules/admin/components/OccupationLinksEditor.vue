@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiCard from '@/components/ui/UiCard.vue';
+import UiForm from '@/components/forms/UiForm.vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 import { FormField, FormMultiSelect, FormSelect } from '@/components/forms';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -124,16 +126,16 @@ async function save() {
 </script>
 
 <template>
-    <section class="ui-surface space-y-4 p-5">
-        <UiButton type="button" variant="secondary" :aria-expanded="enabled" :disabled="saving || dirty" @click="enabled = !enabled">
+    <UiCard variant="surface" class="space-y-4 p-5">
+        <UiButton icon="link" type="button" variant="secondary" :aria-expanded="enabled" :disabled="saving || dirty" @click="enabled = !enabled">
             {{ t('admin.references.occupationLinks.title') }}
         </UiButton>
-        <form v-if="enabled" class="grid gap-3" @submit.prevent="save">
-            <FormField id="occupation-link-kind" :label="t('admin.references.occupationLinks.kind')" :disabled="saving || dirty">
+        <UiForm v-if="enabled" class="grid gap-3" @submit="save">
+            <FormField icon="category" id="occupation-link-kind" :label="t('admin.references.occupationLinks.kind')" :disabled="saving || dirty">
                 <FormSelect v-model="kind" :options="kinds.map(({ value, label }) => ({ value, label: t(label) }))" :clearable="false" />
             </FormField>
             <p v-if="loading" role="status">{{ t('components.loading') }}</p>
-            <FormField v-if="revision" id="occupation-link-targets" :label="t('admin.references.occupationLinks.targets')" :disabled="saving">
+            <FormField icon="link" v-if="revision" id="occupation-link-targets" :label="t('admin.references.occupationLinks.targets')" :disabled="saving">
                 <FormMultiSelect :model-value="selected" :options="choices" :filter="false" :options-loading="searching"
                     maxlength="100" aria-autocomplete="list" @search="query = $event" @update:model-value="choose">
                     <template #option="{ option }">{{ option.label }}</template>
@@ -143,10 +145,10 @@ async function save() {
             <p v-if="failure" role="alert" class="text-danger">{{ failure }}</p>
             <p v-if="saved" role="status">{{ t('admin.references.occupationLinks.saved') }}</p>
             <div class="flex flex-wrap gap-2">
-                <UiButton v-if="revision" type="submit" :disabled="!dirty || saving" :loading="saving">{{ t('admin.references.occupationLinks.save') }}</UiButton>
-                <UiButton v-if="dirty" type="button" variant="secondary" :disabled="saving" @click="choose(original)">{{ t('editor.cancel') }}</UiButton>
-                <UiButton v-if="failure || lookupFailed" type="button" variant="secondary" :disabled="dirty || saving" @click="revisionRequest++">{{ t('common.retry') }}</UiButton>
+                <UiButton icon="save" v-if="revision" type="submit" :disabled="!dirty || saving" :loading="saving">{{ t('admin.references.occupationLinks.save') }}</UiButton>
+                <UiButton icon="close" v-if="dirty" type="button" variant="secondary" :disabled="saving" @click="choose(original)">{{ t('editor.cancel') }}</UiButton>
+                <UiButton icon="refresh" v-if="failure || lookupFailed" type="button" variant="secondary" :disabled="dirty || saving" @click="revisionRequest++">{{ t('common.retry') }}</UiButton>
             </div>
-        </form>
-    </section>
+        </UiForm>
+    </UiCard>
 </template>

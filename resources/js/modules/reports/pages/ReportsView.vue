@@ -1,7 +1,13 @@
 <script setup>
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiButton from '@/components/ui/UiButton.vue';
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { ExportFormat, RecruitmentMetric, RecruitmentReportGroup } from '@/generated/enums';
 import { FormCheckbox, FormDatePicker, FormField, FormSelect } from '@/components/forms';
-import { loadRecruitmentReport } from '@/modules/reports/api';
+import { loadRecruitmentReport, recruitmentReportUrl } from '@/modules/reports/api';
 import { useLanguageStore } from '@/stores/language';
 import { computed, reactive, ref } from 'vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
@@ -9,8 +15,8 @@ import OperationNotice from '../../../components/feedback/OperationNotice.vue';
 import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
 import { panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
 
-const { data, loading, error, errorState, load, params } = useWorkspaceData('/analytics');
-const { data: jobs } = useWorkspaceData('/jobs', { filters: () => ({ per_page: 50 }) });
+const { data, loading, error, errorState, load, params } = useWorkspaceData(apiRoutes.audienceEmployerAnalytics());
+const { data: jobs } = useWorkspaceData(apiRoutes.audienceEmployerJobsIndex(), { filters: () => ({ per_page: 50 }) });
 const { saving, notice, problem, submit } = useOperation();
 const draft = reactive({ from: '', to: '', job_id: '', group: RecruitmentReportGroup.Summary });
 const groupMetrics = [RecruitmentMetric.Applications, RecruitmentMetric.Hires, RecruitmentMetric.Rejections];
@@ -42,7 +48,7 @@ function query(format) {
 }
 
 function download(format) {
-    return '/api/v1/employer/reports?' + query(format).toString();
+    return recruitmentReportUrl(query(format));
 }
 
 function preview() {
@@ -66,32 +72,32 @@ function preview() {
   <PageHeader :title="uiText('employer.ui.report-builder')" :description="uiText('employer.reports.intro')" />
   <WorkspaceStatus layout="form" :loading="loading" :error="error" :error-state="errorState" @retry="load">
     <div v-if="data" class="grid items-start gap-5 xl:layout-report-editor">
-      <form :class="panel" class="space-y-4" @submit.prevent="preview">
+      <UiForm :class="panel" class="space-y-4" @submit="preview">
         <div class="grid gap-3 sm:grid-cols-2">
-          <FormField :label="uiText('employer.ui.applications-from')"><FormDatePicker v-model="draft.from" /></FormField>
-          <FormField :label="uiText('employer.ui.applications-through')"><FormDatePicker v-model="draft.to" /></FormField>
+          <FormField icon="calendar" :label="uiText('employer.ui.applications-from')"><FormDatePicker v-model="draft.from" /></FormField>
+          <FormField icon="calendar" :label="uiText('employer.ui.applications-through')"><FormDatePicker v-model="draft.to" /></FormField>
         </div>
-        <FormField :label="uiText('common.ui.vacancy')">
+        <FormField icon="jobs" :label="uiText('common.ui.vacancy')">
           <FormSelect v-model="draft.job_id" :options="jobOptions" :placeholder="uiText('employer.ui.all-vacancies')" />
         </FormField>
-        <FormField :label="uiText('employer.ui.group-by')">
+        <FormField icon="category" :label="uiText('employer.ui.group-by')">
           <FormSelect v-model="draft.group" :options="groupOptions" />
         </FormField>
         <fieldset class="grid gap-2 sm:grid-cols-2">
-          <legend class="mb-2 text-sm font-semibold">{{ uiText('employer.ui.metrics') }}</legend>
-          <FormCheckbox v-for="[key, label] in allowed" :key="key" v-model="chosen" class="mt-1" :value="key" :label="label" />
+          <legend class="mb-2 text-sm font-semibold"><UiIcon name="statistics" class="me-1" decorative /> {{ uiText('employer.ui.metrics') }}</legend>
+          <FormCheckbox icon="statistics" v-for="[key, label] in allowed" :key="key" v-model="chosen" class="mt-1" :value="key" :label="label" />
         </fieldset>
         <OperationNotice :notice="notice" :problem="problem" />
         <div class="flex flex-wrap gap-2">
-          <button type="submit" :class="primaryButton" :disabled="saving || !selected.length">{{ uiText('common.ui.preview') }}</button>
+          <UiButton type="submit" :class="primaryButton" :disabled="saving || !selected.length"><UiIcon name="view" size="inline" /> {{ uiText('common.ui.preview') }}</UiButton>
           <template v-if="selected.length">
-            <a v-for="format in formats" :key="format.value" :href="download(format.value)" :class="secondaryButton" download>{{ uiText('employer.ui.export-value1', undefined, { value1: uiText(format.labelKey) }) }}</a>
+            <UiButton icon="download" variant="secondary" v-for="format in formats" :key="format.value" :href="download(format.value)" :class="secondaryButton" download>{{ uiText('employer.ui.export-value1', undefined, { value1: uiText(format.labelKey) }) }}</UiButton>
           </template>
         </div>
-      </form>
+      </UiForm>
 
       <div :class="panel" class="overflow-x-auto">
-        <h2 class="font-semibold">{{ uiText('employer.ui.report-preview') }}</h2>
+        <UiHeading as="h2" class="font-semibold">{{ uiText('employer.ui.report-preview') }}</UiHeading>
         <table v-if="rows.length" class="mt-3 w-full divide-y divide-subtle text-left text-sm">
           <thead><tr><th v-for="(header, index) in headers" :key="index" scope="col" class="p-2">{{ header.labelKey ? uiText(header.labelKey) : header.label }}</th></tr></thead>
           <tbody class="divide-y divide-subtle">

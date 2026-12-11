@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiForm from '@/components/forms/UiForm.vue';
 import { ScreeningQuestionType } from '@/generated/enums';
 import { computed, onScopeDispose, ref, useId, watch } from 'vue';
 import { submitApplication } from '@/modules/jobs/api/candidateJobs';
@@ -175,7 +176,7 @@ async function submit() {
 
 <template>
     <UiModal v-model:open="open" :title="t('jobs.application.dialogTitle')" :close-label="t('common.ui.close')" :busy="busy" size="lg">
-        <form class="grid gap-5" data-test="apply-form" @submit.prevent="submit">
+        <UiForm class="grid gap-5" data-test="apply-form" @submit="submit">
             <section class="grid gap-2 rounded-md border border-subtle bg-canvas p-4 text-sm">
                 <h3 data-autofocus tabindex="-1" class="wrap-anywhere font-semibold">
                     {{ job.title }} · {{ job.company?.name }}
@@ -195,13 +196,13 @@ async function submit() {
 
             <FormField :id="confirmationId" name="confirmation" :error="errors.confirmation"
                 :description="t('jobs.application.disclosure', undefined, { company: job.company.name })" required :disabled="busy">
-                <FormCheckbox v-model="confirmed" :label="t('jobs.application.confirmation')" />
+                <FormCheckbox icon="confirm" v-model="confirmed" :label="t('jobs.application.confirmation')" />
             </FormField>
             <UiProgress v-if="uploadProgress.active.value" :value="uploadProgress.percent.value" :label="t('resumes.library.uploading')" show-value />
             <div class="flex flex-wrap justify-end gap-3">
-                <UiButton variant="secondary" :disabled="busy" @click="open = false">{{ t('editor.cancel') }}</UiButton>
-                <UiButton type="submit" :disabled="busy" :loading="busy && !uploadProgress.active.value" data-test="send-application">{{ t(busy ? 'jobs.ui.submitting' : 'jobs.ui.submit-application') }}</UiButton>
+                <UiButton icon="close" variant="secondary" :disabled="busy" @click="open = false">{{ t('editor.cancel') }}</UiButton>
+                <UiButton icon="send" type="submit" :disabled="busy" :loading="busy && !uploadProgress.active.value" data-test="send-application">{{ t(busy ? 'jobs.ui.submitting' : 'jobs.ui.submit-application') }}</UiButton>
             </div>
-        </form>
+        </UiForm>
     </UiModal>
 </template>

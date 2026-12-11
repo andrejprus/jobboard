@@ -116,9 +116,9 @@ describe('frontend sources', () => {
 });
 
 describe('Tailwind v4 setup', () => {
-    const css = fs.readFileSync(path.join(ROOT, 'resources/css/app.css'), 'utf8');
+    const css = compile(path.join(ROOT, 'resources/scss/app.scss')).css;
 
-    it('regression: app.css loads the forms and typography plugins and no template uses removed v3 classes', async () => {
+    it('regression: the SCSS entry loads the forms and typography plugins and no template uses removed v3 classes', async () => {
         expect(css).toContain("@import 'tailwindcss' source(none);");
         expect(css).toContain("@plugin '@tailwindcss/forms';");
         expect(css).toContain("@plugin '@tailwindcss/typography';");
@@ -128,7 +128,7 @@ describe('Tailwind v4 setup', () => {
 
         // Tailwind's own compiler: `prose` (typography) and `ring-black/5` exist, `ring-opacity-5` does not
         const twn = await import(pathToFileURL(path.join(ROOT, 'node_modules/@tailwindcss/node/dist/index.mjs')).href);
-        const ds = await twn.__unstable__loadDesignSystem(css, { base: path.join(ROOT, 'resources/css') });
+        const ds = await twn.__unstable__loadDesignSystem(css, { base: path.join(ROOT, 'resources/scss') });
         const [prose, ringBlack, ringOpacity] = ds.candidatesToCss(['prose', 'ring-black/5', 'ring-opacity-5']);
         expect(prose).toContain('--tw-prose-body');
         expect(ringBlack).toBeTruthy();
@@ -137,7 +137,7 @@ describe('Tailwind v4 setup', () => {
 
     it('the forms plugin styles bordered inputs and semantic base styles are present', async () => {
         const twn = await import(pathToFileURL(path.join(ROOT, 'node_modules/@tailwindcss/node/dist/index.mjs')).href);
-        const compiler = await twn.compile(css, { base: path.join(ROOT, 'resources/css'), onDependency: () => {} });
+        const compiler = await twn.compile(css, { base: path.join(ROOT, 'resources/scss'), onDependency: () => {} });
         const out = compiler.build(['border-gray-300', 'rounded-md']);
         // @tailwindcss/forms gives text inputs a border, so `border-gray-300 rounded-md` inputs are no longer borderless
         expect(out).toMatch(/\[type=['"]?text['"]?\][^{]*\{[^}]*border-width:\s*1px/);

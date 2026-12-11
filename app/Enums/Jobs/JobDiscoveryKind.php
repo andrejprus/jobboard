@@ -19,6 +19,13 @@ enum JobDiscoveryKind: string
         };
     }
 
+    public function pagePath(?int $entry = null): string
+    {
+        $route = $this->belongsToGeography() ? 'web.discovery.geography' : 'web.discovery.taxonomy';
+
+        return route($route, $entry === null ? [] : ['kind' => $this->value, 'entry' => $entry], absolute: false);
+    }
+
     public function childKind(): ?self
     {
         return match ($this) {

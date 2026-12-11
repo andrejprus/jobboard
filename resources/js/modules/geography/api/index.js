@@ -1,41 +1,62 @@
+import * as apiRoutes from '@/generated/apiRoutes';
 import api from '@/api/client';
 
-const prefix = (scope) => scope === 'admin' ? '/v1/admin/geography' : '/v1';
-const countryPath = (code) => `/countries/${encodeURIComponent(code)}`;
-const regionPath = (id) => `/regions/${encodeURIComponent(id)}`;
+const routes = {
+    public: {
+        countries: apiRoutes.geographyCountries,
+        regions: apiRoutes.geographyRegions,
+        regionCities: apiRoutes.geographyRegionCities,
+        countryCities: apiRoutes.geographyCountryCities,
+        search: apiRoutes.geographySearch,
+        country: apiRoutes.geographyCountry,
+        region: apiRoutes.geographyRegion,
+        city: apiRoutes.geographyCity,
+    },
+    admin: {
+        countries: apiRoutes.audienceAdminGeographyCountries,
+        regions: apiRoutes.audienceAdminGeographyRegions,
+        regionCities: apiRoutes.audienceAdminGeographyRegionCities,
+        countryCities: apiRoutes.audienceAdminGeographyCountryCities,
+        search: apiRoutes.audienceAdminGeographySearch,
+        country: apiRoutes.audienceAdminGeographyCountry,
+        region: apiRoutes.audienceAdminGeographyRegion,
+        city: apiRoutes.audienceAdminGeographyCity,
+    },
+};
 
-export function geographyPath(kind, { country, region } = {}) {
-    if (kind === 'countries') return '/countries';
-    if (kind === 'regions') return country ? `${countryPath(country)}/regions` : null;
+export function geographyPath(kind, { country, region } = {}, scope = 'public') {
+    const route = routes[scope];
+    if (kind === 'countries') return route.countries();
+    if (kind === 'regions') return country ? route.regions(country) : null;
     if (kind === 'cities') {
-        if (region) return `${regionPath(region)}/cities`;
-        return country ? `${countryPath(country)}/cities` : null;
+        if (region) return route.regionCities(region);
+        return country ? route.countryCities(country) : null;
     }
-    return '/locations/search';
+    return route.search();
 }
 
-export function geographyDetail(kind, key) {
-    return key ? `/${kind}/${encodeURIComponent(key)}` : null;
+export function geographyDetail(kind, key, scope = 'public') {
+    const route = routes[scope];
+    const detail = { countries: route.country, regions: route.region, cities: route.city };
+    return key ? detail[kind](key) : null;
 }
 
 /**
  * @template T
- * @param {string} scope
  * @param {string} path
  * @param {import('@/api/client').RequestOptions} [config]
  * @returns {Promise<T>}
  */
-export async function fetchGeography(scope, path, config) {
-    const { data } = await api.get(`${prefix(scope)}${path}`, config);
+export async function fetchGeography(path, config) {
+    const { data } = await api.get(path, config);
     return /** @type {T} */ (data);
 }
 
 export function saveGeography(kind, id, fields) {
-    const path = `${prefix('admin')}/${kind}`;
-    return id ? api.patch(`${path}/${id}`, fields) : api.post(path, fields);
+    return id ? api.patch(apiRoutes.audienceAdminGeographyUpdate(kind, id), fields) : api.post(apiRoutes.audienceAdminGeographyStore(kind), fields);
 }
 
 export async function exportGeography(country) {
-    const result = await api.get(`${prefix('admin')}/export`, { params: { country }, responseType: 'blob' });
+    const result = await api.get(apiRoutes.audienceAdminGeographyExport(), { params: { country }, responseType: 'blob' });
     return result.data;
 }

@@ -21,7 +21,7 @@ final class VerificationController
     {
         $verification->verify($id, $hash);
 
-        return redirect('/email/verified')->with('identity_email_verified', true)
+        return redirect()->route('web.email.verified')->with('identity_email_verified', true)
             ->header('Referrer-Policy', 'no-referrer')->header('Cache-Control', 'no-store');
     }
 }

@@ -1,3 +1,4 @@
+import * as apiRoutes from '@/generated/apiRoutes';
 import api from '@/api/client';
 
 interface IdentityAccount {
@@ -10,13 +11,22 @@ interface IdentityAccount {
 
 type AccountAction = 'login' | 'register/candidate' | 'register/employer' | 'forgot-password' | 'reset-password' | 'verification/send';
 
+const actions = {
+    login: apiRoutes.authLogin,
+    'register/candidate': apiRoutes.authRegisterCandidate,
+    'register/employer': apiRoutes.authRegisterEmployer,
+    'forgot-password': apiRoutes.authPasswordRequest,
+    'reset-password': apiRoutes.authPasswordUpdate,
+    'verification/send': apiRoutes.authVerificationSend,
+};
+
 export const sessionApi = {
-    current: () => api.get<IdentityAccount>('/user'),
+    current: () => api.get<IdentityAccount>(apiRoutes.legacyAuthUser()),
     async submit(path: AccountAction, data?: unknown) {
         await sessionApi.csrf();
-        return api.post<{ user?: IdentityAccount; message?: string }>(`/v1/auth/${path}`, data);
+        return api.post<{ user?: IdentityAccount; message?: string }>(actions[path](), data);
     },
-    csrf: () => api.get('/sanctum/csrf-cookie', { baseURL: '' }),
-    signOut: () => api.post('/v1/auth/logout'),
-    chooseLocale: (locale: string) => api.patch('/v1/auth/preferences/language', { preferred_locale: locale }),
+    csrf: () => api.get(apiRoutes.sanctumCsrfCookie(), { baseURL: '' }),
+    signOut: () => api.post(apiRoutes.authLogout()),
+    chooseLocale: (locale: string) => api.patch(apiRoutes.authPreferencesLanguage(), { preferred_locale: locale }),
 };

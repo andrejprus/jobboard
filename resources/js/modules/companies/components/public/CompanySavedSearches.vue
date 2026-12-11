@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiForm from '@/components/forms/UiForm.vue';
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { deleteCompanySearch, listCompanySearches, saveCompanySearch } from '../../api/companySearches';
@@ -85,16 +86,16 @@ function apply(search: SavedCompanySearch) {
     <UiButton icon="favorites" variant="secondary" @click="open = true">{{ t('company.directory.savedSearches') }}</UiButton>
     <UiModal v-model:open="open" :title="t('company.directory.savedSearches')" :close-label="t('common.ui.close')" :busy="busy">
         <div v-if="candidate" class="space-y-4">
-            <form class="space-y-3" @submit.prevent="save">
-                <FormField id="saved-company-search-title" :label="t('candidate.ui.name-this-search')" :error="titleError" required>
+            <UiForm class="space-y-3" @submit="save">
+                <FormField icon="search" id="saved-company-search-title" :label="t('candidate.ui.name-this-search')" :error="titleError" required>
                     <FormInput v-model="title" maxlength="100" />
                 </FormField>
                 <UiButton type="submit" icon="save" :disabled="!title.trim()" :loading="busy">{{ t('candidate.ui.save-search') }}</UiButton>
-            </form>
+            </UiForm>
             <p v-if="failure" role="alert" class="text-sm text-danger">{{ failure }}</p>
             <ul v-if="rows.length" class="divide-y divide-subtle">
                 <li v-for="row in rows" :key="row.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
-                    <UiButton variant="ghost" class="min-w-0 wrap-anywhere" :disabled="busy" @click="apply(row)">{{ row.title }}</UiButton>
+                    <UiButton icon="search" variant="ghost" class="min-w-0 wrap-anywhere" :disabled="busy" @click="apply(row)">{{ row.title }}</UiButton>
                     <UiButton variant="secondary" icon="delete" :aria-label="t('common.ui.remove') + ' · ' + row.title"
                         :disabled="busy" @click="remove(row.id)"><span class="sr-only">{{ t('common.ui.remove') }}</span></UiButton>
                 </li>

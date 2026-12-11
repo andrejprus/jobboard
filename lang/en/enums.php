@@ -15,7 +15,7 @@ return [
         'translation_manager' => ['label' => 'Translation manager'],
     ],
     'application_method' => [
-        'internal' => ['label' => 'Apply on JobBoard'],
+        'internal' => ['label' => 'Apply on {appName}'],
         'external' => ['label' => 'External application page'],
     ],
     'application_status' => [
@@ -29,7 +29,7 @@ return [
         'offer_accepted' => ['label' => 'Offer accepted'],
         'hired' => ['label' => 'Hired'],
         'rejected' => ['label' => 'Rejected'],
-        'closed' => ['label' => 'Job closed'],
+        'closed' => ['label' => 'Application closed'],
         'withdrawn' => ['label' => 'Withdrawn'],
     ],
     'cabinet' => [
@@ -57,7 +57,7 @@ return [
         'hired' => ['label' => 'Hired'],
         'rejected' => ['label' => 'Rejected'],
         'withdrawn' => ['label' => 'Withdrawn'],
-        'closed' => ['label' => 'Job closed'],
+        'closed' => ['label' => 'Application closed'],
     ],
     'candidate_search_mode' => [
         'keyword' => ['label' => 'Keywords'],

@@ -1,4 +1,6 @@
 <script setup>
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
 import { ApplicationStatus } from '@/generated/enums';
 import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -99,10 +101,10 @@ async function withdraw() {
 
 <template>
     <PageHeader :title="t('navigation.candidate.applications')" :description="t('applications.history.intro')">
-        <template #actions><RouterLink to="/candidate/jobs" :class="button">{{ t('navigation.candidate.jobs') }}</RouterLink></template>
+        <template #actions><UiButton icon="jobs" variant="secondary" :to="{ name: 'candidate.jobs' }" :class="button">{{ t('navigation.candidate.jobs') }}</UiButton></template>
     </PageHeader>
     <div ref="filters" role="group" :aria-label="t('applications.history.filters')" tabindex="-1" class="mb-4 flex flex-wrap gap-2">
-        <UiButton v-for="option in groups" :key="option.key"
+        <UiButton icon="category" v-for="option in groups" :key="option.key"
             :variant="group === option.key && !applicationId && !jobId ? 'primary' : 'secondary'"
             :aria-pressed="group === option.key && !applicationId && !jobId" @click="selectGroup(option.key)">
             {{ t(option.label) }}
@@ -118,26 +120,24 @@ async function withdraw() {
         <li v-for="application in data" :key="application.id" :class="card" data-test="candidate-application">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div class="min-w-0 wrap-anywhere">
-                    <h2 :id="`application-${application.id}-heading`" class="font-semibold text-strong" tabindex="-1">
+                    <UiHeading as="h2" :id="`application-${application.id}-heading`" class="font-semibold text-strong" tabindex="-1">
                         <RouterLink v-if="application.job && application.job_available !== false" :to="{ name: 'job-details', params: { slug: application.job.slug } }" :class="link">
                             {{ application.job.title }}
                         </RouterLink>
                         <template v-else>{{ application.job?.title ?? t('common.ui.vacancy-unavailable') }}</template>
-                    </h2>
+                    </UiHeading>
                     <p v-if="application.job?.company?.name" class="mt-1 text-sm text-secondary">{{ application.job.company.name }}</p>
                 </div>
                 <UiStatusBadge :status="candidateApplicationStatus(application)" :label="statusLabel(candidateApplicationStatus(application))" />
             </div>
 
             <dl class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-secondary">
-                <div v-if="application.created_at">
-                    <dt class="font-medium text-strong">{{ t('applications.history.submittedAt') }}</dt>
-                    <dd><time :datetime="application.created_at">{{ moment(application.created_at) }}</time></dd>
-                </div>
-                <div v-if="application.updated_at">
-                    <dt class="font-medium text-strong">{{ t('applications.history.updatedAt') }}</dt>
-                    <dd><time :datetime="application.updated_at">{{ moment(application.updated_at) }}</time></dd>
-                </div>
+                <UiDescriptionItem v-if="application.created_at" icon="calendar" :label="t('applications.history.submittedAt')" term-class="font-medium text-strong">
+                    <time :datetime="application.created_at">{{ moment(application.created_at) }}</time>
+                </UiDescriptionItem>
+                <UiDescriptionItem v-if="application.updated_at" icon="calendar" :label="t('applications.history.updatedAt')" term-class="font-medium text-strong">
+                    <time :datetime="application.updated_at">{{ moment(application.updated_at) }}</time>
+                </UiDescriptionItem>
             </dl>
 
             <details class="mt-4 rounded-md bg-canvas p-3 text-sm" @toggle="toggleDetails(application.id, $event)">
@@ -145,11 +145,11 @@ async function withdraw() {
                 <CandidateApplicationDetails v-if="openDetails.has(application.id)" :application="application" />
             </details>
             <div class="mt-3 flex flex-wrap gap-2">
-                <UiButton variant="secondary" :aria-expanded="openOffers === application.id" :aria-controls="`offers-${application.id}`"
+                <UiButton icon="view" variant="secondary" :aria-expanded="openOffers === application.id" :aria-controls="`offers-${application.id}`"
                     @click="openOffers = openOffers === application.id ? null : application.id">
                     {{ t('offers.heading') }}
                 </UiButton>
-                <UiButton v-if="application.can_withdraw" variant="secondary" :disabled="saving" @click="confirmWithdrawal(application)">
+                <UiButton icon="reject" v-if="application.can_withdraw" variant="secondary" :disabled="saving" @click="confirmWithdrawal(application)">
                     {{ t('applications.ui.withdraw-application') }}
                 </UiButton>
             </div>

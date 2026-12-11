@@ -1,4 +1,5 @@
 <script setup>
+import UiButton from '@/components/ui/UiButton.vue';
 import { computed, nextTick, ref, useAttrs, watch, watchEffect } from 'vue';
 import { EditorContent, useEditor } from '@tiptap/vue-3';
 import StarterKit from '@tiptap/starter-kit';
@@ -214,33 +215,34 @@ defineExpose({ editor, focus: () => editor.value?.commands.focus() });
     <div class="form-stack">
         <div class="form-actions" role="group" :aria-label="toolbarLabel ?? t('toolbar')">
             <slot name="toolbar" :editor="editor" :disabled="locked">
-                <button v-for="action in actionState" :key="action.labelKey" type="button" class="form-action"
+                <UiButton unstyled v-for="action in actionState" :key="action.labelKey" type="button" class="form-action"
                     :aria-pressed="action.pressed" :disabled="locked || !action.enabled"
                     @mousedown.prevent @click="apply(action)">
                     <UiIcon :name="action.icon" />
                     <span class="min-w-0">{{ t(action.labelKey) }}</span>
-                </button>
-                <button ref="linkButton" type="button" class="form-action" :disabled="locked || !editor" :aria-expanded="showingLink"
+                </UiButton>
+                <UiButton unstyled :ref="el => { linkButton = el && '$el' in el ? el.$el : null }" type="button" class="form-action" :disabled="locked || !editor" :aria-expanded="showingLink"
                     :aria-controls="showingLink ? `${id}-link` : undefined" @mousedown.prevent @click="beginLink">
                     <UiIcon name="link" />
                     <span class="min-w-0">{{ linkActive ? t('editLink') : t('addLink') }}</span>
-                </button>
+                </UiButton>
             </slot>
             <FormClearButton v-if="clearable && !locked && !empty" class="ms-auto" @click="clear" />
         </div>
 
         <div v-if="showingLink" :id="`${id}-link`" class="form-stack" @keydown.esc.stop.prevent="cancelLink">
-            <FormField :id="`${id}-link-url`" name="" :label="t('address')" :error="linkError ? t('invalidUrl') : undefined">
+            <FormField icon="link" :id="`${id}-link-url`" name="" :label="t('address')" :error="linkError ? t('invalidUrl') : undefined">
                 <FormInput ref="linkInput" v-model="linkValue" type="url" :disabled="locked" @keydown.enter.prevent="saveLink" />
             </FormField>
             <div class="form-actions">
-                <button type="button" class="form-action form-action-primary" :disabled="locked" @click="saveLink">{{ t('apply') }}</button>
-                <button v-if="linkActive" type="button" class="form-action" :disabled="locked" @click="removeLink">{{ t('remove') }}</button>
-                <button type="button" class="form-action" @click="cancelLink">{{ t('cancel') }}</button>
+                <UiButton type="button" class="form-action form-action-primary" :disabled="locked" @click="saveLink"><UiIcon name="confirm" size="inline" /> {{ t('apply') }}</UiButton>
+                <UiButton unstyled v-if="linkActive" type="button" class="form-action" :disabled="locked" @click="removeLink"><UiIcon name="delete" size="inline" /> {{ t('remove') }}</UiButton>
+                <UiButton unstyled type="button" class="form-action" @click="cancelLink"><UiIcon name="close" size="inline" /> {{ t('cancel') }}</UiButton>
             </div>
         </div>
 
         <div class="relative">
+            <UiIcon v-if="!control.labelId?.value" :name="icon ?? 'document'" class="text-muted" decorative />
             <span v-if="placeholder" :id="`${id}-placeholder`" :class="empty ? 'pointer-events-none absolute start-3 top-2 form-hint' : 'form-visually-hidden'">{{ placeholder }}</span>
             <EditorContent :editor="editor" />
         </div>

@@ -34,7 +34,7 @@ final class CompanyDocumentFactory extends Factory
     public function configure(): static
     {
         return $this->afterCreating(function (CompanyDocument $document): void {
-            $bytes = DemoMediaFiles::pdf($document->title, 'JobBoard', 'Illustrative document for the employer workspace.');
+            $bytes = DemoMediaFiles::pdf($document->title, (string) config('app.name'), 'Illustrative document for the employer workspace.');
             if (! Storage::disk('local')->put($document->path, $bytes)) {
                 throw new RuntimeException('Unable to write the test company document.');
             }

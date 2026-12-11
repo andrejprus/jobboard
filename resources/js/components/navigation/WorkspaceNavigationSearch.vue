@@ -216,7 +216,7 @@ onUnmounted(() => {
       <template v-if="searchFailed" #feedback>
         <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-secondary">
           <span role="status">{{ t('components.command.entitySearchError') }}</span>
-          <UiButton variant="ghost" size="sm" @click="retryEntitySearch">{{ t('jobs.search.retry') }}</UiButton>
+          <UiButton icon="refresh" variant="ghost" size="sm" @click="retryEntitySearch">{{ t('jobs.search.retry') }}</UiButton>
         </div>
       </template>
       <template v-if="preferenceKey" #footer="{ current }">

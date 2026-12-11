@@ -1,4 +1,10 @@
 <script setup>
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
+import UiCard from '@/components/ui/UiCard.vue';
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import { pagePath } from '../../../router/pagePath.ts';
+import UiHeading from '@/components/ui/UiHeading.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { onScopeDispose, ref, watch } from 'vue';
 import { useOperation, useWorkspaceData } from '@/composables/employerWorkspace';
@@ -27,7 +33,7 @@ const listCandidates = ref([]);
 const result = ref('');
 const { saving, problem, notice, submit } = useOperation();
 const { data: lists, meta, params, scoped, loading, error, errorState, load } = useWorkspaceData(
-    () => saveOpen.value ? '/candidate-lists' : null,
+    () => saveOpen.value ? apiRoutes.audienceEmployerCandidateListsIndex() : null,
     { filters: () => ({ page: listPage.value }) },
 );
 let lookup;
@@ -89,7 +95,7 @@ onScopeDispose(() => lookup?.abort());
 <template>
   <div class="flex flex-wrap items-center gap-2">
     <span v-if="ids.length" role="status" class="text-sm text-secondary">{{ t('candidate.search.selected', undefined, { count: ids.length }) }}</span>
-    <UiButton variant="secondary" :disabled="ids.length < 2" @click="compare">{{ t('candidate.search.compare') }}</UiButton>
+    <UiButton icon="comparison" variant="secondary" :disabled="ids.length < 2" @click="compare">{{ t('candidate.search.compare') }}</UiButton>
     <UiButton icon="add" variant="secondary" :disabled="!ids.length" @click="openLists()">{{ t('candidate.search.addToList') }}</UiButton>
     <OperationNotice :notice="result" />
   </div>
@@ -98,24 +104,35 @@ onScopeDispose(() => lookup?.abort());
     <WorkspaceStatus :loading="comparing" :error="comparisonError" @retry="compare">
       <p v-if="compared.length < ids.length" class="mb-3 text-sm text-secondary" role="status">{{ t('candidate.search.selectionUnavailable') }}</p>
       <div v-if="compared.length" class="grid gap-3" :class="{ 'md:grid-cols-2': compared.length > 1 }">
-        <article v-for="candidate in compared" :key="candidate.id" class="ui-surface ui-section-flow wrap-anywhere p-4">
-          <h3 class="flex items-center gap-2 font-semibold text-strong">
+        <UiCard variant="surface" as="article" v-for="candidate in compared" :key="candidate.id" class="ui-section-flow wrap-anywhere p-4">
+          <UiHeading as="h3" class="flex items-center gap-2 font-semibold text-strong">
             <UiAvatar :name="candidate.name" :src="candidate.profile?.avatar_url ?? candidate.profile?.avatar ?? candidate.avatar_url" :size="48" decorative />
-            <RouterLink :to="scoped('/employer/candidates/' + candidate.id)" class="text-info hover:underline">{{ candidate.name }}</RouterLink>
-          </h3>
+            <RouterLink :to="scoped(pagePath('employer.candidate-detail', { id: candidate.id }))" class="text-info hover:underline">{{ candidate.name }}</RouterLink>
+          </UiHeading>
           <dl class="grid gap-2 text-sm">
-            <div v-if="candidate.profile?.headline"><dt class="font-medium text-strong"><UiIcon name="document" class="me-1" decorative /> {{ t('candidate.profile.headline') }}</dt><dd class="text-secondary">{{ candidate.profile.headline }}</dd></div>
-            <div v-if="candidate.profile?.profession"><dt class="font-medium text-strong"><UiIcon name="jobs" class="me-1" decorative /> {{ t('candidate.search.profession') }}</dt><dd class="text-secondary">{{ candidate.profile.profession }}</dd></div>
-            <div v-if="candidate.profile?.specialization"><dt class="font-medium text-strong"><UiIcon name="jobs" class="me-1" decorative /> {{ t('candidate.profile.specialization') }}</dt><dd class="text-secondary">{{ candidate.profile.specialization }}</dd></div>
-            <div v-if="candidate.profile?.qualification"><dt class="font-medium text-strong"><UiIcon name="skills" class="me-1" decorative /> {{ t('candidate.search.qualification') }}</dt><dd class="text-secondary">{{ candidate.profile.qualification }}</dd></div>
-            <div v-if="candidate.profile?.experience_years != null"><dt class="font-medium text-strong"><UiIcon name="calendar" class="me-1" decorative /> {{ t('candidate.profile.yearsOfExperience') }}</dt><dd class="text-secondary">{{ candidate.profile.experience_years }}</dd></div>
-            <div v-if="candidate.profile?.city || candidate.profile?.country">
-              <dt class="font-medium text-strong">{{ t('common.ui.location') }}</dt>
-              <dd class="text-secondary"><UiFlagLabel :code="candidate.country_code ?? candidate.profile.country" :label="[candidate.profile.city, candidate.profile.country].filter(Boolean).join(', ')" /></dd>
-            </div>
-            <div v-if="candidate.skills?.length"><dt class="font-medium text-strong">{{ t('components.ui.professional-skills') }}</dt><dd class="text-secondary">{{ candidate.skills.map(({ name }) => name).join(', ') }}</dd></div>
+            <UiDescriptionItem v-if="candidate.profile?.headline" icon="document" :label="t('candidate.profile.headline')" term-class="font-medium text-strong" value-class="text-secondary">
+                {{ candidate.profile.headline }}
+            </UiDescriptionItem>
+            <UiDescriptionItem v-if="candidate.profile?.profession" icon="jobs" :label="t('candidate.search.profession')" term-class="font-medium text-strong" value-class="text-secondary">
+                {{ candidate.profile.profession }}
+            </UiDescriptionItem>
+            <UiDescriptionItem v-if="candidate.profile?.specialization" icon="jobs" :label="t('candidate.profile.specialization')" term-class="font-medium text-strong" value-class="text-secondary">
+                {{ candidate.profile.specialization }}
+            </UiDescriptionItem>
+            <UiDescriptionItem v-if="candidate.profile?.qualification" icon="skills" :label="t('candidate.search.qualification')" term-class="font-medium text-strong" value-class="text-secondary">
+                {{ candidate.profile.qualification }}
+            </UiDescriptionItem>
+            <UiDescriptionItem v-if="candidate.profile?.experience_years != null" icon="calendar" :label="t('candidate.profile.yearsOfExperience')" term-class="font-medium text-strong" value-class="text-secondary">
+                {{ candidate.profile.experience_years }}
+            </UiDescriptionItem>
+            <UiDescriptionItem v-if="candidate.profile?.city || candidate.profile?.country" icon="location" :label="t('common.ui.location')" term-class="font-medium text-strong" value-class="text-secondary">
+                <UiFlagLabel :code="candidate.country_code ?? candidate.profile.country" :label="[candidate.profile.city, candidate.profile.country].filter(Boolean).join(', ')" />
+            </UiDescriptionItem>
+            <UiDescriptionItem v-if="candidate.skills?.length" icon="jobs" :label="t('components.ui.professional-skills')" term-class="font-medium text-strong" value-class="text-secondary">
+                {{ candidate.skills.map(({ name }) => name).join(', ') }}
+            </UiDescriptionItem>
           </dl>
-        </article>
+        </UiCard>
       </div>
     </WorkspaceStatus>
   </UiModal>
@@ -125,14 +142,14 @@ onScopeDispose(() => lookup?.abort());
     <WorkspaceStatus :loading="loading" :error="error" :error-state="errorState" @retry="load">
       <ul v-if="lists?.length" class="grid gap-2">
         <li v-for="list in lists" :key="list.id">
-          <UiButton class="w-full justify-start wrap-anywhere text-start" variant="secondary" :disabled="saving" @click="addToList(list.id)">{{ list.name }}</UiButton>
+          <UiButton icon="add" class="w-full justify-start wrap-anywhere text-start" variant="secondary" :disabled="saving" @click="addToList(list.id)">{{ list.name }}</UiButton>
         </li>
       </ul>
       <StateBlock v-else :title="t('candidate.search.noLists')" />
       <UiPagination class="mt-4" :page="listPage" :last-page="meta.last_page ?? 1" size="md" compact @update:page="listPage = $event" />
     </WorkspaceStatus>
     <template #footer>
-      <RouterLink :to="scoped('/employer/candidate-lists')" class="text-info hover:underline">{{ t('candidate.search.lists') }}</RouterLink>
+      <RouterLink :to="scoped(pagePath('employer.candidate-lists'))" class="text-info hover:underline">{{ t('candidate.search.lists') }}</RouterLink>
     </template>
   </UiModal>
 </template>

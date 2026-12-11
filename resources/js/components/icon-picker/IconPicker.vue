@@ -216,14 +216,14 @@ function restoreDefault(): void {
     <UiModal :open="open" :title="triggerLabel" size="xl" @close="open = false">
       <div class="space-y-4">
         <div class="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-4">
-          <FormField class="col-span-2 min-w-0" :label="t('icons.picker.search')">
+          <FormField icon="search" class="col-span-2 min-w-0" :label="t('icons.picker.search')">
             <FormSearchInput v-model="search" maxlength="120" data-autofocus @keydown.enter.prevent />
           </FormField>
-          <FormField class="min-w-0" :label="t('icons.picker.category')">
+          <FormField icon="category" class="min-w-0" :label="t('icons.picker.category')">
             <FormSelect v-model="category" :disabled="loading || failed" :options="categories"
               :placeholder="t('icons.picker.all_categories')" />
           </FormField>
-          <FormField class="min-w-0" :label="t('icons.picker.style')">
+          <FormField icon="palette" class="min-w-0" :label="t('icons.picker.style')">
             <FormSelect v-model="variantFilter" :options="styleOptions" />
           </FormField>
         </div>
@@ -240,10 +240,10 @@ function restoreDefault(): void {
             </div>
           </div>
           <div class="grid min-w-0 grid-cols-2 gap-3">
-            <FormField class="min-w-0" :label="t('icons.picker.size')" :disabled="!draft">
+            <FormField icon="statistics" class="min-w-0" :label="t('icons.picker.size')" :disabled="!draft">
               <FormSelect v-model="previewSize" :options="sizeOptions" />
             </FormField>
-            <FormField class="min-w-0" :label="t('icons.picker.stroke')" :disabled="!draft || selected?.variant === 'filled'">
+            <FormField icon="palette" class="min-w-0" :label="t('icons.picker.stroke')" :disabled="!draft || selected?.variant === 'filled'">
               <FormSelect v-model="stroke" :options="strokeOptions" />
             </FormField>
           </div>
@@ -292,11 +292,11 @@ function restoreDefault(): void {
         </template>
       </div>
       <template #footer>
-        <UiButton variant="ghost" :disabled="model === resetCode" @click="restoreDefault">
+        <UiButton icon="restore" variant="ghost" :disabled="model === resetCode" @click="restoreDefault">
           {{ resetCode ? t('icons.picker.reset') : t('icons.picker.clear') }}
         </UiButton>
-        <UiButton variant="secondary" @click="open = false">{{ t('editor.cancel') }}</UiButton>
-        <UiButton :disabled="!selected || draft === model" @click="choose">{{ t('icons.picker.use') }}</UiButton>
+        <UiButton icon="close" variant="secondary" @click="open = false">{{ t('editor.cancel') }}</UiButton>
+        <UiButton icon="confirm" :disabled="!selected || draft === model" @click="choose">{{ t('icons.picker.use') }}</UiButton>
       </template>
     </UiModal>
   </div>

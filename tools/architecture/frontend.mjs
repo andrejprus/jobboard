@@ -90,6 +90,19 @@ function reference(file, specifier, dynamic) {
     }
 }
 
+const requestReceivers = new Set(['api', 'client', 'http', 'candidateApi', 'employerApi', 'adminApi']);
+const requestMethods = new Set(['get', 'post', 'put', 'patch', 'delete']);
+
+function hasInlineRequestPath(node) {
+    if (ts.isStringLiteralLike(node)) return node.text.startsWith('/');
+    if (ts.isTemplateExpression(node)) return node.head.text.startsWith('/');
+    if (ts.isArrowFunction(node)) return hasInlineRequestPath(node.body);
+    if (ts.isConditionalExpression(node)) return hasInlineRequestPath(node.whenTrue) || hasInlineRequestPath(node.whenFalse);
+    if (ts.isParenthesizedExpression(node)) return hasInlineRequestPath(node.expression);
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken) return hasInlineRequestPath(node.left);
+    return false;
+}
+
 function importsIn(file, content, template = '') {
     const source = ts.createSourceFile(file + '.ts', content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     const declared = [];
@@ -98,6 +111,15 @@ function importsIn(file, content, template = '') {
         if (node.kind === ts.SyntaxKind.AnyKeyword && file.startsWith(frontend)) report('explicit-any', file, node.getText(source));
         if (file.startsWith(frontend) && file.endsWith('.vue') && ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'fetch') {
             invalid.push(`Vue component must use the shared HTTP transport: ${relative(file)}`);
+        }
+        if (file.startsWith(frontend) && ts.isCallExpression(node) && node.arguments.length) {
+            const call = node.expression;
+            const httpRequest = ts.isPropertyAccessExpression(call) && ts.isIdentifier(call.expression)
+                && requestReceivers.has(call.expression.text) && requestMethods.has(call.name.text);
+            if ((httpRequest || (ts.isIdentifier(call) && call.text === 'useWorkspaceData')) && hasInlineRequestPath(node.arguments[0])) {
+                const { line } = source.getLineAndCharacterOfPosition(node.getStart(source));
+                invalid.push(`Используйте именованный маршрут Laravel для запроса: ${relative(file)}:${line + 1}`);
+            }
         }
         if (ts.isImportDeclaration(node)) {
             reference(file, node.moduleSpecifier.text, false);
@@ -225,9 +247,8 @@ for (const file of knownFiles) {
     if (shared) invalid.push(`Reuse ${relative(shared)} in place of ${relative(file)}`);
 }
 
-const storyFiles = files(path.join(root, 'stories')).filter((file) => /\.(?:vue|js|ts)$/.test(file));
 const assetTools = files(path.join(root, 'tools/assets')).filter((file) => file.endsWith('.mjs'));
-for (const file of [...knownFiles, ...storyFiles, ...assetTools]) {
+for (const file of [...knownFiles, ...assetTools]) {
     const raw = read(file);
     if (file.endsWith('.vue')) {
         const { descriptor, errors } = parse(raw, { filename: file });
@@ -287,11 +308,9 @@ for (const cycle of cycles) invalid.push(`Static import cycle: ${cycle}`);
 
 const dependencies = JSON.parse(read(path.join(root, 'package.json'))).dependencies;
 const installed = JSON.parse(read(path.join(root, 'package-lock.json'))).packages;
-for (const file of files(path.join(root, 'resources/css')).filter((source) => source.endsWith('.css'))) {
-    const css = read(file).replace(/\/\*[\s\S]*?\*\//g, '');
-    for (const [, , specifier] of css.matchAll(/@import\s+(?:url\(\s*)?(["'])([^"']+)\1/g)) {
-        if (!/^(?:[a-z][\w+.-]*:|\/|#)/i.test(specifier)) reference(file, specifier, false);
-    }
+for (const file of files(path.join(root, 'resources/scss'))) {
+    const scss = read(file);
+    for (const [, specifier] of scss.matchAll(/@import\s+['"]([@\w/-]+)['"]/g)) reference(file, specifier, false);
 }
 if (Object.keys(installed).some((entry) => /(?:^|\/)node_modules\/(?:lucide-vue-next$|@heroicons\/|heroicons$|@lucide\/vue$)/.test(entry))) {
     invalid.push(`The lock file must use ${iconPackage} and contain no other icon library`);

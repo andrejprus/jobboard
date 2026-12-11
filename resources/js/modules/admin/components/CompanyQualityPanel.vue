@@ -1,4 +1,6 @@
 <script setup>
+import UiCard from '@/components/ui/UiCard.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { onMounted } from 'vue';
 import { inspectCompanyQuality } from '../api';
 import { useAdminQuery } from '@/modules/admin/composables/useAdminQuery';
@@ -16,7 +18,7 @@ onMounted(load);
 </script>
 
 <template>
-    <section class="ui-surface space-y-4 p-4 sm:p-6">
+    <UiCard variant="surface" class="space-y-4 p-4 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <UiHeading as="h2">{{ t('company.management.quality') }}</UiHeading>
             <UiButton icon="refresh" variant="secondary" :loading="loading" @click="load">{{ t('jobs.search.retry') }}</UiButton>
@@ -34,10 +36,10 @@ onMounted(load);
             </div>
             <dl class="grid gap-3 sm:grid-cols-2">
                 <div v-for="(count, issue) in data.issues" :key="issue" class="flex justify-between gap-3">
-                    <dt>{{ t(`company.management.audit.${issue}`) }}</dt>
+                    <dt><UiIcon name="verification" class="me-1" decorative /> {{ t(`company.management.audit.${issue}`) }}</dt>
                     <dd :class="count ? 'font-semibold text-danger' : 'text-secondary'">{{ count }}</dd>
                 </div>
             </dl>
         </template>
-    </section>
+    </UiCard>
 </template>

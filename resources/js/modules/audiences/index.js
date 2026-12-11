@@ -1,18 +1,12 @@
-// The audience registry: the ONE place that knows which audiences ("cabinets") exist, where each
-// one lives and how legacy URLs map onto them. It is imported by the auth store, the router guard
-// and the public layout, so it ends up in the entry chunk: keep it tiny and free of imports.
-//
-// Rules for this file:
-//   - no imports at all (certainly none from modules/admin, modules/candidate, modules/employer),
-//   - nothing audience specific beyond the key, home path and label (nav items, page titles and
-//     other copy live in each module's own nav.js / copy.js).
+import { pageTemplates } from '@/generated/pagePaths.ts';
 
+// The public entry and each cabinet share route paths without loading cabinet views or navigation.
 export const CABINETS = ['admin', 'employer', 'candidate'];
 
-export const CABINET_HOME = { admin: '/admin', employer: '/employer', candidate: '/candidate' };
+export const CABINET_HOME = { admin: pageTemplates['admin.dashboard'], employer: pageTemplates['employer.dashboard'], candidate: pageTemplates['candidate.dashboard'] };
 
 // Where a signed-in user with no known cabinet lands (the public job list).
-export const DEFAULT_HOME = '/jobs';
+export const DEFAULT_HOME = pageTemplates.jobs;
 
 // The one link the public header shows a signed-in user.
 export const CABINET_LABEL_KEYS = {
@@ -40,26 +34,6 @@ export function cabinetOfPath(path) {
     if (typeof path !== 'string') return null;
     const root = path.split(/[?#]/)[0];
     return CABINETS.find((c) => root === CABINET_HOME[c] || root.startsWith(`${CABINET_HOME[c]}/`)) ?? null;
-}
-
-// Old (pre-cabinet) URLs. Each keeps its route name, so `router.push({ name: 'chat' })` in a legacy
-// view still works: the router guard redirects it to the signed-in user's own equivalent, keeping
-// the query string (the chat page uses ?id=). `to` is one path for everybody, or one
-// path per cabinet; `:name` segments are filled from the legacy route's params.
-export const LEGACY_REDIRECTS = [
-    { name: 'profile', path: '/profile', to: { candidate: '/candidate/profile', employer: '/employer/company', admin: '/admin/settings' } },
-    { name: 'chat', path: '/chat', to: { candidate: '/candidate/messages', employer: '/employer/messages', admin: '/admin' } },
-    { name: 'employer-dashboard', path: '/employer/dashboard', to: '/employer/jobs' },
-    { name: 'candidate-search', path: '/employer/search', to: '/employer/candidate-search' },
-    { name: 'job-create', path: '/jobs/create', to: '/employer/jobs/new' },
-    { name: 'candidate-match', path: '/jobs/:id/match', to: '/employer/jobs/:id/matches' },
-];
-
-/** The destination path of a legacy redirect for this cabinet (or null when it has none). */
-export function legacyTarget(entry, cabinet, params = {}) {
-    const template = typeof entry.to === 'string' ? entry.to : entry.to[cabinet];
-    if (!template) return null;
-    return template.replace(/:(\w+)/g, (_, key) => encodeURIComponent(String(params[key] ?? '')));
 }
 
 export function navigationItemIsActive(currentPath, item) {

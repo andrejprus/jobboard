@@ -108,9 +108,10 @@ final class SeoConfiguration
     /** @param array<string, string|int> $context */
     public static function renderTemplate(array $data, array $context): array
     {
+        $context['brand_name'] = (string) config('app.name');
+        $context['site_name'] = trim((string) ($context['site_name'] ?? '')) ?: $context['brand_name'];
         $context += [
-            'brand_name' => $context['site_name'] ?? '',
-            'title_suffix' => $context['site_name'] ?? '',
+            'title_suffix' => $context['brand_name'],
             'page_title' => $context['title'] ?? '',
             'job_title' => $context['title'] ?? '',
             'page_description' => $context['description'] ?? '',

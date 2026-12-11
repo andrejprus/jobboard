@@ -55,7 +55,7 @@ final readonly class PublishedLandingMetrics
             $total++;
         }
         $jobs = new Collection($sample);
-        $searchPath = '/jobs?'.http_build_query($selection['filters'], encoding_type: PHP_QUERY_RFC3986);
+        $searchPath = route('web.public.jobs', $selection['filters'], absolute: false);
         if ($total === 0) {
             return new SeoLandingInsights($jobs, 0, $searchPath);
         }
@@ -83,7 +83,7 @@ final readonly class PublishedLandingMetrics
             ->filter(fn ($company): bool => $company instanceof Company && filled($company->slug) && filled($company->name))
             ->unique('id')
             ->take(self::RELATED_LIMIT)->map(fn ($company): array => [
-                'title' => $company->name, 'path' => '/companies/'.rawurlencode($company->slug),
+                'title' => $company->name, 'path' => route('web.public.company', ['slug' => $company->slug], absolute: false),
             ])->values()->all();
     }
 
@@ -127,7 +127,7 @@ final readonly class PublishedLandingMetrics
                     'title' => ReferenceCatalog::label($entry, $locale),
                     'path' => $matches
                         ? route('web.discovery.taxonomy', ['kind' => 'professions', 'entry' => $entry->id], absolute: false)
-                        : '/jobs?profession_id='.$entry->id,
+                        : route('web.public.jobs', ['profession_id' => $entry->id], absolute: false),
                 ];
             }
             if (count($links) === self::RELATED_LIMIT) {

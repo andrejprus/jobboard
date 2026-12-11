@@ -1,4 +1,5 @@
 <script setup>
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import { loadBackupStatus } from '@/modules/admin/api';
 import { useLanguageStore } from '@/stores/language';
 import { onMounted } from 'vue';
@@ -22,8 +23,12 @@ const { text: uiText } = useLanguageStore();
     <StateBlock v-else-if="loading" state="loading" />
     <SettingsSection v-else-if="data" :title="uiText('admin.ui.backup-policy')">
       <dl class="space-y-2 text-sm">
-        <div class="flex justify-between gap-4"><dt>{{ uiText('admin.ui.scheduled-backup-jobs') }}</dt><dd class="font-semibold">{{ data.scheduled ? uiText('admin.ui.enabled') : uiText('admin.ui.disabled') }}</dd></div>
-        <div class="flex justify-between gap-4"><dt>{{ uiText('admin.ui.managed-restore-points') }}</dt><dd class="font-semibold">{{ data.managed_restore_points }}</dd></div>
+        <UiDescriptionItem class="flex justify-between gap-4" icon="backup" :label="uiText('admin.ui.scheduled-backup-jobs')" value-class="font-semibold">
+            {{ data.scheduled ? uiText('admin.ui.enabled') : uiText('admin.ui.disabled') }}
+        </UiDescriptionItem>
+        <UiDescriptionItem class="flex justify-between gap-4" icon="backup" :label="uiText('admin.ui.managed-restore-points')" value-class="font-semibold">
+            {{ data.managed_restore_points }}
+        </UiDescriptionItem>
       </dl>
     </SettingsSection>
   </section>

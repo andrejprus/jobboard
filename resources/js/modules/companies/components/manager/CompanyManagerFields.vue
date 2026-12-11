@@ -1,4 +1,5 @@
 <script setup>
+import { fieldIcon } from '@/components/forms/fieldIcons';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
@@ -49,10 +50,10 @@ function updateGeography(location) {
 
 <template>
     <div class="grid min-w-0 items-start gap-4 sm:grid-cols-2">
-        <FormField v-for="([type, limit], field) in fields" :id="`company-manager-${prefix}${field}`" :key="field"
-            :label="type === 'checkbox' ? undefined : t(common[field] ?? `company.manager.field.${field}`)"
+        <FormField :icon="fieldIcon(field)" v-for="([type, limit, labelKey], field) in fields" :id="`company-manager-${prefix}${field}`" :key="field"
+            :label="type === 'checkbox' ? undefined : t(labelKey ?? common[field] ?? `company.manager.field.${field}`)"
             :name="prefix + field" :error="inputError(errors, prefix, field)" :class="{ 'sm:col-span-2': ['geography', 'textarea'].includes(type) }">
-            <FormCheckbox v-if="type === 'checkbox'" :model-value="model[field]" @update:model-value="update(field, $event)" :label="t(common[field] ?? `company.manager.field.${field}`)" />
+            <FormCheckbox :icon="fieldIcon(field)" v-if="type === 'checkbox'" :model-value="model[field]" @update:model-value="update(field, $event)" :label="t(labelKey ?? common[field] ?? `company.manager.field.${field}`)" />
             <FormSelect v-else-if="type === 'select' || type === 'country'" :model-value="model[field]" @update:model-value="update(field, $event)" :options="options[field] ?? []"
                 :empty-value="null" :placeholder="t('company.manager.select')" />
             <FormMultiSelect v-else-if="type === 'multi'" :model-value="model[field]" @update:model-value="update(field, $event)" :options="options[field] ?? []" />

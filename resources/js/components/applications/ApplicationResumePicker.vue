@@ -46,16 +46,16 @@ watch(version, (selected) => {
         <p v-if="loading" role="status" class="text-sm text-secondary">{{ t('common.ui.loading') }}</p>
         <div v-if="lookupError" class="flex flex-wrap items-center gap-2">
             <p role="alert" class="text-sm text-danger">{{ lookupError }}</p>
-            <UiButton variant="secondary" :disabled="disabled" @click="emit('load')">{{ t('common.retry') }}</UiButton>
+            <UiButton icon="refresh" variant="secondary" :disabled="disabled" @click="emit('load')">{{ t('common.retry') }}</UiButton>
         </div>
-        <UiButton v-else-if="loaded && hasMore" class="justify-self-start" variant="secondary" :disabled="disabled || loading" @click="emit('load')">
+        <UiButton icon="forward" v-else-if="loaded && hasMore" class="justify-self-start" variant="secondary" :disabled="disabled || loading" @click="emit('load')">
             {{ t('jobs.search.next') }}
         </UiButton>
-        <FormField v-if="showUpload" :id="fileId" name="resume_file" :label="t('jobs.application.resumeRequirements')"
+        <FormField icon="resume" v-if="showUpload" :id="fileId" name="resume_file" :label="t('jobs.application.resumeRequirements')"
             :required="required && !resumes.length" :error="errors.resume_file ?? errors.resume" :disabled="disabled">
             <FormFileUpload v-model="file" accept=".pdf,.docx" :max-size="10 * 1024 * 1024" :max-files="1" />
         </FormField>
-        <UiButton v-if="!allowUpload && loaded && !resumes.length" :to="{ name: 'candidate.resumes' }" variant="secondary" class="justify-self-start">
+        <UiButton icon="resume" v-if="!allowUpload && loaded && !resumes.length" :to="{ name: 'candidate.resumes' }" variant="secondary" class="justify-self-start">
             {{ t('jobs.application.manageResumes') }}
         </UiButton>
     </section>

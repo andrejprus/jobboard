@@ -1,3 +1,4 @@
+import { pagePath } from './router/pagePath.ts';
 import { createApp, nextTick } from 'vue'
 import { START_LOCATION } from 'vue-router'
 import { createPinia } from 'pinia'
@@ -22,7 +23,7 @@ window.addEventListener('storage', (event) => {
     if (auth.logoutPending) {
         auth.clearLocalSession();
         if (navigator.onLine && (router.currentRoute.value.meta.requiresAuth || router.currentRoute.value.meta.cabinet)) {
-            void router.replace('/').catch(() => undefined);
+            void router.replace(pagePath('home')).catch(() => undefined);
         }
     }
 });

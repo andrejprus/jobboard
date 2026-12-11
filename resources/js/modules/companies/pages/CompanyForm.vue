@@ -1,4 +1,10 @@
 <script setup>
+import { pagePath } from '../../../router/pagePath.ts';
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { CompanyMediaType, CompanyVerificationStatus, PublicEnumGroup } from '@/generated/enums';
 import { createCompany, saveCompany } from '@/modules/companies/api';
@@ -32,7 +38,7 @@ const CompanyProfileManager = defineAsyncComponent(() => import('../components/m
 const FormRichTextEditor = defineAsyncComponent(() => import('@/components/forms/FormRichTextEditor.vue'));
 
 const router = useRouter();
-const { data, error, errorState, loading, load, params, scoped } = useWorkspaceData('/company');
+const { data, error, errorState, loading, load, params, scoped } = useWorkspaceData(apiRoutes.audienceEmployerCompanyShow());
 const { saving, notice, problem, errors, submit } = useOperation();
 const form = reactive({});
 const management = ref(null);
@@ -109,11 +115,11 @@ const manageIdentity = computed(() => Object.fromEntries(Object.entries(identity
     (key !== 'logo' || !media.value.some((item) => item.type === CompanyMediaType.Logo)) &&
     (key !== 'cover_url' || !media.value.some((item) => item.type === CompanyMediaType.Cover)))));
 const sections = computed(() => [
-    { id: 'company-public-profile', label: t('company.editor.descriptions') },
-    { id: 'company-details', label: t('company.editor.publicIdentity'), fields: manageIdentity.value },
-    { id: 'company-legal-details', label: t('auth.companyDetails'), fields: legal },
-    { id: 'company-contact', label: t('company.public.contact'), fields: contact },
-    { id: 'company-media-links', label: t('company.editor.media') },
+    { id: 'company-public-profile', icon: 'document', label: t('company.editor.descriptions') },
+    { id: 'company-details', icon: 'companies', label: t('company.editor.publicIdentity'), fields: manageIdentity.value },
+    { id: 'company-legal-details', icon: 'security', label: t('auth.companyDetails'), fields: legal },
+    { id: 'company-contact', icon: 'messages', label: t('company.public.contact'), fields: contact },
+    { id: 'company-media-links', icon: 'photo', label: t('company.editor.media') },
 ]);
 
 const industryOptions = computed(() => {
@@ -221,7 +227,7 @@ async function save() {
     await submit(async () => {
         if (initial) {
             const result = await createCompany(changes());
-            await router.replace(scoped('/employer/company', {
+            await router.replace(scoped(pagePath('employer.company'), {
                 company_id: String(result.data.id),
                 setup: router.currentRoute.value.query.setup === '1' ? '1' : undefined,
             }));
@@ -256,9 +262,9 @@ const numericLimits = {
 <template>
   <PageHeader :title="creating ? t('navigation.employer.company') : data.name" :description="t('employer.company.intro')">
     <template v-if="!loading && !error" #actions>
-      <UiButton variant="secondary" @click="focusSection('company-public-profile')">{{ t('company.editor.descriptions') }}</UiButton>
-      <UiButton variant="secondary" @click="focusSection('company-details')">{{ t('auth.companyDetails') }}</UiButton>
-      <UiButton v-if="data?.slug" :to="{ name: 'company-details', params: { slug: data.slug } }" variant="secondary">{{ t('company.editor.viewPublic') }}</UiButton>
+      <UiButton icon="document" variant="secondary" @click="focusSection('company-public-profile')">{{ t('company.editor.descriptions') }}</UiButton>
+      <UiButton icon="companies" variant="secondary" @click="focusSection('company-details')">{{ t('auth.companyDetails') }}</UiButton>
+      <UiButton icon="view" v-if="data?.slug" :to="{ name: 'company-details', params: { slug: data.slug } }" variant="secondary">{{ t('company.editor.viewPublic') }}</UiButton>
     </template>
   </PageHeader>
   <WorkspaceStatus layout="form" :loading="loading" :error="error" :error-state="errorState" @retry="load">
@@ -267,9 +273,9 @@ const numericLimits = {
       <p v-if="data.verification.note" class="mt-2 text-sm text-secondary">{{ data.verification.note }}</p>
       <p v-if="data.verification.publishing_restricted" class="mt-2 text-sm text-danger">{{ t('employer.ui.vacancy-publication-is-restricted') }}</p>
     </div>
-    <form id="company-form" class="min-w-0 space-y-5" @submit.prevent="save">
+    <UiForm id="company-form" class="min-w-0 space-y-5" @submit="save">
       <fieldset v-for="section in sections" :id="section.id" :key="section.id" :class="panel" class="scroll-mt-20" tabindex="-1" :disabled="!editable || saving">
-        <legend class="px-2 font-semibold text-strong">{{ section.label }}</legend>
+        <legend class="px-2 font-semibold text-strong"><UiIcon :name="section.icon" class="me-1" decorative /> {{ section.label }}</legend>
         <div v-if="section.id === 'company-public-profile'" class="grid gap-4">
           <FormField id="company-description" name="description" :label="t(narratives.description)" :error="fieldError('description')" :disabled="saving || !editable">
             <FormRichTextEditor v-model="form.description" format="json" />
@@ -277,7 +283,7 @@ const numericLimits = {
           <FormField id="company-short_description" name="short_description" :label="t('company.editor.summary')" :error="fieldError('short_description')">
             <FormTextarea v-model="form.short_description" :maxlength="500" :rows="2" />
           </FormField>
-          <FormField id="company-products_services" name="products_services" :label="t('company.public.field.products_services')" :error="fieldError('products_services')">
+          <FormField icon="companies" id="company-products_services" name="products_services" :label="t('company.public.field.products_services')" :error="fieldError('products_services')">
             <FormTextarea v-model="form.products_services" :maxlength="5000" :rows="3" />
           </FormField>
           <FormField v-for="(label, key) in additionalNarratives" :id="`company-narrative-${key}`" :key="key"
@@ -308,7 +314,7 @@ const numericLimits = {
               <FormInput v-else v-model="form[key]" :type="type" :maxlength="limit" :minlength="key === 'name' ? 2 : undefined" v-bind="numericLimits[key]" />
             </FormField>
             <template v-if="section.id === 'company-details'">
-              <FormField id="company-size" name="company_size" :label="t('company.editor.field.size')" :error="fieldError('company_size')"
+              <FormField icon="statistics" id="company-size" name="company_size" :label="t('company.editor.field.size')" :error="fieldError('company_size')"
                 :description="!current('company_size') ? data?.profile?.size : undefined">
                 <EnumSelect v-model="form.company_size" :group="PublicEnumGroup.CompanySize" :empty-value="null" :placeholder="t('company.editor.selectSize')" />
               </FormField>
@@ -331,13 +337,13 @@ const numericLimits = {
       </fieldset>
       <div class="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-subtle bg-surface p-3">
         <OperationNotice :notice="notice" :problem="problem" />
-        <UiButton v-if="editable" type="submit" :disabled="saving" :loading="saving" :loading-label="t('common.ui.loading')">
+        <UiButton :icon="creating ? 'add' : 'save'" v-if="editable" type="submit" :disabled="saving" :loading="saving" :loading-label="t('common.ui.loading')">
           {{ creating ? t('employer.ui.create-company') : t('employer.ui.save-company-profile') }}
         </UiButton>
       </div>
-    </form>
+    </UiForm>
     <section v-if="editable" id="company-media-uploads" :class="panel" class="ui-section-flow mt-5" tabindex="-1">
-      <h2 class="text-section-heading text-strong">{{ t('company.editor.images') }}</h2>
+      <UiHeading as="h2" class="text-section-heading text-strong">{{ t('company.editor.images') }}</UiHeading>
       <p v-if="creating" class="text-sm text-secondary">{{ t('company.editor.saveForImages') }}</p>
       <CompanyMediaEditor v-else :key="data.id" :items="media" :company-id="data.id" :offices="data.offices ?? []" :departments="data.departments ?? []" :disabled="saving" @add="setMedia"
         @remove="setMedia($event, true)" />

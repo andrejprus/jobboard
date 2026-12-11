@@ -1,9 +1,15 @@
+@use '../abstracts/mixins' as layout;
+
 @layer components {
   .workspace-shell {
     --workspace-sidebar-width: var(--ui-workspace-nav-width);
     min-block-size: 100vh;
     background: var(--ui-color-canvas);
     color: var(--ui-color-text);
+  }
+
+  .workspace-body > :is(header, footer) {
+    --ui-container-page: 100%;
   }
 
   .workspace-shell[data-sidebar-collapsed='true'] {
@@ -32,7 +38,8 @@
   .workspace-content {
     flex: 1;
     min-inline-size: 0;
-    padding: var(--ui-space-6) var(--ui-space-4);
+    padding-block: var(--ui-space-6);
+    @include layout.page-gutters;
   }
 
   .workspace-topbar {
@@ -40,7 +47,7 @@
     align-items: center;
     gap: var(--ui-space-3);
     min-block-size: var(--ui-workspace-topbar-height);
-    padding-inline: var(--ui-space-4);
+    @include layout.page-gutters;
     border-block-end: var(--ui-border-width) solid var(--ui-color-border);
   }
 

@@ -230,7 +230,7 @@ test('negotiates a new RTL language without bundling it and fetches only the log
     });
     expect(language.ok(), await language.text()).toBe(true);
     const imported = await page.request.put('/api/v1/admin/translations/ar', {
-        headers, data: { entries: { 'auth.signInTitle': 'تسجيل الدخول إلى JobBoard' } },
+        headers, data: { entries: { 'auth.signInTitle': 'تسجيل الدخول إلى Portal Fixture' } },
     });
     expect(imported.ok(), await imported.text()).toBe(true);
 
@@ -247,7 +247,7 @@ test('negotiates a new RTL language without bundling it and fetches only the log
         expect(data.entries['admin.ui.managed-languages']).toBeUndefined();
         await expect(visitor.locator('html')).toHaveAttribute('lang', 'ar');
         await expect(visitor.locator('html')).toHaveAttribute('dir', 'rtl');
-        const heading = visitor.getByRole('heading', { name: 'تسجيل الدخول إلى JobBoard' });
+        const heading = visitor.getByRole('heading', { name: 'تسجيل الدخول إلى Portal Fixture' });
         await expect(heading).toBeVisible();
         await visitor.evaluate(() => document.fonts.ready);
         const session = await context.newCDPSession(visitor);

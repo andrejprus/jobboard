@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { computed, reactive, ref, watch } from 'vue';
 import { LocaleDirection, TranslationDomain } from '@/generated/enums';
 import UiBadge from '@/components/data-display/UiBadge.vue';
@@ -77,20 +78,20 @@ watch(() => props.row.key, () => {
 <template>
   <div class="space-y-4">
     <div class="grid gap-3 sm:grid-cols-2">
-      <FormField id="translation-preview-kind" :label="t('admin.translations.previewContext')">
+      <FormField icon="view" id="translation-preview-kind" :label="t('admin.translations.previewContext')">
         <FormSelect v-model="context" :options="contextOptions" />
       </FormField>
-      <FormField id="translation-preview-width" :label="t('admin.translations.previewLayout')">
+      <FormField icon="layout" id="translation-preview-width" :label="t('admin.translations.previewLayout')">
         <FormSelect v-model="width" :options="widthOptions" />
       </FormField>
     </div>
     <fieldset v-if="names.length || hasCount" class="min-w-0 space-y-2">
-      <legend class="text-sm font-medium">{{ t('admin.translations.previewParameters') }}</legend>
+      <legend class="text-sm font-medium"><UiIcon name="view" class="me-1" decorative /> {{ t('admin.translations.previewParameters') }}</legend>
       <div class="grid gap-3 sm:grid-cols-2">
-        <FormField v-if="hasCount" id="translation-preview-count" :label="t('admin.translations.previewCount')">
+        <FormField icon="view" v-if="hasCount" id="translation-preview-count" :label="t('admin.translations.previewCount')">
           <FormInput v-model="count" type="number" min="0" step="any" data-test="translation-preview-count" />
         </FormField>
-        <FormField v-for="name in names.filter((name) => name !== 'count')" :id="`translation-preview-param-${name}`" :key="name"
+        <FormField icon="view" v-for="name in names.filter((name) => name !== 'count')" :id="`translation-preview-param-${name}`" :key="name"
           :label="t('admin.translations.previewParameter', undefined, { name })">
           <FormInput v-model="nameValues[name]" dir="auto" maxlength="200" :data-test="`translation-preview-${name}`" />
         </FormField>
@@ -98,11 +99,11 @@ watch(() => props.row.key, () => {
     </fieldset>
     <div class="w-full min-w-0 rounded-lg border border-subtle bg-surface p-4" :class="width === 'compact' ? 'max-w-xs' : 'max-w-none'"
       :lang="row.locale" :dir="direction" data-test="translation-preview-surface">
-      <UiButton v-if="context === 'button'" disabled><span class="whitespace-normal wrap-anywhere">{{ display }}</span></UiButton>
-      <FormField v-else-if="context === 'field'" id="translation-preview-control" :label="display" readonly><FormInput /></FormField>
+      <UiButton icon="view" v-if="context === 'button'" disabled><span class="whitespace-normal wrap-anywhere">{{ display }}</span></UiButton>
+      <FormField icon="languages" v-else-if="context === 'field'" id="translation-preview-control" :label="display" readonly><FormInput /></FormField>
       <UiBadge v-else-if="context === 'badge'" :variant="statusTone(row.status)"><span class="wrap-anywhere">{{ display }}</span></UiBadge>
       <UiLink v-else-if="context === 'navigation'" disabled><span class="wrap-anywhere">{{ display }}</span></UiLink>
-      <FormField v-else-if="context === 'validation'" id="translation-preview-invalid" :label="t('admin.translations.previewField')" :error="display" readonly>
+      <FormField icon="view" v-else-if="context === 'validation'" id="translation-preview-invalid" :label="t('admin.translations.previewField')" :error="display" readonly>
         <FormInput />
       </FormField>
       <UiCard v-else-if="context === 'card' || context === 'email'" padding="sm">

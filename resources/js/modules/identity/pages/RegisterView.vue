@@ -1,4 +1,6 @@
 <script setup>
+import { pagePath } from '../../../router/pagePath.ts';
+import UiForm from '@/components/forms/UiForm.vue';
 import { Cabinet } from '@/generated/enums';
 import { loadRegistrationTerms } from '@/modules/identity/api';
 import { useLanguageStore } from '@/stores/language';
@@ -111,7 +113,7 @@ async function register() {
         } : {};
         await auth.register(props.audience, { ...account, ...geography, ...business, terms_version: termsVersion.value });
         const next = safeRedirect(route.query.redirect, `/${props.audience}/onboarding`);
-        await router.push({ path: '/email/verify', query: { next } });
+        await router.push({ path: pagePath('verify-email'), query: { next } });
     } catch {
         if (auth.errors.terms_accepted || auth.errors.terms_version) {
             form.terms_accepted = false;
@@ -128,22 +130,22 @@ async function register() {
   <div v-else class="grid items-start gap-6 lg:grid-cols-3 lg:gap-8">
     <AuthPanel :title="employer ? t('auth.employerTitle') : t('auth.candidateTitle')"
       :description="employer ? t('auth.registration.employerNeeds') : t('auth.registration.candidateNeeds')"
-      icon="register" wide class="lg:col-span-2 lg:max-w-none">
+      icon="register" class="lg:col-span-2">
       <template #before-title>
-        <RouterLink :to="{ path: '/register', query: route.query }" class="workspace-action flex w-fit items-center gap-2 text-sm text-primary">
+        <RouterLink :to="{ path: pagePath('register'), query: route.query }" class="workspace-action flex w-fit items-center gap-2 text-sm text-primary">
           <UiIcon name="back" /> {{ t('auth.changeAccountType') }}
         </RouterLink>
       </template>
       <p v-if="loading" class="text-sm text-muted" role="status">{{ t('auth.loadingOptions') }}</p>
       <div v-if="lookupError" class="space-y-2 rounded-md bg-danger-surface p-3 text-sm text-danger" role="alert">
         <p>{{ lookupError }}</p>
-        <button type="button" class="font-semibold underline" @click="lookup">{{ t('common.retry') }}</button>
+        <UiButton unstyled type="button" class="font-semibold underline" @click="lookup"><UiIcon name="refresh" size="inline" /> {{ t('common.retry') }}</UiButton>
       </div>
 
-      <form class="space-y-5" :aria-busy="submitting || undefined" @submit.prevent="register">
+      <UiForm class="space-y-5" :aria-busy="submitting || undefined" @submit="register">
         <AuthFeedback />
         <fieldset class="min-w-0 space-y-4">
-          <legend class="mb-3 text-card-title font-semibold">{{ t('auth.registration.accountDetails') }}</legend>
+          <legend class="mb-3 text-card-title font-semibold"><UiIcon name="document" class="me-1" decorative /> {{ t('auth.registration.accountDetails') }}</legend>
           <div class="grid gap-4 sm:grid-cols-2">
             <FormField id="first_name" name="first_name" :label="t('common.firstName')" :error="auth.errors.first_name" required>
               <FormInput v-model.trim="form.first_name" autocomplete="given-name" maxlength="100" />
@@ -164,7 +166,7 @@ async function register() {
           </FormField>
         </fieldset>
         <fieldset v-if="employer" class="space-y-4 rounded-lg border border-subtle p-4">
-          <legend class="px-1 text-sm font-semibold text-strong">{{ t('auth.companyDetails') }}</legend>
+          <legend class="px-1 text-sm font-semibold text-strong"><UiIcon name="document" class="me-1" decorative /> {{ t('auth.companyDetails') }}</legend>
           <p class="text-sm text-secondary">{{ t('auth.registration.companyHint') }}</p>
           <FormField id="company_name" name="company_name" :label="t('auth.companyName')" :error="auth.errors.company_name" required>
             <FormInput v-model.trim="form.company_name" autocomplete="organization" maxlength="150" />
@@ -172,7 +174,7 @@ async function register() {
           <FormField id="company_country" name="company_country" :error="[auth.errors.company_country, auth.errors.company_region_id, auth.errors.company_city_id].flat().filter(Boolean)" required>
             <FormLocationSelect v-model="companyLocation" :country-label="text('companyCountry')" region-id="company_region_id" city-id="company_city_id" required-level="country" />
           </FormField>
-          <FormField id="company_registration_number" name="company_registration_number" :label="t('auth.registrationNumber')" :error="auth.errors.company_registration_number">
+          <FormField icon="statistics" id="company_registration_number" name="company_registration_number" :label="t('auth.registrationNumber')" :error="auth.errors.company_registration_number">
             <FormInput v-model.trim="form.company_registration_number" maxlength="64" />
           </FormField>
           <div class="grid gap-4 sm:grid-cols-2">
@@ -185,7 +187,7 @@ async function register() {
           </div>
         </fieldset>
         <fieldset class="min-w-0 space-y-4">
-          <legend class="mb-3 text-card-title font-semibold">{{ t('auth.registration.securityAndTerms') }}</legend>
+          <legend class="mb-3 text-card-title font-semibold"><UiIcon name="security" class="me-1" decorative /> {{ t('auth.registration.securityAndTerms') }}</legend>
           <PasswordSetupFields v-model:password="form.password" v-model:confirmation="form.password_confirmation"
             :label="t('common.password')" :confirmation-label="t('auth.confirmPassword')"
             :error="auth.errors.password" :confirmation-error="auth.errors.password_confirmation" />
@@ -199,15 +201,15 @@ async function register() {
               <UiButton icon="refresh" size="sm" variant="secondary" @click="termsRetry++">{{ t('common.retry') }}</UiButton>
             </UiAlert>
             <FormField id="terms_accepted" name="terms_accepted" :error="auth.errors.terms_accepted ?? auth.errors.terms_version" :disabled="!termsVersion" required>
-              <FormCheckbox v-model="form.terms_accepted" :label="t('auth.terms')" />
+              <FormCheckbox icon="security" v-model="form.terms_accepted" :label="t('auth.terms')" />
             </FormField>
             <FormField id="marketing_consent" name="marketing_consent" :error="auth.errors.marketing_consent">
-              <FormCheckbox v-model="form.marketing_consent" :label="t('auth.marketing')" />
+              <FormCheckbox icon="notifications" v-model="form.marketing_consent" :label="t('auth.marketing')" />
             </FormField>
           </div>
         </fieldset>
-        <UiButton class="w-full" type="submit" :loading="submitting" :disabled="submitting || !loaded || !termsVersion">{{ submitting ? t('auth.creatingAccount') : t('auth.createAccount') }}</UiButton>
-      </form>
+        <UiButton icon="register" class="w-full" type="submit" :loading="submitting" :disabled="submitting || !loaded || !termsVersion">{{ submitting ? t('auth.creatingAccount') : t('auth.createAccount') }}</UiButton>
+      </UiForm>
 
       <template #footer>
         {{ t('auth.alreadyRegistered') }}

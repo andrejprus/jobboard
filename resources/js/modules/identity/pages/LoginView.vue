@@ -1,4 +1,5 @@
 <script setup>
+import UiForm from '@/components/forms/UiForm.vue';
 import { useLanguageStore } from '@/stores/language';
 import { nextTick, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -60,9 +61,9 @@ const { text: t } = useLanguageStore();
 </script>
 
 <template>
-  <div :class="demoAccounts ? 'mx-auto grid w-full max-w-4xl items-start gap-5 lg:grid-cols-2' : undefined">
+  <div :class="demoAccounts ? 'grid w-full min-w-0 items-start gap-5 lg:grid-cols-2' : undefined">
     <AuthPanel :title="t('auth.signInTitle')" :description="t('auth.signInDescription')" icon="login">
-      <form class="space-y-4" :aria-busy="submitting || undefined" @submit.prevent="signIn">
+      <UiForm class="space-y-4" :aria-busy="submitting || undefined" @submit="signIn">
         <AuthFeedback />
         <FormField id="email" name="email" :label="t('common.email')" :error="auth.errors.email" hide-error-text required>
           <FormEmailInput v-model.trim="form.email" autocomplete="username" autocapitalize="none" autocorrect="off" :spellcheck="false" maxlength="255" />
@@ -70,13 +71,13 @@ const { text: t } = useLanguageStore();
         <FormField id="password" name="password" :label="t('common.password')" :error="auth.errors.password" hide-error-text required>
           <FormPasswordInput v-model="form.password" autocomplete="current-password" maxlength="1024" />
         </FormField>
-        <FormField v-if="secondFactorRequired" id="two_factor_code" name="two_factor_code" :label="t('auth.factor.code')"
+        <FormField icon="password" v-if="secondFactorRequired" id="two_factor_code" name="two_factor_code" :label="t('auth.factor.code')"
           :description="t('auth.factor.loginHint')" :error="auth.errors.two_factor_code" hide-error-text required>
           <FormInput v-model.trim="code" autocomplete="one-time-code" autocapitalize="none" :spellcheck="false" maxlength="40" />
         </FormField>
-        <p class="text-sm"><RouterLink to="/forgot-password" class="font-semibold text-primary hover:underline">{{ t('auth.forgotPassword') }}</RouterLink></p>
-        <UiButton class="w-full" type="submit" data-test="login-submit" :loading="submitting">{{ submitting ? t('auth.signingIn') : t('auth.signIn') }}</UiButton>
-      </form>
+        <p class="text-sm"><RouterLink :to="{ name: 'forgot-password' }" class="font-semibold text-primary hover:underline">{{ t('auth.forgotPassword') }}</RouterLink></p>
+        <UiButton icon="login" class="w-full" type="submit" data-test="login-submit" :loading="submitting">{{ submitting ? t('auth.signingIn') : t('auth.signIn') }}</UiButton>
+      </UiForm>
 
       <template #footer>
         {{ t('auth.newHere') }}

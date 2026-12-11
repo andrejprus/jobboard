@@ -1,4 +1,6 @@
 <script setup>
+import { pagePath } from '../../../router/pagePath.ts';
+import UiForm from '@/components/forms/UiForm.vue';
 import '@/../scss/layouts/_candidate-search.scss';
 import { computed, inject, nextTick, onScopeDispose, ref, shallowRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -294,13 +296,13 @@ onScopeDispose(() => lookup?.abort());
   <div class="candidate-search">
   <PageHeader :title="t('common.ui.candidate-search')" :description="t('candidate.search.intro')">
     <template #actions>
-      <UiButton v-if="canRecommend" :to="scoped('/employer/recommended-candidates')" variant="secondary">{{ t('navigation.employer.recommended-candidates') }}</UiButton>
-      <UiButton :to="scoped('/employer/saved-searches')" variant="secondary">{{ t('navigation.employer.alerts') }}</UiButton>
-      <UiButton :to="scoped('/employer/candidate-lists')" variant="secondary">{{ t('candidate.search.lists') }}</UiButton>
+      <UiButton icon="candidate-search" v-if="canRecommend" :to="scoped(pagePath('employer.recommended-candidates'))" variant="secondary">{{ t('navigation.employer.recommended-candidates') }}</UiButton>
+      <UiButton icon="notifications" :to="scoped(pagePath('employer.saved-searches'))" variant="secondary">{{ t('navigation.employer.alerts') }}</UiButton>
+      <UiButton icon="list-details" :to="scoped(pagePath('employer.candidate-lists'))" variant="secondary">{{ t('candidate.search.lists') }}</UiButton>
     </template>
   </PageHeader>
 
-  <form :class="panel" class="min-w-0 space-y-3" @submit.prevent="search()">
+  <UiForm :class="panel" class="min-w-0 space-y-3" @submit="search()">
     <CandidateBooleanSearch v-model="searchQuery" v-model:mode="searchMode" :error="fieldErrors.search" :mode-error="fieldErrors.search_mode">
       <template #actions>
         <UiButton type="submit" :loading="loading" :loading-label="t('common.ui.loading')">
@@ -310,15 +312,15 @@ onScopeDispose(() => lookup?.abort());
         <UiButton icon="restore" v-if="hasCriteria || Object.keys(appliedFilters).length" variant="ghost" @click="resetSearch">{{ t('jobs.search.reset') }}</UiButton>
       </template>
     </CandidateBooleanSearch>
-  </form>
+  </UiForm>
 
   <div ref="columns" class="candidate-search-columns mt-4" :data-preview="Boolean(previewCandidate && inlinePreview)">
     <aside :class="panel" class="min-w-0 space-y-4" aria-labelledby="candidate-filters-heading">
       <UiHeading id="candidate-filters-heading">{{ t('candidate.search.filters') }}</UiHeading>
-      <form class="min-w-0 space-y-3" @submit.prevent="search()">
+      <UiForm class="min-w-0 space-y-3" @submit="search()">
         <FormErrorSummary v-if="Object.keys(fieldErrors).some((field) => !['search', 'search_mode'].includes(field))"
           :errors="fieldErrors" :field-ids="fieldIds" :title="t('candidate.search.checkFilters')" focus-on-error />
-        <FormField id="candidate-skills" :label="t('candidate.ui.skills-smart-search')" :error="filterMessages('skills')">
+        <FormField icon="search" id="candidate-skills" :label="t('candidate.ui.skills-smart-search')" :error="filterMessages('skills')">
           <FormSkillsSelect v-model="selectedSkills" :max-skills="50">
             <template #actions>
               <UiButton icon="filters" type="submit" :loading="loading" :loading-label="t('common.ui.loading')">{{ t('common.ui.apply-filters') }}</UiButton>
@@ -326,13 +328,13 @@ onScopeDispose(() => lookup?.abort());
           </FormSkillsSelect>
         </FormField>
         <CandidateSearchFilters v-model:filters="filters" v-model:location="location" v-model:open="expanded" :errors="fieldErrors" />
-      </form>
-      <form v-if="hasCriteria" class="space-y-3 border-t border-subtle pt-4" @submit.prevent="saveSearch">
-        <FormField id="saved-candidate-search" :label="t('employer.workspace.searchName')" :error="errors.name">
+      </UiForm>
+      <UiForm v-if="hasCriteria" class="space-y-3 border-t border-subtle pt-4" @submit="saveSearch">
+        <FormField icon="search" id="saved-candidate-search" :label="t('employer.workspace.searchName')" :error="errors.name">
           <FormInput v-model.trim="searchName" :maxlength="150" required />
         </FormField>
-        <UiButton type="submit" variant="secondary" :loading="saving" :loading-label="t('common.ui.loading')">{{ t('employer.workspace.saveSearch') }}</UiButton>
-      </form>
+        <UiButton icon="save" type="submit" variant="secondary" :loading="saving" :loading-label="t('common.ui.loading')">{{ t('employer.workspace.saveSearch') }}</UiButton>
+      </UiForm>
       <OperationNotice :notice="notice" :problem="problem" />
     </aside>
 
@@ -349,7 +351,7 @@ onScopeDispose(() => lookup?.abort());
         <template v-if="candidates.length">
           <ul class="grid min-w-0 gap-3">
             <li v-for="candidate in candidates" :key="candidate.id" class="min-w-0" data-test="candidate">
-              <CandidateCard :candidate="candidate" :to="scoped('/employer/candidates/' + candidate.id)" :selected="selected.includes(candidate.id)"
+              <CandidateCard :candidate="candidate" :to="scoped(pagePath('employer.candidate-detail', { id: candidate.id }))" :selected="selected.includes(candidate.id)"
                 :previewing="previewCandidate?.id === candidate.id" :selection-full="selected.length >= 4" :saving="favoritePending.has(candidate.id)"
                 @select="select(candidate.id)" @favorite="toggleFavorite(candidate)" @preview="showPreview(candidate, $event)" />
             </li>

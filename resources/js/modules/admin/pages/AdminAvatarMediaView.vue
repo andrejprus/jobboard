@@ -11,10 +11,10 @@ import AvatarMaintenancePanel from '../components/AvatarMaintenancePanel.vue';
 const { text: t } = useLanguageStore();
 const panel = ref('catalog');
 const tabs = computed(() => [
-    { id: 'catalog', label: t('admin.avatar-media.catalog') },
-    { id: 'assignments', label: t('admin.avatar-media.assignments') },
-    { id: 'public-images', label: t('media.library') },
-    { id: 'maintenance', label: t('admin.avatar-media.maintenance') },
+    { id: 'catalog', icon: 'photo', label: t('admin.avatar-media.catalog') },
+    { id: 'assignments', icon: 'profile', label: t('admin.avatar-media.assignments') },
+    { id: 'public-images', icon: 'website', label: t('media.library') },
+    { id: 'maintenance', icon: 'settings', label: t('admin.avatar-media.maintenance') },
 ]);
 </script>
 

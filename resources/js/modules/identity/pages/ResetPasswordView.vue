@@ -1,4 +1,5 @@
 <script setup>
+import UiForm from '@/components/forms/UiForm.vue';
 import { useLanguageStore } from '@/stores/language';
 import { computed, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -46,9 +47,9 @@ const { text: t } = useLanguageStore();
   <AuthPanel :title="t('auth.newPasswordTitle')" icon="password">
     <UiAlert v-if="success" variant="success" :message="success" announce />
     <UiAlert v-else-if="!validToken" variant="danger" :message="t('auth.incompleteReset')" announce>
-      <template #actions><RouterLink to="/forgot-password" class="font-semibold underline">{{ t('auth.newResetLink') }}</RouterLink></template>
+      <template #actions><RouterLink :to="{ name: 'forgot-password' }" class="font-semibold underline">{{ t('auth.newResetLink') }}</RouterLink></template>
     </UiAlert>
-    <form v-else class="space-y-4" :aria-busy="submitting || undefined" @submit.prevent="reset">
+    <UiForm v-else class="space-y-4" :aria-busy="submitting || undefined" @submit="reset">
       <AuthFeedback />
       <FormField id="email" name="email" :label="t('common.email')" :error="auth.errors.email" required>
         <FormEmailInput v-model.trim="form.email" autocomplete="username" autocapitalize="none" autocorrect="off" :spellcheck="false" maxlength="255" />
@@ -56,8 +57,8 @@ const { text: t } = useLanguageStore();
       <PasswordSetupFields v-model:password="form.password" v-model:confirmation="form.password_confirmation"
         :label="t('auth.newPassword')" :confirmation-label="t('auth.confirmNewPassword')"
         :error="auth.errors.password" :confirmation-error="auth.errors.password_confirmation" />
-      <UiButton class="w-full" type="submit" :loading="submitting">{{ submitting ? t('common.saving') : t('auth.saveNewPassword') }}</UiButton>
-    </form>
-    <template #footer><RouterLink to="/login" class="font-semibold text-primary hover:underline">{{ t('auth.backToSignIn') }}</RouterLink></template>
+      <UiButton icon="save" class="w-full" type="submit" :loading="submitting">{{ submitting ? t('common.saving') : t('auth.saveNewPassword') }}</UiButton>
+    </UiForm>
+    <template #footer><RouterLink :to="{ name: 'login' }" class="font-semibold text-primary hover:underline">{{ t('auth.backToSignIn') }}</RouterLink></template>
   </AuthPanel>
 </template>

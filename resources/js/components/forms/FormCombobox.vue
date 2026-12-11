@@ -176,7 +176,7 @@ function keyboard(event) {
 
 <template>
     <div class="form-combobox" @focusout="leave">
-        <InputGroup>
+        <InputGroup :icon="$slots.leading || ($slots.prefix && model != null && !filtered) ? undefined : icon ?? 'search'">
             <template #prefix>
                 <span v-if="$slots.prefix && model != null && !filtered" class="form-affix"><slot name="prefix" /></span>
             </template>

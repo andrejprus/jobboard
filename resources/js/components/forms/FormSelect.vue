@@ -53,7 +53,7 @@ function clear(nodes) {
 </script>
 
 <template>
-    <InputGroup class="form-select-layout">
+    <InputGroup class="form-select-layout" :icon="flagKind ? undefined : icon ?? 'category'">
         <select ref="field" v-model="model" v-bind="{ ...$attrs, ...control.attributes($attrs) }" :disabled="locked" class="form-control" :data-flag-kind="flagKind">
             <option v-if="placeholder" :value="emptyValue" :disabled="required">{{ placeholder }}</option>
             <slot name="options">

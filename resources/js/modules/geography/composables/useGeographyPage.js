@@ -11,7 +11,7 @@ export function useGeographyPage({ path, scope, locale, query, debounce = 250, p
 
     watch([path, scope, locale, query], () => { page.value = 1; }, { flush: 'sync' });
 
-    watch([path, scope, locale, query, page, revision], ([url, audience, language, term, number], previous, onCleanup) => {
+    watch([path, scope, locale, query, page, revision], ([url, , language, term, number], previous, onCleanup) => {
         records.value = [];
         error.value = false;
         if (!url) {
@@ -26,7 +26,7 @@ export function useGeographyPage({ path, scope, locale, query, debounce = 250, p
 
         async function load() {
             try {
-                const result = await fetchGeography(audience, url, {
+                const result = await fetchGeography(url, {
                     signal, params: { q: term || undefined, page: number, per_page: perPage, locale: language },
                 });
                 if (signal.aborted) return;

@@ -36,7 +36,7 @@ test('a missing page offers keyboard navigation to help and a guest can file a c
         && new URL(response.url()).pathname === '/api/v1/public/contact';
     await subject.fill('Misleading vacancy');
     await message.fill('Test            ');
-    await main.getByRole('checkbox', { name: /I agree that JobBoard may use my contact details/ }).check();
+    await main.getByRole('checkbox', { name: /I agree that Portal Fixture may use my contact details/ }).check();
     const invalid = page.waitForResponse(isContactResponse);
     await send.click();
     expect((await invalid).status()).toBe(422);
@@ -70,7 +70,7 @@ test('cookie preferences persist, document drafts are identified and accessibili
     await page.goto('/privacy');
     await expect(page.getByText('The published document is unavailable. This informational summary is a draft and has not been legally reviewed.')).toBeVisible();
     await page.goto('/terms');
-    await expect(page.getByRole('heading', { name: 'JobBoard terms of use' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Portal Fixture terms of use' })).toBeVisible();
 
     await page.goto('/accessibility');
     await expect(page.getByRole('heading', { name: 'Accessibility statement' })).toBeVisible();

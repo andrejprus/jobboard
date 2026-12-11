@@ -19,6 +19,6 @@ final class PublicEditorial
 
     public function url(string $collection, string $contentSlug): string
     {
-        return '/'.$collection.'/'.rawurlencode(substr($contentSlug, strlen($collection) + 1));
+        return route('web.public.editorial', ['collection' => $collection, 'slug' => substr($contentSlug, strlen($collection) + 1)], absolute: false);
     }
 }

@@ -1,4 +1,6 @@
 <script setup>
+import UiCard from '@/components/ui/UiCard.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
 import '../../../../scss/layouts/_chat.scss';
 import { useLanguageStore } from '@/stores/language';
 import { computed, inject, nextTick, onUnmounted, ref, watch } from 'vue';
@@ -69,7 +71,7 @@ const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
-    <div class="ui-surface chat-workspace mx-auto grid min-w-0 overflow-hidden"
+    <UiCard variant="surface" as="div" class="chat-workspace mx-auto grid min-w-0 overflow-hidden"
         :class="desktop ? 'chat-workspace--wide' : ''">
         <ChatInbox v-if="desktop || !mobileDetail" v-model:search="search" :threads="threads" :selected="selected" :user-id="auth.user?.id"
             :loading="listBusy" :error="listError" :destination="routeTo" :has-next="Boolean(listNext)" :has-previous="listPrevious"
@@ -89,7 +91,7 @@ const { text: uiText } = useLanguageStore();
         </div>
 
         <aside v-if="desktop" class="min-h-0 min-w-0 overflow-y-auto" aria-labelledby="chat-context-heading" data-test="chat-context">
-            <h2 id="chat-context-heading" class="border-b border-subtle px-4 py-4 text-section-heading text-strong">{{ uiText('messages.ui.conversation-details') }}</h2>
+            <UiHeading as="h2" id="chat-context-heading" class="border-b border-subtle px-4 py-4 text-section-heading text-strong">{{ uiText('messages.ui.conversation-details') }}</UiHeading>
             <ChatContext v-if="selected && (context || thread)" v-bind="contextProps" @block="block" />
         </aside>
 
@@ -100,5 +102,5 @@ const { text: uiText } = useLanguageStore();
             <ReportContent v-if="reported != null" :key="reported" open target-type="message" :target-id="reported"
                 :conversation-id="selected" :company-id="company" />
         </UiModal>
-    </div>
+    </UiCard>
 </template>

@@ -1,4 +1,6 @@
 <script setup>
+import UiButton from '@/components/ui/UiButton.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { deleteSavedSearch, listSavedSearches } from '@/modules/jobs/api/candidateJobs';
 import { savedSearchLocation } from '@/modules/jobs/utils/searchFilters';
 import { useLanguageStore } from '@/stores/language';
@@ -23,8 +25,8 @@ const { text: uiText } = useLanguageStore();
 <template>
     <PageHeader :title="uiText('navigation.candidate.saved-searches')" :description="uiText('candidate.discovery.emptyHint')">
         <template #actions>
-            <RouterLink :to="{ name: 'candidate.saved-matches' }" :class="button">{{ uiText('candidate.dashboard.viewSavedSearchMatches') }}</RouterLink>
-            <RouterLink :to="{ name: 'candidate.jobs' }" :class="button">{{ uiText('navigation.candidate.jobs') }}</RouterLink>
+            <UiButton icon="forward" variant="secondary" :to="{ name: 'candidate.saved-matches' }" :class="button">{{ uiText('candidate.dashboard.viewSavedSearchMatches') }}</UiButton>
+            <UiButton icon="jobs" variant="secondary" :to="{ name: 'candidate.jobs' }" :class="button">{{ uiText('navigation.candidate.jobs') }}</UiButton>
         </template>
     </PageHeader>
     <p v-if="issue" role="alert" class="mb-3 text-sm text-danger">{{ issue }}</p>
@@ -38,7 +40,7 @@ const { text: uiText } = useLanguageStore();
                 <RouterLink :to="savedSearchLocation(search)" :class="link" class="wrap-anywhere">{{ search.title }}</RouterLink>
                 <p class="mt-1 text-sm text-secondary">{{ [search.filters.q ?? search.filters.search, search.filters.location, day(search.created_at)].filter(Boolean).join(' · ') }}</p>
             </div>
-            <button type="button" :class="button" :disabled="saving" @click="remove(search.id)">{{ uiText('common.ui.remove') }}<span class="sr-only"> {{ search.title }}</span></button>
+            <UiButton variant="secondary" type="button" :class="button" :disabled="saving" @click="remove(search.id)"><UiIcon name="delete" size="inline" /> {{ uiText('common.ui.remove') }}<span class="sr-only"> {{ search.title }}</span></UiButton>
         </li>
     </ul>
     <UiPagination class="mt-5" :page="meta.current_page" :last-page="meta.last_page" :loading="busy" size="md" compact @update:page="refresh" />

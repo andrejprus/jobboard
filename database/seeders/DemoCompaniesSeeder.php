@@ -352,7 +352,7 @@ final class DemoCompaniesSeeder extends Seeder
             $company->hiringStages()->firstOrCreate(['stage_type_id' => $reference->id], [
                 'name' => $reference->name,
                 'description' => match ($code) {
-                    'application' => 'Submit an application through the JobBoard listing.',
+                    'application' => 'Submit an application through this listing.',
                     'resume-review' => 'Recruiters check experience against the criteria published in the listing.',
                     'practical-assignment' => 'Try a short role-specific exercise with instructions sent in advance.',
                     'job-offer' => 'The recruiter contacts the candidate to review a written proposal.',

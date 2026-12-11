@@ -1,4 +1,7 @@
 <script setup>
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiForm from '@/components/forms/UiForm.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
@@ -41,8 +44,8 @@ async function submit() {
     try {
         const chatReport = props.targetType === 'message' && props.conversationId;
         const endpoint = chatReport
-            ? `/v1/${auth.cabinet}/messages/${props.conversationId}/reports`
-            : `/v1/${auth.cabinet}/reports`;
+            ? (auth.cabinet === 'employer' ? apiRoutes.audienceEmployerMessagesReportsStore : apiRoutes.audienceCandidateMessagesReportsStore)(props.conversationId)
+            : (auth.cabinet === 'employer' ? apiRoutes.audienceEmployerReportsStore : apiRoutes.audienceCandidateReports)();
         await submitContentReport(endpoint, {
             ...(chatReport ? { message_id: props.targetId } : { target_type: props.targetType, target_id: props.targetId }),
             reason: reason.value,
@@ -69,7 +72,7 @@ const { text: uiText } = useLanguageStore();
   <details v-if="capable" class="ui-surface p-3 text-sm">
     <summary class="cursor-pointer font-medium text-secondary">{{ label || uiText('components.ui.report-content') }}</summary>
     <p v-if="sent" class="mt-3 text-success" role="status">{{ uiText('components.moderation.reportSent') }}</p>
-    <form v-else ref="form" class="mt-3 grid gap-3" :aria-busy="pending || undefined" @submit.prevent="submit">
+    <UiForm v-else :ref="el => { form = el && '$el' in el ? el.$el : null }" class="mt-3 grid gap-3" :aria-busy="pending || undefined" @submit="submit">
       <FormField name="reason" :label="uiText('common.ui.reason')" :error="errors.reason" :disabled="pending" required>
         <FormSelect v-model="reason" :placeholder="uiText('components.ui.select-reason')">
           <template #options>
@@ -81,7 +84,7 @@ const { text: uiText } = useLanguageStore();
         <FormTextarea v-model="details" maxlength="2000" rows="3" />
       </FormField>
       <p v-if="failure" role="alert" tabindex="-1" class="text-danger">{{ failure }}</p>
-      <UiButton :loading="pending" type="submit" variant="secondary" class="justify-self-start">{{ uiText('components.ui.send-report') }}</UiButton>
-    </form>
+      <UiButton icon="flag" :loading="pending" type="submit" variant="secondary" class="justify-self-start">{{ uiText('components.ui.send-report') }}</UiButton>
+    </UiForm>
   </details>
 </template>

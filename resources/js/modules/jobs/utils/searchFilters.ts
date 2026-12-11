@@ -44,7 +44,7 @@ export function hasFilters(selection: SearchSelection): boolean {
 }
 
 export const fieldLabels: Record<FilterKey, string> = {
-    q: 'common.ui.search', profession_id: 'candidate.search.profession', category_id: 'common.ui.category',
+    q: 'common.fields.search', profession_id: 'candidate.search.profession', category_id: 'common.ui.category',
     subcategory_id: 'jobForm.ui.subcategory', company_id: 'jobs.ui.company-name', country_code: 'geography.country',
     region_id: 'geography.region', city_id: 'geography.city', radius_km: 'candidate.ui.search-radius-km',
     country: 'geography.country', city: 'geography.city', location: 'geography.location',

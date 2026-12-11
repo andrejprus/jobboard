@@ -28,7 +28,7 @@ watch(additional, (count) => {
                     @click="emit('remove', item)" />
             </li>
         </ul>
-        <UiButton v-if="additional" type="button" variant="ghost" size="sm" class="justify-self-start" :aria-controls="listId"
+        <UiButton :icon="expanded ? 'collapse' : 'expand'" v-if="additional" type="button" variant="ghost" size="sm" class="justify-self-start" :aria-controls="listId"
             :aria-expanded="expanded" @click="expanded = !expanded">
             {{ expanded ? t('components.selection.fewer') : t('components.selection.more', undefined, { count: additional }) }}
         </UiButton>

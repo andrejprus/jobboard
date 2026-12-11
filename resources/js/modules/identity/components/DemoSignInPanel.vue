@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import { computed, useId } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -21,7 +22,7 @@ const roles = computed(() => [
 </script>
 
 <template>
-    <UiCard as="aside" padding="lg" :aria-labelledby="titleId" class="mx-auto w-full max-w-md" data-test="demo-sign-in">
+    <UiCard as="aside" padding="lg" :aria-labelledby="titleId" class="w-full min-w-0" data-test="demo-sign-in">
         <div class="grid gap-4">
             <UiHeading :id="titleId" as="h2" size="md">{{ t('auth.demo.title') }}</UiHeading>
             <ul class="divide-y divide-subtle overflow-hidden rounded-lg border border-subtle">
@@ -32,18 +33,16 @@ const roles = computed(() => [
                             <UiIcon :name="role.icon" size="navigation" class="text-primary" />
                             {{ role.label }}
                         </UiHeading>
-                        <UiButton variant="secondary" size="sm" :disabled="disabled" :aria-describedby="`${titleId}-${role.key}`"
+                        <UiButton icon="edit" variant="secondary" size="sm" :disabled="disabled" :aria-describedby="`${titleId}-${role.key}`"
                             @click="emit('select', props.accounts[role.key])">{{ t('auth.demo.fill') }}</UiButton>
                     </div>
                     <dl class="grid gap-y-2 text-sm sm:grid-cols-2 sm:items-baseline sm:gap-x-3 sm:gap-y-1">
-                        <div class="grid min-w-0 sm:contents">
-                            <dt class="wrap-anywhere text-muted">{{ t('auth.demo.username') }}</dt>
-                            <dd><code class="wrap-anywhere" dir="ltr">{{ accounts[role.key].email }}</code></dd>
-                        </div>
-                        <div class="grid min-w-0 sm:contents">
-                            <dt class="wrap-anywhere text-muted">{{ t('common.password') }}</dt>
-                            <dd><code class="wrap-anywhere" dir="ltr">{{ accounts[role.key].password }}</code></dd>
-                        </div>
+                        <UiDescriptionItem class="grid min-w-0 sm:contents" icon="profile" :label="t('auth.demo.username')" term-class="wrap-anywhere text-muted">
+                            <code class="wrap-anywhere" dir="ltr">{{ accounts[role.key].email }}</code>
+                        </UiDescriptionItem>
+                        <UiDescriptionItem class="grid min-w-0 sm:contents" icon="password" :label="t('common.password')" term-class="wrap-anywhere text-muted">
+                            <code class="wrap-anywhere" dir="ltr">{{ accounts[role.key].password }}</code>
+                        </UiDescriptionItem>
                     </dl>
                 </li>
             </ul>

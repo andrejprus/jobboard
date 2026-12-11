@@ -1,7 +1,7 @@
 {
   "privacy": [
     "Privaatsuspoliitika",
-    "Siin selgitame, kuidas JobBoard kasutab isikuandmeid töökuulutuste sirvimisel, konto loomisel, värbamisel ja kasutajatoe poole pöördumisel.",
+    "Siin selgitame, kuidas {appName} kasutab isikuandmeid töökuulutuste sirvimisel, konto loomisel, värbamisel ja kasutajatoe poole pöördumisel.",
     ["Milliseid andmeid kasutame", "Saame sinu nime, kontaktandmed ja konto seaded ning teabe, mille lisad profiilile, CV-sse, kandideerimisavaldusse, kuulutusse, sõnumisse või pöördumisse. Veebilehe kasutamisel tekivad seansi-, turbe- ja tegevusandmed. Jaga teiste inimeste andmeid ainult juhul, kui sul on selleks õigus."],
     ["Eesmärgid ja õiguslikud alused", "Andmeid vajame kontode haldamiseks, kuulutuste avaldamiseks, avalduste ja sõnumite edastamiseks, aadresside kinnitamiseks, pöördumiste lahendamiseks ja väärkasutuse vältimiseks. Olenevalt eesmärgist võib alus olla teenuse osutamine, selle turvalisuse tagamine, seadusest tulenev kohustus või nõusolek, näiteks vabatahtlike teadete puhul."],
     ["Kes andmeid näeb", "Külastajad näevad avaldatud kuulutusi ja avalikke profiiliandmeid. Tööandjad näevad neile saadetud kandideerimisavaldusi. Juurdepääs muudele andmetele sõltub kandidaadi seadetest ja tööandja õigustest. Teenuse osutamisel võivad andmeid töödelda volitatud töötajad ja tehnilised teenusepakkujad. Seadus võib nõuda andmete avaldamist. Välistel kandideerimislehtedel kehtivad nende privaatsustingimused."],
@@ -9,23 +9,23 @@
     ["Valikud ja õigused", "Kontol saad muuta profiili ja CV nähtavust ning vabatahtlike teadete eelistusi. Kandidaadid saavad privaatsusseadetes taotleda andmete eksporti või konto kustutamist. Kohaldatav õigus võib anda õiguse andmetega tutvuda, neid parandada, kustutada, piirata või üle kanda, esitada vastuväiteid, võtta nõusolek tagasi ja pöörduda järelevalveasutuse poole. Vali kontaktivormis privaatsuse kategooria."]
   ],
   "terms": [
-    "JobBoardi kasutustingimused",
-    "Kasuta JobBoardi töö otsimiseks, töökuulutuste avaldamiseks ja kandideerimisega seotud suhtluseks. Reeglid kehtivad külastajatele, kandidaatidele ja tööandjate meeskondadele.",
+    "Portaali {appName} kasutustingimused",
+    "Kasuta portaali {appName} töö otsimiseks, töökuulutuste avaldamiseks ja kandideerimisega seotud suhtluseks. Reeglid kehtivad külastajatele, kandidaatidele ja tööandjate meeskondadele.",
     ["Konto ja juurdepääs", "Esita õiged andmed, kasuta ligipääsetavat e-posti aadressi ja kaitse sisselogimisandmeid. Tööandja esindajana kasuta õiget ettevõtte kontot ja anna kolleegidele tööks vajalikud õigused. Teata kasutajatoele, kui kahtlustad võõrast juurdepääsu."],
     ["Kuulutused, avaldused ja suhtlus", "Avalda tegelikke tööpakkumisi ning kirjelda ametit, tööandjat ja kandideerimise käiku täpselt. Hoia teave ajakohane ja sulge täidetud kohad. Kandideeri asjakohaselt ja suhtle lugupidavalt. Kandideerimine ei taga vestlust, pakkumist ega tööle saamist. Enne välisel lehel kandideerimist kontrolli selle aadressi."],
     ["Sisu ja keelatud tegevused", "Jaga ainult teavet ja faile, mida sul on luba kasutada. Teise isikuna esinemine, petlikud pakkumised, alusetud maksenõuded, soovimatud massiteated, ahistamine ja katsed pääseda ligi eraandmetele on keelatud. Kahtlasest sisust teata kuulutuse või kontaktivormi kaudu."],
-    ["Modereerimine, konto ja versioonid", "JobBoard võib teateid hinnata ning sisu ja kontosid piirata kasutajate kaitseks ja reeglite jõustamiseks. Otsuse kohta saad küsida kasutajatoelt. Kandidaadid saavad privaatsusseadetes taotleda konto kustutamist. Siin on kehtiv versioon ja registreerimisel talletatakse sinu nõustutud versioon."]
+    ["Modereerimine, konto ja versioonid", "{appName} võib teateid hinnata ning sisu ja kontosid piirata kasutajate kaitseks ja reeglite jõustamiseks. Otsuse kohta saad küsida kasutajatoelt. Kandidaadid saavad privaatsusseadetes taotleda konto kustutamist. Siin on kehtiv versioon ja registreerimisel talletatakse sinu nõustutud versioon."]
   ],
   "cookies": [
     "Küpsiste seaded",
-    "JobBoard kasutab veebilehe tööks ja valikute meeldejätmiseks küpsiseid ja brauseri salvestusruumi.",
+    "{appName} kasutab veebilehe tööks ja valikute meeldejätmiseks küpsiseid ja brauseri salvestusruumi.",
     ["Seansi- ja turbeküpsised", "Seansiküpsis hoiab sind sisse logituna ning seob päringud seansiga. XSRF-TOKEN kaitseb vorme ja kontomuudatusi võltsitud päringute eest. Seansiküpsised aeguvad veebilehe seadete järgi. Nende blokeerimine võib takistada sisselogimist ja vormide esitamist."],
     ["Keel ja liides", "Kui keele meeldejätmine on sisse lülitatud, säilitab brauser keele järgmisteks külastusteks. Muidu jääb keel praeguse vahelehe seansimällu. Mõned konto tabelid jätavad selles seadmes meelde ka paigutuse. Allolev valik juhib keele meeldejätmist. Küpsis jobboard_locale_memory hoiab kuni aasta meeles, et keele meeldejätmine on välja lülitatud. Uuesti sisselülitamisel küpsis eemaldatakse. Võti jobboard-locale talletab brauseris keele koodi."],
-    ["Võrguühenduseta failid ja puhastamine", "Võrguühenduseta kasutuse korral võib brauser salvestada avalike tööpakkumiste eelvaated ja rakenduse failid. Küpsised, eelistused ja failid saad brauseri seadetes kustutada. See võib sind välja logida ja kohalikud eelistused lähtestada. JobBoardi konto jääb alles."]
+    ["Võrguühenduseta failid ja puhastamine", "Võrguühenduseta kasutuse korral võib brauser salvestada avalike tööpakkumiste eelvaated ja rakenduse failid. Küpsised, eelistused ja failid saad brauseri seadetes kustutada. See võib sind välja logida ja kohalikud eelistused lähtestada. Portaali {appName} konto jääb alles."]
   ],
   "accessibility": [
     "Ligipääsetavuse teatis",
-    "JobBoard soovib teha tööotsingu, registreerimise ja värbamise kasutatavaks erinevate ligipääsetavusvajadustega inimestele. Lähtume WCAG 2.2 taseme AA juhistest.",
+    "{appName} soovib teha tööotsingu, registreerimise ja värbamise kasutatavaks erinevate ligipääsetavusvajadustega inimestele. Lähtume WCAG 2.2 taseme AA juhistest.",
     ["Veebilehe kasutamine", "Saad kasutada klaviatuuri, liikuda vahelejätmislingiga põhisisu juurde, suurendada teksti ja vahetada keelt. Vormiväljadel on sildid ja veateated. Kuulutused, avalik sisu ja kontovormid kohanduvad väiksematele ekraanidele."],
     ["Kontrollid ja teadaolevad piirangud", "Mõnda kasutusteekonda kontrollime automaatsete vahendite ja klaviatuuriga. Tulemused kehtivad kontrollitud teekondade kohta. Tööandjate sisu, üles laaditud dokumendid, välised kandideerimislehed ning mõned brauseri ja abitehnoloogia kombinatsioonid võivad endiselt takistusi tekitada."],
     ["Takistusest teatamine või abi küsimine", "Vali kontaktivormis ligipääsetavus. Kirjelda lehte, soovitud tegevust ja vajaduse korral brauserit või abitehnoloogiat. Ära lisa paroole ega privaatseid dokumente. Saad küsida abi konkreetse tegevuse juures või paluda teavet teises vormingus."]

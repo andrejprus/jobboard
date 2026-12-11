@@ -24,11 +24,11 @@ final class CompanyPageController
         $description = __('seo.pages.companies_description');
 
         return PublicPage::render([
-            ...$seo->metadata('/companies', $title, $description, ! $variant, page: $request->pageNumber(), type: 'companies',
+            ...$seo->metadata(route('web.public.companies', absolute: false), $title, $description, ! $variant, page: $request->pageNumber(), type: 'companies',
                 variables: ['company_count' => $page->total()]),
             'publicEntry' => 'resources/js/modules/companies/pages/CompanyIndexView.vue',
             'publicContent' => ['title' => $title, 'intro' => $description, 'companies' => $page->items(),
-                'pagination' => $page, 'pagination_query' => $request->safe()->except('page'), 'path' => '/companies'],
+                'pagination' => $page, 'pagination_query' => $request->safe()->except('page'), 'path' => route('web.public.companies', absolute: false)],
         ])->header('Cache-Control', 'private, no-store');
     }
 
@@ -43,7 +43,7 @@ final class CompanyPageController
             return PublicPage::render(['noIndex' => true], 404);
         }
 
-        $path = '/companies/'.rawurlencode($company->slug);
+        $path = route('web.public.company', ['slug' => $company->slug], absolute: false);
         $profile = $company->publicProfile;
         $business = $profile?->discloses('business_information') ?? true;
         $locale = app()->getLocale();
@@ -60,7 +60,7 @@ final class CompanyPageController
             fn (array $copy): bool => filled($copy['description'] ?? null) || filled($copy['short_description'] ?? null)) : [];
         $locales = $translations === [] ? [] : array_unique([$fallbackLocale, ...array_keys($translations)]);
         $breadcrumbs = [
-            ['title' => __('seo.pages.companies_title'), 'url' => PublicPage::absoluteUrl('/companies')],
+            ['title' => __('seo.pages.companies_title'), 'url' => PublicPage::absoluteUrl(route('web.public.companies', absolute: false))],
             ['title' => $company->name, 'url' => PublicPage::absoluteUrl($path)],
         ];
 

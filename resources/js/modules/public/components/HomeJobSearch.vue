@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiForm from '@/components/forms/UiForm.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { computed, defineAsyncComponent, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
@@ -44,9 +45,9 @@ function search() {
 </script>
 
 <template>
-    <form class="rounded-xl border border-subtle bg-canvas p-4 shadow-sm sm:p-5" :aria-label="t('home.search.form')" @submit.prevent="search">
+    <UiForm class="rounded-xl border border-subtle bg-canvas p-4 shadow-sm sm:p-5" :aria-label="t('home.search.form')" @submit="search">
         <div class="grid items-start gap-3 md:grid-cols-2">
-            <FormField name="q" :label="t('home.search.keyword')">
+            <FormField icon="search" name="q" :label="t('home.search.keyword')">
                 <FormSearchActions>
                     <FormSearchInput v-model="q" maxlength="150" :placeholder="t('home.search.keywordPrompt')" />
                     <template #actions>
@@ -72,5 +73,5 @@ function search() {
         <div v-show="filtersOpen" id="home-job-filters" class="mt-3 grid gap-3 border-t border-subtle pt-4 sm:grid-cols-3">
             <JobSearchCatalog v-if="filtersOpen" v-model:category="category" v-model:employment="employment" v-model:mode="mode" />
         </div>
-    </form>
+    </UiForm>
 </template>

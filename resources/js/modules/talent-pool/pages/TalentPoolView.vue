@@ -1,4 +1,11 @@
 <script setup>
+import { pagePath } from '../../../router/pagePath.ts';
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiButton from '@/components/ui/UiButton.vue';
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import { FormInput, FormSelect } from '@/components/forms';
@@ -21,11 +28,11 @@ const page = ref(1);
 const entryPage = ref(1);
 const list = ref(null);
 const language = useLanguageStore();
-const { data: lists, meta, loading, error, errorState, load, params, scoped } = useWorkspaceData('/talent-pool', { filters: () => ({ page: page.value }) });
+const { data: lists, meta, loading, error, errorState, load, params, scoped } = useWorkspaceData(apiRoutes.audienceEmployerTalentPoolIndex(), { filters: () => ({ page: page.value }) });
 const { data: entries, meta: entryMeta, loading: entriesLoading, error: entriesError, load: loadEntries } = useWorkspaceData(
-    () => list.value ? `/talent-pool/${list.value}` : null, { filters: () => ({ page: entryPage.value }) },
+    () => list.value ? apiRoutes.audienceEmployerTalentPoolEntries(list.value) : null, { filters: () => ({ page: entryPage.value }) },
 );
-const { data: applications } = useWorkspaceData('/applications', { filters: () => ({ per_page: 50 }) });
+const { data: applications } = useWorkspaceData(apiRoutes.audienceEmployerApplicationsIndex(), { filters: () => ({ per_page: 50 }) });
 const { saving, notice, problem, errors, submit } = useOperation();
 const validation = useFieldValidation(errors);
 const listDraft = reactive({ name: '', category: '' });
@@ -81,57 +88,57 @@ const { text: uiText } = useLanguageStore();
     <OperationNotice class="mb-4" :notice="notice" :problem="problem" />
     <div v-if="lists" class="grid items-start gap-5 lg:layout-talent-lists">
       <section :class="panel" class="space-y-5">
-        <h2 class="font-semibold">{{ uiText('employer.ui.candidate-lists') }}</h2>
+        <UiHeading as="h2" class="font-semibold">{{ uiText('employer.ui.candidate-lists') }}</UiHeading>
         <ul class="space-y-1">
           <li v-for="item in lists" :key="item.id">
-            <button type="button" class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-canvas"
+            <UiButton unstyled type="button" class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-canvas"
               :class="list === item.id ? 'bg-info-surface font-semibold text-info' : 'text-secondary'" :aria-pressed="list === item.id"
               @click="selectList(item.id)">
-              {{ item.name }} <span v-if="item.category" class="block text-xs text-muted">{{ item.category }}</span>
-            </button>
+              <UiIcon name="list-details" size="inline" /> {{ item.name }} <span v-if="item.category" class="block text-xs text-muted">{{ item.category }}</span>
+            </UiButton>
           </li>
         </ul>
         <UiPagination class="mt-4" :page="meta.current_page ?? page" :last-page="meta.last_page" size="md" compact @update:page="page = $event" />
-        <form class="space-y-2 border-t border-subtle pt-4" @submit.prevent="create">
+        <UiForm class="space-y-2 border-t border-subtle pt-4" @submit="create">
           <FormErrorSummary :errors="validation.pick('name', 'category')" focus-on-error />
-          <h3 class="text-card-title">{{ uiText('employer.ui.create-a-list') }}</h3>
+          <UiHeading as="h3" class="text-card-title">{{ uiText('employer.ui.create-a-list') }}</UiHeading>
           <FormField :label="uiText('candidate.search.listName')" required name="name" :error="validation.messages('name')">
             <FormInput v-model="listDraft.name" maxlength="150" />
           </FormField>
-          <FormField :label="uiText('common.ui.professional-category')" name="category" :error="validation.messages('category')">
+          <FormField icon="jobs" :label="uiText('common.ui.professional-category')" name="category" :error="validation.messages('category')">
             <FormInput v-model="listDraft.category" maxlength="150" />
           </FormField>
-          <button type="submit" :class="primaryButton" :disabled="saving">{{ uiText('employer.ui.create-list') }}</button>
-        </form>
+          <UiButton type="submit" :class="primaryButton" :disabled="saving"><UiIcon name="add" size="inline" /> {{ uiText('employer.ui.create-list') }}</UiButton>
+        </UiForm>
       </section>
 
       <div v-if="list" class="space-y-5">
         <WorkspaceStatus :loading="entriesLoading" :error="entriesError" @retry="loadEntries">
           <section :class="panel">
-            <h2 class="font-semibold">{{ lists.find((item) => item.id === list)?.name ?? uiText('employer.ui.selected-list') }}</h2>
+            <UiHeading as="h2" class="font-semibold">{{ lists.find((item) => item.id === list)?.name ?? uiText('employer.ui.selected-list') }}</UiHeading>
             <p v-if="!entries?.length" class="mt-2 text-sm text-secondary">{{ uiText('employer.ui.no-eligible-candidates-saved') }}</p>
             <ul v-else class="mt-2 divide-y divide-subtle">
               <li v-for="entry in entries" :key="entry.id" class="flex flex-wrap justify-between gap-3 py-3 text-sm">
                 <div class="flex min-w-0 items-center gap-3">
                   <UiAvatar :name="entry.candidate_name" :src="entry.candidate_avatar_url" :size="40" decorative />
                   <div class="min-w-0 wrap-anywhere">
-                    <RouterLink :to="scoped(`/employer/applications/${entry.application_id}`)" class="font-semibold text-info hover:underline">{{ entry.candidate_name }}</RouterLink>
+                    <RouterLink :to="scoped(pagePath('employer.applications.show', { id: entry.application_id }))" class="font-semibold text-info hover:underline">{{ entry.candidate_name }}</RouterLink>
                     <p v-if="entry.tags.length" class="text-secondary">{{ entry.tags.join(' · ') }}</p>
                     <RichTextContent v-if="entry.note" :value="entry.note_document ?? entry.note" class="text-secondary" />
                     <p class="mt-1 text-xs text-muted">{{ uiText('employer.talentPool.retentionDescription', undefined, { value1: (formatDate(entry.retain_until)) }) }}</p>
                     <p v-if="entry.remind_at" class="mt-1 text-xs text-muted">{{ uiText('employer.ui.reminder-value1', undefined, { value1: (formatDate(entry.remind_at)) }) }}</p>
                   </div>
                 </div>
-                <button type="button" :class="secondaryButton" :disabled="saving" @click="remove(entry.application_id)">{{ uiText('common.ui.remove') }}</button>
+                <UiButton variant="secondary" type="button" :class="secondaryButton" :disabled="saving" @click="remove(entry.application_id)"><UiIcon name="delete" size="inline" /> {{ uiText('common.ui.remove') }}</UiButton>
               </li>
             </ul>
             <UiPagination class="mt-4" :page="entryMeta.current_page ?? entryPage" :last-page="entryMeta.last_page" size="md" compact @update:page="entryPage = $event" />
           </section>
         </WorkspaceStatus>
 
-        <form :class="panel" class="space-y-3" @submit.prevent="add">
+        <UiForm :class="panel" class="space-y-3" @submit="add">
           <FormErrorSummary :errors="validation.pick('application_id', 'tags', 'note_document', 'note', 'retain_until', 'remind_at')" focus-on-error />
-          <h2 class="font-semibold">{{ uiText('employer.ui.save-an-applicant') }}</h2>
+          <UiHeading as="h2" class="font-semibold">{{ uiText('employer.ui.save-an-applicant') }}</UiHeading>
           <FormField :label="uiText('common.ui.application')" required name="application_id" :error="validation.messages('application_id')">
             <FormSelect v-model="entryDraft.application_id" @change="selectApplication">
               <template #options>
@@ -147,15 +154,15 @@ const { text: uiText } = useLanguageStore();
             <FormRichTextEditor v-model="entryDraft.note" format="json" />
           </FormField>
           <div class="grid gap-3 sm:grid-cols-2">
-            <FormField :label="uiText('employer.ui.retain-through')" required name="retain_until" :error="validation.messages('retain_until')">
+            <FormField icon="calendar" :label="uiText('employer.ui.retain-through')" required name="retain_until" :error="validation.messages('retain_until')">
               <FormInput v-model="entryDraft.retain_until" type="date" />
             </FormField>
             <FormField :label="uiText('employer.ui.reminder')" name="remind_at" :error="validation.messages('remind_at')">
               <FormInput v-model="entryDraft.remind_at" type="datetime-local" />
             </FormField>
           </div>
-          <button type="submit" :class="primaryButton" :disabled="saving">{{ uiText('employer.ui.save-applicant') }}</button>
-        </form>
+          <UiButton type="submit" :class="primaryButton" :disabled="saving"><UiIcon name="save" size="inline" /> {{ uiText('employer.ui.save-applicant') }}</UiButton>
+        </UiForm>
       </div>
       <StateBlock v-else :title="uiText('employer.ui.select-a-list')" :message="uiText('employer.talentPool.selectListHint')" />
     </div>

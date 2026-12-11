@@ -23,15 +23,8 @@ $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $file = realpath($public.rawurldecode($uri ?: '/'));
 if (is_string($file) && is_file($file) && (
     str_starts_with($file, $public.'/build/') || str_starts_with($file, $public.'/pwa/') || str_starts_with($file, $public.'/maps/')
-    || in_array($file, [$public.'/favicon.png', $public.'/manifest.webmanifest', $public.'/service-worker.js'], true)
+    || in_array($file, [$public.'/favicon.png', $public.'/service-worker.js'], true)
 )) {
-    if ($file === $public.'/manifest.webmanifest') {
-        header('Content-Type: application/manifest+json');
-        readfile($file);
-
-        return true;
-    }
-
     if (getenv('JOBBOARD_LAB_COMPRESSION') === '1') {
         $type = match (pathinfo($file, PATHINFO_EXTENSION)) {
             'js' => 'text/javascript',

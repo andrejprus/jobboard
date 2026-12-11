@@ -5,7 +5,7 @@ import { parse } from 'vue/compiler-sfc';
 
 const root = resolve(import.meta.dirname, '../..');
 const source = (file) => readFileSync(file, 'utf8');
-const tokenFile = join(root, 'resources/css/tokens.css');
+const tokenFile = join(root, 'resources/scss/_tokens.scss');
 const spacingSteps = [...source(tokenFile).matchAll(/--ui-space-(\d+):/g)].map(([, step]) => step);
 const spacingScale = new Set(['0', ...spacingSteps]);
 
@@ -28,7 +28,6 @@ const spacingUtility = /(?<![\w-])-?(?:[mp][xysetblr]?|(?:gap|space)(?:-[xy])?)-
 const decorativeUtility = /\b(?:rounded(?:-[setrbl]{1,2})?-(?:[3-9]|\d{2,})xl|shadow-(?:md|lg|xl|\d+xl)|drop-shadow(?:-[\w-]+)?|backdrop-(?:blur|contrast|saturate|brightness)(?:-[\w-]+)?|bg-(?:gradient|linear|conic|radial)(?:-[\w-]+)?)(?=[!\s'"`]|$)/;
 const decorativeStyle = /\b(?:backdrop-filter\s*:|(?:repeating-)?(?:linear|radial|conic)-gradient\(|drop-shadow\()/;
 const tailwindDirective = /@(?:theme|apply|tailwind|source|plugin|variant|utility|custom-variant|reference|config)\b|@import\s+["']tailwindcss\b/;
-const sassImport = /@(?:import|use|forward)\s+["'][^"'\n]+\.s[ac]ss["']/;
 const literalLength = /[{;]\s*[\w-]+:[^{};]*?(?<![\w.])(?:[1-9]\d*(?:\.\d+)?|\d*\.\d*[1-9]\d*)(?:px|rem)\b/;
 const nativeControl = /^(?:button|input|select|textarea)$/;
 const nativeField = /^(?:input|select|textarea)$/;
@@ -75,7 +74,6 @@ assert(![...'<a href="#abc">Link</a>'.matchAll(colorAttributes)].length);
 assert(headingSize.test('<h1 class="text-3xl font-semibold">') && !headingSize.test('<h1 class="text-page-title">'));
 assert(numericLayer.test('z-index: 20') && !numericLayer.test('z-index: var(--ui-layer-menu)'));
 assert(tailwindDirective.test('@reference "tailwindcss";') && !tailwindDirective.test('@use "abstracts/functions";'));
-assert(sassImport.test('@import "../scss/app.scss";') && !sassImport.test('@import "./tokens.css";'));
 assert(literalLength.test('.panel { min-width: calc(100vw - 12rem); }'));
 assert(literalLength.test('.panel { margin: 0 .25rem; }'));
 assert(!literalLength.test('@container panel (width >= 28rem) { .panel { width: var(--ui-panel-width, 0px); } }'));
@@ -104,7 +102,7 @@ function check(file, text, rules) {
     }
 }
 
-for (const directory of ['resources/js', 'resources/views', 'stories']) {
+for (const directory of ['resources/js', 'resources/views']) {
     for (const file of files(join(root, directory))) {
         if (!/\.(?:vue|[jt]s|blade\.php)$/.test(file) || /[/\\](?:tests|localization)[/\\]/.test(file)) continue;
         const contents = source(file);
@@ -142,22 +140,21 @@ for (const directory of ['resources/js', 'resources/views', 'stories']) {
     }
 }
 
-const paletteDirectory = join(root, 'resources/css/themes');
-const paletteFiles = readdirSync(paletteDirectory).filter((file) => file.endsWith('.css'));
-assert(paletteFiles.includes('light.css'));
-const cssEntry = source(join(root, 'resources/css/app.css'));
-for (const directory of ['resources/css', 'resources/scss']) {
-    for (const file of files(join(root, directory))) {
-        if (!/\.s?css$/.test(file)) continue;
-        const contents = source(file);
-        if (!paletteFiles.some((palette) => file === join(paletteDirectory, palette))) {
-            check(file, contents, [['raw color', rawColor], ['numeric layer', numericLayer], ['decorative effect', decorativeStyle]]);
-        }
-        if (file.endsWith('.scss')) check(file, contents, [['Tailwind in Sass', tailwindDirective]]);
-        if (file.endsWith('.css')) check(file, contents, [['Sass in CSS', sassImport]]);
-        if (file !== tokenFile && file !== join(root, 'resources/css/theme.css')) {
-            check(file, contents, [['length outside the token files', literalLength]]);
-        }
+const paletteDirectory = join(root, 'resources/scss/themes');
+const paletteFiles = readdirSync(paletteDirectory).filter((file) => file.endsWith('.scss'));
+assert(paletteFiles.includes('_light.scss'));
+const cssEntry = source(join(root, 'resources/scss/app.scss'));
+const tailwindSources = new Set(['_tailwind.scss', '_theme.scss', 'layouts/_public.scss']
+    .map((file) => join(root, 'resources/scss', file)));
+for (const file of files(join(root, 'resources/scss'))) {
+    assert(file.endsWith('.scss'), `Expected a SCSS source: ${file}`);
+    const contents = source(file);
+    if (!paletteFiles.some((palette) => file === join(paletteDirectory, palette))) {
+        check(file, contents, [['raw color', rawColor], ['numeric layer', numericLayer], ['decorative effect', decorativeStyle]]);
+    }
+    if (!tailwindSources.has(file)) check(file, contents, [['Tailwind directive outside its integration modules', tailwindDirective]]);
+    if (file !== tokenFile && file !== join(root, 'resources/scss/_theme.scss')) {
+        check(file, contents, [['length outside the token files', literalLength]]);
     }
 }
 
@@ -217,11 +214,11 @@ const pairs = [
 ];
 
 const defaults = colorTokens(source(tokenFile), 'tokens.css');
-const light = source(join(paletteDirectory, 'light.css'));
-const required = colorTokens(light, 'light.css');
+const light = source(join(paletteDirectory, '_light.scss'));
+const required = colorTokens(light, '_light.scss');
 assert.match(light, /:where\(:root\)\s*,\s*\[data-theme=['"]light['"]\]/);
 const references = new Set(
-    ['resources/css', 'resources/scss']
+    ['resources/pwa', 'resources/scss']
         .flatMap((directory) => files(join(root, directory)))
         .filter((file) => /\.s?css$/.test(file))
         .flatMap((file) => [...source(file).matchAll(/var\(--ui-color-([\w-]+)/g)].map(([, role]) => role)),
@@ -233,8 +230,8 @@ assert.throws(() => assertPaletteRoles('fixture.css', new Map(), required, defau
 assert.throws(() => colorTokens('--ui-color-text: #ffffff; --ui-color-text: #000000;', 'fixture.css'), /more than once/);
 
 for (const palette of paletteFiles) {
-    assert(cssEntry.includes(`./themes/${palette}`), `Palette ${palette} is missing from the CSS entry`);
-    const theme = palette.slice(0, -4);
+    const theme = palette.slice(1, -5);
+    assert(cssEntry.includes(`'themes/${theme}'`), `Palette ${palette} is missing from the SCSS entry`);
     const css = source(join(paletteDirectory, palette));
     assert.match(theme, /^[a-z][a-z0-9-]*$/);
     assert.match(css, new RegExp(`\\[data-theme=['"]${theme}['"]\\]\\s*\\{`));

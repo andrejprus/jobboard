@@ -31,6 +31,7 @@ return [
     ],
     'pages' => [
         'breadcrumbs' => 'Navigācijas ceļš',
+        'home_link' => 'Sākumlapa',
         'home_title' => 'Atrodiet jaunu darbu',
         'home_description' => 'Apskatiet darba piedāvājumus un darba devējus pēc profesijas vai atrašanās vietas.',
         'jobs_title' => 'Atvērtās vakances',
@@ -53,7 +54,7 @@ return [
         'related_categories' => 'Saistītās darba kategorijas',
         'related_professions' => 'Saistītās profesijas',
         'related_locations' => 'Saistītās vietas',
-        'salary_summary' => 'Sludinājumos norādītās algas mediāna',
+        'salary_summary' => 'Sludinājumos norādīto algas diapazonu robežu mediānas',
         'salary_sample' => 'Salīdzināmo sludinājumu izlase – :count',
         'remote' => [
             'title' => 'Attālināts darbs',

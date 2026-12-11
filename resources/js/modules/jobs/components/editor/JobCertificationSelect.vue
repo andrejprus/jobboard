@@ -50,7 +50,7 @@ function close() {
 </script>
 
 <template>
-    <FormMultiSelect :model-value="model" :options="options" :filter="false" :options-loading="searching" :placeholder="t('common.ui.search')"
+    <FormMultiSelect icon="certificate" :model-value="model" :options="options" :filter="false" :options-loading="searching" :placeholder="t('common.fields.search')"
         maxlength="100" aria-autocomplete="list" @open="open = true" @close="close" @search="search = $event.trim()" @update:model-value="update">
         <template #option="{ option }">{{ option.label }}</template>
     </FormMultiSelect>

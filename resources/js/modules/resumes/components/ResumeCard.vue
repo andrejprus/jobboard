@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import UiButton from '@/components/ui/UiButton.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiLink from '@/components/ui/UiLink.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { defineAsyncComponent } from 'vue';
@@ -27,19 +31,19 @@ const size = (bytes: number) => formatNumber(bytes / 1000, { style: 'unit', unit
     <li :class="card">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0 wrap-anywhere">
-                <h2 class="font-semibold text-strong">{{ resume.title }}</h2>
+                <UiHeading as="h2" class="font-semibold text-strong">{{ resume.title }}</UiHeading>
                 <p class="mt-1 flex items-center gap-2 text-sm text-secondary"><UiCountryFlag :locale="resume.language" />{{ uiText('resumes.ui.value1-value2-updated-value3', undefined, { value1: (resume.language.toUpperCase()), value2: visibilityLabel(resume.visibility), value3: (day(resume.updated_at)) }) }}</p>
             </div>
             <span v-if="resume.is_primary" class="rounded-sm bg-info-surface px-3 py-1 text-xs font-semibold text-info">{{ uiText('resumes.ui.primary-resume') }}</span>
         </div>
         <div class="mt-4 flex flex-wrap gap-2">
-            <button type="button" :class="button" :disabled="saving" @click="emit('edit')">{{ uiText('resumes.ui.edit-details') }}</button>
-            <button type="button" :class="button" :disabled="saving" @click="emit('version')">{{ uiText('resumes.ui.new-version') }}</button>
-            <button v-if="!resume.is_primary" type="button" :class="button" :disabled="saving"
-                @click="emit('primary')">{{ uiText('resumes.ui.make-primary') }}</button>
-            <button type="button" :class="button" :disabled="saving" @click="emit('copy')">{{ uiText('resumes.ui.copy') }}</button>
-            <button v-if="allowsSharing(resume)" type="button" :class="button" :disabled="saving" @click="emit('share')">{{ uiText('resumes.ui.manage-sharing') }}</button>
-            <button type="button" :class="button" :disabled="saving" @click="emit('remove')">{{ uiText('common.ui.remove') }}</button>
+            <UiButton variant="secondary" type="button" :class="button" :disabled="saving" @click="emit('edit')"><UiIcon name="edit" size="inline" /> {{ uiText('resumes.ui.edit-details') }}</UiButton>
+            <UiButton variant="secondary" type="button" :class="button" :disabled="saving" @click="emit('version')"><UiIcon name="add" size="inline" /> {{ uiText('resumes.ui.new-version') }}</UiButton>
+            <UiButton variant="secondary" v-if="!resume.is_primary" type="button" :class="button" :disabled="saving"
+                @click="emit('primary')"><UiIcon name="favorites" size="inline" /> {{ uiText('resumes.ui.make-primary') }}</UiButton>
+            <UiButton variant="secondary" type="button" :class="button" :disabled="saving" @click="emit('copy')"><UiIcon name="copy" size="inline" /> {{ uiText('resumes.ui.copy') }}</UiButton>
+            <UiButton variant="secondary" v-if="allowsSharing(resume)" type="button" :class="button" :disabled="saving" @click="emit('share')"><UiIcon name="share" size="inline" /> {{ uiText('resumes.ui.manage-sharing') }}</UiButton>
+            <UiButton variant="secondary" type="button" :class="button" :disabled="saving" @click="emit('remove')"><UiIcon name="delete" size="inline" /> {{ uiText('common.ui.remove') }}</UiButton>
         </div>
         <slot />
         <details class="mt-4 rounded-md bg-canvas p-3 text-sm" open>
@@ -61,8 +65,8 @@ const size = (bytes: number) => formatNumber(bytes / 1000, { style: 'unit', unit
                     <div class="flex flex-wrap gap-2">
                         <ResumePreview v-if="version.preview_url" :url="version.preview_url"
                             :label="version.format === 'docx' ? uiText('resumes.ui.text-preview') : uiText('common.ui.preview')" />
-                        <a v-if="version.pdf_url" :href="version.pdf_url" :class="link">{{ uiText('resumes.ui.export-pdf') }}</a>
-                        <a :href="version.download_url" :class="link">{{ uiText('common.ui.download') }}</a>
+                        <UiLink v-if="version.pdf_url" :href="version.pdf_url" :class="link">{{ uiText('resumes.ui.export-pdf') }}</UiLink>
+                        <UiLink :href="version.download_url" :class="link">{{ uiText('common.ui.download') }}</UiLink>
                     </div>
                 </li>
             </ol>

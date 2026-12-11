@@ -1,4 +1,8 @@
 <script setup>
+import { pagePath } from '../../../router/pagePath.ts';
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiButton from '@/components/ui/UiButton.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { useLanguageStore } from '@/stores/language';
 import { computed, ref } from 'vue';
@@ -12,9 +16,9 @@ const route = useRoute();
 const template = ref('');
 const ids = computed(() => typeof route.query.application_ids === 'string'
     ? route.query.application_ids.split(',').filter((id) => /^[1-9]\d*$/.test(id)) : []);
-const { data: templates, scoped } = useWorkspaceData('/scorecards/templates');
+const { data: templates, scoped } = useWorkspaceData(apiRoutes.audienceEmployerScorecardsTemplates());
 const { data: scores, loading, error, errorState, load } = useWorkspaceData(
-    () => template.value && ids.value.length >= 2 ? '/scorecards/compare' : null,
+    () => template.value && ids.value.length >= 2 ? apiRoutes.audienceEmployerScorecardsCompare() : null,
     { filters: () => ({ template_id: template.value, application_ids: ids.value }) },
 );
 const criteria = computed(() => templates.value?.find((item) => item.id === template.value)?.criteria ?? []);
@@ -24,9 +28,9 @@ const { text: uiText } = useLanguageStore();
 
 <template>
   <PageHeader :title="uiText('employer.ui.compare-applicant-scorecards')" :description="uiText('employer.scorecards.compareIntro')">
-    <template #actions><RouterLink :to="scoped('/employer/candidates')" :class="secondaryButton">{{ uiText('employer.ui.back-to-applicants') }}</RouterLink></template>
+    <template #actions><UiButton icon="forward" variant="secondary" :to="scoped(pagePath('employer.candidates'))" :class="secondaryButton">{{ uiText('employer.ui.back-to-applicants') }}</UiButton></template>
   </PageHeader>
-  <FormField v-if="ids.length >= 2" class="mb-5 max-w-xs" :label="uiText('employer.ui.template')">
+  <FormField icon="layout" v-if="ids.length >= 2" class="mb-5 max-w-xs" :label="uiText('employer.ui.template')">
     <FormSelect v-model="template" :options="templates ?? []" :placeholder="uiText('employer.ui.choose-a-template')" />
   </FormField>
   <WorkspaceStatus :loading="loading" :error="error" :error-state="errorState" @retry="load">
@@ -35,7 +39,7 @@ const { text: uiText } = useLanguageStore();
         <caption class="sr-only">{{ uiText('employer.scorecards.evaluatorGrouping') }}</caption>
         <thead><tr><th scope="col" class="p-2">{{ uiText('employer.ui.criterion') }}</th>
           <th v-for="score in scores" :key="score.id" scope="col" class="p-2">
-            <RouterLink :to="scoped(`/employer/applications/${score.application_id}`)" class="inline-flex items-center gap-2 text-info hover:underline">
+            <RouterLink :to="scoped(pagePath('employer.applications.show', { id: score.application_id }))" class="inline-flex items-center gap-2 text-info hover:underline">
               <UiAvatar v-if="score.candidate?.name" :name="score.candidate.name" :src="score.candidate.avatar_url" :size="32" decorative />
               <span class="min-w-0 wrap-anywhere">{{ score.candidate?.name ?? uiText('employer.ui.application-value1', undefined, { value1: (score.application_id) }) }}</span>
             </RouterLink>

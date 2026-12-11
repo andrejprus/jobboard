@@ -1,4 +1,10 @@
 <script setup>
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiButton from '@/components/ui/UiButton.vue';
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import { FormInput, FormSelect, FormTextarea } from '@/components/forms';
@@ -17,8 +23,8 @@ const FormRichTextEditor = defineAsyncComponent(() => import('@/components/forms
 
 const props = defineProps({ applicationId: { type: [Number, String], required: true } });
 const { text: t } = useLanguageStore();
-const { data: scores, loading, error, errorState, load, params } = useWorkspaceData(() => `/applications/${props.applicationId}/scorecards`);
-const { data: templates, response, load: loadTemplates } = useWorkspaceData('/scorecards/templates');
+const { data: scores, loading, error, errorState, load, params } = useWorkspaceData(() => apiRoutes.audienceEmployerScorecardsIndex(props.applicationId));
+const { data: templates, response, load: loadTemplates } = useWorkspaceData(apiRoutes.audienceEmployerScorecardsTemplates());
 const { saving, notice, problem, errors, submit } = useOperation();
 const validation = useFieldValidation(errors);
 const templateId = ref(null);
@@ -74,17 +80,17 @@ function addTemplate() {
 <template>
   <section :class="panel" class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 class="font-semibold">{{ t('employer.ui.interview-scorecards') }}</h2>
-      <button v-if="response?.can_manage" type="button" :class="secondaryButton" @click="toggleTemplateForm">{{ creating ? t('editor.cancel') : t('employer.ui.add-template') }}</button>
+      <UiHeading as="h2" class="font-semibold">{{ t('employer.ui.interview-scorecards') }}</UiHeading>
+      <UiButton variant="secondary" v-if="response?.can_manage" type="button" :class="secondaryButton" @click="toggleTemplateForm"><UiIcon :name="creating ? 'close' : 'add'" size="inline" /> {{ creating ? t('editor.cancel') : t('employer.ui.add-template') }}</UiButton>
     </div>
 
     <OperationNotice :notice="notice" :problem="problem" />
-    <form v-if="creating" class="space-y-3 rounded-lg bg-canvas p-3" @submit.prevent="addTemplate">
+    <UiForm v-if="creating" class="space-y-3 rounded-lg bg-canvas p-3" @submit="addTemplate">
       <FormErrorSummary :errors="validation.pick('name', 'category_id', 'criteria')" focus-on-error />
-      <FormField :label="t('employer.ui.template-name')" required name="name" :error="validation.messages('name')" :loading="saving">
+      <FormField icon="layout" :label="t('employer.ui.template-name')" required name="name" :error="validation.messages('name')" :loading="saving">
         <FormInput v-model="draft.name" maxlength="150" />
       </FormField>
-      <FormField :label="t('employer.ui.profession-category')" v-if="categories.length" name="category_id" :error="validation.messages('category_id')" :loading="saving">
+      <FormField icon="jobs" :label="t('employer.ui.profession-category')" v-if="categories.length" name="category_id" :error="validation.messages('category_id')" :loading="saving">
         <FormSelect v-model="draft.category_id">
           <template #options>
             <option :value="null">{{ t('employer.ui.any-category') }}</option>
@@ -95,10 +101,10 @@ function addTemplate() {
       <FormField :label="t('employer.ui.criteria-one-per-line')" required name="criteria" :error="validation.messages('criteria')" :loading="saving">
         <FormTextarea v-model="draft.criteria" rows="4" />
       </FormField>
-      <button type="submit" :class="primaryButton" :disabled="saving">{{ t('employer.ui.save-template') }}</button>
-    </form>
+      <UiButton type="submit" :class="primaryButton" :disabled="saving"><UiIcon name="save" size="inline" /> {{ t('employer.ui.save-template') }}</UiButton>
+    </UiForm>
 
-    <form v-if="templates?.length" class="space-y-3" @submit.prevent="save">
+    <UiForm v-if="templates?.length" class="space-y-3" @submit="save">
       <FormErrorSummary :errors="ratingErrors" focus-on-error />
       <FormField name="template_id" :error="ratingErrors.template_id" :loading="saving" :label="t('employer.ui.assessment-template')">
         <FormSelect v-model="templateId">
@@ -109,7 +115,7 @@ function addTemplate() {
         </FormSelect>
       </FormField>
       <fieldset v-for="(rating, index) in ratings" :key="rating.criterion" class="space-y-2 rounded-lg border border-subtle p-3">
-        <legend class="px-1 text-sm font-semibold">{{ rating.criterion }}</legend>
+        <legend class="px-1 text-sm font-semibold"><UiIcon name="filters" class="me-1" decorative /> {{ rating.criterion }}</legend>
         <FormField :label="t('employer.ui.score-1-to-5')" required :name="`ratings.${index}.score`" :error="ratingErrors[`ratings.${index}.score`]" :loading="saving">
           <FormInput v-model.number="rating.score" type="number" :min="ScorecardRating.One" :max="ScorecardRating.Five" />
         </FormField>
@@ -117,8 +123,8 @@ function addTemplate() {
           <FormRichTextEditor v-model="rating.comment_document" format="json" />
         </FormField>
       </fieldset>
-      <button v-if="ratings.length" type="submit" :class="primaryButton" :disabled="saving">{{ t('employer.ui.save-assessment') }}</button>
-    </form>
+      <UiButton v-if="ratings.length" type="submit" :class="primaryButton" :disabled="saving"><UiIcon name="save" size="inline" /> {{ t('employer.ui.save-assessment') }}</UiButton>
+    </UiForm>
     <p v-else-if="templates" class="text-sm text-secondary">{{ t('employer.scorecards.templatesEmpty') }}</p>
 
     <WorkspaceStatus :loading="loading" :error="error" :error-state="errorState" @retry="load">
@@ -131,7 +137,7 @@ function addTemplate() {
           <p class="text-xs text-muted">{{ formatDate(score.created_at) }}</p>
           <dl class="mt-2 space-y-1">
             <div v-for="rating in score.ratings" :key="rating.criterion">
-              <dt class="font-medium">{{ rating.criterion }} · {{ rating.score }}/{{ ScorecardRating.Five }}</dt>
+              <dt class="font-medium"><UiIcon name="star" class="me-1" decorative /> {{ rating.criterion }} · {{ rating.score }}/{{ ScorecardRating.Five }}</dt>
               <dd v-if="rating.comment_document || rating.comment" class="text-secondary">
                 <RichTextContent :value="rating.comment_document ?? rating.comment" />
               </dd>

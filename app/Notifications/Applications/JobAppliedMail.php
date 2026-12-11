@@ -52,7 +52,9 @@ class JobAppliedMail extends Mailable
         return new Content(
             markdown: 'emails.job-applied',
             with: [
-                'dashboardUrl' => rtrim((string) config('app.frontend_url'), '/').'/employer/applications/'.$application->id.'?company_id='.$company->id,
+                'dashboardUrl' => rtrim((string) config('app.frontend_url'), '/').route('web.workspace', [
+                    'cabinet' => 'employer', 'path' => 'applications/'.$application->id, 'company_id' => $company->id,
+                ], absolute: false),
                 'candidateEmail' => $email,
             ],
         );

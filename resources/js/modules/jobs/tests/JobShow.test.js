@@ -324,7 +324,7 @@ describe('JobShow (job details page)', () => {
     it('tells other employers they cannot apply', async () => {
         serve();
         const { wrapper } = await mountJob({ path: PATH, user: { ...employer, company: { id: 99, name: 'Other' } } });
-        expect(wrapper.find('[data-test="employer-note"]').text()).toBe('Employer accounts cannot apply to jobs.');
+        expect(wrapper.find('[data-test="employer-note"]').text()).toBe('Employer accounts cannot apply for jobs.');
         expect(wrapper.find('[data-test="owner-links"]').exists()).toBe(false);
     });
 

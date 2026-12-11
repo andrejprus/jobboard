@@ -1,4 +1,7 @@
 <script setup>
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { computed, ref } from 'vue';
 import { FormField, FormInput, FormSelect } from '@/components/forms';
@@ -89,8 +92,8 @@ async function inspect() {
 <template>
   <UiCard :title="t('seo_admin.search.title')">
     <div class="space-y-4">
-      <form class="flex flex-wrap items-end gap-3" @submit.prevent="loadReport">
-        <FormField class="min-w-0 flex-1 basis-52" :label="t('seo_admin.search.report')" required :disabled="loadingReport">
+      <UiForm class="flex flex-wrap items-end gap-3" @submit="loadReport">
+        <FormField icon="search" class="min-w-0 flex-1 basis-52" :label="t('seo_admin.search.report')" required :disabled="loadingReport">
           <FormSearchActions>
             <FormSelect v-model="kind" :options="options" :clearable="false" />
             <template #actions>
@@ -100,11 +103,11 @@ async function inspect() {
             </template>
           </FormSearchActions>
         </FormField>
-      </form>
+      </UiForm>
       <UiAlert v-if="reportError" variant="danger" :message="reportError" announce />
       <div v-if="report" class="space-y-4">
         <section v-for="(provider, key) in report.providers" :key="key" class="space-y-2">
-          <h3 class="font-semibold">{{ t(`seo_admin.providers.${key}`) }} · {{ t(`seo_admin.search.reports.${report.report}`) }}</h3>
+          <UiHeading as="h3" class="font-semibold">{{ t(`seo_admin.providers.${key}`) }} · {{ t(`seo_admin.search.reports.${report.report}`) }}</UiHeading>
           <p v-if="provider.status !== 'available'" class="text-sm text-secondary" role="status">{{ t(`seo_admin.provider_status.${provider.status}`) }}</p>
           <p v-if="provider.start_date && provider.end_date" class="text-sm text-secondary">{{ date(provider.start_date) }} – {{ date(provider.end_date) }}</p>
           <UiDataTable v-if="provider.rows.length" :caption="t(`seo_admin.providers.${key}`) + ' · ' + t(`seo_admin.search.reports.${report.report}`)"
@@ -121,8 +124,8 @@ async function inspect() {
   </UiCard>
   <UiCard :title="t('seo_admin.search.inspect_title')">
     <div class="space-y-4">
-      <form class="space-y-3" @submit.prevent="inspect">
-        <FormField :label="t('seo_admin.search.inspect_url')" :description="t('seo_admin.search.inspect_description')" required
+      <UiForm class="space-y-3" @submit="inspect">
+        <FormField icon="link" :label="t('seo_admin.search.inspect_url')" :description="t('seo_admin.search.inspect_description')" required
           :disabled="inspecting" :error="urlError">
           <FormSearchActions>
             <FormInput v-model="url" type="url" maxlength="2048" @update:model-value="urlError = ''" />
@@ -133,17 +136,16 @@ async function inspect() {
             </template>
           </FormSearchActions>
         </FormField>
-      </form>
+      </UiForm>
       <UiAlert v-if="inspectionError" variant="danger" :message="inspectionError" announce />
       <div v-if="inspection" class="space-y-2">
         <p class="break-all text-sm text-secondary" role="status">
           <template v-if="inspection.status !== 'available'">{{ t(`seo_admin.provider_status.${inspection.status}`) }} · </template>{{ inspection.url }}
         </p>
         <dl v-if="inspection.status === 'available'" class="grid gap-3 text-sm sm:grid-cols-2">
-          <div v-for="key in inspectionFields" :key="key" class="min-w-0">
-            <dt class="text-secondary">{{ t(`seo_admin.search.${key}`) }}</dt>
-            <dd class="break-words font-semibold">{{ key === 'last_crawl' ? date(inspection[key]) : (inspection[key] ?? '—') }}</dd>
-          </div>
+          <UiDescriptionItem v-for="key in inspectionFields" :key="key" class="min-w-0" icon="statistics" :label="t(`seo_admin.search.${key}`)" term-class="text-secondary" value-class="break-words font-semibold">
+              {{ key === 'last_crawl' ? date(inspection[key]) : (inspection[key] ?? '—') }}
+          </UiDescriptionItem>
         </dl>
       </div>
     </div>

@@ -1,4 +1,6 @@
 <script setup>
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { matchCandidates } from '@/modules/recruitment/api';
 import { computed, onScopeDispose, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -68,7 +70,7 @@ const { text: uiText } = useLanguageStore();
 
 <template>
     <div class="py-6">
-        <h1 class="text-page-title text-strong mb-2">{{ uiText('candidate.ui.candidate-matches-for-value1', undefined, { value1: (job?.title ?? uiText('candidate.matching.jobId', undefined, { id: jobId })) }) }}</h1>
+        <UiHeading as="h1" class="text-page-title text-strong mb-2">{{ uiText('candidate.ui.candidate-matches-for-value1', undefined, { value1: (job?.title ?? uiText('candidate.matching.jobId', undefined, { id: jobId })) }) }}</UiHeading>
         <p class="mb-6 text-sm text-muted">
             {{ uiText('candidate.matching.rankingHint') }}
             <router-link v-if="job?.slug" :to="{ name: 'job-details', params: { slug: job.slug } }" class="font-medium text-primary hover:text-info">{{ uiText('candidate.ui.view-job') }}</router-link>
@@ -93,7 +95,7 @@ const { text: uiText } = useLanguageStore();
                         </summary>
                         <dl class="mt-3 grid gap-2 sm:grid-cols-2">
                             <div v-for="(evidence, key) in candidate.matching.criteria" :key="key">
-                                <dt class="font-medium">{{ criteriaLabels[key] ? uiText(criteriaLabels[key]) : key }}</dt>
+                                <dt class="font-medium"><UiIcon name="filters" class="me-1" decorative /> {{ criteriaLabels[key] ? uiText(criteriaLabels[key]) : key }}</dt>
                                 <dd>{{ evidence.score === null ? uiText('candidate.ui.needs-review') : `${Math.round(evidence.score * 100)}%` }}</dd>
                                 <dd v-if="evidence.matched?.length" class="text-muted">{{ evidence.matched.join(', ') }}</dd>
                             </div>

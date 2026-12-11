@@ -33,7 +33,7 @@ async function changeFavorite(id: number) {
             <p v-if="pending" class="sr-only" role="status">{{ t('jobs.card.loadingState') }}</p>
             <div v-if="stateError" class="flex flex-wrap items-center gap-2">
                 <p class="text-sm text-danger" role="alert">{{ stateError }}</p>
-                <UiButton variant="secondary" size="sm" @click="retry++">{{ t('jobs.search.retry') }}</UiButton>
+                <UiButton icon="refresh" variant="secondary" size="sm" @click="retry++">{{ t('jobs.search.retry') }}</UiButton>
             </div>
             <p v-if="favoriteError" class="text-sm text-danger" role="alert">{{ favoriteError }}</p>
         </template>

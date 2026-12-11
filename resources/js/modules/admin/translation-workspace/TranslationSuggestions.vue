@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { computed, ref, useId, watch } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 import UiBadge from '@/components/data-display/UiBadge.vue';
@@ -48,7 +49,7 @@ watch(() => [props.row.key, props.row.locale], () => { page.value = 1; }, { flus
   <div class="grid gap-4 md:grid-cols-2">
     <section class="min-w-0 space-y-3 rounded-lg border border-subtle p-4">
       <UiHeading as="h3" size="sm">{{ t('admin.translations.reviewedMemory') }}</UiHeading>
-      <FormCheckbox v-if="memoryEnabled" v-model="includeSimilar" :label="t('translations.settings.terminology.include_similar')"
+      <FormCheckbox icon="confirm" v-if="memoryEnabled" v-model="includeSimilar" :label="t('translations.settings.terminology.include_similar')"
         data-test="translation-memory-include-similar" />
       <StateBlock v-if="memoryEnabled && memory.isPending.value" state="loading" />
       <StateBlock v-else-if="memory.error.value" state="error" :message="errorMessage(memory.error.value)"
@@ -65,7 +66,7 @@ watch(() => [props.row.key, props.row.locale], () => { page.value = 1; }, { flus
           </div>
           <UiBadge v-else-if="entry.match === 'exact'" variant="neutral">{{ t('translations.settings.terminology.exact_match') }}</UiBadge>
           <p :id="`${id}-memory-${index}`" :lang="row.locale" dir="auto" class="whitespace-pre-wrap wrap-anywhere">{{ entry.target_text }}</p>
-          <UiButton v-if="editable" variant="secondary" size="sm" :disabled="busy" data-test="translation-use-memory"
+          <UiButton icon="confirm" v-if="editable" variant="secondary" size="sm" :disabled="busy" data-test="translation-use-memory"
             :aria-describedby="`${id}-memory-${index}`" @click="emit('use', entry.target_text)">{{ t('admin.translations.useSuggestion') }}</UiButton>
         </li>
       </ul>
@@ -88,15 +89,15 @@ watch(() => [props.row.key, props.row.locale], () => { page.value = 1; }, { flus
             <p v-if="entry.notes" dir="auto" class="whitespace-pre-wrap wrap-anywhere text-sm text-secondary">{{ entry.notes }}</p>
             <dl v-if="entry.alternatives.length || entry.forbidden.length" class="space-y-1 text-sm text-secondary">
               <div v-if="entry.alternatives.length">
-                <dt class="font-medium">{{ t('translations.settings.terminology.alternatives_display') }}</dt>
+                <dt class="font-medium"><UiIcon name="languages" class="me-1" decorative /> {{ t('translations.settings.terminology.alternatives_display') }}</dt>
                 <dd :lang="row.locale" dir="auto" class="wrap-anywhere">{{ entry.alternatives.join(', ') }}</dd>
               </div>
               <div v-if="entry.forbidden.length">
-                <dt class="font-medium">{{ t('translations.settings.terminology.forbidden_display') }}</dt>
+                <dt class="font-medium"><UiIcon name="languages" class="me-1" decorative /> {{ t('translations.settings.terminology.forbidden_display') }}</dt>
                 <dd :lang="row.locale" dir="auto" class="wrap-anywhere">{{ entry.forbidden.join(', ') }}</dd>
               </div>
             </dl>
-            <UiButton v-if="editable" variant="secondary" size="sm" :disabled="busy" data-test="translation-insert-term"
+            <UiButton icon="clipboard" v-if="editable" variant="secondary" size="sm" :disabled="busy" data-test="translation-insert-term"
               :aria-describedby="`${id}-term-${entry.id}`" @click="emit('insert', entry.preferred_translation)">{{ t('admin.translations.insertTerm') }}</UiButton>
           </li>
         </ul>

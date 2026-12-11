@@ -48,12 +48,12 @@ final readonly class SeoService
         $settings = $this->settingsByLocale();
         $templates = $this->templatesByLocale(self::templateType($path));
         $template = $templates[$locale] ?? [];
-        $brand = $settings[$locale]['site_name'] ?? (string) config('app.name');
+        $brand = (string) config('app.name');
         $suffix = trim((string) ($settings[$locale]['title_suffix'] ?? '')) ?: $brand;
         $replacements = [
             'locale' => $locale,
             'brand_name' => $brand,
-            'site_name' => $brand,
+            'site_name' => $this->plain($settings[$locale]['site_name'] ?? null) ?: $brand,
             'title_suffix' => $suffix,
             'title' => $title,
             'description' => $description,
@@ -181,7 +181,7 @@ final readonly class SeoService
     {
         $nodes = [];
         if ($type === 'home') {
-            $origin = PublicPage::absoluteUrl('/');
+            $origin = PublicPage::absoluteUrl(route('web.public.home', absolute: false));
             $nodes[] = ['@type' => 'Organization', '@id' => $origin.'/#organization', 'name' => $brand, 'url' => $origin,
                 'logo' => PublicPage::absoluteUrl('/pwa/icon-512.png')];
             $nodes[] = ['@type' => 'WebSite', '@id' => $origin.'/#website', 'name' => $brand, 'url' => $origin,

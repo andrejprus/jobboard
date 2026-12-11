@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiForm from '@/components/forms/UiForm.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import type { SavedJobSearch } from '@/types/openapi.generated';
 import { ref, watch } from 'vue';
 import FormField from '@/components/forms/FormField.vue';
@@ -48,19 +50,19 @@ async function submit() {
 
 <template>
     <UiModal v-model:open="open" :title="t('candidate.ui.save-search')" :close-label="t('common.ui.close')" :busy="busy">
-        <form v-if="candidate" class="space-y-4" @submit.prevent="submit">
-            <FormField id="saved-job-search-title" :label="t('candidate.ui.name-this-search')" :error="titleError" required>
+        <UiForm v-if="candidate" class="space-y-4" @submit="submit">
+            <FormField icon="search" id="saved-job-search-title" :label="t('candidate.ui.name-this-search')" :error="titleError" required>
                 <FormInput v-model="title" maxlength="100" data-autofocus />
             </FormField>
             <p v-if="error" role="alert" class="text-sm text-danger">{{ error }}</p>
             <div class="flex flex-wrap justify-end gap-2">
                 <UiButton icon="close" variant="secondary" :disabled="busy" @click="open = false">{{ t('editor.cancel') }}</UiButton>
-                <UiButton type="submit" :loading="busy" :disabled="!title.trim()">{{ t('candidate.ui.save-search') }}</UiButton>
+                <UiButton icon="save" type="submit" :loading="busy" :disabled="!title.trim()">{{ t('candidate.ui.save-search') }}</UiButton>
             </div>
-        </form>
+        </UiForm>
         <div v-else class="space-y-4">
             <p>{{ t('jobs.search.signInToSave') }}</p>
-            <RouterLink class="ui-button" data-variant="primary" :to="{ name: 'login', query: { redirect } }">{{ t('navigation.login') }}</RouterLink>
+            <UiButton variant="secondary" class="ui-button" data-variant="primary" :to="{ name: 'login', query: { redirect } }"><UiIcon name="login" size="inline" /> {{ t('navigation.login') }}</UiButton>
         </div>
     </UiModal>
 </template>

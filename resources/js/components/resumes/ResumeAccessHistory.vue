@@ -53,7 +53,7 @@ onBeforeUnmount(() => request?.abort());
         <p v-if="loading" role="status">{{ t('common.ui.loading') }}</p>
         <div v-if="failed" class="my-2 flex flex-wrap items-center gap-2">
             <p role="alert">{{ t('resumes.history.loadError') }}</p>
-            <UiButton variant="secondary" size="sm" @click="load(retryPage.cursor, retryPage.position)">{{ t('common.retry') }}</UiButton>
+            <UiButton icon="refresh" variant="secondary" size="sm" @click="load(retryPage.cursor, retryPage.position)">{{ t('common.retry') }}</UiButton>
         </div>
         <p v-if="loaded && !items.length">{{ t('resumes.history.empty') }}</p>
         <ul v-if="items.length" class="my-1 space-y-1">
@@ -63,9 +63,9 @@ onBeforeUnmount(() => request?.abort());
             </li>
         </ul>
         <div v-if="page || next" class="my-2 flex flex-wrap gap-2">
-            <UiButton v-if="page > 0" variant="secondary" size="sm" :disabled="loading"
+            <UiButton icon="back" v-if="page > 0" variant="secondary" size="sm" :disabled="loading"
                 @click="load(cursors[page - 1], page - 1)">{{ t('resumes.history.newer') }}</UiButton>
-            <UiButton v-if="next" variant="secondary" size="sm" :disabled="loading"
+            <UiButton icon="forward" v-if="next" variant="secondary" size="sm" :disabled="loading"
                 @click="load(next, page + 1)">{{ t('resumes.history.older') }}</UiButton>
         </div>
     </details>

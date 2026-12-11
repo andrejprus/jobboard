@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiHeading from '@/components/ui/UiHeading.vue';
 import { computed, defineAsyncComponent, nextTick, ref, shallowRef, watch } from 'vue';
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
 import { JobSearchSort } from '@/generated/enums';
@@ -295,7 +296,7 @@ async function goToPage(next: number) {
     <div class="job-search-center py-4 sm:py-6">
         <header class="space-y-3">
             <div class="flex flex-wrap items-start justify-between gap-3">
-                <h1 class="text-page-title">{{ t('jobs.search.title') }}</h1>
+                <UiHeading as="h1" class="inline-flex items-start gap-2 text-page-title"><UiIcon name="jobs" size="primary" />{{ t('jobs.search.title') }}</UiHeading>
                 <UiButton v-if="lookupFailed" variant="secondary" icon="refresh" @click="retryLookup">{{ t('jobs.search.retry') }}</UiButton>
                 <UiButton v-else-if="canSave && (changed || !savedSearch)" :variant="changed ? 'primary' : 'secondary'"
                     :disabled="findingSearch" :loading="savingChanges" :icon="changed ? 'save' : 'favorites'" @click="startSaving">
@@ -320,7 +321,7 @@ async function goToPage(next: number) {
 
         <div ref="columns" class="job-search-columns mt-4" :data-preview="Boolean(visiblePreview && previewMode === 'inline')">
             <aside :id="jobSearchFiltersId" ref="filterPanel" tabindex="-1" class="job-search-sidebar job-search-panel" :aria-label="t('home.search.filters')">
-                <h2 class="mb-4 text-card-title">{{ t('home.search.filters') }}</h2>
+                <UiHeading as="h2" class="mb-4 flex items-start gap-2 text-card-title"><UiIcon name="filters" size="navigation" />{{ t('home.search.filters') }}</UiHeading>
                 <JobFilters v-if="desktopFilters && !drawer" :filters="filters" :errors="fieldErrors" @draft="filterDraft = $event" @apply="apply({ ...$event, q: keywordDraft ?? filters.q })" @labels="updateLabels" />
             </aside>
 

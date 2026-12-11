@@ -67,7 +67,7 @@ test('the public footer opens the Lithuanian change history without switching th
         'Darbdaviams', 'Administratoriams', 'Kalbos ir vertimai', 'Svetainės priežiūra',
     ]);
     await expect(initial.getByRole('heading', { name: 'Kalbos ir vertimai' })).toHaveCount(0);
-    await expect(initial.getByText(/^Sukurta pirmoji „JobBoard“ versija\./)).toBeVisible();
+    await expect(initial.getByText(/^Sukurta pirmoji „Portal Fixture“ versija\./)).toBeVisible();
     await expect(recent.getByText(/paskirti vertėjus/)).toBeVisible();
     await expect(recent.getByText(/Kiekvienos dienos pakeitimai suskirstyti pagal sritis/)).toBeVisible();
     await expect(recent.getByText(/Peržiūrėta visa pakeitimų istorija/)).toBeVisible();

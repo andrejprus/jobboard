@@ -36,16 +36,16 @@ watchEffect(() => {
 </script>
 
 <template>
-    <FormField id="category" :label="t('common.ui.category')">
+    <FormField icon="category" id="category" :label="t('common.ui.category')">
         <FormSearchActions>
             <FormSelect v-model="category" :options="categories" :placeholder="t('jobs.ui.all-categories')" :loading="categoriesLoading" />
             <template v-if="$slots.actions" #actions><slot name="actions" /></template>
         </FormSearchActions>
     </FormField>
-    <FormField id="type" :label="t('jobs.ui.job-type')">
+    <FormField icon="jobs" id="type" :label="t('jobs.ui.job-type')">
         <FormSelect v-model="employment" :options="types" :placeholder="t('jobs.ui.all-types')" :loading="typesLoading" />
     </FormField>
-    <FormField id="work-mode" :label="t('jobs.ui.work-format')">
+    <FormField icon="jobs" id="work-mode" :label="t('jobs.ui.work-format')">
         <FormSelect v-model="mode" :options="modeOptions" :placeholder="t('jobs.ui.all-work-formats')" :loading="modesLoading" />
     </FormField>
     <p v-if="categoryError || typeError || modeError" class="col-span-full text-caption text-danger" role="alert">{{ t('common.reference.unavailable') }}</p>

@@ -22,7 +22,7 @@ final class UpdateCompany
 
             $current->update($data);
             if ($current->wasChanged('slug') && filled($previousSlug)) {
-                $this->redirects->handle('/companies/'.rawurlencode($previousSlug), '/companies/'.rawurlencode($current->slug));
+                $this->redirects->handle(route('web.public.company', ['slug' => $previousSlug], absolute: false), route('web.public.company', ['slug' => $current->slug], absolute: false));
             }
             if ($current->wasChanged('description')) {
                 CompanyProfile::query()->whereKey($current->id)->update(['description_document' => null]);

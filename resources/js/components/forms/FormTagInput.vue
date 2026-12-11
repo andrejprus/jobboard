@@ -86,7 +86,7 @@ function onKeydown(event) {
 
 <template>
     <div class="form-stack">
-        <InputGroup>
+        <InputGroup :icon="icon ?? 'category'">
             <input ref="input" v-model="draft" v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-tag-error` : undefined }) }"
                 :name="undefined" :required="false" :aria-required="required || undefined"
                 type="text" class="form-control" @keydown="onKeydown" @input="issue = ''">

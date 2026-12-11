@@ -4,11 +4,11 @@ import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import type { IconName } from '@/components/icons/registry';
 
-defineProps<{ title: string; description?: string; icon: IconName; wide?: boolean }>();
+defineProps<{ title: string; description?: string; icon: IconName }>();
 </script>
 
 <template>
-  <UiCard class="mx-auto w-full" :class="wide ? 'max-w-2xl' : 'max-w-md'" padding="lg" aria-labelledby="auth-title">
+  <UiCard class="w-full min-w-0" padding="lg" aria-labelledby="auth-title">
     <div class="grid gap-5">
       <header class="grid gap-2">
         <slot name="before-title" />

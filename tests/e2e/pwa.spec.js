@@ -38,13 +38,19 @@ const network = test.extend({
 
 network('registers an installable app whose offline cache contains only the public snapshot and fallback', async ({ connection, context, page, browserName }) => {
     const url = (path) => new URL(path, connection.origin).href;
+    // A user opened the public snapshot with the previous service worker.
+    await page.goto(url('/pwa/jobs'));
+    await page.evaluate(async () => {
+        const cache = await caches.open('jobboard-pwa-v3');
+        await cache.put('/pwa/jobs', await fetch('/pwa/jobs'));
+    });
     expect((await page.goto(url('/jobs'))).ok()).toBe(true);
     await expect(page.locator('link[rel=manifest]')).toHaveAttribute('href', '/manifest.webmanifest');
     await expect(page.locator('link[rel=apple-touch-icon]')).toHaveAttribute('href', '/pwa/apple-touch-icon.png');
     const manifestResponse = await page.request.get(url('/manifest.webmanifest'));
     expect(manifestResponse.headers()['content-type']).toContain('application/manifest+json');
     const manifest = await manifestResponse.json();
-    expect(manifest).toMatchObject({ name: 'JobBoard', start_url: '/', display: 'standalone' });
+    expect(manifest).toMatchObject({ name: await page.locator('meta[name=application-name]').getAttribute('content'), start_url: '/', display: 'standalone' });
     expect(manifest.icons).toEqual(expect.arrayContaining([
         expect.objectContaining({ sizes: '192x192', purpose: 'any' }),
         expect.objectContaining({ sizes: '512x512', purpose: 'any' }),
@@ -52,6 +58,9 @@ network('registers an installable app whose offline cache contains only the publ
     ]));
 
     await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+    expect(await page.evaluate(async () =>
+        (await caches.match('/pwa/jobs', { cacheName: 'jobboard-pwa-v4' }))?.headers.get('X-JobBoard-Pwa'),
+    )).toBe('jobs-v1');
     if (browserName === 'chromium') {
         const devTools = await context.newCDPSession(page);
         await expect.poll(async () => (await devTools.send('Page.getInstallabilityErrors')).installabilityErrors).toEqual([]);

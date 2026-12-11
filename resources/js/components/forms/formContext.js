@@ -1,10 +1,11 @@
 import { computed, inject, useId } from 'vue';
 
-export const formFieldKey = Symbol('JobBoard form field');
+export const formFieldKey = Symbol('form field');
 
 export const fieldProps = {
     id: String,
     name: String,
+    icon: String,
     disabled: Boolean,
     readonly: Boolean,
     loading: Boolean,

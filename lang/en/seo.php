@@ -31,6 +31,7 @@ return [
     ],
     'pages' => [
         'breadcrumbs' => 'Breadcrumbs',
+        'home_link' => 'Home',
         'home_title' => 'Find your next job',
         'home_description' => 'Explore open vacancies, hiring companies and job listings by profession or location.',
         'jobs_title' => 'Open vacancies',

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, provide, useId, useSlots } from 'vue';
 import { fieldProps, formFieldKey } from './formContext';
+import { fieldIcon } from './fieldIcons';
 import FormLabel from './FormLabel.vue';
 import FormDescription from './FormDescription.vue';
 import FormError from './FormError.vue';
@@ -25,6 +26,7 @@ const invalid = computed(() => props.invalid || Boolean(errorId.value));
 
 provide(formFieldKey, {
     id, labelId, descriptionId, errorId, invalid,
+    icon: computed(() => props.icon ?? fieldIcon(props.name ?? props.id)),
     name: computed(() => props.name),
     disabled: computed(() => props.disabled),
     readonly: computed(() => props.readonly),

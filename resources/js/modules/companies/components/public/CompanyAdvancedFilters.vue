@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fieldIcon } from '@/components/forms/fieldIcons';
 import { computed } from 'vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormField from '@/components/forms/FormField.vue';
@@ -98,7 +99,7 @@ function intUpdated(field: typeof integerFields[number], value: string | number 
         <fieldset class="space-y-3">
             <UiHeading as="legend" size="sm">{{ t('company.directory.workingOptions') }}</UiHeading>
             <div class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                <FormCheckbox v-for="field in flags" :key="field" v-model="draft[field]" :label="label(field)" />
+                <FormCheckbox :icon="fieldIcon(field)" v-for="field in flags" :key="field" v-model="draft[field]" :label="label(field)" />
             </div>
         </fieldset>
         <div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">

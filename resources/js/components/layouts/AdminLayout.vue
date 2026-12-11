@@ -1,10 +1,10 @@
 <script setup>
+import UiButton from '@/components/ui/UiButton.vue';
 import { computed, nextTick, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import WorkspaceAccountMenu from '@/components/navigation/WorkspaceAccountMenu.vue';
 import WorkspaceNavigation from '@/components/navigation/WorkspaceNavigation.vue';
-import WorkspaceNavigationSearch from '@/components/navigation/WorkspaceNavigationSearch.vue';
 import { focusableIn, useDisclosure } from '@/composables/useDisclosure';
 import { useCopy } from '@/localization/cabinets/admin';
 import { navSections } from '@/modules/admin/nav';
@@ -53,23 +53,22 @@ watch(() => route.fullPath, async () => {
         data-test="admin-sidebar"
       >
         <div class="admin-sidebar__brand workspace-sidebar-brand flex h-14 shrink-0 items-center justify-between px-4">
-          <RouterLink v-slot="{ href, navigate }" to="/admin" custom>
+          <RouterLink v-slot="{ href, navigate }" :to="{ name: 'admin.dashboard' }" custom>
             <a :href="href" class="workspace-brand inline-flex items-center gap-2" :title="collapsed && !drawerOpen ? copy.layout.brand : undefined" @click="navigate">
               <UiIcon name="admin" size="navigation" />
               <span class="workspace-nav-label">{{ copy.layout.brand }}</span>
             </a>
           </RouterLink>
-          <button type="button" class="admin-sidebar__close workspace-action rounded p-1 lg:hidden" :aria-label="language.text('navigation.close', copy.layout.closeNav)" data-test="drawer-close" @click="hideDrawer({ restoreFocus: true })">
+          <UiButton unstyled type="button" class="admin-sidebar__close workspace-action rounded p-1 lg:hidden" :aria-label="language.text('navigation.close', copy.layout.closeNav)" data-test="drawer-close" @click="hideDrawer({ restoreFocus: true })">
             <UiIcon name="close" size="navigation" />
-          </button>
+          </UiButton>
         </div>
 
-        <WorkspaceNavigationSearch :sections="sections" class="mx-2 my-2" />
-        <WorkspaceNavigation :sections="sections" :active="navigationItemIsActive" :label="language.text('navigation.adminArea', copy.layout.navLabel)"
+        <WorkspaceNavigation searchable search-class="mx-2 my-2" :sections="sections" :active="navigationItemIsActive" :label="language.text('navigation.adminArea', copy.layout.navLabel)"
           :collapsed="collapsed && !drawerOpen" class="min-h-0 flex-1 overflow-y-auto px-2 pb-4" />
 
         <div class="admin-sidebar__footer shrink-0 px-2 py-3">
-          <RouterLink to="/" class="admin-sidebar__link workspace-nav-link vertical-menu-item rounded px-3 py-2"
+          <RouterLink :to="{ name: 'home' }" class="admin-sidebar__link workspace-nav-link vertical-menu-item rounded px-3 py-2"
             :title="collapsed && !drawerOpen ? language.text('navigation.backToSite', copy.layout.backToSite) : undefined" data-test="back-to-site">
             <UiIcon name="home" size="navigation" /><span class="workspace-nav-label">{{ language.text('navigation.backToSite', copy.layout.backToSite) }}</span>
           </RouterLink>
@@ -77,8 +76,8 @@ watch(() => route.fullPath, async () => {
       </aside>
     </template>
     <template #navigation-toggle>
-      <button
-        ref="drawerToggle"
+      <UiButton unstyled
+        :ref="el => { drawerToggle = el && '$el' in el ? el.$el : null }"
         type="button"
         class="workspace-action rounded p-2 lg:hidden"
         :aria-label="language.text('navigation.open', copy.layout.openNav)"
@@ -89,7 +88,7 @@ watch(() => route.fullPath, async () => {
         @click="showDrawer()"
       >
         <UiIcon name="menu" size="primary" />
-      </button>
+      </UiButton>
     </template>
     <template #toolbar>
       <div class="ms-auto flex items-center gap-1 sm:gap-3">

@@ -2,6 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { createRouter, createMemoryHistory } from 'vue-router';
 import router, { routes, authGuard, scrollBehavior } from '@/router';
+import publicNavigation from '../../database/data/navigation/public.json';
+import { publicNav } from '@/modules/public/nav';
+import { pagePath } from '@/router/pagePath';
 import { safeRedirect } from '@/router/redirect';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/api/client';
@@ -50,6 +53,22 @@ describe('router', () => {
         expect(named.login.meta).toEqual({ guestOnly: true, identityPage: true });
         expect(named.register.meta).toEqual({ guestOnly: true, identityPage: true });
         expect(named['job-details'].meta).toEqual({ localized: true });
+    });
+
+    it('identifies a missing named parameter in structured error details', () => {
+        expect(() => pagePath('job-details')).toThrowError(expect.objectContaining({
+            message: 'ROUTE_PARAMETER_MISSING', cause: { routeName: 'job-details', parameter: 'slug' },
+        }));
+    });
+
+    it('resolves every public menu entry to its named public page', () => {
+        const r = appRouter();
+        for (const { id, to } of publicNav) {
+            const name = publicNavigation.links[id].route;
+            expect(r.hasRoute(name), id).toBe(true);
+            expect(r.resolve(to).name, id).toBe(name);
+            expect(r.resolve(to).meta.requiresAuth, id).toBeFalsy();
+        }
     });
 
     it('resolves every lazily loaded page to a component', async () => {
@@ -126,6 +145,8 @@ describe('router', () => {
                 await r.push({ name, params: name === 'candidate-match' ? { id: 5 } : {} });
                 expect(r.currentRoute.value.name, name).toBe(landsOn);
             }
+            await r.push({ name: 'candidate-match', params: { id: 'group / 9' }, query: { company_id: '12' } });
+            expect(r.currentRoute.value.fullPath).toBe('/employer/jobs/group%20%2F%209/matches?company_id=12');
             await r.push('/employer/alerts');
             expect(r.currentRoute.value.name).toBe('employer.alerts');
         });

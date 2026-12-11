@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiDescriptionItem from './UiDescriptionItem.vue';
+import { fieldIcon } from '@/components/forms/fieldIcons';
 defineProps<{
     items: { key: string; label: string; value: string }[];
 }>();
@@ -6,9 +8,8 @@ defineProps<{
 
 <template>
     <dl v-if="items.length" class="ui-description-list">
-        <div v-for="item in items" :key="item.key">
-            <dt>{{ item.label }}</dt>
-            <dd><slot name="value" :item="item">{{ item.value }}</slot></dd>
-        </div>
+        <UiDescriptionItem v-for="item in items" :key="item.key" :label="item.label" :icon="fieldIcon(item.key)">
+            <slot name="value" :item="item">{{ item.value }}</slot>
+        </UiDescriptionItem>
     </dl>
 </template>

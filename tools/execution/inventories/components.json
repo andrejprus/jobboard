@@ -180,6 +180,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/components/data-display/UiDescriptionItem.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/components/data-display/UiDescriptionList.vue",
     "kind": "Общий",
     "typed": true,
@@ -570,6 +576,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/components/forms/UiForm.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/js/components/geography/CompanyOfficeMap.vue",
     "kind": "Общий",
     "typed": false,
@@ -738,6 +750,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/components/navigation/NavigationLink.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
     "path": "resources/js/components/navigation/PublicAccountMenu.vue",
     "kind": "Общий",
     "typed": true,
@@ -757,6 +775,12 @@
   },
   {
     "path": "resources/js/components/navigation/PublicNavigationLinks.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/navigation/SiteBrandLink.vue",
     "kind": "Общий",
     "typed": true,
     "routes": []

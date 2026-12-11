@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiIcon from '@/components/icons/UiIcon.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue';
 import { TranslationExchangeFormat } from '@/generated/enums';
@@ -123,24 +124,24 @@ onScopeDispose(() => cancellation.abort());
     :description="t(format === jsonFormat ? 'admin.translations.importHelp' : 'admin.translations.importFileHelp')" @close="$emit('close')">
     <div class="space-y-4">
       <p class="text-sm text-secondary"><UiFlagLabel :locale="locale"><bdi>{{ locale }}</bdi></UiFlagLabel></p>
-      <FormField id="translation-import-format" :label="t('admin.translations.fileFormat')" :disabled="busy">
+      <FormField icon="file" id="translation-import-format" :label="t('admin.translations.fileFormat')" :disabled="busy">
         <FormSelect :model-value="format" :options="formatOptions" @update:model-value="changeFormat" />
       </FormField>
-      <FormField id="translation-import-file" :label="t('admin.ui.load-translation-file')" :disabled="busy">
+      <FormField icon="languages" id="translation-import-file" :label="t('admin.ui.load-translation-file')" :disabled="busy">
         <FormFileUpload :key="format" :accept="fileTypes[format]" :max-size="maxFileBytes" @update:model-value="readFile" />
       </FormField>
       <template v-if="isCsv">
         <p id="translation-import-csv-help" class="text-sm text-secondary">{{ t('admin.translations.csvColumnHelp') }}</p>
         <div class="grid gap-4 sm:grid-cols-2">
-          <FormField id="translation-import-key-column" :label="t('admin.translations.csvKeyColumn')" :disabled="busy">
+          <FormField icon="languages" id="translation-import-key-column" :label="t('admin.translations.csvKeyColumn')" :disabled="busy">
             <FormInput v-model="keyColumn" aria-describedby="translation-import-csv-help" />
           </FormField>
-          <FormField id="translation-import-text-column" :label="t('admin.translations.csvTextColumn')" :disabled="busy">
+          <FormField icon="document" id="translation-import-text-column" :label="t('admin.translations.csvTextColumn')" :disabled="busy">
             <FormInput v-model="textColumn" aria-describedby="translation-import-csv-help" />
           </FormField>
         </div>
       </template>
-      <FormField v-if="format === jsonFormat" id="translation-import-content" :label="t('admin.ui.translations-json')" :disabled="busy">
+      <FormField icon="languages" v-if="format === jsonFormat" id="translation-import-content" :label="t('admin.ui.translations-json')" :disabled="busy">
         <FormTextarea v-model="content" rows="8" dir="ltr" spellcheck="false" />
       </FormField>
       <UiProgress v-if="uploadProgress.active.value" :value="uploadProgress.percent.value" :label="t('common.ui.upload-a-file')" show-value />
@@ -152,7 +153,7 @@ onScopeDispose(() => cancellation.abort());
         }) }}</p>
         <dl v-if="result.invalid" class="space-y-2">
           <div v-for="(messages, key) in result.issues" :key="key" class="wrap-anywhere">
-            <dt class="font-medium"><bdi>{{ key }}</bdi></dt>
+            <dt class="font-medium"><UiIcon name="languages" class="me-1" decorative /> <bdi>{{ key }}</bdi></dt>
             <dd v-for="message in messages" :key="message" class="text-sm text-danger">{{ message }}</dd>
           </div>
         </dl>
@@ -160,8 +161,8 @@ onScopeDispose(() => cancellation.abort());
     </div>
     <template #footer>
       <UiButton icon="close" variant="secondary" :disabled="busy" @click="$emit('close')">{{ t('components.dialog.close') }}</UiButton>
-      <UiButton variant="secondary" :loading="action === 'validate' && !uploadProgress.active.value" :disabled="busy || !hasInput" @click="submit(true)">{{ t('admin.translations.validateImport') }}</UiButton>
-      <UiButton :loading="action === 'import' && !uploadProgress.active.value" :disabled="busy || !result?.dry_run || result.invalid > 0 || !result.valid" @click="submit(false)">{{ t('admin.translations.importDrafts') }}</UiButton>
+      <UiButton icon="audit" variant="secondary" :loading="action === 'validate' && !uploadProgress.active.value" :disabled="busy || !hasInput" @click="submit(true)">{{ t('admin.translations.validateImport') }}</UiButton>
+      <UiButton icon="import" :loading="action === 'import' && !uploadProgress.active.value" :disabled="busy || !result?.dry_run || result.invalid > 0 || !result.valid" @click="submit(false)">{{ t('admin.translations.importDrafts') }}</UiButton>
     </template>
   </UiModal>
 </template>

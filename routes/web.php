@@ -14,6 +14,7 @@ use App\Http\Controllers\Jobs\Web\ReferenceSeoPageController;
 use App\Http\Controllers\Jobs\Web\SeoLandingPageController;
 use App\Http\Controllers\Seo\Web\SeoSocialCardController;
 use App\Http\Controllers\Settings\ThemeStylesheetController;
+use App\Http\Controllers\Settings\WebManifestController;
 use App\Http\Middleware\Localization\UseManagedLanguage;
 use App\Http\Middleware\Seo\ApplySeoRedirect;
 use App\Http\Routing\RouteId;
@@ -43,6 +44,9 @@ Route::get('/sitemaps/{section}-{firstEntry}.xml', [JobSitemapController::class,
     ->whereIn('section', SitemapService::SECTIONS)->where(RouteId::constraints('firstEntry'))->name('web.sitemap.section-shard');
 Route::get('/sitemaps/companies-{firstId}.xml', [JobSitemapController::class, 'companies'])
     ->where(RouteId::constraints('firstId'))->name('web.sitemap.companies');
+Route::get('/manifest.webmanifest', WebManifestController::class)->withoutMiddleware([
+    StartSession::class, ShareErrorsFromSession::class, AddQueuedCookiesToResponse::class, PreventRequestForgery::class,
+])->name('web.pwa.manifest');
 Route::get('/theme.css', [ThemeStylesheetController::class, '__invoke'])->withoutMiddleware([
     StartSession::class, ShareErrorsFromSession::class, AddQueuedCookiesToResponse::class, PreventRequestForgery::class,
 ])->name('web.theme.stylesheet');
@@ -76,12 +80,12 @@ Route::middleware([UseManagedLanguage::class, ApplySeoRedirect::class])->group(f
         ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('web.public.landing');
     Route::view('/{info}', 'app', $private, headers: $privateHeaders)->whereIn('info', [
         'help', 'report-content', 'changelog',
-    ]);
+    ])->name('web.info');
 
     Route::get('/email/verified', fn () => response()->view('app', [
         ...$private,
         'emailVerificationComplete' => session('identity_email_verified') === true,
-    ])->withHeaders([...$privateHeaders, 'Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer']));
+    ])->withHeaders([...$privateHeaders, 'Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer']))->name('web.email.verified');
 
     Route::get('/reset-password/{token}', fn () => response()->view('app', $private)->withHeaders([
         ...$privateHeaders, 'Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer',
@@ -97,15 +101,15 @@ Route::middleware([UseManagedLanguage::class, ApplySeoRedirect::class])->group(f
         ->where(RouteId::constraints('entry'))->name('web.discovery.geography');
 
     Route::get('/{directory}/{unmatched}', fn () => PublicPage::render(['noIndex' => true], 404))
-        ->whereIn('directory', ['job-categories', 'job-locations'])->where('unmatched', '.+');
+        ->whereIn('directory', ['job-categories', 'job-locations'])->where('unmatched', '.+')->name('web.invalid-directory');
 
-    Route::view('/jobs/create', 'app', $private, headers: $privateHeaders);
-    Route::view('/jobs/{job}/match', 'app', $private, headers: $privateHeaders)->where(RouteId::constraints('job'));
+    Route::view('/jobs/create', 'app', $private, headers: $privateHeaders)->name('web.jobs.create');
+    Route::view('/jobs/{job}/match', 'app', $private, headers: $privateHeaders)->where(RouteId::constraints('job'))->name('web.jobs.match');
     Route::get('/jobs/{slug}', JobPageController::class)->name('web.jobs.show');
-    Route::view('/candidates/{candidate}', 'app', $private, headers: $privateHeaders)->where(RouteId::constraints('candidate'));
+    Route::view('/candidates/{candidate}', 'app', $private, headers: $privateHeaders)->where(RouteId::constraints('candidate'))->name('web.candidates.show');
     Route::view('/{cabinet}/{path?}', 'app', $private, headers: $privateHeaders)
         ->whereIn('cabinet', ['admin', 'candidate', 'employer', 'account', 'login', 'register', 'profile', 'chat', 'email', 'company-invitation', 'forgot-password', 'reset-password', 'verify-email'])
-        ->where('path', '.*');
+        ->where('path', '.*')->name('web.workspace');
 
     Route::fallback(static fn () => abort(404))->name('web.public.not-found');
 });

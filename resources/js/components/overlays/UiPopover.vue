@@ -21,7 +21,7 @@ const triggerAttrs = computed(() => ({ 'aria-expanded': open.value, 'aria-contro
 <template>
   <div ref="root" class="ui-float-root">
     <span ref="trigger">
-      <slot name="trigger" :attrs="triggerAttrs" :open="open"><UiButton v-bind="triggerAttrs" variant="secondary" :disabled="disabled || readonly">{{ label ?? t('common.ui.details') }}</UiButton></slot>
+      <slot name="trigger" :attrs="triggerAttrs" :open="open"><UiButton icon="view" v-bind="triggerAttrs" variant="secondary" :disabled="disabled || readonly">{{ label ?? t('common.ui.details') }}</UiButton></slot>
     </span>
     <div v-if="open" :id="id" class="ui-float-panel ui-popover" :data-placement="placement">
       <slot :close="() => set(false, true)" />

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { computed, nextTick } from 'vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
@@ -45,16 +46,16 @@ async function move(index: number, offset: number) {
   <div class="grid gap-4">
     <UiButton icon="add" variant="secondary" class="justify-self-start" :disabled="disabled" @click="add">{{ t('jobs.ui.add-question') }}</UiButton>
     <fieldset v-for="(row, index) in questions" :key="index" class="grid min-w-0 gap-4 rounded-lg border border-subtle p-4" :disabled="disabled">
-      <legend class="px-2 text-sm font-semibold text-strong">{{ t('admin.faq.item', undefined, { number: index + 1 }) }}</legend>
-      <FormField :id="`faq-question-${index}`" :label="t('admin.faq.question')" :disabled="disabled" required>
+      <legend class="px-2 text-sm font-semibold text-strong"><UiIcon name="help" class="me-1" decorative /> {{ t('admin.faq.item', undefined, { number: index + 1 }) }}</legend>
+      <FormField icon="help" :id="`faq-question-${index}`" :label="t('admin.faq.question')" :disabled="disabled" required>
         <FormInput :model-value="row.question" @update:model-value="update(index, 'question', $event)" />
       </FormField>
-      <FormField :id="`faq-answer-${index}`" :label="t('admin.faq.answer')" :disabled="disabled" required>
+      <FormField icon="document" :id="`faq-answer-${index}`" :label="t('admin.faq.answer')" :disabled="disabled" required>
         <FormTextarea :model-value="row.answer" rows="3" @update:model-value="update(index, 'answer', $event)" />
       </FormField>
       <div class="flex flex-wrap gap-2">
-        <UiButton variant="ghost" size="sm" :disabled="disabled || index === 0" @click="move(index, -1)">{{ t('candidate.ui.move-up') }}</UiButton>
-        <UiButton variant="ghost" size="sm" :disabled="disabled || index === questions.length - 1" @click="move(index, 1)">{{ t('candidate.ui.move-down') }}</UiButton>
+        <UiButton icon="trend-up" variant="ghost" size="sm" :disabled="disabled || index === 0" @click="move(index, -1)">{{ t('candidate.ui.move-up') }}</UiButton>
+        <UiButton icon="trend-down" variant="ghost" size="sm" :disabled="disabled || index === questions.length - 1" @click="move(index, 1)">{{ t('candidate.ui.move-down') }}</UiButton>
         <UiButton icon="delete" variant="ghost" size="sm" :disabled="disabled || questions.length < 2" @click="remove(index)">{{ t('common.ui.remove') }}</UiButton>
       </div>
     </fieldset>

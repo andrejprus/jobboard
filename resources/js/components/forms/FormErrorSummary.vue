@@ -1,4 +1,6 @@
 <script setup>
+import UiButton from '@/components/ui/UiButton.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
 import { computed, nextTick, ref, useId, watch } from 'vue';
 import { validationControl, validationFieldId } from './validationErrors';
@@ -54,7 +56,7 @@ function focusField(entry) {
         <p v-if="message && (title || messages.length || $slots.title)">{{ message }}</p>
         <ul v-if="messages.length" class="form-summary-list">
             <li v-for="(entry, index) in messages" :key="index">
-                <button v-if="entry.id" type="button" @click="focusField(entry)">{{ entry.message }}</button>
+                <UiButton unstyled v-if="entry.id" type="button" @click="focusField(entry)"><UiIcon name="warning" size="inline" /> {{ entry.message }}</UiButton>
                 <span v-else>{{ entry.message }}</span>
             </li>
         </ul>

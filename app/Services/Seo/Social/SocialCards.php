@@ -46,13 +46,14 @@ final readonly class SocialCards
     public function url(SocialCard $card): string
     {
         $fingerprint = $card->fingerprint();
-        $query = http_build_query([
+        $parameters = [
+            'fingerprint' => $fingerprint,
             'path' => $card->path,
             'lang' => $card->locale,
             'signature' => $this->signature($card->path, $card->locale, $fingerprint),
-        ], '', '&', PHP_QUERY_RFC3986);
+        ];
 
-        return PublicPage::absoluteUrl('/seo/social/'.$fingerprint.'.png?'.$query);
+        return PublicPage::absoluteUrl(route('web.seo.social-card', $parameters, absolute: false));
     }
 
     public function allows(string $fingerprint, mixed $path, mixed $locale, mixed $signature): bool

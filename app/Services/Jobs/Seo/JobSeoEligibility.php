@@ -51,9 +51,9 @@ final class JobSeoEligibility
             return SafeUrl::allows($url) ? ['url' => $url, 'external' => true] : null;
         }
 
-        $path = '/jobs/'.rawurlencode($job->slug).'?action=apply';
+        $path = route('web.jobs.show', ['slug' => $job->slug, 'action' => 'apply'], absolute: false);
 
-        return ['url' => '/login?'.http_build_query(['redirect' => $path], encoding_type: PHP_QUERY_RFC3986), 'external' => false];
+        return ['url' => route('web.workspace', ['cabinet' => 'login', 'redirect' => $path], absolute: false), 'external' => false];
     }
 
     public function deadline(JobListing $job): ?CarbonInterface

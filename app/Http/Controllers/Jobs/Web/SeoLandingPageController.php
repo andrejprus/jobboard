@@ -23,7 +23,7 @@ final class SeoLandingPageController
             return PublicPage::render(['noIndex' => true], 404);
         }
 
-        $path = '/landing/'.$slug;
+        $path = route('web.public.landing', ['slug' => $slug], absolute: false);
         $insights = $metrics->read($landing->search_path, $locale);
         $listings = $insights->jobs;
         $availableLocales = $configuration->indexableLandings()
@@ -31,13 +31,13 @@ final class SeoLandingPageController
             ->filter(fn ($translation): bool => $translation->search_path === $landing->search_path)
             ->pluck('locale')->all();
         $breadcrumbs = [
-            ['title' => __('seo.pages.home_title'), 'url' => $seo->localizedUrl('/', $locale)],
-            ['title' => __('seo.pages.jobs_title'), 'url' => $seo->localizedUrl('/jobs', $locale)],
+            ['title' => __('seo.pages.home_link'), 'url' => $seo->localizedUrl(route('web.public.home', absolute: false), $locale)],
+            ['title' => __('seo.pages.jobs_title'), 'url' => $seo->localizedUrl(route('web.public.jobs', absolute: false), $locale)],
             ['title' => $landing->title, 'url' => $seo->localizedUrl($path, $locale)],
         ];
         $indexable = $landing->indexable && $listings->isNotEmpty() && ! $request->isSearchVariant();
         $list = $listings->values()->map(fn ($job, int $index): array => [
-            '@type' => 'ListItem', 'position' => $index + 1, 'name' => $job->title, 'url' => PublicPage::absoluteUrl('/jobs/'.$job->slug),
+            '@type' => 'ListItem', 'position' => $index + 1, 'name' => $job->title, 'url' => PublicPage::absoluteUrl(route('web.jobs.show', ['slug' => $job->slug], absolute: false)),
         ])->all();
 
         return PublicPage::render([

@@ -1,0 +1,155 @@
+import json
+from hashlib import sha256
+import os
+from pathlib import Path
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from unittest.mock import MagicMock, Mock, patch
+
+from tools.deployment.deployment_data import migrate_release, release_migrations, send_data
+
+PROJECT = Path(__file__).resolve().parents[2]
+MIGRATIONS = PROJECT / 'database/migrations'
+FIRST_COMPANY_EXTENSION = '2026_12_26_000140_extend_company_public_profiles.php'
+
+
+class MigrationReleaseTest(unittest.TestCase):
+    def test_signed_handler_upgrades_existing_company_data_and_preserves_it_on_retry_and_failure(self):
+        with tempfile.TemporaryDirectory() as folder:
+            release = Path(folder)
+            app_root = release / 'jobboard'
+            migrations = app_root / 'database/migrations'
+            migrations.mkdir(parents=True)
+            (app_root / 'database/data').symlink_to(PROJECT / 'database/data', target_is_directory=True)
+            for path in MIGRATIONS.glob('*_*.php'):
+                if path.name < FIRST_COMPANY_EXTENSION:
+                    (migrations / path.name).symlink_to(path)
+            (app_root / 'vendor').mkdir()
+            (app_root / 'vendor/autoload.php').symlink_to(PROJECT / 'vendor/autoload.php')
+            (app_root / 'bootstrap').mkdir()
+            (app_root / 'bootstrap/app.php').write_text("""<?php
+                $app = require getenv('RELEASE_PROJECT').'/bootstrap/app.php';
+                $app->useDatabasePath(dirname(__DIR__).'/database');
+                return $app;
+            """)
+            (release / 'database.sqlite').touch()
+            storage = release / 'storage'
+            for path in ['logs', 'framework/views', 'framework/cache', 'framework/sessions']:
+                (storage / path).mkdir(parents=True)
+            env = dict(os.environ, APP_ENV='production', APP_KEY='base64:MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=',
+                       DB_CONNECTION='sqlite', DB_DATABASE=str(release / 'database.sqlite'), LOG_CHANNEL='null',
+                       RELEASE_PROJECT=str(PROJECT), LARAVEL_STORAGE_PATH=str(storage),
+                       APP_CONFIG_CACHE=str(release / 'config.cache'), APP_ROUTES_CACHE=str(release / 'routes.cache'),
+                       APP_SERVICES_CACHE=str(release / 'services.php'), APP_PACKAGES_CACHE=str(release / 'packages.php'))
+            bootstrap = """require 'vendor/autoload.php'; $app = require 'bootstrap/app.php';
+                $kernel = $app->make(Illuminate\\Contracts\\Console\\Kernel::class); $kernel->bootstrap();"""
+
+            def php(code):
+                result = subprocess.run(['php', '-d', 'display_errors=stderr', '-r', bootstrap + code], cwd=app_root,
+                                        env=env, text=True, capture_output=True)
+                self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+                return result.stdout
+
+            php("""if ($kernel->call('migrate', ['--force' => true])) throw new RuntimeException($kernel->output());
+                $user = App\\Models\\Users\\User::factory()->employer()->create();
+                $company = App\\Models\\Companies\\Company::factory()->for($user, 'user')->create([
+                    'slug' => 'migration-fixture', 'name' => 'Existing employer', 'description' => 'Manual text',
+                ]);""")
+            read_company = """$company = App\\Models\\Companies\\Company::query()->where('slug', 'migration-fixture')->sole();
+                echo json_encode($company->only(['id','user_id','name','description','created_at','updated_at']));"""
+            before = json.loads(php(read_company))
+            for path in MIGRATIONS.glob('*_*.php'):
+                if path.name >= FIRST_COMPANY_EXTENSION:
+                    (migrations / path.name).symlink_to(path)
+            remote = Mock()
+            remote.put_bytes.side_effect = lambda name, data: (app_root / name).write_bytes(data)
+            remote.delete.side_effect = lambda name: (app_root / name).unlink(missing_ok=True)
+            with socket.socket() as available:
+                available.bind(('127.0.0.1', 0))
+                port = available.getsockname()[1]
+            with subprocess.Popen(['php', '-S', f'127.0.0.1:{port}'], cwd=app_root, env=env,
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as server:
+                try:
+                    for _ in range(100):
+                        try:
+                            with socket.create_connection(('127.0.0.1', port), timeout=.2):
+                                break
+                        except OSError:
+                            time.sleep(.025)
+                    url = f'http://127.0.0.1:{port}'
+                    rejected = send_data(remote, url, json.dumps({'migration_digest': sha256(b'mismatch').hexdigest()}).encode(),
+                                         migrate_only=True)
+                    self.assertEqual(rejected, {'complete': False, 'phase': 'migration', 'issue': 'migration-inventory'})
+                    self.assertEqual(php("echo json_encode(Illuminate\\Support\\Facades\\Schema::hasColumn('companies','company_status'));"), 'false')
+                    for _ in range(2):
+                        migrate_release(remote, url, release_migrations(release))
+                        self.assertEqual(json.loads(php(read_company)), before)
+                    self.assertEqual(php("echo App\\Models\\Companies\\Company::query()->sole()->company_status->value;"), 'active')
+                    failed = migrations / '9999_01_01_000000_fixture.php'
+                    failed.write_text("""<?php return new class extends Illuminate\\Database\\Migrations\\Migration {
+                        public function up(): void { throw new RuntimeException('fixture failure'); }
+                    };""")
+                    with self.assertRaisesRegex(ValueError, 'migration'):
+                        migrate_release(remote, url, release_migrations(release))
+                    self.assertEqual(json.loads(php(read_company)), before)
+                    self.assertEqual(php("echo json_encode(in_array('9999_01_01_000000_fixture', $app->make('migrator')->getRepository()->getRan()));"), 'false')
+                    self.assertFalse(any(app_root.glob('jobboard-stage-*.php')))
+                    remote.get.assert_not_called()
+                finally:
+                    server.terminate()
+
+    def test_dry_run_validates_the_release_without_accessing_or_migrating_database_records(self):
+        sys.path.insert(0, str(PROJECT / 'tools/deployment'))
+        try:
+            import ftp_release
+        finally:
+            sys.path.pop(0)
+        with tempfile.TemporaryDirectory() as folder:
+            release = Path(folder)
+            migrations = release / 'jobboard/database/migrations'
+            migrations.mkdir(parents=True)
+            (migrations / '2026_01_01_fixture.php').touch()
+            args = Mock(data_only=False, web_root='https://test.invalid', dry_run=True, merge_data=False, migrate=True)
+            with patch.object(ftp_release, 'release_files', return_value={'public_html/.htaccess': None}), \
+                    patch.object(ftp_release, 'public_router_status'), patch.object(ftp_release, 'make_plan', return_value=({}, set(), [], [])), \
+                    patch.object(ftp_release, 'migrate_release') as migrate, patch.object(ftp_release, 'collect_data') as collect, \
+                    patch.object(ftp_release, 'publish') as publish:
+                ftp_release.run(Mock(), '/', release, args)
+                migrate.assert_not_called()
+                collect.assert_not_called()
+                publish.assert_not_called()
+
+            args.dry_run = False
+            args.initialize = False
+            remote = MagicMock()
+            with patch.object(ftp_release, 'release_files', return_value={'public_html/.htaccess': None}), \
+                    patch.object(ftp_release, 'public_router_status'), patch.object(ftp_release, 'Remote', return_value=remote), \
+                    patch.object(ftp_release, 'make_plan', return_value=({}, {'pending'}, [], [])), \
+                    patch.object(ftp_release, 'verify_web_root'), patch.object(ftp_release, 'publish') as publish, \
+                    patch.object(ftp_release, 'migrate_release', side_effect=ValueError('fixture failure')):
+                with self.assertRaisesRegex(ValueError, 'fixture failure'):
+                    ftp_release.run(Mock(), '/', release, args)
+                publish.assert_called_once()
+                remote.write_state.assert_not_called()
+
+    def test_rejects_conflicting_options_before_connecting(self):
+        command = [sys.executable, str(PROJECT / 'tools/deployment/ftp_release.py'), '--migrate', '--web-root', 'https://test.invalid']
+        for flag in ['--initialize', '--merge-data', '--data-only']:
+            with self.subTest(flag=flag):
+                result = subprocess.run([*command, flag], cwd=PROJECT, text=True, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('Для --migrate нужен --web-root', result.stderr)
+
+    def test_rejects_an_incomplete_server_receipt(self):
+        with tempfile.TemporaryDirectory() as root:
+            migrations = Path(root) / 'jobboard/database/migrations'
+            migrations.mkdir(parents=True)
+            (migrations / '2026_01_01_fixture.php').touch()
+            with patch('tools.deployment.deployment_data.send_data', return_value={
+                    'complete': True, 'applied_release_migrations': 1, 'migration_digest': 'different',
+            }), self.assertRaisesRegex(ValueError, 'Журнал'):
+                migrate_release(Mock(), 'https://test.invalid', release_migrations(Path(root)))

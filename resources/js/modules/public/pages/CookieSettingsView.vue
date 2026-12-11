@@ -1,4 +1,5 @@
 <script setup>
+import UiForm from '@/components/forms/UiForm.vue';
 import { ref } from 'vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
@@ -19,14 +20,14 @@ function save() {
 
 <template>
   <LegalDocumentView slug="cookies" label-key="navigation.footer.cookieSettings">
-    <form class="max-w-2xl space-y-4 border-t border-subtle pt-5" @submit.prevent="save">
-      <FormCheckbox v-model="remember" :label="t('public.support.rememberLanguage')" aria-describedby="language-memory-description"
+    <UiForm class="w-full min-w-0 space-y-4 border-t border-subtle pt-5" @submit="save">
+      <FormCheckbox icon="languages" v-model="remember" :label="t('public.support.rememberLanguage')" aria-describedby="language-memory-description"
         @update:model-value="saved = null" />
       <p id="language-memory-description" class="text-sm text-secondary">{{ t('public.support.rememberDescription') }}</p>
       <UiButton icon="save" type="submit">{{ t('public.support.savePreferences') }}</UiButton>
       <UiAlert v-if="saved !== null" :variant="saved ? 'success' : 'warning'"
         :message="t(saved ? 'public.support.preferencesSaved' : 'public.support.preferencesFailed')" announce />
-    </form>
+    </UiForm>
     <p><UiLink :to="{ name: 'privacy' }">{{ t('navigation.public.privacy') }}</UiLink></p>
   </LegalDocumentView>
 </template>

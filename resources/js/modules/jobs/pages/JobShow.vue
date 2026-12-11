@@ -1,4 +1,5 @@
 <script setup>
+import UiLink from '@/components/ui/UiLink.vue';
 import { ApplicationMethod, JobStatus } from '@/generated/enums';
 import { computed, defineAsyncComponent, nextTick, onScopeDispose, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -301,7 +302,7 @@ function goToApplication() {
       </div>
 
       <div v-else-if="notFound" class="mt-6 bg-surface rounded-lg shadow-sm border border-subtle p-8 text-center" data-state="not-found" data-test="not-found">
-        <h1 class="text-page-title text-strong">{{ t('jobs.ui.job-not-found') }}</h1>
+        <UiHeading as="h1" class="text-page-title text-strong">{{ t('jobs.ui.job-not-found') }}</UiHeading>
         <p class="mt-2 text-muted">{{ t('jobs.detail.missingHint') }}</p>
         <router-link :to="{ name: 'jobs' }" class="mt-4 inline-block text-sm font-semibold text-primary hover:text-primary">{{ t('jobs.ui.browse-all-jobs') }}</router-link>
       </div>
@@ -314,7 +315,7 @@ function goToApplication() {
       <div v-else-if="job" class="job-detail-page mt-5 space-y-5">
         <JobHeader :title="job.title" :company="job.company" :place="place" :country="job.form?.location?.country ?? job.country" :labels="work">
           <template v-if="showApplyShortcut" #primary>
-            <div class="job-detail-desktop-apply"><UiButton @click="goToApplication">{{ applyLabel }}</UiButton></div>
+            <div class="job-detail-desktop-apply"><UiButton icon="forward" @click="goToApplication">{{ applyLabel }}</UiButton></div>
           </template>
           <template v-if="isClosed" #status><UiBadge variant="danger">{{ t('common.ui.closed') }}</UiBadge></template>
           <JobDetailActions v-if="isPublic" :job="job" :allow-favorite="allowFavorite" :mobile-target="mobileAction" />
@@ -348,14 +349,13 @@ function goToApplication() {
 
               <p v-else-if="isClosed && !application" class="mt-4 text-sm text-secondary" data-test="closed">{{ t('jobs.detail.applicationsClosed') }}</p>
 
-              <UiButton v-else-if="externalApplication && !application" :href="externalApplication" class="justify-self-start" rel="noopener noreferrer" target="_blank">
+              <UiButton icon="external" v-else-if="externalApplication && !application" :href="externalApplication" class="justify-self-start" rel="noopener noreferrer" target="_blank">
                 {{ t('jobs.detail.applyExternally') }}
               </UiButton>
 
               <div v-else-if="!authStore.isAuthenticated" class="mt-4 text-sm text-secondary" data-test="guest">
                 <p>
                   <router-link :to="{ name: 'login', query: redirectQuery }" class="font-semibold text-primary hover:text-primary">{{ t('jobs.ui.log-in-to-apply') }}</router-link>
-                  {{ t('jobs.ui.for-this-job') }}
                 </p>
                 <p class="mt-2">
                   {{ t('jobs.ui.new-here') }}
@@ -378,7 +378,7 @@ function goToApplication() {
                   <router-link :to="{ name: 'candidate.applications' }" class="mt-2 inline-block font-semibold underline">{{ t('jobs.ui.see-all-my-applications') }}</router-link>
                 </div>
 
-                <UiButton v-else class="mt-4" :loading="checkingApplication" :loading-label="t('common.ui.loading-applications')" data-test="open-application" @click="showApplicationDialog">
+                <UiButton icon="send" v-else class="mt-4" :loading="checkingApplication" :loading-label="t('common.ui.loading-applications')" data-test="open-application" @click="showApplicationDialog">
                   {{ t('jobs.application.dialogTitle') }}
                 </UiButton>
                 <JobApplicationDialog v-if="dialogCreated && !application && !duplicate" :key="job.id" v-model:open="applicationOpen" :job="job"
@@ -395,10 +395,10 @@ function goToApplication() {
               <template #company>
                 <section class="job-detail-section" aria-labelledby="job-company" data-test="company">
                   <UiHeading as="h2" id="job-company" tabindex="-1">{{ companySectionTitle }}</UiHeading>
-                  <a v-if="companyWebsite" :href="companyWebsite" target="_blank" rel="noopener noreferrer"
-                      class="wrap-anywhere text-caption font-medium text-primary hover:underline">{{ job.company.website }}</a>
+                  <UiLink v-if="companyWebsite" :href="companyWebsite" target="_blank" rel="noopener noreferrer"
+                      class="wrap-anywhere text-caption font-medium text-primary hover:underline">{{ job.company.website }}</UiLink>
                   <RichTextContent v-if="richTextPlain(companyDescription).trim()" :value="companyDescription" class="text-secondary" />
-                  <UiButton v-if="job.company.slug" variant="secondary" class="justify-self-start"
+                  <UiButton icon="companies" v-if="job.company.slug" variant="secondary" class="justify-self-start"
                       :to="{ name: 'company-details', params: { slug: job.company.slug } }">{{ t('company.directory.profile') }}</UiButton>
                 </section>
               </template>
@@ -406,7 +406,7 @@ function goToApplication() {
 
             <div v-if="mayReport" id="report" ref="reportPanel" tabindex="-1" class="job-detail-report">
               <ReportContent v-if="authStore.isAuthenticated" target-type="job" :target-id="job.id" :label="t('jobs.detail.report')" />
-              <UiButton v-else variant="secondary" :to="{ name: 'login', query: actionRedirect('report') }">
+              <UiButton icon="flag" v-else variant="secondary" :to="{ name: 'login', query: actionRedirect('report') }">
                 {{ t('jobs.detail.report') }}
               </UiButton>
             </div>
@@ -425,7 +425,7 @@ function goToApplication() {
         </section>
 
         <div v-if="showApplyShortcut && !applyInView" ref="mobileAction" class="job-detail-mobile-action" data-test="job-mobile-apply">
-          <UiButton class="flex-1" data-test="job-mobile-application" @click="goToApplication">{{ applyLabel }}</UiButton>
+          <UiButton icon="forward" class="flex-1" data-test="job-mobile-application" @click="goToApplication">{{ applyLabel }}</UiButton>
         </div>
       </div>
     </div>

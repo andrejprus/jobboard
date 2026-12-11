@@ -1,11 +1,12 @@
 // G2: Tailwind and its plugins are on the npm "latest" release, and every class used in the
 // templates is valid and canonical for that release (judged by Tailwind's own design system).
 import fs from 'node:fs';
+import { compile } from 'sass-embedded';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, assert, run, walk } from './lib.mjs';
 
-const packages = ['tailwindcss', '@tailwindcss/vite', '@tailwindcss/forms', '@tailwindcss/typography'];
+const packages = ['tailwindcss', '@tailwindcss/postcss', '@tailwindcss/forms', '@tailwindcss/typography'];
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 const declared = { ...pkg.dependencies, ...pkg.devDependencies };
 for (const name of packages) {
@@ -19,8 +20,8 @@ for (const name of packages) {
 }
 
 const twn = await import(pathToFileURL(path.join(ROOT, 'node_modules/@tailwindcss/node/dist/index.mjs')).href);
-const cssPath = path.join(ROOT, 'resources/css/app.css');
-const ds = await twn.__unstable__loadDesignSystem(fs.readFileSync(cssPath, 'utf8'), { base: path.dirname(cssPath) });
+const cssPath = path.join(ROOT, 'resources/scss/app.scss');
+const ds = await twn.__unstable__loadDesignSystem(compile(cssPath).css, { base: path.dirname(cssPath) });
 
 // Non-utility marker classes that Tailwind reads through variants (group-hover:, peer-*).
 const MARKERS = new Set(['group', 'peer']);
@@ -127,7 +128,7 @@ for (const file of [...files, ...walk(path.join(ROOT, 'resources/js'), (f) => f.
 assert(report.length === 0, `non-canonical or invalid classes:\n${report.join('\n')}`);
 assert(total > 500, `only ${total} class tokens found; extraction looks broken`);
 
-const twCss = fs.readFileSync(cssPath, 'utf8');
+const twCss = compile(cssPath).css;
 for (const plugin of ['@tailwindcss/forms', '@tailwindcss/typography']) {
     assert(twCss.includes(`@plugin '${plugin}'`), `app.css does not load ${plugin}`);
 }

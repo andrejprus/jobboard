@@ -103,7 +103,7 @@ async function addDepartment() {
     </div>
 
     <div v-if="options.next_page">
-      <UiButton variant="secondary" :loading="loadingOptions" @click="loadOptions">
+      <UiButton icon="forward" variant="secondary" :loading="loadingOptions" @click="loadOptions">
         {{ t('jobForm.moreCompanyOptions') }}
       </UiButton>
       <p v-if="optionsError" class="mt-2 text-sm text-danger" role="alert">{{ t('jobForm.companyOptionsUnavailable') }}</p>

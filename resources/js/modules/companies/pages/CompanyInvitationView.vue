@@ -1,4 +1,7 @@
 <script setup>
+import { pagePath } from '../../../router/pagePath.ts';
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
 import { Cabinet } from '@/generated/enums';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -83,27 +86,27 @@ async function accept() {
 </script>
 
 <template>
-  <UiCard class="mx-auto max-w-lg space-y-4">
-    <h1 class="text-page-title text-strong">{{ t('employer.team.invitationTitle') }}</h1>
+  <UiCard class="w-full min-w-0 space-y-4">
+    <UiHeading as="h1" class="text-page-title text-strong">{{ t('employer.team.invitationTitle') }}</UiHeading>
     <template v-if="!auth.isAuthenticated || auth.cabinet !== Cabinet.Employer">
       <p class="text-secondary">{{ t('employer.team.invitationSignIn') }}</p>
-      <UiButton v-if="!auth.isAuthenticated" :to="{ name: 'login', query: { redirect: '/company-invitation' } }">{{ t('auth.signIn') }}</UiButton>
+      <UiButton icon="login" v-if="!auth.isAuthenticated" :to="{ name: 'login', query: { redirect: pagePath('company-invitation') } }">{{ t('auth.signIn') }}</UiButton>
     </template>
     <template v-else>
-      <form class="space-y-3" novalidate @submit.prevent="review">
-        <FormField id="invitation-code" :label="t('employer.team.invitationCode')" :description="t('employer.team.invitationCodeHint')"
+      <UiForm class="space-y-3" novalidate @submit="review">
+        <FormField icon="password" id="invitation-code" :label="t('employer.team.invitationCode')" :description="t('employer.team.invitationCodeHint')"
           :error="invalid ? t('employer.team.invitationCodeInvalid') : ''" :disabled="saving" required>
           <FormInput v-model.trim="code" type="password" maxlength="64" autocomplete="one-time-code" :spellcheck="false" />
         </FormField>
-        <UiButton type="submit" variant="secondary" :disabled="saving" :loading="loading" :loading-label="t('common.ui.loading')">
+        <UiButton icon="view" type="submit" variant="secondary" :disabled="saving" :loading="loading" :loading-label="t('common.ui.loading')">
           {{ t('employer.team.reviewInvitation') }}
         </UiButton>
-      </form>
+      </UiForm>
       <UiAlert v-if="error" variant="danger" announce>{{ error }}</UiAlert>
       <template v-if="invitation">
-        <h2 class="wrap-anywhere text-section-heading text-strong">{{ invitation.company.name }}</h2>
+        <UiHeading as="h2" class="wrap-anywhere text-section-heading text-strong">{{ invitation.company.name }}</UiHeading>
         <p class="text-secondary">{{ humanize(invitation.role) }} · {{ formatDate(invitation.expires_at) }}</p>
-        <UiButton :loading="saving" :loading-label="t('common.ui.loading')" @click="accept">{{ t('employer.team.acceptInvitation') }}</UiButton>
+        <UiButton icon="confirm" :loading="saving" :loading-label="t('common.ui.loading')" @click="accept">{{ t('employer.team.acceptInvitation') }}</UiButton>
       </template>
     </template>
   </UiCard>

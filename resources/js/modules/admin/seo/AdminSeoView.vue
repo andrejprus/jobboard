@@ -1,4 +1,8 @@
 <script setup>
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
+import { fieldIcon } from '@/components/forms/fieldIcons';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, nextTick, ref } from 'vue';
@@ -37,7 +41,11 @@ const retrying = ref(null);
 const error = ref('');
 const feedback = ref('');
 const editing = computed(() => Object.hasOwn(fields, section.value));
-const tabs = computed(() => ['dashboard', ...Object.keys(tableFields)].map((id) => ({ id, label: sectionLabel(id) })));
+const sectionIcons = {
+    dashboard: 'dashboard', settings: 'settings', templates: 'layout', metadata: 'document',
+    landings: 'website', redirects: 'forward', revisions: 'history', audit: 'verification', indexing: 'search',
+};
+const tabs = computed(() => ['dashboard', ...Object.keys(tableFields)].map((id) => ({ id, icon: sectionIcons[id], label: sectionLabel(id) })));
 const tableKeys = computed(() => tableFields[section.value] ?? []);
 const columns = computed(() => [
     ...tableKeys.value.map((key) => ({ key, label: fieldLabel(key) })),
@@ -157,26 +165,26 @@ async function retry(row) {
       <template #panel="{ item }">
         <SeoDashboardPanel v-if="item.id === 'dashboard' && section === 'dashboard'" @open="openDashboardSection" />
         <div v-else-if="item.id === section" class="space-y-4">
-          <h2 ref="target" tabindex="-1" class="sr-only">{{ sectionLabel(section) }}</h2>
-          <UiButton v-if="issue || queueStatus" variant="secondary" size="sm" icon="x" @click="clearDashboardFilter">
+          <UiHeading as="h2" :ref="el => { target = el && '$el' in el ? el.$el : null }" tabindex="-1" class="sr-only">{{ sectionLabel(section) }}</UiHeading>
+          <UiButton v-if="issue || queueStatus" variant="secondary" size="sm" icon="close" @click="clearDashboardFilter">
             {{ t(issue ? `seo_admin.checks.${issue}` : `seo_admin.indexing_status.${queueStatus}`) }}
             <span class="sr-only">{{ t('seo_admin.dashboard.clear_filter') }}</span>
           </UiButton>
           <div class="flex flex-wrap items-end justify-between gap-3">
-            <form v-if="section !== 'indexing'" class="flex min-w-0 flex-wrap items-start gap-3" @submit.prevent="applyFilters">
-              <FormField class="min-w-0 flex-1 basis-52" :label="t('common.ui.search')">
+            <UiForm v-if="section !== 'indexing'" class="flex min-w-0 flex-wrap items-start gap-3" @submit="applyFilters">
+              <FormField icon="search" class="min-w-0 flex-1 basis-52" :label="t('common.fields.search')">
                 <FormSearchActions>
                   <FormSearchInput v-model="search" maxlength="120" />
                   <template #actions>
-                    <UiButton type="submit" variant="secondary">{{ t('common.ui.search') }}</UiButton>
+                    <UiButton icon="search" type="submit" variant="secondary">{{ t('common.ui.search') }}</UiButton>
                   </template>
                 </FormSearchActions>
               </FormField>
-              <FormField v-if="translatedSections.includes(section)" class="min-w-0 basis-40" :label="fieldLabel('locale')">
+              <FormField icon="languages" v-if="translatedSections.includes(section)" class="min-w-0 basis-40" :label="fieldLabel('locale')">
                 <FormSelect v-model="locale" flag-kind="language" :options="languages" :placeholder="t('seo_admin.all_languages')" @change="applyFilters" />
               </FormField>
-            </form>
-            <UiButton v-if="editing" @click="selected = {}">{{ t('admin.ui.add-entry') }}</UiButton>
+            </UiForm>
+            <UiButton icon="add" v-if="editing" @click="selected = {}">{{ t('admin.ui.add-entry') }}</UiButton>
           </div>
           <UiAlert v-if="error" variant="danger" :message="error" announce />
           <UiAlert v-if="feedback" :message="feedback" announce />
@@ -193,10 +201,10 @@ async function retry(row) {
               <span v-else class="wrap-anywhere">{{ valueLabel(key, value) }}</span>
             </template>
             <template #cell-actions="{ row }">
-              <UiButton v-if="editing" variant="secondary" size="sm" @click="selected = row">{{ t('common.ui.edit') }}</UiButton>
-              <UiButton v-else-if="section === 'indexing' && row.status === 'failed'" variant="secondary" size="sm" :loading="retrying === row.id"
+              <UiButton icon="edit" v-if="editing" variant="secondary" size="sm" @click="selected = row">{{ t('common.ui.edit') }}</UiButton>
+              <UiButton icon="refresh" v-else-if="section === 'indexing' && row.status === 'failed'" variant="secondary" size="sm" :loading="retrying === row.id"
                 :disabled="retrying !== null" @click="retry(row)">{{ t('common.retry') }}</UiButton>
-              <UiButton v-else-if="section !== 'indexing'" variant="secondary" size="sm" @click="detail = row">{{ t('common.ui.open') }}</UiButton>
+              <UiButton icon="view" v-else-if="section !== 'indexing'" variant="secondary" size="sm" @click="detail = row">{{ t('common.ui.open') }}</UiButton>
               <span v-else aria-hidden="true">—</span>
             </template>
           </UiDataTable>
@@ -207,7 +215,7 @@ async function retry(row) {
     <UiModal :open="!!detail" :title="sectionLabel(section)" size="lg" @close="detail = null">
       <dl v-if="detail" class="grid gap-3 sm:grid-cols-2">
         <div v-for="key in tableKeys" :key="key" class="min-w-0">
-          <dt class="text-sm text-secondary">{{ fieldLabel(key) }}</dt>
+          <dt class="text-sm text-secondary"><UiIcon :name="fieldIcon(key)" class="me-1" decorative /> {{ fieldLabel(key) }}</dt>
           <dd class="wrap-anywhere"><UiFlagLabel v-if="key === 'locale'" :locale="detail[key]" :label="valueLabel(key, detail[key])" /><template v-else>{{ valueLabel(key, detail[key]) }}</template></dd>
         </div>
       </dl>

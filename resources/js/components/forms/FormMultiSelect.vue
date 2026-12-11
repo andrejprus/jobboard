@@ -56,7 +56,7 @@ function selectedOptions(nodes) {
 
 <template>
     <div v-if="$slots.option" class="form-stack">
-        <FormCombobox ref="combobox" v-bind="{ ...$attrs, ...control.attributes($attrs) }" name="" :data-validation-field="name" reset-on-select
+        <FormCombobox :icon="icon" ref="combobox" v-bind="{ ...$attrs, ...control.attributes($attrs) }" name="" :data-validation-field="name" reset-on-select
             :clearable="clearable" :clearable-selection="canClear" :clear-selection-label="t('components.selection.clearAll')"
             :options="remaining" :satisfied="selected.length > 0" @select="select" @clear-selection="clear">
             <template #option="{ option }"><slot name="option" :option="option" /></template>
@@ -66,7 +66,7 @@ function selectedOptions(nodes) {
         </InputSelections>
     </div>
     <div v-else class="form-stack">
-        <InputGroup>
+        <InputGroup :icon="icon ?? 'category'">
             <select ref="field" v-model="model" v-bind="{ ...$attrs, ...control.attributes($attrs) }" :disabled="locked" :size="size" multiple class="form-control">
                 <slot name="options">
                     <option v-for="(option, index) in items" :key="index" :value="option.value" :disabled="option.disabled">{{ option.label }}</option>

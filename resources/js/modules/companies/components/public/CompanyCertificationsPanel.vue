@@ -1,4 +1,7 @@
 <script setup>
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
+import UiCard from '@/components/ui/UiCard.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
@@ -14,7 +17,7 @@ const { text: t } = useLanguageStore();
     <section class="ui-section-flow">
         <UiHeading as="h2" size="md">{{ t('company.directory.field.certification_ids') }}</UiHeading>
         <ul class="grid gap-3 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-full">
-            <li v-for="certificate in certifications" :key="certificate.id" class="ui-surface ui-section-flow content-start p-4">
+            <UiCard variant="surface" as="li" v-for="certificate in certifications" :key="certificate.id" class="ui-section-flow content-start p-4">
                 <UiHeading as="h3" size="sm" class="flex items-start gap-2 wrap-anywhere">
                     <UiIcon name="certificate" size="navigation" class="text-primary" />
                     {{ certificate.title }}
@@ -27,20 +30,18 @@ const { text: t } = useLanguageStore();
                     :icon="certificate.verification_status === 'verified' ? 'verification' : undefined" />
                 <p v-if="certificate.description" class="whitespace-pre-line text-secondary wrap-anywhere">{{ certificate.description }}</p>
                 <dl v-if="certificate.issued_at || certificate.expires_at" class="text-sm space-y-2">
-                    <div v-if="certificate.issued_at" class="flex flex-wrap gap-2">
-                        <dt>{{ t('company.manager.field.issued_at') }}</dt>
-                        <dd><time :datetime="certificate.issued_at">{{ formatDate(certificate.issued_at) }}</time></dd>
-                    </div>
-                    <div v-if="certificate.expires_at" class="flex flex-wrap gap-2">
-                        <dt>{{ t('company.manager.field.expires_at') }}</dt>
-                        <dd><time :datetime="certificate.expires_at">{{ formatDate(certificate.expires_at) }}</time></dd>
-                    </div>
+                    <UiDescriptionItem v-if="certificate.issued_at" class="flex flex-wrap gap-2" icon="calendar" :label="t('company.manager.field.issued_at')">
+                        <time :datetime="certificate.issued_at">{{ formatDate(certificate.issued_at) }}</time>
+                    </UiDescriptionItem>
+                    <UiDescriptionItem v-if="certificate.expires_at" class="flex flex-wrap gap-2" icon="calendar" :label="t('company.manager.field.expires_at')">
+                        <time :datetime="certificate.expires_at">{{ formatDate(certificate.expires_at) }}</time>
+                    </UiDescriptionItem>
                 </dl>
-                <a v-if="safeWebUrl(certificate.credential_url)" :href="certificate.credential_url"
+                <UiLink v-if="safeWebUrl(certificate.credential_url)" :href="certificate.credential_url"
                     class="inline-flex items-center gap-2 justify-self-start text-info underline" target="_blank" rel="noopener noreferrer">
-                    {{ t('company.manager.field.credential_url') }}<UiIcon name="external" />
-                </a>
-            </li>
+                    {{ t('company.public.verifyCertificate') }}<UiIcon name="external" />
+                </UiLink>
+            </UiCard>
         </ul>
     </section>
 </template>

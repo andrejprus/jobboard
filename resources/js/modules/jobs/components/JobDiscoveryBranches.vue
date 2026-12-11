@@ -33,7 +33,7 @@ const titleId = useId();
                     class="ui-surface flex h-full flex-col gap-3 rounded-lg p-4 hover:border-control">
                     <UiImage v-if="node.image" :src="node.image.url" alt="" :width="node.image.width" :height="node.image.height"
                         aspect-ratio="16/9" class="w-full" />
-                    <span class="flex w-full items-center gap-3">
+                    <span class="flex w-full items-start gap-3">
                         <UiCountryFlag v-if="node.country_code" :code="node.country_code" class="shrink-0" />
                         <UiIcon v-else :name="(node.icon ?? (discoveryGroup[node.kind] === 'countries' ? 'location' : 'jobs')) as IconName"
                             :size="node.icon ? 'category' : 'inline'" class="shrink-0 text-primary" />

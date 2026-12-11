@@ -33,11 +33,11 @@ async function mark(id?: number | string) {
             :error="error ? errorMessage(error, t('errors.sectionLoadFailed')) : undefined"
             @read="mark" @retry="refetch()" @navigate="emit('close')" />
         <div class="flex flex-wrap gap-2 border-t border-subtle pt-3">
-            <UiButton v-if="data?.meta.unread" size="sm" variant="secondary" :disabled="saving || isFetching" @click="mark()">
+            <UiButton icon="confirm" v-if="data?.meta.unread" size="sm" variant="secondary" :disabled="saving || isFetching" @click="mark()">
                 {{ t('notifications.inbox.markAllRead') }}
             </UiButton>
-            <UiButton :to="destination" size="sm" variant="secondary" @click="emit('close')">{{ t('candidate.dashboard.allNotifications') }}</UiButton>
-            <UiButton v-if="canConfigure" :to="settings" size="sm" variant="secondary" @click="emit('close')">{{ t('notifications.preferences.title') }}</UiButton>
+            <UiButton icon="notifications" :to="destination" size="sm" variant="secondary" @click="emit('close')">{{ t('candidate.dashboard.allNotifications') }}</UiButton>
+            <UiButton icon="settings" v-if="canConfigure" :to="settings" size="sm" variant="secondary" @click="emit('close')">{{ t('notifications.preferences.title') }}</UiButton>
         </div>
     </section>
 </template>

@@ -151,7 +151,7 @@ function reloadCatalogs() {
         <p v-for="field in ['country_code', 'region_id', 'city_id'].filter((key) => errors[key])" :key="field" class="text-sm text-danger">{{ errors[field][0] }}</p>
       </div>
       <fieldset v-for="group in groups" :key="group.title" class="min-w-0 border-t border-subtle pt-3">
-        <legend class="pe-2 text-sm font-semibold text-strong">{{ t(group.title) }}</legend>
+        <legend class="pe-2 text-sm font-semibold text-strong"><UiIcon name="document" class="me-1" decorative /> {{ t(group.title) }}</legend>
         <div class="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-1">
           <FormField v-for="(filter, name) in group.fields" :id="String(name)" :key="name" :name="name" :label="t(filter.label)"
             :error="errors[name]" :description="name === 'salary_period' ? t('candidate.search.payPeriodHint') : undefined">

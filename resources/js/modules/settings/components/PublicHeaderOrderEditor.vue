@@ -44,7 +44,7 @@ function showLink(id, visible) {
         <span class="wrap-anywhere">{{ t(item.labelKey) }}</span>
       </div>
       <div class="flex min-w-0 flex-wrap gap-2">
-        <FormCheckbox v-if="hideablePublicHeaderIds.includes(item.id)" :model-value="!hidden.includes(item.id)" :disabled="disabled"
+        <FormCheckbox icon="confirm" v-if="hideablePublicHeaderIds.includes(item.id)" :model-value="!hidden.includes(item.id)" :disabled="disabled"
           :label="t('navigation.order.show', undefined, { item: t(item.labelKey) })" @update:model-value="showLink(item.id, $event)" />
         <IconPicker :model-value="icons[item.id] ?? item.icon" :default-code="item.icon" :disabled="disabled" compact
           :label="`${t('icons.picker.open')} · ${t(item.labelKey)}`" @update:model-value="chooseIcon(item.id, $event)" />
@@ -59,5 +59,5 @@ function showLink(id, visible) {
       </div>
     </li>
   </ol>
-  <UiButton variant="secondary" :disabled="disabled" @click="order = [...publicNavIds]">{{ t('navigation.order.restore') }}</UiButton>
+  <UiButton icon="restore" variant="secondary" :disabled="disabled" @click="order = [...publicNavIds]">{{ t('navigation.order.restore') }}</UiButton>
 </template>

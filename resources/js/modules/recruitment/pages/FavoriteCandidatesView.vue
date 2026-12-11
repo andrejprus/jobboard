@@ -1,4 +1,8 @@
 <script setup>
+import { pagePath } from '../../../router/pagePath.ts';
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiIcon from '@/components/icons/UiIcon.vue';
 import CandidateSummary from '@/components/candidates/CandidateSummary.vue';
 import OperationNotice from '@/components/feedback/OperationNotice.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
@@ -15,7 +19,7 @@ import { removeCandidateFavorite } from '../api/workspace';
 const route = useRoute();
 const page = ref(1);
 watch(() => route.query.company_id, () => { page.value = 1; });
-const { data, response, loading, error, errorState, load, params, scoped } = useWorkspaceData('/favorite-candidates', { filters: () => ({ page: page.value }) });
+const { data, response, loading, error, errorState, load, params, scoped } = useWorkspaceData(apiRoutes.audienceEmployerFavoriteCandidatesIndex(), { filters: () => ({ page: page.value }) });
 const { saving, problem, notice, submit } = useOperation();
 const { text: t } = useLanguageStore();
 
@@ -30,7 +34,7 @@ function remove(candidate) {
 
 <template>
   <PageHeader :title="t('navigation.employer.favorite-candidates')">
-    <template #actions><RouterLink :to="scoped('/employer/candidate-search')" class="ui-button workspace-button workspace-button-secondary">{{ t('navigation.employer.candidate-search') }}</RouterLink></template>
+    <template #actions><UiButton variant="secondary" :to="scoped(pagePath('employer.candidate-search'))" class="ui-button workspace-button workspace-button-secondary"><UiIcon name="candidate-search" size="inline" /> {{ t('navigation.employer.candidate-search') }}</UiButton></template>
   </PageHeader>
   <OperationNotice :notice="notice" :problem="problem" />
   <WorkspaceStatus :loading="loading" :error="error" :error-state="errorState" @retry="load">

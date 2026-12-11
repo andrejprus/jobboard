@@ -1,4 +1,5 @@
 <script setup>
+import UiForm from '@/components/forms/UiForm.vue';
 import { useLanguageStore } from '@/stores/language';
 import { ref } from 'vue';
 import FormEmailInput from '@/components/forms/FormEmailInput.vue';
@@ -34,13 +35,13 @@ const { text: t } = useLanguageStore();
 <template>
   <AuthPanel :title="t('auth.resetTitle')" :description="t('auth.resetDescription')" icon="email">
     <UiAlert v-if="message" variant="success" :message="message" announce />
-    <form class="space-y-4" :aria-busy="submitting || undefined" @submit.prevent="send">
+    <UiForm class="space-y-4" :aria-busy="submitting || undefined" @submit="send">
       <AuthFeedback />
       <FormField id="email" name="email" :label="t('common.email')" :error="auth.errors.email" required>
         <FormEmailInput v-model.trim="email" autocomplete="username" autocapitalize="none" autocorrect="off" :spellcheck="false" maxlength="255" />
       </FormField>
-      <UiButton class="w-full" type="submit" :loading="submitting">{{ submitting ? t('common.sending') : t('auth.sendReset') }}</UiButton>
-    </form>
-    <template #footer><RouterLink to="/login" class="font-semibold text-primary hover:underline">{{ t('auth.backToSignIn') }}</RouterLink></template>
+      <UiButton icon="send" class="w-full" type="submit" :loading="submitting">{{ submitting ? t('common.sending') : t('auth.sendReset') }}</UiButton>
+    </UiForm>
+    <template #footer><RouterLink :to="{ name: 'login' }" class="font-semibold text-primary hover:underline">{{ t('auth.backToSignIn') }}</RouterLink></template>
   </AuthPanel>
 </template>

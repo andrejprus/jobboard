@@ -1,3 +1,4 @@
+import * as apiRoutes from '@/generated/apiRoutes';
 import { adminApi } from '@/api/admin';
 import type { TranslationDomain } from '@/generated/enums';
 
@@ -30,15 +31,14 @@ interface MemoryText {
 }
 export type MemoryRow = MemoryText & ({ match?: never; score?: never } | { match: 'exact' | 'similar'; score: number });
 
-const root = '/translation-terminology';
 export const terminologyApi = {
-    languages: (signal: AbortSignal) => adminApi.get<Result<Locale[]>>(`${root}/languages`, { signal, cache: false }),
+    languages: (signal: AbortSignal) => adminApi.get<Result<Locale[]>>(apiRoutes.audienceAdminTranslationTerminologyLanguages(), { signal, cache: false }),
     glossary: (params: { target_locale: string; q?: string; source_key?: string; page: number }, signal: AbortSignal) =>
-        adminApi.get<TermPage>(`${root}/glossary`, { params, signal, cache: false }),
+        adminApi.get<TermPage>(apiRoutes.audienceAdminTranslationTerminologyGlossary(), { params, signal, cache: false }),
     memory: (input: MemorySearch, signal: AbortSignal) =>
-        adminApi.post<Result<MemoryRow[]>>(`${root}/memory`, input, { signal }),
+        adminApi.post<Result<MemoryRow[]>>(apiRoutes.audienceAdminTranslationTerminologyMemory(), input, { signal }),
     save: (input: TermInput, id: number | null) => id === null
-        ? adminApi.post<Result<Term>>(`${root}/glossary`, input)
-        : adminApi.patch<Result<Term>>(`${root}/glossary/${id}`, input),
-    remove: (id: number) => adminApi.delete(`${root}/glossary/${id}`),
+        ? adminApi.post<Result<Term>>(apiRoutes.audienceAdminTranslationTerminologyStore(), input)
+        : adminApi.patch<Result<Term>>(apiRoutes.audienceAdminTranslationTerminologyUpdate(id), input),
+    remove: (id: number) => adminApi.delete(apiRoutes.audienceAdminTranslationTerminologyDestroy(id)),
 };

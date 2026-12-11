@@ -3,7 +3,7 @@
 //   - modules/admin, modules/candidate and modules/employer never import each other,
 //   - a layout imports only its own audience module, a module only its own layout,
 //   - components/** knows nothing about audiences, layouts or the registry,
-//   - the audience registry imports nothing, and route files lazy-load every cabinet view.
+//   - the audience registry imports only generated route paths, and route files lazy-load every cabinet view.
 // The scanner is itself tested below with synthetic violations, so a regex bug cannot make this vacuous.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -65,7 +65,7 @@ export function violationsFor(file, text) {
         } else if (from.kind === 'components') {
             if (['module', 'registry', 'layout'].includes(to.kind)) say(`components import ${to.kind === 'module' ? `module ${to.audience}` : to.kind}`);
         } else if (from.kind === 'registry') {
-            say('the audience registry must not import anything');
+            if (target !== path.join(JS, 'generated/pagePaths.ts')) say('the audience registry imports only generated route paths');
         } else if (to.kind === 'module') {
             // Only the router may load a cabinet's route configuration from outside that cabinet.
             const isRoutes = /\/routes(\.js)?$/.test(target);
@@ -102,8 +102,8 @@ describe('audience isolation (the real tree)', () => {
 
     it('route files only import generated constants eagerly and keep views lazy', () => {
         const registry = read(path.join(JS, 'modules/audiences/index.js'));
-        expect(registry).not.toMatch(/^\s*import\s/m);
-        expect(specifiersOf(registry)).toEqual([]);
+        expect(specifiersOf(registry)).toEqual(['@/generated/pagePaths.ts']);
+        expect(specifiersOf(read(path.join(JS, 'generated/pagePaths.ts')))).toEqual([]);
 
         for (const a of AUDIENCES) {
             const routes = read(path.join(JS, 'modules', a, 'routes.js'));

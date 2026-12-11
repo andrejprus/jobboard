@@ -16,7 +16,7 @@ function choose(stage: unknown) {
 </script>
 
 <template>
-    <FormSelect v-if="targets.length" model-value="" :options="targets" :disabled="disabled"
+    <FormSelect icon="ats" v-if="targets.length" model-value="" :options="targets" :disabled="disabled"
         :aria-label="t('components.kanban.moveItem', undefined, { action: t('employer.ui.update-stage'), item: candidate })"
         :placeholder="t('employer.ui.update-stage')" @update:model-value="choose" />
 </template>

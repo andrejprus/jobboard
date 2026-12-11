@@ -126,13 +126,13 @@ async function apply() {
             <p v-if="!ready && !error" role="status" class="form-description">{{ t('common.ui.loading') }}</p>
             <div v-if="ready" class="flex flex-wrap items-center gap-3">
                 <InputActionButton action="rotate_image" :disabled="busy" @click="rotate" />
-                <FormCheckbox :model-value="square" :label="t('components.files.squareCrop')" :disabled="busy" @update:model-value="useSquare" />
+                <FormCheckbox icon="photo" :model-value="square" :label="t('components.files.squareCrop')" :disabled="busy" @update:model-value="useSquare" />
             </div>
             <FormError v-if="error" :messages="error" />
         </div>
         <template #footer>
-            <UiButton variant="secondary" :disabled="busy" @click="emit('close')">{{ t('editor.cancel') }}</UiButton>
-            <UiButton :disabled="!ready" :loading="busy" @click="apply">{{ t('components.files.useEditedImage') }}</UiButton>
+            <UiButton icon="close" variant="secondary" :disabled="busy" @click="emit('close')">{{ t('editor.cancel') }}</UiButton>
+            <UiButton icon="confirm" :disabled="!ready" :loading="busy" @click="apply">{{ t('components.files.useEditedImage') }}</UiButton>
         </template>
     </UiModal>
 </template>

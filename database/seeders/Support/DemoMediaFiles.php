@@ -21,7 +21,7 @@ final class DemoMediaFiles
     {
         return ResumeDocument::toPdf([
             'name' => $title, 'headline' => $subtitle,
-            'summary' => "DEMONSTRATION SAMPLE · Fictional content, for JobBoard testing only.\n\n".$summary,
+            'summary' => "DEMONSTRATION SAMPLE · Fictional content, for testing only.\n\n".$summary,
         ], ResumeTemplate::Modern, 'en');
     }
 
@@ -55,7 +55,7 @@ final class DemoMediaFiles
             'word/document.xml',
             'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml',
             '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
-                .$text('DEMONSTRATION SAMPLE · JobBoard').$text($title).$text($paragraph).'<w:sectPr/></w:body></w:document>',
+                .$text('DEMONSTRATION SAMPLE · '.config('app.name')).$text($title).$text($paragraph).'<w:sectPr/></w:body></w:document>',
         );
     }
 

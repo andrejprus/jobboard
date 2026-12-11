@@ -1,4 +1,5 @@
 <script setup>
+import UiForm from '@/components/forms/UiForm.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { nextTick, onMounted, ref } from 'vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
@@ -109,8 +110,8 @@ onMounted(assets.load);
 <template>
   <div class="space-y-4">
     <div class="flex flex-wrap items-end justify-between gap-3">
-      <form class="flex min-w-0 flex-wrap items-start gap-3" @submit.prevent="applyFilters">
-        <FormField class="min-w-0 flex-1 basis-56" :label="t('admin.avatar-media.search-images')">
+      <UiForm class="flex min-w-0 flex-wrap items-start gap-3" @submit="applyFilters">
+        <FormField icon="photo" class="min-w-0 flex-1 basis-56" :label="t('admin.avatar-media.search-images')">
           <FormSearchActions>
             <FormSearchInput v-model="search" maxlength="120" />
             <template #actions>
@@ -118,7 +119,7 @@ onMounted(assets.load);
             </template>
           </FormSearchActions>
         </FormField>
-        <FormField class="min-w-0 flex-1 basis-36" :label="t('admin.avatar-media.usage')">
+        <FormField icon="photo" class="min-w-0 flex-1 basis-36" :label="t('admin.avatar-media.usage')">
           <FormSelect v-model="usage" @change="applyFilters">
             <template #options>
               <option value="">{{ t('admin.avatar-media.all-images') }}</option>
@@ -127,7 +128,7 @@ onMounted(assets.load);
             </template>
           </FormSelect>
         </FormField>
-      </form>
+      </UiForm>
       <UiButton ref="uploadTrigger" :disabled="uploading" @click="startUpload">
         <template #leading><UiIcon name="upload" size="button" /></template>
         {{ t('admin.avatar-media.upload') }}
@@ -179,7 +180,7 @@ onMounted(assets.load);
     <UiModal :open="uploadOpen" :title="t('admin.avatar-media.upload')" :busy="uploading" @close="uploadOpen = false">
       <div class="space-y-3">
         <UiAlert v-if="uploadError" variant="danger" :message="uploadError" announce />
-        <FormField :label="t('admin.avatar-media.image-file')" :description="t('admin.avatar-media.image-help')"
+        <FormField icon="photo" :label="t('admin.avatar-media.image-file')" :description="t('admin.avatar-media.image-help')"
           :error="imageError" :disabled="uploading" required>
           <FormImageUpload v-model="image" data-autofocus accept=".jpg,.jpeg,.png,.webp" :max-size="5 * 1024 * 1024"
             @ready="upload" />

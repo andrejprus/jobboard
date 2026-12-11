@@ -1,4 +1,5 @@
 <script setup>
+import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { computed, nextTick, ref, useId, watch } from 'vue';
@@ -59,12 +60,12 @@ function keydown(event, item) {
 <template>
   <div class="ui-tabs" :data-orientation="orientation">
     <div class="ui-tab-list" role="tablist" :aria-label="label ?? t('components.tabs.label')" :aria-orientation="orientation">
-      <button v-for="item in items" :id="tabId(item)" :key="item.id" type="button" role="tab" class="ui-tab"
+      <UiButton unstyled v-for="item in items" :id="tabId(item)" :key="item.id" type="button" role="tab" class="ui-tab"
         :class="{ 'vertical-menu-item': orientation === 'vertical' }" :disabled="disabled || item.disabled" :aria-selected="item.id === active" :aria-controls="panelId(item)"
         :tabindex="item.id === tabStop ? 0 : -1" @keydown="keydown($event, item)" @click="select(item)">
-        <UiIcon v-if="orientation === 'vertical'" :name="item.icon ?? 'document'" size="navigation" />
+        <UiIcon :name="item.icon ?? 'document'" size="navigation" />
         <slot name="tab" :item="item">{{ item.label }}</slot>
-      </button>
+      </UiButton>
     </div>
     <div class="ui-tab-panels">
       <div v-for="item in items" v-show="item.id === active" :id="panelId(item)" :key="item.id" class="ui-tab-panel" role="tabpanel"

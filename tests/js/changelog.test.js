@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,7 +36,9 @@ function commit() {
 
 beforeEach(() => {
     fixture = mkdtempSync(path.join(tmpdir(), 'jobboard-changelog-'));
-    git('init', '-q');
+    git('init', '-q', '-b', 'main');
+    write('package.json', { name: 'jobboard-hook-fixture', private: true });
+    write('package-lock.json', { lockfileVersion: 3, packages: {} });
     git('config', 'user.name', 'JobBoard fixture');
     git('config', 'user.email', 'fixture@example.test');
     git('config', 'commit.gpgsign', 'false');
@@ -53,6 +55,14 @@ afterEach(() => {
 });
 
 describe('mandatory changelog', () => {
+    it('checks the staged tree of the current repository when using an external hook', () => {
+        const pathOnly = '.github/workflows/forbidden.yml';
+        const blob = git('rev-parse', 'HEAD:package.json').trim();
+        git('update-index', '--add', '--cacheinfo', '100644', blob, pathOnly);
+        expect(existsSync(path.join(fixture, '.github'))).toBe(false);
+        expect(commit()).toMatchObject({ status: 1, stderr: expect.stringContaining(pathOnly) });
+    });
+
     it('requires a new entry in the index, even for documentation-only changes', () => {
         write('guide.json', { updated: true });
         git('add', 'guide.json');

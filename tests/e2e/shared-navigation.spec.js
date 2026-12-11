@@ -8,11 +8,11 @@ async function expectSharedNavigation(page) {
     const header = page.getByRole('banner');
     const footer = page.getByRole('contentinfo');
     await expect(header).toHaveCount(1);
-    await expect(header.getByRole('link', { name: 'Job Board', exact: true })).toHaveAttribute('href', '/');
+    await expect(header.getByRole('link', { name: 'Portal Fixture', exact: true })).toHaveAttribute('href', '/');
     await expect(header.getByTestId('interface-language')).toBeVisible();
     await expect(page.getByRole('main')).toHaveCount(1);
     await expect(footer).toHaveCount(1);
-    for (const name of ['Find work', 'Help', 'About Job Board']) {
+    for (const name of ['Find work', 'Help', 'About Portal Fixture']) {
         await expect(footer.getByRole('heading', { name, exact: true })).toBeVisible();
     }
     await expect(footer.getByRole('link', { name: 'Pakeitimų istorija' })).toHaveAttribute('lang', 'lt');

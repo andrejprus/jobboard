@@ -1,3 +1,4 @@
+import * as apiRoutes from '@/generated/apiRoutes';
 import { adminApi } from '@/api/admin';
 import type { RequestOptions } from '@/api/client';
 import type { IconName } from '@/components/icons/registry';
@@ -130,23 +131,23 @@ export interface ImportResult {
 
 export const workspaceApi = {
     overview: (signal: AbortSignal) =>
-        adminApi.get<Result<Overview>>('/translation-workspace/overview', { signal, cache: false }),
+        adminApi.get<Result<Overview>>(apiRoutes.audienceAdminTranslationWorkspaceOverview(), { signal, cache: false }),
     enumGroups: (locale: string, signal: AbortSignal) =>
-        adminApi.get<Result<EnumGroup[]>>('/translation-workspace/enums', { params: { locale }, signal, cache: false }),
+        adminApi.get<Result<EnumGroup[]>>(apiRoutes.audienceAdminTranslationWorkspaceEnumsIndex(), { params: { locale }, signal, cache: false }),
     enumCases: (locale: string, group: string, signal: AbortSignal) =>
-        adminApi.get<Result<EnumGroupDetails>>(`/translation-workspace/enums/${encodeURIComponent(group)}`, { params: { locale }, signal, cache: false }),
+        adminApi.get<Result<EnumGroupDetails>>(apiRoutes.audienceAdminTranslationWorkspaceEnumsShow(group), { params: { locale }, signal, cache: false }),
     rows: (params: Filters, signal: AbortSignal) =>
-        adminApi.get<Page<TranslationRow>>('/translation-workspace', { params, signal, cache: false }),
+        adminApi.get<Page<TranslationRow>>(apiRoutes.audienceAdminTranslationWorkspaceIndex(), { params, signal, cache: false }),
     history: (locale: string, key: string, page: number, signal: AbortSignal) =>
-        adminApi.get<Page<TranslationRevision>>('/translation-workspace/history', { params: { locale, key, page }, signal, cache: false }),
+        adminApi.get<Page<TranslationRevision>>(apiRoutes.audienceAdminTranslationWorkspaceHistory(), { params: { locale, key, page }, signal, cache: false }),
     save: (request: EditRequest & { text: string }, options: RequestOptions) =>
-        adminApi.put<Result<TranslationRevision>>('/translation-workspace/drafts', request, options),
+        adminApi.put<Result<TranslationRevision>>(apiRoutes.audienceAdminTranslationWorkspaceDraft(), request, options),
     transition: (action: Transition, request: EditRequest & { restore_revision?: number }, options: RequestOptions) =>
-        adminApi.post<Result<TranslationRevision>>(`/translation-workspace/${action}`, request, options),
+        adminApi.post<Result<TranslationRevision>>(apiRoutes.audienceAdminTranslationWorkspaceTransition(action), request, options),
     bulk: (locale: string, transition: BulkTransition, items: Omit<EditRequest, 'locale' | 'comment'>[], options: RequestOptions) =>
-        adminApi.post<Result<TranslationRevision[]>>('/translation-workspace/bulk', { locale, transition, items }, options),
+        adminApi.post<Result<TranslationRevision[]>>(apiRoutes.audienceAdminTranslationWorkspaceBulk(), { locale, transition, items }, options),
     importDrafts: (locale: string, entries: Record<string, string>, dryRun: boolean, options: RequestOptions) =>
-        adminApi.post<Result<ImportResult>>('/translation-workspace/import', { locale, entries, dry_run: dryRun }, options),
+        adminApi.post<Result<ImportResult>>(apiRoutes.audienceAdminTranslationWorkspaceImport(), { locale, entries, dry_run: dryRun }, options),
     importFile(locale: string, format: TranslationExchangeFormat, file: File, dryRun: boolean, options: RequestOptions, columns?: CsvColumnMapping) {
         const body = new FormData();
         body.set('locale', locale);
@@ -157,14 +158,14 @@ export const workspaceApi = {
             body.set('key_column', columns.keyColumn);
             body.set('text_column', columns.textColumn);
         }
-        return adminApi.post<Result<ImportResult>>('/translation-workspace/exchange/import', body, options);
+        return adminApi.post<Result<ImportResult>>(apiRoutes.audienceAdminTranslationWorkspaceExchangeImport(), body, options);
     },
     published: (locale: string, options: RequestOptions) =>
-        adminApi.get<Result<{ entries: Record<string, string>; version: number }>>('/translation-workspace/export', {
+        adminApi.get<Result<{ entries: Record<string, string>; version: number }>>(apiRoutes.audienceAdminTranslationWorkspaceExport(), {
             ...options, params: { locale }, cache: false,
         }),
     exportFile: (locale: string, format: TranslationExchangeFormat, group: string, options: RequestOptions) =>
-        adminApi.get<Blob>('/translation-workspace/exchange/export', {
+        adminApi.get<Blob>(apiRoutes.audienceAdminTranslationWorkspaceExchangeExport(), {
             ...options, params: { locale, format, ...(group && { group }) }, responseType: 'blob', cache: false,
         }),
 };

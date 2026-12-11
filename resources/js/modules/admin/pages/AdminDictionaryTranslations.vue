@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiForm from '@/components/forms/UiForm.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
@@ -103,17 +104,17 @@ function open(row: unknown, field: DictionaryField) {
     <StateBlock v-else-if="!groups.length" :title="t('admin.translations.empty')" />
     <template v-else>
       <UiCard as="section" :aria-label="t('admin.ui.catalog-filters')">
-        <form class="space-y-3" @submit.prevent="find">
+        <UiForm class="space-y-3" @submit="find">
           <div class="grid gap-3 sm:grid-cols-2">
-            <FormField id="dictionary-translation-kind" :label="t('admin.translations.dictionaries.kind')">
+            <FormField icon="category" id="dictionary-translation-kind" :label="t('admin.translations.dictionaries.kind')">
               <FormSelect v-model="kind" :options="kindOptions" />
             </FormField>
-            <FormField id="dictionary-translation-locale" :label="t('candidate.settings.language')">
+            <FormField icon="languages" id="dictionary-translation-locale" :label="t('candidate.settings.language')">
               <FormSelect v-model="locale" flag-kind="language" :options="localeOptions" />
             </FormField>
           </div>
           <div class="flex flex-wrap items-end gap-3">
-            <FormField id="dictionary-translation-search" class="min-w-0 flex-1" :label="t('admin.translations.dictionaries.search')">
+            <FormField icon="search" id="dictionary-translation-search" class="min-w-0 flex-1" :label="t('admin.translations.dictionaries.search')">
               <FormSearchActions>
                 <FormSearchInput v-model="search" maxlength="100" />
                 <template #actions>
@@ -123,7 +124,7 @@ function open(row: unknown, field: DictionaryField) {
               </FormSearchActions>
             </FormField>
           </div>
-        </form>
+        </UiForm>
       </UiCard>
       <UiDataTable table-key="admin.dictionary-translations" v-model:page="page" :columns="columns" :rows="entries.data.value?.data ?? []" row-key="id"
         :row-label="(row: unknown) => entry(row).name"

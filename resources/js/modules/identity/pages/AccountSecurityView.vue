@@ -1,4 +1,5 @@
 <script setup>
+import UiForm from '@/components/forms/UiForm.vue';
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
@@ -96,9 +97,9 @@ onMounted(load);
 </script>
 
 <template>
-  <section class="mx-auto w-full max-w-xl space-y-5 p-6 sm:p-8">
+  <section class="w-full min-w-0 space-y-5 py-6 sm:py-8">
     <header>
-      <RouterLink to="/account/sessions" class="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">{{ t('auth.browserSessions') }}</RouterLink>
+      <RouterLink :to="{ name: 'account-sessions' }" class="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">{{ t('auth.browserSessions') }}</RouterLink>
       <UiHeading as="h1">{{ t('auth.factor.security') }}</UiHeading>
     </header>
     <StateBlock v-if="loading" state="loading" />
@@ -115,38 +116,38 @@ onMounted(load);
         <ul class="grid gap-2" role="list">
           <li v-for="code in recoveryCodes" :key="code" class="wrap-anywhere font-mono text-sm" data-test="factor-recovery-code">{{ code }}</li>
         </ul>
-        <UiButton variant="secondary" class="justify-self-start" @click="dismissRecoveryCodes">{{ t('auth.factor.done') }}</UiButton>
+        <UiButton icon="confirm" variant="secondary" class="justify-self-start" @click="dismissRecoveryCodes">{{ t('auth.factor.done') }}</UiButton>
       </div>
 
       <template v-else>
         <div v-if="secret" class="space-y-2">
           <UiHeading id="factor-setup-heading" as="h3" tabindex="-1">{{ t('auth.factor.setupTitle') }}</UiHeading>
           <p class="text-sm text-secondary">{{ t('auth.factor.setupHint') }}</p>
-          <FormField id="factor-secret" :label="t('auth.factor.setupKey')">
+          <FormField icon="password" id="factor-secret" :label="t('auth.factor.setupKey')">
             <FormInput :model-value="secret" autocomplete="off" readonly @focus="$event.target.select()" />
           </FormField>
         </div>
-        <form class="grid gap-4" :aria-busy="busy" @submit.prevent="change">
+        <UiForm class="grid gap-4" :aria-busy="busy" @submit="change">
           <input type="hidden" name="username" autocomplete="username" :value="auth.user?.email">
-          <FormField id="password" :label="t('common.password')" :error="errors.password" required>
+          <FormField icon="password" id="password" :label="t('common.password')" :error="errors.password" required>
             <FormPasswordInput v-model="form.password" autocomplete="current-password" maxlength="1024" />
           </FormField>
-          <FormField v-if="codeNeeded" id="two_factor_code" :label="t('auth.factor.code')" :error="errors.two_factor_code"
+          <FormField icon="password" v-if="codeNeeded" id="two_factor_code" :label="t('auth.factor.code')" :error="errors.two_factor_code"
             :description="t(enabled ? 'auth.factor.loginHint' : 'auth.factor.confirmHint')" required>
             <FormInput v-model.trim="form.two_factor_code" autocomplete="one-time-code" :inputmode="enabled ? 'text' : 'numeric'"
               autocapitalize="none" :spellcheck="false" :maxlength="enabled ? 40 : 6" />
           </FormField>
           <div class="flex flex-wrap gap-2">
             <template v-if="enabled">
-              <UiButton type="submit" value="recovery-codes" variant="secondary" :disabled="busy">{{ t('auth.factor.replace') }}</UiButton>
-              <UiButton type="submit" value="disable" variant="danger" :disabled="busy">{{ t('auth.factor.disable') }}</UiButton>
+              <UiButton icon="key" type="submit" value="recovery-codes" variant="secondary" :disabled="busy">{{ t('auth.factor.replace') }}</UiButton>
+              <UiButton icon="reject" type="submit" value="disable" variant="danger" :disabled="busy">{{ t('auth.factor.disable') }}</UiButton>
             </template>
             <template v-else>
-              <UiButton type="submit" :loading="busy">{{ t(secret ? 'auth.factor.enable' : 'auth.factor.start') }}</UiButton>
-              <UiButton v-if="secret" variant="secondary" :disabled="busy" @click="cancelSetup">{{ t('auth.factor.cancel') }}</UiButton>
+              <UiButton icon="security" type="submit" :loading="busy">{{ t(secret ? 'auth.factor.enable' : 'auth.factor.start') }}</UiButton>
+              <UiButton icon="close" v-if="secret" variant="secondary" :disabled="busy" @click="cancelSetup">{{ t('auth.factor.cancel') }}</UiButton>
             </template>
           </div>
-        </form>
+        </UiForm>
       </template>
     </section>
   </section>

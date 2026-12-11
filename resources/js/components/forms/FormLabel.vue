@@ -1,8 +1,9 @@
 <script setup>
 import { inject } from 'vue';
+import UiIcon from '../icons/UiIcon.vue';
 import { formFieldKey } from './formContext';
 
-defineProps({ for: String, id: String, required: Boolean });
+defineProps({ for: String, id: String, required: Boolean, icon: String });
 const field = inject(formFieldKey, null);
 function focusEditor(event) {
     const control = event.currentTarget.htmlFor ? document.getElementById(event.currentTarget.htmlFor) : null;
@@ -12,6 +13,6 @@ function focusEditor(event) {
 
 <template>
     <label :id="$props.id || field?.labelId.value" :for="$props.for || field?.id.value" class="form-label" @click="focusEditor">
-        <slot /><span v-if="required || field?.required.value" class="form-required" aria-hidden="true"> *</span>
+        <UiIcon :name="icon ?? field?.icon.value ?? 'edit'" class="me-1" decorative /> <slot /><span v-if="required || field?.required.value" class="form-required" aria-hidden="true"> *</span>
     </label>
 </template>

@@ -1,4 +1,6 @@
 <script setup>
+import UiForm from '@/components/forms/UiForm.vue';
+import { fieldIcon } from '@/components/forms/fieldIcons';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import '../../../scss/components/_data-table.scss';
 import {
@@ -434,8 +436,8 @@ watchPostEffect((cleanup) => {
     <span v-if="(loading && !$slots.loading) || refreshing" class="sr-only" role="status">{{ loadingText ?? defaults.loading }}</span>
     <StateBlock v-if="!loading && (retained || (partial && !error))" class="m-2" :state="retained ? 'stale' : 'partial'"
       :message="error" :action-label="locked ? undefined : retryLabel ?? defaults.retry" @action="retry" />
-    <form v-if="query" class="flex flex-wrap items-start gap-3 border-b border-subtle p-4" :aria-label="t('components.table.filterRecords')" @submit.prevent="applyQuery">
-      <FormField v-if="typeof query.search === 'string'" :label="t('common.ui.search')" class="w-full min-w-0 sm:flex-1">
+    <UiForm v-if="query" class="flex flex-wrap items-start gap-3 border-b border-subtle p-4" :aria-label="t('components.table.filterRecords')" @submit="applyQuery">
+      <FormField icon="search" v-if="typeof query.search === 'string'" :label="t('common.fields.search')" class="w-full min-w-0 sm:flex-1">
         <FormSearchActions>
           <FormSearchInput v-model="search" :maxlength="searchLimit" :pending="refreshing" @clear="applyQuery" />
           <template #actions><UiButton type="submit" icon="filters" :disabled="locked">{{ t('common.ui.apply-filters') }}</UiButton></template>
@@ -443,17 +445,17 @@ watchPostEffect((cleanup) => {
       </FormField>
       <slot name="primary-filter" :filters="filters" :set-filter="setFilter" :disabled="locked" />
       <slot name="filters" :filters="filters" :set-filter="setFilter" :disabled="locked" />
-      <UiButton v-if="typeof query.search !== 'string' && !$slots['primary-filter']" type="submit" :disabled="locked">{{ t('common.ui.apply-filters') }}</UiButton>
-    </form>
+      <UiButton icon="filters" v-if="typeof query.search !== 'string' && !$slots['primary-filter']" type="submit" :disabled="locked">{{ t('common.ui.apply-filters') }}</UiButton>
+    </UiForm>
     <div v-if="showRows && selectable && eligibleRows.length" class="flex flex-wrap items-center gap-3 border-b border-subtle p-3" data-test="table-selection">
       <slot name="selection" :all-selected="pageSelected" :count="selectedCount" :toggle-page="togglePage" :disabled="mutationsLocked">
-        <FormCheckbox data-test="select-page" :model-value="pageSelected" :indeterminate="selectedCount > 0 && !pageSelected"
+        <FormCheckbox icon="confirm" data-test="select-page" :model-value="pageSelected" :indeterminate="selectedCount > 0 && !pageSelected"
           :disabled="mutationsLocked" :label="t('components.table.selectPage')" @update:model-value="togglePage" />
         <span role="status" class="text-sm text-secondary">{{ selectionText(selectedCount) }}</span>
       </slot>
       <slot name="bulk" :ids="selectedPageIds" :count="selectedCount" :disabled="mutationsLocked" />
       <template v-if="selectedCount">
-        <UiButton v-for="action in bulkActions" :key="action.key" :data-test="`bulk-${action.key}`" :variant="action.variant ?? 'secondary'"
+        <UiButton icon="settings" v-for="action in bulkActions" :key="action.key" :data-test="`bulk-${action.key}`" :variant="action.variant ?? 'secondary'"
           :disabled="mutationsLocked || action.disabled" @click="startBulk(action)">{{ action.label }}</UiButton>
       </template>
     </div>
@@ -463,7 +465,7 @@ watchPostEffect((cleanup) => {
       <slot name="bulk-confirmation" :action="confirmation.action.key" :count="confirmation.ids.length" />
     </UiConfirmDialog>
     <div v-if="cards && !$slots.card && sortChoices.length" class="border-b border-subtle px-3 py-2">
-      <FormField :label="t('jobs.search.sort')">
+      <FormField icon="sort" :label="t('jobs.search.sort')">
         <FormSelect :model-value="currentSortChoice" :options="sortChoices" :placeholder="currentSortChoice ? undefined : t('components.table.defaultSort')"
           :disabled="locked" @update:model-value="pickSortChoice" />
       </FormField>
@@ -479,7 +481,7 @@ watchPostEffect((cleanup) => {
         <fieldset class="ui-table-options grid gap-2">
           <legend class="sr-only">{{ t('components.table.columns') }}</legend>
           <div v-for="(column, index) in orderedColumns" :key="column.id" class="flex items-center justify-between gap-2">
-            <FormCheckbox :model-value="column.getIsVisible()" :label="label(column.columnDef.meta)"
+            <FormCheckbox icon="confirm" :model-value="column.getIsVisible()" :label="label(column.columnDef.meta)"
               :disabled="locked || !column.getCanHide()" @update:model-value="column.toggleVisibility($event)" />
             <div class="flex gap-1">
               <UiIconButton variant="ghost" size="sm" :label="t('components.table.moveUp', undefined, { column: label(column.columnDef.meta) })"
@@ -489,13 +491,13 @@ watchPostEffect((cleanup) => {
             </div>
           </div>
           <div v-if="!cards && !compact && columnOptions.length" class="grid gap-2 border-t border-subtle pt-2">
-            <FormField :label="t('components.table.columnLayout')" :disabled="locked">
+            <FormField icon="layout" :label="t('components.table.columnLayout')" :disabled="locked">
               <FormSelect :model-value="currentColumn" :options="columnOptions" :clearable="false" @update:model-value="editedColumn = $event" />
             </FormField>
-            <FormField :label="t('components.table.columnWidth')" :disabled="locked">
+            <FormField icon="layout" :label="t('components.table.columnWidth')" :disabled="locked">
               <FormSelect :model-value="columnSizes[currentColumn] ?? 'auto'" :options="widthOptions" :clearable="false" @update:model-value="changeWidth" />
             </FormField>
-            <FormCheckbox :model-value="activePin === currentColumn" :label="t('components.table.pinColumn')" :disabled="locked"
+            <FormCheckbox icon="confirm" :model-value="activePin === currentColumn" :label="t('components.table.pinColumn')" :disabled="locked"
               @update:model-value="pinColumn" />
           </div>
         </fieldset>
@@ -507,28 +509,28 @@ watchPostEffect((cleanup) => {
           </UiButton>
         </template>
         <div class="ui-table-views grid gap-3">
-          <FormField :label="t('components.table.savedView')" :id="viewSelectId" :disabled="locked">
+          <FormField icon="layout" :label="t('components.table.savedView')" :id="viewSelectId" :disabled="locked">
             <FormSelect :model-value="activeView" :options="views.map(({ name }) => ({ label: name, value: name }))"
               :placeholder="t('components.table.customView')" :clearable="false" @update:model-value="selectView" />
           </FormField>
-          <FormField :label="t('components.table.density')" :disabled="locked">
+          <FormField icon="layout" :label="t('components.table.density')" :disabled="locked">
             <FormSelect :model-value="density" :options="densityOptions" :clearable="false" @update:model-value="selectDensity" />
           </FormField>
-          <form class="grid gap-2" @submit.prevent="saveView">
-            <FormField :label="t('components.table.viewName')" :disabled="locked" :error="viewError ? t(viewError) : undefined">
+          <UiForm class="grid gap-2" @submit="saveView">
+            <FormField icon="edit" :label="t('components.table.viewName')" :disabled="locked" :error="viewError ? t(viewError) : undefined">
               <FormInput :model-value="viewName" :maxlength="tableViewNameLimit" :clearable="false" autocomplete="off"
                 @update:model-value="viewName = $event; viewError = ''" />
             </FormField>
             <div class="flex flex-wrap gap-2">
-              <UiButton type="submit" size="sm" :disabled="locked || !viewName.trim()">{{ t('components.table.saveView') }}</UiButton>
-              <UiButton type="button" size="sm" variant="secondary" :disabled="locked || !activeView" @click="removeView">
+              <UiButton icon="save" type="submit" size="sm" :disabled="locked || !viewName.trim()">{{ t('components.table.saveView') }}</UiButton>
+              <UiButton icon="delete" type="button" size="sm" variant="secondary" :disabled="locked || !activeView" @click="removeView">
                 {{ t('components.table.removeView') }}
               </UiButton>
-              <UiButton type="button" size="sm" variant="ghost" :disabled="locked" @click="resetView">
+              <UiButton icon="restore" type="button" size="sm" variant="ghost" :disabled="locked" @click="resetView">
                 {{ t('components.table.resetView') }}
               </UiButton>
             </div>
-          </form>
+          </UiForm>
           <p class="text-meta text-secondary" :class="{ 'sr-only': !viewMessage && storageAvailable }" role="status">
             {{ !storageAvailable ? t('components.table.viewStorageUnavailable') : viewMessage ? t(viewMessage) : '' }}
           </p>
@@ -542,11 +544,11 @@ watchPostEffect((cleanup) => {
             :selected="row.getIsSelected()" :selection-disabled="selectionDisabled(row)" :toggle="row.toggleSelected">
             <details class="ui-table-card rounded-lg border border-subtle">
               <summary class="ui-table-sort cursor-pointer wrap-anywhere">{{ rowName(row.original) }}</summary>
-              <FormCheckbox v-if="row.getCanSelect()" class="mt-2" :model-value="row.getIsSelected()" :disabled="selectionDisabled(row)"
+              <FormCheckbox icon="confirm" v-if="row.getCanSelect()" class="mt-2" :model-value="row.getIsSelected()" :disabled="selectionDisabled(row)"
                 :label="selectRowLabel(row.original)" @update:model-value="row.toggleSelected($event)" />
               <dl class="mt-3 grid gap-3 wrap-anywhere">
                 <div v-for="cell in row.getVisibleCells()" :key="cell.id">
-                  <dt class="text-sm text-secondary">{{ label(cell.column.columnDef.meta) }}</dt>
+                  <dt class="text-sm text-secondary"><UiIcon :name="fieldIcon(cell.column.id)" class="me-1" decorative /> {{ label(cell.column.columnDef.meta) }}</dt>
                   <dd><slot :name="`cell-${cell.column.id}`" :row="row.original" :value="cell.getValue()" :disabled="mutationsLocked">{{ cell.getValue() }}</slot></dd>
                 </div>
               </dl>
@@ -577,12 +579,12 @@ watchPostEffect((cleanup) => {
             <th v-for="column in visibleColumns" :key="column.id" scope="col" :aria-sort="sortedDirection(column)"
               :data-column-width="layoutEnabled ? columnSizes[column.id] : undefined" :data-pinned="activePin === column.id || undefined"
               class="ui-table-heading font-semibold text-secondary" :class="alignClass(column.columnDef.meta)">
-              <button v-if="column.getCanSort()" type="button" class="ui-table-sort font-semibold" :disabled="locked" data-test="sort-button" @click="column.toggleSorting()">
+              <UiButton unstyled v-if="column.getCanSort()" type="button" class="ui-table-sort font-semibold" :disabled="locked" data-test="sort-button" @click="column.toggleSorting()">
                 {{ label(column.columnDef.meta) }}
                 <UiIcon :name="column.getIsSorted() ? 'expand' : 'sort'" size="button"
                   :class="column.getIsSorted() ? ['text-strong', { 'rotate-180': column.getIsSorted() === 'asc' }] : 'text-muted'" />
                 <span v-if="column.getIsSorted()" class="sr-only">({{ column.getIsSorted() === 'desc' ? tableLabels.sortedDescending : tableLabels.sortedAscending }})</span>
-              </button>
+              </UiButton>
               <template v-else>{{ label(column.columnDef.meta) }}</template>
               <UiIcon v-if="activePin === column.id" name="tabler:pinned" size="inline" class="ms-1 inline-block text-secondary" />
             </th>
@@ -591,7 +593,7 @@ watchPostEffect((cleanup) => {
         <tbody v-if="showRows" class="divide-y divide-subtle">
           <tr v-for="row in modelRows" :key="row.id" class="hover:bg-canvas" data-test="data-row">
             <td v-if="selectable" class="ui-table-cell ui-table-selection-cell">
-              <FormCheckbox v-if="row.getCanSelect()" :model-value="row.getIsSelected()" :disabled="selectionDisabled(row)"
+              <FormCheckbox icon="confirm" v-if="row.getCanSelect()" :model-value="row.getIsSelected()" :disabled="selectionDisabled(row)"
                 :aria-label="selectRowLabel(row.original)" @update:model-value="row.toggleSelected($event)" />
             </td>
             <td v-for="cell in row.getVisibleCells()" :key="cell.id" class="ui-table-cell text-strong"
@@ -630,8 +632,8 @@ watchPostEffect((cleanup) => {
         <span v-if="total !== null" class="ml-2 text-muted" data-test="page-total">{{ tableLabels.total(total) }}</span>
       </p>
       <div class="flex flex-wrap items-center gap-2">
-        <UiButton variant="secondary" :size="cards ? 'md' : 'sm'" :disabled="!table.getCanPreviousPage() || locked" data-test="page-prev" @click="table.previousPage()">{{ tableLabels.previous }}</UiButton>
-        <UiButton variant="secondary" :size="cards ? 'md' : 'sm'" :disabled="!table.getCanNextPage() || locked" data-test="page-next" @click="table.nextPage()">{{ tableLabels.next }}</UiButton>
+        <UiButton icon="back" variant="secondary" :size="cards ? 'md' : 'sm'" :disabled="!table.getCanPreviousPage() || locked" data-test="page-prev" @click="table.previousPage()">{{ tableLabels.previous }}</UiButton>
+        <UiButton icon="forward" variant="secondary" :size="cards ? 'md' : 'sm'" :disabled="!table.getCanNextPage() || locked" data-test="page-next" @click="table.nextPage()">{{ tableLabels.next }}</UiButton>
       </div>
     </nav>
   </div>

@@ -1,4 +1,7 @@
 <script setup>
+import { pagePath } from '../../router/pagePath.ts';
+import UiButton from '@/components/ui/UiButton.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { onScopeDispose, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
@@ -28,7 +31,7 @@ async function retryConnection() {
 
 async function retrySignOut() {
     await auth.logout();
-    if (!auth.logoutPending && (route.meta.requiresAuth || route.meta.cabinet || route.meta.role)) await router.replace('/');
+    if (!auth.logoutPending && (route.meta.requiresAuth || route.meta.cabinet || route.meta.role)) await router.replace(pagePath('home'));
 }
 
 onScopeDispose(() => request?.abort());
@@ -44,15 +47,15 @@ onScopeDispose(() => request?.abort());
         </template>
         <p v-if="auth.logoutPending" class="ui-alert-title">{{ t('components.pwa.signOutPending') }}</p>
         <div class="mt-2 flex flex-wrap items-center gap-2">
-          <button v-if="offline" type="button" class="ui-button" data-variant="secondary" data-size="md"
+          <UiButton variant="secondary" v-if="offline" type="button" class="ui-button" data-variant="secondary" data-size="md"
               :aria-busy="checking || undefined" :disabled="checking" @click="retryConnection">
-            <UiSpinner v-if="checking" size="sm" />{{ t('components.pwa.checkConnection') }}
-          </button>
-          <a v-if="offline && pwaReady" href="/pwa/jobs" class="ui-button" data-variant="ghost" data-size="md">{{ t('components.pwa.snapshot') }}</a>
-          <button v-if="auth.logoutPending" type="button" class="ui-button" data-variant="secondary" data-size="md"
+            <UiSpinner v-if="checking" size="sm" /><UiIcon v-else name="refresh" />{{ t('components.pwa.checkConnection') }}
+          </UiButton>
+          <UiButton variant="secondary" v-if="offline && pwaReady" href="/pwa/jobs" class="ui-button" data-variant="ghost" data-size="md"><UiIcon name="archive" size="inline" /> {{ t('components.pwa.snapshot') }}</UiButton>
+          <UiButton variant="secondary" v-if="auth.logoutPending" type="button" class="ui-button" data-variant="secondary" data-size="md"
               :aria-busy="auth.signingOut || undefined" :disabled="offline || auth.signingOut" @click="retrySignOut">
-            <UiSpinner v-if="auth.signingOut" size="sm" />{{ t('components.pwa.retrySignOut') }}
-          </button>
+            <UiSpinner v-if="auth.signingOut" size="sm" /><UiIcon v-else name="logout" />{{ t('components.pwa.retrySignOut') }}
+          </UiButton>
         </div>
       </div>
     </div>

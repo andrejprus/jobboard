@@ -1,4 +1,7 @@
 <script setup>
+import { pagePath } from '../../../router/pagePath.ts';
+import * as apiRoutes from '@/generated/apiRoutes';
+
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiStatusBadge from '@/components/data-display/UiStatusBadge.vue';
 import UiDataTable from '@/components/tables/UiDataTable.vue';
@@ -12,7 +15,7 @@ const route = useRoute();
 const { text: t } = useLanguageStore();
 const page = ref(1);
 watch(() => route.query.company_id, () => { page.value = 1; });
-const { data, meta, loading, error, errorState, load, scoped } = useWorkspaceData('/offers', { filters: () => ({ page: page.value }) });
+const { data, meta, loading, error, errorState, load, scoped } = useWorkspaceData(apiRoutes.audienceEmployerOffersIndex(), { filters: () => ({ page: page.value }) });
 const columns = [
     { key: 'title', labelKey: 'navigation.candidate.offers' },
     { key: 'candidate', labelKey: 'common.ui.candidate' },
@@ -28,7 +31,7 @@ const columns = [
     :loading="loading" :error="error" :error-state="errorState" :empty-title="t('employer.workspace.noOffers')"
     :page="meta.current_page ?? page" :last-page="meta.last_page ?? 1" :total="meta.total ?? null" @retry="load" @update:page="page = $event">
     <template #cell-title="{ row }">
-      <RouterLink :to="scoped(`/employer/applications/${row.application_id}`, { panel: 'offers' })" class="font-semibold text-info hover:underline">{{ row.title }}</RouterLink>
+      <RouterLink :to="scoped(pagePath('employer.applications.show', { id: row.application_id }), { panel: 'offers' })" class="font-semibold text-info hover:underline">{{ row.title }}</RouterLink>
     </template>
     <template #cell-candidate="{ row }">
       <span v-if="row.candidate" class="inline-flex items-center gap-2">

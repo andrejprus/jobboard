@@ -1,4 +1,5 @@
 <script setup>
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
 import { computed } from 'vue';
 import FormDatePicker from './FormDatePicker.vue';
@@ -30,16 +31,16 @@ function update(key, value) {
 
 <template>
     <fieldset class="form-stack" :aria-labelledby="label ? undefined : control.labelId?.value">
-        <legend v-if="label" class="form-legend">{{ label }}</legend>
+        <legend v-if="label" class="form-legend"><UiIcon name="calendar" class="me-1" decorative /> {{ label }}</legend>
         <div class="form-grid">
             <div class="form-stack">
-                <label :for="id" class="form-label">{{ startLabel ?? t('components.dateRange.start') }}</label>
+                <label :for="id" class="form-label"><UiIcon name="calendar" class="me-1" decorative /> {{ startLabel ?? t('components.dateRange.start') }}</label>
                 <FormDatePicker v-bind="$attrs" :id="id" :name="startName || (name ? `${name}[start]` : undefined)"
                     :model-value="model?.start" :min="min" :max="maxStart" :disabled="unavailable" :loading="loading" :invalid="invalid"
                     :readonly="readonly" :required="required" @update:model-value="update('start', $event)" />
             </div>
             <div class="form-stack">
-                <label :for="endId" class="form-label">{{ endLabel ?? t('components.dateRange.end') }}</label>
+                <label :for="endId" class="form-label"><UiIcon name="calendar" class="me-1" decorative /> {{ endLabel ?? t('components.dateRange.end') }}</label>
                 <FormDatePicker v-bind="$attrs" :id="endId" :name="endName || (name ? `${name}[end]` : undefined)"
                     :model-value="model?.end" :min="minEnd" :max="max" :disabled="unavailable" :loading="loading" :invalid="invalid"
                     :readonly="readonly" :required="required" @update:model-value="update('end', $event)" />

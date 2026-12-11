@@ -1,4 +1,5 @@
 <script setup>
+import UiHeading from '@/components/ui/UiHeading.vue';
 import { computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import PageHeader from '@/components/layouts/PageHeader.vue';
@@ -37,12 +38,12 @@ function updateOffer(updated) {
             <li v-for="offer in data" :key="offer.id" :class="card">
                 <div class="flex flex-wrap items-start justify-between gap-2">
                     <div class="min-w-0 space-y-1 wrap-anywhere">
-                        <h2 class="text-card-title">
+                        <UiHeading as="h2" class="text-card-title">
                             <RouterLink v-if="filter === undefined" :to="{ name: 'candidate.offers', query: { offer_id: offer.id } }" :class="link">
                                 {{ offer.title }}
                             </RouterLink>
                             <template v-else>{{ offer.title }}</template>
-                        </h2>
+                        </UiHeading>
                         <p class="text-sm text-secondary">{{ offer.job }} · {{ offer.company }}</p>
                     </div>
                     <div class="text-sm text-secondary">

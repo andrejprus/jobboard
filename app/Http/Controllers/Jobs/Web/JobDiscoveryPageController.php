@@ -46,8 +46,8 @@ final class JobDiscoveryPageController
             fn (array $ancestor): string => JobDiscoveryResource::node($ancestor['kind'], $ancestor['entry'], $locale)['name'],
             $hierarchy,
         )));
-        $root = $geographic ? '/job-locations' : '/job-categories';
-        $path = $entry === null ? $root : $root.'/'.$kind->value.'/'.$entry;
+        $root = $kind->pagePath();
+        $path = $kind->pagePath($entry);
         $page = $discovery->page($kind, $context, $request->pageNumber(), indexableOnly: true);
         if (! $request->isValidPage($page['last_page'])) {
             return PublicPage::render(['noIndex' => true], 404);
@@ -57,19 +57,19 @@ final class JobDiscoveryPageController
         $nodes = [];
         foreach ($page['children'] as $child) {
             $childKind = isset($child->kind) ? JobDiscoveryKind::from($child->kind) : $page['children_kind'];
-            $nodes[] = JobDiscoveryResource::node($childKind, $child, $locale);
+            $nodes[] = [...JobDiscoveryResource::node($childKind, $child, $locale), 'url' => $childKind->pagePath($child->id)];
         }
         foreach ($page['cities'] as $city) {
-            $nodes[] = JobDiscoveryResource::node(JobDiscoveryKind::Cities, $city, $locale);
+            $nodes[] = [...JobDiscoveryResource::node(JobDiscoveryKind::Cities, $city, $locale), 'url' => JobDiscoveryKind::Cities->pagePath($city->id)];
         }
         $description = PublicPage::plain($description) ?: __('seo.discovery.description', ['name' => $contextTitle]);
         $related = $kind === JobDiscoveryKind::Professions && $entry !== null ? $references->relatedPositions($entry, $locale) : [];
-        $breadcrumbs = [['title' => __('seo.pages.home_title'), 'url' => $seo->localizedUrl('/', $locale)]];
+        $breadcrumbs = [['title' => __('seo.pages.home_link'), 'url' => $seo->localizedUrl(route('web.public.home', absolute: false), $locale)]];
         $breadcrumbs[] = ['title' => $geographic ? __('seo.discovery.locations') : __('seo.discovery.categories'), 'url' => $seo->localizedUrl($root, $locale)];
         $variables = ['location' => $geographic ? $title : '', 'jobs_count' => $page['jobs_count'], 'count' => $page['jobs_count']];
         foreach ($hierarchy as $ancestor) {
             $item = JobDiscoveryResource::node($ancestor['kind'], $ancestor['entry'], $locale);
-            $breadcrumbs[] = ['title' => $item['name'], 'url' => $seo->localizedUrl($root.'/'.$item['kind'].'/'.$item['id'], $locale)];
+            $breadcrumbs[] = ['title' => $item['name'], 'url' => $seo->localizedUrl($ancestor['kind']->pagePath($item['id']), $locale)];
             $token = match ($ancestor['kind']) {
                 JobDiscoveryKind::Categories => 'category',
                 JobDiscoveryKind::Subcategories => 'subcategory',
@@ -87,9 +87,9 @@ final class JobDiscoveryPageController
                 variables: $variables,
                 breadcrumbs: $breadcrumbs),
             'publicEntry' => 'resources/js/modules/jobs/pages/JobDiscoveryView.vue',
-            'publicContent' => ['title' => $title, 'intro' => $description, 'root' => $root, 'nodes' => $nodes,
+            'publicContent' => ['title' => $title, 'intro' => $description, 'nodes' => $nodes,
                 'jobs' => $page['latest_jobs'], 'page' => $page['page'], 'lastPage' => $page['last_page'], 'path' => $path,
-                'breadcrumbs' => $breadcrumbs, 'links' => $related, 'searchPath' => $geographic ? url()->query('/jobs', $page['jobs_count'] ? $page['filters'] : []) : null],
+                'breadcrumbs' => $breadcrumbs, 'links' => $related, 'searchPath' => $geographic ? route('web.public.jobs', $page['jobs_count'] ? $page['filters'] : []) : null],
         ]);
     }
 }

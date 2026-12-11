@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
+import UiForm from '@/components/forms/UiForm.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, onMounted, onScopeDispose, ref } from 'vue';
 import FormField from '@/components/forms/FormField.vue';
@@ -98,19 +100,19 @@ onScopeDispose(() => controller.abort());
 <template>
   <UiModal open size="lg" :busy="busy" :title="t('admin.translations.machine.title')" @close="$emit('close')">
     <div class="space-y-5">
-      <form class="space-y-3" @submit.prevent="preview">
+      <UiForm class="space-y-3" @submit="preview">
         <div class="grid gap-3 sm:grid-cols-2">
-          <FormField id="translation-provider" :label="t('admin.translations.machine.provider')" :disabled="busy">
+          <FormField icon="languages" id="translation-provider" :label="t('admin.translations.machine.provider')" :disabled="busy">
             <FormSelect v-model="choice" :options="providerOptions" />
           </FormField>
-          <FormField id="translation-selection" :label="t('admin.translations.machine.selection')" :disabled="busy">
+          <FormField icon="languages" id="translation-selection" :label="t('admin.translations.machine.selection')" :disabled="busy">
             <FormSelect v-model="selection" :options="selectionOptions" />
           </FormField>
         </div>
         <p class="text-sm text-secondary"><UiFlagLabel :locale="locale"><bdi>{{ locale }}</bdi></UiFlagLabel><template v-if="group"> · <bdi>{{ group }}</bdi></template></p>
         <p v-if="provider?.external" class="text-sm text-secondary">{{ t('admin.translations.machine.externalNotice') }}</p>
-        <UiButton type="submit" :disabled="busy || !provider?.configured">{{ t('admin.translations.machine.prepare') }}</UiButton>
-      </form>
+        <UiButton icon="integrations" type="submit" :disabled="busy || !provider?.configured">{{ t('admin.translations.machine.prepare') }}</UiButton>
+      </UiForm>
       <UiAlert v-if="failure" variant="danger" :message="failure" announce />
       <section v-if="task" class="space-y-3 rounded-lg border border-subtle p-4" aria-live="polite">
         <div class="flex flex-wrap items-center gap-2">
@@ -119,11 +121,12 @@ onScopeDispose(() => controller.abort());
         </div>
         <UiProgress :value="task.total - task.remaining" :max="task.total" :label="t('admin.translations.machine.progress')" show-value />
         <dl class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <div v-for="metric in counters" :key="metric">
-            <dt class="text-sm text-secondary">{{ t(`admin.translations.machine.${metric}`) }}</dt>
-            <dd>{{ count(task[metric]) }}</dd>
-          </div>
-          <div v-if="task.external"><dt class="text-sm text-secondary">{{ t('admin.translations.machine.estimatedCharacters') }}</dt><dd>{{ count(task.estimated_characters) }}</dd></div>
+          <UiDescriptionItem v-for="metric in counters" :key="metric" icon="statistics" :label="t(`admin.translations.machine.${metric}`)" term-class="text-sm text-secondary">
+              {{ count(task[metric]) }}
+          </UiDescriptionItem>
+          <UiDescriptionItem v-if="task.external" icon="statistics" :label="t('admin.translations.machine.estimatedCharacters')" term-class="text-sm text-secondary">
+              {{ count(task.estimated_characters) }}
+          </UiDescriptionItem>
         </dl>
         <p v-if="task.external && task.estimated_cost === null" class="text-sm text-secondary">{{ t('admin.translations.machine.priceUnavailable') }}</p>
         <p v-if="task.truncated" class="text-sm text-secondary">{{ t('admin.translations.machine.truncated') }}</p>
@@ -133,7 +136,7 @@ onScopeDispose(() => controller.abort());
           <li v-for="item in task.errors" :key="item.key" class="wrap-anywhere"><bdi>{{ item.key }}</bdi> · {{ t(`translations.machine.errors.${item.code}`, t('translations.machine.errors.provider_error')) }}</li>
         </ul>
         <div class="flex flex-wrap gap-2">
-          <UiButton v-for="operation in operations" :key="operation" :variant="operation === 'process' ? 'primary' : 'secondary'"
+          <UiButton icon="settings" v-for="operation in operations" :key="operation" :variant="operation === 'process' ? 'primary' : 'secondary'"
             :disabled="busy" @click="operate(operation)">{{ t(`admin.translations.machine.${operation}`) }}</UiButton>
         </div>
       </section>
@@ -142,7 +145,7 @@ onScopeDispose(() => controller.abort());
         <p v-if="!tasks.length && !busy" class="text-sm text-secondary">{{ t('admin.translations.machine.empty') }}</p>
         <ul class="space-y-2">
           <li v-for="item in tasks" :key="item.id">
-            <UiButton variant="ghost" :disabled="busy" :aria-pressed="item.id === task?.id" @click="showTask(item)">
+            <UiButton icon="tasks" variant="ghost" :disabled="busy" :aria-pressed="item.id === task?.id" @click="showTask(item)">
               {{ providerName(item.provider) }} · {{ statusName(item.status) }} · {{ count(item.total - item.remaining) }}/{{ count(item.total) }}
             </UiButton>
           </li>

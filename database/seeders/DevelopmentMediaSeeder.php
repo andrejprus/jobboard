@@ -74,7 +74,7 @@ final class DevelopmentMediaSeeder extends Seeder
 
         $certificate = 'Demonstration sample · Training record';
         if (! ProfileEntry::query()->where(['user_id' => $candidate->id, 'type' => 'certificate'])->where('data->name', $certificate)->exists()) {
-            $fields = ['name' => $certificate, 'issuer' => 'JobBoard demonstration programme', 'does_not_expire' => true];
+            $fields = ['name' => $certificate, 'issuer' => 'Demonstration certification programme', 'does_not_expire' => true];
             DemoMediaFiles::upload(DemoMediaFiles::pdf('Training record', 'Demonstration sample',
                 'An invented exercise about inclusive recruitment. This document does not establish a qualification.'), 'training-sample.pdf',
                 fn (UploadedFile $file) => $profiles->create($candidate, 'certificate',

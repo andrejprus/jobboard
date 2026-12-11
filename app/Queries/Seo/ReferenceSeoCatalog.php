@@ -81,7 +81,7 @@ final class ReferenceSeoCatalog
         return $this->positions()->where('parent_id', $professionId)->orderBy('sort_order')->orderBy('id')->lazyById(50)
             ->filter(fn (ReferenceEntry $position): bool => $this->positionJobs($position)->exists())
             ->take(12)->map(fn (ReferenceEntry $position): array => [
-                'title' => ReferenceCatalog::label($position, $locale), 'path' => '/job-categories/positions/'.$position->id,
+                'title' => ReferenceCatalog::label($position, $locale), 'path' => route('web.public.reference', ['referenceKind' => 'positions', 'entry' => $position->id], absolute: false),
             ])->values()->all();
     }
 }

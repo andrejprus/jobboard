@@ -18,4 +18,9 @@ export const jobActionLabels = {
     assign: 'employer.ui.assign-recruiter',
 } as const;
 
+export const jobActionIcons = {
+    preview: 'view', edit: 'edit', copy: 'copy', publish: 'send', pause: 'pause', extend: 'calendar',
+    close: 'close', archive: 'archive', applications: 'resume', statistics: 'analytics', assign: 'candidate',
+} satisfies Record<keyof typeof jobActionLabels, string>;
+
 export const jobBulkActions = [JobCommand.Pause, JobCommand.Extend, JobCommand.Close, JobCommand.Archive];

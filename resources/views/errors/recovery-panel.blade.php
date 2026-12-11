@@ -4,11 +4,11 @@
     <p class="recovery-message">{{ $message }}</p>
     <div class="recovery-actions">
         @if ($retry)
-            <button class="recovery-action recovery-primary" type="button" data-pwa-retry hidden>{{ __('runtime.startup.retry', locale: $locale) }}</button>
+            <x-action variant="recovery" icon="refresh" class="recovery-primary" data-pwa-retry hidden>{{ __('runtime.startup.retry', locale: $locale) }}</x-action>
         @endif
-        <a class="recovery-action {{ $retry ? '' : 'recovery-primary' }}" href="{{ $signIn ? '/login' : '/jobs' }}">
+        <x-action variant="recovery" :icon="$signIn ? 'login' : 'briefcase'" :class="$retry ? '' : 'recovery-primary'" :href="$signIn ? route('web.workspace', ['cabinet' => 'login'], absolute: false) : route('web.public.jobs', absolute: false)">
             {{ __($signIn ? 'runtime.error_page.sign_in' : 'runtime.error_page.jobs', locale: $locale) }}
-        </a>
-        <a class="recovery-action" href="/help">{{ __('runtime.error_page.help', locale: $locale) }}</a>
+        </x-action>
+        <x-action variant="recovery" icon="help-circle" :href="route('web.info', ['info' => 'help'], absolute: false)">{{ __('runtime.error_page.help', locale: $locale) }}</x-action>
     </div>
 </div>

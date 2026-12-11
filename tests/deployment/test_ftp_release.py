@@ -18,7 +18,7 @@ from pyftpdlib.servers import FTPServer
 
 PROJECT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT / 'tools/deployment'))
-from ftp_release import DIRECT_RULES, IMAGE_DIRECT_RULES, public_router_status
+from ftp_release import DIRECT_RULES, PREVIOUS_STATIC_RULES, public_router_status
 
 
 def write(root, path, content):
@@ -145,7 +145,9 @@ class DeployCommandTest(unittest.TestCase):
             'version': 1, 'files': {old: 'a' * 64}, 'pending': [],
         }))
         files = ['jobboard/resources/contracts/core.json', 'jobboard/resources/contracts/openapi.json',
-                 'jobboard/resources/fonts/seo/MedeoSans-Regular.ttf', 'public_html/pwa/medeo.css']
+                 'jobboard/resources/fonts/seo/MedeoSans-Regular.ttf', 'public_html/service-worker.js', 'public_html/pwa/icon-192.png',
+                 'public_html/pwa/icon-maskable-512.png', 'public_html/pwa/apple-touch-icon.png',
+                 'public_html/pwa/medeo.css', 'public_html/pwa/offline.css', 'public_html/pwa/offline.js']
         for folder in ['pwa/fonts', 'maps']:
             files.extend('public_html/' + path.relative_to(PROJECT / 'public').as_posix()
                          for path in (PROJECT / 'public' / folder).iterdir() if path.is_file() and not path.name.startswith('.'))
@@ -162,8 +164,8 @@ class DeployCommandTest(unittest.TestCase):
 
         # The direct-layout Apache router must serve every registered public file.
         router = Mock()
-        router.read_file.return_value = IMAGE_DIRECT_RULES
-        self.assertEqual(public_router_status(router), IMAGE_DIRECT_RULES)
+        router.read_file.return_value = PREVIOUS_STATIC_RULES
+        self.assertEqual(public_router_status(router), PREVIOUS_STATIC_RULES)
         pattern = next(line.split()[1] for line in DIRECT_RULES.splitlines() if b'^(' in line and b'favicon' in line)
         for path in files:
             if path.startswith('public_html/'):

@@ -1,4 +1,5 @@
 <script setup>
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { ApplicationMethod, ScreeningQuestionType } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import { FormCheckbox, FormEmailInput, FormNumberInput, FormPhoneInput, FormSelect } from '@/components/forms';
@@ -26,9 +27,9 @@ const { text: uiText } = useLanguageStore();
       <JobField v-if="form.application.method === ApplicationMethod.External" v-model="form.application.external_url" name="application.external_url"
         :label="uiText('jobForm.ui.application-page-url')" :errors="errors" type="url" required />
       <div v-else class="flex flex-wrap gap-4">
-        <FormCheckbox v-model="form.application.resume_required" :label="uiText('jobForm.ui.require-a-r-sum')" />
-        <FormCheckbox v-model="form.application.resume_upload_allowed" :label="uiText('jobForm.application.allowResumeUpload')" />
-        <FormCheckbox v-model="form.application.cover_letter_required" :label="uiText('jobForm.ui.require-a-cover-letter')" />
+        <FormCheckbox icon="resume" v-model="form.application.resume_required" :label="uiText('jobForm.ui.require-a-r-sum')" />
+        <FormCheckbox icon="file" v-model="form.application.resume_upload_allowed" :label="uiText('jobForm.application.allowResumeUpload')" />
+        <FormCheckbox icon="document" v-model="form.application.cover_letter_required" :label="uiText('jobForm.ui.require-a-cover-letter')" />
       </div>
     </section>
 
@@ -44,11 +45,11 @@ const { text: uiText } = useLanguageStore();
     </section>
 
     <fieldset v-if="form.application.method !== ApplicationMethod.External || form.screening_questions.length" class="grid gap-3">
-      <legend class="mb-2 font-semibold">{{ uiText('common.ui.screening-questions') }}</legend>
+      <legend class="mb-2 font-semibold"><UiIcon name="document" class="me-1" decorative /> {{ uiText('common.ui.screening-questions') }}</legend>
       <p v-if="form.application.method === ApplicationMethod.External" class="text-sm text-secondary">{{ uiText('jobForm.application.internalScreeningHint') }}</p>
       <div v-for="(item, index) in form.screening_questions" :key="item.id ?? index" class="grid gap-3 rounded-md border border-subtle p-4">
         <div class="flex items-center justify-between gap-3">
-          <h3 class="font-semibold">{{ uiText('common.ui.question-value1', undefined, { value1: (index + 1) }) }}</h3>
+          <UiHeading as="h3" class="font-semibold">{{ uiText('common.ui.question-value1', undefined, { value1: (index + 1) }) }}</UiHeading>
           <UiButton icon="delete" variant="ghost" size="sm" :aria-label="uiText('jobForm.questions.remove', undefined, { number: index + 1 })" @click="form.screening_questions.splice(index, 1)">{{ uiText('common.ui.remove') }}</UiButton>
         </div>
         <JobField v-model="item.label" :name="`screening_questions.${index}.label`" :label="uiText('jobForm.ui.question-text')" :errors="errors" :maxlength="500" required />
@@ -62,7 +63,7 @@ const { text: uiText } = useLanguageStore();
         </div>
         <JobField v-if="[ScreeningQuestionType.Text, ScreeningQuestionType.Textarea].includes(item.type)" v-model="item.max_length" :name="`screening_questions.${index}.max_length`"
           :label="uiText('jobForm.ui.maximum-answer-length')" :errors="errors" :control="FormNumberInput" :min="1" :max="2000" :step="1" />
-        <FormCheckbox v-model="item.required" :label="uiText('jobForm.ui.require-an-answer')" />
+        <FormCheckbox icon="document" v-model="item.required" :label="uiText('jobForm.ui.require-an-answer')" />
       </div>
       <UiButton icon="add" v-if="form.application.method !== ApplicationMethod.External" variant="secondary" class="justify-self-start" :disabled="form.screening_questions.length >= 10" @click="addQuestion">{{ uiText('jobForm.ui.add-screening-question') }}</UiButton>
     </fieldset>

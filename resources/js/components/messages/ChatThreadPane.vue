@@ -128,9 +128,9 @@ watch(() => props.outboundRevision, async () => {
                 </component>
                 <p v-if="jobTitle" class="wrap-anywhere text-sm text-secondary">{{ jobTitle }}</p>
             </div>
-            <button v-if="!desktop && contextAvailable" type="button"
+            <UiButton unstyled v-if="!desktop && contextAvailable" type="button"
                 class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-secondary hover:bg-surface-muted"
-                :aria-label="uiText('messages.ui.conversation-details')" data-test="chat-context-toggle" @click="openContext"><UiIcon name="info" size="button" /></button>
+                :aria-label="uiText('messages.ui.conversation-details')" data-test="chat-context-toggle" @click="openContext"><UiIcon name="info" size="button" /></UiButton>
         </header>
 
         <StateBlock v-if="loading" class="m-auto" state="loading" :title="uiText('messages.ui.loading-messages')" />
@@ -182,8 +182,8 @@ watch(() => props.outboundRevision, async () => {
                                     </ul>
                                     <div class="flex flex-wrap items-center justify-between gap-x-3">
                                         <time :datetime="message.created_at" class="text-xs text-muted">{{ messageTime(message.created_at) }}</time>
-                                        <button v-if="reportsAvailable && !own(message)" type="button" class="min-h-11 rounded px-2 text-xs text-secondary underline hover:bg-surface-muted"
-                                            :aria-label="uiText('messages.ui.report-message')" @click="emit('report', message.id)">{{ uiText('messages.ui.report-message') }}</button>
+                                        <UiButton unstyled v-if="reportsAvailable && !own(message)" type="button" class="min-h-11 rounded px-2 text-xs text-secondary underline hover:bg-surface-muted"
+                                            :aria-label="uiText('messages.ui.report-message')" @click="emit('report', message.id)"><UiIcon name="flag" size="inline" /> {{ uiText('messages.ui.report-message') }}</UiButton>
                                     </div>
                                 </div>
                             </div>
@@ -192,7 +192,7 @@ watch(() => props.outboundRevision, async () => {
                 </section>
             </div>
             <div v-if="newMessages" class="flex shrink-0 justify-center border-t border-subtle p-1">
-                <UiButton type="button" variant="secondary" @click="bottom">
+                <UiButton icon="expand" type="button" variant="secondary" @click="bottom">
                     {{ uiText('messages.ui.go-to-new-messages') }}
                 </UiButton>
             </div>

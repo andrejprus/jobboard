@@ -3,7 +3,6 @@ import { computed, defineAsyncComponent, ref, useSlots } from 'vue';
 import { descriptionIds, fieldProps, useFormControl } from './formContext';
 import InputGroup from './InputGroup.vue';
 import FormClearButton from './FormClearButton.vue';
-import UiIcon from '../icons/UiIcon.vue';
 import UiSpinner from '../feedback/UiSpinner.vue';
 
 defineOptions({ inheritAttrs: false });
@@ -19,8 +18,8 @@ const control = useFormControl(props);
 const { id, locked } = control;
 const field = ref(null);
 defineExpose({ focus: () => field.value?.focus() });
-const typeIcons = { search: 'search', email: 'email', tel: 'phone', url: 'link' };
-const prefixIcon = computed(() => typeIcons[props.type]);
+const typeIcons = { search: 'search', email: 'email', tel: 'phone', url: 'link', date: 'calendar', month: 'calendar', week: 'calendar', 'datetime-local': 'calendar', time: 'time', number: 'statistics', password: 'password' };
+const prefixIcon = computed(() => props.icon ?? typeIcons[props.type] ?? 'edit');
 const showContactActions = computed(() => !control.unavailable.value && typeof model.value === 'string' && model.value !== ''
     && (props.type === 'url' || (control.readonly.value && ['email', 'tel'].includes(props.type))));
 const numeric = computed(() => props.type === 'number' || modifiers.number);
@@ -50,10 +49,9 @@ function finishComposition(event) {
 </script>
 
 <template>
-    <InputGroup>
+    <InputGroup :icon="!slots.prefix && !slots.leading ? prefixIcon : undefined">
         <template #prefix>
             <span v-if="slots.prefix" :id="`${id}-prefix`" class="form-affix"><slot name="prefix" /></span>
-            <span v-else-if="prefixIcon" class="form-affix" aria-hidden="true"><UiIcon :name="prefixIcon" size="button" /></span>
         </template>
         <template v-if="$slots.leading" #leading><slot name="leading" /></template>
         <input ref="field" v-bind="{ ...$attrs, ...control.attributes($attrs, { describedBy: descriptionIds(slots.prefix && `${id}-prefix`, slots.suffix && `${id}-suffix`) }) }"

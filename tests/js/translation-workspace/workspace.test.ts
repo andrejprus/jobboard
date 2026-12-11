@@ -71,7 +71,7 @@ describe('Translation workspace', () => {
         await flushPromises();
         (dialog()!.querySelector('[data-test="translation-save"]') as HTMLButtonElement).click();
         await vi.waitFor(() => expect(request.put).toHaveBeenCalledWith(
-            '/translation-workspace/drafts', expect.objectContaining({ locale: 'lt', key: missing.key, text: 'Vertimai', expected_revision: 0 }),
+            '/v1/admin/translation-workspace/drafts', expect.objectContaining({ locale: 'lt', key: missing.key, text: 'Vertimai', expected_revision: 0 }),
             expect.anything(),
         ));
 
@@ -80,7 +80,7 @@ describe('Translation workspace', () => {
         expect(dialog()!.querySelector('[data-test="translation-publish"]')).toBeNull();
         (dialog()!.querySelector('[data-test="translation-review"]') as HTMLButtonElement).click();
         await vi.waitFor(() => expect(request.post).toHaveBeenCalledWith(
-            '/translation-workspace/review', expect.objectContaining({ locale: 'lt', key: missing.key, expected_revision: 1 }),
+            '/v1/admin/translation-workspace/review', expect.objectContaining({ locale: 'lt', key: missing.key, expected_revision: 1 }),
             expect.anything(),
         ));
     });
@@ -90,7 +90,7 @@ describe('Translation workspace', () => {
         await vi.waitFor(() => expect(wrapper.find('[data-test="translation-open"]').exists()).toBe(true));
         await wrapper.get('[data-test="translation-enums"]').trigger('click');
         await vi.waitFor(() => expect(request.get).toHaveBeenLastCalledWith(
-            '/translation-workspace', expect.objectContaining({ params: expect.objectContaining({ locale: 'lt', domain: 'enums', status: 'missing', page: 1 }) }),
+            '/v1/admin/translation-workspace', expect.objectContaining({ params: expect.objectContaining({ locale: 'lt', domain: 'enums', status: 'missing', page: 1 }) }),
         ));
     });
 });

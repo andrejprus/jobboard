@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiForm from '@/components/forms/UiForm.vue';
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref } from 'vue';
 import { validationErrors } from '@/components/forms/validationErrors';
 import UiModal from '@/components/overlays/UiModal.vue';
@@ -121,7 +122,7 @@ async function save() {
 
 <template>
     <UiModal open size="lg" :title="label" :busy="pending" @update:open="emit('close')">
-        <form class="space-y-4" @submit.prevent="save">
+        <UiForm class="space-y-4" @submit="save">
             <FormErrorSummary :errors="errors" :field-ids="fieldIds" focus-on-error />
             <template v-if="type !== 'version'">
                 <div class="grid gap-4 sm:grid-cols-2">
@@ -136,12 +137,12 @@ async function save() {
                     <FormLanguageSelect v-model="language" :allow-legacy="type === 'metadata'" />
                 </FormField>
                 <FormField v-if="type === 'create'" id="candidate-resume-is_default" name="is_default" :error="errors.is_default" :disabled="pending">
-                    <FormCheckbox v-model="defaultResume" :label="t('resumes.ui.make-primary')" />
+                    <FormCheckbox icon="resume" v-model="defaultResume" :label="t('resumes.ui.make-primary')" />
                 </FormField>
             </template>
             <template v-if="type !== 'metadata'">
                 <div class="flex flex-wrap gap-2">
-                    <UiButton type="button" :variant="mode === 'upload' ? 'primary' : 'secondary'" :aria-pressed="mode === 'upload'" :disabled="pending" @click="mode = 'upload'">{{ t('common.ui.upload-a-file') }}</UiButton>
+                    <UiButton icon="upload" type="button" :variant="mode === 'upload' ? 'primary' : 'secondary'" :aria-pressed="mode === 'upload'" :disabled="pending" @click="mode = 'upload'">{{ t('common.ui.upload-a-file') }}</UiButton>
                     <UiButton icon="add" type="button" :variant="mode === 'build' ? 'primary' : 'secondary'" :aria-pressed="mode === 'build'" :disabled="pending" @click="mode = 'build'">{{ t('resumes.ui.build-a-resume') }}</UiButton>
                 </div>
                 <FormField v-if="mode === 'upload'" id="candidate-resume-file" name="file" :label="t('resumes.library.file')" :error="errors.file" required :disabled="pending">
@@ -153,11 +154,11 @@ async function save() {
             <p v-if="canceled" role="status" class="text-sm text-secondary">{{ t('resumes.library.uploadCanceled') }}</p>
             <p v-if="issue && !Object.keys(errors).length" role="alert" class="text-sm text-danger">{{ issue }}</p>
             <div class="flex flex-wrap gap-2">
-                <UiButton v-if="saveAvailable" type="submit" :disabled="pending && fileUpload" :loading="pending && !fileUpload"
+                <UiButton icon="save" v-if="saveAvailable" type="submit" :disabled="pending && fileUpload" :loading="pending && !fileUpload"
                     :loading-label="t('common.saving')">{{ t(pending && !fileUpload ? 'common.saving' : 'resumes.ui.save-resume') }}</UiButton>
                 <UiButton icon="close" v-if="pending && fileUpload" type="button" variant="secondary" :disabled="canceled" @click="cancelUpload">{{ t('resumes.library.cancelUpload') }}</UiButton>
                 <UiButton icon="close" v-else type="button" variant="secondary" :disabled="pending" @click="emit('close')">{{ t('editor.cancel') }}</UiButton>
             </div>
-        </form>
+        </UiForm>
     </UiModal>
 </template>

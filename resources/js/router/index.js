@@ -3,13 +3,13 @@ import { useAuthStore } from '@/stores/auth'
 import { useFlashStore } from '@/stores/flash'
 import { safeRedirect } from './redirect'
 import { rememberLegacyInvitation } from './companyInvitation'
-import { LEGACY_REDIRECTS, homePath, legacyTarget } from '@/modules/audiences'
+import { homePath } from '@/modules/audiences'
 import { TranslationPermission } from '@/generated/enums/bootstrap'
-import { routes } from './records'
+import { legacyRedirects, routes } from './records'
 
 export { routes }
 
-const legacyByName = Object.fromEntries(LEGACY_REDIRECTS.map((entry) => [entry.name, entry]));
+const legacyByName = Object.fromEntries(legacyRedirects.map((entry) => [entry.name, entry]));
 
 function notAvailable(auth) {
     useFlashStore().push('errors.workspaceUnavailable', 'warning', true);
@@ -46,8 +46,8 @@ export async function authGuard(to) {
     // an old URL: the equivalent page of the user's own cabinet with its query string
     if (to.meta.legacy) {
         const entry = legacyByName[to.meta.legacy];
-        const target = entry && legacyTarget(entry, auth.cabinet, to.params);
-        return { path: target ?? homePath(auth.cabinet), query: to.query };
+        const name = typeof entry?.to === 'string' ? entry.to : entry?.to[auth.cabinet];
+        return name ? { name, params: to.params, query: to.query } : { path: homePath(auth.cabinet), query: to.query };
     }
 
     // another cabinet's area: back to the user's own home, with a one-time notice

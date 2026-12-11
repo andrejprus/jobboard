@@ -1,6 +1,5 @@
+import * as apiRoutes from '@/generated/apiRoutes';
 import api, { type RequestOptions } from '@/api/client';
-
-const endpoint = '/v1/admin/avatar-media';
 
 export interface AvatarAsset {
     id: number;
@@ -47,32 +46,32 @@ interface Page<T> {
     meta: { current_page: number; last_page: number; total: number };
 }
 
-export const listAvatars = (options?: RequestOptions) => api.get<Page<AvatarAsset>>(endpoint, { ...options, cache: false })
+export const listAvatars = (options?: RequestOptions) => api.get<Page<AvatarAsset>>(apiRoutes.audienceAdminAvatarMediaIndex(), { ...options, cache: false })
     .then(({ data }) => data);
 
-export const listAvatarAssignments = (options?: RequestOptions) => api.get<Page<DemoAssignment>>(`${endpoint}/assignments`, { ...options, cache: false })
+export const listAvatarAssignments = (options?: RequestOptions) => api.get<Page<DemoAssignment>>(apiRoutes.audienceAdminAvatarMediaAssignments(), { ...options, cache: false })
     .then(({ data }) => data);
 
 export function uploadAvatarImage(image: File) {
     const form = new FormData();
     form.append('image', image);
-    return api.post<{ data: AvatarAsset }>(endpoint, form).then(({ data }) => data.data);
+    return api.post<{ data: AvatarAsset }>(apiRoutes.audienceAdminAvatarMediaStore(), form).then(({ data }) => data.data);
 }
 
-export const deleteUploadedAvatar = (assetId: number) => api.delete(`${endpoint}/assets/${assetId}`);
+export const deleteUploadedAvatar = (assetId: number) => api.delete(apiRoutes.audienceAdminAvatarMediaDestroy(assetId));
 
 export const assignDemoAvatar = (userId: number, assetId: number | null) => api.put<{ data: DemoAssignment }>(
-    `${endpoint}/assignments/${userId}`, { avatar_asset_id: assetId },
+    apiRoutes.audienceAdminAvatarMediaAssign(userId), { avatar_asset_id: assetId },
 ).then(({ data }) => data.data);
 
-export const auditAvatarMedia = () => api.get<{ data: Audit }>(`${endpoint}/audit`, { cache: false, timeout: 120_000 })
+export const auditAvatarMedia = () => api.get<{ data: Audit }>(apiRoutes.audienceAdminAvatarMediaAudit(), { cache: false, timeout: 120_000 })
     .then(({ data }) => data);
 
 export const synchronizeTablerAvatars = (dryRun: boolean) => api.post<{ data: SyncResult }>(
-    `${endpoint}/sync`, { dry_run: dryRun }, { timeout: 120_000 },
+    apiRoutes.audienceAdminAvatarMediaSync(), { dry_run: dryRun }, { timeout: 120_000 },
 ).then(({ data }) => data.data);
 
-export const downloadAvatarMediaReport = () => api.get<Blob>(`${endpoint}/report`, { responseType: 'blob', timeout: 120_000 })
+export const downloadAvatarMediaReport = () => api.get<Blob>(apiRoutes.audienceAdminAvatarMediaReport(), { responseType: 'blob', timeout: 120_000 })
     .then(({ data }) => data);
 
 export interface PublicLibraryImage {
@@ -87,22 +86,22 @@ export interface PublicLibraryImage {
     image: { url: string; width: number; height: number; alt: string; synthetic: boolean };
 }
 
-export const listPublicImages = (options?: RequestOptions) => api.get<Page<PublicLibraryImage>>(`${endpoint}/images`, { ...options, cache: false })
+export const listPublicImages = (options?: RequestOptions) => api.get<Page<PublicLibraryImage>>(apiRoutes.audienceAdminAvatarMediaImagesIndex(), { ...options, cache: false })
     .then(({ data }) => data);
 
 export function uploadPublicImage(image: File, locale: string, alt: string) {
     const form = new FormData();
     form.append('image', image);
     if (alt.trim()) form.append(`alt_text[${locale}]`, alt.trim());
-    return api.post(`${endpoint}/images`, form);
+    return api.post(apiRoutes.audienceAdminAvatarMediaImagesStore(), form);
 }
 
 export const attachPublicImage = (image: number, kind: string, targetId: number) => api.put(
-    `${endpoint}/images/${image}/placement`, { kind, target_id: targetId },
+    apiRoutes.audienceAdminAvatarMediaImagesAssign(image), { kind, target_id: targetId },
 );
 
-export const deletePublicImage = (image: number) => api.delete(`${endpoint}/images/${image}`);
+export const deletePublicImage = (image: number) => api.delete(apiRoutes.audienceAdminAvatarMediaImagesDestroy(image));
 
 export const updatePublicImage = (image: number, name: string, locale: string, alt: string) => api.patch(
-    `${endpoint}/images/${image}`, { name, locale, alt_text: alt.trim() || null },
+    apiRoutes.audienceAdminAvatarMediaImagesUpdate(image), { name, locale, alt_text: alt.trim() || null },
 );

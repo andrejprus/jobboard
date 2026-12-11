@@ -20,7 +20,7 @@ final class JobPageMetadata extends JsonResource
             return ['noIndex' => true];
         }
 
-        $path = '/jobs/'.rawurlencode($job->slug);
+        $path = route('web.jobs.show', ['slug' => $job->slug], absolute: false);
         $company = $job->company?->name;
         $headTitle = $company ? $job->title.' — '.$company : $job->title;
         $publicPage = app(PublicPage::class);
@@ -33,7 +33,7 @@ final class JobPageMetadata extends JsonResource
         $eligible = $eligibility->eligible($job);
         $breadcrumbs = [
             ['title' => __('seo.pages.jobs_title'), 'url' => $request->query->has('lang')
-                ? $publicPage->localizedUrl('/jobs', app()->getLocale()) : PublicPage::absoluteUrl('/jobs')],
+                ? $publicPage->localizedUrl(route('web.public.jobs', absolute: false), app()->getLocale()) : PublicPage::absoluteUrl(route('web.public.jobs', absolute: false))],
             ['title' => $job->title, 'url' => PublicPage::absoluteUrl($path)],
         ];
         $page = $publicPage->metadata(

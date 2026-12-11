@@ -1,4 +1,5 @@
 <script setup>
+import UiButton from '@/components/ui/UiButton.vue';
 import '../../../scss/layouts/_workspaces.scss';
 import { computed, ref } from 'vue';
 import { RouterView } from 'vue-router';
@@ -29,11 +30,11 @@ const collapsed = computed(() => collapsedOverride.value ?? platform.settings.ui
       <PublicHeader workspace />
       <div class="workspace-topbar" :class="`${audience}-topbar`">
         <slot name="navigation-toggle" />
-        <button type="button" class="workspace-action workspace-sidebar-toggle min-h-9 min-w-9 items-center justify-center rounded-md text-secondary hover:bg-surface-muted"
+        <UiButton unstyled type="button" class="workspace-action workspace-sidebar-toggle min-h-9 min-w-9 items-center justify-center rounded-md text-secondary hover:bg-surface-muted"
           :aria-label="collapsed ? t('navigation.expand') : t('navigation.collapse')" :aria-expanded="!collapsed"
           :aria-controls="`${audience}-sidebar`" @click="collapsedOverride = !collapsed">
           <UiIcon :name="collapsed ? 'sidebar-open' : 'sidebar-close'" size="navigation" />
-        </button>
+        </UiButton>
         <slot name="toolbar" />
       </div>
 

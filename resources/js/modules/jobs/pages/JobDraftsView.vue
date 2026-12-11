@@ -1,4 +1,5 @@
 <script setup>
+import { pagePath } from '../../../router/pagePath.ts';
 import { computed, inject, ref } from 'vue';
 import { useCompanyContext } from '@/composables/employerWorkspace';
 import { useLanguageStore } from '@/stores/language';
@@ -16,8 +17,8 @@ const { text: t } = useLanguageStore();
 <template>
     <PageHeader :title="t('jobForm.ui.my-vacancy-drafts')">
         <template #actions>
-            <UiButton :to="scoped('/employer/jobs', { lifecycle: 'draft' })" variant="secondary">{{ t('navigation.employer.jobs') }}</UiButton>
-            <UiButton v-if="company?.can_create_jobs" :to="scoped('/employer/jobs/new')">{{ t('common.ui.create-vacancy') }}</UiButton>
+            <UiButton icon="jobs" :to="scoped(pagePath('employer.jobs'), { lifecycle: 'draft' })" variant="secondary">{{ t('navigation.employer.jobs') }}</UiButton>
+            <UiButton icon="add" v-if="company?.can_create_jobs" :to="scoped(pagePath('employer.jobs.new'))">{{ t('common.ui.create-vacancy') }}</UiButton>
         </template>
     </PageHeader>
     <JobDraftsTable v-if="canManage" />

@@ -1,4 +1,11 @@
 <script setup>
+import { pagePath } from '../../../router/pagePath.ts';
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiButton from '@/components/ui/UiButton.vue';
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import { FormTextarea } from '@/components/forms';
@@ -28,12 +35,12 @@ const route = useRoute();
 const language = useLanguageStore();
 const { text: t } = language;
 const id = computed(() => route.params.id);
-const { data, loading, error, errorState, load, params, scoped } = useWorkspaceData(() => `/applications/${id.value}`, {
+const { data, loading, error, errorState, load, params, scoped } = useWorkspaceData(() => apiRoutes.audienceEmployerApplicationsShow(id.value), {
     request: (options) => loadEmployerApplication(id.value, options),
     locale: () => language.current,
 });
 const stages = computed(() => data.value?.stages.filter(({ key }) => data.value.allowed_stage_keys.includes(key)) ?? []);
-const { data: recruiters, hasNext: moreRecruiters, loadNext: loadRecruiters, loading: recruitersBusy, error: recruiterError } = useWorkspaceData(() => data.value?.job ? '/team/eligible' : null, { filters: () => ({ job_id: data.value?.job.id }) });
+const { data: recruiters, hasNext: moreRecruiters, loadNext: loadRecruiters, loading: recruitersBusy, error: recruiterError } = useWorkspaceData(() => data.value?.job ? apiRoutes.audienceEmployerTeamEligible() : null, { filters: () => ({ job_id: data.value?.job.id }) });
 const { saving, notice, problem, errors, submit } = useOperation();
 const validation = useFieldValidation(errors);
 const note = ref('');
@@ -110,8 +117,8 @@ function addNote() {
       <UiAvatar :name="data.candidate.name" :src="data.candidate.avatar_url" :size="48" decorative />
     </template>
     <template v-if="data" #actions>
-      <RouterLink :to="scoped('/employer/candidates')" :class="secondaryButton">{{ t('employer.ui.all-applicants') }}</RouterLink>
-      <RouterLink :to="scoped('/employer/calendar', { application_id: id })" :class="primaryButton">{{ t('navigation.candidate.interviews') }}</RouterLink>
+      <UiButton icon="candidates" variant="secondary" :to="scoped(pagePath('employer.candidates'))" :class="secondaryButton">{{ t('employer.ui.all-applicants') }}</UiButton>
+      <UiButton icon="interview" :to="scoped(pagePath('employer.calendar'), { application_id: id })" :class="primaryButton">{{ t('navigation.candidate.interviews') }}</UiButton>
     </template>
   </PageHeader>
 
@@ -121,13 +128,13 @@ function addNote() {
       <div class="grid items-start gap-5 xl:grid-cols-2">
         <div class="space-y-5">
           <ApplicationStageBadge :name="data.current_stage.name" :status-key="data.current_stage.status_key" />
-          <ApplicationReviewEvidence :application="data" :resume-url="endpoint(`/applications/${id}/resume`, params)"
-            :calendar="scoped('/employer/calendar', { application_id: id })" />
+          <ApplicationReviewEvidence :application="data" :resume-url="endpoint(apiRoutes.audienceEmployerApplicationResume(id), params)"
+            :calendar="scoped(pagePath('employer.calendar'), { application_id: id })" />
 
           <section v-if="data.can_manage && data.status !== ApplicationStatus.Withdrawn" :class="panel" class="space-y-5">
-            <form v-if="stages.length" class="space-y-2" @submit.prevent="move">
+            <UiForm v-if="stages.length" class="space-y-2" @submit="move">
               <FormErrorSummary :errors="validation.pick('stage_key', 'closing_reason', 'closing_reason_code')" focus-on-error />
-              <h2 class="font-semibold">{{ t('employer.ui.hiring-stage') }}</h2>
+              <UiHeading as="h2" class="font-semibold">{{ t('employer.ui.hiring-stage') }}</UiHeading>
               <FormField name="stage_key" :label="t('employer.ui.stage')" :error="errors.stage_key" :loading="saving" required>
                 <FormSelect v-model="stage">
                   <template #options>
@@ -142,18 +149,18 @@ function addNote() {
                 </FormField>
                 <p v-if="reasons.error.value" role="alert" class="text-sm text-danger">
                   {{ t('common.reference.unavailable') }}
-                  <button type="button" class="underline" @click="reasons.reload">{{ t('common.retry') }}</button>
+                  <UiButton unstyled type="button" class="underline" @click="reasons.reload"><UiIcon name="refresh" size="inline" /> {{ t('common.retry') }}</UiButton>
                 </p>
                 <FormField name="closing_reason" :label="t('employer.ui.internal-closing-reason')" :error="errors.closing_reason" :loading="saving">
                   <FormTextarea v-model="closingReason" rows="2" maxlength="2000" />
                 </FormField>
               </template>
-              <button type="submit" :class="secondaryButton" :disabled="saving || !stage">{{ t('employer.ui.update-stage') }}</button>
-            </form>
+              <UiButton variant="secondary" type="submit" :class="secondaryButton" :disabled="saving || !stage"><UiIcon name="confirm" size="inline" /> {{ t('employer.ui.update-stage') }}</UiButton>
+            </UiForm>
 
-            <form class="space-y-2" @submit.prevent="assign">
+            <UiForm class="space-y-2" @submit="assign">
               <FormErrorSummary :errors="validation.pick('assigned_to')" focus-on-error />
-              <FormField name="assigned_to" :label="t('common.ui.responsible-recruiter')" :error="errors.assigned_to" :loading="saving">
+              <FormField icon="candidates" name="assigned_to" :label="t('common.ui.responsible-recruiter')" :error="errors.assigned_to" :loading="saving">
                 <FormSelect v-model="assignee">
                   <template #options>
                     <option :value="null">{{ t('employer.ui.unassigned') }}</option>
@@ -161,12 +168,12 @@ function addNote() {
                   </template>
                 </FormSelect>
               </FormField>
-              <button v-if="moreRecruiters" type="button" :class="secondaryButton" :disabled="recruitersBusy" @click="loadRecruiters">
-                {{ t('jobs.search.next') }}
-              </button>
+              <UiButton variant="secondary" v-if="moreRecruiters" type="button" :class="secondaryButton" :disabled="recruitersBusy" @click="loadRecruiters">
+                <UiIcon name="forward" size="inline" /> {{ t('jobs.search.next') }}
+              </UiButton>
               <p v-if="recruiterError && recruiters?.length" class="text-sm text-danger" role="alert">{{ recruiterError }}</p>
-              <button type="submit" :class="secondaryButton" :disabled="saving">{{ t('employer.ui.assign-recruiter') }}</button>
-            </form>
+              <UiButton variant="secondary" type="submit" :class="secondaryButton" :disabled="saving"><UiIcon name="candidate" size="inline" /> {{ t('employer.ui.assign-recruiter') }}</UiButton>
+            </UiForm>
           </section>
 
           <ApplicationReviewHistory :application="data" />
@@ -175,7 +182,7 @@ function addNote() {
         <div class="space-y-5">
           <OfferPanel v-if="data.can_view_offers" id="job-offers" tabindex="-1" :application-id="id" @stage-changed="load" />
           <section v-if="data.can_write_notes || data.notes.length" :class="panel">
-            <h2 class="font-semibold">{{ t('employer.ui.internal-notes') }}</h2>
+            <UiHeading as="h2" class="font-semibold">{{ t('employer.ui.internal-notes') }}</UiHeading>
             <ul v-if="data.notes.length" class="my-3 divide-y divide-subtle">
               <li v-for="entry in data.notes" :key="entry.id" class="py-2 text-sm">
                 <div v-if="entry.author" class="mb-1 flex items-center gap-2">
@@ -186,13 +193,13 @@ function addNote() {
                 <p class="text-xs text-muted">{{ formatDate(entry.created_at) }}</p>
               </li>
             </ul>
-            <form v-if="data.can_write_notes" class="mt-3 space-y-2" @submit.prevent="addNote">
+            <UiForm v-if="data.can_write_notes" class="mt-3 space-y-2" @submit="addNote">
               <FormErrorSummary :errors="{ body_document: noteErrors }" focus-on-error />
               <FormField name="body_document" :label="t('editor.applicationNote')" :error="noteErrors" :disabled="saving" required>
                 <FormRichTextEditor v-model="note" format="json" />
               </FormField>
-              <button type="submit" :class="secondaryButton" :disabled="saving">{{ t('employer.ui.add-note') }}</button>
-            </form>
+              <UiButton variant="secondary" type="submit" :class="secondaryButton" :disabled="saving"><UiIcon name="add" size="inline" /> {{ t('employer.ui.add-note') }}</UiButton>
+            </UiForm>
           </section>
           <ScorecardPanel v-if="data.can_score" :application-id="id" />
         </div>

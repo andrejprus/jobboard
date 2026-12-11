@@ -1,4 +1,7 @@
 <script setup>
+import { pagePath } from '../../../router/pagePath.ts';
+import * as apiRoutes from '@/generated/apiRoutes';
+
 import { useLanguageStore } from '@/stores/language';
 import { ref, watch } from 'vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -12,7 +15,7 @@ const props = defineProps({ newOnly: Boolean, search: { type: String, default: '
 const page = ref(1);
 const deleting = ref(null);
 const opened = ref(false);
-const { data, meta, loading, error, errorState, load, params, scoped } = useWorkspaceData('/job-form/drafts', { filters: () => ({
+const { data, meta, loading, error, errorState, load, params, scoped } = useWorkspaceData(apiRoutes.audienceEmployerJobFormDraftsIndex(), { filters: () => ({
     page: page.value, new_only: props.newOnly ? 1 : undefined, search: props.search || undefined,
 }) });
 watch(() => [props.search, params.value.company_id], () => {
@@ -40,7 +43,7 @@ function remove() {
 }
 
 function editor(row) {
-    return scoped(row.job_id ? `/employer/jobs/${row.job_id}/edit` : '/employer/jobs/new', { draft_id: row.id });
+    return scoped(row.job_id ? pagePath('employer.jobs.edit', { id: row.job_id }) : pagePath('employer.jobs.new'), { draft_id: row.id });
 }
 
 const { text: uiText } = useLanguageStore();

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { fieldIcon } from '@/components/forms/fieldIcons';
+import UiForm from '@/components/forms/UiForm.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, ref, watch } from 'vue';
 import { loadReferencePage } from '@/api/references';
@@ -184,7 +186,7 @@ watch(selection, (next) => emit('draft', next));
 </script>
 
 <template>
-    <form :id="jobSearchFilterFormId" class="job-filter-form" :aria-label="t('home.search.filters')" @submit.prevent="emit('apply', selection)">
+    <UiForm :id="jobSearchFilterFormId" class="job-filter-form" :aria-label="t('home.search.filters')" @submit="emit('apply', selection)">
         <div class="job-filter-group">
             <JobSearchCatalog v-model:category="category" v-model:employment="employment" v-model:mode="mode" @selection="setCatalog">
                 <template v-if="!externalSubmit" #actions>
@@ -206,10 +208,10 @@ watch(selection, (next) => emit('draft', next));
             <div class="job-filter-group-fields">
                 <FormLocationSelect v-if="locationOpen || draft.country_code || draft.city_id || draft.region_id" :model-value="location"
                     :label="t('geography.location')" @update:model-value="updateLocation" @selection-change="resolveLocation" />
-                <FormField id="job-search-radius" :label="t(fieldLabels.radius_km)" :description="t('jobs.search.radiusHint')" :error="fieldError('radius_km')">
+                <FormField icon="location" id="job-search-radius" :label="t(fieldLabels.radius_km)" :description="t('jobs.search.radiusHint')" :error="fieldError('radius_km')">
                     <FormInput v-model="draft.radius_km" :disabled="!hasCoordinates" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" />
                 </FormField>
-                <FormCheckbox v-for="field in ['relocation', 'visa_sponsorship'] as const" :key="field" :model-value="Boolean(draft[field])"
+                <FormCheckbox :icon="fieldIcon(field)" v-for="field in ['relocation', 'visa_sponsorship'] as const" :key="field" :model-value="Boolean(draft[field])"
                     :label="t(fieldLabels[field])" @update:model-value="toggleFlag(field, $event)" />
             </div>
         </details>
@@ -218,19 +220,19 @@ watch(selection, (next) => emit('draft', next));
             @toggle="salaryOpen = ($event.target as HTMLDetailsElement).open">
             <summary>{{ t('jobForm.ui.salary') }}</summary>
             <div class="job-filter-group-fields">
-                <FormField id="job-search-currency" :label="t(fieldLabels.salary_currency)" :required="Boolean(draft.salary_min || draft.salary_max)" :error="fieldError('salary_currency')">
+                <FormField icon="currency" id="job-search-currency" :label="t(fieldLabels.salary_currency)" :required="Boolean(draft.salary_min || draft.salary_max)" :error="fieldError('salary_currency')">
                     <FormSelect :model-value="draft.salary_currency ?? ''" :options="currencyOptions" :placeholder="t('jobs.ui.any')"
                         @update:model-value="setSalaryUnit('salary_currency', $event)" />
                 </FormField>
-                <FormField id="job-search-period" :label="t(fieldLabels.salary_period)" :required="Boolean(draft.salary_min || draft.salary_max)" :error="fieldError('salary_period')">
+                <FormField icon="calendar" id="job-search-period" :label="t(fieldLabels.salary_period)" :required="Boolean(draft.salary_min || draft.salary_max)" :error="fieldError('salary_period')">
                     <FormSelect :model-value="draft.salary_period ?? ''" :options="periods" :placeholder="t('jobs.ui.any')"
                         @update:model-value="setSalaryUnit('salary_period', $event)" />
                 </FormField>
-                <FormField v-for="field in ['salary_min', 'salary_max'] as const" :key="field" :id="'job-search-' + field" :label="t(fieldLabels[field])" :error="fieldError(field)">
+                <FormField icon="salary" v-for="field in ['salary_min', 'salary_max'] as const" :key="field" :id="'job-search-' + field" :label="t(fieldLabels[field])" :error="fieldError(field)">
                     <FormCurrencyInput v-model="draft[field]" :currency="draft.salary_currency ?? ''" :disabled="!draft.salary_currency || !draft.salary_period"
                         decimal-text maxlength="14" pattern="(?:0|[1-9][0-9]{0,8})(?:[.][0-9]{1,4})?" />
                 </FormField>
-                <FormCheckbox :model-value="Boolean(draft.has_salary)" :label="t(fieldLabels.has_salary)" @update:model-value="toggleFlag('has_salary', $event)" />
+                <FormCheckbox icon="salary" :model-value="Boolean(draft.has_salary)" :label="t(fieldLabels.has_salary)" @update:model-value="toggleFlag('has_salary', $event)" />
             </div>
         </details>
 
@@ -238,19 +240,19 @@ watch(selection, (next) => emit('draft', next));
             @toggle="advanced = ($event.target as HTMLDetailsElement).open">
             <summary>{{ t('jobs.search.qualifications') }}</summary>
             <div v-if="advanced || draft.experience_level || draft.education_level || draft.skills?.length || draft.languages?.length || draft.benefits?.length" class="job-filter-group-fields">
-                <FormField id="job-search-experience" :label="t(fieldLabels.experience_level)">
+                <FormField icon="jobs" id="job-search-experience" :label="t(fieldLabels.experience_level)">
                     <FormSelect v-model="draft.experience_level" :options="experienceOptions" :placeholder="t('jobs.ui.any')" />
                 </FormField>
-                <FormField id="job-search-education" :label="t(fieldLabels.education_level)">
+                <FormField icon="education" id="job-search-education" :label="t(fieldLabels.education_level)">
                     <FormSelect v-model="draft.education_level" :options="educationOptions" :placeholder="t('jobs.ui.any')" />
                 </FormField>
                 <FormSkillsSelect v-model="skillsModel" id="job-search-skills" :label="t(fieldLabels.skills)" :max-skills="20" />
-                <FormField id="job-search-languages" :label="t(fieldLabels.languages)" :description="t('jobs.search.multiple')" :error="fieldError('languages')">
+                <FormField icon="languages" id="job-search-languages" :label="t(fieldLabels.languages)" :description="t('jobs.search.multiple')" :error="fieldError('languages')">
                     <FormMultiSelect v-model="draft.languages" :options="languageOptions">
                         <template #option="{ option }"><UiFlagLabel :locale="option.value" :label="option.label" /></template>
                     </FormMultiSelect>
                 </FormField>
-                <FormField id="job-search-benefits" :label="t(fieldLabels.benefits)" :description="t('jobs.search.multiple')" :error="fieldError('benefits')">
+                <FormField icon="gift" id="job-search-benefits" :label="t(fieldLabels.benefits)" :description="t('jobs.search.multiple')" :error="fieldError('benefits')">
                     <FormMultiSelect v-model="draft.benefits" :options="benefitOptions" :size="4" />
                 </FormField>
             </div>
@@ -259,15 +261,15 @@ watch(selection, (next) => emit('draft', next));
         <details class="job-filter-group" :open="Boolean(draft.published_within || draft.only_new || draft.verified_company || draft.internship || draft.no_experience)">
             <summary>{{ t('jobs.search.moreFilters') }}</summary>
             <div class="job-filter-group-fields">
-                <FormField id="job-search-published" :label="t(fieldLabels.published_within)">
+                <FormField icon="calendar" id="job-search-published" :label="t(fieldLabels.published_within)">
                     <FormSelect v-model="draft.published_within" :options="dates" :placeholder="t('jobs.ui.any')" />
                 </FormField>
-                <FormCheckbox v-for="field in ['only_new', 'verified_company', 'internship', 'no_experience'] as const" :key="field" :model-value="Boolean(draft[field])"
+                <FormCheckbox :icon="fieldIcon(field)" v-for="field in ['only_new', 'verified_company', 'internship', 'no_experience'] as const" :key="field" :model-value="Boolean(draft[field])"
                     :label="t(fieldLabels[field])" @update:model-value="toggleFlag(field, $event)" />
             </div>
         </details>
 
         <p v-if="experience.error.value || education.error.value || currencies.error.value || languages.error.value || benefits.error.value"
             role="alert" class="text-sm text-danger">{{ t('common.reference.unavailable') }}</p>
-    </form>
+    </UiForm>
 </template>

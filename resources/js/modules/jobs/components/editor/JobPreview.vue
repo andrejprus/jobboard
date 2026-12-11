@@ -1,4 +1,5 @@
 <script setup>
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import { ApplicationMethod, JobContactVisibility } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import { computed, ref, watch } from 'vue';
@@ -28,7 +29,7 @@ watch(() => [props.form.location.city_id, locale.value], async ([id, language], 
     const { signal } = controller;
     onCleanup(() => controller.abort());
     try {
-        const { data } = await fetchGeography('public', geographyDetail('cities', id), { signal, params: { locale: language } });
+        const { data } = await fetchGeography(geographyDetail('cities', id), { signal, params: { locale: language } });
         if (!signal.aborted) cityName.value = data.label ?? data.name;
     } catch {
         // The saved display name stays available while a settlement is unavailable.
@@ -63,7 +64,7 @@ const expiry = computed(() => formatDate(props.form.expires_on, { dateStyle: 'me
 <template>
   <div class="space-y-4">
     <div role="group" :aria-label="uiText('jobs.editor.preview.width')" class="flex flex-wrap gap-2">
-      <UiButton v-for="size in previewSizes" :key="size.value"
+      <UiButton icon="document" v-for="size in previewSizes" :key="size.value"
           :variant="size.value === previewSize ? 'primary' : 'secondary'"
           :aria-pressed="size.value === previewSize" aria-controls="job-editor-preview"
           @click="previewSize = size.value">{{ uiText(size.key) }}</UiButton>
@@ -77,7 +78,9 @@ const expiry = computed(() => formatDate(props.form.expires_on, { dateStyle: 'me
       </JobHeader>
       <JobDetailContent :job="preview" :references="options.references" />
       <dl v-if="expiry" class="ui-description-list">
-        <div><dt>{{ uiText('jobForm.fields.expiresOn') }}</dt><dd><time :datetime="form.expires_on">{{ expiry }}</time></dd></div>
+        <UiDescriptionItem icon="calendar" :label="uiText('jobForm.fields.expiresOn')">
+            <time :datetime="form.expires_on">{{ expiry }}</time>
+        </UiDescriptionItem>
       </dl>
       <section v-if="form.application.method === ApplicationMethod.Internal" class="grid gap-2">
         <UiHeading as="h3" size="sm">{{ uiText('common.ui.application') }}</UiHeading>

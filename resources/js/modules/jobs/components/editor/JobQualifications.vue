@@ -1,4 +1,6 @@
 <script setup>
+import UiLink from '@/components/ui/UiLink.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
 import { computed, shallowRef, watch } from 'vue';
 import { FormCheckbox, FormNumberInput, FormSelect, FormSkillsSelect } from '@/components/forms';
@@ -82,10 +84,10 @@ function group(field) {
     <p v-if="reviewSkills" class="text-sm text-secondary" role="status">{{ uiText('jobForm.taxonomy.reviewSkills') }}</p>
     <p v-if="recommended?.qualification_review" class="rounded-md border border-subtle p-3 text-sm text-secondary" role="status">
       {{ uiText('jobForm.taxonomy.qualificationReview') }}
-      <a class="underline underline-offset-2"
+      <UiLink class="underline underline-offset-2"
         href="https://single-market-economy.ec.europa.eu/single-market/services/free-movement-professionals/database-regulated-professions_en">
         {{ uiText('jobForm.taxonomy.regulatedProfessionsDirectory') }}
-      </a>
+      </UiLink>
     </p>
     <JobField v-model="form.required_skill_ids" name="required_skill_ids" :label="uiText('jobForm.ui.required-skills')" :errors="errors">
       <FormSkillsSelect v-model="requiredSkills" :max-skills="50 - form.preferred_skill_ids.length" />
@@ -121,13 +123,13 @@ function group(field) {
     </div>
 
     <fieldset class="grid gap-3">
-      <legend class="mb-2 font-semibold">{{ uiText('jobForm.ui.language-proficiency') }}</legend>
+      <legend class="mb-2 font-semibold"><UiIcon name="languages" class="me-1" decorative /> {{ uiText('jobForm.ui.language-proficiency') }}</legend>
       <div v-for="(entry, index) in form.languages" :key="index" class="grid items-end gap-3 rounded-md border border-subtle p-3 sm:grid-cols-2">
         <JobField v-model="entry.language" :name="`languages.${index}.language`" :label="uiText('jobForm.languages.label', undefined, { number: index + 1 })"
           :errors="errors" :control="FormSelect" flag-kind="language" :options="optionRows(options.references.languages, 'code')" />
         <JobField v-model="entry.level" :name="`languages.${index}.level`" :label="uiText('jobForm.ui.cefr-proficiency')"
           :errors="errors" :control="FormSelect" :options="languageLevels" />
-        <FormCheckbox v-model="entry.required" :label="uiText('jobForm.ui.required-language')" />
+        <FormCheckbox icon="languages" v-model="entry.required" :label="uiText('jobForm.ui.required-language')" />
         <UiButton icon="remove" variant="ghost" size="sm" @click="form.languages.splice(index, 1)">{{ uiText('jobForm.ui.remove-language') }}</UiButton>
       </div>
       <UiButton icon="add" class="justify-self-start" variant="secondary" :disabled="form.languages.length >= 20"

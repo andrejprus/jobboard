@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import api from '@/api/client';
+import { employerApi } from '@/api/employer';
+import { audienceEmployerJobsShow, audiencePublicJobDiscoveryShow, sanctumCsrfCookie } from '@/generated/apiRoutes';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
 
@@ -40,6 +42,16 @@ describe('services/api', () => {
         expect(String(config.headers['Content-Type'] ?? '')).not.toContain('application/json');
         expect(config.url).toBe('/jobs/1/apply');
         expect(config.baseURL).toBe('/api');
+    });
+
+    it('resolves named API paths in cabinet requests and download links', async () => {
+        const config = await capture((adapter) => employerApi.get(audienceEmployerJobsShow(15), {
+            params: { company_id: 7 }, cache: false, adapter,
+        }));
+        expect(api.getUri(config)).toBe('/api/v1/employer/jobs/15?company_id=7');
+        const discovery = audiencePublicJobDiscoveryShow('categories', 'R&D / C++');
+        expect(api.getUri({ url: discovery })).toBe('/api/v1/public/job-discovery/categories/R%26D%20%2F%20C%2B%2B');
+        expect(api.getUri({ url: sanctumCsrfCookie(), baseURL: '' })).toBe('/sanctum/csrf-cookie');
     });
 
     it('sends plain objects as JSON', async () => {

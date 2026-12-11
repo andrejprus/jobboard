@@ -46,7 +46,7 @@ const probationLimit = () => props.options.probation_limits?.[props.form.conditi
       <JobField v-model="form.conditions.probation_period_unit" name="conditions.probation_period_unit"
         :label="uiText('jobForm.fields.probationUnit')" :control="FormSelect"
         :options="enumRows(Object.keys(options.probation_limits ?? {}), uiText)" :errors="errors" />
-      <FormCheckbox :model-value="Boolean(form.conditions.business_travel_required)" :label="uiText('jobForm.fields.businessTravel')" @update:model-value="updateTravel" />
+      <FormCheckbox icon="map" :model-value="Boolean(form.conditions.business_travel_required)" :label="uiText('jobForm.fields.businessTravel')" @update:model-value="updateTravel" />
       <JobField v-if="form.conditions.business_travel_required" v-model="form.conditions.travel_percent" name="conditions.travel_percent" :label="uiText('jobForm.ui.travel-requirement')"
         :control="FormNumberInput" :min="0" :max="100" :step="1" :errors="errors" />
     </div>

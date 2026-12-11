@@ -1,4 +1,5 @@
 <script setup>
+import UiForm from '@/components/forms/UiForm.vue';
 import { CompanyDocumentVisibility, CompanyMediaType } from '@/generated/enums';
 import { computed, nextTick, reactive, ref } from 'vue';
 import { removeCompanyImage, uploadCompanyImage } from '@/modules/companies/api';
@@ -173,7 +174,7 @@ async function remove() {
 <template>
   <div class="grid gap-4 lg:grid-cols-3">
     <div v-for="{ type, label, limit } in sections" :key="type" class="min-w-0 space-y-3">
-      <FormField :id="`company-upload-${type}`" :label="t(label)" :error="errors[type]"
+      <FormField icon="file" :id="`company-upload-${type}`" :label="t(label)" :error="errors[type]"
         :description="t('company.editor.imageTypes', undefined, { size: limit })">
         <FormImageUpload v-model="files[type]" :disabled="disabled || Boolean(active)" accept="image/jpeg,image/png,image/webp"
           :max-size="limit * 1024 * 1024" @ready="upload(type)" />
@@ -191,7 +192,7 @@ async function remove() {
             <UiButton variant="secondary" icon="edit" :disabled="disabled || Boolean(active)" @click="editMetadata(item)">
               {{ t('company.media.edit') }}
             </UiButton>
-            <UiButton variant="secondary" :disabled="disabled || Boolean(active)" :loading="active === item.id && Boolean(removal)"
+            <UiButton icon="delete" variant="secondary" :disabled="disabled || Boolean(active)" :loading="active === item.id && Boolean(removal)"
               :loading-label="t('common.ui.loading')" :aria-label="t('common.ui.remove') + ' ' + t(label) + ' ' + (index + 1)"
               @click="confirmRemoval($event, item, label, index)">{{ t('common.ui.remove') }}</UiButton>
           </div>
@@ -200,12 +201,12 @@ async function remove() {
     </div>
   </div>
   <UiModal v-if="edited" open :title="t('company.media.edit')" size="lg" :busy="Boolean(active)" @update:open="!active && (edited = null)">
-    <form class="grid items-start gap-4 sm:grid-cols-2" @submit.prevent.stop="saveMetadata">
+    <UiForm class="grid items-start gap-4 sm:grid-cols-2" @submit.stop="saveMetadata">
       <FormErrorSummary :errors="metadataErrors" class="sm:col-span-2" />
-      <FormField id="media-metadata-locale" :label="t('company.media.translation_language')" class="sm:col-span-2">
+      <FormField icon="languages" id="media-metadata-locale" :label="t('company.media.translation_language')" class="sm:col-span-2">
         <FormSelect v-model="editLocale" :options="locales" :clearable="false" :disabled="Boolean(active)" />
       </FormField>
-      <FormField v-for="{ field, max } in textFields" :key="field" :id="`media-metadata-${field}`"
+      <FormField icon="document" v-for="{ field, max } in textFields" :key="field" :id="`media-metadata-${field}`"
         :label="t(`company.media.${field}`)" :error="sourceError(field)" :class="{ 'sm:col-span-2': field === 'description' }">
         <FormTextarea v-if="field === 'description'" :model-value="editingText[field] ?? ''" :maxlength="max" :disabled="Boolean(active)"
           @update:model-value="changeText(field, $event)" />
@@ -213,30 +214,30 @@ async function remove() {
           @update:model-value="changeText(field, $event)" />
       </FormField>
       <template v-if="!editLocale">
-        <FormField id="media-metadata-visibility" :label="t('company.media.visibility')" :error="metadataErrors.visibility">
+        <FormField icon="view" id="media-metadata-visibility" :label="t('company.media.visibility')" :error="metadataErrors.visibility">
           <FormSelect v-model="edited.visibility" :options="visibilityOptions" :clearable="false"
             :disabled="edited.type === CompanyMediaType.Logo || Boolean(active)" />
         </FormField>
-        <FormField id="media-metadata-order" :label="t('company.media.sort_order')" :error="metadataErrors.sort_order">
+        <FormField icon="sort" id="media-metadata-order" :label="t('company.media.sort_order')" :error="metadataErrors.sort_order">
           <FormNumberInput v-model="edited.sort_order" min="0" max="10000" step="1" :disabled="Boolean(active)" />
         </FormField>
-        <FormField v-for="field in ['focal_x', 'focal_y']" :key="field" :id="`media-metadata-${field}`"
+        <FormField icon="statistics" v-for="field in ['focal_x', 'focal_y']" :key="field" :id="`media-metadata-${field}`"
           :label="t(`company.media.${field}`)" :error="metadataErrors[field]">
           <FormNumberInput v-model="edited[field]" min="0" max="100" step="0.1" :disabled="Boolean(active)" />
         </FormField>
-        <FormField v-if="offices.length" id="media-metadata-location" :label="t('company.media.location_id')" :error="metadataErrors.location_id">
+        <FormField icon="location" v-if="offices.length" id="media-metadata-location" :label="t('company.media.location_id')" :error="metadataErrors.location_id">
           <FormSelect v-model="edited.location_id" :options="relationOptions(offices)" :placeholder="t('candidate.ui.choose')" :empty-value="null" :disabled="Boolean(active)" />
         </FormField>
-        <FormField v-if="departments.length" id="media-metadata-department" :label="t('company.media.department_id')" :error="metadataErrors.department_id">
+        <FormField icon="candidates" v-if="departments.length" id="media-metadata-department" :label="t('company.media.department_id')" :error="metadataErrors.department_id">
           <FormSelect v-model="edited.department_id" :options="relationOptions(departments)" :placeholder="t('candidate.ui.choose')" :empty-value="null" :disabled="Boolean(active)" />
         </FormField>
       </template>
       <FormError v-if="metadataError" :messages="metadataError" class="sm:col-span-2" />
       <div class="flex flex-wrap justify-end gap-2 sm:col-span-2">
-        <UiButton variant="secondary" :disabled="Boolean(active)" @click="edited = null">{{ t('editor.cancel') }}</UiButton>
+        <UiButton icon="close" variant="secondary" :disabled="Boolean(active)" @click="edited = null">{{ t('editor.cancel') }}</UiButton>
         <UiButton type="submit" icon="save" :loading="Boolean(active)">{{ t('company.media.save') }}</UiButton>
       </div>
-    </form>
+    </UiForm>
   </UiModal>
   <UiConfirmDialog v-if="removal" open :title="t('employer.ui.delete')" :description="removal.description"
       :confirm-label="t('employer.ui.delete')" :loading="active === removal.item.id" :disabled="disabled" :close-on-confirm="false"

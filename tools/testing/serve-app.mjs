@@ -33,7 +33,7 @@ try {
     run(php, ['tools/testing/seed-browser.php']);
     // Test builds write to independent fixture directories and can overlap with the workspace build.
     run(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--bypass-lock', '--outDir', path.join(fixture, 'public/build')]);
-    for (const file of ['favicon.png', 'manifest.webmanifest', 'service-worker.js']) {
+    for (const file of ['favicon.png', 'service-worker.js']) {
         copyFileSync(path.join(root, 'public', file), path.join(fixture, 'public', file));
     }
     for (const directory of ['pwa', 'maps']) {

@@ -141,7 +141,18 @@ test('a failed directory request can be retried and an absent record returns 404
 test('active locales render the public catalog in their own language on a narrow screen', { tag: '@public-locale-sweep' }, async ({ page }) => {
     await checkPublicLocales(page, '/job-categories', 'jobs.discovery.categories', async (page) => {
         const catalog = page.locator('main#main');
-        await expect(catalog.locator('a[href^="/job-categories/categories/"]').first()).toBeVisible();
+        const branches = catalog.locator('a.ui-surface[href^="/job-categories/categories/"]');
+        await expect(branches.first()).toBeVisible();
+        const offsets = await branches.evaluateAll((links) => links.map((link) => {
+            const title = link.querySelector('.font-semibold');
+            const row = title.parentElement.parentElement;
+            const top = title.getBoundingClientRect().top;
+            return [row.firstElementChild, row.lastElementChild].map((icon) => Math.abs(icon.getBoundingClientRect().top - top));
+        }));
+        for (const [leading, trailing] of offsets) {
+            expect(leading).toBeLessThanOrEqual(1);
+            expect(trailing).toBeLessThanOrEqual(1);
+        }
         await expect(catalog.locator(escoNoticeLink)).toHaveCount(0);
     }, { localeInUrl: true });
 });

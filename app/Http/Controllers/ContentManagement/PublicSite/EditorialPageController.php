@@ -13,7 +13,7 @@ final class EditorialPageController
     public function __invoke(PublicPageRequest $request, PublicEditorial $editorial, PublicPage $seo, string $collection, ?string $slug = null): Response
     {
         $locale = app()->getLocale();
-        $path = '/'.$collection;
+        $path = route('web.public.editorial', compact('collection'), absolute: false);
         $title = __('seo.editorial.'.$collection);
         $descriptions = __('seo.editorial.description', ['section' => $title]);
         $query = $editorial->published($collection);
@@ -45,7 +45,7 @@ final class EditorialPageController
 
         $articlePath = $editorial->url($collection, $article->slug);
         $breadcrumbs = [
-            ['title' => __('seo.pages.home_title'), 'url' => $seo->localizedUrl('/', $locale)],
+            ['title' => __('seo.pages.home_link'), 'url' => $seo->localizedUrl(route('web.public.home', absolute: false), $locale)],
             ['title' => $title, 'url' => $seo->localizedUrl($path, $locale)],
             ['title' => $article->title, 'url' => $seo->localizedUrl($articlePath, $locale)],
         ];

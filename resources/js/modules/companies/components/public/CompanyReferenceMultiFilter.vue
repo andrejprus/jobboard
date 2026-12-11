@@ -18,7 +18,7 @@ const { options, loading, error: unavailable } = useReferenceOptions(() => props
 
 <template>
     <div class="space-y-2">
-        <FormField v-if="allowSearch" :id="'company-filter-search-' + name" :label="t('common.ui.search') + ' · ' + label">
+        <FormField icon="search" v-if="allowSearch" :id="'company-filter-search-' + name" :label="t('common.fields.search') + ' · ' + label">
             <FormInput v-model="term" maxlength="80" />
         </FormField>
         <FormField :id="'company-filter-' + name" :label="label" :name="name"

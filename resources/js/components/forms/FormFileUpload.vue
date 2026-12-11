@@ -143,7 +143,7 @@ function drop(event) {
     <div class="form-stack" :class="{ 'form-file-drop': dropzone }" :data-dragging="dragging || undefined"
         @dragover="drag" @dragleave="leave" @drop="drop">
         <p v-if="dropzone" :id="`${id}-drop-hint`" class="form-description">{{ uiText('components.files.dropHint') }}</p>
-        <InputGroup>
+        <InputGroup :icon="picker ? undefined : icon ?? 'attachment'">
             <input ref="input" v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-file-error` : undefined, describedBy: dropzone ? `${id}-drop-hint` : undefined }) }"
                 type="file" :class="picker && $slots.trigger ? 'peer sr-only' : 'form-control form-file'" :disabled="locked"
                 :required="!picker && required && !chosen.length && !readonly"

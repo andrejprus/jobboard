@@ -51,7 +51,7 @@ export const gates = {
             'tests/Feature/Cabinets/Candidate/CareerWorkflowTest.php', 'tests/Feature/Cabinets/Employer/CompanyOperationsTest.php'),
     ],
     localization: [...enumChecks, ...translationChecks],
-    design: [npm('build-storybook'), [process.execPath, 'tools/testing/check-storybook.mjs']],
+    design: [npm('check:styles'), npm('test:component')],
     browser: [npm('test:e2e')],
     compatibility: ['firefox', 'webkit', 'desktop', 'tablet', 'mobile'].map((projectName) =>
         npm('test:e2e', '--', 'tests/e2e/execution-smoke.spec.js', '--project=' + projectName, '--output=test-results/compatibility/' + projectName)),
@@ -63,7 +63,7 @@ export const gates = {
     'structured-data': [phpTest('tests/Feature/Jobs/JobPostingSeoTest.php', 'tests/Feature/Seo/SeoPlatformTest.php')],
     performance: [phpTest('tests/Feature/ApiPerformance', 'tests/Feature/Performance'), npm('measure:browser'), npm('measure:lighthouse')],
     documentation: [npm('execution:inventory', '--', '--check'), npm('check:changelog'), [process.execPath, 'tools/execution/check-docs.mjs']],
-    git: [['git', 'diff', '--check'], ['git', 'diff', '--cached', '--check']],
+    git: [[process.execPath, 'tools/execution/repository-policy.mjs'], ['git', 'diff', '--check'], ['git', 'diff', '--cached', '--check']],
     validation: [['composer', 'validation:check']],
     enums: enumChecks,
     translations: translationChecks,

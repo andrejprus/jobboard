@@ -31,6 +31,7 @@ return [
     ],
     'pages' => [
         'breadcrumbs' => 'Ścieżka nawigacji',
+        'home_link' => 'Strona główna',
         'home_title' => 'Znajdź nową pracę',
         'home_description' => 'Przeglądaj oferty pracy i profile pracodawców według zawodu lub lokalizacji.',
         'jobs_title' => 'Otwarte oferty pracy',
@@ -53,7 +54,7 @@ return [
         'related_categories' => 'Powiązane kategorie pracy',
         'related_professions' => 'Powiązane zawody',
         'related_locations' => 'Powiązane lokalizacje',
-        'salary_summary' => 'Mediana oferowanych wynagrodzeń',
+        'salary_summary' => 'Mediany dolnych i górnych granic widełek płacowych',
         'salary_sample' => 'Liczba porównywalnych ofert – :count',
         'remote' => [
             'title' => 'Praca zdalna',

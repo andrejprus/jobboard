@@ -1,4 +1,9 @@
 <script setup>
+import { pagePath } from '../../../router/pagePath.ts';
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { ApplicationStatusPipeline } from '@/generated/enums';
 import { loadRecruitmentPipeline, replacePipelineStages } from '@/modules/recruitment/api';
@@ -46,8 +51,8 @@ const { data, meta, loading, refreshing, stale, error, errorState, load, refresh
     locale: () => language.current,
     filters: () => ({ page: page.value, job_id: job.value || undefined }),
 });
-const { data: jobs } = useWorkspaceData('/jobs', { filters: () => ({ per_page: 50 }) });
-const preview = useWorkspaceData(() => selectedApplication.value ? `/applications/${selectedApplication.value.id}` : null, {
+const { data: jobs } = useWorkspaceData(apiRoutes.audienceEmployerJobsIndex(), { filters: () => ({ per_page: 50 }) });
+const preview = useWorkspaceData(() => selectedApplication.value ? apiRoutes.audienceEmployerApplicationsShow(selectedApplication.value.id) : null, {
     request: (options) => selectedApplication.value ? loadEmployerApplication(selectedApplication.value.id, options) : Promise.resolve({ data: null }),
     locale: () => language.current,
 });
@@ -129,34 +134,34 @@ const statusOptions = computed(() => ApplicationStatusPipeline.map(value => ({ v
   </PageHeader>
   <WorkspaceStatus layout="cards" :loading="loading" :refreshing="refreshing" :stale="stale" :error="error" :error-state="errorState" @retry="refresh">
     <OperationNotice class="mb-4" :notice="notice" :problem="problem" />
-    <form v-if="editing" id="pipeline-stage-editor" :class="panel" class="mb-5 space-y-4" @submit.prevent="saveStages">
-      <h2 ref="editorHeading" tabindex="-1" class="text-section-title font-semibold">{{ uiText('employer.ui.company-stages') }}</h2>
+    <UiForm v-if="editing" id="pipeline-stage-editor" :class="panel" class="mb-5 space-y-4" @submit="saveStages">
+      <UiHeading as="h2" :ref="el => { editorHeading = el && '$el' in el ? el.$el : null }" tabindex="-1" class="text-section-title font-semibold">{{ uiText('employer.ui.company-stages') }}</UiHeading>
       <ul class="space-y-3">
         <li v-for="(stage, index) in stageDraft" :key="index" class="grid gap-2 rounded-lg border border-subtle p-3 lg:layout-stage-fields">
-          <FormField :label="uiText('employer.ui.stage-key')" required>
+          <FormField icon="category" :label="uiText('employer.ui.stage-key')" required>
             <FormInput v-model="stage.key" pattern="[a-z][a-z0-9-]*" maxlength="40" :clearable="false" />
           </FormField>
-          <FormField :label="uiText('employer.ui.display-name')" required>
+          <FormField icon="edit" :label="uiText('employer.ui.display-name')" required>
             <FormInput v-model="stage.name" maxlength="60" :clearable="false" />
           </FormField>
-          <FormField :label="uiText('employer.ui.candidate-status')">
+          <FormField icon="profile" :label="uiText('employer.ui.candidate-status')">
             <FormSelect v-model="stage.public_status" :options="statusOptions" :placeholder="uiText('employer.ui.keep-previous-status')" :empty-value="null" />
           </FormField>
           <div class="self-end flex flex-wrap gap-1">
-            <UiButton variant="secondary" size="sm" :disabled="index === 0" @click="reorder(index, -1)">{{ uiText('employer.ui.up') }}</UiButton>
-            <UiButton variant="secondary" size="sm" :disabled="index === stageDraft.length - 1" @click="reorder(index, 1)">{{ uiText('employer.ui.down') }}</UiButton>
+            <UiButton icon="trend-up" variant="secondary" size="sm" :disabled="index === 0" @click="reorder(index, -1)">{{ uiText('employer.ui.up') }}</UiButton>
+            <UiButton icon="trend-down" variant="secondary" size="sm" :disabled="index === stageDraft.length - 1" @click="reorder(index, 1)">{{ uiText('employer.ui.down') }}</UiButton>
             <UiButton icon="delete" variant="secondary" size="sm" :disabled="stageDraft.length <= 2" @click="removeStage(index)">{{ uiText('common.ui.remove') }}</UiButton>
           </div>
         </li>
       </ul>
       <div class="flex flex-wrap gap-2">
-        <UiButton variant="secondary" :disabled="stageDraft.length >= 20" @click="addStage">{{ uiText('employer.ui.add-stage') }}</UiButton>
-        <UiButton type="submit" :loading="saving" :disabled="loading || stale">{{ uiText('employer.ui.save-stages') }}</UiButton>
+        <UiButton icon="add" variant="secondary" :disabled="stageDraft.length >= 20" @click="addStage">{{ uiText('employer.ui.add-stage') }}</UiButton>
+        <UiButton icon="save" type="submit" :loading="saving" :disabled="loading || stale">{{ uiText('employer.ui.save-stages') }}</UiButton>
       </div>
-    </form>
+    </UiForm>
 
     <div :class="panel" class="mb-4">
-      <FormField id="pipeline-vacancy" class="max-w-sm" :label="uiText('common.ui.vacancy')">
+      <FormField icon="jobs" id="pipeline-vacancy" class="max-w-sm" :label="uiText('common.ui.vacancy')">
         <FormSelect v-model="job" :options="(jobs ?? []).map(({ id, title }) => ({ value: String(id), label: title }))"
           :placeholder="uiText('employer.ui.all-vacancies')" />
       </FormField>
@@ -171,11 +176,11 @@ const statusOptions = computed(() => ApplicationStatusPipeline.map(value => ({ v
     <WorkspaceStatus layout="detail" :loading="preview.loading.value" :error="preview.error.value" :error-state="preview.errorState.value" @retry="preview.load">
       <div v-if="preview.data.value" class="space-y-3">
         <ApplicationStageBadge :name="preview.data.value.current_stage.name" :status-key="preview.data.value.current_stage.status_key" />
-        <ApplicationReviewEvidence :application="preview.data.value" :resume-url="endpoint(`/applications/${selectedApplication.id}/resume`, params)"
-          :calendar="scoped('/employer/calendar', { application_id: selectedApplication.id })" />
+        <ApplicationReviewEvidence :application="preview.data.value" :resume-url="endpoint(apiRoutes.audienceEmployerApplicationResume(selectedApplication.id), params)"
+          :calendar="scoped(pagePath('employer.calendar'), { application_id: selectedApplication.id })" />
         <ApplicationReviewHistory :application="preview.data.value" />
         <section v-if="preview.data.value.notes.length" :class="panel" class="min-w-0 wrap-anywhere">
-          <h3 class="font-semibold">{{ uiText('employer.ui.internal-notes') }}</h3>
+          <UiHeading as="h3" class="font-semibold">{{ uiText('employer.ui.internal-notes') }}</UiHeading>
           <ul class="mt-2 divide-y divide-subtle">
             <li v-for="entry in preview.data.value.notes" :key="entry.id" class="py-2 text-sm">
               <div v-if="entry.author" class="mb-1 flex items-center gap-2">
@@ -190,7 +195,7 @@ const statusOptions = computed(() => ApplicationStatusPipeline.map(value => ({ v
       </div>
     </WorkspaceStatus>
     <template #footer>
-      <UiButton :to="scoped(`/employer/applications/${selectedApplication.id}`)">{{ uiText('common.ui.application-details') }}</UiButton>
+      <UiButton icon="resume" :to="scoped(pagePath('employer.applications.show', { id: selectedApplication.id }))">{{ uiText('common.ui.application-details') }}</UiButton>
     </template>
   </UiDrawer>
 </template>

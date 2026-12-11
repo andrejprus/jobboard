@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiForm from '@/components/forms/UiForm.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { computed, ref, watch } from 'vue';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
@@ -52,22 +54,22 @@ const { mutate, error: saveError, isSuccess: saved, isPending: saving, reset } =
         <StateBlock v-if="loading && !draft" state="loading" />
         <StateBlock v-else-if="loadError && !draft" state="error" :message="errorMessage(loadError, t('errors.sectionLoadFailed'))"
             :action-label="t('common.retry')" @action="refetch()" />
-        <form v-else-if="draft" class="space-y-4" @submit.prevent="mutate({ key: queryKey, preferences: draft })">
+        <UiForm v-else-if="draft" class="space-y-4" @submit="mutate({ key: queryKey, preferences: draft })">
             <fieldset :disabled="saving" class="min-w-0 space-y-2" @change="reset()">
-                <legend class="font-semibold text-strong">{{ t('notifications.preferences.inApp') }}</legend>
+                <legend class="font-semibold text-strong"><UiIcon name="category" class="me-1" decorative /> {{ t('notifications.preferences.inApp') }}</legend>
                 <p class="text-sm text-secondary">{{ t('notifications.preferences.inAppHint') }}</p>
                 <div class="grid gap-2 sm:grid-cols-2">
-                    <FormCheckbox v-for="category in categories" :key="category" v-model="draft.in_app[category]"
+                    <FormCheckbox icon="notifications" v-for="category in categories" :key="category" v-model="draft.in_app[category]"
                         :label="t(notificationCategories[category].label)" />
                 </div>
             </fieldset>
             <fieldset v-if="Object.hasOwn(draft.email, 'applications')" :disabled="saving" class="space-y-2" @change="reset()">
-                <legend class="font-semibold text-strong">{{ t('common.ui.email') }}</legend>
-                <FormCheckbox v-model="draft.email.applications" :label="t('employer.settings.applicationEmails')" />
+                <legend class="font-semibold text-strong"><UiIcon name="email" class="me-1" decorative /> {{ t('common.ui.email') }}</legend>
+                <FormCheckbox icon="email" v-model="draft.email.applications" :label="t('employer.settings.applicationEmails')" />
             </fieldset>
             <p v-if="saveError" role="alert" class="text-sm text-danger">{{ errorMessage(saveError, t('errors.saveFailed')) }}</p>
             <p v-if="saved" role="status" class="text-sm text-success">{{ t('candidate.settings.notificationsSaved') }}</p>
-            <UiButton type="submit" :loading="saving">{{ t('settings.ui.save-notifications') }}</UiButton>
-        </form>
+            <UiButton icon="save" type="submit" :loading="saving">{{ t('settings.ui.save-notifications') }}</UiButton>
+        </UiForm>
     </UiCard>
 </template>

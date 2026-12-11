@@ -1,4 +1,6 @@
 <script setup>
+import UiForm from '@/components/forms/UiForm.vue';
+import { fieldIcon } from '@/components/forms/fieldIcons';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
@@ -113,31 +115,31 @@ const { text: uiText } = useLanguageStore();
     <PageHeader :title="copy.pages.settings.title" :description="copy.pages.settings.description" />
     <StateBlock v-if="loading" state="loading" />
     <StateBlock v-else-if="error && !loaded" state="error" :message="error" :action-label="uiText('admin.ui.reload-settings')" @action="load" />
-    <form v-else class="space-y-5" @submit.prevent="save">
+    <UiForm v-else class="space-y-5" @submit="save">
       <FormErrorSummary :errors="errors" focus-on-error />
       <SettingsSection :title="uiText('admin.ui.platform-settings')">
         <div class="grid gap-4 md:grid-cols-2">
           <FormField name="registration_enabled" :error="errors.registration_enabled">
-            <FormCheckbox v-model="values.registration_enabled" :label="uiText('admin.ui.allow-new-registrations')" />
+            <FormCheckbox icon="register" v-model="values.registration_enabled" :label="uiText('admin.ui.allow-new-registrations')" />
           </FormField>
-          <FormField :label="uiText('admin.settings.vacancyLimit')" name="max_active_jobs_per_employer"
+          <FormField icon="jobs" :label="uiText('admin.settings.vacancyLimit')" name="max_active_jobs_per_employer"
             :description="uiText('admin.settings.unlimitedLimit')" :error="errors.max_active_jobs_per_employer" required>
             <FormInput v-model.number="values.max_active_jobs_per_employer" type="number" min="0" max="10000" :clearable="false" />
           </FormField>
-          <FormField v-if="headlineBounds" :label="uiText('admin.settings.headlineLimit')" name="candidate_headline_max"
+          <FormField icon="statistics" v-if="headlineBounds" :label="uiText('admin.settings.headlineLimit')" name="candidate_headline_max"
             :error="errors.candidate_headline_max" required>
             <FormInput v-model.number="values.candidate_headline_max" type="number" :min="headlineBounds.min"
               :max="headlineBounds.max" :clearable="false" />
           </FormField>
-          <FormField :label="uiText('admin.settings.headlineLabel')" name="candidate_headline_label"
+          <FormField icon="document" :label="uiText('admin.settings.headlineLabel')" name="candidate_headline_label"
             :error="errors.candidate_headline_label" required>
             <FormSelect v-model="values.candidate_headline_label" :options="Object.entries(professionalProfileForm.headline_labels)
               .map(([value, key]) => ({ value, label: uiText(key) }))" />
           </FormField>
           <FormField name="candidate_headline_clearable" :error="errors.candidate_headline_clearable">
-            <FormCheckbox v-model="values.candidate_headline_clearable" :label="uiText('admin.settings.headlineClearable')" />
+            <FormCheckbox icon="close" v-model="values.candidate_headline_clearable" :label="uiText('admin.settings.headlineClearable')" />
           </FormField>
-          <FormField class="md:col-span-2" :label="uiText('admin.ui.maintenance-banner')" name="maintenance_banner" :error="errors.maintenance_banner">
+          <FormField icon="document" class="md:col-span-2" :label="uiText('admin.ui.maintenance-banner')" name="maintenance_banner" :error="errors.maintenance_banner">
             <FormTextarea v-model="values.maintenance_banner" maxlength="500" rows="3" />
           </FormField>
         </div>
@@ -159,7 +161,7 @@ const { text: uiText } = useLanguageStore();
         </div>
         <div class="grid gap-x-4 border-t border-subtle pt-2 md:grid-cols-2">
           <FormField v-for="key in platformUiSwitches" :key="key" :name="key" :error="errors[key]">
-            <FormCheckbox v-model="values[key]" :label="uiText(switchLabels[key])" />
+            <FormCheckbox :icon="fieldIcon(key)" v-model="values[key]" :label="uiText(switchLabels[key])" />
           </FormField>
         </div>
       </SettingsSection>
@@ -172,10 +174,10 @@ const { text: uiText } = useLanguageStore();
           <p v-if="error" role="alert" class="text-sm text-danger">{{ error }}</p>
           <p v-if="saved" role="status" class="text-sm text-success">{{ uiText('admin.ui.settings-saved') }}</p>
         </div>
-        <UiButton v-if="conflict" variant="secondary" @click="load">{{ uiText('admin.ui.reload-settings') }}</UiButton>
-        <UiButton v-else :loading="busy" type="submit">{{ uiText('common.ui.save-settings') }}</UiButton>
+        <UiButton icon="refresh" v-if="conflict" variant="secondary" @click="load">{{ uiText('admin.ui.reload-settings') }}</UiButton>
+        <UiButton icon="save" v-else :loading="busy" type="submit">{{ uiText('common.ui.save-settings') }}</UiButton>
       </div>
-    </form>
+    </UiForm>
     <SystemDatasetStatusPanel v-if="loaded" />
   </section>
 </template>

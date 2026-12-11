@@ -21,7 +21,7 @@ from urllib.request import Request, urlopen
 from uuid import uuid4
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from deployment_data import collect_data, sync_data
+from deployment_data import collect_data, migrate_release, release_migrations, sync_data
 
 
 PROJECT = Path(__file__).resolve().parents[2]
@@ -60,17 +60,25 @@ APP_FILES = frozenset((
     'artisan', 'composer.json', 'composer.lock', 'bootstrap/app.php',
     'bootstrap/providers.php',
 ))
-STATIC_FILES = frozenset((
+PREVIOUS_STATIC_FILES = frozenset((
     'pwa/icon-512.png', 'pwa/jobboard-share.png', 'pwa/medeo.css', 'pwa/fonts/OFL.txt', 'pwa/fonts/MedeoSans.woff2',
     'pwa/fonts/MedeoSans-Italic.woff2', 'pwa/fonts/MedeoMono.woff2',
     'maps/world.webp', 'maps/vilnius.webp', 'maps/kaunas.webp', 'maps/klaipeda.webp',
     'maps/siauliai.webp', 'maps/panevezys.webp',
 ))
+STATIC_FILES = PREVIOUS_STATIC_FILES | {
+    'service-worker.js', 'pwa/icon-192.png', 'pwa/icon-maskable-512.png', 'pwa/apple-touch-icon.png',
+    'pwa/offline.css', 'pwa/offline.js',
+}
 WEB_FILES = STATIC_FILES | {'.htaccess', 'index.php', 'favicon.png', 'robots.txt'}
+PREVIOUS_STATIC_RULES = IMAGE_DIRECT_RULES.replace(
+    br'pwa/(?:jobboard-share|icon-512)\.png',
+    '|'.join(re.escape(path) for path in sorted(PREVIOUS_STATIC_FILES)).encode(),
+)
 DIRECT_RULES = IMAGE_DIRECT_RULES.replace(
     br'pwa/(?:jobboard-share|icon-512)\.png',
     '|'.join(re.escape(path) for path in sorted(STATIC_FILES)).encode(),
-)
+).replace(br'^robots\.txt$ index.php', br'^(?:robots\.txt|manifest\.webmanifest)$ index.php')
 # Existing remote manifests may still own this retired file. Accept it only for cleanup.
 RETIRED_FILES = frozenset(('jobboard/docs/api-contracts/openapi.json',))
 REQUIRED_FILES = frozenset((
@@ -328,7 +336,7 @@ def make_plan(remote, files, web_root=False):
 
 def public_router_status(remote):
     content = remote.read_file('.htaccess', limit=64 * 1024)
-    if content not in (None, DIRECT_RULES, IMAGE_DIRECT_RULES, PREVIOUS_DIRECT_RULES, LEGACY_DIRECT_RULES):
+    if content not in (None, DIRECT_RULES, PREVIOUS_STATIC_RULES, IMAGE_DIRECT_RULES, PREVIOUS_DIRECT_RULES, LEGACY_DIRECT_RULES):
         raise ValueError('В веб-корне уже есть собственные правила Apache. Согласуйте их перед публикацией.')
     return content
 
@@ -512,8 +520,6 @@ def publish(remote, files, plan, bundle_url=None):
             remote.delete(path)
         except ftplib.all_errors as error:
             raise ValueError(f'Не удалось удалить {path}. {error}') from error
-    if uploads or obsolete or pending:
-        remote.write_state({path: file.digest for path, file in files.items()}, set())
 
 
 def initialize_site(remote, release, url):
@@ -526,8 +532,13 @@ def initialize_site(remote, release, url):
 
     print('Готовлю конфигурацию и чистую SQLite для первого запуска.')
     key = 'base64:' + b64encode(token_bytes(32)).decode()
+    # Resolve the same Laravel configuration as the site without copying local settings.
+    app_name = subprocess.run([
+        'php', '-r', "require 'vendor/autoload.php'; $app = require 'bootstrap/app.php'; "
+        "$app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap(); echo config('app.name');",
+    ], cwd=PROJECT, check=True, stdout=subprocess.PIPE, text=True).stdout
     config = {
-        'APP_NAME': '"Job Board"', 'APP_ENV': 'production', 'APP_KEY': key, 'APP_DEBUG': 'false',
+        'APP_NAME': app_name, 'APP_ENV': 'production', 'APP_KEY': key, 'APP_DEBUG': 'false',
         'APP_URL': url, 'FRONTEND_URL': url, 'APP_LOCALE': 'en', 'APP_FALLBACK_LOCALE': 'en',
         'DB_CONNECTION': 'sqlite', 'SESSION_DRIVER': 'database', 'SESSION_SECURE_COOKIE': 'true',
         'SESSION_ENCRYPT': 'true', 'SANCTUM_STATEFUL_DOMAINS': urlsplit(url).netloc,
@@ -541,6 +552,7 @@ def initialize_site(remote, release, url):
         environment.update({**config, 'DB_DATABASE': str(database), 'DB_URL': '', 'APP_CONFIG_CACHE': str(data / 'config.php')})
         for command in (('migrate', '--force'), ('db:seed', '--class=SystemSeeder', '--force')):
             subprocess.run(['php', 'artisan', *command], cwd=release / 'jobboard', env=environment, check=True)
+        config['APP_NAME'] = json.dumps(app_name, ensure_ascii=False).replace('$', r'\$')
         encoded = ''.join(f'{name}={value}\n' for name, value in config.items()).encode()
         remote.put_bytes(settings_path, encoded)
         try:
@@ -587,6 +599,9 @@ def run(ftp, directory, release, args):
 
     print('Проверяю состав выпуска и вычисляю контрольные суммы.')
     files = release_files(release)
+    inventory = release_migrations(release) if args.migrate else None
+    if inventory:
+        print(f'Для сверки и применения подготовлены миграции выпуска: {inventory[0]}.')
     ftp.cwd(directory)
     print(f'Проверяю файлы в каталоге сервера {ftp.pwd()}.')
     remote = Remote(ftp, direct=bool(args.web_root))
@@ -594,7 +609,7 @@ def run(ftp, directory, release, args):
     if args.web_root:
         del files['public_html/.htaccess']
     plan = make_plan(remote, files, args.web_root)
-    _, _, uploads, obsolete = plan
+    _, pending, uploads, obsolete = plan
     mib = sum(files[path].size for path in uploads) / (1024 * 1024)
     print(f'К загрузке {len(uploads)} файлов ({mib:.1f} МиБ). К удалению {len(obsolete)} файлов.')
     for path in obsolete:
@@ -617,6 +632,10 @@ def run(ftp, directory, release, args):
         if args.initialize:
             initialize_site(remote, release, args.web_root)
         publish(remote, files, plan, bundle_url)
+        if args.migrate:
+            migrate_release(remote, args.web_root, inventory)
+        if uploads or obsolete or pending:
+            remote.write_state({path: file.digest for path, file in files.items()}, set())
         if args.merge_data:
             sync_data(remote, PROJECT, args.web_root, args.data_source)
     print(f'Публикация завершена. Загружено {len(uploads)} файлов, удалено {len(obsolete)}.')
@@ -631,11 +650,14 @@ def main():
     parser.add_argument('--release-dir', type=Path, help='использовать готовый каталог выпуска')
     parser.add_argument('--web-root', metavar='HTTPS_URL', help='публиковать через FTP-аккаунт с корнем в веб-каталоге Apache')
     parser.add_argument('--initialize', action='store_true', help='создать настройки и новую SQLite для первого запуска')
+    parser.add_argument('--migrate', action='store_true', help='применить только миграции выпуска в существующей базе сервера')
     parser.add_argument('--merge-data', action='store_true', help='объединить локальные записи с данными сервера после загрузки кода')
     parser.add_argument('--data-only', action='store_true', help='объединить данные без публикации кода')
     args = parser.parse_args()
     password = None
     try:
+        if args.migrate and (not args.web_root or args.initialize or args.merge_data or args.data_only):
+            raise ValueError('Для --migrate нужен --web-root без --initialize, --merge-data и --data-only.')
         if args.initialize and not args.web_root:
             raise ValueError('Для --initialize укажите также --web-root.')
         if (args.merge_data or args.data_only) and not args.web_root:

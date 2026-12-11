@@ -1,4 +1,5 @@
 import { createI18n } from 'vue-i18n/dist/vue-i18n.runtime.esm-bundler.js';
+import { applicationName } from './applicationName';
 import { formatNumber } from './format';
 
 const loaders = import.meta.glob('./locales/*.json', { import: 'default' });
@@ -58,7 +59,7 @@ function vueMessage(message, { rules, categories }, locale) {
             }
         }
         return form.replace(vueParameter, (token, name) => {
-            const value = named(name);
+            const value = name === 'appName' ? applicationName() : named(name);
             return (name === 'count' || name === 'n') && typeof value === 'number' && Number.isFinite(value)
                 ? formatNumber(value, undefined, locale)
                 : String(value ?? token);

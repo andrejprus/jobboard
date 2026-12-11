@@ -1,4 +1,5 @@
 <script setup>
+import UiLink from '@/components/ui/UiLink.vue';
 import { computed, defineAsyncComponent, nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { loadCandidateProfile } from '@/modules/candidate-profile/api';
@@ -84,11 +85,11 @@ watch([() => route.query.focus, busy, current], ([focus, loading, section]) => {
                     <li v-for="(item, section) in sections" :key="section" class="min-w-0">
                         <RouterLink v-slot="{ href, navigate }" custom
                             :to="{ name: 'candidate.profile', query: { section: section === 'identity' ? undefined : section, setup: route.query.setup } }">
-                            <a :href="href" :aria-current="current === section ? 'page' : undefined"
+                            <UiLink :href="href" :aria-current="current === section ? 'page' : undefined"
                                 class="vertical-menu-item workspace-nav-link min-h-11 rounded-md px-3 py-2 text-sm" @click="navigate">
                                 <UiIcon :name="item.icon" size="navigation" />
                                 <span class="min-w-0 wrap-anywhere">{{ t(item.labelKey) }}</span>
-                            </a>
+                            </UiLink>
                         </RouterLink>
                     </li>
                 </ul>

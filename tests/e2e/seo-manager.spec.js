@@ -38,7 +38,7 @@ test('previews metadata, publishes an approved landing and records administrator
     await metadata.getByRole('combobox', { name: 'Content language' }).selectOption('en');
     await metadata.getByRole('textbox', { name: 'Page path', exact: true }).fill('/jobs');
     await metadata.getByRole('textbox', { name: 'Page title', exact: true }).fill('Open engineering roles');
-    await metadata.getByRole('textbox', { name: 'Search description', exact: true }).fill('Compare current engineering jobs and apply through JobBoard.');
+    await metadata.getByRole('textbox', { name: 'Search description', exact: true }).fill('Compare current engineering jobs and apply through Portal Fixture.');
     await metadata.getByRole('button', { name: 'Preview', exact: true }).click();
     await expect(metadata.getByRole('heading', { name: 'Preview' })).toBeVisible();
     await expect(metadata.getByText('Open engineering roles', { exact: true })).toBeVisible();

@@ -21,7 +21,7 @@ final class InformationPageController
         $body = $type === 'about' ? $messages['public.about.body'] : null;
 
         return PublicPage::render([
-            ...$seo->metadata('/'.$type, $title, $description, type: $type),
+            ...$seo->metadata(route('web.public.'.$type, absolute: false), $title, $description, type: $type),
             'publicEntry' => $type === 'about'
                 ? 'resources/js/modules/public/pages/AboutView.vue'
                 : 'resources/js/modules/public/pages/ContactView.vue',
@@ -55,7 +55,7 @@ final class InformationPageController
         }
 
         return PublicPage::render([
-            ...$seo->metadata('/faq', $title, $description, $body !== '' || $questions !== []),
+            ...$seo->metadata(route('web.public.faq', absolute: false), $title, $description, $body !== '' || $questions !== []),
             'publicEntry' => 'resources/js/modules/public/pages/FaqView.vue',
             'publicContent' => ['title' => $title, 'intro' => $description, 'bodyHtml' => $body, 'sections' => $questions],
         ]);

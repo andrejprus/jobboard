@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiForm from '@/components/forms/UiForm.vue';
 import { computed, ref, watch } from 'vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormField from '@/components/forms/FormField.vue';
@@ -38,7 +39,7 @@ const location = computed({
 });
 const label = (name: string) => {
     const keys: Record<string, string> = {
-        q: 'common.ui.search', country_code: 'geography.country', region_id: 'geography.region', city_ids: 'geography.city',
+        q: 'common.fields.search', country_code: 'geography.country', region_id: 'geography.region', city_ids: 'geography.city',
         size: 'company.editor.field.size', verified: 'jobs.search.verifiedCompany', industry_id: 'company.editor.field.industry',
         has_jobs: 'company.directory.hiringOnly',
     };
@@ -67,9 +68,9 @@ function remove(name: keyof CompanyDirectorySelection) {
 </script>
 
 <template>
-    <form class="ui-surface space-y-4 p-4 sm:p-5" :aria-label="t('common.ui.apply-filters')"
-        @submit.prevent="emit('apply', { ...draft })">
-        <FormField id="company-directory-query" name="q" :label="label('q')" :error="errors.q">
+    <UiForm class="ui-surface space-y-4 p-4 sm:p-5" :aria-label="t('common.ui.apply-filters')"
+        @submit="emit('apply', { ...draft })">
+        <FormField icon="search" id="company-directory-query" name="q" :label="label('q')" :error="errors.q">
             <FormSearchActions>
                 <FormSearchInput v-model="draft.q" maxlength="100">
                     <template #prefix><UiIcon name="search" /></template>
@@ -102,8 +103,8 @@ function remove(name: keyof CompanyDirectorySelection) {
             </FormField>
         </div>
         <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <FormCheckbox v-model="draft.verified" :label="label('verified')" />
-            <FormCheckbox v-model="draft.has_jobs" :label="label('has_jobs')" />
+            <FormCheckbox icon="security" v-model="draft.verified" :label="label('verified')" />
+            <FormCheckbox icon="jobs" v-model="draft.has_jobs" :label="label('has_jobs')" />
             <UiButton :icon="advanced ? 'collapse' : 'expand'" variant="secondary"
                 :aria-expanded="advanced" aria-controls="company-directory-advanced" @click="advanced = !advanced">
                 {{ t('company.directory.advanced') }}
@@ -119,5 +120,5 @@ function remove(name: keyof CompanyDirectorySelection) {
                 </UiButton>
             </li>
         </ul>
-    </form>
+    </UiForm>
 </template>

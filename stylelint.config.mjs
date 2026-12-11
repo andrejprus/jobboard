@@ -3,11 +3,11 @@ export default {
     rules: { 'color-no-hex': true, 'color-named': 'never' },
     overrides: [
         {
-            files: ['resources/css/themes/*.css'],
+            files: ['resources/scss/themes/*.scss'],
             rules: { 'color-no-hex': null },
         },
         {
-            files: ['resources/css/app.css', 'resources/css/theme.css', 'resources/css/layouts.css', '.storybook/stories.css'],
+            files: ['resources/scss/_tailwind.scss', 'resources/scss/_theme.scss', 'resources/scss/layouts/_public.scss'],
             rules: { 'scss/at-rule-no-unknown': [true, { ignoreAtRules: ['apply', 'plugin', 'source', 'theme', 'utility', 'variant'] }] },
         },
     ],

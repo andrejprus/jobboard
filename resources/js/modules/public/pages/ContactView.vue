@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiForm from '@/components/forms/UiForm.vue';
 import { nextTick, onScopeDispose, reactive, ref, watch } from 'vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
@@ -101,11 +102,11 @@ async function startAgain() {
           </UiHeading>
           <div v-if="sent" class="space-y-4">
             <UiAlert variant="success" :message="t('public.contact.submitted')" announce />
-            <UiButton ref="sentAction" variant="secondary" @click="startAgain">{{ t('public.ui.send-another-message') }}</UiButton>
+            <UiButton icon="send" ref="sentAction" variant="secondary" @click="startAgain">{{ t('public.ui.send-another-message') }}</UiButton>
           </div>
-          <form v-else ref="formElement" class="space-y-5" :aria-busy="busy || undefined" @submit.prevent="submit">
+          <UiForm v-else :ref="el => { formElement = el && '$el' in el ? el.$el : null }" class="space-y-5" :aria-busy="busy || undefined" @submit="submit">
             <div class="grid items-start gap-5 sm:grid-cols-2">
-              <FormField id="contact-name" name="name" :label="t('common.ui.name')" :error="fields.name" :readonly="busy" required>
+              <FormField icon="profile" id="contact-name" name="name" :label="t('common.ui.name')" :error="fields.name" :readonly="busy" required>
                 <FormInput v-model.trim="form.name" autocomplete="name" maxlength="150" />
               </FormField>
               <FormField id="contact-email" name="email" :label="t('common.email')" :error="fields.email" :readonly="busy" required>
@@ -131,7 +132,7 @@ async function startAgain() {
               }) }}</p>
             </div>
             <div hidden>
-              <FormInput v-model="form.contact_website" autocomplete="off" tabindex="-1" name="contact_website" :clearable="false" />
+              <FormInput icon="link" v-model="form.contact_website" autocomplete="off" tabindex="-1" name="contact_website" :clearable="false" />
             </div>
             <UiAlert v-if="error" variant="danger" :message="error" tabindex="-1" announce />
             <div class="space-y-4 border-t border-subtle pt-4">
@@ -143,14 +144,14 @@ async function startAgain() {
                 </span>
               </p>
               <FormField id="contact-privacy" name="privacy_accepted" :error="fields.privacy_accepted" :readonly="busy" required>
-                <FormCheckbox v-model="form.privacy_accepted" :label="t('public.support.privacyAgreement')" />
+                <FormCheckbox icon="security" v-model="form.privacy_accepted" :label="t('public.support.privacyAgreement')" />
               </FormField>
               <UiButton type="submit" :loading="busy" :loading-label="t('components.loading')" class="w-full sm:w-auto">
                 <template #leading><UiIcon name="email" size="button" /></template>
                 {{ t('common.ui.send-message') }}
               </UiButton>
             </div>
-          </form>
+          </UiForm>
         </div>
       </UiCard>
 

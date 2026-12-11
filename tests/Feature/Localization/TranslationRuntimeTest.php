@@ -118,6 +118,16 @@ final class TranslationRuntimeTest extends TestCase
         $this->getJson('/api/v1/public/translations/de-CH?groups[]=navigation')->assertOk()->assertJsonMissingPath('data.plural_locales');
     }
 
+    public function test_published_and_installed_php_translations_use_the_configured_portal_name(): void
+    {
+        config(['app.name' => 'Élan & Work']);
+        $key = 'enums.application_method.internal.label';
+        $this->assertSame('Apply on Élan & Work', __($key, locale: 'en'));
+        $this->putPublication('lt', 1, [$key => 'Kandidatuoti per {appName}']);
+        $translator = app(ManagedLanguage::class)->translatorFor('lt');
+        $this->assertSame('Kandidatuoti per Élan & Work', $translator->get($key));
+    }
+
     public function test_laravel_choice_keeps_range_selectors_and_named_placeholder_casing(): void
     {
         $key = 'notifications.reset_password.expiry';

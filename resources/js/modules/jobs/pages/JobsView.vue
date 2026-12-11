@@ -1,4 +1,10 @@
 <script setup>
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
+import { pagePath } from '../../../router/pagePath.ts';
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { JobLifecycle, JobManagementSort, ModerationStatus, SortDirection } from '@/generated/enums';
 import { computed, inject, onScopeDispose, reactive, ref, watch } from 'vue';
@@ -61,7 +67,7 @@ const perPage = computed(() => {
     return Number.isInteger(n) && n > 0 && n <= 50 ? n : 15;
 });
 const orderLabel = computed(() => t(direction.value === SortDirection.Asc ? 'employer.jobs.ascending' : 'employer.jobs.descending'));
-const { data, meta, loading, refreshing, stale, error, errorState, load, refresh, scoped } = useWorkspaceData('/jobs', { locale: () => language.current, filters: () => ({
+const { data, meta, loading, refreshing, stale, error, errorState, load, refresh, scoped } = useWorkspaceData(apiRoutes.audienceEmployerJobsIndex(), { locale: () => language.current, filters: () => ({
     view: 'management', search: search.value || undefined, lifecycle: state.value || undefined, priority: priority.value || undefined,
     sort: sort.value === JobManagementSort.ApplicationsCount && company.value && !canSeeApplications.value ? undefined : sort.value,
     direction: direction.value, page: page.value, per_page: perPage.value,
@@ -144,14 +150,14 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
 <template>
   <PageHeader :title="t('employer.ui.vacancies')" :description="t('employer.jobs.intro')">
     <template v-if="canManage" #actions>
-      <UiButton :to="scoped('/employer/jobs', { lifecycle: JobLifecycle.Draft })" variant="secondary">{{ t('employer.ui.my-drafts') }}</UiButton>
-      <UiButton v-if="canCreate" :to="scoped('/employer/jobs/new')">
+      <UiButton icon="draft" :to="scoped(pagePath('employer.jobs'), { lifecycle: JobLifecycle.Draft })" variant="secondary">{{ t('employer.ui.my-drafts') }}</UiButton>
+      <UiButton v-if="canCreate" :to="scoped(pagePath('employer.jobs.new'))">
         <template #leading><UiIcon name="add" size="button" /></template>{{ t('common.ui.create-vacancy') }}
       </UiButton>
     </template>
   </PageHeader>
-  <form class="workspace-panel mb-4 grid gap-3 items-start sm:grid-cols-2 xl:grid-cols-4" @submit.prevent="apply">
-    <FormField id="job-management-search" :label="t('common.ui.search')" class="xl:col-span-2">
+  <UiForm class="workspace-panel mb-4 grid gap-3 items-start sm:grid-cols-2 xl:grid-cols-4" @submit="apply">
+    <FormField icon="search" id="job-management-search" :label="t('common.fields.search')" class="xl:col-span-2">
       <FormSearchActions>
         <FormSearchInput v-model="current.search" :maxlength="150" />
         <template #actions>
@@ -160,29 +166,29 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
         </template>
       </FormSearchActions>
     </FormField>
-    <FormField id="job-management-status" :label="t('common.ui.status')">
+    <FormField icon="verification" id="job-management-status" :label="t('common.ui.status')">
       <FormSelect v-model="current.lifecycle" :options="[{ value: '', label: t('common.ui.all-statuses') }, ...jobLifecycleStates.map((value) => ({ value, label: lifecycleLabel(value) }))]" />
     </FormField>
-    <FormField id="job-management-priority" :label="t('common.ui.priority')">
+    <FormField icon="statistics" id="job-management-priority" :label="t('common.ui.priority')">
       <FormSelect v-model="current.priority" :options="[{ value: '', label: t('jobs.ui.any') }, ...jobPriorities.map((value) => ({ value, label: humanize(value) }))]" />
     </FormField>
-  </form>
+  </UiForm>
 
   <section v-if="state === JobLifecycle.Draft && canManage" aria-labelledby="job-management-personal-drafts" class="mb-6 space-y-3">
-    <h2 id="job-management-personal-drafts" class="text-section-title font-semibold text-strong">{{ t('jobForm.ui.my-vacancy-drafts') }}</h2>
+    <UiHeading as="h2" id="job-management-personal-drafts" class="text-section-title font-semibold text-strong">{{ t('jobForm.ui.my-vacancy-drafts') }}</UiHeading>
     <JobDraftsTable new-only :search="search" />
   </section>
 
   <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
     <div class="flex flex-wrap gap-2">
-      <UiButton variant="secondary" :aria-pressed="layout === 'table'" @click="layout = 'table'">{{ t('employer.jobs.table') }}</UiButton>
-      <UiButton variant="secondary" :aria-pressed="layout === 'cards'" @click="layout = 'cards'">{{ t('employer.jobs.cards') }}</UiButton>
+      <UiButton icon="layout" variant="secondary" :aria-pressed="layout === 'table'" @click="layout = 'table'">{{ t('employer.jobs.table') }}</UiButton>
+      <UiButton icon="layout" variant="secondary" :aria-pressed="layout === 'cards'" @click="layout = 'cards'">{{ t('employer.jobs.cards') }}</UiButton>
       <UiButton variant="secondary" :loading="refreshing" :disabled="loading && !refreshing" @click="refresh">
         <UiIcon name="refresh" size="button" />{{ t('components.states.refresh') }}
       </UiButton>
     </div>
     <div class="flex flex-wrap items-end gap-3">
-      <FormField id="job-management-sort" :label="t('employer.jobs.sort')">
+      <FormField icon="sort" id="job-management-sort" :label="t('employer.jobs.sort')">
         <FormSelect :model-value="sort" :options="sortChoices" @update:model-value="pickSort($event)" />
       </FormField>
       <UiButton variant="secondary" :aria-label="orderLabel + '. ' + t('employer.jobs.reverseOrder')" @click="pickSort(sort, direction === SortDirection.Asc ? SortDirection.Desc : SortDirection.Asc)">
@@ -200,16 +206,16 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
     :sort="{ key: sort, dir: direction }" :page="meta.current_page ?? page" :page-size="perPage" :last-page="meta.last_page ?? 1" :total="meta.total ?? null"
     :empty-title="t('employer.ui.no-vacancies-found')" @retry="refresh" @sort="pickSort($event.key, $event.dir)" @update:page="changePage">
     <template #selection="{ allSelected, togglePage, disabled }">
-      <UiButton variant="secondary" :disabled="disabled" @click="togglePage(!allSelected)">{{ t(allSelected ? 'employer.jobs.clearSelection' : 'employer.jobs.selectPage') }}</UiButton>
+      <UiButton icon="verification" variant="secondary" :disabled="disabled" @click="togglePage(!allSelected)">{{ t(allSelected ? 'employer.jobs.clearSelection' : 'employer.jobs.selectPage') }}</UiButton>
       <p v-if="hasSelection" role="status" class="text-sm text-secondary">{{ t('employer.jobs.selectionCount', undefined, { count: selectedRows.length }) }}</p>
-      <FormField v-if="hasSelection" id="job-management-bulk" :label="t('employer.jobs.bulkAction')">
+      <FormField icon="jobs" v-if="hasSelection" id="job-management-bulk" :label="t('employer.jobs.bulkAction')">
         <FormSelect v-model="groupedAction" :options="bulkChoices" :disabled="disabled || !availableBulkActions.length" />
       </FormField>
-      <UiButton v-if="hasSelection" :disabled="disabled || !groupedAction" @click="startBulk">{{ t('common.ui.apply-action') }}</UiButton>
+      <UiButton icon="confirm" v-if="hasSelection" :disabled="disabled || !groupedAction" @click="startBulk">{{ t('common.ui.apply-action') }}</UiButton>
     </template>
     <template #cell-title="{ row }">
       <div class="min-w-40 space-y-1">
-        <RouterLink :to="scoped(`/employer/jobs/${row.id}`)" class="wrap-anywhere font-semibold text-info underline">{{ row.title }}</RouterLink>
+        <RouterLink :to="scoped(pagePath('employer.jobs.show', { id: row.id }))" class="wrap-anywhere font-semibold text-info underline">{{ row.title }}</RouterLink>
         <div><UiStatusBadge :status="row.lifecycle" :label="lifecycleLabel(row.lifecycle)"
           :variant="jobLifecyclePresentation[row.lifecycle]?.variant" :icon="jobLifecyclePresentation[row.lifecycle]?.icon" /></div>
         <p v-if="row.moderation_status === ModerationStatus.Hidden" class="text-secondary">{{ t('employer.jobs.moderationHidden') }}</p>
@@ -228,7 +234,7 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
     </template>
     <template #cell-workload="{ row }"><JobManagementMetrics :job="row" class="min-w-44" /></template>
     <template #cell-actions="{ row, disabled }">
-      <UiButton variant="secondary" :disabled="disabled" :aria-label="t('employer.jobs.actionsFor', undefined, { title: row.title })" @click="dialog = { job: row }">
+      <UiButton icon="more" variant="secondary" :disabled="disabled" :aria-label="t('employer.jobs.actionsFor', undefined, { title: row.title })" @click="dialog = { job: row }">
         {{ t('common.ui.actions') }}
       </UiButton>
     </template>
@@ -236,26 +242,36 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
       <UiCard as="article" data-test="job-management-card">
         <div class="space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
-            <h2 class="min-w-0 flex-1 wrap-anywhere text-card-title">
-              <RouterLink :to="scoped(`/employer/jobs/${row.id}`)" class="text-info underline">{{ row.title }}</RouterLink>
-            </h2>
+            <UiHeading as="h2" class="min-w-0 flex-1 wrap-anywhere text-card-title">
+              <RouterLink :to="scoped(pagePath('employer.jobs.show', { id: row.id }))" class="text-info underline">{{ row.title }}</RouterLink>
+            </UiHeading>
             <UiStatusBadge :status="row.lifecycle" :label="lifecycleLabel(row.lifecycle)"
               :variant="jobLifecyclePresentation[row.lifecycle]?.variant" :icon="jobLifecyclePresentation[row.lifecycle]?.icon" />
           </div>
           <p v-if="row.moderation_status === ModerationStatus.Hidden" class="text-sm text-secondary">{{ t('employer.jobs.moderationHidden') }}</p>
           <p v-if="row.location || salary(row)" class="wrap-anywhere text-sm text-secondary">{{ [row.location, salary(row)].filter(Boolean).join(' · ') }}</p>
           <dl class="grid grid-cols-2 gap-3 text-sm">
-            <div><dt class="text-secondary">{{ t('common.ui.published') }}</dt><dd>{{ formatDate(row.published_at) }}</dd></div>
-            <div><dt class="text-secondary">{{ t('jobForm.fields.expiresOn') }}</dt><dd>{{ formatDate(row.expires_at) }}</dd></div>
-            <div><dt class="text-secondary">{{ t('common.ui.responsible-recruiter') }}</dt><dd class="wrap-anywhere">{{ row.recruiter?.name ?? t('employer.ui.unassigned') }}</dd></div>
-            <div><dt class="text-secondary">{{ t('jobForm.ui.department') }}</dt><dd class="wrap-anywhere">{{ row.department?.name ?? '—' }}</dd></div>
-            <div><dt class="text-secondary">{{ t('common.ui.priority') }}</dt><dd>{{ humanize(row.priority) }}</dd></div>
+            <UiDescriptionItem icon="calendar" :label="t('common.ui.published')" term-class="text-secondary">
+                {{ formatDate(row.published_at) }}
+            </UiDescriptionItem>
+            <UiDescriptionItem icon="calendar" :label="t('jobForm.fields.expiresOn')" term-class="text-secondary">
+                {{ formatDate(row.expires_at) }}
+            </UiDescriptionItem>
+            <UiDescriptionItem icon="candidates" :label="t('common.ui.responsible-recruiter')" term-class="text-secondary" value-class="wrap-anywhere">
+                {{ row.recruiter?.name ?? t('employer.ui.unassigned') }}
+            </UiDescriptionItem>
+            <UiDescriptionItem icon="candidates" :label="t('jobForm.ui.department')" term-class="text-secondary" value-class="wrap-anywhere">
+                {{ row.department?.name ?? '—' }}
+            </UiDescriptionItem>
+            <UiDescriptionItem icon="statistics" :label="t('common.ui.priority')" term-class="text-secondary">
+                {{ humanize(row.priority) }}
+            </UiDescriptionItem>
           </dl>
           <JobManagementMetrics :job="row" />
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <FormCheckbox v-if="selectable" :model-value="checked" :disabled="selectionDisabled"
+            <FormCheckbox icon="confirm" v-if="selectable" :model-value="checked" :disabled="selectionDisabled"
               :aria-label="selectionLabel(row)" @update:model-value="toggle($event)" />
-            <UiButton variant="secondary" :disabled="disabled" :aria-label="t('employer.jobs.actionsFor', undefined, { title: row.title })" @click="dialog = { job: row }">
+            <UiButton icon="more" variant="secondary" :disabled="disabled" :aria-label="t('employer.jobs.actionsFor', undefined, { title: row.title })" @click="dialog = { job: row }">
               {{ t('common.ui.actions') }}
             </UiButton>
           </div>

@@ -15,7 +15,7 @@ return [
         'translation_manager' => ['label' => 'Tulkojumu pārvaldnieks'],
     ],
     'application_method' => [
-        'internal' => ['label' => 'Pieteikties JobBoard'],
+        'internal' => ['label' => 'Pieteikties {appName}'],
         'external' => ['label' => 'Ārēja pieteikšanās lapa'],
     ],
     'application_status' => [
@@ -29,7 +29,7 @@ return [
         'offer_accepted' => ['label' => 'Piedāvājums pieņemts'],
         'hired' => ['label' => 'Pieņemts darbā'],
         'rejected' => ['label' => 'Noraidīts'],
-        'closed' => ['label' => 'Vakance slēgta'],
+        'closed' => ['label' => 'Pieteikums slēgts'],
         'withdrawn' => ['label' => 'Atsaukts'],
     ],
     'cabinet' => [
@@ -44,7 +44,7 @@ return [
         'resume_view' => ['label' => 'CV apskatīts'],
     ],
     'candidate_admin_status' => [
-        'active' => ['label' => 'Aktīva'],
+        'active' => ['label' => 'Aktīvs'],
         'blocked' => ['label' => 'Bloķēts'],
         'hidden' => ['label' => 'Slēpts'],
     ],
@@ -57,7 +57,7 @@ return [
         'hired' => ['label' => 'Pieņemts darbā'],
         'rejected' => ['label' => 'Noraidīts'],
         'withdrawn' => ['label' => 'Atsaukts'],
-        'closed' => ['label' => 'Vakance slēgta'],
+        'closed' => ['label' => 'Pieteikums slēgts'],
     ],
     'candidate_search_mode' => [
         'keyword' => ['label' => 'Atslēgvārdi'],
@@ -347,7 +347,7 @@ return [
         'active' => ['label' => 'Aktīva'],
         'draft' => ['label' => 'Melnraksts'],
         'paused' => ['label' => 'Apturēta'],
-        'closed' => ['label' => 'Aizvērts'],
+        'closed' => ['label' => 'Slēgta'],
         'archived' => ['label' => 'Arhivēta'],
         'expired' => ['label' => 'Termiņš beidzies'],
     ],
@@ -398,7 +398,7 @@ return [
     ],
     'job_status' => [
         'active' => ['label' => 'Aktīva'],
-        'closed' => ['label' => 'Aizvērts'],
+        'closed' => ['label' => 'Slēgta'],
     ],
     'language_proficiency' => [
         'a1' => ['label' => 'A1'],

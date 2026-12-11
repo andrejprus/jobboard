@@ -1,4 +1,6 @@
 <script setup>
+import UiCard from '@/components/ui/UiCard.vue';
+import UiForm from '@/components/forms/UiForm.vue';
 import { ref, watch } from 'vue';
 import { saveOwnCompanyTeamProfile } from '@/modules/companies/api/teamProfile';
 import { useOperation } from '@/composables/employerWorkspace';
@@ -26,15 +28,15 @@ function save() {
 </script>
 
 <template>
-    <section class="ui-surface ui-section-flow p-4" aria-labelledby="own-company-team-profile">
+    <UiCard variant="surface" class="ui-section-flow p-4" aria-labelledby="own-company-team-profile">
         <UiHeading as="h2" id="own-company-team-profile">{{ t('company.manager.ownTeamProfile') }}</UiHeading>
         <p class="text-sm text-secondary">{{ t('company.manager.publicContactConsent') }}</p>
-        <form class="grid gap-3" @submit.prevent="save">
+        <UiForm class="grid gap-3" @submit="save">
             <fieldset :disabled="saving">
                 <CompanyManagerFields v-model="model" :fields="fields" :errors="errors" />
             </fieldset>
             <OperationNotice :notice="notice" :problem="problem" />
-            <UiButton type="submit" class="justify-self-start" :loading="saving">{{ t('company.manager.saveTeamProfile') }}</UiButton>
-        </form>
-    </section>
+            <UiButton icon="save" type="submit" class="justify-self-start" :loading="saving">{{ t('company.manager.saveTeamProfile') }}</UiButton>
+        </UiForm>
+    </UiCard>
 </template>

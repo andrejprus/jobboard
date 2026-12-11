@@ -10,6 +10,8 @@ import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { installPrompt, installPwa, pwaReady } from '@/composables/pwa';
+import SiteBrandLink from './SiteBrandLink.vue';
+import NavigationLink from './NavigationLink.vue';
 import LanguageSelect from './LanguageSelect.vue';
 
 const { text: t } = useLanguageStore();
@@ -32,23 +34,15 @@ function currentValue(destination) {
   <footer class="site-footer mt-auto border-t border-subtle bg-surface-muted text-strong">
     <UiContainer size="page" class="grid gap-6 py-8 lg:grid-cols-4 lg:gap-10 lg:py-10">
       <div>
-        <RouterLink :to="publicLinks.home.to" class="inline-flex max-w-full items-center gap-3 rounded-md text-card-title font-bold">
-          <span class="grid size-11 shrink-0 place-items-center rounded-lg border border-info-line bg-info-surface text-primary">
-            <UiIcon :name="platform.settings.ui_brand_icon" size="navigation" />
-          </span>
-          <span class="min-w-0 wrap-anywhere">{{ t('common.brand.name') }}</span>
-        </RouterLink>
+        <SiteBrandLink footer />
       </div>
       <nav :aria-label="t('navigation.footer')" class="grid grid-cols-2 gap-x-5 gap-y-5 sm:grid-cols-3 lg:col-span-3 lg:gap-x-8">
         <div v-for="group in groups" :key="group.labelKey" class="min-w-0 last:col-span-2 sm:last:col-span-1">
           <UiHeading as="h2" size="sm" class="mb-1 wrap-anywhere">{{ t(group.labelKey) }}</UiHeading>
           <ul role="list" :class="{ 'grid grid-cols-2 gap-x-5 sm:block': group.labelKey === 'navigation.footer.aboutPlatform' }">
             <li v-for="item in group.links" :key="item.to">
-              <RouterLink :to="item.to" :aria-current-value="currentValue(item.to)"
-                class="vertical-menu-item min-h-11 rounded-sm py-2 text-sm text-secondary wrap-anywhere hover:text-primary hover:underline underline-offset-4">
-                <UiIcon :name="item.icon" size="navigation" />
-                <span class="min-w-0 wrap-anywhere">{{ t(item.labelKey) }}</span>
-              </RouterLink>
+              <NavigationLink :to="item.to" :icon="item.icon" :label="t(item.labelKey)" :aria-current-value="currentValue(item.to)"
+                class="vertical-menu-item min-h-11 rounded-sm py-2 text-sm text-secondary wrap-anywhere hover:text-primary hover:underline underline-offset-4" />
             </li>
           </ul>
         </div>
@@ -63,8 +57,8 @@ function currentValue(destination) {
             <span class="min-w-0 wrap-anywhere">{{ changelogLink.label }}</span>
           </RouterLink>
           <LanguageSelect footer />
-          <a v-if="pwaReady" href="/pwa/jobs" class="ui-button" data-size="sm" data-variant="ghost">{{ t('components.pwa.snapshot') }}</a>
-          <UiButton v-if="installPrompt" variant="secondary" size="sm" @click="installPwa">{{ t('components.pwa.install') }}</UiButton>
+          <UiButton variant="secondary" v-if="pwaReady" href="/pwa/jobs" class="ui-button" data-size="sm" data-variant="ghost"><UiIcon name="archive" size="inline" /> {{ t('components.pwa.snapshot') }}</UiButton>
+          <UiButton icon="download" v-if="installPrompt" variant="secondary" size="sm" @click="installPwa">{{ t('components.pwa.install') }}</UiButton>
         </div>
         <p class="min-w-0 py-2 text-sm text-secondary wrap-anywhere">{{ t('navigation.footer.copyright') }}</p>
       </UiContainer>

@@ -65,13 +65,13 @@ final readonly class SuggestPublicLandings
     private function candidates(): array
     {
         $paths = [
-            'remote' => '/jobs?work_mode=remote',
-            'internships' => '/jobs?internship=1',
-            'no-experience' => '/jobs?no_experience=1',
+            'remote' => route('web.public.jobs', ['work_mode' => 'remote'], absolute: false),
+            'internships' => route('web.public.jobs', ['internship' => 1], absolute: false),
+            'no-experience' => route('web.public.jobs', ['no_experience' => 1], absolute: false),
         ];
         $partTime = JobType::query()->whereIn('slug', ['part-time', 'part_time'])->value('id');
         if ($partTime !== null) {
-            $paths['part-time'] = '/jobs?employment_type='.$partTime;
+            $paths['part-time'] = route('web.public.jobs', ['employment_type' => $partTime], absolute: false);
         }
 
         return $paths;

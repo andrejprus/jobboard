@@ -15,6 +15,7 @@ final class RegistrationTermsSeederTest extends TestCase
 
     public function test_initial_terms_are_published_in_active_languages_and_keep_the_same_version_on_repeat(): void
     {
+        config(['app.name' => 'Example Café']);
         $this->getJson('/api/v1/public/content/terms?locale=en')->assertNotFound();
         $this->seed(RegistrationTermsSeeder::class);
 
@@ -23,7 +24,7 @@ final class RegistrationTermsSeederTest extends TestCase
             $document = $this->getJson('/api/v1/public/content/terms?locale='.$locale)
                 ->assertOk()->assertHeader('Content-Language', $locale)->assertJsonPath('data.locale', $locale);
             $this->assertMatchesRegularExpression('/^[a-f0-9]{64}$/D', $document->json('data.version'));
-            $this->assertStringContainsString('JobBoard', $document->json('data.title'));
+            $this->assertStringContainsString('Example Café', $document->json('data.title'));
             $this->assertNotEmpty($document->json('data.body'));
         }
 

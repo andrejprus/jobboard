@@ -49,10 +49,10 @@ describe('Translation editor context', () => {
         expect(api.post).not.toHaveBeenCalled();
         click(editor, 'translation-suggestions-open');
         await vi.waitFor(() => expect(editor.querySelector('[data-test="translation-use-memory"]')).not.toBeNull());
-        expect(api.get).toHaveBeenCalledWith('/translation-terminology/glossary', expect.objectContaining({ params: {
+        expect(api.get).toHaveBeenCalledWith('/v1/admin/translation-terminology/glossary', expect.objectContaining({ params: {
             target_locale: 'lt', source_key: row.key, page: 1,
         } }));
-        expect(api.post).toHaveBeenCalledWith('/translation-terminology/memory', {
+        expect(api.post).toHaveBeenCalledWith('/v1/admin/translation-terminology/memory', {
             target_locale: 'lt', source_text: row.source_text, domain: row.domain,
         }, expect.anything());
         expect(field(editor).value).toBe('');
@@ -100,7 +100,7 @@ describe('Translation editor context', () => {
         toggle.checked = true;
         toggle.dispatchEvent(new Event('change', { bubbles: true }));
         await vi.waitFor(() => expect(editor.querySelector('[data-test="translation-memory-similar"]')).not.toBeNull());
-        expect(api.post).toHaveBeenLastCalledWith('/translation-terminology/memory', {
+        expect(api.post).toHaveBeenLastCalledWith('/v1/admin/translation-terminology/memory', {
             target_locale: 'lt', source_text: row.source_text, domain: row.domain, include_similar: true,
         }, expect.anything());
         expect(editor.textContent).toContain('Other vacancies found: {count}');

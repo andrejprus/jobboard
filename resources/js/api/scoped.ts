@@ -6,22 +6,23 @@ type CabinetPrefix = '/v1/admin' | '/v1/candidate' | '/v1/employer';
 type Endpoint = `/${string}` | '';
 
 export function scopedApi(base: CabinetPrefix) {
+    const address = (path: Endpoint) => path.startsWith(base + '/') ? path : base + path;
     return {
         base,
         get<T = ApiEnvelope<unknown>>(path: Endpoint, config?: RequestOptions): Promise<T> {
-            return api.get<T>(base + path, config).then(({ data }) => data);
+            return api.get<T>(address(path), config).then(({ data }) => data);
         },
         post<T = ApiEnvelope<unknown>>(path: Endpoint, payload?: unknown, config?: RequestOptions): Promise<T> {
-            return api.post<T>(base + path, payload, config).then(({ data }) => data);
+            return api.post<T>(address(path), payload, config).then(({ data }) => data);
         },
         put<T = ApiEnvelope<unknown>>(path: Endpoint, payload?: unknown, config?: RequestOptions): Promise<T> {
-            return api.put<T>(base + path, payload, config).then(({ data }) => data);
+            return api.put<T>(address(path), payload, config).then(({ data }) => data);
         },
         patch<T = ApiEnvelope<unknown>>(path: Endpoint, payload?: unknown, config?: RequestOptions): Promise<T> {
-            return api.patch<T>(base + path, payload, config).then(({ data }) => data);
+            return api.patch<T>(address(path), payload, config).then(({ data }) => data);
         },
         delete<T = ApiEnvelope<unknown>>(path: Endpoint, config?: RequestOptions): Promise<T> {
-            return api.delete<T>(base + path, config).then(({ data }) => data);
+            return api.delete<T>(address(path), config).then(({ data }) => data);
         },
     };
 }

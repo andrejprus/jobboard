@@ -1,4 +1,8 @@
 <script setup>
+import UiCard from '@/components/ui/UiCard.vue';
+import { pagePath } from '../../../router/pagePath.ts';
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { loadAdminDashboard, loadDashboardFilters } from '@/modules/admin/api';
 import { defineAsyncComponent, computed, onMounted, reactive, ref, watch } from 'vue';
@@ -52,12 +56,12 @@ const registrationTrend = computed(() => (data.value?.registration_trend ?? []).
 })));
 
 const headline = computed(() => [
-    { key: 'users', label: t('navigation.admin.users'), to: '/admin/users', ability: 'admin.users' },
-    { key: 'companies', label: t('navigation.admin.companies'), to: '/admin/companies', ability: 'admin.companies' },
-    { key: 'jobs_active', label: t('admin.dashboard.activeJobs'), to: '/admin/jobs', ability: 'admin.jobs' },
-    { key: 'applications', label: t('navigation.admin.applications'), to: '/admin/applications', ability: 'admin.jobs' },
-    { key: 'reports_open', label: t('admin.dashboard.openComplaints'), to: '/admin/moderation', ability: 'admin.moderation' },
-    ...(data.value?.technical ? [{ key: 'error_requests', label: t('admin.ui.api-errors'), to: '/admin/monitoring', ability: 'admin.technical' }] : []),
+    { key: 'users', label: t('navigation.admin.users'), to: pagePath('admin.users'), ability: 'admin.users' },
+    { key: 'companies', label: t('navigation.admin.companies'), to: pagePath('admin.companies'), ability: 'admin.companies' },
+    { key: 'jobs_active', label: t('admin.dashboard.activeJobs'), to: pagePath('admin.jobs'), ability: 'admin.jobs' },
+    { key: 'applications', label: t('navigation.admin.applications'), to: pagePath('admin.applications'), ability: 'admin.jobs' },
+    { key: 'reports_open', label: t('admin.dashboard.openComplaints'), to: pagePath('admin.moderation'), ability: 'admin.moderation' },
+    ...(data.value?.technical ? [{ key: 'error_requests', label: t('admin.ui.api-errors'), to: pagePath('admin.monitoring'), ability: 'admin.technical' }] : []),
 ]);
 
 const groups = computed(() => {
@@ -111,8 +115,8 @@ const health = (status) => Object.hasOwn(healthLabels, status) ? t(healthLabels[
       :description="props.page === 'dashboard' ? t('dashboard.admin.description') : copy.pages[props.page].description" />
     <StateBlock v-if="!auth.can('admin.overview')" :title="uiText('admin.ui.dashboard-access-is-restricted')" :message="uiText('admin.dashboard.permissionRequired')" />
     <template v-else>
-      <form class="ui-surface grid items-start gap-3 p-4 sm:grid-cols-3 2xl:grid-cols-7" :aria-label="uiText('admin.ui.statistics-filters')" @submit.prevent="load">
-        <FormField :label="uiText('admin.ui.period')">
+      <UiForm class="ui-surface grid items-start gap-3 p-4 sm:grid-cols-3 2xl:grid-cols-7" :aria-label="uiText('admin.ui.statistics-filters')" @submit="load">
+        <FormField icon="calendar" :label="uiText('admin.ui.period')">
           <FormSearchActions>
             <FormSelect v-model="filter.period" :options="periodOptions" />
             <template #actions>
@@ -120,13 +124,13 @@ const health = (status) => Object.hasOwn(healthLabels, status) ? t(healthLabels[
             </template>
           </FormSearchActions>
         </FormField>
-        <FormField :label="uiText('candidate.settings.language')">
+        <FormField icon="languages" :label="uiText('candidate.settings.language')">
           <FormInput v-model.trim="filter.locale" maxlength="12" dir="ltr" spellcheck="false"><template #prefix><UiCountryFlag :locale="filter.locale" /></template></FormInput>
         </FormField>
-        <FormField :label="uiText('common.ui.category')" :loading="filtersLoading" :disabled="!!filtersError">
+        <FormField icon="category" :label="uiText('common.ui.category')" :loading="filtersLoading" :disabled="!!filtersError">
           <FormSelect v-model="filter.category" :placeholder="uiText('admin.ui.all-categories-2')" :options="filterData?.categories ?? []" />
         </FormField>
-        <FormField :label="uiText('navigation.employer.section.company')" :loading="filtersLoading" :disabled="!!filtersError">
+        <FormField icon="companies" :label="uiText('navigation.employer.section.company')" :loading="filtersLoading" :disabled="!!filtersError">
           <FormSelect v-model="filter.company" :placeholder="uiText('admin.ui.all-companies')" :options="filterData?.companies ?? []" />
         </FormField>
         <UiAlert v-if="filtersError" variant="danger" :message="filtersError" class="sm:col-span-3 2xl:col-span-7" announce>
@@ -135,7 +139,7 @@ const health = (status) => Object.hasOwn(healthLabels, status) ? t(healthLabels[
         <div class="sm:col-span-3 2xl:col-span-7">
           <FormLocationSelect v-model="location" :label="text('location')" />
         </div>
-      </form>
+      </UiForm>
 
       <StateBlock v-if="error" state="error" :message="error" :action-label="uiText('common.retry')" @action="load" />
       <StateBlock v-else-if="loading && !data" state="loading" layout="dashboard" />
@@ -154,11 +158,11 @@ const health = (status) => Object.hasOwn(healthLabels, status) ? t(healthLabels[
               { label: t('admin.ui.today'), value: data.registrations.today }, { label: t('admin.ui.this-week'), value: data.registrations.week },
               { label: t('admin.ui.this-month'), value: data.registrations.month }, { label: t('admin.ui.this-year'), value: data.registrations.year },
             ]" />
-            <section class="ui-surface p-4">
-              <h2 class="text-card-title text-strong">{{ uiText('admin.ui.verification-queue') }}</h2>
+            <UiCard variant="surface" class="p-4">
+              <UiHeading as="h2" class="text-card-title text-strong">{{ uiText('admin.ui.verification-queue') }}</UiHeading>
               <p class="mt-1 text-2xl font-semibold tabular-nums text-strong">{{ formatNumber(data.metrics.companies_pending, undefined, language.current) }}</p>
-              <RouterLink v-if="auth.can('admin.companies')" to="/admin/verification" class="text-sm font-medium text-info hover:underline">{{ uiText('admin.ui.review-companies') }}</RouterLink>
-            </section>
+              <RouterLink v-if="auth.can('admin.companies')" :to="{ name: 'admin.verification' }" class="text-sm font-medium text-info hover:underline">{{ uiText('admin.ui.review-companies') }}</RouterLink>
+            </UiCard>
           </div>
         </div>
 
@@ -172,12 +176,12 @@ const health = (status) => Object.hasOwn(healthLabels, status) ? t(healthLabels[
           </MetricBreakdown>
         </div>
 
-        <section v-if="data.technical" class="ui-surface flex flex-wrap gap-6 p-4 text-sm">
-          <h2 class="font-semibold text-strong">{{ uiText('admin.ui.system-health') }}</h2>
+        <UiCard variant="surface" v-if="data.technical" class="flex flex-wrap gap-6 p-4 text-sm">
+          <UiHeading as="h2" class="font-semibold text-strong">{{ uiText('admin.ui.system-health') }}</UiHeading>
           <p>{{ uiText('admin.ui.database') }} <strong class="ms-1">{{ health(data.technical.database.status) }}</strong></p>
           <p>{{ uiText('admin.ui.storage') }} <strong class="ms-1">{{ health(data.technical.storage.status) }}</strong></p>
           <p>{{ uiText('admin.ui.api-requests') }} <strong class="ms-1 tabular-nums">{{ formatNumber(data.technical.api_requests, undefined, language.current) }}</strong></p>
-        </section>
+        </UiCard>
       </template>
     </template>
   </section>

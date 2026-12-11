@@ -1,3 +1,4 @@
+import * as apiRoutes from '@/generated/apiRoutes';
 import { AccountStatus, ApplicationStatus, Cabinet, CandidateAdminStatus,
     CompanyVerificationStatus, JobLifecycle, ReportStatus } from '@/generated/enums';
 import { formatDate, formatNumber } from '@/localization/format';
@@ -6,31 +7,38 @@ const column = (key, labelKey, sortable = false) => ({ key, labelKey, sortable }
 
 export const catalogs = {
     users: {
+        list: apiRoutes.audienceAdminUsersIndex, show: apiRoutes.audienceAdminUsersShow, update: apiRoutes.audienceAdminUsersUpdate,
         columns: [column('id', 'admin.ui.id', true), column('name', 'common.ui.name', true), column('email', 'common.ui.email', true), column('role', 'common.ui.role'), column('status', 'common.ui.status', true), column('created_at', 'admin.record.fields.registered', true), column('last_activity_at', 'admin.record.fields.lastActivity')],
         statuses: Object.values(AccountStatus), roles: Object.values(Cabinet), search: true, detail: '/users',
     },
     candidates: {
+        list: apiRoutes.audienceAdminCandidatesIndex, show: apiRoutes.audienceAdminCandidatesShow, update: apiRoutes.audienceAdminCandidatesUpdate,
         columns: [column('id', 'admin.ui.id', true), column('name', 'common.ui.candidate', true), column('category', 'candidate.search.profession'), column('status', 'common.ui.status'), column('visibility', 'admin.record.fields.visibility'), column('completion_percent', 'candidate.ui.profile-completeness'), column('resume_count', 'admin.translations.groups.resumes'), column('applications_count', 'navigation.admin.applications'), column('profile_updated_at', 'admin.record.fields.updated')],
         statuses: Object.values(CandidateAdminStatus), search: true, detail: '/candidates',
     },
     companies: {
+        list: apiRoutes.audienceAdminCompaniesIndex, show: apiRoutes.audienceAdminCompaniesShow, update: apiRoutes.audienceAdminCompaniesUpdate,
         columns: [column('id', 'admin.ui.id', true), column('name', 'navigation.employer.section.company', true), column('country', 'geography.country'), column('company_status', 'common.ui.status'), column('verification_status', 'navigation.admin.verification'), column('active_jobs_count', 'admin.record.fields.activeJobs'), column('applications_count', 'navigation.admin.applications'), column('reports_count', 'admin.record.fields.complaints')],
         statuses: Object.values(CompanyVerificationStatus), search: true, detail: '/companies',
     },
     verification: { detail: '/companies', preset: CompanyVerificationStatus.Pending },
     jobs: {
+        list: apiRoutes.audienceAdminJobsIndex, show: apiRoutes.audienceAdminJobsShow, update: apiRoutes.audienceAdminJobsUpdate,
         columns: [column('id', 'admin.ui.id', true), column('title', 'common.ui.vacancy', true), column('company', 'navigation.employer.section.company'), column('location', 'common.ui.location'), column('status', 'common.ui.status', true), column('moderation_status', 'navigation.admin.moderation'), column('applications_count', 'navigation.admin.applications'), column('views_count', 'admin.record.fields.views')],
         statuses: Object.values(JobLifecycle), search: true, detail: '/jobs',
     },
     applications: {
+        list: apiRoutes.audienceAdminApplicationsIndex, show: apiRoutes.audienceAdminApplicationsShow,
         columns: [column('id', 'admin.ui.id'), column('job', 'common.ui.vacancy'), column('company', 'navigation.employer.section.company'), column('candidate_id', 'admin.record.fields.candidateID'), column('status', 'common.ui.status'), column('created_at', 'admin.record.fields.submitted')],
         statuses: Object.values(ApplicationStatus).filter((status) => status !== ApplicationStatus.Sent), detail: '/applications',
     },
     moderation: {
+        list: apiRoutes.audienceAdminModerationIndex, show: apiRoutes.audienceAdminModerationShow, update: apiRoutes.audienceAdminModerationUpdate,
         columns: [column('id', 'admin.ui.id'), column('target_type', 'admin.record.fields.target'), column('reason', 'common.ui.reason'), column('priority', 'common.ui.priority'), column('status', 'common.ui.status'), column('assignee_id', 'admin.ui.assignee-id'), column('created_at', 'admin.record.fields.filed')],
         statuses: Object.values(ReportStatus), preset: ReportStatus.Open, detail: '/moderation',
     },
     'audit-log': {
+        list: apiRoutes.audienceAdminAuditLogIndex,
         columns: [column('id', 'admin.ui.id'), column('action', 'common.ui.action'), column('actor_id', 'admin.record.fields.actorID'), column('subject_type', 'admin.record.fields.subject'), column('subject_id', 'admin.record.fields.subjectID'), column('created_at', 'admin.ui.time')],
         search: true,
     },

@@ -29,14 +29,14 @@ const mismatch = computed(() => props.confirmationError ?? (confirmation.value !
 </script>
 
 <template>
-  <FormField id="password" name="password" :label="label" :description="t('auth.passwordHint')" :error="error" required>
+  <FormField icon="password" id="password" name="password" :label="label" :description="t('auth.passwordHint')" :error="error" required>
     <FormPasswordInput v-model="password" minlength="12" maxlength="1024" autocomplete="new-password" />
   </FormField>
   <div v-if="length" class="grid gap-1">
     <UiProgress :value="repeats ? Math.min(length, 6) : length" :max="20" :label="t('auth.password.strength.label')" size="sm" />
     <p class="text-sm text-muted" role="status">{{ strength }}</p>
   </div>
-  <FormField id="password_confirmation" name="password_confirmation" :label="confirmationLabel" :error="mismatch" required>
+  <FormField icon="password" id="password_confirmation" name="password_confirmation" :label="confirmationLabel" :error="mismatch" required>
     <FormPasswordInput v-model="confirmation" minlength="12" maxlength="1024" autocomplete="new-password" />
   </FormField>
 </template>

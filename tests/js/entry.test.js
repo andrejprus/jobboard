@@ -24,7 +24,7 @@ describe('app.js entry', () => {
         await flushPromises();
 
         const root = document.querySelector('#app');
-        expect(root.textContent).toContain('Job Board');
+        expect(root.textContent).toContain('Portal Fixture');
         // the home page rendered through the router, after the guard asked who is logged in
         expect(root.textContent).toContain('Find your next job');
         expect(api.get).toHaveBeenCalledWith('/user');

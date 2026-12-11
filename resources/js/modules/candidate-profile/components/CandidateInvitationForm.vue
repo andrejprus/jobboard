@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiForm from '@/components/forms/UiForm.vue';
 import { ref, watch } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 import { FormField, FormSelect } from '@/components/forms';
@@ -48,15 +49,15 @@ async function invite() {
   <div class="space-y-3">
     <p v-if="sent" role="status" class="text-sm font-medium text-success">{{ t('candidate.invite.sent') }}</p>
     <WorkspaceStatus v-else :loading="isFetching" :error="error ? errorMessage(error, t('candidate.invite.jobsError')) : ''" @retry="refetch()">
-      <form v-if="data?.data.length" class="space-y-3" @submit.prevent="invite">
-        <FormField :label="t('candidate.ui.open-vacancy')" required>
+      <UiForm v-if="data?.data.length" class="space-y-3" @submit="invite">
+        <FormField icon="jobs" :label="t('candidate.ui.open-vacancy')" required>
           <FormSelect v-model="job" :placeholder="t('candidate.ui.select-a-vacancy')"
             :options="data.data.map(({ id, title }) => ({ value: id, label: title }))" :disabled="sending" />
         </FormField>
         <p v-if="issue" class="text-sm text-danger" role="alert">{{ issue }}</p>
-        <UiButton type="submit" :disabled="job === ''" :loading="sending" :loading-label="t('common.ui.loading')">{{ t('common.ui.send-invitation') }}</UiButton>
+        <UiButton icon="send" type="submit" :disabled="job === ''" :loading="sending" :loading-label="t('common.ui.loading')">{{ t('common.ui.send-invitation') }}</UiButton>
         <UiPagination :page="page" :last-page="data.meta.last_page" :disabled="sending" size="md" compact @update:page="page = $event" />
-      </form>
+      </UiForm>
       <p v-else class="text-sm text-secondary">{{ t('candidate.invite.availableJobsEmpty') }}</p>
     </WorkspaceStatus>
   </div>

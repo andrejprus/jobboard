@@ -31,6 +31,7 @@ return [
     ],
     'pages' => [
         'breadcrumbs' => 'Naršymo kelias',
+        'home_link' => 'Pradžia',
         'home_title' => 'Raskite naują darbą',
         'home_description' => 'Peržiūrėkite darbo pasiūlymus ir darbdavius pagal profesiją ar darbo vietą.',
         'jobs_title' => 'Darbo pasiūlymai',
@@ -53,7 +54,7 @@ return [
         'related_categories' => 'Susijusios darbo kategorijos',
         'related_professions' => 'Susijusios profesijos',
         'related_locations' => 'Susijusios vietovės',
-        'salary_summary' => 'Skelbiamo atlyginimo mediana',
+        'salary_summary' => 'Siūlomo atlyginimo intervalo ribų medianos',
         'salary_sample' => 'Palyginamų skelbimų imtis – :count',
         'remote' => [
             'title' => 'Nuotolinis darbas',

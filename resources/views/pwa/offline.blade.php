@@ -11,7 +11,7 @@
 </head>
 <body class="recovery-document">
     <main class="recovery-shell">
-      <a class="recovery-brand" href="/">{{ config('app.name') }}</a>
+      <a class="recovery-brand" href="{{ route('web.public.home', absolute: false) }}">{{ config('app.name') }}</a>
       <div class="recovery-panel">
         <h1 class="recovery-title">{{ __($snapshot ? 'pwa.snapshot_title' : 'pwa.offline_title') }}</h1>
         @if ($snapshot)
@@ -20,7 +20,7 @@
                 <ul>
                     @foreach ($jobs as $job)
                         <li>
-                            <a href="/jobs/{{ rawurlencode($job['slug']) }}">{{ $job['title'] }}</a>
+                            <a href="{{ route('web.jobs.show', ['slug' => $job['slug']], absolute: false) }}">{{ $job['title'] }}</a>
                             @if ($job['company'] || $job['location'])
                                 <p>{{ implode(' · ', array_filter([$job['company'], $job['location']])) }}</p>
                             @endif
@@ -34,8 +34,8 @@
             <p class="recovery-message">{{ __('pwa.offline_hint') }}</p>
         @endif
         <div class="recovery-actions">
-            <button class="recovery-action recovery-primary" type="button" data-pwa-retry hidden>{{ __('pwa.retry') }}</button>
-            <a class="recovery-action" href="{{ $snapshot ? '/jobs' : '/pwa/jobs' }}">{{ __($snapshot ? 'pwa.open_jobs' : 'pwa.open_snapshot') }}</a>
+            <x-action variant="recovery" icon="refresh" class="recovery-primary" data-pwa-retry hidden>{{ __('pwa.retry') }}</x-action>
+            <x-action variant="recovery" icon="briefcase" :href="route($snapshot ? 'web.public.jobs' : 'web.pwa.jobs', absolute: false)">{{ __($snapshot ? 'pwa.open_jobs' : 'pwa.open_snapshot') }}</x-action>
         </div>
       </div>
     </main>

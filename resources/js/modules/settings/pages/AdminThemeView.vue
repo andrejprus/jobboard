@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiForm from '@/components/forms/UiForm.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, shallowRef, useId, watch, watchEffect } from 'vue';
 import { ApiError, apiValidationErrors } from '@/api/errors';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
@@ -284,18 +286,18 @@ onUnmounted(() => {
     <StateBlock v-else-if="!workspace || !draft" state="error" :message="error" :action-label="t('platform_theme.reload')" @action="load" />
     <template v-else>
       <UiAlert v-if="conflict" variant="danger" :message="t('platform_theme.conflict')" announce>
-        <template #actions><UiButton variant="secondary" size="sm" @click="load">{{ t('platform_theme.reload') }}</UiButton></template>
+        <template #actions><UiButton icon="refresh" variant="secondary" size="sm" @click="load">{{ t('platform_theme.reload') }}</UiButton></template>
       </UiAlert>
       <UiAlert v-else-if="error" variant="danger" :message="error" announce />
       <UiAlert v-else-if="notice" variant="success" :message="notice" announce />
       <UiAlert v-if="clipboardStatus" :variant="clipboardStatus.variant" :message="t(clipboardStatus.key)" announce />
 
       <div class="grid items-start gap-5 xl:grid-cols-2" :class="{ '2xl:grid-cols-3': previewSample === 'components' }">
-        <form class="min-w-0 space-y-4" @submit.prevent="write({ operation: 'save' })">
+        <UiForm class="min-w-0 space-y-4" @submit="write({ operation: 'save' })">
           <FormErrorSummary :errors="errors" focus-on-error />
           <SettingsSection :title="t('platform_theme.draft')" :description="t('platform_theme.draft_help')">
             <fieldset v-for="group in colorGroups" :key="group.label" class="min-w-0 space-y-3 border-b border-subtle pb-4">
-              <legend class="text-card-title">{{ t(group.label) }}</legend>
+              <legend class="text-card-title"><UiIcon name="document" class="me-1" decorative /> {{ t(group.label) }}</legend>
               <div class="grid gap-3 sm:grid-cols-2">
                 <FormField v-for="role in group.roles" :key="role" v-slot="{ id }" class="min-w-0"
                   :name="'tokens.' + role" :label="t(tokenLabels[role])" :error="errors['tokens.' + role]"
@@ -322,12 +324,12 @@ onUnmounted(() => {
               </UiButton>
             </fieldset>
             <fieldset class="min-w-0 space-y-3">
-              <legend class="text-card-title">{{ t('platform_theme.typography.title') }}</legend>
+              <legend class="text-card-title"><UiIcon name="document" class="me-1" decorative /> {{ t('platform_theme.typography.title') }}</legend>
               <p class="text-sm text-secondary">
                 {{ t('platform_theme.typography.help', undefined, { minimum: minimumTypeSize, maximum: maximumTypeSize }) }}
               </p>
               <div class="grid gap-4 sm:grid-cols-2">
-                <FormField v-for="role in typographyRoles" :key="role" v-slot="{ id }" :name="'typography.' + role" :label="t(typographyFields[role].label)"
+                <FormField icon="document" v-for="role in typographyRoles" :key="role" v-slot="{ id }" :name="'typography.' + role" :label="t(typographyFields[role].label)"
                   :error="errors['typography.' + role]" :disabled="busy !== undefined" required>
                   <FormInput v-model="typographyDraft[role]" type="number" :min="minimumTypeSize" :max="maximumTypeSize"
                     step="1" :clearable="false">
@@ -347,10 +349,10 @@ onUnmounted(() => {
             <template #footer>
               <div class="w-full space-y-2">
                 <div class="flex flex-wrap gap-3">
-                  <UiButton type="submit" :variant="changed ? 'primary' : 'secondary'" :disabled="!changed || Boolean(busy) || conflict" :loading="busy === 'save'">
+                  <UiButton icon="save" type="submit" :variant="changed ? 'primary' : 'secondary'" :disabled="!changed || Boolean(busy) || conflict" :loading="busy === 'save'">
                     {{ t('platform_theme.save') }}
                   </UiButton>
-                  <UiButton :variant="changed ? 'secondary' : 'primary'" :disabled="changed || Boolean(busy) || conflict"
+                  <UiButton icon="send" :variant="changed ? 'secondary' : 'primary'" :disabled="changed || Boolean(busy) || conflict"
                     :loading="busy === 'publish'" @click="write({ operation: 'publish' })">
                     {{ t('platform_theme.publish') }}
                   </UiButton>
@@ -359,11 +361,11 @@ onUnmounted(() => {
               </div>
             </template>
           </SettingsSection>
-        </form>
+        </UiForm>
 
         <SettingsSection class="min-w-0" :class="{ '2xl:col-span-2': previewSample === 'components' }" :title="t('platform_theme.preview')">
           <div class="grid gap-3 sm:grid-cols-2">
-            <FormField :label="t('platform_theme.playground.sample')">
+            <FormField icon="edit" :label="t('platform_theme.playground.sample')">
               <FormSelect v-model="previewSample" :options="sampleOptions" :clearable="false" />
             </FormField>
             <UiButton class="justify-self-start self-end" type="button" variant="secondary" icon="comparison"
@@ -371,10 +373,10 @@ onUnmounted(() => {
               {{ t('platform_theme.compare_published') }}
             </UiButton>
             <template v-if="previewSample === 'components'">
-              <FormField :label="t('jobs.editor.preview.width')">
+              <FormField icon="layout" :label="t('jobs.editor.preview.width')">
                 <FormSelect v-model="previewSize" :options="sizeOptions" :clearable="false" />
               </FormField>
-              <FormField :label="t('platform_theme.playground.state')">
+              <FormField icon="verification" :label="t('platform_theme.playground.state')">
                 <FormSelect v-model="previewState" :options="stateOptions" :clearable="false" />
               </FormField>
             </template>
@@ -401,16 +403,16 @@ onUnmounted(() => {
               </p>
             </div>
             <span v-if="entry.id === workspace.publication?.id" class="text-sm font-semibold text-strong">{{ t('platform_theme.current') }}</span>
-            <UiButton v-else variant="secondary" size="sm" :disabled="Boolean(busy) || conflict"
+            <UiButton icon="restore" v-else variant="secondary" size="sm" :disabled="Boolean(busy) || conflict"
               :aria-label="t('platform_theme.restore_number', undefined, { number: entry.id })" @click="selected = entry">
               {{ t('platform_theme.restore') }}
             </UiButton>
           </li>
         </ul>
         <nav v-if="workspace.history_page > 1 || workspace.history_has_next" class="flex flex-wrap gap-3" :aria-label="t('platform_theme.history')">
-          <UiButton variant="secondary" size="sm" :disabled="workspace.history_page <= 1 || Boolean(busy) || conflict"
+          <UiButton icon="back" variant="secondary" size="sm" :disabled="workspace.history_page <= 1 || Boolean(busy) || conflict"
             @click="navigateHistory(workspace.history_page - 1)">{{ sharedCopy.table.previous }}</UiButton>
-          <UiButton variant="secondary" size="sm" :disabled="!workspace.history_has_next || Boolean(busy) || conflict"
+          <UiButton icon="forward" variant="secondary" size="sm" :disabled="!workspace.history_has_next || Boolean(busy) || conflict"
             @click="navigateHistory(workspace.history_page + 1)">{{ sharedCopy.table.next }}</UiButton>
         </nav>
       </SettingsSection>

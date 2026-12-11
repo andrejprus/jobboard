@@ -15,7 +15,7 @@ return [
         'translation_manager' => ['label' => 'Tõlkehaldur'],
     ],
     'application_method' => [
-        'internal' => ['label' => 'Kandideeri JobBoardis'],
+        'internal' => ['label' => 'Kandideeri portaalis {appName}'],
         'external' => ['label' => 'Väline kandideerimisleht'],
     ],
     'application_status' => [
@@ -29,7 +29,7 @@ return [
         'offer_accepted' => ['label' => 'Pakkumine vastu võetud'],
         'hired' => ['label' => 'Tööle võetud'],
         'rejected' => ['label' => 'Tagasi lükatud'],
-        'closed' => ['label' => 'Töökoht suletud'],
+        'closed' => ['label' => 'Kandideerimine lõppenud'],
         'withdrawn' => ['label' => 'Tagasi võetud'],
     ],
     'cabinet' => [
@@ -57,7 +57,7 @@ return [
         'hired' => ['label' => 'Tööle võetud'],
         'rejected' => ['label' => 'Tagasi lükatud'],
         'withdrawn' => ['label' => 'Tagasi võetud'],
-        'closed' => ['label' => 'Töökoht suletud'],
+        'closed' => ['label' => 'Kandideerimine lõppenud'],
     ],
     'candidate_search_mode' => [
         'keyword' => ['label' => 'Märksõnad'],
@@ -347,7 +347,7 @@ return [
         'active' => ['label' => 'Aktiivne'],
         'draft' => ['label' => 'Mustand'],
         'paused' => ['label' => 'Peatatud'],
-        'closed' => ['label' => 'suletud'],
+        'closed' => ['label' => 'Suletud'],
         'archived' => ['label' => 'Arhiveeritud'],
         'expired' => ['label' => 'Aegunud'],
     ],
@@ -398,7 +398,7 @@ return [
     ],
     'job_status' => [
         'active' => ['label' => 'Aktiivne'],
-        'closed' => ['label' => 'suletud'],
+        'closed' => ['label' => 'Suletud'],
     ],
     'language_proficiency' => [
         'a1' => ['label' => 'A1'],
@@ -541,7 +541,7 @@ return [
         'other' => ['label' => 'Muu'],
     ],
     'report_status' => [
-        'open' => ['label' => 'avatud'],
+        'open' => ['label' => 'Avatud'],
         'resolved' => ['label' => 'Lahendatud'],
         'dismissed' => ['label' => 'Tagasi lükatud'],
     ],

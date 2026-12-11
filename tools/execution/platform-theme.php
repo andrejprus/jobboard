@@ -11,7 +11,7 @@ require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
-preg_match_all('/--ui-color-([a-z-]+):\s*(#[0-9a-f]{6});/i', file_get_contents($root.'/resources/css/themes/light.css'), $declarations, PREG_SET_ORDER);
+preg_match_all('/--ui-color-([a-z-]+):\s*(#[0-9a-f]{6});/i', file_get_contents($root.'/resources/scss/themes/_light.scss'), $declarations, PREG_SET_ORDER);
 $stylesheet = [];
 foreach ($declarations as [, $role, $value]) {
     $stylesheet[$role] = strtoupper($value);
@@ -21,8 +21,8 @@ $palette = ThemePalette::resolve();
 $editable = $palette->tokens();
 $missing = array_values(array_diff(ThemePalette::EDITABLE, array_keys($editable)));
 $differences = array_keys(array_diff_assoc($dataset, $stylesheet) + array_diff_assoc($stylesheet, $dataset));
-$typography = file_get_contents($root.'/resources/css/tokens.css');
-$typographyTheme = file_get_contents($root.'/resources/css/theme.css');
+$typography = file_get_contents($root.'/resources/scss/_tokens.scss');
+$typographyTheme = file_get_contents($root.'/resources/scss/_theme.scss');
 $unconnectedTypography = [];
 foreach (ThemeTypography::FONTS as $name => $property) {
     if (! str_contains($typography, $property.': var('.$property.'-default);')

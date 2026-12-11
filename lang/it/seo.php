@@ -31,6 +31,7 @@ return [
     ],
     'pages' => [
         'breadcrumbs' => 'Percorso di navigazione',
+        'home_link' => 'Pagina iniziale',
         'home_title' => 'Trova il tuo prossimo lavoro',
         'home_description' => 'Esplora le offerte di lavoro e i datori di lavoro per professione o sede.',
         'jobs_title' => 'Posizioni aperte',
@@ -53,7 +54,7 @@ return [
         'related_categories' => 'Categorie di lavoro correlate',
         'related_professions' => 'Professioni correlate',
         'related_locations' => 'Località correlate',
-        'salary_summary' => 'Mediana delle retribuzioni pubblicate',
+        'salary_summary' => 'Limiti mediani delle fasce retributive pubblicate',
         'salary_sample' => 'Numero di offerte comparabili – :count',
         'remote' => [
             'title' => 'Offerte di lavoro da remoto',

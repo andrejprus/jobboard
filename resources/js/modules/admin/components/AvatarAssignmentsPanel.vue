@@ -1,4 +1,5 @@
 <script setup>
+import UiForm from '@/components/forms/UiForm.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { computed, onMounted, ref } from 'vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
@@ -88,8 +89,8 @@ onMounted(accounts.load);
 
 <template>
   <div class="space-y-4">
-    <form class="flex flex-wrap items-start gap-3" @submit.prevent="applyFilters">
-      <FormField class="min-w-0 flex-1 basis-56" :label="t('admin.avatar-media.search-accounts')">
+    <UiForm class="flex flex-wrap items-start gap-3" @submit="applyFilters">
+      <FormField icon="profile" class="min-w-0 flex-1 basis-56" :label="t('admin.avatar-media.search-accounts')">
         <FormSearchActions>
           <FormSearchInput v-model="search" maxlength="120" />
           <template #actions>
@@ -97,7 +98,7 @@ onMounted(accounts.load);
           </template>
         </FormSearchActions>
       </FormField>
-      <FormField class="min-w-0 basis-48" :label="t('admin.avatar-media.assignment-status')">
+      <FormField icon="verification" class="min-w-0 basis-48" :label="t('admin.avatar-media.assignment-status')">
         <FormSelect v-model="status" @change="applyFilters">
           <template #options>
             <option value="">{{ t('admin.avatar-media.all-accounts') }}</option>
@@ -106,7 +107,7 @@ onMounted(accounts.load);
           </template>
         </FormSelect>
       </FormField>
-    </form>
+    </UiForm>
     <UiAlert v-if="saved" variant="success" :message="t('admin.avatar-media.assignment-saved')" announce dismissible @dismiss="saved = false" />
     <AvatarMediaResults :loading="accounts.loading.value" :empty="!accounts.data.value?.length"
       :empty-message="t('admin.avatar-media.empty-assignments')" :error="accounts.error.value" :error-state="accounts.errorState.value"
@@ -122,7 +123,7 @@ onMounted(accounts.load);
               <p class="text-sm text-secondary">{{ account.avatar?.name ?? t('admin.avatar-media.unassigned') }}</p>
             </div>
           </div>
-          <UiButton variant="secondary" size="sm" :aria-label="`${t('admin.avatar-media.change')} · ${account.name}`"
+          <UiButton icon="edit" variant="secondary" size="sm" :aria-label="`${t('admin.avatar-media.change')} · ${account.name}`"
             @click="edit(account)">{{ t('admin.avatar-media.change') }}</UiButton>
         </li>
       </ul>
@@ -139,7 +140,7 @@ onMounted(accounts.load);
               <span class="font-semibold">{{ selection?.name ?? t('admin.avatar-media.unassigned') }}</span>
             </p>
           </div>
-          <UiButton v-if="selection" variant="ghost" :disabled="saving" @click="selection = null">
+          <UiButton icon="delete" v-if="selection" variant="ghost" :disabled="saving" @click="selection = null">
             {{ t('admin.avatar-media.remove-assignment') }}
           </UiButton>
         </div>
@@ -152,7 +153,7 @@ onMounted(accounts.load);
       </div>
       <template #footer>
         <UiButton icon="close" variant="secondary" :disabled="saving" @click="editing = null">{{ t('editor.cancel') }}</UiButton>
-        <UiButton :loading="saving" :disabled="!changed" @click="save">{{ t('admin.avatar-media.save-assignment') }}</UiButton>
+        <UiButton icon="save" :loading="saving" :disabled="!changed" @click="save">{{ t('admin.avatar-media.save-assignment') }}</UiButton>
       </template>
     </UiModal>
   </div>

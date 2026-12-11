@@ -7,6 +7,7 @@ import { accountSessions, workspaceLinks } from '@/components/navigation/workspa
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import PublicAccountMenu from './PublicAccountMenu.vue';
+import SiteBrandLink from './SiteBrandLink.vue';
 import PublicNavigationLinks from './PublicNavigationLinks.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiContainer from '@/components/ui/UiContainer.vue';
@@ -119,11 +120,7 @@ onUnmounted(() => desktopQuery?.removeEventListener('change', onNavigationBreakp
     <SkipLink />
     <UiContainer as="nav" size="page" class="public-navigation whitespace-nowrap" :aria-label="t('navigation.ui.global')">
       <div class="public-navigation-bar flex min-w-0 items-center gap-2 py-1 sm:gap-3">
-        <RouterLink :to="publicLinks.home.to" :title="t('common.brand.name')"
-          class="inline-flex min-h-11 min-w-0 max-w-48 items-center gap-2 text-card-title font-bold text-strong lg:shrink-0">
-          <UiIcon :name="platform.settings.ui_brand_icon" size="navigation" class="text-primary" />
-          <span class="truncate">{{ t('common.brand.name') }}</span>
-        </RouterLink>
+        <SiteBrandLink />
         <PublicNavigationLinks v-if="desktopNavigation && !showAccount" :links="navigation" />
         <div class="ms-auto flex min-w-0 shrink-0 items-center gap-1 sm:gap-2">
           <template v-if="showAccount">
@@ -153,10 +150,10 @@ onUnmounted(() => desktopQuery?.removeEventListener('change', onNavigationBreakp
             </RouterLink>
             <UiButton :to="guestLinks.register.to" icon="register" class="max-w-40"><span class="truncate">{{ t(guestLinks.register.labelKey) }}</span></UiButton>
           </template>
-          <button ref="menuTrigger" type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-secondary lg:hidden"
+          <UiButton unstyled :ref="el => { menuTrigger = el && '$el' in el ? el.$el : null }" type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-secondary lg:hidden"
             :aria-label="t('navigation.menu.open')" aria-haspopup="dialog" :aria-expanded="mobileMenuOpen" @click="mobileMenuOpen = true">
             <UiIcon name="menu" size="primary" />
-          </button>
+          </UiButton>
           <LanguageSelect icon-only />
         </div>
       </div>
@@ -189,9 +186,9 @@ onUnmounted(() => desktopQuery?.removeEventListener('change', onNavigationBreakp
             <RouterLink v-for="item in accountLinks" :key="item.labelKey" :to="item.to" class="workspace-action vertical-menu-item rounded-md px-3 py-3 hover:bg-canvas" @click="followMobile">
               <UiIcon :name="item.icon" size="navigation" />{{ t(item.labelKey) }}
             </RouterLink>
-            <button type="button" class="workspace-action vertical-menu-item rounded-md px-3 py-3 text-start text-danger hover:bg-canvas" @click="logout">
+            <UiButton unstyled type="button" class="workspace-action vertical-menu-item rounded-md px-3 py-3 text-start text-danger hover:bg-canvas" @click="logout">
               <UiIcon name="logout" size="navigation" />{{ t('navigation.logout') }}
-            </button>
+            </UiButton>
           </template>
         </div>
       </nav>

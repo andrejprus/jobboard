@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { computed, ref } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 import StateBlock from '@/components/feedback/StateBlock.vue';
@@ -54,14 +55,14 @@ function count(present: number, expected: number) {
 
 <template>
   <SettingsSection :title="t('admin.seedData.title')">
-    <UiButton variant="secondary" :loading="isFetching" @click="check">{{ t('admin.seedData.check') }}</UiButton>
+    <UiButton icon="confirm" variant="secondary" :loading="isFetching" @click="check">{{ t('admin.seedData.check') }}</UiButton>
     <StateBlock v-if="error" state="error" :message="errorMessage(error)" />
     <div v-else-if="data" :aria-busy="isFetching || undefined">
       <UiAlert :variant="data.data.complete ? 'success' : 'warning'" announce
         :message="data.data.complete ? t('admin.seedData.complete') : t('admin.seedData.incomplete')" />
       <dl class="divide-y divide-subtle">
         <div v-for="dataset in data.data.datasets" :key="dataset.code" class="space-y-1 py-3">
-          <dt class="font-medium text-strong">{{ t(labels.get(dataset.code) ?? '', dataset.code) }}</dt>
+          <dt class="font-medium text-strong"><UiIcon name="settings" class="me-1" decorative /> {{ t(labels.get(dataset.code) ?? '', dataset.code) }}</dt>
           <dd class="text-sm text-secondary">
             {{ count(dataset.present, dataset.expected) }}
             <span v-if="dataset.version" class="ms-2 text-muted">{{ dataset.version }}</span>
@@ -76,7 +77,7 @@ function count(present: number, expected: number) {
             </ul>
           </dd>
           <dd v-if="dataset.code === 'settings'" class="space-y-2">
-            <UiButton variant="secondary" :aria-disabled="isPreviewing || undefined" @click="openPreview">
+            <UiButton icon="view" variant="secondary" :aria-disabled="isPreviewing || undefined" @click="openPreview">
               <template v-if="isPreviewing" #leading><UiSpinner size="sm" /></template>
               {{ t('platform_datasets.preview') }}
             </UiButton>

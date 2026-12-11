@@ -1,4 +1,9 @@
 <script setup>
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import { FormCheckbox } from '@/components/forms';
@@ -24,8 +29,8 @@ import WorkspaceStatus from '../../../components/feedback/WorkspaceStatus.vue';
 import { humanize, panel, primaryButton, secondaryButton, useOperation, useWorkspaceData } from '../../../composables/employerWorkspace';
 
 const page = ref(1);
-const { data, meta, response, loading, error, errorState, load, params } = useWorkspaceData('/team', { filters: () => ({ page: page.value }) });
-const { data: jobs, hasNext: moreJobs, loadNext: loadJobs } = useWorkspaceData('/jobs', { filters: () => ({ per_page: 50 }) });
+const { data, meta, response, loading, error, errorState, load, params } = useWorkspaceData(apiRoutes.audienceEmployerTeamIndex(), { filters: () => ({ page: page.value }) });
+const { data: jobs, hasNext: moreJobs, loadNext: loadJobs } = useWorkspaceData(apiRoutes.audienceEmployerJobsIndex(), { filters: () => ({ per_page: 50 }) });
 const { saving, notice, problem, errors, submit } = useOperation();
 const validation = useFieldValidation(errors);
 const router = useRouter();
@@ -40,7 +45,7 @@ const revision = ref(0);
 const selectedTransfer = ref(null);
 const selectedAssignment = ref(null);
 const assignmentPage = ref(1);
-const assignment = useWorkspaceData(() => selectedAssignment.value ? `/team/${selectedAssignment.value.id}/assignments` : null, {
+const assignment = useWorkspaceData(() => selectedAssignment.value ? apiRoutes.audienceEmployerTeamAssignments(selectedAssignment.value.id) : null, {
     filters: () => ({ page: assignmentPage.value }),
 });
 const departments = ref([]);
@@ -152,7 +157,7 @@ function transfer() {
   <WorkspaceStatus layout="list" :loading="loading" :error="error" :error-state="errorState" @retry="load">
     <div v-if="data" class="grid items-start gap-5 xl:layout-main-side">
       <section :class="panel" aria-labelledby="team-members">
-        <h2 id="team-members" class="mb-3 font-semibold">{{ uiText('employer.ui.members') }}</h2>
+        <UiHeading as="h2" id="team-members" class="mb-3 font-semibold">{{ uiText('employer.ui.members') }}</UiHeading>
         <p v-if="response.owner" class="mb-2 flex items-center gap-3 rounded-lg bg-canvas px-3 py-2 text-sm">
           <UiAvatar :name="response.owner.user.name" :src="response.owner.user.avatar_url" :size="40" decorative />
           <span class="min-w-0 wrap-anywhere"><strong>{{ response.owner.user.name }}</strong> {{ uiText('employer.ui.company-owner') }}</span>
@@ -169,12 +174,12 @@ function transfer() {
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
-              <UiButton v-if="member.assigned_candidates_count" variant="secondary" @click="openAssignments(member)">
+              <UiButton icon="team" v-if="member.assigned_candidates_count" variant="secondary" @click="openAssignments(member)">
                 {{ uiText('employer.team.assignments') }} ({{ member.assigned_candidates_count }})
               </UiButton>
-              <button v-if="member.user_id !== auth.user?.id && (response.can_transfer || member.role !== TeamMemberRole.CompanyAdministrator)"
-                type="button" :class="secondaryButton" @click="edit(member)">{{ uiText('employer.ui.edit-access') }}</button>
-              <UiButton v-if="response.can_transfer && member.active && member.role === TeamMemberRole.CompanyAdministrator" variant="secondary"
+              <UiButton variant="secondary" v-if="member.user_id !== auth.user?.id && (response.can_transfer || member.role !== TeamMemberRole.CompanyAdministrator)"
+                type="button" :class="secondaryButton" @click="edit(member)"><UiIcon name="security" size="inline" /> {{ uiText('employer.ui.edit-access') }}</UiButton>
+              <UiButton icon="team" v-if="response.can_transfer && member.active && member.role === TeamMemberRole.CompanyAdministrator" variant="secondary"
                 @click="selectedTransfer = member">{{ uiText('employer.team.transfer') }}</UiButton>
             </div>
           </li>
@@ -182,9 +187,9 @@ function transfer() {
         <UiPagination class="mt-4" :page="meta.current_page ?? page" :last-page="meta.last_page" size="md" compact @update:page="page = $event" />
       </section>
 
-      <form :class="panel" class="space-y-4" @submit.prevent="save">
+      <UiForm :class="panel" class="space-y-4" @submit="save">
         <FormErrorSummary :errors="errors" focus-on-error />
-        <h2 class="font-semibold">{{ editing ? uiText('employer.ui.edit-membership') : uiText('employer.team.invite') }}</h2>
+        <UiHeading as="h2" class="font-semibold">{{ editing ? uiText('employer.ui.edit-membership') : uiText('employer.team.invite') }}</UiHeading>
         <FormField :label="uiText('employer.ui.employer-email')" required name="email" :error="validation.messages('email')" :loading="saving">
           <FormInput v-model="form.email" type="email" :readonly="Boolean(editing)" />
         </FormField>
@@ -202,7 +207,7 @@ function transfer() {
             </template>
           </FormSelect>
         </FormField>
-        <UiButton v-if="!departments.length || nextDepartmentPage" variant="secondary" :disabled="loadingDepartments"
+        <UiButton icon="refresh" v-if="!departments.length || nextDepartmentPage" variant="secondary" :disabled="loadingDepartments"
           @click="loadDepartments">{{ uiText('employer.team.loadDepartments') }}</UiButton>
         <FormField :label="uiText('employer.ui.assigned-vacancies')" name="job_ids" :error="validation.messages('job_ids')" :loading="saving">
           <FormMultiSelect v-model="form.job_ids" :size="4">
@@ -212,7 +217,7 @@ function transfer() {
             </template>
           </FormMultiSelect>
         </FormField>
-        <UiButton v-if="moreJobs" variant="secondary" @click="loadJobs">{{ uiText('employer.team.moreJobs') }}</UiButton>
+        <UiButton icon="forward" v-if="moreJobs" variant="secondary" @click="loadJobs">{{ uiText('employer.team.moreJobs') }}</UiButton>
         <FormField name="permissions" :label="uiText('employer.ui.additional-permissions')" :error="validation.messages('permissions')" :loading="saving">
           <FormMultiSelect v-model="form.permissions" :options="permissionOptions" :size="4" />
         </FormField>
@@ -225,24 +230,24 @@ function transfer() {
           <FormSelect v-model="form.membership_status" :options="membershipOptions" :clearable="false" />
         </FormField>
         <FormField v-if="editingMember?.is_public_contact" name="revoke_contact_consent" :loading="saving">
-          <FormCheckbox v-model="form.revoke_contact_consent" :label="uiText('company.manager.revokeContactConsent')" />
+          <FormCheckbox icon="security" v-model="form.revoke_contact_consent" :label="uiText('company.manager.revokeContactConsent')" />
         </FormField>
         <OperationNotice :notice="notice" :problem="problem" />
         <div class="flex gap-2">
-          <button type="submit" :class="primaryButton" :disabled="saving">{{ uiText(editing ? 'employer.ui.save-membership' : 'employer.team.createInvitation') }}</button>
-          <button v-if="editing" type="button" :class="secondaryButton" @click="edit(null)">{{ uiText('editor.cancel') }}</button>
+          <UiButton type="submit" :class="primaryButton" :disabled="saving"><UiIcon name="save" size="inline" /> {{ uiText(editing ? 'employer.ui.save-membership' : 'employer.team.createInvitation') }}</UiButton>
+          <UiButton variant="secondary" v-if="editing" type="button" :class="secondaryButton" @click="edit(null)"><UiIcon name="close" size="inline" /> {{ uiText('editor.cancel') }}</UiButton>
         </div>
-      </form>
+      </UiForm>
     </div>
     <section v-if="invitationCode" :class="panel" class="mt-5 space-y-3">
       <p class="text-sm text-secondary">{{ uiText('employer.team.invitationShareHint') }}</p>
-      <FormField :label="uiText('employer.team.invitationLink')" readonly>
+      <FormField icon="link" :label="uiText('employer.team.invitationLink')" readonly>
         <FormInput :model-value="invitationLink" type="url" />
       </FormField>
-      <FormField :label="uiText('employer.team.invitationCode')" readonly>
+      <FormField icon="password" :label="uiText('employer.team.invitationCode')" readonly>
         <FormInput :model-value="invitationCode" :spellcheck="false" />
       </FormField>
-      <UiButton v-if="clipboardAvailable" variant="secondary" @click="copyInvitation">{{ uiText('employer.team.copyInvitation') }}</UiButton>
+      <UiButton icon="copy" v-if="clipboardAvailable" variant="secondary" @click="copyInvitation">{{ uiText('employer.team.copyInvitation') }}</UiButton>
     </section>
     <TeamActivityPanels v-if="data" :key="String(route.query.company_id ?? '')" class="mt-5" :revision="revision" />
   </WorkspaceStatus>

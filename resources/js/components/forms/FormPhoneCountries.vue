@@ -1,4 +1,6 @@
 <script setup>
+import * as apiRoutes from '@/generated/apiRoutes';
+
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, provide, ref, watch } from 'vue';
 import { fetchGeography } from '@/modules/geography/api';
@@ -36,7 +38,7 @@ watch([locale, revision], async ([language], _, onCleanup) => {
         const loaded = [];
         let last = 1;
         for (let page = 1; page <= last; page += 1) {
-            const result = await fetchGeography('public', '/countries', { signal, params: { locale: language, page, per_page: 50 } });
+            const result = await fetchGeography(apiRoutes.geographyCountries(), { signal, params: { locale: language, page, per_page: 50 } });
             if (signal.aborted) return;
             loaded.push(...result.data);
             last = result.meta?.last_page ?? 1;

@@ -91,9 +91,9 @@ async function mark(id?: string | number) {
     <nav ref="filters" :aria-label="t('navigation.notifications')" class="mb-4 flex flex-wrap items-center gap-2" tabindex="-1">
         <UiButton icon="notifications" :to="destination(false, category)" :variant="onlyUnread ? 'secondary' : 'primary'"
             :aria-current-value="onlyUnread ? 'false' : 'page'">{{ t('candidate.dashboard.allNotifications') }}</UiButton>
-        <UiButton :to="destination(true, category)" :variant="onlyUnread ? 'primary' : 'secondary'"
+        <UiButton icon="notifications" :to="destination(true, category)" :variant="onlyUnread ? 'primary' : 'secondary'"
             :aria-current-value="onlyUnread ? 'page' : 'false'">{{ t('candidate.dashboard.unreadNotifications') }}</UiButton>
-        <FormField :label="t('notifications.category.label')">
+        <FormField icon="notifications" :label="t('notifications.category.label')">
             <FormSelect :model-value="category ?? ''" :options="choices" @update:model-value="selectCategory" />
         </FormField>
     </nav>

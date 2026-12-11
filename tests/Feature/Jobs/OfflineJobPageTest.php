@@ -11,6 +11,23 @@ final class OfflineJobPageTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_manifest_uses_the_configured_name_and_keeps_stable_installation_urls(): void
+    {
+        config(['app.name' => 'Élan & Partners']);
+        $this->get('/manifest.webmanifest')->assertOk()->assertHeader('Content-Type', 'application/manifest+json')
+            ->assertHeaderMissing('Set-Cookie')->assertJsonPath('name', 'Élan & Partners')
+            ->assertJsonPath('short_name', 'Élan & Partners')->assertJsonPath('start_url', '/')
+            ->assertJsonPath('id', '/')->assertJsonPath('scope', '/')->assertJsonPath('display', 'standalone')
+            ->assertJsonPath('icons.2.purpose', 'maskable');
+    }
+
+    public function test_shell_provides_the_named_offline_probe_for_the_browser(): void
+    {
+        $url = route('web.pwa.offline', absolute: false);
+        $this->get('/')->assertOk()->assertSee('<meta name="pwa-connection-url" content="'.$url.'"', false);
+        $this->head($url)->assertOk()->assertHeader('X-JobBoard-Pwa', 'offline-v1');
+    }
+
     public function test_offline_job_page_projects_only_published_public_information(): void
     {
         $company = $this->employer()->company;

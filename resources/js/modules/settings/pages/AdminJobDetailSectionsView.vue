@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiForm from '@/components/forms/UiForm.vue';
 import { nextTick } from 'vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import SettingsSection from '@/components/layouts/SettingsSection.vue';
@@ -52,10 +53,10 @@ async function moveWithFocus(index: number, direction: -1 | 1, event: MouseEvent
     <PageHeader :title="t('platform_sections.title')" :description="t('platform_sections.description')" />
     <StateBlock v-if="loading" state="loading" />
     <StateBlock v-else-if="!loaded" state="error" :message="error" :action-label="t('common.retry')" @action="load" />
-    <form v-else class="space-y-4" @submit.prevent="publish">
+    <UiForm v-else class="space-y-4" @submit="publish">
       <UiAlert v-if="error && !Object.keys(errors).length" variant="danger" announce :message="error">
         <template v-if="conflict" #actions>
-          <UiButton class="mt-2" variant="secondary" @click="load">{{ t('admin.ui.reload-settings') }}</UiButton>
+          <UiButton icon="refresh" class="mt-2" variant="secondary" @click="load">{{ t('admin.ui.reload-settings') }}</UiButton>
         </template>
       </UiAlert>
       <UiAlert v-if="published" variant="success" announce :message="t('platform_sections.published')" />
@@ -66,7 +67,7 @@ async function moveWithFocus(index: number, direction: -1 | 1, event: MouseEvent
             class="flex flex-wrap items-center justify-between gap-2 py-2" :data-section-key="section.key">
             <FormField class="min-w-0" :name="`sections.${index}.visible`" :disabled="saving"
               :error="errors[`sections.${index}.visible`] ?? errors[`sections.${index}.key`] ?? errors[`sections.${index}`]">
-              <FormCheckbox :model-value="section.visible" :label="label(section.key)" @update:model-value="toggle(index, $event)" />
+              <FormCheckbox icon="view" :model-value="section.visible" :label="label(section.key)" @update:model-value="toggle(index, $event)" />
             </FormField>
             <div class="flex gap-2">
               <UiIconButton variant="ghost" :aria-disabled="saving || index === 0"
@@ -82,11 +83,11 @@ async function moveWithFocus(index: number, direction: -1 | 1, event: MouseEvent
         </ol>
         <template #footer>
           <div class="flex flex-wrap justify-end gap-3">
-            <UiButton variant="secondary" :disabled="saving" @click="restore">{{ t('platform_sections.restore') }}</UiButton>
-            <UiButton type="submit" :loading="saving" :aria-disabled="!changed || conflict">{{ t('common.ui.save-settings') }}</UiButton>
+            <UiButton icon="restore" variant="secondary" :disabled="saving" @click="restore">{{ t('platform_sections.restore') }}</UiButton>
+            <UiButton icon="save" type="submit" :loading="saving" :aria-disabled="!changed || conflict">{{ t('common.ui.save-settings') }}</UiButton>
           </div>
         </template>
       </SettingsSection>
-    </form>
+    </UiForm>
   </section>
 </template>

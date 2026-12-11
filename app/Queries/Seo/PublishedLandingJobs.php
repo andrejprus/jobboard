@@ -52,13 +52,14 @@ final readonly class PublishedLandingJobs
      */
     public static function selection(string $searchPath): ?array
     {
-        if (strlen($searchPath) > 500 || ! str_starts_with($searchPath, '/jobs?')
+        $prefix = route('web.public.jobs', absolute: false).'?';
+        if (strlen($searchPath) > 500 || ! str_starts_with($searchPath, $prefix)
             || strpbrk($searchPath, '#\\') !== false || preg_match('/[\x00-\x20\x7f]|%(?![\da-f]{2})/i', $searchPath)) {
             return null;
         }
 
         $filters = [];
-        foreach (explode('&', substr($searchPath, strlen('/jobs?'))) as $pair) {
+        foreach (explode('&', substr($searchPath, strlen($prefix))) as $pair) {
             [$key, $encoded] = explode('=', $pair, 2) + ['', ''];
             $value = urldecode($encoded);
             if (isset($filters[$key]) || ! self::validFilter($key, $value)) {

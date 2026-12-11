@@ -1,3 +1,4 @@
+import * as apiRoutes from '@/generated/apiRoutes';
 import client from '@/api/client';
 
 export const reportKinds = ['query', 'page', 'country', 'device', 'sitemaps'] as const;
@@ -43,10 +44,8 @@ type Inspection = {
     user_canonical: string | null;
 };
 
-const root = '/v1/admin/seo/indexing/providers';
-
 export const fetchSearchReport = (report: ReportKind) =>
-    client.post<{ data: Report }>(`${root}/report`, { report }, { timeout: 40_000 }).then(({ data }) => data.data);
+    client.post<{ data: Report }>(apiRoutes.audienceAdminSeoIndexingProvidersReport(), { report }, { timeout: 40_000 }).then(({ data }) => data.data);
 
 export const inspectSearchUrl = (url: string) =>
-    client.post<{ data: Inspection }>(`${root}/inspect`, { url }, { timeout: 25_000 }).then(({ data }) => data.data);
+    client.post<{ data: Inspection }>(apiRoutes.audienceAdminSeoIndexingProvidersInspect(), { url }, { timeout: 25_000 }).then(({ data }) => data.data);

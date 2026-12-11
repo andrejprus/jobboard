@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
+import UiForm from '@/components/forms/UiForm.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, defineAsyncComponent, onScopeDispose, reactive, ref, watch } from 'vue';
@@ -258,7 +260,7 @@ async function openEnumEditor(key: string) {
   <section class="min-w-0 space-y-5">
     <PageHeader :title="t('navigation.admin.translations')" :description="t('admin.translations.description')">
       <template #actions>
-        <UiButton v-if="auth.can(TranslationPermission.View)" variant="secondary" :disabled="!locale" @click="audit = true">
+        <UiButton icon="audit" v-if="auth.can(TranslationPermission.View)" variant="secondary" :disabled="!locale" @click="audit = true">
           {{ t('admin.translations.audit') }}
         </UiButton>
         <UiButton v-if="auth.can(TranslationPermission.ManageProviders)" variant="secondary" @click="providerSettings = true">
@@ -303,20 +305,19 @@ async function openEnumEditor(key: string) {
                 }) }}
               </p>
             </div>
-            <UiButton variant="secondary" :aria-expanded="overviewOpen" aria-controls="translation-language-coverage" @click="overviewOpen = !overviewOpen">
+            <UiButton icon="expand" variant="secondary" :aria-expanded="overviewOpen" aria-controls="translation-language-coverage" @click="overviewOpen = !overviewOpen">
               {{ t('admin.translations.languageCoverage') }}
             </UiButton>
           </div>
           <dl v-if="current" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            <div v-for="key in metricKeys" :key="key" class="min-w-0 rounded-lg border border-subtle p-3">
-              <dt class="wrap-anywhere text-sm text-secondary">{{ t(`admin.translations.metric.${key}`) }}</dt>
-              <dd class="text-lg font-semibold">{{ count(current[key]) }}</dd>
-            </div>
+            <UiDescriptionItem v-for="key in metricKeys" :key="key" class="min-w-0 rounded-lg border border-subtle p-3" icon="languages" :label="t(`admin.translations.metric.${key}`)" term-class="wrap-anywhere text-sm text-secondary" value-class="text-lg font-semibold">
+                {{ count(current[key]) }}
+            </UiDescriptionItem>
           </dl>
           <div v-show="overviewOpen" id="translation-language-coverage" class="border-t border-subtle pt-4">
             <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <li v-for="item in languages" :key="item.code" class="min-w-0 space-y-2 rounded-lg border border-subtle p-3">
-                <UiButton variant="ghost" size="sm" :aria-pressed="item.code === locale" @click="chooseLanguage(item)"><UiFlagLabel :locale="item.code"><bdi>{{ item.name }}</bdi></UiFlagLabel></UiButton>
+                <UiButton icon="languages" variant="ghost" size="sm" :aria-pressed="item.code === locale" @click="chooseLanguage(item)"><UiFlagLabel :locale="item.code"><bdi>{{ item.name }}</bdi></UiFlagLabel></UiButton>
                 <UiProgress :value="item.translated" :max="item.total" :label="item.name" show-value size="sm" />
                 <p class="text-sm text-secondary">{{ t('admin.translations.languageCounts', undefined, {
                     translated: count(item.translated), total: count(item.total), missing: count(item.enum_missing),
@@ -324,33 +325,32 @@ async function openEnumEditor(key: string) {
               </li>
             </ul>
             <dl v-if="current?.coverage" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              <div v-for="(coverage, domain) in current.coverage" :key="domain" class="min-w-0 rounded-lg border border-subtle p-3">
-                <dt class="wrap-anywhere text-sm text-secondary">{{ domainLabel(domain) }}</dt>
-                <dd>{{ t('admin.translations.coverageCount', undefined, { translated: count(coverage.translated), total: count(coverage.total) }) }}</dd>
-              </div>
+              <UiDescriptionItem v-for="(coverage, domain) in current.coverage" :key="domain" class="min-w-0 rounded-lg border border-subtle p-3" icon="languages" :label="domainLabel(domain)" term-class="wrap-anywhere text-sm text-secondary">
+                  {{ t('admin.translations.coverageCount', undefined, { translated: count(coverage.translated), total: count(coverage.total) }) }}
+              </UiDescriptionItem>
             </dl>
           </div>
         </div>
       </UiCard>
 
       <UiCard as="section" :aria-label="t('admin.ui.catalog-filters')">
-        <form class="space-y-3" @submit.prevent="filterSearch">
+        <UiForm class="space-y-3" @submit="filterSearch">
           <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <FormField id="translation-language" :label="t('candidate.settings.language')">
+            <FormField icon="languages" id="translation-language" :label="t('candidate.settings.language')">
               <FormSelect v-model="locale" flag-kind="language" :options="options" />
             </FormField>
-            <FormField id="translation-domain" :label="t('admin.translations.domainLabel')">
+            <FormField icon="link" id="translation-domain" :label="t('admin.translations.domainLabel')">
               <FormSelect v-model="filters.domain" :options="domainOptions" />
             </FormField>
-            <FormField id="translation-group" :label="t('admin.translations.group')">
+            <FormField icon="category" id="translation-group" :label="t('admin.translations.group')">
               <FormSelect v-model="filters.group" :options="groupOptions" />
             </FormField>
-            <FormField id="translation-status" :label="t('common.ui.status')">
+            <FormField icon="verification" id="translation-status" :label="t('common.ui.status')">
               <FormSelect v-model="filters.status" :options="statusOptions" />
             </FormField>
           </div>
           <div class="flex flex-wrap items-end gap-3">
-            <FormField id="translation-search" class="min-w-0 flex-1" :label="t('admin.translations.search')">
+            <FormField icon="search" id="translation-search" class="min-w-0 flex-1" :label="t('admin.translations.search')">
               <FormSearchActions>
                 <FormSearchInput v-model="search" maxlength="160" />
                 <template #actions>
@@ -360,15 +360,15 @@ async function openEnumEditor(key: string) {
               </FormSearchActions>
             </FormField>
           </div>
-        </form>
+        </UiForm>
         <div class="mt-4 flex flex-wrap gap-2">
-          <UiButton variant="secondary" size="sm" :aria-pressed="filters.domain === '' && filters.status === TranslationStatus.Missing"
+          <UiButton icon="warning" variant="secondary" size="sm" :aria-pressed="filters.domain === '' && filters.status === TranslationStatus.Missing"
             @click="setQueue('', TranslationStatus.Missing)">{{ t('admin.translations.missing') }}</UiButton>
-          <UiButton v-if="canSeeEnums" variant="secondary" size="sm" :aria-expanded="enumTreeOpen" aria-controls="translation-enum-tree"
+          <UiButton icon="enums" v-if="canSeeEnums" variant="secondary" size="sm" :aria-expanded="enumTreeOpen" aria-controls="translation-enum-tree"
             @click="enumTreeOpen = !enumTreeOpen">{{ t('admin.translations.allEnums') }}</UiButton>
-          <UiButton v-if="canSeeEnums" variant="secondary" size="sm" :aria-pressed="filters.domain === TranslationDomain.Enums && filters.status === TranslationStatus.Missing"
+          <UiButton icon="warning" v-if="canSeeEnums" variant="secondary" size="sm" :aria-pressed="filters.domain === TranslationDomain.Enums && filters.status === TranslationStatus.Missing"
             data-test="translation-enums" @click="setQueue(TranslationDomain.Enums, TranslationStatus.Missing)">{{ t('admin.translations.missingEnums') }}</UiButton>
-          <UiButton variant="secondary" size="sm" :aria-pressed="filters.status === TranslationStatus.NeedsReview"
+          <UiButton icon="audit" variant="secondary" size="sm" :aria-pressed="filters.status === TranslationStatus.NeedsReview"
             @click="setQueue('', TranslationStatus.NeedsReview)">{{ t('admin.translations.reviewQueue') }}</UiButton>
         </div>
       </UiCard>
@@ -381,13 +381,13 @@ async function openEnumEditor(key: string) {
 
       <UiCard v-if="allowedBatchActions.length && workspace.data.value?.data.length" as="section" :aria-label="t('admin.translations.bulkActions')">
         <div class="flex flex-wrap items-center gap-3">
-          <FormCheckbox id="translation-select-page" :model-value="allPageRows" :indeterminate="selectionCount > 0 && !allPageRows"
+          <FormCheckbox icon="languages" id="translation-select-page" :model-value="allPageRows" :indeterminate="selectionCount > 0 && !allPageRows"
             :label="t('admin.translations.selectPage')" :disabled="bulkWorking" @update:model-value="chooseAll" />
           <p v-if="selectionCount" class="text-sm text-secondary" role="status">
             {{ t('admin.translations.selected', undefined, { count: count(selectionCount) }) }}
           </p>
           <template v-if="selectionCount">
-            <UiButton v-for="action in availableBatchActions" :key="action" variant="secondary" size="sm" :disabled="bulkWorking"
+            <UiButton icon="settings" v-for="action in availableBatchActions" :key="action" variant="secondary" size="sm" :disabled="bulkWorking"
               @click="bulkConfirmation = action">{{ t(batchLabels[action]) }}</UiButton>
             <p v-if="!availableBatchActions.length" class="text-sm text-secondary">{{ t('admin.translations.incompatibleSelection') }}</p>
           </template>
@@ -401,7 +401,7 @@ async function openEnumEditor(key: string) {
         :empty-message="t('admin.translations.emptyHelp')" @retry="workspace.refetch()">
         <template #cell-key="{ row }">
           <div class="space-y-1">
-            <FormCheckbox v-if="allowedBatchActions.length" :id="`translation-select-${translation(row).key}`"
+            <FormCheckbox icon="languages" v-if="allowedBatchActions.length" :id="`translation-select-${translation(row).key}`"
               :model-value="selectedKeys.includes(translation(row).key)" :disabled="bulkWorking"
               :aria-label="t('admin.translations.selectKey', undefined, { key: translation(row).key })"
               @update:model-value="chooseRow(translation(row).key, $event)">

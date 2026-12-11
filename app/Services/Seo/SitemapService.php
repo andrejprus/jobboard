@@ -49,10 +49,10 @@ final readonly class SitemapService
             $count = count($this->section($section));
             if ($count > self::SECTION_SHARD_SIZE) {
                 for ($start = 1; $start <= $count; $start += self::SECTION_SHARD_SIZE) {
-                    $paths[] = '/sitemaps/'.$section.'-'.$start.'.xml';
+                    $paths[] = route('web.sitemap.section-shard', ['section' => $section, 'firstEntry' => $start], absolute: false);
                 }
             } elseif ($count > 0) {
-                $paths[] = '/sitemaps/'.$section.'.xml';
+                $paths[] = route('web.sitemap.section', compact('section'), absolute: false);
             }
         }
         $companyShards = [];
@@ -62,12 +62,12 @@ final readonly class SitemapService
         }
         foreach ($companyShards as $firstId) {
             if ($this->companyEntries($firstId) !== []) {
-                $paths[] = '/sitemaps/companies-'.$firstId.'.xml';
+                $paths[] = route('web.sitemap.companies', compact('firstId'), absolute: false);
             }
         }
         foreach ($this->jobs->sitemapShards() as $firstId) {
             if ($this->jobEntries($firstId) !== []) {
-                $paths[] = '/sitemap-jobs-'.$firstId.'.xml';
+                $paths[] = route('web.sitemap.jobs', compact('firstId'), absolute: false);
             }
         }
 
@@ -81,7 +81,10 @@ final readonly class SitemapService
             return [];
         }
         $entries = match ($section) {
-            'pages' => $this->localizedPaths(['/', '/jobs', '/companies', '/about', '/contact', '/faq'], $this->platformContent->policySitemapPaths()),
+            'pages' => $this->localizedPaths(array_map(
+                static fn (string $name): string => route($name, absolute: false),
+                ['web.public.home', 'web.public.jobs', 'web.public.companies', 'web.public.about', 'web.public.contact', 'web.public.faq'],
+            ), $this->platformContent->policySitemapPaths()),
             'categories', 'subcategories', 'professions', 'countries', 'regions', 'cities' => $this->localizedPaths($this->branchPaths(JobDiscoveryKind::from($section))),
             'landing-pages' => $this->landingEntries(),
             'articles' => $this->editorialEntries(),
@@ -100,7 +103,7 @@ final readonly class SitemapService
         $lastId = $firstId + min(self::COMPANY_SHARD_SIZE - 1, PHP_INT_MAX - $firstId);
         $companies = $this->companies->sitemapCompanies()->whereBetween('id', [$firstId, $lastId])
             ->orderBy('id')->get(['id', 'slug']);
-        $paths = $companies->mapWithKeys(static fn ($company): array => ['/companies/'.rawurlencode($company->slug) => null])->all();
+        $paths = $companies->mapWithKeys(static fn ($company): array => [route('web.public.company', ['slug' => $company->slug], absolute: false) => null])->all();
 
         return $this->canonicalPaths($paths);
     }
@@ -110,7 +113,7 @@ final readonly class SitemapService
     {
         $paths = [];
         foreach ($this->jobs->sitemapEntries($firstId) as $job) {
-            $paths['/jobs/'.rawurlencode($job['slug'])] = $job['lastmod'];
+            $paths[route('web.jobs.show', ['slug' => $job['slug']], absolute: false)] = $job['lastmod'];
         }
 
         return $this->canonicalPaths($paths);
@@ -120,7 +123,7 @@ final readonly class SitemapService
     public function legacyPages(): array
     {
         $companies = $this->companies->sitemapSlugs();
-        $companyPaths = array_fill_keys(array_map(static fn (string $slug): string => '/companies/'.rawurlencode($slug), $companies), null);
+        $companyPaths = array_fill_keys(array_map(static fn (string $slug): string => route('web.public.company', ['slug' => $slug], absolute: false), $companies), null);
 
         return [
             ...$this->section('pages'),
@@ -133,7 +136,7 @@ final readonly class SitemapService
     private function branchPaths(JobDiscoveryKind $kind): array
     {
         $rootKind = $kind->belongsToGeography() ? JobDiscoveryKind::Countries : JobDiscoveryKind::Categories;
-        $root = $kind->belongsToGeography() ? '/job-locations' : '/job-categories';
+        $root = $kind->pagePath();
 
         return array_values(array_filter($this->discoveryPaths($rootKind), static fn (string $path): bool => (
             $path === $root ? $kind === $rootKind : str_starts_with($path, $root.'/'.$kind->value.'/')
@@ -144,24 +147,24 @@ final readonly class SitemapService
     private function discoveryPaths(JobDiscoveryKind $kind): array
     {
         return once(function () use ($kind): array {
-            $root = $kind->belongsToGeography() ? '/job-locations' : '/job-categories';
+            $root = $kind->pagePath();
             $paths = [];
-            $this->appendDiscoveryPaths($root, $kind, null, $paths);
+            $this->appendDiscoveryPaths($kind, null, $paths);
 
             return $paths === [] ? [] : [$root, ...array_keys($paths)];
         });
     }
 
-    private function appendDiscoveryPaths(string $root, JobDiscoveryKind $kind, ?int $id, array &$paths): void
+    private function appendDiscoveryPaths(JobDiscoveryKind $kind, ?int $id, array &$paths): void
     {
         foreach ($this->discovery->sitemapChildren($kind, $this->discovery->context($kind, $id)) as $child) {
-            $path = $root.'/'.$child['kind']->value.'/'.$child['id'];
+            $path = $child['kind']->pagePath($child['id']);
             if (isset($paths[$path])) {
                 continue;
             }
             $paths[$path] = true;
             if ($child['kind']->childKind() !== null) {
-                $this->appendDiscoveryPaths($root, $child['kind'], $child['id'], $paths);
+                $this->appendDiscoveryPaths($child['kind'], $child['id'], $paths);
             }
         }
     }
@@ -196,7 +199,7 @@ final readonly class SitemapService
     private function landingEntries(): array
     {
         $landings = $this->configuration->indexableLandings();
-        $overrides = $this->overrides($landings->map(fn ($landing): string => '/landing/'.$landing->slug)->unique()->values()->all());
+        $overrides = $this->overrides($landings->map(fn ($landing): string => route('web.public.landing', ['slug' => $landing->slug], absolute: false))->unique()->values()->all());
         $entries = [];
         foreach ($landings->groupBy('locale') as $locale => $translations) {
             if ($this->languages->activeLanguages()->pluck('code')->doesntContain($locale)) {
@@ -205,7 +208,7 @@ final readonly class SitemapService
             $paths = [];
             foreach ($translations as $landing) {
                 if ($this->landingJobs->forSearchPath($landing->search_path, limit: 1)->isNotEmpty()) {
-                    $paths['/landing/'.$landing->slug] = $landing->published_at->toAtomString();
+                    $paths[route('web.public.landing', ['slug' => $landing->slug], absolute: false)] = $landing->published_at->toAtomString();
                 }
             }
             array_push($entries, ...$this->entries($paths, $overrides, $this->configuration->settings($locale), $locale));
@@ -221,7 +224,7 @@ final readonly class SitemapService
         foreach (PublicEditorial::COLLECTIONS as $collection) {
             $query = $this->editorial->published($collection)->whereIn('locale', $locales);
             foreach ($query->orderBy('locale')->orderBy('slug')->cursor() as $article) {
-                $paths[$article->locale]['/'.$collection] ??= null;
+                $paths[$article->locale][route('web.public.editorial', compact('collection'), absolute: false)] ??= null;
                 $paths[$article->locale][$this->editorial->url($collection, $article->slug)] = $article->published_at->toAtomString();
             }
         }
@@ -240,7 +243,7 @@ final readonly class SitemapService
         $original = $localized = [];
         $records = $kind === 'positions' ? $this->referenceCatalog->matchedPositions() : $this->referenceCatalog->skills()->lazyById(256);
         foreach ($records as $record) {
-            $path = '/job-categories/'.$kind.'/'.$record->id;
+            $path = route('web.public.reference', ['referenceKind' => $kind, 'entry' => $record->id], absolute: false);
             $description = $kind === 'positions' ? $record->description : $record->referenceEntry->description;
             if (PublicPage::plain($description) !== '') {
                 $original[$path] = null;

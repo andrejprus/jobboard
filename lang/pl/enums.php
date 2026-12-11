@@ -15,7 +15,7 @@ return [
         'translation_manager' => ['label' => 'Menedżer tłumaczeń'],
     ],
     'application_method' => [
-        'internal' => ['label' => 'Aplikuj przez JobBoard'],
+        'internal' => ['label' => 'Aplikuj przez {appName}'],
         'external' => ['label' => 'Zewnętrzna strona aplikacji'],
     ],
     'application_status' => [
@@ -29,7 +29,7 @@ return [
         'offer_accepted' => ['label' => 'Oferta przyjęta'],
         'hired' => ['label' => 'Zatrudniono'],
         'rejected' => ['label' => 'Odrzucono'],
-        'closed' => ['label' => 'Oferta zamknięta'],
+        'closed' => ['label' => 'Aplikacja zamknięta'],
         'withdrawn' => ['label' => 'Wycofano'],
     ],
     'cabinet' => [
@@ -46,7 +46,7 @@ return [
     'candidate_admin_status' => [
         'active' => ['label' => 'Aktywny'],
         'blocked' => ['label' => 'Zablokowany'],
-        'hidden' => ['label' => 'Ukryte'],
+        'hidden' => ['label' => 'Ukryty'],
     ],
     'candidate_application_status' => [
         'submitted' => ['label' => 'Przesłana'],
@@ -57,7 +57,7 @@ return [
         'hired' => ['label' => 'Zatrudniono'],
         'rejected' => ['label' => 'Odrzucono'],
         'withdrawn' => ['label' => 'Wycofano'],
-        'closed' => ['label' => 'Oferta zamknięta'],
+        'closed' => ['label' => 'Aplikacja zamknięta'],
     ],
     'candidate_search_mode' => [
         'keyword' => ['label' => 'Słowa kluczowe'],
@@ -344,10 +344,10 @@ return [
         'save' => ['label' => 'Zapisz'],
     ],
     'job_lifecycle' => [
-        'active' => ['label' => 'Aktywny'],
+        'active' => ['label' => 'Aktywna'],
         'draft' => ['label' => 'Wersja robocza'],
         'paused' => ['label' => 'Wstrzymana'],
-        'closed' => ['label' => 'Zamknięte'],
+        'closed' => ['label' => 'Zamknięta'],
         'archived' => ['label' => 'Zarchiwizowana'],
         'expired' => ['label' => 'Wygasła'],
     ],
@@ -397,8 +397,8 @@ return [
         'not_interested' => ['label' => 'Obecnie nie szukam pracy'],
     ],
     'job_status' => [
-        'active' => ['label' => 'Aktywny'],
-        'closed' => ['label' => 'Zamknięte'],
+        'active' => ['label' => 'Aktywna'],
+        'closed' => ['label' => 'Zamknięta'],
     ],
     'language_proficiency' => [
         'a1' => ['label' => 'A1'],

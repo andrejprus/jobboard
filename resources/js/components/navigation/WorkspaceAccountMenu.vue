@@ -1,4 +1,6 @@
 <script setup>
+import { pagePath } from '../../router/pagePath.ts';
+import UiButton from '@/components/ui/UiButton.vue';
 import { watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
@@ -26,20 +28,20 @@ watch(() => route.fullPath, () => hide());
 async function logout() {
     hide();
     await auth.logout();
-    if (!auth.logoutPending) router.push('/');
+    if (!auth.logoutPending) router.push(pagePath('home'));
 }
 </script>
 
 <template>
   <div ref="root" class="relative shrink-0">
-    <button ref="toggle" type="button"
+    <UiButton unstyled :ref="el => { toggle = el && '$el' in el ? el.$el : null }" type="button"
       class="workspace-menu-action flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-1 text-sm sm:px-2"
       :aria-expanded="open" :aria-controls="`${audience}-user-menu`" data-test="user-menu-toggle" @click="flip()">
       <UiAvatar :name="auth.user?.name" :src="auth.user?.avatar_url ?? auth.user?.avatar" size="sm" decorative />
       <span class="sr-only max-w-40 whitespace-normal wrap-anywhere text-start sm:not-sr-only">{{ auth.user?.name }}</span>
       <span class="sr-only">{{ t('navigation.accountMenu', labels.userMenu) }}</span>
       <span class="hidden sm:inline-flex"><UiIcon name="expand" size="inline" /></span>
-    </button>
+    </UiButton>
     <div v-if="open" :id="`${audience}-user-menu`" class="workspace-account-menu absolute end-0 layer-menu mt-2 w-60 rounded-md py-1 shadow-ui-overlay" data-test="user-menu">
       <p class="wrap-anywhere px-3 py-2 text-sm text-secondary">{{ auth.user?.email }}</p>
       <RouterLink v-if="settings" :to="settings" class="workspace-action workspace-menu-link workspace-menu-action vertical-menu-item">
@@ -48,9 +50,9 @@ async function logout() {
       <RouterLink :to="accountSessions.to" class="workspace-action workspace-menu-link workspace-menu-action vertical-menu-item">
         <UiIcon :name="accountSessions.icon" />{{ t(accountSessions.labelKey) }}
       </RouterLink>
-      <button type="button" class="workspace-action workspace-menu-link workspace-menu-action vertical-menu-item" data-test="logout" @click="logout">
+      <UiButton unstyled type="button" class="workspace-action workspace-menu-link workspace-menu-action vertical-menu-item" data-test="logout" @click="logout">
         <UiIcon name="logout" />{{ t('navigation.logout', labels.logout) }}
-      </button>
+      </UiButton>
     </div>
   </div>
 </template>

@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import UiIcon from '../icons/UiIcon.vue';
 import { fieldProps, optionList, useFormControl } from './formContext';
 
 defineOptions({ inheritAttrs: false });
@@ -21,10 +22,11 @@ function ids() {
 <template>
     <fieldset v-bind="{ ...$attrs, ...control.attributes($attrs, { labelId: ids() }) }" :id="`${id}-group`"
         :disabled="locked" class="form-choice-list form-stack">
-        <legend v-if="label" :id="ids()" class="form-legend">{{ label }}</legend>
+        <legend v-if="label" :id="ids()" class="form-legend"><UiIcon :name="icon ?? 'category'" class="me-1" decorative /> {{ label }}</legend>
         <label v-for="(option, index) in options" :key="index" class="form-choice" :for="optionId(index)">
             <input v-model="model" :id="optionId(index)" type="radio" class="form-choice-input" :name="name || id"
                 :value="option.value" :disabled="option.disabled" :required="required">
+            <UiIcon :name="option.icon ?? icon ?? 'category'" decorative />
             <span><slot name="option" :option="option">{{ option.label }}</slot></span>
         </label>
     </fieldset>

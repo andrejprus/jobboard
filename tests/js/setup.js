@@ -4,6 +4,12 @@ import { seedInterfaceMessages } from '../../resources/js/localization/messages'
 import english from '../../resources/js/localization/locales/en.json';
 
 seedInterfaceMessages(english);
+if (typeof document !== 'undefined') {
+    const identity = document.createElement('meta');
+    identity.name = 'application-name';
+    identity.content = 'Portal Fixture';
+    document.head.append(identity);
+}
 
 // jsdom has no scrolling; the router's scrollBehavior calls this (node-environment files have no window).
 if (typeof window !== 'undefined') window.scrollTo = vi.fn();

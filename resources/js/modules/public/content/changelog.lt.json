@@ -26,6 +26,11 @@
             ],
             "translations": [
                 {
+                    "id": "context-specific-labels",
+                    "icon": "languages",
+                    "text": "Darbo skelbimuose ir paraiškose patikslinti veiksmai bei būsenos. Paieškos laukelio pavadinimas ir paieškos mygtukas dabar verčiami atskirai."
+                },
+                {
                     "id": "report-message-moderation-wording",
                     "icon": "flag",
                     "text": "Norėdami pranešti moderatoriams apie netinkamą žinutę, pokalbyje pasirinkite „Pranešti apie žinutę“. Darbo skelbimuose atitinkamas veiksmas vadinamas „Pranešti apie skelbimą“."
@@ -37,6 +42,36 @@
                 }
             ],
             "website": [
+                {
+                    "id": "full-width-search-panel",
+                    "icon": "search",
+                    "text": "Pradiniame puslapyje darbo paieškos skilties kraštai sulygiuoti su antrašte ir darbo pasiūlymų sąrašu. Tai galioja ir telefone."
+                },
+                {
+                    "id": "shared-header-and-footer",
+                    "icon": "home",
+                    "text": "Svetainės viršuje ir apačioje rodomas tas pats portalo pavadinimas. Bendros naršymo nuorodos pasiekiamos ir prisijungus prie paskyros."
+                },
+                {
+                    "id": "shared-content-sections",
+                    "icon": "info",
+                    "text": "Antraštės, kortelės ir laukų aprašai skirtinguose puslapiuose pateikiami ta pačia tvarka."
+                },
+                {
+                    "id": "stable-page-destinations",
+                    "icon": "link",
+                    "text": "Meniu, paskyrų ir darbo skelbimų nuorodos siejamos su konkrečiais puslapiais. Pakeitus puslapio adresą, į jį vedančios nuorodos atsinaujina kartu."
+                },
+                {
+                    "id": "shared-action-controls",
+                    "icon": "forms",
+                    "text": "Formų pateikimo, įrašų redagavimo ir pašalinimo mygtukai visoje svetainėje naudoja bendrus valdiklius. Veiksmą galima atpažinti ir iš jo ženklo."
+                },
+                {
+                    "id": "configured-portal-name",
+                    "icon": "settings",
+                    "text": "Svetainės pavadinimas prisijungimo lange, vertimuose ir programėlėje imamas iš bendro nustatymo. Pakeisti pavadinimą galima vienoje vietoje."
+                },
                 {
                     "id": "active-language-highlight-in-header",
                     "icon": "languages",
@@ -184,6 +219,36 @@
                 }
             ],
             "maintenance": [
+                {
+                    "id": "component-preview-retired",
+                    "icon": "forms",
+                    "text": "Atskira komponentų demonstravimo aplinka pašalinta. Sąsajos elementai toliau tikrinami svetainės puslapiuose ir naršyklėje."
+                },
+                {
+                    "id": "shared-page-styles",
+                    "icon": "settings",
+                    "text": "Pagrindinių puslapių ir neprisijungus rodomų pranešimų apipavidalinimas surenkamas iš bendrų stilių."
+                },
+                {
+                    "id": "multilingual-screen-review",
+                    "icon": "languages",
+                    "text": "Patikrinta, kaip viešuose puslapiuose ir trijų tipų paskyrose rodomi vertimai pakeitus sąsajos kalbą."
+                },
+                {
+                    "id": "repository-local-verification",
+                    "icon": "settings",
+                    "text": "Svetainės atnaujinimai tikrinami vietoje. Automatinės patikros kodo saugykloje išjungtos. Svetainės lankytojams nieko daryti nereikia."
+                },
+                {
+                    "id": "single-release-line",
+                    "icon": "verification",
+                    "text": "Svetainės pakeitimai rengiami vienoje pagrindinėje versijoje. Lankytojams papildomų veiksmų atlikti nereikia."
+                },
+                {
+                    "id": "field-button-pictograms",
+                    "icon": "icons",
+                    "text": "Prie formų laukų ir mygtukų pridėtos jų paskirtį rodančios piktogramos. Veiksmus ir toliau galima pasirinkti pagal tekstinį pavadinimą."
+                },
                 {
                     "id": "local-laravel-development-tools",
                     "icon": "settings",
@@ -365,7 +430,7 @@
                 {
                     "id": "official-tabler-avatar-collection",
                     "icon": "photo",
-                    "text": "Medijos kataloge yra 510 „Tabler“ portretų. Demonstracinėms paskyroms parenkami suaugusiųjų profiliams tinkami portretai. Nuotraukos įkeliamos iš „JobBoard“."
+                    "text": "Medijos kataloge yra 510 „Tabler“ portretų. Demonstracinėms paskyroms parenkami suaugusiųjų profiliams tinkami portretai. Nuotraukos įkeliamos iš „{appName}“."
                 },
                 {
                     "id": "tabler-interface-icons",
@@ -385,7 +450,7 @@
                 {
                     "id": "install-and-offline-vacancies",
                     "icon": "jobs",
-                    "text": "Palaikomoje naršyklėje „JobBoard“ galima įdiegti kaip programėlę. Atvėrus darbo skelbimų puslapį neprisijungus gali būti rodoma iš anksto išsaugota viešų skelbimų kopija su jos parengimo data. Nutrūkus ryšiui atsijungimo patvirtinimą galima pakartoti vėliau."
+                    "text": "Palaikomoje naršyklėje „{appName}“ galima įdiegti kaip programėlę. Atvėrus darbo skelbimų puslapį neprisijungus gali būti rodoma iš anksto išsaugota viešų skelbimų kopija su jos parengimo data. Nutrūkus ryšiui atsijungimo patvirtinimą galima pakartoti vėliau."
                 },
                 {
                     "id": "public-pages-performance",
@@ -859,7 +924,7 @@
                 {
                     "id": "first-version",
                     "icon": "history",
-                    "text": "Sukurta pirmoji „JobBoard“ versija. Joje galima užsiregistruoti kaip darbo ieškančiam žmogui arba darbdaviui, ieškoti darbo skelbimų ir peržiūrėti įmonių puslapius."
+                    "text": "Sukurta pirmoji „{appName}“ versija. Joje galima užsiregistruoti kaip darbo ieškančiam žmogui arba darbdaviui, ieškoti darbo skelbimų ir peržiūrėti įmonių puslapius."
                 },
                 {
                     "id": "geographic-selection",

@@ -55,11 +55,11 @@ const selectedIds = computed({
           <UiText tone="secondary" data-test="theme-playground-body-text">{{ t('platform_theme.playground.help') }}</UiText>
         </div>
         <div class="flex flex-wrap gap-3">
-          <FormField class="min-w-0 grow" :label="t('common.ui.search')" :disabled="props.state === 'disabled'"
+          <FormField icon="search" class="min-w-0 grow" :label="t('common.fields.search')" :disabled="props.state === 'disabled'"
             :error="props.state === 'error' ? t('platform_theme.playground.search_error') : undefined">
             <FormSearchInput v-model="keyword" maxlength="120" />
           </FormField>
-          <FormField class="min-w-0 grow" :label="t('common.ui.status')" :disabled="props.state === 'disabled'">
+          <FormField icon="verification" class="min-w-0 grow" :label="t('common.ui.status')" :disabled="props.state === 'disabled'">
             <FormSelect v-model="status" :options="statusOptions" :placeholder="t('platform_theme.playground.all_statuses')" />
           </FormField>
         </div>
@@ -73,7 +73,7 @@ const selectedIds = computed({
           <template #default="{ close }">
             <div class="grid justify-items-start gap-2 p-3">
               <UiText size="sm">{{ t('platform_theme.playground.results', undefined, { count: rows.length }) }}</UiText>
-              <UiButton type="button" variant="secondary" size="sm" @click="close">{{ t('common.ui.close') }}</UiButton>
+              <UiButton icon="close" type="button" variant="secondary" size="sm" @click="close">{{ t('common.ui.close') }}</UiButton>
             </div>
           </template>
         </UiPopover>

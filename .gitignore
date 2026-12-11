@@ -26,6 +26,8 @@
 /graphify-out
 /node_modules
 /public/build
+/public/pwa/medeo.css
+/public/pwa/offline.css
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
@@ -97,8 +99,7 @@ $RECYCLE.BIN/
 .php-cs-fixer.cache
 .rector/
 .pint.cache
-# Storybook, Playwright, coverage and bundle reports (/coverage is covered above)
-storybook-static/
+# Playwright, coverage and bundle reports (/coverage is covered above)
 playwright-report/
 test-results/
 blob-report/

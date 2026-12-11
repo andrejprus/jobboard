@@ -22,6 +22,7 @@ export function fixtureEnvironment(fixture, mode, baseURL = 'http://127.0.0.1') 
     const browser = mode === 'browser';
     const isolation = {
         APP_ENV: 'testing', APP_DEBUG: 'false', APP_KEY: 'base64:' + randomBytes(32).toString('base64'),
+        ...(browser ? { APP_NAME: 'Portal Fixture' } : {}),
         APP_URL: baseURL, FRONTEND_URL: baseURL, DB_CONNECTION: 'sqlite', DB_URL: '',
         DB_DATABASE: mode === 'unit' ? ':memory:' : join(fixture, 'database.sqlite'),
         SESSION_DRIVER: browser ? 'database' : 'array', SESSION_DOMAIN: '', SESSION_SECURE_COOKIE: 'false',

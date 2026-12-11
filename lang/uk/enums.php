@@ -15,7 +15,7 @@ return [
         'translation_manager' => ['label' => 'Менеджер перекладів'],
     ],
     'application_method' => [
-        'internal' => ['label' => 'Відгукнутися на JobBoard'],
+        'internal' => ['label' => 'Відгукнутися на {appName}'],
         'external' => ['label' => 'Зовнішня сторінка відгуку'],
     ],
     'application_status' => [
@@ -29,7 +29,7 @@ return [
         'offer_accepted' => ['label' => 'Пропозицію прийнято'],
         'hired' => ['label' => 'Прийнято на роботу'],
         'rejected' => ['label' => 'Відхилено'],
-        'closed' => ['label' => 'Вакансію закрито'],
+        'closed' => ['label' => 'Розгляд відгуку завершено'],
         'withdrawn' => ['label' => 'Відкликано'],
     ],
     'cabinet' => [
@@ -57,7 +57,7 @@ return [
         'hired' => ['label' => 'Прийнято на роботу'],
         'rejected' => ['label' => 'Відхилено'],
         'withdrawn' => ['label' => 'Відкликано'],
-        'closed' => ['label' => 'Вакансію закрито'],
+        'closed' => ['label' => 'Розгляд відгуку завершено'],
     ],
     'candidate_search_mode' => [
         'keyword' => ['label' => 'Ключові слова'],
@@ -344,10 +344,10 @@ return [
         'save' => ['label' => 'Зберегти'],
     ],
     'job_lifecycle' => [
-        'active' => ['label' => 'Активний'],
+        'active' => ['label' => 'Активна'],
         'draft' => ['label' => 'Чернетка'],
         'paused' => ['label' => 'Призупинена'],
-        'closed' => ['label' => 'Закрито'],
+        'closed' => ['label' => 'Закрита'],
         'archived' => ['label' => 'В архіві'],
         'expired' => ['label' => 'Термін минув'],
     ],
@@ -397,8 +397,8 @@ return [
         'not_interested' => ['label' => 'Зараз не шукаю роботу'],
     ],
     'job_status' => [
-        'active' => ['label' => 'Активний'],
-        'closed' => ['label' => 'Закрито'],
+        'active' => ['label' => 'Активна'],
+        'closed' => ['label' => 'Закрита'],
     ],
     'language_proficiency' => [
         'a1' => ['label' => 'A1'],
@@ -541,9 +541,9 @@ return [
         'other' => ['label' => 'Інше'],
     ],
     'report_status' => [
-        'open' => ['label' => 'Відкритий'],
-        'resolved' => ['label' => 'Вирішено'],
-        'dismissed' => ['label' => 'Відхилено'],
+        'open' => ['label' => 'Відкрита'],
+        'resolved' => ['label' => 'Розглянута'],
+        'dismissed' => ['label' => 'Відхилена'],
     ],
     'report_target' => [
         'job' => ['label' => 'Вакансія'],

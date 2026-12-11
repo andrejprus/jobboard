@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import { computed, useId } from 'vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
@@ -57,14 +58,12 @@ const companySize = computed(() => {
                     <dt class="sr-only">{{ t('geography.country') }}</dt>
                     <dd class="flex items-center gap-2"><UiCountryFlag :code="company.directory.country_code"><UiIcon name="location" /></UiCountryFlag>{{ [company.branding?.city, company.directory.country].filter(Boolean).join(', ') }}</dd>
                 </div>
-                <div v-if="company.directory.industry" class="flex flex-wrap gap-x-2">
-                    <dt class="text-muted">{{ t('company.editor.field.industry') }}</dt>
-                    <dd>{{ company.directory.industry }}</dd>
-                </div>
-                <div v-if="companySize" class="flex flex-wrap gap-x-2">
-                    <dt class="text-muted">{{ t('company.editor.field.size') }}</dt>
-                    <dd>{{ companySize }}</dd>
-                </div>
+                <UiDescriptionItem v-if="company.directory.industry" class="flex flex-wrap gap-x-2" icon="companies" :label="t('company.editor.field.industry')" term-class="text-muted">
+                    {{ company.directory.industry }}
+                </UiDescriptionItem>
+                <UiDescriptionItem v-if="companySize" class="flex flex-wrap gap-x-2" icon="statistics" :label="t('company.editor.field.size')" term-class="text-muted">
+                    {{ companySize }}
+                </UiDescriptionItem>
             </dl>
             <p v-if="variant !== 'compact' && company.branding?.work_modes?.length" class="flex items-start gap-2">
                 <UiIcon name="jobs" />{{ company.branding.work_modes.map((mode) => enumLabel(PublicEnumGroup.JobWorkMode, mode, t)).join(' · ') }}
@@ -80,10 +79,10 @@ const companySize = computed(() => {
         </div>
         <template #footer>
             <div class="flex flex-wrap items-center gap-2">
-                <UiButton :to="profile" variant="secondary" :aria-label="company.name + ' · ' + t('company.directory.profile')">
+                <UiButton icon="candidate" :to="profile" variant="secondary" :aria-label="company.name + ' · ' + t('company.directory.profile')">
                     {{ t('company.directory.profile') }}
                 </UiButton>
-                <UiButton v-if="company.jobs_count > 0" :to="vacancies" variant="ghost"
+                <UiButton icon="jobs" v-if="company.jobs_count > 0" :to="vacancies" variant="ghost"
                     :aria-label="company.name + ' · ' + t('company.public.jobs')">{{ t('company.public.jobs') }}</UiButton>
             </div>
         </template>

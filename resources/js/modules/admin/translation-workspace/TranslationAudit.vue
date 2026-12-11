@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import { onMounted, onScopeDispose, ref } from 'vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
@@ -36,14 +37,12 @@ onScopeDispose(() => request.abort());
     <div v-if="report" class="space-y-5">
       <UiProgress :value="report.counts.translated" :max="report.counts.total" :label="t('admin.translations.languageCoverage')" show-value />
       <dl class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div v-for="metric in metrics" :key="metric">
-          <dt class="text-sm text-secondary">{{ t(`admin.translations.metric.${metric}`) }}</dt>
-          <dd>{{ count(report.counts[metric]) }}</dd>
-        </div>
-        <div v-if="report.unreferenced_candidates !== null">
-          <dt class="text-sm text-secondary">{{ t('admin.translations.unreferencedCandidates') }}</dt>
-          <dd>{{ count(report.unreferenced_candidates) }}</dd>
-        </div>
+        <UiDescriptionItem v-for="metric in metrics" :key="metric" icon="statistics" :label="t(`admin.translations.metric.${metric}`)" term-class="text-sm text-secondary">
+            {{ count(report.counts[metric]) }}
+        </UiDescriptionItem>
+        <UiDescriptionItem v-if="report.unreferenced_candidates !== null" icon="languages" :label="t('admin.translations.unreferencedCandidates')" term-class="text-sm text-secondary">
+            {{ count(report.unreferenced_candidates) }}
+        </UiDescriptionItem>
       </dl>
       <p v-if="!report.registry_available" class="text-sm text-secondary">{{ t('admin.translations.noUsageRegistry') }}</p>
       <ul class="grid gap-3 sm:grid-cols-2">

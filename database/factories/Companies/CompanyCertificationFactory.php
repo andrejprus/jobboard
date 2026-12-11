@@ -20,7 +20,7 @@ final class CompanyCertificationFactory extends Factory
                 ['name' => 'Professional accreditation', 'active' => true],
             ))->getKey(),
             'title' => 'DEMO · Evidence exercise',
-            'issuer' => 'JobBoard demonstration programme',
+            'issuer' => 'Demonstration certification programme',
             'description' => 'This fictional example certifies no organisation or qualification.',
             'issued_at' => now()->subMonth()->toDateString(),
             'does_not_expire' => true,

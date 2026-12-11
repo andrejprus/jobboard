@@ -1,4 +1,5 @@
 <script setup>
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
 import { computed } from 'vue';
 import FormCurrencyInput from './FormCurrencyInput.vue';
@@ -31,17 +32,17 @@ function update(key, value) {
 
 <template>
     <fieldset class="form-stack" :aria-labelledby="label ? undefined : control.labelId?.value">
-        <legend v-if="label" class="form-legend">{{ label }}</legend>
+        <legend v-if="label" class="form-legend"><UiIcon name="salary" class="me-1" decorative /> {{ label }}</legend>
         <div class="form-grid">
             <div class="form-stack">
-                <label :for="id" class="form-label">{{ lowerLabel ?? t('components.salaryRange.minimum') }}</label>
+                <label :for="id" class="form-label"><UiIcon name="currency" class="me-1" decorative /> {{ lowerLabel ?? t('components.salaryRange.minimum') }}</label>
                 <FormCurrencyInput v-bind="$attrs" :id="id" :name="lowerName || (name ? `${name}[min]` : undefined)"
                     :model-value="model?.min" :currency="currency" :min="min" :max="maxLower ?? undefined"
                     :disabled="unavailable" :readonly="readonly" :loading="loading" :invalid="invalid"
                     :required="required" @update:model-value="update('min', $event)" />
             </div>
             <div class="form-stack">
-                <label :for="upperId" class="form-label">{{ upperLabel ?? t('components.salaryRange.maximum') }}</label>
+                <label :for="upperId" class="form-label"><UiIcon name="currency" class="me-1" decorative /> {{ upperLabel ?? t('components.salaryRange.maximum') }}</label>
                 <FormCurrencyInput v-bind="$attrs" :id="upperId" :name="upperName || (name ? `${name}[max]` : undefined)"
                     :model-value="model?.max" :currency="currency" :min="minUpper" :max="max" :disabled="unavailable"
                     :readonly="readonly" :loading="loading" :invalid="invalid" :required="required" @update:model-value="update('max', $event)" />

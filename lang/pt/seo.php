@@ -31,6 +31,7 @@ return [
     ],
     'pages' => [
         'breadcrumbs' => 'Caminho de navegação',
+        'home_link' => 'Início',
         'home_title' => 'Encontre o seu próximo emprego',
         'home_description' => 'Explore ofertas de emprego e empregadores por profissão ou local de trabalho.',
         'jobs_title' => 'Ofertas de emprego',
@@ -53,7 +54,7 @@ return [
         'related_categories' => 'Categorias de emprego relacionadas',
         'related_professions' => 'Profissões relacionadas',
         'related_locations' => 'Localizações relacionadas',
-        'salary_summary' => 'Mediana do salário anunciado',
+        'salary_summary' => 'Medianas dos limites salariais anunciados',
         'salary_sample' => 'Número de vagas comparáveis – :count',
         'remote' => [
             'title' => 'Ofertas de trabalho remoto',

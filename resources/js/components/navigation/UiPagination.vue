@@ -34,15 +34,15 @@ function go(page) {
 
 <template>
   <nav v-if="lastPage > 1" class="ui-pagination" :aria-label="label ?? copy.table.pagination" :aria-busy="loading || undefined">
-    <UiButton variant="secondary" :size="size" :disabled="disabled || loading || page <= 1" @click="go(page - 1)">{{ previousLabel ?? copy.table.previous }}</UiButton>
+    <UiButton icon="back" variant="secondary" :size="size" :disabled="disabled || loading || page <= 1" @click="go(page - 1)">{{ previousLabel ?? copy.table.previous }}</UiButton>
     <span v-if="compact" class="text-sm text-secondary">{{ copy.table.page(page, lastPage) }}</span>
     <template v-else>
       <template v-for="item in pages" :key="item">
         <span v-if="typeof item === 'string'" aria-hidden="true">…</span>
-        <UiButton v-else variant="ghost" :size="size" :aria-label="pageLabel?.(item) ?? copy.table.page(item, lastPage)" :aria-current="item === page ? 'page' : undefined"
+        <UiButton icon="document" v-else variant="ghost" :size="size" :aria-label="pageLabel?.(item) ?? copy.table.page(item, lastPage)" :aria-current="item === page ? 'page' : undefined"
           :disabled="disabled || loading" @click="go(item)">{{ copy.table.number(item) }}</UiButton>
       </template>
     </template>
-    <UiButton variant="secondary" :size="size" :disabled="disabled || loading || page >= lastPage" @click="go(page + 1)">{{ nextLabel ?? copy.table.next }}</UiButton>
+    <UiButton icon="forward" variant="secondary" :size="size" :disabled="disabled || loading || page >= lastPage" @click="go(page + 1)">{{ nextLabel ?? copy.table.next }}</UiButton>
   </nav>
 </template>

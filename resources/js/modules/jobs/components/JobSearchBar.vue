@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import UiForm from '@/components/forms/UiForm.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { onScopeDispose, ref, watch } from 'vue';
 import { searchDebounceMs } from '@/composables/searchDebounce';
 import FormField from '@/components/forms/FormField.vue';
 import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import UiButton from '@/components/ui/UiButton.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
 
 const props = withDefaults(defineProps<{ keyword: string; errors?: string[]; debounce?: number; pending?: boolean }>(), { debounce: searchDebounceMs });
@@ -36,15 +36,15 @@ onScopeDispose(() => clearTimeout(timer));
 </script>
 
 <template>
-    <form class="job-search-bar" role="search" :aria-label="t('jobs.search.title')" @submit.prevent="submit">
-        <FormField id="search" :label="t('home.search.keyword')" :error="keyword === props.keyword ? errors : undefined">
+    <UiForm class="job-search-bar" role="search" :aria-label="t('jobs.search.title')" @submit="submit">
+        <FormField icon="search" id="search" :label="t('home.search.keyword')" :error="keyword === props.keyword ? errors : undefined">
             <FormSearchActions>
-              <FormSearchInput :model-value="keyword" maxlength="150" :pending="pending" :placeholder="t('home.search.keywordPrompt')"
-              @update:model-value="input" @clear="submit" />
-              <template #actions>
-                <UiButton type="submit"><UiIcon name="search" size="button" />{{ t('common.ui.search') }}</UiButton>
-              </template>
+                <FormSearchInput :model-value="keyword" maxlength="150" :pending="pending" :placeholder="t('home.search.keywordPrompt')"
+                    @update:model-value="input" @clear="submit" />
+                <template #actions>
+                    <UiButton type="submit" icon="search">{{ t('common.ui.search') }}</UiButton>
+                </template>
             </FormSearchActions>
         </FormField>
-    </form>
+    </UiForm>
 </template>

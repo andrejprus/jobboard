@@ -79,7 +79,7 @@ async function exportRows() {
         <UiAlert v-if="exportError" variant="danger" announce :title="text('exportError')" />
         <div class="mb-4 space-y-3">
             <UiBreadcrumbs :items="crumbs" :label="text('breadcrumb')" />
-            <FormField :label="text('search')" class="max-w-md">
+            <FormField icon="search" :label="text('search')" class="max-w-md">
                 <FormSearchInput v-model="query" :placeholder="text('searchPlaceholder')" maxlength="100">
                     <template #prefix><UiIcon name="search" /></template>
                 </FormSearchInput>

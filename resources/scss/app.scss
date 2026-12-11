@@ -1,4 +1,10 @@
-// Vite compiles this entry separately. Visual values come from the CSS tokens.
+@use 'sass:meta';
+@use 'tailwind';
+@use '../pwa/medeo';
+@use 'themes/light';
+@use 'tokens';
+@use 'theme';
+@use 'layouts/public';
 @use 'base/typography';
 @use 'base/accessibility';
 @use 'base/animations';
@@ -6,3 +12,16 @@
 @use 'components/forms';
 @use 'components/rich-text';
 @use 'utilities/layout';
+
+@layer components {
+  @include meta.load-css('../pwa/offline');
+}
+
+@layer base {
+  html { scrollbar-gutter: stable; }
+
+  body {
+    padding-inline: var(--ui-safe-inline);
+    padding-block-start: var(--ui-safe-top);
+  }
+}

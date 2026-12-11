@@ -1257,7 +1257,7 @@
     {
       "uri": "api/alerts",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "legacy.alerts.index",
       "action": "App\\Http\\Controllers\\Notifications\\ResumeAlertController@index",
       "middleware": [
         "api",
@@ -1270,7 +1270,7 @@
     {
       "uri": "api/alerts",
       "method": "POST",
-      "name": null,
+      "name": "legacy.alerts.store",
       "action": "App\\Http\\Controllers\\Notifications\\ResumeAlertController@store",
       "middleware": [
         "api",
@@ -1283,7 +1283,7 @@
     {
       "uri": "api/alerts/{resumeAlert}",
       "method": "DELETE",
-      "name": null,
+      "name": "legacy.alerts.destroy",
       "action": "App\\Http\\Controllers\\Notifications\\ResumeAlertController@destroy",
       "middleware": [
         "api",
@@ -1296,7 +1296,7 @@
     {
       "uri": "api/candidates",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "legacy.candidates.index",
       "action": "App\\Http\\Controllers\\Candidates\\CandidateController@index",
       "middleware": [
         "api",
@@ -1309,7 +1309,7 @@
     {
       "uri": "api/categories",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "legacy.categories.index",
       "action": "App\\Http\\Controllers\\JobCategories\\CategoryController@index",
       "middleware": [
         "api"
@@ -1318,7 +1318,7 @@
     {
       "uri": "api/companies",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "legacy.companies.index",
       "action": "App\\Http\\Controllers\\Companies\\CompanyController@index",
       "middleware": [
         "api"
@@ -1327,7 +1327,7 @@
     {
       "uri": "api/companies",
       "method": "POST",
-      "name": null,
+      "name": "legacy.companies.store",
       "action": "App\\Http\\Controllers\\Companies\\CompanyController@store",
       "middleware": [
         "api",
@@ -1340,7 +1340,7 @@
     {
       "uri": "api/companies/{id}",
       "method": "PUT",
-      "name": null,
+      "name": "legacy.companies.update",
       "action": "App\\Http\\Controllers\\Companies\\CompanyController@update",
       "middleware": [
         "api",
@@ -1353,7 +1353,7 @@
     {
       "uri": "api/companies/{slug}",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "legacy.companies.show",
       "action": "App\\Http\\Controllers\\Companies\\CompanyController@show",
       "middleware": [
         "api"
@@ -1362,7 +1362,7 @@
     {
       "uri": "api/conversations",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "legacy.conversations.index",
       "action": "App\\Http\\Controllers\\Messaging\\ChatController@index",
       "middleware": [
         "api",
@@ -1374,7 +1374,7 @@
     {
       "uri": "api/conversations",
       "method": "POST",
-      "name": null,
+      "name": "legacy.conversations.store",
       "action": "App\\Http\\Controllers\\Messaging\\ChatController@store",
       "middleware": [
         "api",
@@ -1387,7 +1387,7 @@
     {
       "uri": "api/conversations/{conversation}",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "legacy.conversations.show",
       "action": "App\\Http\\Controllers\\Messaging\\ChatController@show",
       "middleware": [
         "api",
@@ -1399,7 +1399,7 @@
     {
       "uri": "api/conversations/{conversation}/messages",
       "method": "POST",
-      "name": null,
+      "name": "legacy.conversations.messages.store",
       "action": "App\\Http\\Controllers\\Messaging\\ChatController@sendMessage",
       "middleware": [
         "api",
@@ -1411,7 +1411,7 @@
     {
       "uri": "api/employer/applications",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "legacy.employer.applications.index",
       "action": "App\\Http\\Controllers\\Applications\\ApplicationController@employerIndex",
       "middleware": [
         "api",
@@ -1424,7 +1424,7 @@
     {
       "uri": "api/job-types",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "legacy.job-types.index",
       "action": "App\\Http\\Controllers\\JobCategories\\JobTypeController@index",
       "middleware": [
         "api"
@@ -1433,7 +1433,7 @@
     {
       "uri": "api/jobs",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "legacy.jobs.index",
       "action": "App\\Http\\Controllers\\Jobs\\JobController@index",
       "middleware": [
         "api"
@@ -1442,7 +1442,7 @@
     {
       "uri": "api/jobs",
       "method": "POST",
-      "name": null,
+      "name": "legacy.jobs.store",
       "action": "App\\Http\\Controllers\\Jobs\\JobController@store",
       "middleware": [
         "api",
@@ -1455,7 +1455,7 @@
     {
       "uri": "api/jobs/{id}",
       "method": "DELETE",
-      "name": null,
+      "name": "legacy.jobs.destroy",
       "action": "App\\Http\\Controllers\\Jobs\\JobController@destroy",
       "middleware": [
         "api",
@@ -1468,7 +1468,7 @@
     {
       "uri": "api/jobs/{id}",
       "method": "PUT",
-      "name": null,
+      "name": "legacy.jobs.update",
       "action": "App\\Http\\Controllers\\Jobs\\JobController@update",
       "middleware": [
         "api",
@@ -1481,7 +1481,7 @@
     {
       "uri": "api/jobs/{id}/apply",
       "method": "POST",
-      "name": null,
+      "name": "legacy.applications.store",
       "action": "App\\Http\\Controllers\\Applications\\ApplicationController@store",
       "middleware": [
         "api",
@@ -1494,7 +1494,7 @@
     {
       "uri": "api/jobs/{id}/matches",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "legacy.jobs.matches",
       "action": "App\\Http\\Controllers\\Candidates\\CandidateController@match",
       "middleware": [
         "api",
@@ -1507,7 +1507,7 @@
     {
       "uri": "api/jobs/{slug}",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "legacy.jobs.show",
       "action": "App\\Http\\Controllers\\Jobs\\JobController@show",
       "middleware": [
         "api"
@@ -1516,7 +1516,7 @@
     {
       "uri": "api/login",
       "method": "POST",
-      "name": null,
+      "name": "legacy.auth.login",
       "action": "App\\Http\\Controllers\\Identity\\AuthController@login",
       "middleware": [
         "api"
@@ -1525,7 +1525,7 @@
     {
       "uri": "api/logout",
       "method": "POST",
-      "name": null,
+      "name": "legacy.auth.logout",
       "action": "App\\Http\\Controllers\\Identity\\AuthController@logout",
       "middleware": [
         "api",
@@ -1537,7 +1537,7 @@
     {
       "uri": "api/profile/skills",
       "method": "POST",
-      "name": null,
+      "name": "legacy.profile.skills.update",
       "action": "App\\Http\\Controllers\\CandidateProfiles\\ProfileController@updateSkills",
       "middleware": [
         "api",
@@ -1549,7 +1549,7 @@
     {
       "uri": "api/register",
       "method": "POST",
-      "name": null,
+      "name": "legacy.auth.register",
       "action": "App\\Http\\Controllers\\Identity\\AuthController@register",
       "middleware": [
         "api"
@@ -1558,7 +1558,7 @@
     {
       "uri": "api/seeker/applications",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "legacy.seeker.applications.index",
       "action": "App\\Http\\Controllers\\Applications\\ApplicationController@seekerIndex",
       "middleware": [
         "api",
@@ -1571,7 +1571,7 @@
     {
       "uri": "api/skills",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "legacy.skills.index",
       "action": "App\\Http\\Controllers\\Skills\\SkillController@index",
       "middleware": [
         "api",
@@ -1583,7 +1583,7 @@
     {
       "uri": "api/skills",
       "method": "POST",
-      "name": null,
+      "name": "legacy.skills.store",
       "action": "App\\Http\\Controllers\\Skills\\SkillController@store",
       "middleware": [
         "api",
@@ -1596,7 +1596,7 @@
     {
       "uri": "api/user",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "legacy.auth.user",
       "action": "App\\Http\\Controllers\\Identity\\AuthController@user",
       "middleware": [
         "api",
@@ -7489,7 +7489,7 @@
     {
       "uri": "candidates/{candidate}",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "web.candidates.show",
       "action": "Illuminate\\Routing\\ViewController",
       "middleware": [
         "web",
@@ -7533,7 +7533,7 @@
     {
       "uri": "email/verified",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "web.email.verified",
       "action": "Closure",
       "middleware": [
         "web",
@@ -7610,7 +7610,7 @@
     {
       "uri": "jobs/create",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "web.jobs.create",
       "action": "Illuminate\\Routing\\ViewController",
       "middleware": [
         "web",
@@ -7621,7 +7621,7 @@
     {
       "uri": "jobs/{job}/match",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "web.jobs.match",
       "action": "Illuminate\\Routing\\ViewController",
       "middleware": [
         "web",
@@ -7649,6 +7649,15 @@
         "web",
         "App\\Http\\Middleware\\Localization\\UseManagedLanguage",
         "App\\Http\\Middleware\\Seo\\ApplySeoRedirect"
+      ]
+    },
+    {
+      "uri": "manifest.webmanifest",
+      "method": "GET|HEAD",
+      "name": "web.pwa.manifest",
+      "action": "App\\Http\\Controllers\\Settings\\WebManifestController",
+      "middleware": [
+        "web"
       ]
     },
     {
@@ -7792,14 +7801,14 @@
     {
       "uri": "up",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "web.health",
       "action": "Illuminate\\Foundation\\Http\\HealthCheck",
       "middleware": []
     },
     {
       "uri": "{cabinet}/{path?}",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "web.workspace",
       "action": "Illuminate\\Routing\\ViewController",
       "middleware": [
         "web",
@@ -7821,7 +7830,7 @@
     {
       "uri": "{directory}/{unmatched}",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "web.invalid-directory",
       "action": "Closure",
       "middleware": [
         "web",
@@ -7843,7 +7852,7 @@
     {
       "uri": "{info}",
       "method": "GET|HEAD",
-      "name": null,
+      "name": "web.info",
       "action": "Illuminate\\Routing\\ViewController",
       "middleware": [
         "web",

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiForm from '@/components/forms/UiForm.vue';
 import { computed, onMounted, onScopeDispose, ref } from 'vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
@@ -109,27 +110,27 @@ onScopeDispose(() => cancellation.abort());
         <UiAlert v-if="!settings.storage_ready" variant="warning" :message="t('admin.translations.providerUnavailable')" />
         <UiAlert v-if="failure" variant="danger" :message="failure" announce />
         <UiAlert v-if="notice" variant="success" :message="notice" announce />
-        <form v-if="settings.storage_ready" id="translation-provider-form" class="space-y-4" @submit.prevent="save">
+        <UiForm v-if="settings.storage_ready" id="translation-provider-form" class="space-y-4" @submit="save">
           <FormErrorSummary :errors="errors" focus-on-error />
-          <FormCheckbox id="translation-provider-enabled" v-model="enabled" :disabled="busy" :label="t('admin.translations.providerEnable')" />
+          <FormCheckbox icon="languages" id="translation-provider-enabled" v-model="enabled" :disabled="busy" :label="t('admin.translations.providerEnable')" />
           <FormField id="translation-provider-key" name="password" :disabled="busy" :error="errors.password"
             :label="t('admin.translations.providerKey')" :description="settings.configured ? t('admin.translations.providerKeyHelp') : ''">
             <FormInput v-model="password" type="password" autocomplete="new-password" autocapitalize="none" :spellcheck="false" dir="ltr" maxlength="512" />
           </FormField>
           <div v-if="settings.managed" class="flex flex-wrap items-center gap-2 border-t border-subtle pt-4">
-            <UiButton v-if="settings.has_stored_key" variant="secondary" :disabled="busy" @click="confirmation = 'remove'">
+            <UiButton icon="delete" v-if="settings.has_stored_key" variant="secondary" :disabled="busy" @click="confirmation = 'remove'">
               {{ t('admin.translations.providerRemove') }}
             </UiButton>
-            <UiButton variant="secondary" :disabled="busy" @click="confirmation = 'restore'">
+            <UiButton icon="restore" variant="secondary" :disabled="busy" @click="confirmation = 'restore'">
               {{ t('admin.translations.providerRestore') }}
             </UiButton>
           </div>
-        </form>
+        </UiForm>
       </template>
     </div>
     <template #footer>
       <UiButton icon="close" variant="secondary" :disabled="busy" @click="$emit('close')">{{ t('components.dialog.close') }}</UiButton>
-      <UiButton v-if="settings?.storage_ready" type="submit" form="translation-provider-form" :loading="busy" :disabled="!allowSave">
+      <UiButton icon="save" v-if="settings?.storage_ready" type="submit" form="translation-provider-form" :loading="busy" :disabled="!allowSave">
         {{ t('common.ui.save-settings') }}
       </UiButton>
     </template>

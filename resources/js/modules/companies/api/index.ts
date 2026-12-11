@@ -1,3 +1,4 @@
+import * as apiRoutes from '@/generated/apiRoutes';
 import type { CompanyInvitationIssuedResponse, CompanyInvitationPreviewResponse, CompanyInvitationRequest, CompanyMemberResponse, CompanyTeamDepartmentPage, CompanyMediaResponse, CompanyProfileChanges, EmployerCompanyResponse, PublicCompanyDirectoryResponse, PublicCompanyResponse } from '@/types/openapi.generated';
 import api from '@/api/client';
 import { employerApi } from '@/api/employer';
@@ -8,58 +9,58 @@ type WorkspaceCompany = { id: number; name: string; abilities: string[]; can_cre
 type WorkspaceCompanies = { data: WorkspaceCompany[]; default_company_id: number | null };
 
 export const createCompany = (...request: [input?: unknown, options?: RequestOptions]) =>
-    api.post('/companies', ...request);
+    api.post(apiRoutes.legacyCompaniesStore(), ...request);
 
 export const inviteCompanyMember = (input: CompanyInvitationRequest, options?: RequestOptions) =>
-    employerApi.post<CompanyInvitationIssuedResponse>('/team', input, options);
+    employerApi.post<CompanyInvitationIssuedResponse>(apiRoutes.audienceEmployerTeamStore(), input, options);
 
 export const listCompanyMemberships = (...request: [options?: RequestOptions]) =>
-    employerApi.get<WorkspaceCompanies>('/companies', ...request);
+    employerApi.get<WorkspaceCompanies>(apiRoutes.audienceEmployerCompanies(), ...request);
 
 export const listEligibleTeam = (options?: RequestOptions) =>
-    employerApi.get<{ data: { id: number; name: string }[]; meta: PageMeta; links: PageLinks }>('/team/eligible', options);
+    employerApi.get<{ data: { id: number; name: string }[]; meta: PageMeta; links: PageLinks }>(apiRoutes.audienceEmployerTeamEligible(), options);
 
 export const listPublicCompanies = (...request: [options?: RequestOptions]) =>
-    api.get<PublicCompanyDirectoryResponse>('/v1/public/companies', ...request);
+    api.get<PublicCompanyDirectoryResponse>(apiRoutes.audiencePublicCompaniesIndex(), ...request);
 
 export const loadPublicCompany = (slug: string, ...request: [options?: RequestOptions]) =>
-    api.get<PublicCompanyResponse>(`/v1/public/companies/${slug}`, ...request);
+    api.get<PublicCompanyResponse>(apiRoutes.audiencePublicCompaniesShow(slug), ...request);
 
 export const saveCompany = (input: CompanyProfileChanges, options?: RequestOptions) =>
-    employerApi.patch<EmployerCompanyResponse>('/company', input, options);
+    employerApi.patch<EmployerCompanyResponse>(apiRoutes.audienceEmployerCompanyUpdate(), input, options);
 
 export const updateCompanyMember = (memberId: string | number, ...request: [input?: unknown, options?: RequestOptions]) =>
-    employerApi.patch(`/team/${memberId}`, ...request);
+    employerApi.patch(apiRoutes.audienceEmployerTeamUpdate(memberId), ...request);
 
 export const uploadVerificationDocument = (path: `/${string}`, ...request: [input?: unknown, options?: RequestOptions]) =>
     employerApi.post(path, ...request);
 
 export const uploadCompanyImage = (input: FormData, options?: RequestOptions) =>
-    employerApi.post<CompanyMediaResponse>('/company/media', input, options);
+    employerApi.post<CompanyMediaResponse>(apiRoutes.audienceEmployerCompanyMediaStore(), input, options);
 
 export const removeCompanyImage = (id: string, options?: RequestOptions) =>
-    employerApi.delete(`/company/media/${encodeURIComponent(id)}`, options);
+    employerApi.delete(apiRoutes.audienceEmployerCompanyMediaDestroy(id), options);
 
 export const acceptCompanyInvitation = (token: string) =>
-    employerApi.post<CompanyMemberResponse>('/team/invitations/accept', { token });
+    employerApi.post<CompanyMemberResponse>(apiRoutes.audienceEmployerTeamInvitationsAccept(), { token });
 
 export const revokeCompanyInvitation = (id: number, options?: RequestOptions) =>
-    employerApi.delete(`/team/invitations/${id}`, options);
+    employerApi.delete(apiRoutes.audienceEmployerTeamInvitationsRevoke(id), options);
 
 export const transferCompanyOwnership = (memberId: number, options?: RequestOptions) =>
-    employerApi.post('/team/ownership', { member_id: memberId, confirmed: true }, options);
+    employerApi.post(apiRoutes.audienceEmployerTeamOwnership(), { member_id: memberId, confirmed: true }, options);
 
 export const previewCompanyInvitation = (token: string, options?: RequestOptions) =>
-    employerApi.post<CompanyInvitationPreviewResponse>('/team/invitations/preview', { token }, options);
+    employerApi.post<CompanyInvitationPreviewResponse>(apiRoutes.audienceEmployerTeamInvitationsPreview(), { token }, options);
 
 export const loadTeamDepartments = (options?: RequestOptions) =>
-    employerApi.get<CompanyTeamDepartmentPage>('/team/departments', options);
+    employerApi.get<CompanyTeamDepartmentPage>(apiRoutes.audienceEmployerTeamDepartments(), options);
 
 export const listCompanyDocuments = (options?: RequestOptions) =>
-    employerApi.get('/company/documents', options);
+    employerApi.get(apiRoutes.audienceEmployerCompanyDocumentsIndex(), options);
 export const createCompanyDocument = (payload: FormData, options?: RequestOptions) =>
-    employerApi.post('/company/documents', payload, options);
+    employerApi.post(apiRoutes.audienceEmployerCompanyDocumentsStore(), payload, options);
 export const updateCompanyDocument = (id: number, payload: unknown, options?: RequestOptions) =>
-    employerApi.patch(`/company/documents/${id}`, payload, options);
+    employerApi.patch(apiRoutes.audienceEmployerCompanyDocumentsUpdate(id), payload, options);
 export const removeCompanyDocument = (id: number, options?: RequestOptions) =>
-    employerApi.delete(`/company/documents/${id}`, options);
+    employerApi.delete(apiRoutes.audienceEmployerCompanyDocumentsDestroy(id), options);

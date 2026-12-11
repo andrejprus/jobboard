@@ -1,4 +1,7 @@
 <script setup>
+import UiCard from '@/components/ui/UiCard.vue';
+import UiForm from '@/components/forms/UiForm.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import { computed, onScopeDispose, ref, watch } from 'vue';
 import { createCompanyDocument, listCompanyDocuments, removeCompanyDocument, updateCompanyDocument } from '../../api';
 import { FormField, FormFileUpload, FormInput, FormSelect } from '@/components/forms';
@@ -142,7 +145,7 @@ onScopeDispose(() => loadController?.abort());
 </script>
 
 <template>
-    <section class="ui-surface space-y-4 p-4 sm:p-6" :aria-label="t('company.management.documents')">
+    <UiCard variant="surface" class="space-y-4 p-4 sm:p-6" :aria-label="t('company.management.documents')">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <UiHeading as="h2">{{ t('company.management.documents') }}</UiHeading>
             <UiButton v-if="!readOnly" icon="add" :disabled="busy" @click="open()">{{ t('company.management.addDocument') }}</UiButton>
@@ -152,7 +155,7 @@ onScopeDispose(() => loadController?.abort());
         <ul v-else class="divide-y divide-subtle">
             <li v-for="document in rows" :key="document.id" class="grid min-w-0 gap-2 py-3 sm:flex sm:items-center sm:justify-between">
                 <div class="min-w-0">
-                    <a :href="document.download_url" class="wrap-anywhere font-semibold text-info underline">{{ document.title }}</a>
+                    <UiLink :href="document.download_url" class="wrap-anywhere font-semibold text-info underline">{{ document.title }}</UiLink>
                     <p class="text-sm text-secondary">{{ t(`enums.company_document_type.${document.type}.label`) }} ·
                         {{ t(`enums.company_document_visibility.${document.visibility}.label`) }}</p>
                 </div>
@@ -167,10 +170,10 @@ onScopeDispose(() => loadController?.abort());
             <span>{{ page }} / {{ lastPage }}</span>
             <UiButton variant="secondary" icon="forward" :disabled="page >= lastPage || loading" @click="page++">{{ t('jobs.search.next') }}</UiButton>
         </div>
-        <form v-if="metadata" class="grid items-start gap-4 border-t border-subtle pt-4 sm:grid-cols-2" @submit.prevent.stop="save">
+        <UiForm v-if="metadata" class="grid items-start gap-4 border-t border-subtle pt-4 sm:grid-cols-2" @submit.stop="save">
             <FormErrorSummary :errors="errors" class="sm:col-span-2" />
             <FormField name="title" :label="t('common.recordName')" required :error="errors.title"><FormInput v-model="metadata.title" maxlength="200" /></FormField>
-            <FormField name="type" :label="t('company.management.documentType')" required :error="errors.type">
+            <FormField icon="file" name="type" :label="t('company.management.documentType')" required :error="errors.type">
                 <FormSelect v-model="metadata.type" :options="options(types, 'company_document_type')" :clearable="false"
                     @change="resetUnavailableVisibility" />
             </FormField>
@@ -189,16 +192,16 @@ onScopeDispose(() => loadController?.abort());
             </FormField>
             <div class="flex flex-wrap gap-2 sm:col-span-2">
                 <UiButton type="submit" icon="save" :loading="busy" :disabled="!metadata.id && !selected">{{ t('employer.ui.save-company-profile') }}</UiButton>
-                <UiButton variant="secondary" :disabled="busy" @click="metadata = null">{{ t('editor.cancel') }}</UiButton>
+                <UiButton icon="close" variant="secondary" :disabled="busy" @click="metadata = null">{{ t('editor.cancel') }}</UiButton>
             </div>
-        </form>
+        </UiForm>
         <div v-if="confirmation" class="space-y-2 border-t border-subtle pt-4">
             <p>{{ t('company.management.removeDocument') }}</p>
             <div class="flex flex-wrap gap-2">
                 <UiButton icon="delete" :loading="busy" @click="remove">{{ t('common.ui.remove') }}</UiButton>
-                <UiButton variant="secondary" :disabled="busy" @click="confirmation = null">{{ t('editor.cancel') }}</UiButton>
+                <UiButton icon="close" variant="secondary" :disabled="busy" @click="confirmation = null">{{ t('editor.cancel') }}</UiButton>
             </div>
         </div>
         <p v-if="failure" role="alert" class="text-danger">{{ failure }}</p>
-    </section>
+    </UiCard>
 </template>

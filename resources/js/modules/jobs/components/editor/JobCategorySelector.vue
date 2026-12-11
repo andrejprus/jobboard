@@ -50,7 +50,7 @@ function chooseProfession(value) {
             :loading="children.loading.value" :disabled="parent == null"
             @update:model-value="chooseSubcategory">
             <template v-if="children.error.value" #default>
-                <FormSelect :model-value="form.subcategory_id" :disabled="true" :placeholder="t('common.reference.unavailable')">
+                <FormSelect icon="category" :model-value="form.subcategory_id" :disabled="true" :placeholder="t('common.reference.unavailable')">
                     <template #actions>
                         <InputActionButton action="refresh" @click="children.reload()" />
                     </template>
@@ -67,7 +67,7 @@ function chooseProfession(value) {
         <details class="sm:col-span-2">
             <summary class="cursor-pointer text-sm font-medium">{{ t('jobForm.taxonomy.additionalCategories') }}</summary>
             <JobField name="additional_category_ids" :label="t('jobForm.taxonomy.additionalCategories')" :errors="errors" class="mt-2">
-                <FormMultiSelect :model-value="form.additional_category_ids" :options="extraCategories"
+                <FormMultiSelect icon="category" :model-value="form.additional_category_ids" :options="extraCategories"
                     @update:model-value="emit('change', { additional_category_ids: $event })">
                     <template #option="{ option }">{{ option.label }}</template>
                 </FormMultiSelect>

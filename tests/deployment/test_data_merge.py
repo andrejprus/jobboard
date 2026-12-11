@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from urllib.parse import quote
 from unittest.mock import patch
-from tools.deployment.deployment_data import collect_data, render_merge_handler
+from tools.deployment.deployment_data import collect_data, render_release_handler
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -39,7 +39,7 @@ def php_fixture(path, code, payload=None):
 
 class ReleaseDataTest(unittest.TestCase):
     def test_release_handler_compiles_with_the_injected_merge_engine(self):
-        handler = render_merge_handler(b'{}', 'fixture-token')
+        handler = render_release_handler(b'{}', 'fixture-token')
         subprocess.run(['php', '-l'], input=handler, text=True, capture_output=True, check=True)
 
     def test_media_references_use_target_ids_and_reject_corrupt_images(self):

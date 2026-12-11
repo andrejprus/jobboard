@@ -1,4 +1,7 @@
 <script setup>
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiForm from '@/components/forms/UiForm.vue';
 import CompanyQualityPanel from '../components/CompanyQualityPanel.vue';
 import { CompanyStatus } from '@/generated/enums';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
@@ -77,7 +80,7 @@ function displayValue(key, value) {
     return readableValue(key, value, language, group);
 }
 
-const { data, meta, loading, error, errorState, load } = useAdminQuery((signal) => listCatalog(definition.value.detail || `/${props.page}`, {
+const { data, meta, loading, error, errorState, load } = useAdminQuery((signal) => listCatalog(definition.value.list(), {
     params: Object.fromEntries(Object.entries({ ...applied.value, ...pagination }).filter(([, value]) => value !== '')),
     signal,
 }));
@@ -121,7 +124,7 @@ async function confirmCatalogExport() {
     countingExport.value = true;
     exportError.value = '';
     try {
-        const { meta: catalog } = await listCatalog('/users', { params: { per_page: 1 }, signal: active.signal });
+        const { meta: catalog } = await listCatalog(apiRoutes.audienceAdminUsersIndex(), { params: { per_page: 1 }, signal: active.signal });
         if (!active.signal.aborted && canExport.value && Number.isInteger(catalog?.total)) {
             openExport({ count: catalog.total, title: 'admin.ui.export-csv' });
         }
@@ -200,8 +203,8 @@ watch(() => props.page, () => {
     <UiModal v-if="exportSelection" open :title="uiText(exportSelection.title)" :busy="exporting" :close-on-backdrop="false"
       :description="exportDescription"
       @close="cancelExport">
-      <form class="space-y-4" @submit.prevent="exportUsers">
-        <FormField :label="uiText('admin.ui.export-justification')" required>
+      <UiForm class="space-y-4" @submit="exportUsers">
+        <FormField icon="document" :label="uiText('admin.ui.export-justification')" required>
           <FormInput v-model.trim="justification" minlength="10" maxlength="500" :disabled="exporting" />
         </FormField>
         <p v-if="exportError" role="alert" class="text-sm text-danger">{{ exportError }}</p>
@@ -209,7 +212,7 @@ watch(() => props.page, () => {
           <UiButton icon="close" variant="secondary" data-autofocus :disabled="exporting" @click="cancelExport">{{ uiText('editor.cancel') }}</UiButton>
           <UiButton icon="download" type="submit" :loading="exporting" :disabled="justification.length < 10 || !exportSelection.count">{{ uiText('admin.ui.download-catalog') }}</UiButton>
         </div>
-      </form>
+      </UiForm>
     </UiModal>
     <p v-else-if="exportError" role="alert" class="text-sm text-danger">{{ exportError }}</p>
 
@@ -219,7 +222,7 @@ watch(() => props.page, () => {
       :page="meta?.current_page ?? 1" :page-size="meta?.per_page ?? 25" :last-page="meta?.last_page ?? 1" :total="meta?.total ?? null" :sort="sort"
       @apply-query="applyQuery" @retry="load" @sort="applySort" @update:page="showPage">
       <template v-if="definition.statuses" #primary-filter="{ filters, setFilter, disabled }">
-        <FormField :label="uiText('common.ui.status')">
+        <FormField icon="verification" :label="uiText('common.ui.status')">
           <FormSearchActions>
             <FormSelect :model-value="filters.status" :options="statusOptions" :placeholder="uiText('common.ui.all-statuses')"
             :disabled="disabled" @update:model-value="setFilter('status', $event)" />
@@ -230,21 +233,21 @@ watch(() => props.page, () => {
         </FormField>
       </template>
       <template #filters="{ filters, setFilter, disabled }">
-        <FormField v-if="definition.roles" :label="uiText('common.ui.role')">
+        <FormField icon="profile" v-if="definition.roles" :label="uiText('common.ui.role')">
           <FormSelect :model-value="filters.role" :options="roleOptions" :placeholder="uiText('admin.ui.all-roles')"
             :disabled="disabled" @update:model-value="setFilter('role', $event)" />
         </FormField>
-        <FormField v-if="page === 'companies' || page === 'verification'" :label="uiText('company.management.companyStatus')">
+        <FormField icon="companies" v-if="page === 'companies' || page === 'verification'" :label="uiText('company.management.companyStatus')">
           <FormSelect :model-value="filters.company_status" :options="companyStatusOptions" :placeholder="uiText('common.ui.all-statuses')"
             :disabled="disabled" @update:model-value="setFilter('company_status', $event)" />
         </FormField>
-        <FormField v-if="page === 'jobs'" :label="uiText('navigation.admin.moderation')">
+        <FormField icon="security" v-if="page === 'jobs'" :label="uiText('navigation.admin.moderation')">
           <FormSelect :model-value="filters.moderation_status" :options="moderationOptions" :placeholder="uiText('admin.ui.all-decisions')"
             :disabled="disabled" @update:model-value="setFilter('moderation_status', $event)" />
         </FormField>
       </template>
       <template v-if="canExport" #bulk="{ ids, count, disabled }">
-        <UiButton v-if="count" variant="secondary" :disabled="disabled || countingExport"
+        <UiButton icon="export" v-if="count" variant="secondary" :disabled="disabled || countingExport"
           @click="openExport({ ids: [...ids], count, title: 'admin.ui.export-selected' })">
           {{ uiText('admin.ui.export-selected') }}
         </UiButton>

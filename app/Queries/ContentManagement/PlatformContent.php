@@ -42,7 +42,7 @@ final class PlatformContent
             ->whereRelation('language', 'active', true)->whereNotNull('published_at')
             ->orderBy('slug')->get(['slug', 'locale', 'published_at']);
         foreach ($publications as $publication) {
-            $paths[$publication->getAttribute('locale')]['/'.$publication->getAttribute('slug')] = $publication->published_at->toAtomString();
+            $paths[$publication->getAttribute('locale')][route('web.public.policy', ['policy' => $publication->getAttribute('slug')], absolute: false)] = $publication->published_at->toAtomString();
         }
 
         return $paths;
@@ -59,6 +59,17 @@ final class PlatformContent
         foreach ($locales as $code) {
             if ($translations->has($code)) {
                 $entry = (object) $translations->get($code)->getRawOriginal();
+                $entry->title = $this->renderName($entry->title);
+                $entry->body = $this->renderName($entry->body);
+                if ($entry->body_document !== null && str_contains($entry->body_document, '{appName}')) {
+                    $document = json_decode($entry->body_document, true, flags: JSON_THROW_ON_ERROR);
+                    array_walk_recursive($document, function (mixed &$value, string|int $key): void {
+                        if ($key === 'text' && is_string($value)) {
+                            $value = $this->renderName($value);
+                        }
+                    });
+                    $entry->body_document = json_encode($document, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+                }
                 if ($slug === 'terms') {
                     $entry->version = hash('sha256', json_encode([
                         $entry->slug, $entry->locale, $entry->title, $entry->body, $entry->body_document, $entry->published_at,
@@ -70,5 +81,10 @@ final class PlatformContent
         }
 
         return null;
+    }
+
+    private function renderName(string $value): string
+    {
+        return str_replace('{appName}', (string) config('app.name'), $value);
     }
 }

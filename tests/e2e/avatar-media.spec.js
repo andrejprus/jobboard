@@ -44,7 +44,7 @@ async function chooseImage(page, name, account = 'Test Seeker') {
     await expect(page.getByRole('tabpanel', { name: 'Demo assignments' }).getByText(name)).toBeVisible();
 }
 
-test('previews the official Tabler library and serves the seeded demo photo from JobBoard', async ({ browser, baseURL, page }) => {
+test('previews the official Tabler library and serves the seeded demo photo from Portal Fixture', async ({ browser, baseURL, page }) => {
     const manifest = JSON.parse(readFileSync(new URL('../../database/data/media/avatars/tabler/manifest.json', import.meta.url), 'utf8'));
     await signIn(page, 'admin', route);
     const listing = await page.request.get(media, { headers: sessionHeaders(page) });

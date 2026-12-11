@@ -1,4 +1,5 @@
 <script setup>
+import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
 import { computed, nextTick, ref, useId } from 'vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -100,13 +101,13 @@ function focusStep(event) {
         <nav class="form-stepper-nav" :aria-label="label ?? t('components.progress.label')">
             <ol ref="list" class="form-actions" @keydown="focusStep">
                 <li v-for="(step, index) in options" :key="index" class="form-stepper-item flex min-w-0 flex-wrap items-center gap-1">
-                    <button :id="`${id}-step-${index}`" type="button" class="form-action"
+                    <UiButton :id="`${id}-step-${index}`" type="button" class="form-action"
                         :class="{ 'form-action-primary': index === activeIndex }" :disabled="locked || step.disabled"
                         :aria-current="index === activeIndex ? 'step' : undefined" :aria-label="step.label"
                         :aria-describedby="step.status ? `${id}-step-status-${index}` : undefined" @click="change(step, 'list')">
-                        <UiIcon v-if="step.icon" :name="step.icon" size="navigation" />
+                        <UiIcon :name="step.icon ?? 'list-details'" size="navigation" />
                         <slot name="step" :step="step" :active="index === activeIndex"><span class="min-w-0 wrap-anywhere">{{ step.label }}</span></slot>
-                    </button>
+                    </UiButton>
                     <span v-if="step.status" :id="`${id}-step-status-${index}`" class="form-stepper-status">
                         <slot name="step-status" :step="step">{{ step.status }}</slot>
                     </span>
@@ -120,9 +121,9 @@ function focusStep(event) {
         <FormError v-if="error" class="form-stepper-error" :messages="error" />
         <div v-if="active" class="form-actions form-stepper-controls">
             <slot name="actions" :previous="previous" :next="next" :change="change" :finish="finish" :disabled="locked">
-                <button v-if="previous" type="button" class="form-action" :disabled="locked" @click="change(previous)">{{ previousLabel ?? t('jobForm.ui.back') }}</button>
-                <button v-if="next" type="button" class="form-action form-action-primary" :disabled="locked" @click="change(next)">{{ nextLabel ?? t('jobs.search.next') }}</button>
-                <button v-else-if="finishLabel" type="button" class="form-action form-action-primary" :disabled="locked" @click="finish">{{ finishLabel }}</button>
+                <UiButton unstyled v-if="previous" type="button" class="form-action" :disabled="locked" @click="change(previous)"><UiIcon name="back" size="inline" /> {{ previousLabel ?? t('jobForm.ui.back') }}</UiButton>
+                <UiButton v-if="next" type="button" class="form-action form-action-primary" :disabled="locked" @click="change(next)"><UiIcon name="forward" size="inline" /> {{ nextLabel ?? t('jobs.search.next') }}</UiButton>
+                <UiButton v-else-if="finishLabel" type="button" class="form-action form-action-primary" :disabled="locked" @click="finish"><UiIcon name="confirm" size="inline" /> {{ finishLabel }}</UiButton>
             </slot>
         </div>
     </div>

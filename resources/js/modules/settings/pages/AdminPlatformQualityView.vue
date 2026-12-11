@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { computed } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 import UiBadge from '@/components/data-display/UiBadge.vue';
@@ -80,13 +83,13 @@ function date(value: string) {
           <p class="text-sm text-secondary">
             {{ t('platform_quality.observed_at') }} <time :datetime="data.observed_at">{{ date(data.observed_at) }}</time>
           </p>
-          <UiButton variant="secondary" :loading="isFetching" @click="refetch()">{{ t('platform_quality.refresh') }}</UiButton>
+          <UiButton icon="refresh" variant="secondary" :loading="isFetching" @click="refetch()">{{ t('platform_quality.refresh') }}</UiButton>
         </div>
         <ul class="divide-y divide-subtle" role="list">
           <li v-for="dataset in observations" :key="dataset.code" class="space-y-2 py-4">
             <div class="flex flex-wrap items-baseline justify-between gap-3">
               <div class="ui-section-flow min-w-0 flex-1">
-                <h3 class="font-semibold text-strong">{{ dataset.label }}</h3>
+                <UiHeading as="h3" class="font-semibold text-strong">{{ dataset.label }}</UiHeading>
                 <p class="text-sm text-secondary">
                   {{ t('platform_quality.dataset_count', undefined, { present: number(dataset.present), expected: number(dataset.expected) }) }}
                 </p>
@@ -120,19 +123,17 @@ function date(value: string) {
         <p v-if="!report" class="text-sm text-secondary">{{ t('platform_quality.no_report') }}</p>
         <template v-else>
           <dl class="grid gap-3 sm:grid-cols-3">
+            <UiDescriptionItem icon="settings" :label="t('platform_quality.checked_at')" term-class="text-sm text-secondary">
+                <time :datetime="report.checked_at">{{ date(report.checked_at) }}</time>
+            </UiDescriptionItem>
             <div>
-              <dt class="text-sm text-secondary">{{ t('platform_quality.checked_at') }}</dt>
-              <dd><time :datetime="report.checked_at">{{ date(report.checked_at) }}</time></dd>
-            </div>
-            <div>
-              <dt class="text-sm text-secondary">{{ t('platform_quality.revision') }}</dt>
+              <dt class="text-sm text-secondary"><UiIcon name="settings" class="me-1" decorative /> {{ t('platform_quality.revision') }}</dt>
               <dd class="break-all"><bdi>{{ report.revision }}</bdi></dd>
               <dd v-if="report.worktree_dirty" class="text-sm text-secondary">{{ t('platform_quality.worktree_dirty') }}</dd>
             </div>
-            <div>
-              <dt class="text-sm text-secondary">{{ t('platform_quality.environment') }}</dt>
-              <dd>{{ t(environments.get(report.environment) ?? '', report.environment) }}</dd>
-            </div>
+            <UiDescriptionItem icon="settings" :label="t('platform_quality.environment')" term-class="text-sm text-secondary">
+                {{ t(environments.get(report.environment) ?? '', report.environment) }}
+            </UiDescriptionItem>
           </dl>
           <ul class="divide-y divide-subtle" role="list">
             <li v-for="gate in report.gates" :key="gate.code" class="flex flex-wrap items-center justify-between gap-2 py-2">

@@ -53,7 +53,7 @@ const status = computed(() => {
           </UiButton>
         </div>
         <dl class="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <dt class="text-sm text-secondary">{{ t('candidate.ui.job-search-status') }}</dt>
+          <dt class="text-sm text-secondary"><UiIcon name="search" class="me-1" decorative /> {{ t('candidate.ui.job-search-status') }}</dt>
           <dd><UiBadge :variant="data.job_search_status === JobSearchStatus.ActiveSearch ? 'success' : 'neutral'">{{ status }}</UiBadge></dd>
         </dl>
         <UiProgress class="max-w-sm" :value="data.completion.percent" :label="t('candidate.ui.profile-completeness')" show-value />

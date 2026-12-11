@@ -1,3 +1,4 @@
+import * as apiRoutes from '@/generated/apiRoutes';
 import { employerApi } from '@/api/employer';
 import type { RequestOptions } from '@/api/client';
 
@@ -25,4 +26,4 @@ export interface CompanyMediaItem extends CompanyMediaMetadata {
 }
 
 export const updateCompanyImageMetadata = (file: string, metadata: CompanyMediaMetadata, options?: RequestOptions) =>
-    employerApi.patch<{ data: CompanyMediaItem }>(`/company/media/${encodeURIComponent(file)}`, metadata, options);
+    employerApi.patch<{ data: CompanyMediaItem }>(apiRoutes.audienceEmployerCompanyMediaUpdate(file), metadata, options);

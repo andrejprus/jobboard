@@ -19,7 +19,7 @@ final class ReferenceSeoPageController
             return PublicPage::render(['noIndex' => true], 404);
         }
         $locale = app()->getLocale();
-        $path = '/job-categories/'.$referenceKind.'/'.$entry;
+        $path = route('web.public.reference', compact('referenceKind', 'entry'), absolute: false);
         $name = ReferenceCatalog::label($reference, $locale, fallbackName: $skill?->name);
         $body = PublicPage::plain(ReferenceCatalog::description($reference, $locale));
         $intro = __('seo.discovery.description', ['name' => $name]);
@@ -29,12 +29,12 @@ final class ReferenceSeoPageController
             return PublicPage::render(['noIndex' => true], 404);
         }
         $breadcrumb = [
-            ['title' => __('seo.pages.home_title'), 'url' => $seo->localizedUrl('/', $locale)],
-            ['title' => __('seo.discovery.categories'), 'url' => $seo->localizedUrl('/job-categories', $locale)],
+            ['title' => __('seo.pages.home_link'), 'url' => $seo->localizedUrl(route('web.public.home', absolute: false), $locale)],
+            ['title' => __('seo.discovery.categories'), 'url' => $seo->localizedUrl(route('web.discovery.taxonomy', absolute: false), $locale)],
         ];
         if ($position !== null) {
             $breadcrumb[] = ['title' => ReferenceCatalog::label($position->parent, $locale),
-                'url' => $seo->localizedUrl('/job-categories/professions/'.$position->parent->id, $locale)];
+                'url' => $seo->localizedUrl(route('web.discovery.taxonomy', ['kind' => 'professions', 'entry' => $position->parent->id], absolute: false), $locale)];
         }
         $hasOriginalCopy = $body !== '';
         $breadcrumb[] = ['title' => $name, 'url' => $hasOriginalCopy ? PublicPage::absoluteUrl($path) : $seo->localizedUrl($path, $locale)];

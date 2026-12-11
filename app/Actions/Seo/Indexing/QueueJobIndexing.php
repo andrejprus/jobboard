@@ -148,7 +148,7 @@ final readonly class QueueJobIndexing
         }
 
         $locale = $this->languages->activeLanguages()->first()?->code ?? app()->getLocale();
-        $path = '/jobs/'.rawurlencode($job->slug);
+        $path = route('web.jobs.show', ['slug' => $job->slug], absolute: false);
         $settings = $this->seo->settings($locale);
         $override = $this->seo->overrides($path, $locale);
         $robots = $override['robots'] ?? $this->seo->template('job', $locale)['robots'] ?? '';
@@ -209,7 +209,7 @@ final readonly class QueueJobIndexing
 
     private function url(string $slug): string
     {
-        return self::origin().'/jobs/'.rawurlencode($slug);
+        return self::origin().route('web.jobs.show', ['slug' => $slug], absolute: false);
     }
 
     private function fingerprint(JobListing $job): string

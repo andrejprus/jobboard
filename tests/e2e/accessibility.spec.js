@@ -26,7 +26,7 @@ test('display typography uses the local Medeo face across writing systems and vi
         expect(size).toBeLessThanOrEqual(maximum);
     }
 
-    const samples = ['JobBoard hiring', 'ĄČĘĖĮŁŚŲŽ ășț āģīķļņ õäöü', 'Робота українською та русский язык', 'Ә Ө Ү', 'Δοκιμή ελληνικών'];
+    const samples = ['Portal Fixture hiring', 'ĄČĘĖĮŁŚŲŽ ășț āģīķļņ õäöü', 'Робота українською та русский язык', 'Ә Ө Ү', 'Δοκιμή ελληνικών'];
     await page.evaluate(async (samples) => {
         for (const [index, text] of samples.entries()) {
             const sample = document.createElement('p');

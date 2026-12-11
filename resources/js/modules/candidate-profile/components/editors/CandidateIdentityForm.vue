@@ -1,4 +1,7 @@
 <script setup>
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { deleteAvatar, saveCandidateProfile, uploadAvatar } from '@/modules/candidate-profile/api';
 import { useLanguageStore } from '@/stores/language';
 import { validationErrors } from '@/components/forms/validationErrors';
@@ -135,7 +138,7 @@ async function save() {
 
 <template>
     <section :class="card" class="space-y-4">
-        <h2 class="text-section-heading text-strong">{{ uiText(identitySections[section].labelKey) }}</h2>
+        <UiHeading as="h2" class="text-section-heading text-strong">{{ uiText(identitySections[section].labelKey) }}</UiHeading>
         <p v-if="section === 'contact'" class="text-sm text-secondary">
             {{ uiText('candidate.ui.sign-in-email') }} <span class="wrap-anywhere font-medium">{{ profile.email }}</span>.
             <RouterLink :to="{ name: 'candidate.profile', query: { section: 'privacy' } }" :class="link">{{ uiText('candidate.profile.contactVisibility') }}</RouterLink>
@@ -149,21 +152,21 @@ async function save() {
                 </FormField>
                 <UiProgress v-if="uploadProgress.active.value" :value="uploadProgress.percent.value" :label="uiText('candidate.ui.upload-photo')" show-value />
                 <div class="flex flex-wrap gap-2">
-                    <button v-if="profile.profile.avatar" type="button" :class="button" :disabled="busy"
-                        @click="commit(() => deleteAvatar(), 'candidate.profile.photoRemoved', true)">{{ uiText('candidate.ui.remove-photo') }}</button>
+                    <UiButton variant="secondary" v-if="profile.profile.avatar" type="button" :class="button" :disabled="busy"
+                        @click="commit(() => deleteAvatar(), 'candidate.profile.photoRemoved', true)"><UiIcon name="delete" size="inline" /> {{ uiText('candidate.ui.remove-photo') }}</UiButton>
                 </div>
             </div>
         </div>
 
-        <form class="space-y-4" @submit.prevent="save">
+        <UiForm class="space-y-4" @submit="save">
             <FormErrorSummary v-if="Object.keys(errors).length && !errors.avatar" :errors="errors" :title="uiText('auth.failure.validation')"
                 :field-ids="Object.fromEntries(Object.keys(errors).map((field) => [field, fieldId(field)]))" focus-on-error />
             <EditorFields v-model="data" :fields="fields" :errors="errors" :busy="busy" identity />
             <p v-if="problem" role="alert" class="text-sm text-danger">{{ problem }}</p>
             <p v-if="notice" role="status" class="text-sm text-success">{{ uiText(notice) }}</p>
-            <UiButton type="submit" :loading="savingProfile" :disabled="busy">
+            <UiButton icon="save" type="submit" :loading="savingProfile" :disabled="busy">
                 {{ uiText('candidate.profile.saveChanges') }}
             </UiButton>
-        </form>
+        </UiForm>
     </section>
 </template>

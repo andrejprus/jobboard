@@ -1,3 +1,4 @@
+import * as apiRoutes from '@/generated/apiRoutes';
 import { employerApi } from '@/api/employer';
 import type { RequestOptions } from '@/api/client';
 
@@ -9,5 +10,5 @@ interface TeamProfile {
 }
 
 export function saveOwnCompanyTeamProfile(fields: TeamProfile, options?: RequestOptions) {
-    return employerApi.patch<{ data: TeamProfile }>('/company/my-team-profile', fields, options);
+    return employerApi.patch<{ data: TeamProfile }>(apiRoutes.audienceEmployerTeamProfileUpdate(), fields, options);
 }

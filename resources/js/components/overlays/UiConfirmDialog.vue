@@ -34,8 +34,8 @@ function confirm() {
     :close-on-backdrop="false" :show-close="false" @close="cancel">
     <slot />
     <template #footer>
-      <UiButton variant="secondary" :disabled="loading" data-autofocus @click="cancel('button')">{{ cancelLabel ?? t('editor.cancel') }}</UiButton>
-      <UiButton :variant="variant" :loading="loading" :disabled="disabled" @click="confirm">{{ confirmLabel ?? t('offers.confirm') }}</UiButton>
+      <UiButton icon="close" variant="secondary" :disabled="loading" data-autofocus @click="cancel('button')">{{ cancelLabel ?? t('editor.cancel') }}</UiButton>
+      <UiButton icon="confirm" :variant="variant" :loading="loading" :disabled="disabled" @click="confirm">{{ confirmLabel ?? t('offers.confirm') }}</UiButton>
     </template>
   </UiModal>
 </template>

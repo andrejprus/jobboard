@@ -35,7 +35,7 @@ const searchUrl = computed(() => router.resolve({ name: 'jobs', query: { q: keyw
               <UiHeading as="p" size="md" class="wrap-anywhere" :data-test="props.published ? undefined : 'theme-preview-section-heading'">
                 {{ t('platform_theme.preview_note') }}
               </UiHeading>
-              <FormField :label="t('platform_theme.preview_field')">
+              <FormField icon="view" :label="t('platform_theme.preview_field')">
                 <FormSearchInput v-model="keyword" maxlength="120" />
               </FormField>
               <UiButton :href="searchUrl" target="_blank" rel="noopener" icon="search" data-test="theme-preview-search">

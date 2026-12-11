@@ -144,7 +144,7 @@ final class ManagedLanguage
             $labels = array_replace($labels, $shipped, is_array($published) ? Arr::dot($published, $prefix) : []);
         }
 
-        return $labels;
+        return array_map(static fn (string $label): string => str_replace('{appName}', (string) config('app.name'), $label), $labels);
     }
 
     /** @param list<string> $groups */

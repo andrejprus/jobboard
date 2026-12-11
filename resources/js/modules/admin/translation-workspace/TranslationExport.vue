@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiForm from '@/components/forms/UiForm.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, onScopeDispose, ref } from 'vue';
 import { useLanguageStore } from '@/stores/language';
@@ -63,16 +64,16 @@ onScopeDispose(() => cancellation.abort());
   <UiModal open :busy="busy" :title="t('admin.translations.export')" @close="$emit('close')">
     <div class="space-y-4">
       <p class="text-sm text-secondary"><UiFlagLabel :locale="locale"><bdi>{{ locale }}</bdi></UiFlagLabel></p>
-      <form class="space-y-4" @submit.prevent="run">
-        <FormField id="translation-export-format" :label="t('admin.translations.fileFormat')" :disabled="busy">
+      <UiForm class="space-y-4" @submit="run">
+        <FormField icon="file" id="translation-export-format" :label="t('admin.translations.fileFormat')" :disabled="busy">
           <FormSelect :model-value="format" :options="formatOptions" @update:model-value="changeFormat" />
         </FormField>
-        <FormField v-if="format !== jsonFormat" id="translation-export-group" :label="t('admin.translations.group')" :disabled="busy">
+        <FormField icon="category" v-if="format !== jsonFormat" id="translation-export-group" :label="t('admin.translations.group')" :disabled="busy">
           <FormSelect v-model="group" :options="groupOptions" />
         </FormField>
         <UiAlert v-if="failure" variant="danger" :message="failure" announce />
         <UiButton icon="download" type="submit" :loading="busy">{{ t('common.ui.download') }}</UiButton>
-      </form>
+      </UiForm>
     </div>
   </UiModal>
 </template>

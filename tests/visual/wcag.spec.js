@@ -1,8 +1,9 @@
+import { mount } from './fixtures';
 import { expect, test } from '@playwright/test';
 
 test('a tooltip near the top edge fits at 320 pixels and can be hovered and dismissed', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 600 });
-    await page.goto('/iframe.html?id=ui-tooltip--default&viewMode=story');
+    await mount(page, 'tooltip');
     const trigger = page.getByRole('button', { name: 'About recruiter notes' });
     await trigger.hover();
     const tooltip = page.getByRole('tooltip');

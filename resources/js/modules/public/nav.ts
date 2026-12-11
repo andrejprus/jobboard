@@ -1,3 +1,4 @@
+import { pagePath, type PageName } from '../../router/pagePath.ts';
 import type { IconName } from '@/components/icons/registry';
 import type { RouteLocationRaw } from 'vue-router';
 import publicNavigation from '../../../../database/data/navigation/public.json';
@@ -14,8 +15,8 @@ export function hiddenPublicHeaderLinks(value: unknown): PublicNavId[] {
 }
 
 export const publicNav = publicNavIds.map((id): PublicNavLink => {
-    const { to, labelKey, icon } = publicNavigation.links[id];
-    return { id, to, labelKey, icon: icon as IconName };
+    const { route, labelKey, icon } = publicNavigation.links[id];
+    return { id, get to() { return pagePath(route as PageName); }, labelKey, icon: icon as IconName };
 });
 export const publicLinks = Object.fromEntries(publicNav.map(item => [item.id, item])) as Record<PublicNavId, PublicNavLink>;
 
@@ -26,11 +27,11 @@ export function orderPublicNavigation(value: unknown): PublicNavLink[] {
 }
 
 export const guestLinks = {
-    login: { to: '/login', labelKey: 'navigation.login', icon: 'login' as const },
-    register: { to: '/register', labelKey: 'navigation.register', icon: 'register' as const },
+    login: { to: pagePath('login'), labelKey: 'navigation.login', icon: 'login' as const },
+    register: { to: pagePath('register'), labelKey: 'navigation.register', icon: 'register' as const },
 };
 
 export const legalDocuments = [
-    { slug: 'privacy', to: '/privacy', labelKey: 'navigation.public.privacy', icon: 'privacy' as const },
-    { slug: 'terms', to: '/terms', labelKey: 'navigation.public.terms', icon: 'document' as const },
+    { slug: 'privacy', to: pagePath('privacy'), labelKey: 'navigation.public.privacy', icon: 'privacy' as const },
+    { slug: 'terms', to: pagePath('terms'), labelKey: 'navigation.public.terms', icon: 'document' as const },
 ] as const;

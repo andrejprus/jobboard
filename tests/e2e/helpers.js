@@ -38,7 +38,7 @@ export async function checkPublicLocales(page, path, titleKey, checkPage, { loca
     const switcher = page.getByRole('banner').getByTestId('interface-language');
     if (!localeInUrl) expect((await page.goto(url.href)).status()).toBe(200);
     for (const { code } of languages) {
-        const catalog = JSON.parse(await readFile(new URL(`../../resources/js/localization/locales/${code}.json`, import.meta.url), 'utf8'));
+        const templates = JSON.parse(await readFile(new URL(`../../resources/js/localization/locales/${code}.json`, import.meta.url), 'utf8'));
         if (localeInUrl) {
             url.searchParams.set('lang', code);
             const document = await page.goto(url.href);
@@ -48,6 +48,8 @@ export async function checkPublicLocales(page, path, titleKey, checkPage, { loca
             await selectInterfaceLanguage(switcher, code);
         }
         await expect(page.locator('html')).toHaveAttribute('lang', code);
+        const name = await page.locator('meta[name="application-name"]').getAttribute('content');
+        const catalog = Object.fromEntries(Object.entries(templates).map(([key, text]) => [key, text.replaceAll('{appName}', () => name)]));
         await expect(page.getByRole('heading', { level: 1, name: catalog[titleKey], exact: true })).toBeVisible();
         await checkPage(page, catalog);
         expect(await horizontalOverflow(page)).toBe(0);
@@ -86,7 +88,7 @@ export async function registerCandidate(page, email) {
     await page.getByLabel('Preferred language').selectOption('en');
     await page.locator('#password').fill('Candidate browser verification fixture');
     await page.locator('#password_confirmation').fill('Candidate browser verification fixture');
-    await page.getByRole('checkbox', { name: /accept the JobBoard terms/i }).check();
+    await page.getByRole('checkbox', { name: /accept the Portal Fixture terms/i }).check();
     const registration = page.waitForResponse((response) =>
         response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/v1/auth/register/candidate');
     await page.getByRole('button', { name: /create account/i }).click();

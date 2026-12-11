@@ -1,4 +1,10 @@
 <script setup>
+import { pagePath } from '../../../router/pagePath.ts';
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { InterviewStatus, InterviewType } from '@/generated/enums';
@@ -69,7 +75,7 @@ const calendarFilters = computed(() => ({
     participant_id: mine.value ? auth.user?.id : null,
     view_timezone: viewerZone,
 }));
-const { data, meta, loading, error, errorState, load, params, scoped } = useWorkspaceData('/interviews', {
+const { data, meta, loading, error, errorState, load, params, scoped } = useWorkspaceData(apiRoutes.audienceEmployerInterviewsIndex(), {
     request: listEmployerInterviews,
     filters: () => ({ page: page.value, ...calendarFilters.value, ...dates.value }),
 });
@@ -185,18 +191,18 @@ function updateStatus(row, status) {
 <template>
   <PageHeader :title="t(route.meta.calendar ? 'common.ui.interview-calendar' : 'navigation.candidate.interviews')" :description="t('employer.interviews.intro')">
     <template v-if="selectedApplication" #actions>
-      <UiButton :to="scoped('/employer/calendar')" variant="secondary">{{ t('interviews.ui.all-interviews') }}</UiButton>
+      <UiButton icon="calendar" :to="scoped(pagePath('employer.calendar'))" variant="secondary">{{ t('interviews.ui.all-interviews') }}</UiButton>
     </template>
   </PageHeader>
   <div v-if="route.meta.calendar" class="mb-5 space-y-3">
     <div class="flex flex-wrap items-end gap-3">
-      <FormField id="recruitment-calendar-view" :label="t('interviews.calendar.view')">
+      <FormField icon="calendar" id="recruitment-calendar-view" :label="t('interviews.calendar.view')">
         <FormSelect :model-value="view" :options="viewOptions" :clearable="false" @update:model-value="chooseView" />
       </FormField>
       <p class="pb-2 text-sm text-secondary wrap-anywhere">{{ t('interviews.calendar.displayZone', undefined, { zone: viewerZone }) }}</p>
     </div>
     <UiCalendar v-if="view === 'month'" :model-value="selectedDay" :initial-month="anchorDay" :events="events"
-      class="max-w-lg" :locale="language.current"
+      class="w-full" :locale="language.current"
       :label="t('common.ui.interview-calendar')" :previous-label="t('employer.workspace.previousMonth')"
       :next-label="t('employer.workspace.nextMonth')" @change="showDay" @month-change="showMonth">
       <template #event="{ event }">
@@ -204,9 +210,9 @@ function updateStatus(row, status) {
       </template>
     </UiCalendar>
     <div v-else-if="timedView" class="flex flex-wrap items-center gap-2">
-      <UiButton variant="secondary" @click="stepPeriod(-1)">{{ t('interviews.calendar.previousPeriod') }}</UiButton>
+      <UiButton icon="back" variant="secondary" @click="stepPeriod(-1)">{{ t('interviews.calendar.previousPeriod') }}</UiButton>
       <p aria-live="polite" class="font-medium tabular-nums wrap-anywhere">{{ periodLabel }}</p>
-      <UiButton variant="secondary" @click="stepPeriod(1)">{{ t('interviews.calendar.nextPeriod') }}</UiButton>
+      <UiButton icon="forward" variant="secondary" @click="stepPeriod(1)">{{ t('interviews.calendar.nextPeriod') }}</UiButton>
     </div>
     <StateBlock v-if="view === 'month' && calendar.isError.value" state="error" :message="errorMessage(calendar.error.value)"
       :action-label="t('jobs.search.retry')" @action="calendar.refetch()" />
@@ -214,25 +220,25 @@ function updateStatus(row, status) {
   <OperationNotice class="mb-4" :notice="notice" :problem="problem" />
   <div class="grid items-start gap-5" :class="{ 'xl:layout-main-side': meta.can_manage }">
     <section :class="panel" class="min-w-0" aria-labelledby="scheduled-interviews">
-      <h2 id="scheduled-interviews" class="font-semibold">{{ t('employer.ui.scheduled-interviews') }}</h2>
+      <UiHeading as="h2" id="scheduled-interviews" class="font-semibold">{{ t('employer.ui.scheduled-interviews') }}</UiHeading>
       <div class="my-4 flex flex-wrap items-center gap-3">
         <component v-if="!route.meta.calendar || !timedView" :is="route.meta.calendar && view === 'agenda' ? 'details' : 'div'">
           <summary v-if="route.meta.calendar && view === 'agenda'" class="cursor-pointer rounded-sm py-2 text-sm font-medium">
             {{ t('candidate.search.filters') }}
           </summary>
-          <form class="flex flex-wrap items-start gap-3" @submit.prevent="applyDates">
-            <FormField :label="t('employer.ui.from')"><FormDatePicker v-model="from" /></FormField>
-            <FormField :label="t('employer.ui.through')">
+          <UiForm class="flex flex-wrap items-start gap-3" @submit="applyDates">
+            <FormField icon="calendar" :label="t('employer.ui.from')"><FormDatePicker v-model="from" /></FormField>
+            <FormField icon="search" :label="t('employer.ui.through')">
               <FormSearchActions>
                 <FormDatePicker v-model="to" />
                 <template #actions>
-                  <UiButton type="submit" variant="secondary">{{ t('employer.ui.apply-dates') }}</UiButton>
+                  <UiButton icon="confirm" type="submit" variant="secondary">{{ t('employer.ui.apply-dates') }}</UiButton>
                 </template>
               </FormSearchActions>
             </FormField>
-          </form>
+          </UiForm>
         </component>
-        <FormCheckbox v-model="mine" @change="page = 1">{{ t('employer.ui.my-calendar') }}</FormCheckbox>
+        <FormCheckbox icon="calendar" v-model="mine" @change="page = 1">{{ t('employer.ui.my-calendar') }}</FormCheckbox>
       </div>
       <WorkspaceStatus layout="list" :loading="loading" :error="error" :error-state="errorState" @retry="load">
         <StateBlock v-if="!data?.length" :title="t('employer.interviews.filteredEmpty')" />
@@ -240,7 +246,7 @@ function updateStatus(row, status) {
           <li v-for="row in data" :key="row.id" class="min-w-0 space-y-2 py-4 wrap-anywhere text-sm" data-test="interview">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="min-w-0 space-y-1">
-                <h3 class="font-semibold">{{ row.title ?? row.job?.title }}</h3>
+                <UiHeading as="h3" class="font-semibold">{{ row.title ?? row.job?.title }}</UiHeading>
                 <p v-if="row.job?.title && row.job.title !== row.title" class="text-secondary">{{ row.job.title }}</p>
                 <p v-if="row.candidate?.name" class="flex items-center gap-2 text-secondary">
                   <UiAvatar :name="row.candidate.name" :src="row.candidate.avatar_url" :size="32" decorative />
@@ -257,7 +263,7 @@ function updateStatus(row, status) {
               {{ t(interviewTypeKey(row.interview_type, row.format)) }}
               <span v-if="row.interview_type === InterviewType.Onsite && row.location"> · {{ row.location }}</span>
               <template v-if="row.meeting_url && /^https?:\/\//i.test(row.meeting_url)">
-                <span> · </span><a :href="row.meeting_url" target="_blank" rel="noopener noreferrer" class="text-info underline">{{ t('interviews.ui.open-meeting-link') }}</a>
+                <span> · </span><UiLink :href="row.meeting_url" target="_blank" rel="noopener noreferrer" class="text-info underline">{{ t('interviews.ui.open-meeting-link') }}</UiLink>
               </template>
             </p>
             <div v-if="row.interviewers.length" class="flex flex-wrap items-center gap-2 text-secondary">
@@ -272,12 +278,12 @@ function updateStatus(row, status) {
             <p v-if="row.description" class="whitespace-pre-line text-secondary">{{ row.description }}</p>
             <RichTextContent v-if="row.instructions" :value="row.instructions_document ?? row.instructions" class="text-secondary" />
             <div class="flex flex-wrap gap-2">
-              <UiButton :to="scoped(`/employer/applications/${row.application_id}`)" variant="secondary">{{ t('common.ui.application') }}</UiButton>
-              <UiButton variant="ghost" @click="history = row">{{ t('interviews.history.title') }}</UiButton>
+              <UiButton icon="resume" :to="scoped(pagePath('employer.applications.show', { id: row.application_id }))" variant="secondary">{{ t('common.ui.application') }}</UiButton>
+              <UiButton icon="history" variant="ghost" @click="history = row">{{ t('interviews.history.title') }}</UiButton>
               <template v-if="meta.can_manage && ![InterviewStatus.Cancelled, InterviewStatus.Completed].includes(row.status)">
-                <UiButton variant="secondary" :disabled="saving" @click="edit(row)">{{ row.proposed_at ? t('employer.ui.use-proposed-time') : t('employer.ui.reschedule') }}</UiButton>
-                <UiButton v-if="new Date(row.starts_at) <= new Date()" variant="secondary" :disabled="saving" @click="updateStatus(row, InterviewStatus.Completed)">{{ t('employer.ui.mark-completed') }}</UiButton>
-                <UiButton variant="ghost" :disabled="saving" @click="cancellation = row">{{ t('employer.ui.cancel-interview') }}</UiButton>
+                <UiButton icon="calendar" variant="secondary" :disabled="saving" @click="edit(row)">{{ row.proposed_at ? t('employer.ui.use-proposed-time') : t('employer.ui.reschedule') }}</UiButton>
+                <UiButton icon="confirm" v-if="new Date(row.starts_at) <= new Date()" variant="secondary" :disabled="saving" @click="updateStatus(row, InterviewStatus.Completed)">{{ t('employer.ui.mark-completed') }}</UiButton>
+                <UiButton icon="close" variant="ghost" :disabled="saving" @click="cancellation = row">{{ t('employer.ui.cancel-interview') }}</UiButton>
               </template>
             </div>
           </li>

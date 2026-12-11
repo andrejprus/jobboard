@@ -4,11 +4,11 @@
     "source": "JobBoard",
     "hideable": ["about", "contact"],
     "links": {
-        "home": {"to": "/", "labelKey": "navigation.public.home", "icon": "home"},
-        "jobs": {"to": "/jobs", "labelKey": "navigation.public.jobs", "icon": "jobs"},
-        "locations": {"to": "/job-locations", "labelKey": "jobs.discovery.locations", "icon": "location"},
-        "companies": {"to": "/companies", "labelKey": "navigation.public.companies", "icon": "companies"},
-        "about": {"to": "/about", "labelKey": "navigation.public.about", "icon": "info"},
-        "contact": {"to": "/contact", "labelKey": "navigation.public.contact", "icon": "email"}
+        "home": {"route": "home", "labelKey": "navigation.public.home", "icon": "home"},
+        "jobs": {"route": "jobs", "labelKey": "navigation.public.jobs", "icon": "jobs"},
+        "locations": {"route": "job-locations", "labelKey": "jobs.discovery.locations", "icon": "location"},
+        "companies": {"route": "companies", "labelKey": "navigation.public.companies", "icon": "companies"},
+        "about": {"route": "about", "labelKey": "navigation.public.about", "icon": "info"},
+        "contact": {"route": "contact", "labelKey": "navigation.public.contact", "icon": "email"}
     }
 }

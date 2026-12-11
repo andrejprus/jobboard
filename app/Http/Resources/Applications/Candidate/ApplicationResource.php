@@ -57,7 +57,7 @@ class ApplicationResource extends JsonResource
         return [
             'version' => $version?->version,
             'name' => $version?->original_name,
-            'download_url' => '/api/v1/candidate/applications/'.$this->id.'/resume',
+            'download_url' => route('audience.candidate.application-resume', ['application' => $this->id], absolute: false),
         ];
     }
 }

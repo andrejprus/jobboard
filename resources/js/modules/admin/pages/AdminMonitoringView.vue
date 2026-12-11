@@ -1,4 +1,6 @@
 <script setup>
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
 import { FormField, FormSelect } from '@/components/forms';
 import UiButton from '@/components/ui/UiButton.vue';
 import { listSecurityEvents, loadMonitoring } from '@/modules/admin/api';
@@ -56,12 +58,12 @@ onMounted(load);
   <section class="space-y-4">
     <PageHeader :title="copy.pages.monitoring.title" :description="copy.pages.monitoring.description" />
     <div v-if="auth.can('admin.security')" class="flex flex-wrap gap-2" :aria-label="uiText('admin.ui.monitoring-views')">
-      <UiButton :variant="tab === 'system' ? 'primary' : 'secondary'" :aria-pressed="tab === 'system'" @click="tab = 'system'">{{ uiText('admin.ui.system-health') }}</UiButton>
-      <UiButton :variant="tab === 'security' ? 'primary' : 'secondary'" :aria-pressed="tab === 'security'" @click="showSecurity()">{{ uiText('admin.ui.security-center') }}</UiButton>
+      <UiButton icon="monitoring" :variant="tab === 'system' ? 'primary' : 'secondary'" :aria-pressed="tab === 'system'" @click="tab = 'system'">{{ uiText('admin.ui.system-health') }}</UiButton>
+      <UiButton icon="security" :variant="tab === 'security' ? 'primary' : 'secondary'" :aria-pressed="tab === 'security'" @click="showSecurity()">{{ uiText('admin.ui.security-center') }}</UiButton>
     </div>
 
     <template v-if="tab === 'system'">
-      <FormField :label="uiText('admin.ui.period')">
+      <FormField icon="calendar" :label="uiText('admin.ui.period')">
         <FormSelect v-model="period" @change="load">
           <template #options>
             <option value="today">{{ uiText('admin.ui.today') }}</option>
@@ -76,9 +78,15 @@ onMounted(load);
       <StateBlock v-else-if="loading && !data" state="loading" />
       <template v-else-if="data">
         <dl class="ui-surface grid gap-3 p-4 text-sm sm:grid-cols-3">
-          <div><dt class="text-secondary">{{ uiText('admin.ui.sqlite') }}</dt><dd class="font-semibold">{{ healthLabel(data.database.status) }} · {{ formatSize(data.database.size_bytes) }}</dd></div>
-          <div><dt class="text-secondary">{{ uiText('admin.ui.document-storage') }}</dt><dd class="font-semibold">{{ healthLabel(data.storage.status) }} · {{ formatSize(data.storage.size_bytes) }}</dd></div>
-          <div><dt class="text-secondary">{{ uiText('admin.ui.runtime') }}</dt><dd class="font-semibold">{{ uiText('admin.ui.php-value1-laravel-value2', undefined, { value1: (data.versions.php), value2: (data.versions.laravel) }) }}</dd></div>
+          <UiDescriptionItem icon="settings" :label="uiText('admin.ui.sqlite')" term-class="text-secondary" value-class="font-semibold">
+              {{ healthLabel(data.database.status) }} · {{ formatSize(data.database.size_bytes) }}
+          </UiDescriptionItem>
+          <UiDescriptionItem icon="settings" :label="uiText('admin.ui.document-storage')" term-class="text-secondary" value-class="font-semibold">
+              {{ healthLabel(data.storage.status) }} · {{ formatSize(data.storage.size_bytes) }}
+          </UiDescriptionItem>
+          <UiDescriptionItem icon="time" :label="uiText('admin.ui.runtime')" term-class="text-secondary" value-class="font-semibold">
+              {{ uiText('admin.ui.php-value1-laravel-value2', undefined, { value1: (data.versions.php), value2: (data.versions.laravel) }) }}
+          </UiDescriptionItem>
         </dl>
 
         <div class="grid gap-3 sm:grid-cols-2 2xl:grid-cols-5" :aria-busy="loading">
@@ -89,15 +97,15 @@ onMounted(load);
           <UiStatCard :label="uiText('admin.ui.failed-queue-jobs')" :value="data.failed_queue_jobs" />
         </div>
 
-        <section class="space-y-2"><h2 class="text-section-heading">{{ uiText('admin.ui.api-monitoring') }}</h2><UiDataTable table-key="admin.monitoring-routes" :columns="routeColumns" :rows="data.api.routes" :caption="uiText('admin.ui.request-volume-by-endpoint')" row-key="route" /></section>
+        <section class="space-y-2"><UiHeading as="h2" class="text-section-heading">{{ uiText('admin.ui.api-monitoring') }}</UiHeading><UiDataTable table-key="admin.monitoring-routes" :columns="routeColumns" :rows="data.api.routes" :caption="uiText('admin.ui.request-volume-by-endpoint')" row-key="route" /></section>
         <section class="space-y-2">
-          <h2 class="text-section-heading">{{ uiText('admin.ui.api-error-log') }}</h2>
+          <UiHeading as="h2" class="text-section-heading">{{ uiText('admin.ui.api-error-log') }}</UiHeading>
           <UiDataTable table-key="admin.monitoring-errors" :columns="errorColumns" :rows="data.api.errors" :caption="uiText('admin.monitoring.errorsByEndpoint')">
             <template #cell-hour="{ value }">{{ readableValue('hour', value, language) }}</template>
           </UiDataTable>
         </section>
         <section class="space-y-2">
-          <h2 class="text-section-heading">{{ uiText('admin.ui.failed-queue-jobs') }}</h2>
+          <UiHeading as="h2" class="text-section-heading">{{ uiText('admin.ui.failed-queue-jobs') }}</UiHeading>
           <UiDataTable table-key="admin.monitoring-queues" :columns="queueColumns" :rows="data.queue_failures" :caption="uiText('admin.ui.failed-queue-jobs')">
             <template #cell-failed_at="{ value }">{{ readableValue('failed_at', value, language) }}</template>
           </UiDataTable>
@@ -105,7 +113,7 @@ onMounted(load);
       </template>
     </template>
     <template v-else>
-      <h2 class="text-section-heading">{{ uiText('admin.ui.account-activity') }}</h2>
+      <UiHeading as="h2" class="text-section-heading">{{ uiText('admin.ui.account-activity') }}</UiHeading>
       <UiDataTable table-key="admin.monitoring-events" :columns="eventColumns" :rows="security.data.value ?? []" :caption="uiText('admin.ui.security-events')" :error="security.error.value" :error-state="security.errorState.value"
         :loading="security.loading.value" :page="security.meta.value?.current_page ?? 1" :last-page="security.meta.value?.last_page ?? 1"
         :total="security.meta.value?.total ?? null" @retry="security.load" @update:page="showSecurity">

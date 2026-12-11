@@ -1,4 +1,6 @@
 <script setup>
+import UiCard from '@/components/ui/UiCard.vue';
+import { pagePath } from '../../../../router/pagePath.ts';
 import { JobDraftStatus } from '@/generated/enums';
 import { computed, provide, ref } from 'vue';
 import { useLanguageStore } from '@/stores/language';
@@ -59,7 +61,7 @@ function saveDraft() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-5xl" :data-editor-mode="mode">
+  <div class="w-full min-w-0" :data-editor-mode="mode">
     <header class="mb-5 flex flex-wrap items-start justify-between gap-4">
       <div>
         <UiHeading as="h1">{{ title }}</UiHeading>
@@ -68,7 +70,7 @@ function saveDraft() {
           <time :datetime="savedAt" data-test="job-draft-saved-at">{{ t('jobs.editor.status.lastSaved', undefined, { time: savedTime }) }}</time>
         </p>
       </div>
-      <UiLink :to="{ path: '/employer/jobs/drafts', query: params }">{{ t('jobForm.ui.my-vacancy-drafts') }}</UiLink>
+      <UiLink :to="{ path: pagePath('employer.jobs.drafts'), query: params }">{{ t('jobForm.ui.my-vacancy-drafts') }}</UiLink>
     </header>
 
     <JobCompanyField :loading="loading" :company="options?.company" :locked="Boolean(activeJob || copiedFrom || publishing)"
@@ -94,7 +96,7 @@ function saveDraft() {
           <UiBadge :variant="step.tone" size="sm" :data-section-state="step.state">{{ step.status }}</UiBadge>
         </template>
         <template #default="{ step }">
-          <div class="ui-surface p-4 sm:p-6" :inert="publishing || undefined">
+          <UiCard variant="surface" as="div" class="p-4 sm:p-6" :inert="publishing || undefined">
             <JobBasics v-if="step.value === 'basics'" :form="form" :options="options" :params="params" :errors="errors"
                 @occupation-change="reviewSkills = Boolean(form.required_skill_ids.length || form.preferred_skill_ids.length)" />
             <JobDescription v-else-if="step.value === 'description'" :form="form" :options="options" :errors="errors" @change="updateDescription" />
@@ -104,16 +106,16 @@ function saveDraft() {
             <JobConditions v-else-if="step.value === 'conditions'" :form="form" :options="options" :errors="errors" />
             <JobApplication v-else-if="step.value === 'application'" :form="form" :options="options" :errors="errors" />
             <JobPreview v-else :form="form" :options="options" :skills="selectedSkills" />
-          </div>
+          </UiCard>
         </template>
 
         <template #actions="{ previous, next, change, disabled }">
           <div class="flex flex-wrap gap-3">
             <UiButton icon="back" v-if="previous" variant="secondary" :disabled="disabled" @click="change(previous)">{{ t('jobForm.ui.back') }}</UiButton>
-            <UiButton variant="secondary" :disabled="disabled || Boolean(conflict)" :loading="saving" @click="saveDraft">{{ draftId ? t('offers.save') : t('jobForm.ui.save-as-draft') }}</UiButton>
-            <UiButton v-if="next" :disabled="disabled" @click="change(next)">{{ next.value === 'preview' ? t('jobForm.ui.preview-vacancy') : t('jobForm.ui.continue') }}</UiButton>
+            <UiButton icon="save" variant="secondary" :disabled="disabled || Boolean(conflict)" :loading="saving" @click="saveDraft">{{ draftId ? t('offers.save') : t('jobForm.ui.save-as-draft') }}</UiButton>
+            <UiButton :icon="next.value === 'preview' ? 'view' : 'forward'" v-if="next" :disabled="disabled" @click="change(next)">{{ next.value === 'preview' ? t('jobForm.ui.preview-vacancy') : t('jobForm.ui.continue') }}</UiButton>
             <template v-else>
-              <UiButton :loading="publishing" :disabled="disabled || Boolean(conflict)" @click="publish()">{{ activeJob ? t('jobForm.ui.save-vacancy') : t('jobForm.ui.publish-vacancy') }}</UiButton>
+              <UiButton :icon="activeJob ? 'save' : 'send'" :loading="publishing" :disabled="disabled || Boolean(conflict)" @click="publish()">{{ activeJob ? t('jobForm.ui.save-vacancy') : t('jobForm.ui.publish-vacancy') }}</UiButton>
               <UiButton icon="website" v-if="activeJob" variant="secondary" :disabled="disabled || Boolean(conflict)" @click="publish({ reopen: true })">{{ t('jobForm.ui.publish-vacancy') }}</UiButton>
             </template>
           </div>

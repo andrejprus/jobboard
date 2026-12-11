@@ -63,6 +63,18 @@ try {
     await vite.close();
 }
 
+const pageTemplates = Object.fromEntries(frontend
+    .filter((route) => route.name !== 'not-found')
+    .map(({ name, path }) => [name, path]).sort(([a], [b]) => sort(a, b)));
+const pagePathFile = new URL('resources/js/generated/pagePaths.ts', root);
+const pagePathSource = '// Generated from named Vue Router records by npm run execution:inventory.\n'
+    + 'export const pageTemplates = ' + JSON.stringify(pageTemplates, null, 4) + ' as const;\n';
+if (checking) {
+    if (!existsSync(pagePathFile) || readFileSync(pagePathFile, 'utf8') !== pagePathSource) stale.push('pagePaths.ts');
+} else {
+    writeFileSync(pagePathFile, pagePathSource);
+}
+
 const backend = phpJson('artisan', 'route:list', '--json', '--no-ansi')
     .sort((left, right) => sort(left.uri, right.uri) || sort(left.method, right.method));
 const api = phpJson('tools/perf/inventory.php', '--details');

@@ -1,4 +1,8 @@
 <script setup>
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiCard from '@/components/ui/UiCard.vue';
+import UiLink from '@/components/ui/UiLink.vue';
 import { computed, ref, watch } from 'vue';
 import { loadReferencePage } from '@/api/references';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
@@ -79,7 +83,7 @@ watch([needsReferences, () => language.current], async ([enabled, locale], _, on
     try {
         const options = [];
         for (let page = 1; page <= 6; page += 1) {
-            const result = await fetchGeography('public', '/countries', { params: { locale, page, per_page: 50 }, signal: controller.signal });
+            const result = await fetchGeography(apiRoutes.geographyCountries(), { params: { locale, page, per_page: 50 }, signal: controller.signal });
             options.push(...(result.data ?? []).map((country) => ({ value: country.id, code: country.code, label: geographicName(country) })));
             if (page >= (result.meta?.last_page ?? 1)) break;
         }
@@ -116,7 +120,7 @@ watch([countryChoices, () => model.value.profile.workplace.remote_work_countries
         onCleanup(() => controller.abort());
         try {
             const results = await Promise.all(countries.map((country) =>
-                fetchGeography('public', `/countries/${encodeURIComponent(country.code)}/regions`, {
+                fetchGeography(apiRoutes.geographyRegions(country.code), {
                     params: { locale, per_page: 50 }, signal: controller.signal,
                 })));
             if (!controller.signal.aborted) {
@@ -191,7 +195,7 @@ function changeStageTranslation(row, value) {
 
 <template>
     <div class="grid min-w-0 gap-4">
-        <section v-if="company?.profile_completion" class="ui-surface ui-section-flow p-4">
+        <UiCard variant="surface" v-if="company?.profile_completion" class="ui-section-flow p-4">
             <UiHeading as="h2">{{ t('company.manager.completion') }}</UiHeading>
             <UiProgress :value="company.profile_completion.percent" :label="t('company.manager.completion')" show-value />
             <p v-if="company.profile_completion.missing?.length" class="text-sm text-secondary">
@@ -204,23 +208,23 @@ function changeStageTranslation(row, value) {
             <p v-if="company.company_status" class="text-sm text-secondary">
                 {{ t(`enums.company_status.${company.company_status}.label`) }}
             </p>
-        </section>
+        </UiCard>
 
-        <section class="ui-surface ui-section-flow p-4" @focusin="needsReferences = true">
+        <UiCard variant="surface" class="ui-section-flow p-4" @focusin="needsReferences = true">
             <UiHeading as="h2">{{ t('company.manager.title') }}</UiHeading>
             <nav :aria-label="t('company.manager.title')" class="flex flex-wrap gap-3">
-                <a v-for="[section, icon] in sections" :key="section" :href="`#company-management-${section}`"
+                <UiLink v-for="[section, icon] in sections" :key="section" :href="`#company-management-${section}`"
                     class="inline-flex items-center gap-1 text-info underline" @click="needsReferences = true">
                     <UiIcon :name="icon" size="inline" />{{ t(`company.manager.section.${section}`) }}
-                </a>
+                </UiLink>
             </nav>
             <p v-if="referenceError" role="alert" class="text-sm text-danger">{{ t('errors.actionFailed') }}</p>
-        </section>
+        </UiCard>
 
         <fieldset v-for="[section] in sections" :id="`company-management-${section}`" :key="section"
             class="ui-surface min-w-0 space-y-4 p-4" :disabled="creating && (section in rows || section === 'settings')"
             @focusin="needsReferences = true">
-            <legend class="px-2 font-semibold text-strong">{{ t(`company.manager.section.${section}`) }}</legend>
+            <legend class="px-2 font-semibold text-strong"><UiIcon name="category" class="me-1" decorative /> {{ t(`company.manager.section.${section}`) }}</legend>
             <p v-if="creating && (section in rows || section === 'settings')" class="text-sm text-secondary">
                 {{ t('company.editor.saveForImages') }}
             </p>
@@ -229,7 +233,7 @@ function changeStageTranslation(row, value) {
             <CompanyManagerRows v-else-if="section in rows" v-model="model[section]" :section="section" :fields="rows[section].fields"
                 :options="{ ...ruleOptions, ...rows[section].options }" :defaults="rows[section].defaults" :limit="rows[section].limit" :errors="errors">
                 <template v-if="section === 'hiring_stages'" #default="{ row, index }">
-                    <FormField :id="`stage-locale-${index}`" :label="t('company.manager.language')">
+                    <FormField icon="languages" :id="`stage-locale-${index}`" :label="t('company.manager.language')">
                         <FormSelect v-model="stageLocale" :options="localeOptions" :placeholder="t('company.manager.select')" />
                     </FormField>
                     <CompanyManagerFields v-if="stageLocale" :model-value="row.translations?.[stageLocale] ?? {}" :fields="{ name: ['text', 180], description: ['textarea', 3000] }"
@@ -242,23 +246,23 @@ function changeStageTranslation(row, value) {
                 </template>
             </CompanyManagerRows>
             <template v-else-if="section === 'catalog_selections'">
-                <FormField id="company-catalog-kind" :label="t('company.manager.section.catalog_selections')">
+                <FormField icon="category" id="company-catalog-kind" :label="t('company.manager.section.catalog_selections')">
                     <FormSelect v-model="catalogType" :options="catalogKinds.map((value) => ({ value, label: t(`company.manager.catalog.${value}`) }))" />
                 </FormField>
-                <FormField id="company-catalog-reference" :label="t('company.manager.add')">
+                <FormField icon="companies" id="company-catalog-reference" :label="t('company.manager.add')">
                     <FormSelect v-model="selectedReference" :options="currentReferences" :placeholder="t('company.manager.select')"
                         @update:model-value="addCatalogSelection" />
                 </FormField>
-                <section v-for="row in existingSelections" :key="row.reference_id" class="ui-surface space-y-3 p-3">
+                <UiCard variant="surface" v-for="row in existingSelections" :key="row.reference_id" class="space-y-3 p-3">
                     <header class="flex items-center justify-between gap-2">
                         <UiHeading as="h3" size="sm">{{ currentReferences.find((entry) => entry.value === row.reference_id)?.label ?? row.reference_id }}</UiHeading>
                         <UiButton variant="secondary" icon="delete" size="sm" @click="removeCatalogSelection(row.reference_id)">{{ t('common.ui.remove') }}</UiButton>
                     </header>
-                    <FormCheckbox v-model="row.is_public" :label="t('company.manager.field.is_public')" />
+                    <FormCheckbox icon="view" v-model="row.is_public" :label="t('company.manager.field.is_public')" />
                     <CompanyManagerFields v-if="catalogType === 'benefits' || catalogType === 'languages'" v-model="row.details"
                         :fields="catalogType === 'benefits' ? benefitFields : languageFields" :options="ruleOptions" :errors="errors"
                         :prefix="`catalog_selections.${model.catalog_selections.indexOf(row)}.details.`" />
-                </section>
+                </UiCard>
             </template>
             <template v-else-if="section === 'privacy'">
                 <CompanyManagerFields v-model="model.profile" :fields="{ profile_visibility: ['select'] }" :options="ruleOptions" :errors="errors" />
@@ -266,7 +270,7 @@ function changeStageTranslation(row, value) {
                     :errors="errors" prefix="privacy." />
             </template>
             <template v-else-if="section === 'translations'">
-                <FormField id="company-content-language" :label="t('company.manager.language')">
+                <FormField icon="languages" id="company-content-language" :label="t('company.manager.language')">
                     <FormSelect v-model="contentLocale" :options="localeOptions" :placeholder="t('company.manager.select')" />
                 </FormField>
                 <CompanyManagerFields :model-value="model.profile.translations[activeLocale] ?? {}" :fields="translationFieldsForForm"
@@ -287,13 +291,13 @@ function changeStageTranslation(row, value) {
             <p v-if="errors?.[section]?.[0]" role="alert" class="text-sm text-danger">{{ errors[section][0] }}</p>
         </fieldset>
 
-        <section v-if="company?.profile_history?.length" class="ui-surface ui-section-flow p-4">
+        <UiCard variant="surface" v-if="company?.profile_history?.length" class="ui-section-flow p-4">
             <UiHeading as="h2">{{ t('company.manager.history') }}</UiHeading>
             <ol class="grid gap-2 text-sm text-secondary">
                 <li v-for="entry in company.profile_history" :key="entry.id">
                     <time :datetime="entry.created_at">{{ formatDate(entry.created_at, { dateStyle: 'medium', timeStyle: 'short' }, language.current) }}</time>
                 </li>
             </ol>
-        </section>
+        </UiCard>
     </div>
 </template>

@@ -4,8 +4,7 @@ html:has(.candidate-search) {
 
 .candidate-search {
   container: candidate-search / inline-size;
-  max-inline-size: var(--ui-container-xl);
-  margin-inline: auto;
+  inline-size: 100%;
 }
 
 .candidate-search-columns {

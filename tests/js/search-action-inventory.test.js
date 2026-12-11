@@ -11,12 +11,12 @@ it('pairs each manually submitted keyword field with its actions in the same con
     const missing = [];
     for (const file of globSync('**/*.vue', { cwd: root })) {
         const source = readFileSync(join(root, file), 'utf8');
-        if (!source.includes('FormSearchInput') || !source.includes('<form')) continue;
+        if (!source.includes('FormSearchInput') || !/<(?:form|UiForm)\b/u.test(source)) continue;
         const template = parse(source, { filename: file }).descriptor.template;
         if (!template?.ast) continue;
 
         function inspect(node, form, row) {
-            if (node.tag === 'form') form = node;
+            if (['form', 'UiForm'].includes(node.tag)) form = node;
             if (node.tag === 'FormSearchActions') row = node;
             if (node.tag === 'FormSearchInput' && form && form.props.some(prop => prop.arg?.content === 'submit')) {
                 const location = file + ':' + node.loc.start.line;

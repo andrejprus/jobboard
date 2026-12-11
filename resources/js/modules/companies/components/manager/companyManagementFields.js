@@ -71,7 +71,7 @@ export const officeFields = {
 export const departmentFields = {
     name: ['text', 120],
     description: ['textarea', 3000],
-    parent_id: ['select'],
+    parent_id: ['select', undefined, 'company.manager.field.parentDepartment'],
     manager_id: ['select'],
     location_id: ['select'],
     employees_count: ['number'],
@@ -102,7 +102,7 @@ export const socialFields = {
 export const hiringFields = {
     name: ['text', 180],
     description: ['textarea', 3000],
-    parent_id: ['select'],
+    parent_id: ['select', undefined, 'company.manager.field.parentHiringStage'],
     stage_type_id: ['select'],
     interview_type: ['select'],
     estimated_duration: ['number'],

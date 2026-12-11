@@ -1,0 +1,97 @@
+@use '../scss/abstracts/mixins' as layout;
+
+.recovery-document {
+    --ui-container-page: 80rem;
+    --ui-space-3: 0.75rem;
+    --ui-space-6: 1.5rem;
+    --ui-space-8: 2rem;
+
+    margin: 0;
+    color: CanvasText;
+    background: Canvas;
+    font: 1rem / 1.5 'Medeo Sans', sans-serif;
+}
+
+.recovery-shell {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--ui-container-page);
+    margin-inline: auto;
+    padding-block: max(2rem, env(safe-area-inset-top)) 2rem;
+    @include layout.page-gutters;
+    overflow-wrap: anywhere;
+}
+
+.recovery-brand {
+    display: inline-flex;
+    min-block-size: 2.75rem;
+    align-items: center;
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.recovery-panel {
+    margin-block-start: 1rem;
+    padding: clamp(1rem, 5vw, 2rem);
+    border: 1px solid var(--ui-color-border, ButtonBorder);
+    border-radius: var(--ui-radius-lg, 0.75rem);
+    border-block-start: 4px solid var(--ui-color-primary, LinkText);
+    background: var(--ui-color-surface, Canvas);
+}
+
+.recovery-code {
+    display: inline-block;
+    margin-block-end: 0.5rem;
+    color: var(--ui-color-primary, LinkText);
+    font-weight: 600;
+}
+
+.recovery-title {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.625rem, 4vw, 2rem);
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+.recovery-message { margin: 0; }
+.recovery-shell :where(ul) { padding-inline-start: 1.5rem; }
+.recovery-shell :where(li) { margin-block: 0.75rem; }
+.recovery-shell :where(li p) { margin: 0.25rem 0 0; }
+.recovery-shell :where(ul a) { color: var(--ui-color-primary, LinkText); text-underline-offset: 0.2em; }
+
+.recovery-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block-start: 1.5rem;
+}
+
+.recovery-action {
+    box-sizing: border-box;
+    display: inline-flex;
+    min-block-size: 2.75rem;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--ui-color-border, ButtonBorder);
+    border-radius: var(--ui-radius-md, 0.5rem);
+    color: var(--ui-color-text, ButtonText);
+    background: var(--ui-color-surface, ButtonFace);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.recovery-icon { flex: 0 0 auto; inline-size: 1.25rem; block-size: 1.25rem; }
+.recovery-action .recovery-icon { margin-block-start: 0.125em; }
+.recovery-action[hidden] { display: none; }
+.recovery-action:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.recovery-primary {
+    color: var(--ui-color-on-primary, Canvas);
+    background: var(--ui-color-primary, CanvasText);
+}
+
+.recovery-shell :focus-visible { outline: 2px solid var(--ui-color-primary, CanvasText); outline-offset: 4px; }

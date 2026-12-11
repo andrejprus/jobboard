@@ -1,4 +1,10 @@
 <script setup>
+import { pagePath } from '../../../router/pagePath.ts';
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiButton from '@/components/ui/UiButton.vue';
+import UiForm from '@/components/forms/UiForm.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { useLanguageStore } from '@/stores/language';
 import { defineAsyncComponent, computed, reactive, ref, watch } from 'vue';
@@ -18,10 +24,10 @@ const linkedVacancy = computed(() => typeof route.query.job_id === 'string' && /
     ? route.query.job_id : '');
 
 const draft = reactive({ from: '', to: '', job_id: '' });
-const { data, loading, error, errorState, load, scoped } = useWorkspaceData('/analytics', { filters: () => filters.value });
-const { data: jobs } = useWorkspaceData('/jobs', { filters: () => ({ per_page: 50 }) });
+const { data, loading, error, errorState, load, scoped } = useWorkspaceData(apiRoutes.audienceEmployerAnalytics(), { filters: () => filters.value });
+const { data: jobs } = useWorkspaceData(apiRoutes.audienceEmployerJobsIndex(), { filters: () => ({ per_page: 50 }) });
 const { data: extraJob } = useWorkspaceData(() => linkedVacancy.value && jobs.value
-    && !jobs.value.some(({ id }) => String(id) === linkedVacancy.value) ? `/jobs/${linkedVacancy.value}` : null);
+    && !jobs.value.some(({ id }) => String(id) === linkedVacancy.value) ? apiRoutes.audienceEmployerJobsShow(linkedVacancy.value) : null);
 const vacancyOptions = computed(() => extraJob.value && !jobs.value?.some(({ id }) => id === extraJob.value.id)
     ? [extraJob.value, ...(jobs.value ?? [])] : jobs.value ?? []);
 watch(linkedVacancy, (id) => {
@@ -46,20 +52,20 @@ const { text: uiText } = useLanguageStore();
 
 <template>
   <PageHeader :title="uiText('employer.ui.recruitment-analytics')" :description="uiText('employer.analytics.intro')">
-    <template #actions><RouterLink :to="scoped('/employer/reports')" :class="secondaryButton">{{ uiText('employer.ui.build-a-report') }}</RouterLink></template>
+    <template #actions><UiButton icon="report" variant="secondary" :to="scoped(pagePath('employer.reports'))" :class="secondaryButton">{{ uiText('employer.ui.build-a-report') }}</UiButton></template>
   </PageHeader>
-  <form class="mb-5 grid min-w-0 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3" @submit.prevent="apply">
-    <FormField :label="uiText('employer.ui.applications-from')"><FormDatePicker v-model="draft.from" /></FormField>
-    <FormField :label="uiText('employer.ui.applications-through')"><FormDatePicker v-model="draft.to" /></FormField>
-    <FormField :label="uiText('common.ui.vacancy')">
+  <UiForm class="mb-5 grid min-w-0 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3" @submit="apply">
+    <FormField icon="calendar" :label="uiText('employer.ui.applications-from')"><FormDatePicker v-model="draft.from" /></FormField>
+    <FormField icon="calendar" :label="uiText('employer.ui.applications-through')"><FormDatePicker v-model="draft.to" /></FormField>
+    <FormField icon="jobs" :label="uiText('common.ui.vacancy')">
       <FormSearchActions>
         <FormSelect v-model="draft.job_id" :options="vacancyOptions.map(({ id, title }) => ({ value: id, label: title }))" :placeholder="uiText('employer.ui.all-vacancies')" />
         <template #actions>
-          <button type="submit" :class="secondaryButton">{{ uiText('common.ui.apply-filters') }}</button>
+          <UiButton variant="secondary" type="submit" :class="secondaryButton"><UiIcon name="filters" size="inline" /> {{ uiText('common.ui.apply-filters') }}</UiButton>
         </template>
       </FormSearchActions>
     </FormField>
-  </form>
+  </UiForm>
   <WorkspaceStatus layout="dashboard" :loading="loading" :error="error" :error-state="errorState" @retry="load">
     <div v-if="data" class="space-y-5">
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-5">

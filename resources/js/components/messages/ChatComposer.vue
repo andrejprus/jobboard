@@ -1,4 +1,5 @@
 <script setup>
+import UiForm from '@/components/forms/UiForm.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
 import { computed, defineAsyncComponent, shallowRef, watch } from 'vue';
@@ -82,9 +83,9 @@ function removeFile(index) {
             {{ blockedByMe ? uiText('messages.ui.you-blocked-this-contact') : uiText('messages.thread.composerUnavailable') }}
         </p>
         <p v-if="draft.error" class="mb-2 text-sm text-danger" role="alert">{{ draft.error }}</p>
-        <form class="space-y-2" data-test="chat-composer" @submit.prevent="actionable && emit('send')">
+        <UiForm class="space-y-2" data-test="chat-composer" @submit="actionable && emit('send')">
             <FormErrorSummary :errors="draft.errors" focus-on-error />
-            <FormField id="chat-message-body" :name="bodyField" :label="uiText('editor.notificationMessage')"
+            <FormField icon="messages" id="chat-message-body" :name="bodyField" :label="uiText('editor.notificationMessage')"
                 :loading="uploading" :disabled="!enabled" :error="bodyErrors">
                 <FormTextarea :model-value="draft.body" :rows="2" :placeholder="uiText('messages.ui.write-a-message')"
                     @update:model-value="emit('body', $event)" @keydown="enter" />
@@ -111,7 +112,7 @@ function removeFile(index) {
             </div>
             <div class="flex flex-wrap items-start justify-between gap-2">
                 <div v-if="!legacy" class="relative">
-                    <FormFileUpload id="chat-attachment-input" name="attachments" :accept="attachmentAccept" multiple picker
+                    <FormFileUpload icon="file" id="chat-attachment-input" name="attachments" :accept="attachmentAccept" multiple picker
                         :disabled="!enabled" :loading="uploading"
                         :aria-invalid="draft.fileError || validation.messages('attachments').length ? 'true' : undefined"
                         :aria-describedby="attachmentDescriptions"
@@ -126,7 +127,7 @@ function removeFile(index) {
                     <p id="chat-attachment-rule" class="text-xs text-muted">{{ uiText('messages.attachments.requirements') }}</p>
                     <FormError :id="validation.id('attachments')" :messages="draft.errors.attachments" />
                 </div>
-                <UiButton v-if="uploading" type="button" variant="secondary"
+                <UiButton icon="close" v-if="uploading" type="button" variant="secondary"
                     data-test="cancel-upload" @click="emit('cancel')">{{ uiText('messages.ui.cancel-sending') }}</UiButton>
                 <UiButton v-else type="submit"
                     class="ml-auto"
@@ -135,7 +136,7 @@ function removeFile(index) {
                     {{ retry ? uiText('common.retry') : uiText('messages.ui.send') }}
                 </UiButton>
             </div>
-        </form>
+        </UiForm>
         <ImageEditor v-if="editing" :file="editing.file" :max-size="uploadLimits.each" @close="editing = null" @apply="applyImage" />
     </div>
 </template>

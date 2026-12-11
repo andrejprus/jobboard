@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiButton from '@/components/ui/UiButton.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { computed, ref, watch } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import { imageVariant } from './imageVariants';
@@ -43,12 +45,12 @@ watch(() => props.images.map((image) => image.url).join('\0'), () => { active.va
     <figure v-if="images.length" data-test="media-gallery" class="space-y-2">
         <ul class="grid gap-3" :class="{ 'sm:grid-cols-2 lg:grid-cols-3': images.length > 1 }" role="list">
             <li v-for="(image, index) in images" :key="image.url">
-                <button type="button" class="block w-full rounded-lg text-start" :aria-label="label(image, index)" @click="showImage(index, $event)">
-                    <UiImage v-bind="imageSources(image)" alt="" :width="image.width ?? 480" :height="image.height ?? 270"
+                <UiButton unstyled type="button" class="block w-full rounded-lg text-start" :aria-label="label(image, index)" @click="showImage(index, $event)">
+                    <UiIcon name="view" size="inline" /> <UiImage v-bind="imageSources(image)" alt="" :width="image.width ?? 480" :height="image.height ?? 270"
                         :focal-x="image.focal_x ?? undefined" :focal-y="image.focal_y ?? undefined"
                         :aspect-ratio="featured && image.credit ? undefined : '16/9'"
                         :loading="featured && index === 0 ? 'eager' : 'lazy'" />
-                </button>
+                </UiButton>
             </li>
         </ul>
         <figcaption v-if="synthetic || images[0]?.credit" class="text-sm text-secondary">

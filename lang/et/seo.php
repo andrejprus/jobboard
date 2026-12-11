@@ -31,6 +31,7 @@ return [
     ],
     'pages' => [
         'breadcrumbs' => 'Navigeerimistee',
+        'home_link' => 'Avaleht',
         'home_title' => 'Leia uus töökoht',
         'home_description' => 'Sirvi tööpakkumisi ja tööandjaid ameti või asukoha järgi.',
         'jobs_title' => 'Avatud tööpakkumised',
@@ -53,7 +54,7 @@ return [
         'related_categories' => 'Seotud töökategooriad',
         'related_professions' => 'Seotud ametid',
         'related_locations' => 'Seotud asukohad',
-        'salary_summary' => 'Kuulutustes pakutava palga mediaan',
+        'salary_summary' => 'Kuulutustes pakutavate palgavahemike piiride mediaanid',
         'salary_sample' => 'Võrreldavate kuulutuste valim – :count',
         'remote' => [
             'title' => 'Kaugtöö',

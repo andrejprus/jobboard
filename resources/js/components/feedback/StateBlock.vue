@@ -40,7 +40,7 @@ const hasAction = computed(() => props.actionLabel && !['forbidden', 'not-found'
   <UiAlert v-else-if="state === 'stale' || state === 'partial'" variant="warning" :title="heading" announce :data-state="state" data-test="state-block">
     <slot>{{ message }}</slot>
     <template v-if="$slots.action || actionLabel" #actions>
-      <slot name="action"><UiButton class="mt-2" variant="secondary" size="sm" data-test="state-action" @click="$emit('action')">{{ actionLabel }}</UiButton></slot>
+      <slot name="action"><UiButton icon="refresh" class="mt-2" variant="secondary" size="sm" data-test="state-action" @click="$emit('action')">{{ actionLabel }}</UiButton></slot>
     </template>
   </UiAlert>
   <div v-else
@@ -57,7 +57,7 @@ const hasAction = computed(() => props.actionLabel && !['forbidden', 'not-found'
     </div>
     <div v-if="$slots.action || hasAction" class="mt-4">
       <slot name="action">
-        <UiButton variant="secondary" size="sm" data-test="state-action" @click="$emit('action')">{{ actionLabel }}</UiButton>
+        <UiButton icon="refresh" variant="secondary" size="sm" data-test="state-action" @click="$emit('action')">{{ actionLabel }}</UiButton>
       </slot>
     </div>
   </div>

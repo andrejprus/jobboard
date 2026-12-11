@@ -56,7 +56,7 @@ describe('App host', () => {
 describe('PublicLayout shell', () => {
     it('shows guests the main navigation with log in and register', async () => {
         const { wrapper } = await mountPublic({ user: null });
-        expect(desktopLinks(wrapper)).toEqual(expect.arrayContaining(['Job Board', 'Home', 'Find Jobs', 'About Us', 'Contact Us', 'Log in', 'Register']));
+        expect(desktopLinks(wrapper)).toEqual(expect.arrayContaining(['Portal Fixture', 'Home', 'Find Jobs', 'About Us', 'Contact Us', 'Log in', 'Register']));
         expect(desktopLinks(wrapper)).not.toContain('Profile');
         expect(wrapper.find('[data-test="route-stub"]').exists()).toBe(true);
         expect(wrapper.find('footer').exists()).toBe(true);

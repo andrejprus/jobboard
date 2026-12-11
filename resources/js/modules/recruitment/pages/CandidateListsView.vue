@@ -1,4 +1,8 @@
 <script setup>
+import { pagePath } from '../../../router/pagePath.ts';
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiForm from '@/components/forms/UiForm.vue';
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { FormField, FormInput } from '@/components/forms';
@@ -23,10 +27,10 @@ const selectedList = ref(null);
 const deleting = ref(null);
 const name = ref('');
 const { saving, notice, problem, errors, submit } = useOperation();
-const { data: lists, meta, params, scoped, loading, error, errorState, load } = useWorkspaceData('/candidate-lists', {
+const { data: lists, meta, params, scoped, loading, error, errorState, load } = useWorkspaceData(apiRoutes.audienceEmployerCandidateListsIndex(), {
     filters: () => ({ page: listPage.value }),
 });
-const members = useWorkspaceData(() => selectedList.value ? `/candidate-lists/${selectedList.value.id}` : null, {
+const members = useWorkspaceData(() => selectedList.value ? apiRoutes.audienceEmployerCandidateListsShow(selectedList.value.id) : null, {
     filters: () => ({ page: memberPage.value }),
 });
 
@@ -84,24 +88,24 @@ function removeMember(candidate) {
 <template>
   <PageHeader :title="t('candidate.search.lists')" :description="t('candidate.search.listIntro')">
     <template #actions>
-      <UiButton :to="scoped('/employer/candidate-search')" variant="secondary">{{ t('navigation.employer.candidate-search') }}</UiButton>
-      <UiButton :to="scoped('/employer/favorite-candidates')" variant="secondary">{{ t('navigation.employer.favorite-candidates') }}</UiButton>
+      <UiButton icon="candidate-search" :to="scoped(pagePath('employer.candidate-search'))" variant="secondary">{{ t('navigation.employer.candidate-search') }}</UiButton>
+      <UiButton icon="favorites" :to="scoped(pagePath('employer.favorite-candidates'))" variant="secondary">{{ t('navigation.employer.favorite-candidates') }}</UiButton>
     </template>
   </PageHeader>
   <OperationNotice :notice="notice" :problem="problem" />
   <div class="grid min-w-0 items-start gap-4" :class="{ 'lg:grid-cols-3': selectedList }">
     <section :class="panel" class="min-w-0">
-      <form class="grid gap-3 border-b border-subtle pb-4" @submit.prevent="create">
-        <FormField id="candidate-list-name" :label="t('candidate.search.listName')" :error="errors.name">
+      <UiForm class="grid gap-3 border-b border-subtle pb-4" @submit="create">
+        <FormField icon="profile" id="candidate-list-name" :label="t('candidate.search.listName')" :error="errors.name">
           <FormInput v-model.trim="name" maxlength="150" required />
         </FormField>
-        <UiButton type="submit" class="justify-self-start" :loading="saving" :loading-label="t('common.ui.loading')">{{ t('candidate.search.createList') }}</UiButton>
-      </form>
+        <UiButton icon="add" type="submit" class="justify-self-start" :loading="saving" :loading-label="t('common.ui.loading')">{{ t('candidate.search.createList') }}</UiButton>
+      </UiForm>
       <div class="mt-4">
         <WorkspaceStatus :loading="loading" :error="error" :error-state="errorState" @retry="load">
           <ul v-if="lists?.length" class="grid gap-2">
             <li v-for="list in lists" :key="list.id" class="flex flex-wrap items-center gap-1">
-              <UiButton class="min-w-0 flex-1 justify-start wrap-anywhere text-start"
+              <UiButton icon="list-details" class="min-w-0 flex-1 justify-start wrap-anywhere text-start"
                 :aria-pressed="selectedList?.id === list.id" :variant="selectedList?.id === list.id ? 'secondary' : 'ghost'"
                 @click="selectList(list)">{{ list.name }}</UiButton>
               <UiButton icon="delete" variant="ghost" :aria-label="t('common.actions.removeNamed', undefined, { name: list.name })"

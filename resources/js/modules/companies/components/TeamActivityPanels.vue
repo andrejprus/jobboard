@@ -1,4 +1,7 @@
 <script setup>
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiHeading from '@/components/ui/UiHeading.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { CompanyInvitationStatus } from '@/generated/enums';
 import { ref, watch } from 'vue';
@@ -14,8 +17,8 @@ const props = defineProps({ revision: { type: Number, required: true } });
 const { text: t } = useLanguageStore();
 const invitationPage = ref(1);
 const historyPage = ref(1);
-const invitations = useWorkspaceData('/team/invitations', { filters: () => ({ page: invitationPage.value }) });
-const history = useWorkspaceData('/team/history', { filters: () => ({ page: historyPage.value }) });
+const invitations = useWorkspaceData(apiRoutes.audienceEmployerTeamInvitationsIndex(), { filters: () => ({ page: invitationPage.value }) });
+const history = useWorkspaceData(apiRoutes.audienceEmployerTeamHistory(), { filters: () => ({ page: historyPage.value }) });
 const { saving, notice, problem, submit } = useOperation();
 const statuses = {
     [CompanyInvitationStatus.Pending]: 'employer.team.pending',
@@ -45,7 +48,7 @@ function revoke(invitation) {
 <template>
   <div class="grid gap-5 lg:grid-cols-2">
     <section :class="panel" class="space-y-3">
-      <h2 class="text-section-heading">{{ t('employer.team.invitations') }}</h2>
+      <UiHeading as="h2" class="text-section-heading">{{ t('employer.team.invitations') }}</UiHeading>
       <WorkspaceStatus :loading="invitations.loading.value" :error="invitations.error.value" :error-state="invitations.errorState.value" @retry="invitations.load">
         <p v-if="!invitations.data.value?.length" class="text-secondary">{{ t('employer.team.noInvitations') }}</p>
         <ul v-else class="divide-y divide-subtle">
@@ -54,7 +57,7 @@ function revoke(invitation) {
               <p class="font-medium">{{ invitation.email }}</p>
               <p class="text-sm text-secondary">{{ t(statuses[invitation.status]) }} · {{ formatDate(invitation.expires_at) }}</p>
             </div>
-            <UiButton v-if="invitation.status === CompanyInvitationStatus.Pending" variant="secondary" :disabled="saving" @click="revoke(invitation)">{{ t('employer.team.revoke') }}</UiButton>
+            <UiButton icon="reject" v-if="invitation.status === CompanyInvitationStatus.Pending" variant="secondary" :disabled="saving" @click="revoke(invitation)">{{ t('employer.team.revoke') }}</UiButton>
           </li>
         </ul>
         <UiPagination class="mt-4" :page="invitations.meta.value.current_page ?? invitationPage" :last-page="invitations.meta.value.last_page" size="md" compact @update:page="invitationPage = $event" />
@@ -62,7 +65,7 @@ function revoke(invitation) {
       </WorkspaceStatus>
     </section>
     <section :class="panel" class="space-y-3">
-      <h2 class="text-section-heading">{{ t('employer.team.history') }}</h2>
+      <UiHeading as="h2" class="text-section-heading">{{ t('employer.team.history') }}</UiHeading>
       <WorkspaceStatus :loading="history.loading.value" :error="history.error.value" :error-state="history.errorState.value" @retry="history.load">
         <p v-if="!history.data.value?.length" class="text-secondary">{{ t('employer.team.noHistory') }}</p>
         <ol v-else class="divide-y divide-subtle">

@@ -1,7 +1,7 @@
 {
   "privacy": [
     "Política de privacidad",
-    "Esta política explica cómo usa JobBoard los datos personales cuando consultas ofertas, creas una cuenta, contratas o contactas con el servicio de asistencia.",
+    "Esta política explica cómo usa {appName} los datos personales cuando consultas ofertas, creas una cuenta, contratas o contactas con el servicio de asistencia.",
     ["Datos que usamos", "Recibimos tu nombre, datos de contacto, ajustes de cuenta y la información de perfiles, currículos, candidaturas, ofertas, mensajes y solicitudes. El sitio también genera registros de sesión, seguridad y actividad. Comparte información de otras personas solo si tienes derecho a hacerlo."],
     ["Fines y bases del tratamiento", "Usamos los datos para gestionar cuentas, publicar vacantes, entregar candidaturas y mensajes, verificar direcciones, responder a solicitudes y evitar abusos. Según el caso, el tratamiento se basa en prestar el servicio, proteger su seguridad, cumplir una obligación legal o recabar tu consentimiento, por ejemplo, para comunicaciones opcionales."],
     ["Quién puede verlos", "Los visitantes ven ofertas publicadas e información pública de perfiles. Los empleadores ven las candidaturas que reciben. El acceso a otros datos depende de los ajustes del candidato y los permisos del empleador. El personal autorizado y los proveedores técnicos pueden tratar datos para prestar el servicio. La ley puede exigir su comunicación. Las páginas externas de candidatura tienen sus propias políticas."],
@@ -9,23 +9,23 @@
     ["Tus opciones y derechos", "Configura la visibilidad del perfil y del currículo y las comunicaciones opcionales. Los candidatos pueden pedir una exportación o eliminar su cuenta mediante una solicitud en los ajustes de privacidad. Según la normativa aplicable, puedes solicitar el acceso, la rectificación, la supresión, la limitación o la portabilidad, oponerte, retirar el consentimiento y reclamar ante una autoridad de protección de datos. Elige Privacidad en el formulario de contacto."]
   ],
   "terms": [
-    "Normas de uso de JobBoard",
-    "Usa JobBoard para buscar empleo, publicar vacantes y comunicarte sobre candidaturas. Las normas se aplican a visitantes, candidatos y equipos de contratación.",
+    "Normas de uso de {appName}",
+    "Usa {appName} para buscar empleo, publicar vacantes y comunicarte sobre candidaturas. Las normas se aplican a visitantes, candidatos y equipos de contratación.",
     ["Cuentas y acceso", "Proporciona información exacta, usa un correo al que tengas acceso y protege tus credenciales. Si representas a un empleador, usa la cuenta correcta y concede permisos adecuados a cada persona. Si sospechas de un acceso ajeno, comunícalo al servicio de asistencia."],
     ["Ofertas, candidaturas y contacto", "Publica vacantes reales y describe con precisión el puesto, la empresa y el proceso de candidatura. Actualiza la información y cierra las vacantes cubiertas. Presenta candidaturas pertinentes y comunícate con respeto. Una candidatura no garantiza una entrevista, oferta o contratación. Comprueba el destino antes de solicitar empleo en un sitio externo."],
     ["Contenidos y conductas prohibidas", "Comparte solo información y archivos que tengas derecho a usar. Está prohibido suplantar identidades, publicar ofertas engañosas, exigir pagos indebidos, enviar mensajes masivos no solicitados, acosar o intentar acceder a datos privados. Denuncia contenido sospechoso desde la oferta o mediante el formulario de contacto."],
-    ["Moderación, cuenta y versiones", "JobBoard puede revisar avisos y limitar contenidos o cuentas para proteger a los usuarios y aplicar las normas. Puedes consultar al servicio de asistencia sobre una decisión. Los candidatos pueden solicitar eliminar su cuenta en los ajustes de privacidad. Aquí figura la versión vigente y el registro guarda la versión aceptada."]
+    ["Moderación, cuenta y versiones", "{appName} puede revisar avisos y limitar contenidos o cuentas para proteger a los usuarios y aplicar las normas. Puedes consultar al servicio de asistencia sobre una decisión. Los candidatos pueden solicitar eliminar su cuenta en los ajustes de privacidad. Aquí figura la versión vigente y el registro guarda la versión aceptada."]
   ],
   "cookies": [
     "Configuración de cookies",
-    "JobBoard utiliza cookies y el almacenamiento del navegador para que funcione el sitio y para recordar tus preferencias.",
+    "{appName} utiliza cookies y el almacenamiento del navegador para que funcione el sitio y para recordar tus preferencias.",
     ["Cookies de sesión y seguridad", "La cookie de sesión mantiene el acceso y vincula tus solicitudes con la sesión. XSRF-TOKEN protege los formularios y cambios de cuenta frente a solicitudes falsificadas. Las cookies caducan según los ajustes de sesión. Bloquearlas puede impedir el acceso o el envío de formularios."],
     ["Idioma y presentación", "Con la memoria de idioma activada, el navegador lo conserva para las próximas visitas. Si la desactivas, el idioma se guarda en la sesión de la pestaña actual. Algunas tablas de la cuenta también recuerdan su presentación en el dispositivo. El control de abajo permite ajustar la memoria del idioma. La cookie jobboard_locale_memory conserva hasta un año la elección de no memorizar el idioma. Al volver a activar la memoria, se elimina la cookie. La clave jobboard-locale guarda el código del idioma en el navegador."],
-    ["Archivos sin conexión y borrado", "Cuando hay navegación sin conexión, el navegador puede guardar vistas previas de ofertas públicas y archivos de la aplicación. Desde sus ajustes puedes borrar cookies, preferencias y archivos sin conexión. Es posible que debas iniciar sesión de nuevo y restablecer tus preferencias. Tu cuenta de JobBoard se conserva."]
+    ["Archivos sin conexión y borrado", "Cuando hay navegación sin conexión, el navegador puede guardar vistas previas de ofertas públicas y archivos de la aplicación. Desde sus ajustes puedes borrar cookies, preferencias y archivos sin conexión. Es posible que debas iniciar sesión de nuevo y restablecer tus preferencias. Tu cuenta de {appName} se conserva."]
   ],
   "accessibility": [
     "Declaración de accesibilidad",
-    "JobBoard quiere facilitar la búsqueda de empleo, el registro y la contratación a personas con distintas necesidades de acceso. Nuestro trabajo toma como referencia las WCAG 2.2 de nivel AA.",
+    "{appName} quiere facilitar la búsqueda de empleo, el registro y la contratación a personas con distintas necesidades de acceso. Nuestro trabajo toma como referencia las WCAG 2.2 de nivel AA.",
     ["Uso del sitio", "Puedes navegar con el teclado, saltar al contenido principal, ampliar el texto y cambiar el idioma de la interfaz. Los formularios tienen etiquetas y mensajes de error. Las ofertas, los contenidos públicos y los formularios se adaptan a pantallas pequeñas."],
     ["Comprobaciones y límites conocidos", "Revisamos algunos recorridos con herramientas automáticas y con el teclado. Los resultados se refieren a los recorridos comprobados. Los contenidos de empleadores, los documentos adjuntos, los sitios externos de candidatura y algunas combinaciones de navegadores y tecnologías de asistencia pueden presentar barreras."],
     ["Comunicar una barrera o pedir ayuda", "Selecciona Accesibilidad en el formulario de contacto. Indica la página, la acción que querías completar y, si procede, el navegador o la tecnología de asistencia. No adjuntes contraseñas ni documentos privados. Puedes pedir ayuda o información en un formato alternativo."]

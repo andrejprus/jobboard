@@ -146,7 +146,7 @@ function select(item) {
 <template>
   <div ref="root" class="ui-float-root">
     <span ref="trigger">
-      <slot name="trigger" :attrs="triggerAttrs" :open="open"><UiButton v-bind="triggerAttrs" variant="secondary" :disabled="locked">{{ label ?? language.text('common.ui.actions') }}</UiButton></slot>
+      <slot name="trigger" :attrs="triggerAttrs" :open="open"><UiButton icon="more" v-bind="triggerAttrs" variant="secondary" :disabled="locked">{{ label ?? language.text('common.ui.actions') }}</UiButton></slot>
     </span>
     <div v-if="open" :id="id" ref="menu" class="ui-float-panel ui-dropdown" :data-placement="placement"
       :data-fit-viewport="positioned || undefined"

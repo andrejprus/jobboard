@@ -107,27 +107,27 @@ async function preview() {
     <FormStepper v-model="step" :steps="steps" :label="t('resumes.ui.build-a-resume')" :disabled="disabled" :before-change="requireName" focus-on-change>
         <div v-if="step === 'identity'" class="space-y-4">
             <div class="grid gap-4 sm:grid-cols-2">
-                <FormField id="candidate-resume-name" name="content.name" :label="t('resumes.builder.name')" :error="errors['content.name']" required :disabled="disabled">
+                <FormField icon="resume" id="candidate-resume-name" name="content.name" :label="t('resumes.builder.name')" :error="errors['content.name']" required :disabled="disabled">
                     <FormInput v-model.trim="content.name" maxlength="150" autocomplete="name" />
                 </FormField>
                 <FormField id="candidate-resume-headline" name="content.headline" :label="t('resumes.builder.headline')" :error="errors['content.headline']" :disabled="disabled">
                     <FormInput :model-value="content.headline ?? ''" maxlength="150" @update:model-value="content.headline = $event" />
                 </FormField>
             </div>
-            <FormField id="candidate-resume-contacts" name="content.contacts" :label="t('resumes.builder.contacts')" :error="errors['content.contacts']" :disabled="disabled">
+            <FormField icon="messages" id="candidate-resume-contacts" name="content.contacts" :label="t('resumes.builder.contacts')" :error="errors['content.contacts']" :disabled="disabled">
                 <FormTextarea :model-value="content.contacts ?? ''" maxlength="2000" @update:model-value="content.contacts = $event" />
             </FormField>
         </div>
         <div v-else-if="step === 'preview'" class="space-y-4">
-            <FormField id="candidate-resume-template" name="template" :label="t('resumes.ui.layout-template')" :error="errors.template" required :disabled="disabled || pending">
+            <FormField icon="layout" id="candidate-resume-template" name="template" :label="t('resumes.ui.layout-template')" :error="errors.template" required :disabled="disabled || pending">
                 <EnumSelect v-model="template" :group="PublicEnumGroup.ResumeTemplate" :fallback-keys="fallbackKeys" />
             </FormField>
-            <UiButton type="button" variant="secondary" :loading="pending" :disabled="disabled || pending" @click="preview">{{ t('resumes.builder.previewPdf') }}</UiButton>
+            <UiButton icon="view" type="button" variant="secondary" :loading="pending" :disabled="disabled || pending" @click="preview">{{ t('resumes.builder.previewPdf') }}</UiButton>
             <p v-if="issue" role="alert" class="text-sm text-danger">{{ issue }}</p>
             <ResumePreview v-if="url" :url="url" :label="t('resumes.builder.previewPdf')" draft />
         </div>
         <div v-else class="space-y-4">
-            <FormField v-for="field in fields" :id="`candidate-resume-${field}`" :key="field" :label="t(fieldLabels[field])" :disabled="disabled"
+            <FormField icon="resume" v-for="field in fields" :id="`candidate-resume-${field}`" :key="field" :label="t(fieldLabels[field])" :disabled="disabled"
                 :error="errors[`content.formatted.${field}`] ?? errors[`content.${field}`]">
                 <FormRichTextEditor format="json" :model-value="content.formatted?.[field] ?? content[field] ?? ''"
                     @update:model-value="updateNarrative(field, $event)" />

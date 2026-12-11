@@ -13,3 +13,10 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+@mixin page-gutters {
+  padding-inline: var(--ui-space-3);
+
+  @media (min-width: 40rem) { padding-inline: var(--ui-space-6); }
+  @media (min-width: 64rem) { padding-inline: var(--ui-space-8); }
+}

@@ -33,11 +33,11 @@ final class PlatformThemeTest extends TestCase
         $this->assertSame($theme['publication'], $theme['history'][0]);
         $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T/', $theme['publication']['published_at']);
 
-        $compiled = file_get_contents(resource_path('css/themes/light.css'));
+        $palette = file_get_contents(resource_path('scss/themes/_light.scss'));
         foreach ($theme['tokens'] as $name => $value) {
-            $this->assertStringContainsString("--ui-color-{$name}: {$value};", $compiled);
+            $this->assertStringContainsString("--ui-color-{$name}: {$value};", $palette);
         }
-        preg_match_all('/--ui-color-([\w-]+): (#[0-9A-F]{6});/', $compiled, $colors);
+        preg_match_all('/--ui-color-([\w-]+): (#[0-9A-F]{6});/', $palette, $colors);
         $this->assertSame(
             array_combine($colors[1], $colors[2]),
             json_decode(file_get_contents(database_path('data/design/light-theme.json')), true, flags: JSON_THROW_ON_ERROR),

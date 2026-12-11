@@ -1,4 +1,5 @@
 <script setup>
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { computed, provide, reactive, ref, watch } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import FormCombobox from '@/components/forms/FormCombobox.vue';
@@ -61,14 +62,14 @@ const parents = {
 };
 const keyOf = (field, record) => field === 'country' ? record?.code?.toUpperCase() : record?.id;
 const matches = (field, record) => keyOf(field, record) === values.value[field];
-const pathOf = (field) => visible.value.includes(field) ? geographyPath(names[field], parents[field]()) : null;
+const pathOf = (field) => visible.value.includes(field) ? geographyPath(names[field], parents[field](), scope.value) : null;
 
 const sources = Object.fromEntries(fields.map((field) => {
     const path = computed(() => pathOf(field));
     const page = useGeographyPage({ path, scope, locale, query: () => query[field] });
     const detailsPath = computed(() => {
         if (!path.value || values.value[field] === null) return null;
-        return field === 'country' ? geographyDetail(names[field], values.value.country) : path.value;
+        return field === 'country' ? geographyDetail(names[field], values.value.country, scope.value) : path.value;
     });
     const options = computed(() => {
         const rows = page.records.value;
@@ -92,7 +93,7 @@ const sources = Object.fromEntries(fields.map((field) => {
     const selectedLabel = computed(() => matches(field, selected[field]) ? geographicName(selected[field]) : undefined);
 
     watch(path, () => { query[field] = ''; }, { flush: 'sync' });
-    watch([detailsPath, () => values.value[field], locale, scope, () => revisions[field]], async ([url, key, language, audience], _, onCleanup) => {
+    watch([detailsPath, () => values.value[field], locale, scope, () => revisions[field]], async ([url, key, language], _, onCleanup) => {
         detailError[field] = false;
         if (!url) {
             selected[field] = null;
@@ -112,7 +113,7 @@ const sources = Object.fromEntries(fields.map((field) => {
         detailPending[field] = true;
         try {
             const params = { locale: language, ...(field !== 'country' ? { id: key } : {}) };
-            const { data } = await fetchGeography(audience, url, { params, signal });
+            const { data } = await fetchGeography(url, { params, signal });
             if (signal.aborted) return;
             const record = field === 'country' ? data : data.find((row) => row.id === key);
             if (!record || (field === 'city' && (record.region_id ?? null) !== values.value.region)) {
@@ -142,7 +143,7 @@ watch(() => [values.value.country, values.value.city, locale.value, scope.value,
         });
         recoveringCity.value = true;
         try {
-            const { data } = await fetchGeography(audience, geographyDetail('cities', city), { params: { locale: language }, signal });
+            const { data } = await fetchGeography(geographyDetail('cities', city, audience), { params: { locale: language }, signal });
             if (signal.aborted || (country && data.country?.code !== country)) return;
             if (!data.country?.code) return;
             selected.city = data;
@@ -216,11 +217,11 @@ function pending(field) {
 <template>
     <fieldset class="form-stack" :disabled="unavailable" :aria-busy="loading || undefined"
         :aria-label="$attrs['aria-label']" :aria-labelledby="$attrs['aria-labelledby'] ?? (label ? undefined : control.labelId?.value)">
-        <legend v-if="label" class="form-legend">{{ label }}</legend>
+        <legend v-if="label" class="form-legend"><UiIcon name="location" class="me-1" decorative /> {{ label }}</legend>
         <div class="form-grid">
             <div v-for="field in visible" :key="field" class="form-stack">
                 <label class="form-label" :for="inputId(field)">
-                    {{ fieldLabel(field) }}
+                    <UiIcon name="location" class="me-1" decorative /> {{ fieldLabel(field) }}
                 </label>
                 <FormCombobox
                     :ref="(element) => { inputs[field] = element; }"

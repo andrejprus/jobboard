@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiCard from '@/components/ui/UiCard.vue';
 import { useRoute } from 'vue-router';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
@@ -43,7 +44,7 @@ const roles = [
 
     <ul class="grid gap-4 md:grid-cols-2" role="list">
       <li v-for="role in roles" :key="role.id" class="min-w-0">
-        <article class="ui-surface flex h-full min-w-0 flex-col gap-5 p-4 sm:p-6">
+        <UiCard variant="surface" as="article" class="flex h-full min-w-0 flex-col gap-5 p-4 sm:p-6">
           <div class="flex items-start gap-3">
             <UiIcon :name="role.icon" size="navigation" class="mt-1 text-primary" />
             <div class="min-w-0 space-y-1 wrap-anywhere">
@@ -65,7 +66,7 @@ const roles = [
             <span class="min-w-0 text-start font-semibold wrap-anywhere">{{ t(role.action) }}</span>
             <template #trailing><UiIcon name="forward" class="rtl:rotate-180" /></template>
           </UiButton>
-        </article>
+        </UiCard>
       </li>
     </ul>
 

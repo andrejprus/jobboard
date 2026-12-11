@@ -106,7 +106,7 @@ final readonly class DemoCompanyFiles
                 $description = $studioEntries[$assetCode]['description'];
                 $this->media->updateMetadata($company, $owner, $item['id'], [
                     'title' => 'DEMO · '.$description,
-                    'caption' => 'Illustration from the JobBoard demonstration studio collection.',
+                    'caption' => 'Illustration from the demonstration studio collection.',
                     'alt_text' => $description,
                     'location_id' => $office?->id,
                     'sort_order' => $order,
@@ -150,7 +150,7 @@ final readonly class DemoCompanyFiles
         $description = 'Fictional training material. This entry and its attachment certify no organisation or qualification.';
         $document = $this->document($company, CompanyDocumentType::Certificate, $type->name.' evidence exercise', 'certification-exercise.pdf', $description);
         $company->certifications()->firstOrCreate(['certification_type_id' => $type->id, 'title' => $title], [
-            'issuer' => 'JobBoard demonstration programme', 'issued_at' => now()->subMonths(3)->toDateString(),
+            'issuer' => 'Demonstration certification programme', 'issued_at' => now()->subMonths(3)->toDateString(),
             'does_not_expire' => true, 'is_public' => true, 'document_id' => $document->id, 'description' => $description,
         ]);
     }

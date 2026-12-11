@@ -1,4 +1,5 @@
 <script setup>
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormDatePicker from '@/components/forms/FormDatePicker.vue';
@@ -88,50 +89,50 @@ function showClear(field, show) {
 <template>
     <SettingsSection :title="t(job ? 'common.ui.vacancy-details' : 'admin.settings.fieldActions')">
         <fieldset :disabled="busy" class="form-stack">
-            <FormField :id="`${prefix}-action-field`" :label="t('admin.settings.fieldActionField')">
+            <FormField icon="edit" :id="`${prefix}-action-field`" :label="t('admin.settings.fieldActionField')">
                 <FormSelect v-model="sampleKey" :clearable="false"
                     :options="formFields.map((field) => ({ value: field.key, label: t(labelKey(field)) }))" />
             </FormField>
             <FormField :name="job ? 'job_field_actions' : 'candidate_field_actions'" :error="error">
                 <fieldset class="min-w-0 rounded-md border border-subtle p-3">
-                    <legend class="px-1 text-sm font-medium wrap-anywhere">{{ t(labelKey(sampleField)) }}</legend>
+                    <legend class="px-1 text-sm font-medium wrap-anywhere"><UiIcon name="document" class="me-1" decorative /> {{ t(labelKey(sampleField)) }}</legend>
                     <div class="flex flex-wrap gap-x-4 gap-y-1">
-                        <FormCheckbox v-if="sampleField.key !== 'headline'" :label="t('components.clearField')"
+                        <FormCheckbox icon="confirm" v-if="sampleField.key !== 'headline'" :label="t('components.clearField')"
                             :id="`field-action-clear-${sampleField.key}`" :model-value="!model.hide_clear.includes(sampleField.key)"
                             @update:model-value="showClear(sampleField.key, $event)" />
-                        <FormCheckbox v-if="canCopy(sampleField)" v-model="model.enable_copy"
+                        <FormCheckbox icon="copy" v-if="canCopy(sampleField)" v-model="model.enable_copy"
                             :id="`field-action-copy-${sampleField.key}`" :label="t('components.inputActions.copy')" :value="sampleField.key" />
-                        <FormCheckbox v-if="job && sampleField.reset !== undefined" v-model="model.enable_reset"
+                        <FormCheckbox icon="restore" v-if="job && sampleField.reset !== undefined" v-model="model.enable_reset"
                             :id="`job-field-action-reset-${sampleField.key}`" :label="t('components.inputActions.reset')" :value="sampleField.key" />
                     </div>
                 </fieldset>
             </FormField>
             <div class="grid gap-4 md:grid-cols-2">
-                <FormField :id="job ? 'job-action-variant' : 'candidate-action-variant'" :label="t('admin.settings.fieldActionStyle')">
+                <FormField icon="palette" :id="job ? 'job-action-variant' : 'candidate-action-variant'" :label="t('admin.settings.fieldActionStyle')">
                     <FormSelect v-model="model.variant" :clearable="false" :options="variantOptions" />
                 </FormField>
-                <FormField :id="job ? 'job-clear-icon' : 'candidate-clear-icon'" :label="t('admin.settings.fieldClearIcon')">
+                <FormField icon="palette" :id="job ? 'job-clear-icon' : 'candidate-clear-icon'" :label="t('admin.settings.fieldClearIcon')">
                     <FormSelect v-model="model.clear_icon" :clearable="false" :options="iconOptions" />
                 </FormField>
-                <FormCheckbox :id="job ? 'job-action-copy-first' : 'candidate-action-copy-first'"
+                <FormCheckbox icon="copy" :id="job ? 'job-action-copy-first' : 'candidate-action-copy-first'"
                     v-model="model.copy_first" :label="t('admin.settings.fieldActionCopyFirst')" />
             </div>
             <fieldset class="min-w-0 rounded-md border border-subtle p-3">
-                <legend class="px-1 text-sm font-medium">{{ t('admin.settings.fieldActionOverrides') }}</legend>
+                <legend class="px-1 text-sm font-medium"><UiIcon name="category" class="me-1" decorative /> {{ t('admin.settings.fieldActionOverrides') }}</legend>
                 <div class="grid gap-3 md:grid-cols-2">
-                    <FormField :id="`${prefix}-action-field-variant`" :label="t('admin.settings.fieldActionStyle')">
+                    <FormField icon="palette" :id="`${prefix}-action-field-variant`" :label="t('admin.settings.fieldActionStyle')">
                         <FormSelect :model-value="override?.variant ?? ''" :clearable="false" :options="inherited(variantOptions)"
                             @update:model-value="setOverride('variant', $event)" />
                     </FormField>
-                    <FormField :id="`${prefix}-action-field-icon`" :label="t('admin.settings.fieldClearIcon')">
+                    <FormField icon="palette" :id="`${prefix}-action-field-icon`" :label="t('admin.settings.fieldClearIcon')">
                         <FormSelect :model-value="override?.clear_icon ?? ''" :clearable="false" :options="inherited(iconOptions)"
                             @update:model-value="setOverride('clear_icon', $event)" />
                     </FormField>
-                    <FormField :id="`${prefix}-action-field-tooltip`" :label="t('admin.settings.fieldActionTooltip')">
+                    <FormField icon="info" :id="`${prefix}-action-field-tooltip`" :label="t('admin.settings.fieldActionTooltip')">
                         <FormSelect :model-value="override?.clear_tooltip ?? ''" :clearable="false" :options="inherited(tooltipOptions)"
                             @update:model-value="setOverride('clear_tooltip', $event)" />
                     </FormField>
-                    <FormField v-if="canCopy(sampleField)" :id="`${prefix}-action-field-order`" :label="t('admin.settings.fieldActionOrder')">
+                    <FormField icon="sort" v-if="canCopy(sampleField)" :id="`${prefix}-action-field-order`" :label="t('admin.settings.fieldActionOrder')">
                         <FormSelect :model-value="override?.copy_first == null ? '' : override.copy_first ? 'before' : 'after'" :clearable="false"
                             :options="inherited([{ value: 'before', label: t('admin.settings.fieldActionCopyFirst') },
                                 { value: 'after', label: t('admin.settings.fieldActionCopyLast') }])"

@@ -44,7 +44,7 @@ final class DemoCompanyRecruitment
                 $office = $company->offices()->where('is_headquarters', true)->first();
                 $job = $factory->create([
                     'slug' => $slug, 'title' => $title,
-                    'description' => $company->name.' '.$sector[4].".\n\nIn this role you will work with a named mentor, agree measurable priorities and document your decisions. The listing is part of the JobBoard demonstration dataset.",
+                    'description' => $company->name.' '.$sector[4].".\n\nIn this role you will work with a named mentor, agree measurable priorities and document your decisions. The listing is part of the demonstration dataset.",
                     'location' => $location->name.' · '.$country,
                     'country' => $country, 'city' => $location->name, 'company_office_id' => $office?->id,
                     'salary_range' => null,
@@ -85,7 +85,7 @@ final class DemoCompanyRecruitment
         $resumePath = "resumes/company-demo-candidate-{$number}.pdf";
         $storage = Storage::disk('local');
         if (! $storage->exists($resumePath) && ! $storage->put($resumePath, DemoMediaFiles::pdf(
-            'Fictional candidate '.$number, 'Demonstration résumé', 'Synthetic work history for JobBoard catalogue acceptance exercises.'
+            'Fictional candidate '.$number, 'Demonstration résumé', 'Synthetic work history for catalogue acceptance exercises.'
         ))) {
             throw new RuntimeException('Unable to write a demonstration résumé.');
         }

@@ -18,7 +18,7 @@ function clear() {
 </script>
 
 <template>
-    <InputGroup class="form-textarea-layout">
+    <InputGroup class="form-textarea-layout" :icon="icon ?? 'document'">
         <textarea ref="field" v-model="model" v-bind="{ ...$attrs, ...control.attributes($attrs) }" :rows="rows" class="form-control" />
         <template #actions>
             <FormClearButton v-if="clearable && model && !control.locked.value" @click="clear" />

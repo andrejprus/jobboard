@@ -70,9 +70,9 @@ async function fillRegistration(page, audience, testInfo) {
         await expect(phone).toBeFocused();
         await expect(phone).toHaveValue('+370 61234567');
     }
-    await page.getByText('JobBoard terms of use', { exact: true }).click();
-    await expect(page.getByText(/Use JobBoard to look for jobs/)).toBeVisible();
-    await page.getByRole('checkbox', { name: /accept the JobBoard terms/i }).check();
+    await page.getByText('Portal Fixture terms of use', { exact: true }).click();
+    await expect(page.getByText(/Use Portal Fixture to look for jobs/)).toBeVisible();
+    await page.getByRole('checkbox', { name: /accept the Portal Fixture terms/i }).check();
     await expect(page.getByRole('checkbox', { name: /updates and offers/i })).not.toBeChecked();
     await expect(page.getByRole('progressbar', { name: 'Passphrase strength' })).toBeVisible();
     expect(await horizontalOverflow(page)).toBe(0);

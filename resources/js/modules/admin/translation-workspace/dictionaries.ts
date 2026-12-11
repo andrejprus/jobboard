@@ -1,3 +1,4 @@
+import * as apiRoutes from '@/generated/apiRoutes';
 import { adminApi } from '@/api/admin';
 import type { RequestOptions } from '@/api/client';
 import { DictionaryTranslationField } from '@/generated/enums';
@@ -26,20 +27,16 @@ export interface TranslationEditorAdapter {
     transition: (...args: Parameters<typeof workspaceApi.transition>) => Promise<Response<TranslationRevision | TranslationRow>>;
 }
 
-const path = '/translation-workspace/dictionaries';
-const kindPath = (kind: string) => `${path}/${encodeURIComponent(kind)}` as const;
-const fieldPath = ({ kind, entry, field }: DictionaryTarget) => `${kindPath(kind)}/${entry}/${field}` as const;
-
 export const dictionaryTranslationApi = {
-    metadata: (signal: AbortSignal) => adminApi.get<DictionaryTranslationOptionsResponse>(path, { signal, cache: false }),
+    metadata: (signal: AbortSignal) => adminApi.get<DictionaryTranslationOptionsResponse>(apiRoutes.audienceAdminTranslationWorkspaceDictionariesOptions(), { signal, cache: false }),
     entries: (kind: string, params: { locale: string; q?: string; page: number }, signal: AbortSignal) =>
-        adminApi.get<DictionaryTranslationPage>(kindPath(kind), { params, signal, cache: false }),
+        adminApi.get<DictionaryTranslationPage>(apiRoutes.audienceAdminTranslationWorkspaceDictionariesIndex(kind), { params, signal, cache: false }),
     history: (target: DictionaryTarget, locale: string, page: number, signal: AbortSignal) =>
-        adminApi.get<DictionaryTranslationHistoryPage>(`${fieldPath(target)}/history`, { params: { locale, page }, signal, cache: false }),
+        adminApi.get<DictionaryTranslationHistoryPage>(apiRoutes.audienceAdminTranslationWorkspaceDictionariesHistory(target.kind, target.entry, target.field), { params: { locale, page }, signal, cache: false }),
     save: (target: DictionaryTarget, request: DictionaryTranslationDraftInput, options: RequestOptions) =>
-        adminApi.put<DictionaryTranslationResponse>(fieldPath(target), request, options),
+        adminApi.put<DictionaryTranslationResponse>(apiRoutes.audienceAdminTranslationWorkspaceDictionariesDraft(target.kind, target.entry, target.field), request, options),
     transition: (target: DictionaryTarget, action: Transition, request: DictionaryTranslationTransitionInput, options: RequestOptions) =>
-        adminApi.post<DictionaryTranslationResponse>(`${fieldPath(target)}/${action}`, request, options),
+        adminApi.post<DictionaryTranslationResponse>(apiRoutes.audienceAdminTranslationWorkspaceDictionariesTransition(target.kind, target.entry, target.field, action), request, options),
 };
 
 export const dictionaryFieldLabels: Record<DictionaryField, string> = {

@@ -51,7 +51,7 @@ const { text: uiText } = useLanguageStore();
     <section class="grid gap-4">
       <UiHeading as="h2" size="md">{{ text('workLocation') }}</UiHeading>
       <JobField v-if="options.company_offices?.length" name="company_office_id" :label="uiText('company.management.vacancyOffice')" :errors="errors">
-        <FormSelect v-model="form.company_office_id" :empty-value="null" :placeholder="uiText('candidate.search.select')"
+        <FormSelect icon="companies" v-model="form.company_office_id" :empty-value="null" :placeholder="uiText('candidate.search.select')"
             :options="options.company_offices.map((office) => ({ value: office.id, label: office.name }))"
             @update:model-value="applyOffice" />
       </JobField>
@@ -73,15 +73,15 @@ const { text: uiText } = useLanguageStore();
       <JobAdditionalLocations v-model="form.additional_locations" :errors="errors" />
       <JobField name="location.remote_countries" :label="uiText('jobForm.location.remoteCountries')"
         :description="uiText('jobForm.location.remoteCountriesHint')" :errors="errors">
-        <FormMultiSelect v-model="form.location.remote_countries" :options="optionRows(data.countries, 'code')">
+        <FormMultiSelect icon="location" v-model="form.location.remote_countries" :options="optionRows(data.countries, 'code')">
           <template #option="{ option }">
             <span class="flex items-center gap-2"><UiCountryFlag :code="option.value" />{{ option.label }}</span>
           </template>
         </FormMultiSelect>
       </JobField>
       <div class="flex flex-wrap gap-4">
-        <FormCheckbox v-model="form.location.relocation" :label="uiText('jobForm.ui.relocation-assistance')" />
-        <FormCheckbox v-model="form.location.visa_sponsorship" :label="uiText('jobForm.ui.visa-sponsorship')" />
+        <FormCheckbox icon="location" v-model="form.location.relocation" :label="uiText('jobForm.ui.relocation-assistance')" />
+        <FormCheckbox icon="map" v-model="form.location.visa_sponsorship" :label="uiText('jobForm.ui.visa-sponsorship')" />
       </div>
     </section>
 
@@ -101,8 +101,8 @@ const { text: uiText } = useLanguageStore();
           :control="FormSelect" :options="enumRows(options.salary_bases, uiText)" />
       </div>
       <div class="flex flex-wrap gap-4">
-        <FormCheckbox v-model="form.salary.negotiable" :label="uiText('jobForm.ui.negotiable-salary')" />
-        <FormCheckbox v-model="form.salary.visible" :label="uiText('jobForm.salary.publicVisibility')" />
+        <FormCheckbox icon="salary" v-model="form.salary.negotiable" :label="uiText('jobForm.ui.negotiable-salary')" />
+        <FormCheckbox icon="view" v-model="form.salary.visible" :label="uiText('jobForm.salary.publicVisibility')" />
       </div>
     </section>
   </div>

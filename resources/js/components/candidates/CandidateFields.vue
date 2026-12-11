@@ -1,4 +1,5 @@
 <script setup>
+import { fieldIcon } from '@/components/forms/fieldIcons';
 import { useId } from 'vue';
 import { FormCheckbox, FormField, FormFileUpload, FormInput, FormMultiSelect, FormSelect, FormTextarea } from '@/components/forms';
 import { useFieldValidation } from '@/components/forms/validationErrors';
@@ -30,7 +31,7 @@ function update(field, value) {
             :description="field.description ?? (field.type === 'list' ? t('candidate.ui.separate-items-with-commas') : undefined)"
             :required="field.required" :disabled="disabled || field.disabled" :readonly="readonly || field.readonly"
             :loading="loading || field.loading" :error="validation.messages(field.key)" :class="{ 'sm:col-span-2': field.type === 'textarea' }">
-            <FormCheckbox v-if="field.type === 'checkbox'" :label="field.label" :model-value="Boolean(modelValue[field.key])" @update:model-value="update(field, $event)" />
+            <FormCheckbox :icon="fieldIcon(field.key)" v-if="field.type === 'checkbox'" :label="field.label" :model-value="Boolean(modelValue[field.key])" @update:model-value="update(field, $event)" />
             <FormTextarea v-else-if="field.type === 'textarea'" :model-value="modelValue[field.key] ?? ''" :maxlength="field.maxlength" :rows="3"
                 @update:model-value="update(field, $event)" />
             <FormSelect v-else-if="field.type === 'select'" :model-value="modelValue[field.key] ?? ''" :options="field.options"

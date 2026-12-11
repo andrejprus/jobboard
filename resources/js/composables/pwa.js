@@ -7,7 +7,9 @@ export const pwaReady = shallowRef(false);
 export const connectionOffline = shallowRef(typeof navigator !== 'undefined' && !navigator.onLine);
 
 export async function checkConnection(signal) {
-    const response = await fetch('/pwa/offline', { method: 'HEAD', credentials: 'omit', cache: 'no-store', signal });
+    const url = document.querySelector('meta[name="pwa-connection-url"]')?.content;
+    if (!url) return false;
+    const response = await fetch(url, { method: 'HEAD', credentials: 'omit', cache: 'no-store', signal });
     return response.ok;
 }
 

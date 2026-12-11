@@ -230,7 +230,7 @@ final class JobQuery
             ->orderByDesc('shared_skills')->latest('published_at')->orderByDesc('id')
             ->lazy(32)->filter($this->seo->indexable(...))->take(4)
             ->map(static fn (JobListing $related): array => [
-                'title' => $related->title, 'url' => '/jobs/'.rawurlencode($related->slug), 'company' => $related->company?->name,
+                'title' => $related->title, 'url' => route('web.jobs.show', ['slug' => $related->slug], absolute: false), 'company' => $related->company?->name,
             ])->values()->all();
     }
 

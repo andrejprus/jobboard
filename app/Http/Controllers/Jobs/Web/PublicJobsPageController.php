@@ -17,7 +17,7 @@ final class PublicJobsPageController
         $description = __('seo.pages.home_description');
 
         return PublicPage::render([
-            ...$seo->metadata('/', $title, $description, type: 'home', variables: [
+            ...$seo->metadata(route('web.public.home', absolute: false), $title, $description, type: 'home', variables: [
                 'jobs_count' => $content['total_jobs'], 'company_count' => $content['total_hiring_companies'],
             ]),
             'publicEntry' => 'resources/js/modules/public/pages/HomeView.vue',
@@ -38,12 +38,12 @@ final class PublicJobsPageController
         $description = __('seo.pages.jobs_description');
 
         return PublicPage::render([
-            ...$seo->metadata('/jobs', $title, $description, ! $variant, page: $request->pageNumber(), type: 'jobs',
+            ...$seo->metadata(route('web.public.jobs', absolute: false), $title, $description, ! $variant, page: $request->pageNumber(), type: 'jobs',
                 variables: ['jobs_count' => $page?->total()]),
             'publicEntry' => 'resources/js/modules/jobs/pages/JobIndex.vue',
             'publicRoute' => 'jobs',
             'publicContent' => ['title' => $title, 'intro' => $description, 'jobs' => $page?->items() ?? [],
-                'pagination' => $page, 'path' => '/jobs'],
+                'pagination' => $page, 'path' => route('web.public.jobs', absolute: false)],
         ]);
     }
 }

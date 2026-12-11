@@ -40,14 +40,33 @@ try {
         throw new RuntimeException('Unexpected deployment environment');
     }
     $phase = 'migration';
+    $migrator = $app->make('migrator');
+    $migrations = array_keys($migrator->getMigrationFiles(database_path('migrations')));
+    $migrateOnly = '__OPERATION__' === 'migrate';
+    if ($migrateOnly) {
+        $repository = $migrator->getRepository();
+        if (! $repository->repositoryExists() || array_diff($repository->getRan(), $migrations) !== []
+            || ! hash_equals(hash('sha256', implode("\n", $migrations)), $payload['migration_digest'] ?? '')) {
+            throw new RuntimeException('Unexpected migration inventory');
+        }
+    }
     if ($kernel->call('migrate', ['--force' => true]) !== 0) {
         throw new RuntimeException('Migration failed');
     }
-    $migrator = $app->make('migrator');
-    $migrations = array_keys($migrator->getMigrationFiles(database_path('migrations')));
     $applied = $migrator->getRepository()->getRan();
     if (array_diff($migrations, $applied) !== []) {
         throw new RuntimeException('Migration failed');
+    }
+    if ($migrateOnly) {
+        sort($applied, SORT_STRING);
+        $digest = hash('sha256', implode("\n", $applied));
+        if (! hash_equals($payload['migration_digest'], $digest)) {
+            throw new RuntimeException('Unexpected migration inventory');
+        }
+        echo json_encode(['complete' => true, 'applied_release_migrations' => count($applied),
+            'migration_digest' => $digest], JSON_THROW_ON_ERROR);
+
+        return;
     }
     $phase = 'catalogs';
     foreach (['IconRegistrySeeder', 'PlatformThemeSeeder'] as $seeder) {
@@ -79,6 +98,7 @@ try {
         'Geography references require a versioned update' => 'geography-version',
         'Foreign key check failed' => 'foreign-keys',
         'Migration failed' => 'migration-failed',
+        'Unexpected migration inventory' => 'migration-inventory',
         default => $error instanceof ReleaseQueryException ? (string) ($error->errorInfo[0] ?? 'database') : 'runtime',
     };
     if (str_starts_with($error->getMessage(), 'Deployment schema mismatch for ')) {

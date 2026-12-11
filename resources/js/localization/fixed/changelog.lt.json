@@ -1,6 +1,6 @@
 {
     "title": "Pakeitimų istorija",
-    "intro": "Raskite „JobBoard“ pakeitimus pagal sritį, datą arba paieškos žodžius.",
+    "intro": "Raskite „{appName}“ pakeitimus pagal sritį, datą arba paieškos žodžius.",
     "filters": {
         "label": "Pakeitimų paieška",
         "query": "Paieškos žodžiai",

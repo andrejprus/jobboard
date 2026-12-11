@@ -95,7 +95,7 @@ watch([value, () => language.current, () => props.parentId, retry], async ([id],
 <template>
     <FormField :id="id" :label="label" :name="name" :error="error" :disabled="disabled">
         <FormCombobox v-model="model" :options="currentOptions" :filter="false" :selected-label="selectedLabel" :options-loading="loading"
-            :placeholder="language.text('common.ui.search')" maxlength="100" aria-autocomplete="list" clearable @open="opened = true"
+            :placeholder="language.text('common.fields.search')" maxlength="100" aria-autocomplete="list" clearable @open="opened = true"
             @close="opened = false; query = ''" @search="query = $event">
             <template #actions="{ locked }">
                 <InputActionButton v-if="!loading && (labelFailed || (opened && failed))"

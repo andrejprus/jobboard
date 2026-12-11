@@ -15,22 +15,22 @@ return [
         'translation_manager' => ['label' => 'Менеджер переводов'],
     ],
     'application_method' => [
-        'internal' => ['label' => 'Отклик на JobBoard'],
+        'internal' => ['label' => 'Отклик на {appName}'],
         'external' => ['label' => 'Внешняя страница отклика'],
     ],
     'application_status' => [
-        'sent' => ['label' => 'Отправлено'],
+        'sent' => ['label' => 'Отправлен'],
         'pending' => ['label' => 'В ожидании'],
-        'viewed' => ['label' => 'Просмотрено'],
+        'viewed' => ['label' => 'Просмотрен'],
         'reviewed' => ['label' => 'На рассмотрении'],
         'shortlisted' => ['label' => 'В коротком списке'],
         'interview' => ['label' => 'Собеседование'],
         'offer' => ['label' => 'Предложение работы'],
         'offer_accepted' => ['label' => 'Предложение принято'],
         'hired' => ['label' => 'Принят на работу'],
-        'rejected' => ['label' => 'Отклонено'],
-        'closed' => ['label' => 'Вакансия закрыта'],
-        'withdrawn' => ['label' => 'Отозвано'],
+        'rejected' => ['label' => 'Отклонён'],
+        'closed' => ['label' => 'Отклик закрыт'],
+        'withdrawn' => ['label' => 'Отозван'],
     ],
     'cabinet' => [
         'candidate' => ['label' => 'Соискатель'],
@@ -46,7 +46,7 @@ return [
     'candidate_admin_status' => [
         'active' => ['label' => 'Активный'],
         'blocked' => ['label' => 'Заблокирован'],
-        'hidden' => ['label' => 'Скрыто'],
+        'hidden' => ['label' => 'Скрыт'],
     ],
     'candidate_application_status' => [
         'submitted' => ['label' => 'Отправлен'],
@@ -55,9 +55,9 @@ return [
         'interview' => ['label' => 'Собеседование'],
         'offer' => ['label' => 'Предложение работы'],
         'hired' => ['label' => 'Принят на работу'],
-        'rejected' => ['label' => 'Отклонено'],
-        'withdrawn' => ['label' => 'Отозвано'],
-        'closed' => ['label' => 'Вакансия закрыта'],
+        'rejected' => ['label' => 'Отклонён'],
+        'withdrawn' => ['label' => 'Отозван'],
+        'closed' => ['label' => 'Отклик закрыт'],
     ],
     'candidate_search_mode' => [
         'keyword' => ['label' => 'Ключевые слова'],
@@ -344,10 +344,10 @@ return [
         'save' => ['label' => 'Сохранить'],
     ],
     'job_lifecycle' => [
-        'active' => ['label' => 'Активный'],
+        'active' => ['label' => 'Активна'],
         'draft' => ['label' => 'Черновик'],
         'paused' => ['label' => 'Приостановлена'],
-        'closed' => ['label' => 'Закрыто'],
+        'closed' => ['label' => 'Закрыта'],
         'archived' => ['label' => 'В архиве'],
         'expired' => ['label' => 'Срок истёк'],
     ],
@@ -397,8 +397,8 @@ return [
         'not_interested' => ['label' => 'Сейчас не ищу работу'],
     ],
     'job_status' => [
-        'active' => ['label' => 'Активный'],
-        'closed' => ['label' => 'Закрыто'],
+        'active' => ['label' => 'Активна'],
+        'closed' => ['label' => 'Закрыта'],
     ],
     'language_proficiency' => [
         'a1' => ['label' => 'A1'],
@@ -541,8 +541,8 @@ return [
         'other' => ['label' => 'Другое'],
     ],
     'report_status' => [
-        'open' => ['label' => 'Открыто'],
-        'resolved' => ['label' => 'Решено'],
+        'open' => ['label' => 'Открыта'],
+        'resolved' => ['label' => 'Рассмотрена'],
         'dismissed' => ['label' => 'Отклонена'],
     ],
     'report_target' => [

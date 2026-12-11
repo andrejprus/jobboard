@@ -1,4 +1,9 @@
 <script setup>
+import * as apiRoutes from '@/generated/apiRoutes';
+
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import { fieldIcon } from '@/components/forms/fieldIcons';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import { FormInput } from '@/components/forms';
 import { validationErrors } from '@/components/forms/validationErrors';
@@ -18,7 +23,7 @@ import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { errorMessage } from '@/localization/apiErrors';
-import { recordFields, readableValue } from '../workbench';
+import { catalogs, recordFields, readableValue } from '../workbench';
 import { useAdminQuery } from '../composables/useAdminQuery';
 import { download } from '../download';
 
@@ -32,11 +37,11 @@ const emit = defineEmits(['close', 'updated']);
 const auth = useAuthStore();
 const language = useLanguageStore();
 const { text: t } = language;
-const endpoint = `${props.path}/${props.row.id}`;
+const catalog = catalogs[props.path.slice(1)];
 const isApplication = props.path === '/applications';
 const { data, loading, error: detailError, errorState: detailErrorState, load } = useAdminQuery((signal) => isApplication
     ? loadAdminApplication(props.row.id, { signal })
-    : loadAdminRecord(endpoint, { signal }));
+    : loadAdminRecord(catalog.show(props.row.id), { signal }));
 const record = computed(() => data.value ?? props.row);
 const title = computed(() => record.value.name ?? record.value.title ?? (isApplication ? record.value.job : null)
     ?? t('admin.record.identifier', undefined, { id: props.row.id }));
@@ -161,7 +166,7 @@ const companyStatusChoices = computed(() => Object.values(CompanyStatus)
 
 function changeCompanyStatus() {
     return act(async () => {
-        await updateAdminRecord(endpoint, { company_status: newCompanyStatus.value, note: companyStatusReason.value });
+        await updateAdminRecord(catalog.update(props.row.id), { company_status: newCompanyStatus.value, note: companyStatusReason.value });
         newCompanyStatus.value = '';
         companyStatusReason.value = '';
         await load();
@@ -180,7 +185,7 @@ function update() {
 
     return act(async () => {
         const config = data.action === 'notify' ? { headers: { 'Idempotency-Key': notificationAttempt.key } } : undefined;
-        await updateAdminRecord(endpoint, data, config);
+        await updateAdminRecord(catalog.update(props.row.id), data, config);
         notificationAttempt = undefined;
         form.action = '';
         form.note = '';
@@ -199,7 +204,7 @@ function beginDeletion(id) {
 
 function executeDeletion() {
     return act(async () => {
-        await executePrivacyDeletion('/privacy-requests/' + deletionId.value + '/execute', { justification: deletionReason.value.trim() });
+        await executePrivacyDeletion(apiRoutes.audienceAdminPrivacyRequestsExecute(deletionId.value), { justification: deletionReason.value.trim() });
         deletionId.value = null;
         await load();
         emit('updated');
@@ -216,7 +221,7 @@ function resolvePrivacy(id, status) {
 
 function readCompanyDocument(file) {
     return act(async () => {
-        const blob = await downloadCompanyDocument(endpoint, file.id, justification.value);
+        const blob = await downloadCompanyDocument(props.row.id, file.id, justification.value);
         download(blob, file.filename);
         justification.value = '';
     }, t('admin.record.feedback.documentAccessRecorded'));
@@ -224,23 +229,24 @@ function readCompanyDocument(file) {
 
 function readVerificationDocument(file) {
     return act(async () => {
-        const blob = await downloadVerificationFile(endpoint, file.id, { justification: justification.value }, { responseType: 'blob' });
+        const blob = await downloadVerificationFile(props.row.id, file.id, { justification: justification.value }, { responseType: 'blob' });
         download(blob, file.name);
         justification.value = '';
     }, t('admin.record.feedback.documentAccessRecorded'));
 }
 
 function readSensitive() {
-    const resource = isApplication ? 'resume' : props.path === '/moderation' ? 'message' : 'contacts';
+    const resource = isApplication ? apiRoutes.audienceAdminApplicationsResume : props.path === '/moderation'
+        ? apiRoutes.audienceAdminModerationMessage : apiRoutes.audienceAdminCandidatesContacts;
     sensitive.value = null;
 
     return act(async () => {
         if (isApplication) {
-            const file = await accessPrivateRecordResource(endpoint, resource, { justification: justification.value }, { responseType: 'blob' });
+            const file = await accessPrivateRecordResource(resource(props.row.id), { justification: justification.value }, { responseType: 'blob' });
             const extension = { 'application/pdf': '.pdf', 'application/msword': '.doc', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx' }[file.type] ?? '';
             download(file, `application-${props.row.id}-resume${extension}`);
         } else {
-            sensitive.value = (await accessPrivateRecordResource(endpoint, resource, { justification: justification.value })).data;
+            sensitive.value = (await accessPrivateRecordResource(resource(props.row.id), { justification: justification.value })).data;
         }
         justification.value = '';
     }, t('admin.record.feedback.accessRecorded'));
@@ -257,7 +263,7 @@ onMounted(load);
     <template v-else>
       <dl class="grid gap-x-4 gap-y-3 sm:grid-cols-2">
         <div v-for="(labelKey, field) in detailFields" v-show="record[field] !== undefined" :key="field">
-          <dt class="text-xs font-medium text-muted">{{ t(labelKey) }}</dt>
+          <dt class="text-xs font-medium text-muted"><UiIcon :name="fieldIcon(labelKey)" class="me-1" decorative /> {{ t(labelKey) }}</dt>
           <dd class="mt-1 whitespace-pre-line break-words text-sm text-strong">
             <RichTextContent v-if="field === 'description' && record.description_document" :value="record.description_document" />
             <template v-else>{{ displayValue(field, record[field]) }}</template>
@@ -266,25 +272,25 @@ onMounted(load);
       </dl>
 
       <section v-if="record.companies || record.team" class="text-sm">
-        <h3 class="font-semibold">{{ record.team ? t('admin.ui.hr-team') : t('admin.ui.linked-companies') }}</h3>
+        <UiHeading as="h3" class="font-semibold">{{ record.team ? t('admin.ui.hr-team') : t('admin.ui.linked-companies') }}</UiHeading>
         <ul v-if="(record.team ?? record.companies).length" class="mt-2 flex flex-wrap gap-2">
           <li v-for="member in record.team ?? record.companies" :key="member.id" class="rounded-md bg-surface-muted px-2 py-1">{{ member.name }}{{ member.role ? ` · ${displayValue('role', member.role, record.team ? 'team_member_role' : 'cabinet')}` : '' }}</li>
         </ul>
         <p v-else class="mt-1 text-muted">{{ t('admin.ui.none-recorded') }}</p>
       </section>
 
-      <form v-if="record.company_status" class="grid gap-3 border-t border-subtle pt-4 sm:grid-cols-2" @submit.prevent="changeCompanyStatus">
-        <FormField :label="t('company.management.companyStatus')" required>
+      <UiForm v-if="record.company_status" class="grid gap-3 border-t border-subtle pt-4 sm:grid-cols-2" @submit="changeCompanyStatus">
+        <FormField icon="companies" :label="t('company.management.companyStatus')" required>
           <FormSelect v-model="newCompanyStatus" :options="companyStatusChoices" :placeholder="t('candidate.search.select')" />
         </FormField>
-        <FormField :label="t('common.ui.reason')" required>
+        <FormField icon="document" :label="t('common.ui.reason')" required>
           <FormInput v-model.trim="companyStatusReason" maxlength="1000" />
         </FormField>
         <UiButton type="submit" icon="save" :disabled="busy || !newCompanyStatus || !companyStatusReason">{{ t('admin.ui.save-entry') }}</UiButton>
-      </form>
+      </UiForm>
       <section v-if="record.company_documents?.length" class="space-y-2 text-sm">
-        <h3 class="font-semibold">{{ t('company.management.documents') }}</h3>
-        <FormField :label="t('admin.ui.document-access-justification')" class="max-w-lg">
+        <UiHeading as="h3" class="font-semibold">{{ t('company.management.documents') }}</UiHeading>
+        <FormField icon="security" :label="t('admin.ui.document-access-justification')" class="max-w-lg">
           <FormInput v-model.trim="justification" minlength="10" maxlength="500" />
         </FormField>
         <ul class="divide-y divide-subtle">
@@ -295,10 +301,10 @@ onMounted(load);
         </ul>
       </section>
       <section v-if="record.verification_documents" class="space-y-2 text-sm">
-        <h3 class="font-semibold">{{ t('common.ui.verification-documents') }}</h3>
+        <UiHeading as="h3" class="font-semibold">{{ t('common.ui.verification-documents') }}</UiHeading>
         <p v-if="!record.verification_documents.length" class="text-muted">{{ t('admin.verification.documentsEmpty') }}</p>
         <template v-else>
-          <FormField :label="t('admin.ui.document-access-justification')" class="max-w-lg">
+          <FormField icon="security" :label="t('admin.ui.document-access-justification')" class="max-w-lg">
             <FormInput v-model.trim="justification" minlength="10" maxlength="500" />
           </FormField>
           <ul class="divide-y divide-subtle rounded-md border border-subtle">
@@ -310,7 +316,7 @@ onMounted(load);
         </template>
       </section>
       <section v-if="record.active_sessions"  class="text-sm">
-        <h3 class="font-semibold">{{ t('navigation.activeSessions') }}</h3>
+        <UiHeading as="h3" class="font-semibold">{{ t('navigation.activeSessions') }}</UiHeading>
         <ul v-if="record.active_sessions.sessions.length" class="mt-1 text-secondary">
           <li v-for="(session, index) in record.active_sessions.sessions" :key="index">{{ displayValue('last_activity_at', session.last_activity_at) }}</li>
         </ul>
@@ -318,7 +324,7 @@ onMounted(load);
       </section>
 
       <section v-if="record.status_history" class="text-sm">
-        <h3 class="font-semibold">{{ t('common.ui.change-history') }}</h3>
+        <UiHeading as="h3" class="font-semibold">{{ t('common.ui.change-history') }}</UiHeading>
         <ul v-if="record.status_history.length" class="mt-2 divide-y divide-subtle rounded-md border border-subtle">
           <li v-for="event in record.status_history" :key="event.id" class="flex flex-wrap justify-between gap-3 px-3 py-2">
             <strong class="font-medium">{{ displayValue('status', event.status) }}</strong>
@@ -329,7 +335,7 @@ onMounted(load);
       </section>
 
       <section v-if="record.history" class="text-sm">
-        <h3 class="font-semibold">{{ t('common.ui.change-history') }}</h3>
+        <UiHeading as="h3" class="font-semibold">{{ t('common.ui.change-history') }}</UiHeading>
         <ul v-if="record.history.length" class="mt-2 divide-y divide-subtle rounded-md border border-subtle">
           <li v-for="event in record.history" :key="event.id" class="px-3 py-2">
             <div class="flex flex-wrap justify-between gap-3">
@@ -339,7 +345,7 @@ onMounted(load);
             <p v-if="event.meta?.reason" class="mt-1 text-secondary">{{ event.meta.reason }}</p>
             <dl v-if="event.meta?.after && typeof event.meta.after === 'object'" class="mt-2 space-y-1">
               <div v-for="(after, field) in event.meta.after" :key="field" class="flex flex-wrap gap-2 text-xs">
-                <dt class="font-medium">{{ detailFields[field] ? t(detailFields[field]) : field }}</dt>
+                <dt class="font-medium"><UiIcon :name="fieldIcon(field)" class="me-1" decorative /> {{ detailFields[field] ? t(detailFields[field]) : field }}</dt>
                 <dd>
                     {{ displayValue(field, event.meta.before?.[field]) }}
                     <UiIcon name="forward" :label="t('common.ui.transition-to')" />
@@ -352,24 +358,24 @@ onMounted(load);
         <p v-else class="mt-1 text-muted">{{ t('admin.ui.no-changes-recorded') }}</p>
       </section>
       <section v-if="record.privacy_requests?.length" class="space-y-2 text-sm">
-        <h3 class="font-semibold">{{ t('admin.ui.privacy-requests') }}</h3>
+        <UiHeading as="h3" class="font-semibold">{{ t('admin.ui.privacy-requests') }}</UiHeading>
         <div v-for="request in record.privacy_requests" :key="request.id" class="rounded-md border border-subtle p-3">
           <p>{{ displayValue('kind', request.kind, 'privacy_request_kind') }} · {{ displayValue('status', request.status, 'privacy_request_status') }} · {{ displayValue('created_at', request.created_at) }}</p>
           <p v-if="request.resolution_note" class="text-secondary">{{ request.resolution_note }}</p>
-          <form v-if="request.status === 'pending' && auth.can('admin.users.export')" class="mt-2 flex flex-wrap items-end gap-2" @submit.prevent>
+          <UiForm v-if="request.status === 'pending' && auth.can('admin.users.export')" class="mt-2 flex flex-wrap items-end gap-2">
             <FormField :label="t('admin.ui.review-note')" name="note" class="min-w-52 flex-1">
               <FormInput v-model.trim="form.note" maxlength="1000" />
             </FormField>
-            <UiButton type="button" :disabled="busy || !form.note" variant="secondary" @click="resolvePrivacy(request.id, 'approved')">{{ t('admin.ui.approve') }}</UiButton>
-            <UiButton type="button" :disabled="busy || !form.note" variant="secondary" @click="resolvePrivacy(request.id, 'rejected')">{{ t('admin.ui.reject') }}</UiButton>
-          </form>
-          <UiButton v-if="request.kind === 'deletion' && request.status === 'approved' && auth.can('admin.users.delete')"
+            <UiButton icon="confirm" type="button" :disabled="busy || !form.note" variant="secondary" @click="resolvePrivacy(request.id, 'approved')">{{ t('admin.ui.approve') }}</UiButton>
+            <UiButton icon="reject" type="button" :disabled="busy || !form.note" variant="secondary" @click="resolvePrivacy(request.id, 'rejected')">{{ t('admin.ui.reject') }}</UiButton>
+          </UiForm>
+          <UiButton icon="delete" v-if="request.kind === 'deletion' && request.status === 'approved' && auth.can('admin.users.delete')"
             class="mt-2" variant="danger" :disabled="busy" @click="beginDeletion(request.id)">{{ t('admin.deletion.execute') }}</UiButton>
         </div>
       </section>
     </template>
 
-    <form v-if="Object.keys(actions).length" class="flex flex-wrap items-end gap-3 rounded-md border border-subtle p-4 text-sm" @submit.prevent="update">
+    <UiForm v-if="Object.keys(actions).length" class="flex flex-wrap items-end gap-3 rounded-md border border-subtle p-4 text-sm" @submit="update">
       <FormErrorSummary :errors="actionErrors" :field-ids="{ message: notificationMessageId }" focus-on-error class="w-full" />
       <FormField :label="t('common.ui.action')" required name="action" class="min-w-52" :error="actionErrors.action" :loading="busy">
         <FormSelect v-model="form.action">
@@ -399,7 +405,7 @@ onMounted(load);
         </FormSelect>
       </FormField>
       <template v-if="form.action === 'notify'">
-        <FormField id="admin-notification-category" name="category" :label="t('notifications.category.label')" :error="actionErrors.category" :disabled="busy">
+        <FormField icon="notifications" id="admin-notification-category" name="category" :label="t('notifications.category.label')" :error="actionErrors.category" :disabled="busy">
           <FormSelect v-model="form.category" :options="categories.map(value => ({ value, label: t(notificationCategories[value].label) }))" />
         </FormField>
         <FormField :label="t('common.ui.title')" required name="title" class="min-w-52 flex-1" :error="actionErrors.title" :loading="busy">
@@ -422,22 +428,22 @@ onMounted(load);
           </FormSelect>
         </FormField>
       </template>
-      <UiButton :disabled="busy || !form.action" type="submit">{{ t('common.ui.apply-action') }}</UiButton>
-    </form>
+      <UiButton icon="confirm" :disabled="busy || !form.action" type="submit">{{ t('common.ui.apply-action') }}</UiButton>
+    </UiForm>
 
-    <form v-if="canReadSensitive" class="flex flex-wrap items-end gap-3 rounded-md border border-subtle p-4 text-sm" @submit.prevent="readSensitive">
-      <FormField :label="t('admin.ui.access-justification')" required class="min-w-52 flex-1">
+    <UiForm v-if="canReadSensitive" class="flex flex-wrap items-end gap-3 rounded-md border border-subtle p-4 text-sm" @submit="readSensitive">
+      <FormField icon="security" :label="t('admin.ui.access-justification')" required class="min-w-52 flex-1">
         <FormInput v-model.trim="justification" minlength="10" maxlength="500" />
       </FormField>
-      <UiButton :disabled="busy" type="submit" variant="secondary">{{ t(sensitiveActionKey) }}</UiButton>
+      <UiButton icon="security" :disabled="busy" type="submit" variant="secondary">{{ t(sensitiveActionKey) }}</UiButton>
       <div v-if="sensitive" class="w-full whitespace-pre-wrap rounded-md bg-surface-muted p-3" role="status">{{ sensitive.content ?? [sensitive.email, sensitive.phone].filter(Boolean).join(' · ') }}</div>
-    </form>
+    </UiForm>
 
     <UiConfirmDialog :open="deletionId !== null" :title="t('admin.deletion.execute')" :description="t('admin.deletion.description')"
       :confirm-label="t('admin.deletion.execute')" :cancel-label="t('editor.cancel')" :loading="busy"
       :disabled="deletionReason.trim().length < 10" :close-on-confirm="false"
       @update:open="deletionId = null" @confirm="executeDeletion">
-      <FormField required :label="t('admin.deletion.justification')" :error="failure">
+      <FormField icon="document" required :label="t('admin.deletion.justification')" :error="failure">
         <FormTextarea v-model="deletionReason" rows="3" maxlength="500" />
       </FormField>
     </UiConfirmDialog>

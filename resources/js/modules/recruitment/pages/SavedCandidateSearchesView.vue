@@ -1,4 +1,7 @@
 <script setup>
+import { pagePath } from '../../../router/pagePath.ts';
+import * as apiRoutes from '@/generated/apiRoutes';
+
 import OperationNotice from '@/components/feedback/OperationNotice.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
@@ -16,7 +19,7 @@ const route = useRoute();
 const page = ref(1);
 const deleting = ref(null);
 watch(() => route.query.company_id, () => { page.value = 1; deleting.value = null; });
-const { data, meta, loading, error, errorState, load, params, scoped } = useWorkspaceData('/saved-searches', { filters: () => ({ page: page.value }) });
+const { data, meta, loading, error, errorState, load, params, scoped } = useWorkspaceData(apiRoutes.audienceEmployerSavedSearchesIndex(), { filters: () => ({ page: page.value }) });
 const { saving, problem, notice, submit } = useOperation();
 const { text: t } = useLanguageStore();
 
@@ -34,14 +37,14 @@ function remove() {
 
 <template>
   <PageHeader :title="t('navigation.employer.alerts')">
-    <template #actions><RouterLink :to="scoped('/employer/candidate-search')" :class="secondaryButton">{{ t('navigation.employer.candidate-search') }}</RouterLink></template>
+    <template #actions><UiButton icon="candidate-search" variant="secondary" :to="scoped(pagePath('employer.candidate-search'))" :class="secondaryButton">{{ t('navigation.employer.candidate-search') }}</UiButton></template>
   </PageHeader>
   <OperationNotice :notice="notice" :problem="problem" />
   <WorkspaceStatus :loading="loading" :error="error" :error-state="errorState" @retry="load">
     <ul v-if="data?.length" :class="panel" class="divide-y divide-subtle">
       <li v-for="search in data" :key="search.id" class="flex flex-wrap items-start justify-between gap-3 py-3">
         <div class="min-w-0 wrap-anywhere">
-          <RouterLink :to="scoped('/employer/candidate-search', { search_id: String(search.id) })" class="font-semibold text-info hover:underline">{{ search.name }}</RouterLink>
+          <RouterLink :to="scoped(pagePath('employer.candidate-search'), { search_id: String(search.id) })" class="font-semibold text-info hover:underline">{{ search.name }}</RouterLink>
           <p v-if="search.filters?.search" class="text-sm text-secondary">{{ search.filters.search }}</p>
           <time :datetime="search.created_at" class="text-xs text-muted">{{ formatDate(search.created_at) }}</time>
         </div>
@@ -52,7 +55,7 @@ function remove() {
     <StateBlock v-else :title="t('employer.workspace.noSearches')" />
     <UiPagination class="mt-4" :page="page" :last-page="meta.last_page ?? 1" size="md" compact @update:page="page = $event" />
   </WorkspaceStatus>
-  <p class="mt-4"><RouterLink :to="scoped('/employer/alerts')" class="text-sm font-semibold text-info hover:underline">{{ t('common.ui.resume-alerts') }}</RouterLink></p>
+  <p class="mt-4"><RouterLink :to="scoped(pagePath('employer.alerts'))" class="text-sm font-semibold text-info hover:underline">{{ t('common.ui.resume-alerts') }}</RouterLink></p>
   <UiConfirmDialog :open="deleting !== null" :title="t('common.actions.removeNamed', undefined, { name: deleting?.name })"
     :confirm-label="t('common.ui.remove')" :cancel-label="t('editor.cancel')" :close-on-confirm="false"
     :loading="saving" @update:open="!$event && (deleting = null)" @confirm="remove" />

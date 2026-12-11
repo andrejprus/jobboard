@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import { computed } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
@@ -70,15 +71,15 @@ function showPreview(event: MouseEvent) {
     </div>
 
     <dl v-if="experience || salary || available" class="flex flex-wrap gap-x-6 gap-y-2 wrap-anywhere text-sm">
-      <div v-if="experience">
-        <dt class="text-secondary">{{ t('candidate.profile.yearsOfExperience') }}</dt><dd class="font-semibold text-strong">{{ experience }}</dd>
-      </div>
-      <div v-if="salary">
-        <dt class="text-secondary">{{ t('candidate.ui.salary-expectations') }}</dt><dd class="font-semibold text-strong">{{ salary }}</dd>
-      </div>
-      <div v-if="available">
-        <dt class="text-secondary">{{ t('candidate.ui.available-from') }}</dt><dd class="font-semibold text-strong">{{ available }}</dd>
-      </div>
+      <UiDescriptionItem v-if="experience" icon="calendar" :label="t('candidate.profile.yearsOfExperience')" term-class="text-secondary" value-class="font-semibold text-strong">
+          {{ experience }}
+      </UiDescriptionItem>
+      <UiDescriptionItem v-if="salary" icon="salary" :label="t('candidate.ui.salary-expectations')" term-class="text-secondary" value-class="font-semibold text-strong">
+          {{ salary }}
+      </UiDescriptionItem>
+      <UiDescriptionItem v-if="available" icon="verification" :label="t('candidate.ui.available-from')" term-class="text-secondary" value-class="font-semibold text-strong">
+          {{ available }}
+      </UiDescriptionItem>
     </dl>
 
     <p v-if="matched.size" class="text-sm text-secondary">{{ t('components.ui.value1-matched-skills', undefined, { value1: matched.size }) }}</p>
@@ -97,7 +98,7 @@ function showPreview(event: MouseEvent) {
       <UiButton v-if="candidate.search_actions" variant="ghost" :aria-pressed="candidate.search_actions.is_favorite" :loading="saving" @click="$emit('favorite')">
         <UiIcon name="favorites" size="button" />{{ t('employer.workspace.favoriteCandidate') }}
       </UiButton>
-      <FormCheckbox :model-value="selected" :disabled="selectionFull && !selected"
+      <FormCheckbox icon="confirm" :model-value="selected" :disabled="selectionFull && !selected"
         :aria-label="t('candidate.search.selectNamed', undefined, { name: candidate.name })"
         class="min-h-11 items-center" @update:model-value="$emit('select')">{{ t('candidate.search.select') }}</FormCheckbox>
     </div>

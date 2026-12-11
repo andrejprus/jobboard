@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiCard from '@/components/ui/UiCard.vue';
 import { computed } from 'vue';
 import { useLanguageStore } from '@/stores/language';
 import UiSkeleton from './UiSkeleton.vue';
@@ -22,30 +23,30 @@ const rows = computed(() => {
         <p role="status" class="text-sm text-secondary" data-test="state-title"><slot>{{ label || t('components.loading') }}</slot></p>
         <div aria-hidden="true">
             <slot name="skeleton">
-                <div v-if="layout === 'form'" class="ui-surface grid gap-4 p-5 sm:grid-cols-2">
+                <UiCard variant="surface" as="div" v-if="layout === 'form'" class="grid gap-4 p-5 sm:grid-cols-2">
                     <div v-for="row in rows" :key="row" class="space-y-2">
                         <UiSkeleton width="45%" />
                         <UiSkeleton shape="control" />
                     </div>
-                </div>
+                </UiCard>
                 <div v-else-if="layout === 'detail'" class="grid gap-4 xl:layout-main-side">
-                    <div class="ui-surface space-y-4 p-5">
+                    <UiCard variant="surface" as="div" class="space-y-4 p-5">
                         <UiSkeleton width="70%" shape="heading" />
                         <UiSkeleton width="40%" />
                         <UiSkeleton v-for="row in rows" :key="row" width="85%" />
-                    </div>
-                    <div class="ui-surface space-y-3 p-5">
+                    </UiCard>
+                    <UiCard variant="surface" as="div" class="space-y-3 p-5">
                         <UiSkeleton width="70%" />
                         <UiSkeleton shape="control" />
-                    </div>
+                    </UiCard>
                 </div>
                 <div v-else class="grid min-w-0 gap-3"
                     :class="{ 'sm:grid-cols-2': layout === 'cards', 'grid-cols-2 lg:grid-cols-4': layout === 'dashboard' }">
-                    <div v-for="row in (layout === 'panel' ? 1 : rows)" :key="row" class="ui-surface space-y-3 p-4">
+                    <UiCard variant="surface" as="div" v-for="row in (layout === 'panel' ? 1 : rows)" :key="row" class="space-y-3 p-4">
                         <UiSkeleton width="70%" />
                         <UiSkeleton width="45%" />
                         <UiSkeleton v-if="layout === 'list' || layout === 'cards'" width="85%" />
-                    </div>
+                    </UiCard>
                 </div>
             </slot>
         </div>

@@ -31,6 +31,7 @@ return [
     ],
     'pages' => [
         'breadcrumbs' => 'Navigationspfad',
+        'home_link' => 'Startseite',
         'home_title' => 'Finden Sie Ihre nächste Stelle',
         'home_description' => 'Entdecken Sie offene Stellen und Arbeitgeber nach Beruf oder Arbeitsort.',
         'jobs_title' => 'Offene Stellen',
@@ -53,7 +54,7 @@ return [
         'related_categories' => 'Verwandte Berufskategorien',
         'related_professions' => 'Verwandte Berufe',
         'related_locations' => 'Verwandte Arbeitsorte',
-        'salary_summary' => 'Median der ausgeschriebenen Gehälter',
+        'salary_summary' => 'Mediane der ausgeschriebenen Gehaltsunter- und -obergrenzen',
         'salary_sample' => 'Anzahl vergleichbarer Stellenangebote – :count',
         'remote' => [
             'title' => 'Stellen im Homeoffice',

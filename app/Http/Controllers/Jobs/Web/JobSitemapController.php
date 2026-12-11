@@ -10,7 +10,7 @@ final class JobSitemapController
 {
     public function robots(): Response
     {
-        $sitemap = PublicPage::absoluteUrl('/sitemap.xml');
+        $sitemap = PublicPage::absoluteUrl(route('web.sitemap.index', absolute: false));
 
         return response(
             "User-agent: *\nDisallow: /api/v1/admin/\nDisallow: /api/v1/candidate/\nDisallow: /api/v1/employer/\nSitemap: $sitemap\n",

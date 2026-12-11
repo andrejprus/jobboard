@@ -12,7 +12,7 @@ const { text: t } = useLanguageStore();
 
 <template>
     <UiModal open :title="t('jobs.detail.share')" :close-label="t('common.ui.close')" @update:open="!$event && emit('close')">
-        <FormField id="job-detail-share-url" :label="t('jobs.detail.linkLabel')">
+        <FormField icon="link" id="job-detail-share-url" :label="t('jobs.detail.linkLabel')">
             <FormInput :model-value="link" readonly data-autofocus @focus="($event.target as HTMLInputElement).select()" />
         </FormField>
         <p v-if="shareError" class="mt-2 text-sm text-secondary" role="status">{{ t('jobs.detail.copyManually') }}</p>

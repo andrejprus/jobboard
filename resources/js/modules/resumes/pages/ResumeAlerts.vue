@@ -1,4 +1,7 @@
 <script setup>
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { FormErrorSummary, FormField, FormInput } from '@/components/forms';
 import UiButton from '@/components/ui/UiButton.vue';
 import { validationErrors } from '@/components/forms/validationErrors';
@@ -92,26 +95,26 @@ const { text: uiText } = useLanguageStore();
 
 <template>
     <div class="py-6">
-        <h1 class="text-page-title text-strong mb-6">{{ uiText('common.ui.resume-alerts') }}</h1>
+        <UiHeading as="h1" class="text-page-title text-strong mb-6">{{ uiText('common.ui.resume-alerts') }}</UiHeading>
 
         <!-- Create Alert Form -->
         <div class="bg-surface shadow sm:rounded-lg p-6 mb-6">
-            <h2 class="text-card-title text-strong mb-4">{{ uiText('employer.ui.create-new-alert') }}</h2>
+            <UiHeading as="h2" class="text-card-title text-strong mb-4">{{ uiText('employer.ui.create-new-alert') }}</UiHeading>
             <p v-if="formError && !Object.keys(formErrors).length" class="mb-4 text-sm text-danger" role="alert" data-test="form-error">{{ formError }}</p>
-            <form @submit.prevent="createAlert" class="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-4">
+            <UiForm @submit="createAlert" class="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-4">
                 <FormErrorSummary class="sm:col-span-2" :errors="formErrors" focus-on-error data-test="form-error" />
-                <FormField id="alert-name" name="name" :label="uiText('employer.ui.alert-name')" :error="formErrors.name" :loading="creating" required>
+                <FormField icon="notifications" id="alert-name" name="name" :label="uiText('employer.ui.alert-name')" :error="formErrors.name" :loading="creating" required>
                     <FormInput v-model="newAlert.name" :placeholder="uiText('employer.alerts.nameExample')" />
                 </FormField>
                 <FormField id="alert-keywords" name="keywords" :label="uiText('employer.ui.keywords')" :error="formErrors.keywords" :loading="creating">
                     <FormInput v-model="newAlert.keywords" :placeholder="uiText('employer.alerts.keywordsExample')" />
                 </FormField>
                 <div class="sm:col-span-2">
-                    <UiButton type="submit" :loading="creating">
+                    <UiButton icon="add" type="submit" :loading="creating">
                         {{ uiText(creating ? 'common.saving' : 'employer.ui.create-alert') }}
                     </UiButton>
                 </div>
-            </form>
+            </UiForm>
         </div>
 
         <!-- Alerts List -->
@@ -124,10 +127,10 @@ const { text: uiText } = useLanguageStore();
                 <li v-for="item in alerts" :key="item.id" class="px-4 py-4 sm:px-6" data-test="alert">
                     <div class="flex items-center justify-between gap-3">
                         <div class="min-w-0 flex-1 space-y-1 wrap-anywhere">
-                            <h3 class="text-card-title text-strong">{{ item.name }}</h3>
+                            <UiHeading as="h3" class="text-card-title text-strong">{{ item.name }}</UiHeading>
                             <p class="text-sm text-muted">{{ uiText('employer.ui.keywords-value1', undefined, { value1: (item.keywords) }) }}</p>
                         </div>
-                        <button type="button" @click="deleteAlert(item.id)" class="text-danger hover:text-danger">{{ uiText('employer.ui.delete') }}</button>
+                        <UiButton unstyled type="button" @click="deleteAlert(item.id)" class="text-danger hover:text-danger"><UiIcon name="delete" size="inline" /> {{ uiText('employer.ui.delete') }}</UiButton>
                     </div>
                 </li>
             </ul>

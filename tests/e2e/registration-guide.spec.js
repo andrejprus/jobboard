@@ -42,7 +42,7 @@ test('registration guide explains both roles and keeps the return address', asyn
     const terms = main.locator('details');
     await terms.locator('summary').click();
     await expect(terms.locator('.rich-text')).toBeVisible();
-    await expect(main.getByRole('checkbox', { name: /accept the JobBoard terms/i })).toBeEnabled();
+    await expect(main.getByRole('checkbox', { name: /accept the Portal Fixture terms/i })).toBeEnabled();
     await main.getByRole('link', { name: 'Change account type' }).click();
     await main.getByRole('link', { name: 'Create an employer account' }).click();
     await expect(page).toHaveURL(/\/register\/employer\?redirect=/);

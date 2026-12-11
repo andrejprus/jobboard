@@ -1,4 +1,5 @@
 <script setup>
+import UiForm from '@/components/forms/UiForm.vue';
 import { OfferAction, OfferStatus } from '@/generated/enums';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { changeOfferStatus, createOffer, offerCollection, updateOffer } from '@/modules/offers/api';
@@ -38,6 +39,11 @@ function edit(offer) {
         terms: offer.terms_document ?? offer.terms, expires_on: offer.expires_on,
     } : { title: '', terms: '', expires_on: '' };
 }
+
+const actionIcons = {
+    edit: 'edit', [OfferAction.Submit]: 'review', [OfferAction.Approve]: 'confirm', [OfferAction.ReturnToDraft]: 'draft',
+    [OfferAction.Send]: 'send', [OfferAction.Withdraw]: 'reject',
+};
 
 function actions(offer) {
     const choices = [];
@@ -104,35 +110,35 @@ function reload() {
     <section :class="panel" class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="font-semibold text-strong">{{ label('heading') }}</h2>
-            <UiButton v-if="meta.can_create && !form" variant="secondary" :disabled="saving" @click="edit()">
+            <UiButton icon="add" v-if="meta.can_create && !form" variant="secondary" :disabled="saving" @click="edit()">
                 {{ label('create') }}
             </UiButton>
         </div>
         <UiAlert v-if="notice" variant="success" :message="notice" announce />
         <UiAlert v-if="problem" variant="danger" :message="problem" announce>
-            <template #actions><UiButton variant="secondary" @click="reload">{{ label('refresh') }}</UiButton></template>
+            <template #actions><UiButton icon="refresh" variant="secondary" @click="reload">{{ label('refresh') }}</UiButton></template>
         </UiAlert>
-        <form v-if="form" class="space-y-3" @submit.prevent="save">
-            <FormField :label="label('title')" :error="errors.title" required :disabled="saving">
+        <UiForm v-if="form" class="space-y-3" @submit="save">
+            <FormField icon="document" :label="label('title')" :error="errors.title" required :disabled="saving">
                 <FormInput v-model="form.title" maxlength="150" />
             </FormField>
-            <FormField :label="label('terms')" :description="label('termsHint')" :error="errors.terms_document ?? errors.terms" required :disabled="saving">
+            <FormField icon="security" :label="label('terms')" :description="label('termsHint')" :error="errors.terms_document ?? errors.terms" required :disabled="saving">
                 <FormRichTextEditor v-model="form.terms" format="json" />
             </FormField>
-            <FormField :label="label('deadline')" :error="errors.expires_on" required :disabled="saving">
+            <FormField icon="calendar" :label="label('deadline')" :error="errors.expires_on" required :disabled="saving">
                 <FormInput v-model="form.expires_on" type="date" />
             </FormField>
             <div class="flex flex-wrap gap-2">
-                <UiButton type="submit" :loading="saving" :loading-label="label('loading')">{{ label('save') }}</UiButton>
-                <UiButton variant="secondary" :disabled="saving" @click="form = null">{{ label('cancel') }}</UiButton>
+                <UiButton icon="save" type="submit" :loading="saving" :loading-label="label('loading')">{{ label('save') }}</UiButton>
+                <UiButton icon="close" variant="secondary" :disabled="saving" @click="form = null">{{ label('cancel') }}</UiButton>
             </div>
-        </form>
+        </UiForm>
         <UiSpinner v-if="loading" :label="label('loading')" />
         <UiErrorState v-else-if="error" :message="label('loadError')" :action-label="label('refresh')" @retry="reload" />
         <OfferVersions v-else-if="data" :offers="data" :meta="meta" :busy="saving" @page="page = $event">
             <template #actions="{ offer }">
                 <div v-if="!form" class="flex flex-wrap gap-2">
-                    <UiButton v-for="action in actions(offer)" :key="action" variant="secondary" :disabled="saving" @click="choose(offer, action)">
+                    <UiButton :icon="actionIcons[action]" v-for="action in actions(offer)" :key="action" variant="secondary" :disabled="saving" @click="choose(offer, action)">
                         {{ label(`action.${action}`) }}
                     </UiButton>
                 </div>

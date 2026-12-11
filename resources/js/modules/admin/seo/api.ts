@@ -1,3 +1,4 @@
+import * as apiRoutes from '@/generated/apiRoutes';
 import client from '@/api/client';
 import type { RequestOptions } from '@/api/client';
 
@@ -23,38 +24,36 @@ interface Page {
     };
 }
 
-const root = '/v1/admin/seo';
-
 export const fetchSeoDashboard = (options?: RequestOptions) =>
     client.get<{ data: {
         audit: { observed_at: string; metrics: Record<string, number>; issues: Record<string, number> } | null;
         queue: Record<'pending' | 'failed', number>;
-    } }>(`${root}/dashboard`, { ...options, cache: false }).then(({ data }) => data);
+    } }>(apiRoutes.audienceAdminSeoDashboard(), { ...options, cache: false }).then(({ data }) => data);
 
 export const listSeo = (section: SeoSection, options?: RequestOptions) =>
-    client.get<Page>(`${root}/${section}`, { ...options, cache: false }).then(({ data }) => data);
+    client.get<Page>(section === 'indexing' ? apiRoutes.audienceAdminSeoIndexingIndex() : apiRoutes.audienceAdminSeoIndex(section), { ...options, cache: false }).then(({ data }) => data);
 
 export const saveSeo = (section: EditableSeoSection, payload: Payload, id?: number) =>
-    (id ? client.patch<{ data: Record<string, unknown> }>(`${root}/${section}/${id}`, payload)
-        : client.post<{ data: Record<string, unknown> }>(`${root}/${section}`, payload)).then(({ data }) => data.data);
+    (id ? client.patch<{ data: Record<string, unknown> }>(apiRoutes.audienceAdminSeoUpdate(section, id), payload)
+        : client.post<{ data: Record<string, unknown> }>(apiRoutes.audienceAdminSeoStore(section), payload)).then(({ data }) => data.data);
 
 export const deleteSeo = (section: EditableSeoSection, id: number, version: number) =>
-    client.delete(`${root}/${section}/${id}`, { data: { version } });
+    client.delete(apiRoutes.audienceAdminSeoDestroy(section, id), { data: { version } });
 
 export const previewSeo = (section: EditableSeoSection, payload: Payload) =>
-    client.post<{ data: Record<string, Value> }>(`${root}/preview/${section}`, payload).then(({ data }) => data.data);
+    client.post<{ data: Record<string, Value> }>(apiRoutes.audienceAdminSeoPreview(section), payload).then(({ data }) => data.data);
 
 export const publishLanding = (id: number, version: number, publish: boolean) =>
-    client.post<{ data: Record<string, unknown> }>(`${root}/landings/${id}/${publish ? 'publish' : 'unpublish'}`,
+    client.post<{ data: Record<string, unknown> }>(apiRoutes.audienceAdminSeoPublication(id, publish ? 'publish' : 'unpublish'),
         publish ? { version, approved: true } : { version }).then(({ data }) => data.data);
 
 export const retryIndexing = (id: number) =>
-    client.post<{ data: { queued: number } }>(`${root}/indexing/${id}/retry`).then(({ data }) => data.data);
+    client.post<{ data: { queued: number } }>(apiRoutes.audienceAdminSeoIndexingRetry(id)).then(({ data }) => data.data);
 
 export const processIndexing = () =>
     client.post<{ data: { sent: number; scheduled: number; failed: number } }>(
-        `${root}/indexing/process`, { limit: 1 }, { timeout: 60_000 },
+        apiRoutes.audienceAdminSeoIndexingProcess(), { limit: 1 }, { timeout: 60_000 },
     ).then(({ data }) => data.data);
 
 export const refreshProviders = () =>
-    client.post<{ data: Providers }>(`${root}/indexing/providers/refresh`, undefined, { timeout: 60_000 }).then(({ data }) => data.data);
+    client.post<{ data: Providers }>(apiRoutes.audienceAdminSeoIndexingDiagnostics(), undefined, { timeout: 60_000 }).then(({ data }) => data.data);

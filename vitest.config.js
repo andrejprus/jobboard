@@ -4,7 +4,7 @@ import vue from '@vitejs/plugin-vue';
 import { tablerCatalogPlugin } from './tools/icons/vite-plugin.mjs';
 import { countryFlagAssets } from './tools/assets/country-flags.mjs';
 
-// Test-only config: deliberately does NOT load laravel-vite-plugin or @tailwindcss/vite, so a test
+// Test-only config: deliberately does NOT load laravel-vite-plugin or production PostCSS, so a test
 // run never touches public/hot (EnvKit's running Vite dev server) and never compiles Tailwind.
 export default defineConfig({
     plugins: [tablerCatalogPlugin(), countryFlagAssets(), vue()],

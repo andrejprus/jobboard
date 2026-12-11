@@ -14,7 +14,9 @@ use App\Http\Responses\LocalizedHttpError;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\HealthCheck;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -25,6 +27,7 @@ $app = Application::configure(basePath: $basePath)
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: static fn () => Route::getRoutes()->getByAction(HealthCheck::class)->name('web.health'),
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
@@ -43,7 +46,7 @@ $app = Application::configure(basePath: $basePath)
 
         // API guests get a 401 JSON response (there is no web "login" route to redirect to);
         // page requests are sent to the SPA's login screen.
-        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api', 'api/*') ? null : '/login');
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api', 'api/*') ? null : route('web.workspace', ['cabinet' => 'login'], absolute: false));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(fn (AccountSuspended $error) => (new MessageResource($error->getMessage()))

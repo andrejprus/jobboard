@@ -3,7 +3,6 @@ import { candidateRoutes } from '@/modules/candidate/routes'
 import { employerRoutes } from '@/modules/employer/routes'
 import { legalDocuments } from '@/modules/public/nav'
 import { discoveryRoots } from '@/modules/jobs/utils/discoveryRoutes'
-import { LEGACY_REDIRECTS } from '@/modules/audiences'
 
 // meta.requiresAuth: any logged-in user; meta.cabinet: only users of that cabinet ('admin' |
 // 'employer' | 'candidate', implies auth, set once on the cabinet's root route and inherited by
@@ -14,7 +13,17 @@ import { LEGACY_REDIRECTS } from '@/modules/audiences'
 // An old URL never renders: the guard sends the user to the equivalent page of their own cabinet.
 const LegacyRedirect = { name: 'LegacyRedirect', render: () => null };
 
-const legacyRoutes = LEGACY_REDIRECTS.map((entry) => ({
+// These records retain the original addresses of bookmarked pages.
+export const legacyRedirects = [
+    { name: 'profile', path: '/profile', to: { candidate: 'candidate.profile', employer: 'employer.company', admin: 'admin.settings' } },
+    { name: 'chat', path: '/chat', to: { candidate: 'candidate.messages', employer: 'employer.messages', admin: 'admin.dashboard' } },
+    { name: 'employer-dashboard', path: '/employer/dashboard', to: 'employer.jobs' },
+    { name: 'candidate-search', path: '/employer/search', to: 'employer.candidate-search' },
+    { name: 'job-create', path: '/jobs/create', to: 'employer.jobs.new' },
+    { name: 'candidate-match', path: '/jobs/:id/match', to: 'employer.jobs.matches' },
+];
+
+const legacyRoutes = legacyRedirects.map((entry) => ({
     path: entry.path,
     name: entry.name,
     component: LegacyRedirect,

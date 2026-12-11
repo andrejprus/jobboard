@@ -1,4 +1,5 @@
 <script setup>
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
 import { computed, ref } from 'vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -47,16 +48,14 @@ async function perform(operation) {
       <div class="space-y-3">
         <UiAlert v-if="!summary.enabled || !summary.configured" variant="warning" :message="t('seo_admin.indexing_unavailable')" />
         <dl class="flex flex-wrap gap-4">
-          <div v-for="(count, key) in summary.counts" :key="key">
-            <dt class="text-sm text-secondary">{{ t(`seo_admin.indexing_status.${key}`, key) }}</dt>
-            <dd class="font-semibold">{{ number(count) }}</dd>
-          </div>
-          <div>
-            <dt class="text-sm text-secondary">{{ t('seo_admin.daily_quota') }}</dt>
-            <dd class="font-semibold">{{ number(summary.daily_used) }} / {{ number(summary.daily_limit) }}</dd>
-          </div>
+          <UiDescriptionItem v-for="(count, key) in summary.counts" :key="key" icon="verification" :label="t(`seo_admin.indexing_status.${key}`, key)" term-class="text-sm text-secondary" value-class="font-semibold">
+              {{ number(count) }}
+          </UiDescriptionItem>
+          <UiDescriptionItem icon="statistics" :label="t('seo_admin.daily_quota')" term-class="text-sm text-secondary" value-class="font-semibold">
+              {{ number(summary.daily_used) }} / {{ number(summary.daily_limit) }}
+          </UiDescriptionItem>
         </dl>
-        <UiButton variant="secondary" :loading="pending === 'process'"
+        <UiButton icon="tasks" variant="secondary" :loading="pending === 'process'"
           :disabled="!!pending || !summary.enabled || !summary.configured" @click="perform('process')">
           {{ t('seo_admin.process_queue') }}
         </UiButton>
@@ -71,15 +70,14 @@ async function perform(operation) {
           <template v-if="provider.metrics">
             <p class="text-sm text-secondary">{{ provider.metrics.start_date }} – {{ provider.metrics.end_date }}</p>
             <dl class="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-              <div v-for="metric in ['clicks', 'impressions', 'ctr', 'position'].filter(key => provider.metrics[key] !== null)" :key="metric">
-                <dt class="text-secondary">{{ t(`seo_admin.metrics.${metric}`) }}</dt>
-                <dd class="font-semibold">{{ number(provider.metrics[metric], metric === 'ctr'
-                  ? { style: 'percent', maximumFractionDigits: 2 } : { maximumFractionDigits: 2 }) }}</dd>
-              </div>
+              <UiDescriptionItem v-for="metric in ['clicks', 'impressions', 'ctr', 'position'].filter(key => provider.metrics[key] !== null)" :key="metric" icon="statistics" :label="t(`seo_admin.metrics.${metric}`)" term-class="text-secondary" value-class="font-semibold">
+                  {{ number(provider.metrics[metric], metric === 'ctr'
+                  ? { style: 'percent', maximumFractionDigits: 2 } : { maximumFractionDigits: 2 }) }}
+              </UiDescriptionItem>
             </dl>
           </template>
         </div>
-        <UiButton variant="secondary" :loading="pending === 'providers'" :disabled="!!pending" @click="perform('providers')">
+        <UiButton icon="refresh" variant="secondary" :loading="pending === 'providers'" :disabled="!!pending" @click="perform('providers')">
           {{ t('seo_admin.refresh_provider_reports') }}
         </UiButton>
       </div>

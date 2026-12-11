@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiIcon from '@/components/icons/UiIcon.vue';
 import { ScreeningQuestionType } from '@/generated/enums';
 import { FormError, FormField, FormInput, FormMultiSelect, FormNumberInput, FormSelect, FormTextarea } from '@/components/forms';
 import { useLanguageStore } from '@/stores/language';
@@ -49,9 +50,9 @@ function questionErrors(id: string | number) {
 <template>
     <fieldset v-if="questions.length || errors.screening_answers?.length" :id="groupId" tabindex="-1" class="grid gap-3"
         :aria-describedby="errors.screening_answers?.length ? `${groupId}-error` : undefined">
-        <legend class="mb-2 font-semibold">{{ t('common.ui.screening-questions') }}</legend>
+        <legend class="mb-2 font-semibold"><UiIcon name="document" class="me-1" decorative /> {{ t('common.ui.screening-questions') }}</legend>
         <FormError v-if="errors.screening_answers?.length" :id="`${groupId}-error`" :messages="errors.screening_answers" />
-        <FormField v-for="(question, index) in questions" :id="`${groupId}-${index}`" :key="question.id" :label="question.label"
+        <FormField icon="category" v-for="(question, index) in questions" :id="`${groupId}-${index}`" :key="question.id" :label="question.label"
             :name="`screening_answers.${question.id}`" :error="questionErrors(question.id)" :required="question.required" :disabled="disabled">
             <component :is="controls[question.type] ?? FormInput" v-model="answers[question.id]" v-bind="options(question)" />
         </FormField>

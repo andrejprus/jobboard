@@ -19,6 +19,18 @@ final class SeoPlatformTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_home_uses_the_portal_name_in_social_metadata_and_structured_data(): void
+    {
+        $this->withoutVite();
+        config(['app.name' => 'Élan & Work']);
+        $response = $this->get('/?lang=en')->assertOk()
+            ->assertSee('<meta property="og:site_name" content="Élan &amp; Work"', false);
+        preg_match_all('~<script type="application/ld\+json">(.*?)</script>~s', $response->getContent(), $matches);
+        $graph = collect($matches[1])->flatMap(static fn (string $json) => json_decode($json, true, flags: JSON_THROW_ON_ERROR)['@graph'] ?? []);
+        $this->assertSame('Élan & Work', $graph->firstWhere('@type', 'Organization')['name']);
+        $this->assertSame('Élan & Work', $graph->firstWhere('@type', 'WebSite')['name']);
+    }
+
     public function test_seo_pagination_is_self_canonical_and_search_filters_are_excluded(): void
     {
         $this->withoutVite();
@@ -130,7 +142,11 @@ final class SeoPlatformTest extends TestCase
         $this->get($skillPath)->assertNotFound();
         $job = JobListing::factory()->published()->for($category)->create(['title' => 'Solar Energy Engineer']);
         $job->skills()->attach($skill->id);
-        $this->get($positionPath.'?lang=en')->assertOk()->assertSee($job->title)->assertSee('BreadcrumbList');
+        $response = $this->get($positionPath.'?lang=en')->assertOk()->assertSee($job->title);
+        preg_match_all('~<script type="application/ld\+json">(.*?)</script>~s', $response->getContent(), $matches);
+        $graph = collect($matches[1])->flatMap(static fn (string $json) => json_decode($json, true, flags: JSON_THROW_ON_ERROR)['@graph'] ?? []);
+        $breadcrumbs = $graph->firstWhere('@type', 'BreadcrumbList')['itemListElement'];
+        $this->assertSame(__('seo.pages.home_link', locale: 'en'), $breadcrumbs[0]['name']);
         $this->get($skillPath.'?lang=en')->assertOk()->assertSee($job->title)->assertSee('Analyze building energy');
         $this->get('/sitemaps/skills.xml')->assertOk()->assertSee($skillPath);
         $this->get('/sitemaps/positions.xml')->assertOk()->assertSee($positionPath);

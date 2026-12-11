@@ -1,5 +1,7 @@
 <script setup>
 import { computed } from 'vue';
+import UiIcon from '../icons/UiIcon.vue';
+import { fieldIcon } from './fieldIcons';
 import { fieldProps, useFormControl } from './formContext';
 
 defineOptions({ inheritAttrs: false });
@@ -38,6 +40,7 @@ function change(event) {
             :indeterminate.prop="indeterminate && !$props.switch" :aria-readonly="readonly || undefined"
             :value="value ?? (trueValue === true ? 'on' : trueValue)"
             @click="readonly && $event.preventDefault()" @change="change">
+        <UiIcon v-if="label || $slots.default || !control.labelId?.value" :name="icon ?? fieldIcon(control.name.value, 'confirm')" decorative />
         <span v-if="label || $slots.default"><slot>{{ label }}</slot></span>
     </label>
 </template>

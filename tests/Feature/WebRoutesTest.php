@@ -28,6 +28,26 @@ class WebRoutesTest extends TestCase
             ->assertSee('<title>'.e(config('app.name')).'</title>', false);
     }
 
+    public function test_routes_have_unique_names_and_keep_legacy_links_and_canonical_queries(): void
+    {
+        $routes = app('router')->getRoutes()->getRoutes();
+        $names = [];
+        foreach ($routes as $route) {
+            $name = $route->getName();
+            $this->assertNotEmpty($name, $route->uri());
+            $this->assertArrayNotHasKey($name, $names);
+            $names[$name] = true;
+        }
+
+        $this->assertSame('/api/jobs/42/apply', route('legacy.applications.store', ['id' => 42], absolute: false));
+        $this->assertSame('/job-categories/categories/42?lang=lt&page=2', route('web.discovery.taxonomy', [
+            'kind' => 'categories', 'entry' => 42, 'lang' => 'lt', 'page' => 2,
+        ], absolute: false));
+        $this->assertSame('/login?redirect=%2Fjobs%2Fdeveloper%3Faction%3Dapply', route('web.workspace', [
+            'cabinet' => 'login', 'redirect' => route('web.jobs.show', ['slug' => 'developer', 'action' => 'apply'], absolute: false),
+        ], absolute: false));
+    }
+
     public function test_known_spa_pages_keep_their_normal_entry_points(): void
     {
         foreach (['/login', '/register', '/profile', '/employer/dashboard', '/chat/12'] as $uri) {

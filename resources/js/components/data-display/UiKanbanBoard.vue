@@ -2,6 +2,7 @@
 import '../../../scss/components/_kanban.scss';
 import { useLanguageStore } from '@/stores/language';
 import { ref } from 'vue';
+import FormSelect from '../forms/FormSelect.vue';
 import UiBadge from './UiBadge.vue';
 import UiSkeleton from '../feedback/UiSkeleton.vue';
 
@@ -90,10 +91,11 @@ function targets(item, column) {
         <li v-for="item in itemsOf(column)" :key="item[itemKey]" class="ui-kanban-card"
           :draggable="draggable && targets(item, column).length > 0" @dragstart="dragStart($event, item, column)" @dragend="moving = null">
           <slot name="card" :item="item" :column="column">{{ itemName(item) }}</slot>
-          <select v-if="targets(item, column).length" class="ui-kanban-move" :aria-label="t('components.kanban.moveItem', undefined, { action: moveLabel ?? t('components.kanban.move'), item: itemName(item) })" value="" @change="choose($event, item, column)">
-            <option value="">{{ moveLabel ?? t('components.kanban.move') }}</option>
-            <option v-for="target in targets(item, column)" :key="keyOf(target)" :value="keyOf(target)">{{ labelOf(target) }}</option>
-          </select>
+          <FormSelect v-if="targets(item, column).length" icon="ats" class="ui-kanban-move" model-value="" :clearable="false"
+            :options="targets(item, column).map(target => ({ value: keyOf(target), label: labelOf(target) }))"
+            :placeholder="moveLabel ?? t('components.kanban.move')"
+            :aria-label="t('components.kanban.moveItem', undefined, { action: moveLabel ?? t('components.kanban.move'), item: itemName(item) })"
+            @change="choose($event, item, column)" />
         </li>
       </ul>
     </section>

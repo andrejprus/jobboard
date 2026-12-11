@@ -1,4 +1,5 @@
 <script setup>
+import UiForm from '@/components/forms/UiForm.vue';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { computed, ref } from 'vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
@@ -32,16 +33,16 @@ const selection = computed({
 
 <template>
   <div class="space-y-3">
-    <form class="flex flex-wrap items-end gap-3" @submit.prevent="emit('search', search.trim())">
-      <FormField class="min-w-0 flex-1 basis-52" :label="searchLabel" :disabled="disabled">
+    <UiForm class="flex flex-wrap items-end gap-3" @submit="emit('search', search.trim())">
+      <FormField icon="search" class="min-w-0 flex-1 basis-52" :label="searchLabel" :disabled="disabled">
         <FormSearchActions>
           <FormSearchInput v-model="search" maxlength="120" data-autofocus />
           <template #actions>
-            <UiButton type="submit" variant="secondary" :disabled="disabled">{{ submitLabel }}</UiButton>
+            <UiButton icon="confirm" type="submit" variant="secondary" :disabled="disabled">{{ submitLabel }}</UiButton>
           </template>
         </FormSearchActions>
       </FormField>
-    </form>
+    </UiForm>
     <AvatarMediaResults :loading="loading" :empty="!items.length" :empty-message="emptyMessage" :error="error"
       :error-state="errorState" :page="page" :last-page="lastPage" :disabled="disabled"
       @retry="emit('retry')" @page="emit('page', $event)">

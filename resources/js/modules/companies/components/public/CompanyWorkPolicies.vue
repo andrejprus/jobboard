@@ -1,4 +1,6 @@
 <script setup>
+import UiCard from '@/components/ui/UiCard.vue';
+import { fieldIcon } from '@/components/forms/fieldIcons';
 import { computed } from 'vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
@@ -23,11 +25,11 @@ const rows = computed(() => [
 </script>
 
 <template>
-    <section v-if="rows.length || career.length" class="ui-surface ui-section-flow p-4 sm:p-5">
+    <UiCard variant="surface" v-if="rows.length || career.length" class="ui-section-flow p-4 sm:p-5">
         <UiHeading as="h2" size="md">{{ t('company.public.workEnvironment') }}</UiHeading>
         <dl v-if="rows.length" class="grid gap-3 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-full">
             <div v-for="[field, value] in rows" :key="field" class="grid min-w-0 gap-1">
-                <dt class="text-sm text-secondary">{{ label(field) }}</dt>
+                <dt class="text-sm text-secondary"><UiIcon :name="fieldIcon(field)" class="me-1" decorative /> {{ label(field) }}</dt>
                 <dd class="whitespace-pre-line font-semibold wrap-anywhere">{{ value }}</dd>
             </div>
         </dl>
@@ -36,5 +38,5 @@ const rows = computed(() => [
                 <UiIcon name="confirm" class="text-success" />{{ label(field) }}
             </li>
         </ul>
-    </section>
+    </UiCard>
 </template>

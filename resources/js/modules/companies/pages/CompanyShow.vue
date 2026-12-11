@@ -1,4 +1,7 @@
 <script setup>
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
+import UiCard from '@/components/ui/UiCard.vue';
+import { fieldIcon } from '@/components/forms/fieldIcons';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { loadPublicCompany } from '@/modules/companies/api';
 import { computed, nextTick, ref, watch } from 'vue';
@@ -169,33 +172,27 @@ function go(page) {
     <template v-else-if="company">
       <CompanyBrandHeader :company="company" :website="website" @open-jobs="openJobs" />
       <UiTabs :items="sections" :model-value="activeTab" :label="label('sections')" @update:model-value="selectTab">
-        <template #tab="{ item }">
-          <span class="inline-flex items-center gap-2"><UiIcon :name="item.icon" aria-hidden="true" />{{ item.label }}</span>
-        </template>
         <template #overview>
           <section v-if="activeTab === 'overview'" class="grid min-w-0 gap-5 py-4">
             <div v-if="hasIntroduction || hasOverviewDetails"
               class="grid min-w-0 items-start gap-4 sm:gap-6" :class="{ 'lg:grid-cols-3': hasIntroduction && hasOverviewDetails }">
-              <section v-if="hasIntroduction" class="ui-surface ui-section-flow p-4 sm:p-6"
+              <UiCard variant="surface" v-if="hasIntroduction" class="ui-section-flow p-4 sm:p-6"
                 :class="{ 'lg:col-span-2': hasOverviewDetails }">
                 <UiHeading as="h2" size="md">{{ label('about') }}</UiHeading>
                 <RichTextContent v-if="company.description" :value="company.description_document ?? company.description" class="wrap-anywhere text-secondary" />
                 <p v-else class="whitespace-pre-line wrap-anywhere text-secondary">{{ profile.products_services }}</p>
-              </section>
-              <section v-if="hasOverviewDetails" class="ui-surface ui-section-flow p-4 sm:p-6">
+              </UiCard>
+              <UiCard variant="surface" v-if="hasOverviewDetails" class="ui-section-flow p-4 sm:p-6">
                 <UiHeading as="h2" size="md">{{ label('overview') }}</UiHeading>
                 <dl class="divide-y divide-subtle text-sm">
                   <div v-for="fact in overviewFacts" :key="fact.key" class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
-                    <dt class="text-secondary">{{ language.text(fact.key) }}</dt>
+                    <dt class="text-secondary"><UiIcon :name="fieldIcon(fact.key)" class="me-1" decorative /> {{ language.text(fact.key) }}</dt>
                     <dd class="font-semibold text-strong">{{ fact.value }}</dd>
                   </div>
-                  <div v-if="published.work_modes?.length" class="space-y-2 py-2">
-                    <dt class="text-secondary">{{ label('workEnvironment') }}</dt>
-                    <dd class="font-semibold">{{ published.work_modes.map((mode) => language.text('enums.work_mode.' + mode + '.label')).join(' · ') }}</dd>
-                  </div>
-                  <div v-if="localizedLanguages.length" class="space-y-2 py-2">
-                    <dt class="text-secondary">{{ language.text('company.editor.companyLanguages') }}</dt>
-                    <dd class="flex flex-wrap gap-x-3 gap-y-1 font-semibold text-strong">
+                  <UiDescriptionItem v-if="published.work_modes?.length" class="space-y-2 py-2" icon="jobs" :label="label('workEnvironment')" term-class="text-secondary" value-class="font-semibold">
+                      {{ published.work_modes.map((mode) => language.text('enums.work_mode.' + mode + '.label')).join(' · ') }}
+                  </UiDescriptionItem>
+                  <UiDescriptionItem v-if="localizedLanguages.length" class="space-y-2 py-2" icon="languages" :label="language.text('company.editor.companyLanguages')" term-class="text-secondary" value-class="flex flex-wrap gap-x-3 gap-y-1 font-semibold text-strong">
                       <div v-for="item in localizedLanguages" :key="item.code" class="space-y-1">
                         <UiFlagLabel :locale="item.code" :label="item.label" />
                         <p v-if="item.usage_context" class="text-sm text-secondary">
@@ -203,10 +200,9 @@ function go(page) {
                         </p>
                         <p v-if="item.description" class="text-sm text-secondary wrap-anywhere">{{ item.description }}</p>
                       </div>
-                    </dd>
-                  </div>
+                  </UiDescriptionItem>
                 </dl>
-              </section>
+              </UiCard>
             </div>
             <CompanyWorkPolicies :sections="published" />
             <CompanyCertificationsPanel v-if="published.certifications?.length" :certifications="published.certifications" />
@@ -241,13 +237,13 @@ function go(page) {
                 class="wrap-anywhere text-body text-secondary" />
             </div>
             <div v-if="narrativeFields.length" class="grid gap-4 sm:gap-5 md:grid-cols-2 md:[&>:last-child:nth-child(odd)]:col-span-full">
-              <section v-for="item in narrativeFields" :key="item.field" class="ui-surface ui-section-flow content-start p-4 sm:p-5">
+              <UiCard variant="surface" v-for="item in narrativeFields" :key="item.field" class="ui-section-flow content-start p-4 sm:p-5">
                 <UiHeading as="h3" size="sm" class="flex items-start gap-2">
                   <UiIcon :name="item.icon" size="navigation" class="shrink-0 text-primary" />
                   {{ label(`field.${item.field}`) }}
                 </UiHeading>
                 <RichTextContent :value="profile[`${item.field}_document`] ?? profile[item.field]" class="wrap-anywhere text-secondary" />
-              </section>
+              </UiCard>
             </div>
             <section v-if="officeGallery.length" class="ui-section-flow">
               <UiHeading as="h3" size="sm">{{ label('officePhotos') }}</UiHeading>
@@ -275,10 +271,10 @@ function go(page) {
             <CompanyCatalogPanel v-if="catalog.culture_attributes?.length" :heading="label('culture')"
               :entries="catalog.culture_attributes" icon="team" />
             <div v-if="cultureNarratives.length" class="grid gap-4 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-full">
-              <section v-for="field in cultureNarratives" :key="field" class="ui-surface ui-section-flow content-start p-4 sm:p-5">
+              <UiCard variant="surface" v-for="field in cultureNarratives" :key="field" class="ui-section-flow content-start p-4 sm:p-5">
                 <UiHeading as="h3" size="sm">{{ field === 'culture' ? label('field.culture') : language.text('company.manager.field.' + field) }}</UiHeading>
                 <RichTextContent :value="profile[field]" class="wrap-anywhere text-secondary" />
-              </section>
+              </UiCard>
             </div>
             <CompanyPublicTeam v-if="published.team?.length" :members="published.team" />
             <CompanyPublicTree v-if="published.departments?.length" :heading="label('departmentStructure')" :items="published.departments" />
@@ -294,10 +290,10 @@ function go(page) {
             <UiHeading as="h2" size="md">{{ label('gallery') }}</UiHeading>
             <MediaGallery :images="gallery" :title="label('gallery')" :synthetic="company.demonstration" />
             <ul v-if="galleryNotes.length" class="grid gap-3 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-full">
-              <li v-for="image in galleryNotes" :key="image.url" class="ui-surface ui-section-flow content-start p-4">
+              <UiCard variant="surface" as="li" v-for="image in galleryNotes" :key="image.url" class="ui-section-flow content-start p-4">
                 <UiHeading v-if="image.title" as="h3" size="sm">{{ image.title }}</UiHeading>
                 <p class="whitespace-pre-line text-secondary wrap-anywhere">{{ image.caption || image.description }}</p>
-              </li>
+              </UiCard>
             </ul>
           </section>
         </template>

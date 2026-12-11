@@ -15,7 +15,7 @@ return [
         'translation_manager' => ['label' => 'Übersetzungsmanager'],
     ],
     'application_method' => [
-        'internal' => ['label' => 'Über JobBoard bewerben'],
+        'internal' => ['label' => 'Über {appName} bewerben'],
         'external' => ['label' => 'Externe Bewerbungsseite'],
     ],
     'application_status' => [
@@ -29,7 +29,7 @@ return [
         'offer_accepted' => ['label' => 'Angebot angenommen'],
         'hired' => ['label' => 'Eingestellt'],
         'rejected' => ['label' => 'Abgelehnt'],
-        'closed' => ['label' => 'Stelle geschlossen'],
+        'closed' => ['label' => 'Bewerbung abgeschlossen'],
         'withdrawn' => ['label' => 'Zurückgezogen'],
     ],
     'cabinet' => [
@@ -57,7 +57,7 @@ return [
         'hired' => ['label' => 'Eingestellt'],
         'rejected' => ['label' => 'Abgelehnt'],
         'withdrawn' => ['label' => 'Zurückgezogen'],
-        'closed' => ['label' => 'Stelle geschlossen'],
+        'closed' => ['label' => 'Bewerbung abgeschlossen'],
     ],
     'candidate_search_mode' => [
         'keyword' => ['label' => 'Stichwörter'],
@@ -347,7 +347,7 @@ return [
         'active' => ['label' => 'Aktiv'],
         'draft' => ['label' => 'Entwurf'],
         'paused' => ['label' => 'Pausiert'],
-        'closed' => ['label' => 'geschlossen'],
+        'closed' => ['label' => 'Geschlossen'],
         'archived' => ['label' => 'Archiviert'],
         'expired' => ['label' => 'Abgelaufen'],
     ],
@@ -398,7 +398,7 @@ return [
     ],
     'job_status' => [
         'active' => ['label' => 'Aktiv'],
-        'closed' => ['label' => 'geschlossen'],
+        'closed' => ['label' => 'Geschlossen'],
     ],
     'language_proficiency' => [
         'a1' => ['label' => 'A1'],

@@ -13,6 +13,7 @@ const props = defineProps({
     loading: Boolean,
     loadingLabel: String,
     icon: String,
+    unstyled: Boolean,
     to: { type: [String, Object], default: undefined },
     href: { type: String, default: undefined },
 });
@@ -27,7 +28,7 @@ const attributes = computed(() => {
 </script>
 
 <template>
-  <component :is="element" v-bind="attributes" class="ui-button" :data-variant="variant" :data-size="size"
+  <component :is="element" v-bind="attributes" :class="unstyled ? undefined : 'ui-button'" :data-variant="unstyled ? undefined : variant" :data-size="unstyled ? undefined : size"
     :aria-busy="loading || undefined" @click="!inactive && emit('click', $event)">
     <UiSpinner v-if="loading" size="sm" :label="loadingLabel" />
     <slot v-else name="leading"><UiIcon v-if="icon" :name="icon" :size="size === 'sm' ? 'inline' : 'button'" /></slot>

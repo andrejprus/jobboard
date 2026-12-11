@@ -1,7 +1,7 @@
 {
   "privacy": [
     "Informativa sulla privacy",
-    "Questa informativa spiega come JobBoard usa i dati personali quando consulti offerte, crei un account, selezioni personale o contatti l’assistenza.",
+    "Questa informativa spiega come {appName} usa i dati personali quando consulti offerte, crei un account, selezioni personale o contatti l’assistenza.",
     ["Quali dati utilizziamo", "Riceviamo nome, contatti, impostazioni dell’account e le informazioni inserite in profili, curriculum, candidature, annunci, messaggi e richieste. Il sito genera anche registri di sessione, sicurezza e attività. Condividi dati di altre persone solo se ne hai il diritto."],
     ["Finalità e basi del trattamento", "Usiamo i dati per gestire account, pubblicare annunci, trasmettere candidature e messaggi, verificare gli indirizzi, rispondere alle richieste e contrastare gli abusi. Secondo il caso, il trattamento si basa sulla fornitura del servizio, sulla sicurezza, su obblighi di legge o sul consenso, ad esempio per comunicazioni facoltative."],
     ["Accessi e destinatari", "I visitatori vedono gli annunci pubblicati e le informazioni pubbliche dei profili. I datori di lavoro vedono le candidature ricevute. Gli altri accessi dipendono dalle impostazioni del candidato e dai permessi del datore. Il personale autorizzato e i fornitori tecnici possono trattare dati per erogare il servizio. La legge può imporne la comunicazione. I siti di candidatura esterni hanno informative proprie."],
@@ -9,23 +9,23 @@
     ["Scelte e diritti", "Puoi regolare la visibilità di profilo e CV e le comunicazioni facoltative. I candidati possono chiedere un’esportazione dei dati o la cancellazione dell’account dalle impostazioni sulla privacy. Se previsto dalla legge, puoi chiedere accesso, rettifica, cancellazione, limitazione o portabilità, opporti al trattamento, revocare il consenso e presentare un reclamo all’autorità di controllo. Nel modulo di contatto scegli Privacy."]
   ],
   "terms": [
-    "Regole d’uso di JobBoard",
-    "Usa JobBoard per cercare lavoro, pubblicare offerte e comunicare sulle candidature. Le regole valgono per visitatori, candidati e team di selezione.",
+    "Regole d’uso di {appName}",
+    "Usa {appName} per cercare lavoro, pubblicare offerte e comunicare sulle candidature. Le regole valgono per visitatori, candidati e team di selezione.",
     ["Account e accesso", "Fornisci dati esatti, usa un indirizzo email a cui hai accesso e proteggi le credenziali. Se rappresenti un datore di lavoro, usa l’account aziendale corretto e assegna ai colleghi i permessi necessari. Avvisa l’assistenza se sospetti un accesso altrui."],
     ["Offerte, candidature e contatti", "Pubblica posti reali e descrivi correttamente ruolo, datore di lavoro e modalità di candidatura. Aggiorna i dati e chiudi le posizioni coperte. Presenta candidature pertinenti e comunica con rispetto. Una candidatura non garantisce un colloquio, un’offerta o un’assunzione. Verifica il sito prima di candidarti all’esterno."],
     ["Contenuti e condotte vietate", "Condividi solo informazioni e file che hai diritto di usare. Sono vietati il furto d’identità, le offerte ingannevoli, le richieste di pagamento indebite, gli invii massivi non richiesti, le molestie e i tentativi di accesso a dati privati. Segnala contenuti sospetti dall’annuncio o tramite il modulo di contatto."],
-    ["Moderazione, account e versioni", "JobBoard può esaminare le segnalazioni e limitare contenuti o account per tutelare gli utenti e applicare le regole. Puoi contattare l’assistenza riguardo a una decisione. I candidati possono chiedere di cancellare l’account nelle impostazioni sulla privacy. Qui trovi la versione vigente. Alla registrazione viene salvata la versione accettata."]
+    ["Moderazione, account e versioni", "{appName} può esaminare le segnalazioni e limitare contenuti o account per tutelare gli utenti e applicare le regole. Puoi contattare l’assistenza riguardo a una decisione. I candidati possono chiedere di cancellare l’account nelle impostazioni sulla privacy. Qui trovi la versione vigente. Alla registrazione viene salvata la versione accettata."]
   ],
   "cookies": [
     "Impostazioni dei cookie",
-    "JobBoard usa cookie e memoria del browser per far funzionare il sito e conservare le tue scelte.",
+    "{appName} usa cookie e memoria del browser per far funzionare il sito e conservare le tue scelte.",
     ["Cookie di sessione e sicurezza", "Il cookie di sessione mantiene l’accesso e collega le richieste alla sessione. XSRF-TOKEN protegge i moduli e le modifiche all’account dalle richieste contraffatte. I cookie scadono secondo le impostazioni del sito. Bloccarli può impedire l’accesso o l’invio dei moduli."],
     ["Lingua e interfaccia", "Se la memorizzazione è attiva, il browser conserva la lingua per le visite successive. Altrimenti la lingua resta nella memoria di sessione della scheda in uso. Alcune tabelle dell’account ricordano la disposizione su questo dispositivo. Il comando qui sotto riguarda la lingua. Il cookie jobboard_locale_memory registra per un massimo di un anno che la memorizzazione è disattivata. Il cookie viene rimosso riattivandola. La chiave jobboard-locale salva il codice della lingua nel browser."],
-    ["File offline e cancellazione", "Se è disponibile la navigazione offline, il browser può conservare anteprime pubbliche delle offerte e file dell’applicazione. Puoi cancellarli insieme ai cookie e alle preferenze dalle impostazioni del browser. Potresti dover accedere di nuovo e ripristinare le preferenze locali. L’account JobBoard viene conservato."]
+    ["File offline e cancellazione", "Se è disponibile la navigazione offline, il browser può conservare anteprime pubbliche delle offerte e file dell’applicazione. Puoi cancellarli insieme ai cookie e alle preferenze dalle impostazioni del browser. Potresti dover accedere di nuovo e ripristinare le preferenze locali. L’account {appName} viene conservato."]
   ],
   "accessibility": [
     "Dichiarazione di accessibilità",
-    "JobBoard vuole rendere ricerca di lavoro, registrazione e selezione accessibili a persone con esigenze diverse. Il nostro lavoro si basa sulle WCAG 2.2 di livello AA.",
+    "{appName} vuole rendere ricerca di lavoro, registrazione e selezione accessibili a persone con esigenze diverse. Il nostro lavoro si basa sulle WCAG 2.2 di livello AA.",
     ["Uso del sito", "Puoi usare la tastiera, passare al contenuto principale, ingrandire il testo e cambiare lingua. I moduli presentano etichette e messaggi di errore. Offerte, pagine pubbliche e moduli si adattano agli schermi piccoli."],
     ["Verifiche e limiti noti", "Verifichiamo alcuni percorsi con strumenti automatici e con la tastiera. I risultati riguardano i percorsi verificati. Contenuti dei datori, documenti caricati, siti di candidatura esterni e alcune combinazioni di browser e tecnologie assistive possono presentare ostacoli."],
     ["Segnala un ostacolo o chiedi aiuto", "Scegli Accessibilità nel modulo di contatto. Indica pagina, azione desiderata e, se utile, browser o tecnologia assistiva. Non allegare password o documenti privati. Puoi chiedere aiuto per un’azione o informazioni in un formato alternativo."]

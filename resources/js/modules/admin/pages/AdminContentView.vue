@@ -1,4 +1,6 @@
 <script setup>
+import UiCard from '@/components/ui/UiCard.vue';
+import UiForm from '@/components/forms/UiForm.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import { localizationApi } from '@/api/localization';
@@ -197,13 +199,13 @@ const { text: uiText } = useLanguageStore();
     <PageHeader :title="faq ? uiText('navigation.footer.help') : copy.pages.content.title"
       :description="faq ? uiText('admin.faq.description') : copy.pages.content.description">
       <template #actions>
-        <UiButton v-if="faq" :to="{ name: 'faq' }" variant="secondary">{{ uiText('admin.faq.open') }}</UiButton>
-        <UiButton v-else @click="edit()">{{ uiText('admin.ui.new-content') }}</UiButton>
+        <UiButton icon="view" v-if="faq" :to="{ name: 'faq' }" variant="secondary">{{ uiText('admin.faq.open') }}</UiButton>
+        <UiButton icon="add" v-else @click="edit()">{{ uiText('admin.ui.new-content') }}</UiButton>
       </template>
     </PageHeader>
     <UiAlert v-if="saved" variant="success" :message="uiText('admin.content.saved')" announce />
-    <section v-if="faq" class="ui-surface grid gap-4 p-4 sm:p-5">
-      <FormField id="faq-language" :label="uiText('candidate.settings.language')" :disabled="busy" class="max-w-xs" required>
+    <UiCard variant="surface" v-if="faq" class="grid gap-4 p-4 sm:p-5">
+      <FormField icon="languages" id="faq-language" :label="uiText('candidate.settings.language')" :disabled="busy" class="max-w-xs" required>
         <FormSelect v-model="faqLocale" flag-kind="language" :options="faqLocales" />
       </FormField>
       <p v-if="loading" role="status" class="text-secondary">{{ uiText('common.ui.loading') }}</p>
@@ -218,9 +220,9 @@ const { text: uiText } = useLanguageStore();
           {{ formatDate(faqRevision.published_at, { dateStyle: 'medium' }, language.current) }}
         </time>
         <UiAlert v-if="error && !editing" variant="danger" :message="error" announce />
-        <UiButton class="justify-self-start" :loading="busy" :loading-label="uiText('components.loading')" @click="editFaq">{{ uiText('admin.faq.edit') }}</UiButton>
+        <UiButton icon="edit" class="justify-self-start" :loading="busy" :loading-label="uiText('components.loading')" @click="editFaq">{{ uiText('admin.faq.edit') }}</UiButton>
       </template>
-    </section>
+    </UiCard>
     <UiDataTable table-key="admin.content" v-else :columns="columns" :rows="data ?? []" :loading="loading" :error="resultError" :caption="uiText('admin.ui.public-content')"
       :page="meta?.current_page ?? 1" :last-page="meta?.last_page ?? 1" :total="meta?.total ?? null" @retry="load" @update:page="showPage">
       <template #cell-locale="{ value }"><UiFlagLabel :locale="value" :label="value" /></template>
@@ -229,7 +231,7 @@ const { text: uiText } = useLanguageStore();
     </UiDataTable>
     <UiModal v-model:open="editing" size="lg" :busy="busy" :close-label="uiText('common.ui.close')"
       :title="uiText(faq ? 'navigation.footer.help' : newContent ? 'admin.ui.new-content' : 'admin.ui.public-content')">
-      <form class="grid gap-4 sm:grid-cols-2" @submit.prevent="save">
+      <UiForm class="grid gap-4 sm:grid-cols-2" @submit="save">
         <FormErrorSummary :errors="fieldErrors" :field-ids="{ body_document: 'platform-content-body' }" focus-on-error class="sm:col-span-2" />
         <FormField v-if="!faq" id="platform-content-slug" name="slug" :label="uiText('admin.ui.slug')" :error="fieldErrors.slug" :readonly="!newContent || busy" required>
           <FormIdentifierInput v-model="form.slug" :source="form.title" :maxlength="80" pattern="[a-z0-9][a-z0-9\-]{0,79}" :data-autofocus="newContent ? '' : undefined" />
@@ -251,11 +253,11 @@ const { text: uiText } = useLanguageStore();
         <UiAlert v-if="error" variant="danger" :message="error" class="sm:col-span-2" announce />
         <div class="flex flex-wrap justify-end gap-2 sm:col-span-2">
           <UiButton icon="close" variant="secondary" :disabled="busy" @click="editing = false">{{ uiText('editor.cancel') }}</UiButton>
-          <UiButton type="submit" :loading="busy" :loading-label="uiText('components.loading')">{{ uiText('admin.ui.save-content') }}</UiButton>
-          <UiButton v-for="operation in actions" :key="operation" variant="secondary" :disabled="busy || dirty"
+          <UiButton icon="save" type="submit" :loading="busy" :loading-label="uiText('components.loading')">{{ uiText('admin.ui.save-content') }}</UiButton>
+          <UiButton icon="tasks" v-for="operation in actions" :key="operation" variant="secondary" :disabled="busy || dirty"
             @click="operation === TranslationTransition.Publish ? confirmation = true : move(operation)">{{ uiText(`enums.translation_transition.${operation}.label`) }}</UiButton>
         </div>
-      </form>
+      </UiForm>
       <section v-if="current" class="mt-5 space-y-3 border-t border-subtle pt-4">
         <details>
           <summary class="cursor-pointer font-semibold">{{ uiText('admin.content.history') }}</summary>
@@ -266,13 +268,13 @@ const { text: uiText } = useLanguageStore();
                 {{ formatDate(revision.created_at, { dateStyle: 'medium', timeStyle: 'short' }, language.current) }}
               </time>
               <UiButton icon="view" size="sm" variant="ghost" :disabled="busy" @click="preview = revision">{{ uiText('common.ui.preview') }}</UiButton>
-              <UiButton v-if="revision.version !== current.version && allowed(TranslationTransition.Restore)" size="sm" variant="secondary" :disabled="busy || dirty"
+              <UiButton icon="restore" v-if="revision.version !== current.version && allowed(TranslationTransition.Restore)" size="sm" variant="secondary" :disabled="busy || dirty"
                 @click="move(TranslationTransition.Restore, revision.version)">{{ uiText('admin.translations.restoreDraft') }}</UiButton>
             </li>
           </ul>
           <UiPagination :page="historyPage" :last-page="historyMeta?.last_page ?? 1" :disabled="busy" @update:page="(next) => run(() => loadHistory(next))" />
         </details>
-        <UiButton v-if="!faq" variant="ghost" :disabled="dirty || busy" @click="edit({ slug: form.slug }, true)">{{ uiText('admin.content.addTranslation') }}</UiButton>
+        <UiButton icon="add" v-if="!faq" variant="ghost" :disabled="dirty || busy" @click="edit({ slug: form.slug }, true)">{{ uiText('admin.content.addTranslation') }}</UiButton>
         <article v-if="preview" :lang="preview.locale" dir="auto" class="space-y-2 rounded-lg border border-subtle p-4">
           <UiHeading as="h3" size="sm">{{ preview.title }}</UiHeading>
           <RichTextContent :value="preview.body_document ?? preview.body" />

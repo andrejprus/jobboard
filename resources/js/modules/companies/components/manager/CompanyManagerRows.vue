@@ -1,4 +1,5 @@
 <script setup>
+import UiCard from '@/components/ui/UiCard.vue';
 import { computed } from 'vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
@@ -36,7 +37,7 @@ function removeRow(index) {
 <template>
     <div class="grid gap-4">
         <p v-if="!model.length" class="text-sm text-secondary">{{ t('company.manager.empty') }}</p>
-        <section v-for="(row, index) in model" :key="rowKeys[index]" class="ui-surface min-w-0 space-y-4 p-4">
+        <UiCard variant="surface" v-for="(row, index) in model" :key="rowKeys[index]" class="min-w-0 space-y-4 p-4">
             <header class="flex flex-wrap items-center justify-between gap-2">
                 <UiHeading as="h3" size="sm">{{ row.name || row.label || row.value || t(`company.manager.section.${section}`) }}</UiHeading>
                 <UiButton variant="secondary" icon="delete" size="sm" @click="removeRow(index)">{{ t('common.ui.remove') }}</UiButton>
@@ -44,7 +45,7 @@ function removeRow(index) {
             <CompanyManagerFields v-model="model[index]" :fields="fields" :options="{ ...options, parent_id: options.parent_id?.filter((item) => item.value !== row.id) }"
                 :errors="errors" :prefix="`${section}.${index}.`" />
             <slot :row="row" :index="index" />
-        </section>
+        </UiCard>
         <UiButton variant="secondary" icon="add" class="justify-self-start" :disabled="model.length >= limit" @click="addRow">
             {{ t('company.manager.add') }}
         </UiButton>

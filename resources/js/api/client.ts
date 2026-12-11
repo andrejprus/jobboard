@@ -1,3 +1,4 @@
+import * as apiRoutes from '@/generated/apiRoutes';
 import axios, { AxiosHeaders } from 'axios';
 import type { AxiosRequestConfig, AxiosResponse } from 'axios';
 import type { App } from 'vue';
@@ -11,7 +12,7 @@ export interface RequestOptions extends AxiosRequestConfig<unknown> {
 export type HttpResult<T> = Pick<AxiosResponse<T, unknown>, 'data' | 'status' | 'headers'>;
 type Adapter = AxiosRequestConfig['adapter'];
 const requestIdHeader = 'X-Request-ID';
-const csrfPath = '/sanctum/csrf-cookie';
+const csrfPath = apiRoutes.sanctumCsrfCookie();
 const safeMethods = new Set(['get', 'head', 'options']);
 const requestIds = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const guestAccountAction = /^\/v1\/auth\/(?:login|register(?:\/(?:candidate|employer))?|forgot-password|reset-password)$/;
@@ -82,7 +83,7 @@ function hasCsrfCookie() {
 function ensureCsrf(adapter?: Adapter) {
     if (!csrfRequest) {
         const requestScope = scope;
-        const pending = http.get<unknown>(csrfPath, { baseURL: '', adapter }).then((response) => {
+        const pending = http.get<unknown>(apiRoutes.sanctumCsrfCookie(), { baseURL: '', adapter }).then((response) => {
             if (requestScope === scope) csrfStale = false;
             return result(response);
         }).finally(() => {
@@ -96,7 +97,7 @@ function ensureCsrf(adapter?: Adapter) {
 function verifyAfterCsrfFailure(adapter?: Adapter) {
     if (principal === null || verifyingSession) return;
     const requestScope = scope;
-    verifyingSession = http.get('/user', { adapter }).then(() => undefined, (problem: unknown) => {
+    verifyingSession = http.get(apiRoutes.legacyAuthUser(), { adapter }).then(() => undefined, (problem: unknown) => {
         const error = asApiError(problem);
         if (error.status === 401 || error.code === 'account_suspended') expireSession(requestScope);
     }).finally(() => { verifyingSession = undefined; });
@@ -129,10 +130,10 @@ function requestError(error: unknown, url: string, context: number, adapter?: Ad
     if (context === scope) {
         if (problem.status === 419) {
             csrfStale = true;
-            if (url !== '/user') verifyAfterCsrfFailure(adapter);
+            if (url !== apiRoutes.legacyAuthUser()) verifyAfterCsrfFailure(adapter);
         }
         if ((problem.status === 401 || problem.code === 'account_suspended')
-            && url !== '/user' && !guestAccountAction.test(url)) expireSession(context);
+            && url !== apiRoutes.legacyAuthUser() && !guestAccountAction.test(url)) expireSession(context);
     }
     throw problem;
 }
@@ -165,8 +166,8 @@ async function get<T = unknown>(url: string, options: RequestOptions = {}): Prom
         }
     }
 
-    if (cache === false || freshPrivateReads.some((pattern) => pattern.test(address)) || address === csrfPath || address === '/user'
-        || address.startsWith('/v1/public/translations/') || address === '/v1/public/languages'
+    if (cache === false || freshPrivateReads.some((pattern) => pattern.test(address)) || address === csrfPath || address === apiRoutes.legacyAuthUser()
+        || address.startsWith('/v1/public/translations/') || address === apiRoutes.audiencePublicLanguagesIndex()
         || (config.responseType && config.responseType !== 'json')) return send(signal);
 
     const key = ['api', requestScope, revision, requestLocale, url, config.params ?? null, headers.toJSON()];

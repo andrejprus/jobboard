@@ -128,13 +128,14 @@ def collect_data(project, source, destination):
     return payload, excluded
 
 
-def render_merge_handler(body, token):
-    engine = (TOOLS / 'merge-release-data.php').read_text(encoding='utf-8').split('declare(strict_types=1);', 1)[1]
+def render_release_handler(body, token, migrate_only=False):
+    engine = '' if migrate_only else (TOOLS / 'merge-release-data.php').read_text(encoding='utf-8').split('declare(strict_types=1);', 1)[1]
     handler = (TOOLS / 'run-release-data.php').read_text(encoding='utf-8')
     replacements = {
         '__KEY_HASH__': sha256(token.encode()).hexdigest(), '__BODY_HASH__': sha256(body).hexdigest(),
         '__EXPIRES_AT__': str(int(time()) + 600), '__PAYLOAD_LIMIT__': str(MAX_PAYLOAD),
-        '__DATA_REGISTRY__': json.dumps(load_registry(), separators=(',', ':')), '/* __MERGE_ENGINE__ */': engine,
+        '__OPERATION__': 'migrate' if migrate_only else 'merge',
+        '__DATA_REGISTRY__': '{}' if migrate_only else json.dumps(load_registry(), separators=(',', ':')), '/* __MERGE_ENGINE__ */': engine,
     }
     for marker, value in replacements.items():
         handler = handler.replace(marker, value, 1)
@@ -142,10 +143,10 @@ def render_merge_handler(body, token):
     return handler
 
 
-def send_data(remote, url, body):
+def send_data(remote, url, body, *, migrate_only=False):
     token = token_hex(32)
     name = f'jobboard-stage-{uuid4().hex}.php'
-    handler = render_merge_handler(body, token)
+    handler = render_release_handler(body, token, migrate_only)
     remote.put_bytes(name, handler.encode())
     try:
         request = Request(f'{url}/{name}', method='POST', data=body,
@@ -159,6 +160,24 @@ def send_data(remote, url, body):
             if not str(error).startswith('550'):
                 raise
     return result
+
+
+def release_migrations(release):
+    names = sorted(path.stem for path in (release / 'jobboard/database/migrations').glob('*_*.php') if path.is_file())
+    if not names:
+        raise ValueError('В проверенном выпуске отсутствуют миграции.')
+    return len(names), sha256('\n'.join(names).encode()).hexdigest()
+
+
+def migrate_release(remote, url, inventory):
+    count, digest = inventory
+    body = json.dumps({'migration_digest': digest}).encode()
+    result = send_data(remote, url, body, migrate_only=True)
+    if not result.get('complete'):
+        raise ValueError('Сервер остановил миграции. Этап {}, код {}.'.format(result.get('phase'), result.get('issue')))
+    if result.get('migration_digest') != digest or result.get('applied_release_migrations') != count:
+        raise ValueError('Журнал применённых миграций не соответствует выпуску.')
+    print('Журнал применённых миграций сверен с выпуском.')
 
 
 def sync_data(remote, project, url, source):

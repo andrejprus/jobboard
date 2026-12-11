@@ -1,4 +1,5 @@
 <script setup>
+import { pagePath } from '../../../router/pagePath.ts';
 import { Cabinet } from '@/generated/enums';
 import { useLanguageStore } from '@/stores/language';
 import { computed, onMounted, ref } from 'vue';
@@ -56,14 +57,14 @@ const { text: t } = useLanguageStore();
       <p class="text-sm text-muted">{{ t('auth.checkEmail', undefined, { email: auth.user?.email ?? '' }) }}</p>
       <AuthFeedback />
       <UiAlert v-if="message" variant="success" :message="message" announce />
-      <UiButton type="button" :loading="sending" @click="resend">{{ sending ? t('common.sending') : t('auth.resend') }}</UiButton>
+      <UiButton icon="refresh" type="button" :loading="sending" @click="resend">{{ sending ? t('common.sending') : t('auth.resend') }}</UiButton>
     </template>
     <p v-else class="text-sm text-muted">{{ t('auth.signInDescription') }}</p>
-    <FormField v-if="auth.user?.email_verified_at && auth.user?.email" :label="t('common.email')" readonly>
+    <FormField icon="email" v-if="auth.user?.email_verified_at && auth.user?.email" :label="t('common.email')" readonly>
       <FormEmailInput :model-value="auth.user.email" verified />
     </FormField>
     <template #footer>
-      <RouterLink :to="auth.isAuthenticated ? next : '/login'" class="font-semibold text-primary hover:underline">{{ auth.isAuthenticated ? t('auth.continue') : t('auth.signIn') }}</RouterLink>
+      <RouterLink :to="auth.isAuthenticated ? next : pagePath('login')" class="font-semibold text-primary hover:underline">{{ auth.isAuthenticated ? t('auth.continue') : t('auth.signIn') }}</RouterLink>
     </template>
   </AuthPanel>
 </template>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiDescriptionItem from '@/components/data-display/UiDescriptionItem.vue';
+import UiForm from '@/components/forms/UiForm.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, defineAsyncComponent, nextTick, onMounted, onScopeDispose, ref, watch } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
@@ -67,9 +69,9 @@ const mayComment = computed(() => mayEdit.value || canApprove.value || canReject
 const allowSave = computed(() => mayEdit.value && value.value.trim() !== '' && !busy.value && dirty.value);
 const renderedPlaceholders = computed(() => [...new Set(record.value.source_text.match(/(?<![\w/]):[A-Za-z][\w-]*|\{[\w-]+\}/gu) ?? [])]);
 const views = computed(() => [
-    { id: 'edit', label: t('common.ui.edit') },
-    { id: 'history', label: t('admin.translations.history') },
-    ...(!props.adapter ? [{ id: 'compare', label: t('admin.translations.compareLanguages') }] : []),
+    { id: 'edit', icon: 'edit', label: t('common.ui.edit') },
+    { id: 'history', icon: 'history', label: t('admin.translations.history') },
+    ...(!props.adapter ? [{ id: 'compare', icon: 'comparison', label: t('admin.translations.compareLanguages') }] : []),
 ]);
 const statusLabel = (status: TranslationStatus) => t(`enums.translation_status.${status}.label`, status);
 const compareOptions = computed(() => [
@@ -226,18 +228,15 @@ watch(() => props.row, (row) => {
               <details v-if="!adapter" class="space-y-2 text-sm text-secondary" data-test="translation-usage">
                 <summary class="cursor-pointer font-medium">{{ t('admin.translations.sourceDetails') }}</summary>
                 <dl class="flex flex-wrap gap-3">
-                  <div>
-                    <dt>{{ t('admin.translations.sourceLanguage') }}</dt>
-                    <dd><bdi>{{ sourceLocale }}</bdi></dd>
-                  </div>
-                  <div v-if="record.message_format">
-                    <dt>{{ t('admin.translations.messageFormat') }}</dt>
-                    <dd><bdi>{{ record.message_format }}</bdi></dd>
-                  </div>
-                  <div v-if="record.namespace">
-                    <dt>{{ t('admin.translations.namespace') }}</dt>
-                    <dd><bdi>{{ record.namespace }}</bdi></dd>
-                  </div>
+                  <UiDescriptionItem icon="languages" :label="t('admin.translations.sourceLanguage')">
+                      <bdi>{{ sourceLocale }}</bdi>
+                  </UiDescriptionItem>
+                  <UiDescriptionItem v-if="record.message_format" icon="messages" :label="t('admin.translations.messageFormat')">
+                      <bdi>{{ record.message_format }}</bdi>
+                  </UiDescriptionItem>
+                  <UiDescriptionItem v-if="record.namespace" icon="settings" :label="t('admin.translations.namespace')">
+                      <bdi>{{ record.namespace }}</bdi>
+                  </UiDescriptionItem>
                 </dl>
                 <p class="font-medium">{{ t('admin.translations.usageLocations') }}</p>
                 <ul v-if="record.usage_locations?.length" class="space-y-1">
@@ -249,7 +248,7 @@ watch(() => props.row, (row) => {
                 <p v-else>{{ t('admin.translations.noUsageLocations') }}</p>
               </details>
             </section>
-            <form class="space-y-4" @submit.prevent="save()">
+            <UiForm class="space-y-4" @submit="save()">
               <FormErrorSummary :errors="errors" focus-on-error />
               <FormField id="translation-text" name="text" :label="t('admin.translations.target')" :error="errors.text" :disabled="busy" :readonly="!mayEdit"
                 data-test="translation-text-group">
@@ -268,14 +267,14 @@ watch(() => props.row, (row) => {
                 <FormTextarea v-model="comment" rows="2" maxlength="2000" dir="auto" />
               </FormField>
               <div v-if="mayEdit" class="flex flex-wrap gap-2">
-                <UiButton type="submit" :disabled="!allowSave" data-test="translation-save">
+                <UiButton icon="save" type="submit" :disabled="!allowSave" data-test="translation-save">
                   {{ t('offers.save') }}
                 </UiButton>
-                <UiButton v-if="!adapter" variant="secondary" :disabled="!allowSave" aria-keyshortcuts="Control+Shift+S Meta+Shift+S" @click="save(true)">
+                <UiButton icon="save" v-if="!adapter" variant="secondary" :disabled="!allowSave" aria-keyshortcuts="Control+Shift+S Meta+Shift+S" @click="save(true)">
                   {{ t('admin.translations.saveNext') }}
                 </UiButton>
               </div>
-            </form>
+            </UiForm>
             <p v-if="dirty" class="text-sm text-warning" role="status">{{ t('admin.translations.unsaved') }}</p>
             <section v-if="!adapter" v-show="suggestionsOpen" id="translation-suggestions">
                 <TranslationSuggestions v-if="suggestionsOpen" :row="record" :editable="mayEdit" :busy="busy" @use="replaceDraftText" @insert="insertTerm" />
@@ -283,7 +282,7 @@ watch(() => props.row, (row) => {
             <section v-if="value.trim()" class="space-y-2 rounded-lg border border-subtle bg-canvas p-4">
               <UiHeading as="h3" size="sm">{{ t('common.ui.preview') }}</UiHeading>
               <p :lang="record.locale" dir="auto" class="whitespace-pre-wrap wrap-anywhere">{{ value }}</p>
-              <UiButton variant="secondary" :aria-expanded="previewOpen" aria-controls="translation-context-preview"
+              <UiButton icon="view" variant="secondary" :aria-expanded="previewOpen" aria-controls="translation-context-preview"
                 data-test="translation-preview-open" @click="previewOpen = !previewOpen">
                 {{ t('admin.translations.previewContext') }}
               </UiButton>
@@ -326,7 +325,7 @@ watch(() => props.row, (row) => {
                   </div>
                 </div>
                 <p v-if="revision.comment" class="text-sm text-secondary wrap-anywhere">{{ revision.comment }}</p>
-                <UiButton v-if="canRestore && revision.revision !== record.revision && revision.text"
+                <UiButton icon="restore" v-if="canRestore && revision.revision !== record.revision && revision.text"
                   variant="secondary" :disabled="changedText || busy" @click="transition(TranslationTransition.Restore, revision.revision)">
                   {{ t('admin.translations.restoreDraft') }}
                 </UiButton>
@@ -337,7 +336,7 @@ watch(() => props.row, (row) => {
         </template>
         <template #compare>
           <div class="space-y-4">
-            <FormField id="translation-compare-locale" :label="t('admin.translations.chooseLanguage')">
+            <FormField icon="languages" id="translation-compare-locale" :label="t('admin.translations.chooseLanguage')">
               <FormSelect v-model="comparisonLocale" flag-kind="language" :options="compareOptions" />
             </FormField>
             <StateBlock v-if="comparisonLocale && comparison.isPending.value" state="loading" />
@@ -353,19 +352,19 @@ watch(() => props.row, (row) => {
     </div>
     <template #footer>
       <UiButton icon="close" variant="secondary" :disabled="busy" @click="requestClose">{{ t('components.dialog.close') }}</UiButton>
-      <UiButton v-if="canReview" variant="secondary" :disabled="changedText || busy" data-test="translation-review" @click="transition(TranslationTransition.Review)">
+      <UiButton icon="tasks" v-if="canReview" variant="secondary" :disabled="changedText || busy" data-test="translation-review" @click="transition(TranslationTransition.Review)">
         {{ t('admin.translations.requestReview') }}
       </UiButton>
-      <UiButton v-if="canReject" variant="secondary" :disabled="changedText || busy" data-test="translation-reject" @click="transition(TranslationTransition.Reject)">
+      <UiButton icon="reject" v-if="canReject" variant="secondary" :disabled="changedText || busy" data-test="translation-reject" @click="transition(TranslationTransition.Reject)">
         {{ t('admin.ui.reject') }}
       </UiButton>
-      <UiButton v-if="canApprove" :disabled="changedText || busy" data-test="translation-approve" @click="transition(TranslationTransition.Approve)">
+      <UiButton icon="confirm" v-if="canApprove" :disabled="changedText || busy" data-test="translation-approve" @click="transition(TranslationTransition.Approve)">
         {{ t('admin.ui.approve') }}
       </UiButton>
-      <UiButton v-if="canPublish" :disabled="changedText || busy" data-test="translation-publish" @click="confirmation = TranslationTransition.Publish">
+      <UiButton icon="send" v-if="canPublish" :disabled="changedText || busy" data-test="translation-publish" @click="confirmation = TranslationTransition.Publish">
         {{ t('admin.translations.publish') }}
       </UiButton>
-      <UiButton v-if="canReset" variant="secondary" :disabled="changedText || busy" @click="confirmation = TranslationTransition.Reset">
+      <UiButton icon="restore" v-if="canReset" variant="secondary" :disabled="changedText || busy" @click="confirmation = TranslationTransition.Reset">
         {{ t('admin.translations.reset') }}
       </UiButton>
     </template>

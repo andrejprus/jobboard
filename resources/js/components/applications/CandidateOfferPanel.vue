@@ -52,15 +52,15 @@ function reload() {
     <div class="mt-3 space-y-3">
         <UiAlert v-if="notice" variant="success" :message="notice" announce />
         <UiAlert v-if="failure" variant="danger" :message="failure" announce>
-            <template #actions><UiButton variant="secondary" @click="reload">{{ label('refresh') }}</UiButton></template>
+            <template #actions><UiButton icon="refresh" variant="secondary" @click="reload">{{ label('refresh') }}</UiButton></template>
         </UiAlert>
         <UiSpinner v-if="busy" :label="label('loading')" />
         <UiErrorState v-else-if="error" :message="label('loadError')" :action-label="label('refresh')" @retry="reload" />
         <OfferVersions v-else-if="data" :offers="data" :meta="meta" :busy="saving" @page="refresh">
             <template #actions="{ offer }">
                 <div v-if="offer.status === OfferStatus.Sent && meta.can_respond" class="flex flex-wrap gap-2">
-                    <UiButton :disabled="saving" @click="pending = { offer, response: OfferResponse.Accept }">{{ label('action.accept') }}</UiButton>
-                    <UiButton variant="secondary" :disabled="saving" @click="pending = { offer, response: OfferResponse.Decline }">{{ label('action.decline') }}</UiButton>
+                    <UiButton icon="confirm" :disabled="saving" @click="pending = { offer, response: OfferResponse.Accept }">{{ label('action.accept') }}</UiButton>
+                    <UiButton icon="reject" variant="secondary" :disabled="saving" @click="pending = { offer, response: OfferResponse.Decline }">{{ label('action.decline') }}</UiButton>
                 </div>
             </template>
         </OfferVersions>

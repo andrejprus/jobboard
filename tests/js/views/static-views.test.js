@@ -28,14 +28,14 @@ describe('ContactView', () => {
         await wrapper.find('#contact-name').setValue('Sam');
         await wrapper.find('#contact-email').setValue('sam@example.com');
         await wrapper.find('select[name="category"]').setValue('general');
-        await wrapper.find('#contact-subject').setValue('Question about JobBoard');
+        await wrapper.find('#contact-subject').setValue('Question about Portal Fixture');
         await wrapper.find('#contact-message').setValue('Hello there');
         await wrapper.find('input[type="checkbox"][name="privacy_accepted"]').setValue(true);
         await wrapper.find('form').trigger('submit');
 
         expect(api.post).toHaveBeenCalledWith('/v1/public/contact', {
             form_version: 2, name: 'Sam', email: 'sam@example.com', message: 'Hello there',
-            category: 'general', subject: 'Question about JobBoard', privacy_accepted: true, contact_website: '',
+            category: 'general', subject: 'Question about Portal Fixture', privacy_accepted: true, contact_website: '',
         }, {
             signal: expect.any(AbortSignal),
         });
@@ -43,7 +43,7 @@ describe('ContactView', () => {
         expect(wrapper.text()).not.toContain('Thank you');
         pending.resolve({ data: { data: { received: true } }, status: 201 });
         await flushPromises();
-        expect(wrapper.get('[role="status"]').text()).toContain('The JobBoard team has received your message.');
+        expect(wrapper.get('[role="status"]').text()).toContain('The Portal Fixture team has received your message.');
         expect(wrapper.find('form').exists()).toBe(false);
 
         await wrapper.find('button').trigger('click');

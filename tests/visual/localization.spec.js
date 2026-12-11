@@ -1,34 +1,31 @@
+import { geographyCountries } from '../../resources/js/generated/apiRoutes';
+import { fixtures, mount } from './fixtures';
 import { expect, test } from '@playwright/test';
 
 const overlays = {
-    'ui-command-palette--default': ['Search workspace', 'dialog'],
-    'ui-confirm-dialog--default': ['Delete vacancy', 'alertdialog'],
-    'ui-drawer--default': ['Open candidate details', 'dialog'],
-    'ui-dropdown--default': ['Vacancy actions', 'menu'],
-    'ui-modal--default': ['View interview details', 'dialog'],
-    'ui-popover--default': ['Salary details', null],
-    'ui-sheet--default': ['View interview invitation', 'dialog'],
-    'ui-tooltip--default': ['About recruiter notes', 'tooltip'],
+    'commands': ['Search workspace', 'dialog'],
+    'confirmation': ['Delete vacancy', 'alertdialog'],
+    'drawer': ['Open candidate details', 'dialog'],
+    'dropdown': ['Vacancy actions', 'menu'],
+    'modal': ['View interview details', 'dialog'],
+    'popover': ['Salary details', null],
+    'sheet': ['View interview invitation', 'dialog'],
+    'tooltip': ['About recruiter notes', 'tooltip'],
 };
 
 for (const direction of ['ltr', 'rtl']) for (const extension of [30, 50, 100]) {
-    test(`component stories fit 320px with ${extension}% longer ${direction} labels`, async ({ page, request }) => {
+    test(`components fit 320px with ${extension}% longer ${direction} labels`, async ({ page }) => {
         test.setTimeout(180_000);
         await page.setViewportSize({ width: 320, height: 640 });
-        const response = await request.get('/index.json');
-        expect(response.ok()).toBe(true);
-        const index = await response.json();
-        const components = new Map();
-        for (const story of Object.values(index.entries).filter(({ type }) => type === 'story')) {
-            if (!components.has(story.title) || story.name === 'Default') components.set(story.title, story);
-        }
-        expect(components.size).toBeGreaterThan(0);
+        await page.route((url) => url.pathname.endsWith(geographyCountries()), (route) => route.fulfill({
+            json: { data: [{ code: 'LT', name: 'Lithuania' }], meta: { last_page: 1 } },
+        }));
 
         let expanded = 0;
         const overflow = [];
-        for (const { id, title } of components.values()) {
-            await page.goto(`/iframe.html?id=${id}&viewMode=story`);
-            await expect(page.locator('#storybook-root > *').first(), `Story ${id} renders`).toBeAttached();
+        for (const id of Object.keys(fixtures)) {
+            await mount(page, id);
+            await expect(page.locator('#fixture > section > *').first(), `Component ${id} renders`).toBeAttached();
             await page.locator('html').evaluate((root, dir) => {
                 root.dir = dir;
                 root.lang = dir === 'rtl' ? 'ar' : 'en';
@@ -42,7 +39,7 @@ for (const direction of ['ltr', 'rtl']) for (const extension of [30, 50, 100]) {
             }
             const result = await page.evaluate(async ({ dir, extraPercent }) => {
                 await document.fonts.ready;
-                const textRoot = document.querySelector('#storybook-root');
+                const textRoot = document.querySelector('#fixture');
                 const portals = [...document.querySelectorAll('[role=dialog], [role=alertdialog]')]
                     .filter((element) => !textRoot.contains(element));
                 const expand = (value) => {
@@ -67,7 +64,7 @@ for (const direction of ['ltr', 'rtl']) for (const extension of [30, 50, 100]) {
                         const length = [...node.data.trim()].length;
                         const minimum = length + Math.ceil(length * extraPercent / 100);
                         if ([...padded.trim()].length < minimum) {
-                            throw new Error(`Story text expansion is below ${extraPercent}%.`);
+                            throw new Error(`Text expansion is below ${extraPercent}%.`);
                         }
                         node.data = padded;
                         count++;
@@ -83,7 +80,7 @@ for (const direction of ['ltr', 'rtl']) for (const extension of [30, 50, 100]) {
                 return { count, overflow: scrollWidth - clientWidth };
             }, { dir: direction, extraPercent: extension });
             expanded += result.count;
-            if (result.overflow > 0) overflow.push({ title, pixels: result.overflow });
+            if (result.overflow > 0) overflow.push({ component: id, pixels: result.overflow });
         }
 
         expect(expanded).toBeGreaterThan(0);
@@ -92,7 +89,7 @@ for (const direction of ['ltr', 'rtl']) for (const extension of [30, 50, 100]) {
 }
 
 test('calendar arrow keys follow the visible RTL column order', async ({ page }) => {
-    await page.goto('/iframe.html?id=ui-calendar--default&viewMode=story');
+    await mount(page, 'calendar');
     const monday = page.locator('.ui-calendar-day[data-date="2026-05-18"]');
     await expect(monday).toBeVisible();
     await page.locator('html').evaluate((root) => { root.dir = 'rtl'; });

@@ -349,6 +349,14 @@ foreach (sourceFiles($root.'/resources/views') as $path) {
         static fn (array $match): string => preg_replace('/[^\r\n]/', ' ', $match[0]),
         $contents,
     );
+    // A quoted Blade component attribute may contain PHP arrows. Only the tag's final > starts visible text.
+    $markup = preg_replace_callback(
+        <<<'REGEX'
+~<[a-zA-Z][\w:.-]*(?:[^<>"']++|"[^"]*"|'[^']*')*>~s
+REGEX,
+        static fn (array $match): string => substr(str_replace('>', ' ', $match[0]), 0, -1).'>',
+        $markup,
+    );
     preg_match_all('/>([^<{}@]*\p{L}{2}[^<{}@]*)</u', $markup, $matches, PREG_OFFSET_CAPTURE);
     foreach ($matches[1] as [$value, $offset]) {
         $line = substr_count(substr($contents, 0, $offset), "\n") + 1;

@@ -10,7 +10,7 @@ for (const gone of ['backend', 'frontend']) {
 const required = [
     'artisan', 'composer.json', 'package.json', 'vite.config.js', 'vitest.config.js',
     'resources/js/app.js', 'resources/js/App.vue', 'resources/views/app.blade.php',
-    'resources/css/app.css', 'resources/scss/app.scss', 'routes/api.php', 'routes/web.php',
+    'resources/scss/app.scss', 'routes/api.php', 'routes/web.php',
     'app/Http/Controllers/Jobs', 'database/migrations', 'tests/Feature', 'tests/js',
 ];
 for (const rel of required) assert(fs.existsSync(path.join(ROOT, rel)), `missing ${rel}`);

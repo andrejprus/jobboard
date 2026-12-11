@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiCard from '@/components/ui/UiCard.vue';
 import { computed, onMounted, ref, watch } from 'vue';
 import UiAccordion from '@/components/ui/UiAccordion.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
@@ -78,9 +79,9 @@ onMounted(() => document.getElementById('faq-title')?.focus({ preventScroll: tru
     </div>
 
     <div class="grid items-start gap-5 lg:grid-cols-3 lg:gap-6">
-      <section class="ui-surface grid min-w-0 gap-4 p-4 sm:p-5 lg:col-span-2" aria-labelledby="faq-questions">
+      <UiCard variant="surface" class="grid min-w-0 gap-4 p-4 sm:p-5 lg:col-span-2" aria-labelledby="faq-questions">
         <UiHeading as="h2" id="faq-questions" class="sr-only">{{ t('public.faq.questions') }}</UiHeading>
-        <FormField v-if="questions?.length" id="faq-query" :label="t('public.faq.search')">
+        <FormField icon="search" v-if="questions?.length" id="faq-query" :label="t('public.faq.search')">
           <FormSearchInput v-model="query" />
         </FormField>
         <UiAccordion v-if="matches?.length" v-model="expanded" :items="matches" :lang="entry?.locale" multiple class="whitespace-pre-line wrap-anywhere">
@@ -91,7 +92,7 @@ onMounted(() => document.getElementById('faq-title')?.focus({ preventScroll: tru
         </UiAccordion>
         <p v-else-if="questions?.length" role="status" class="text-secondary">{{ t('public.faq.empty') }}</p>
         <RichTextContent v-else-if="entry" :value="entry.body_document ?? entry.body" :lang="entry.locale" class="wrap-anywhere" />
-      </section>
+      </UiCard>
       <aside class="ui-section-flow rounded-lg border border-subtle bg-surface-muted p-4 sm:p-5" aria-labelledby="faq-contact">
         <div class="flex items-start gap-2">
           <UiIcon name="email" size="navigation" class="text-primary" />

@@ -226,10 +226,7 @@
 .ui-container[data-padded='true'] { padding-inline: clamp(var(--ui-space-4), 4vw, var(--ui-space-8)); }
 .ui-container[data-size='page'] { max-inline-size: var(--ui-container-page); }
 .ui-container[data-size='page'][data-padded='true'] {
-  padding-inline: var(--ui-space-3);
-
-  @media (min-width: 40rem) { padding-inline: var(--ui-space-6); }
-  @media (min-width: 64rem) { padding-inline: var(--ui-space-8); }
+  @include ui.page-gutters;
 }
 .ui-stack {
   min-inline-size: 0;

@@ -1,11 +1,12 @@
 <script setup>
+import { pagePath } from '../../router/pagePath.ts';
+import UiButton from '@/components/ui/UiButton.vue';
 import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, provide, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import CompanySelect from '@/components/navigation/CompanySelect.vue';
 import WorkspaceAccountMenu from '@/components/navigation/WorkspaceAccountMenu.vue';
 import WorkspaceNavigation from '@/components/navigation/WorkspaceNavigation.vue';
-import WorkspaceNavigationSearch from '@/components/navigation/WorkspaceNavigationSearch.vue';
 import { workspaceLinks } from '@/components/navigation/workspaceLinks';
 import NotificationBell from '@/components/notifications/NotificationBell.vue';
 import UiDrawer from '@/components/overlays/UiDrawer.vue';
@@ -60,7 +61,7 @@ onUnmounted(() => {
 });
 
 function selectCompany(id) {
-    if (companies.value.some((company) => company.id === id)) router.push({ path: '/employer', query: { company_id: id } });
+    if (companies.value.some((company) => company.id === id)) router.push({ path: pagePath('employer.dashboard'), query: { company_id: id } });
 }
 async function followMobileLink() {
     panelOpen.value = false;
@@ -72,7 +73,7 @@ async function followMobileLink() {
 watch(() => route.fullPath, () => { panelOpen.value = false; });
 
 function isNavigationActive(path, item) {
-    if (item.id === 'candidates') return path === item.to || path.startsWith('/employer/applications/');
+    if (item.id === 'candidates') return path === item.to || route.name === 'employer.applications.show';
     return pathIsActive(path, item.to, item);
 }
 </script>
@@ -80,8 +81,8 @@ function isNavigationActive(path, item) {
 <template>
   <WorkspaceLayout audience="employer" :labels="copy.layout">
     <template #navigation-toggle>
-      <button
-        ref="panelToggle"
+      <UiButton unstyled
+        :ref="el => { panelToggle = el && '$el' in el ? el.$el : null }"
         type="button"
         class="workspace-action rounded p-2 lg:hidden"
         :aria-label="panelOpen ? language.text('navigation.close', copy.layout.closeNav) : language.text('navigation.open', copy.layout.openNav)"
@@ -91,10 +92,10 @@ function isNavigationActive(path, item) {
         @click="panelOpen = true"
       >
         <UiIcon :name="panelOpen ? 'close' : 'menu'" size="primary" />
-      </button>
+      </UiButton>
     </template>
     <template #toolbar>
-      <RouterLink v-slot="{ href, navigate }" :to="companyRoute('/employer')" custom>
+      <RouterLink v-slot="{ href, navigate }" :to="companyRoute(pagePath('employer.dashboard'))" custom>
         <a :href="href" class="employer-topbar__brand workspace-brand hidden items-center gap-2 sm:inline-flex" @click="navigate">
           <UiIcon name="jobs" size="navigation" /><span>{{ copy.layout.brand }}</span>
         </a>
@@ -132,8 +133,7 @@ function isNavigationActive(path, item) {
       </div>
     </template>
     <template #sidebar="{ collapsed }">
-      <WorkspaceNavigationSearch :sections="sections" :destination="companyRoute" :mobile-target="mobileCommandTarget" class="mx-2 mt-2" />
-      <WorkspaceNavigation :sections="sections" :label="language.text('navigation.employerArea', copy.layout.navLabel)"
+      <WorkspaceNavigation searchable :mobile-target="mobileCommandTarget" :sections="sections" :label="language.text('navigation.employerArea', copy.layout.navLabel)"
         :destination="companyRoute" :active="isNavigationActive" messages-item="inbox" :unread-messages="indicators.messages.value"
         :collapsed="collapsed" back-to-site class="px-2 py-4" />
     </template>

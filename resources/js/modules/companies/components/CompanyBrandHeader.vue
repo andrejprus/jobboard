@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiCard from '@/components/ui/UiCard.vue';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import { computed } from 'vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
@@ -42,7 +43,7 @@ const openings = computed(() => formatNumber(props.company.jobs_count, {}, langu
 </script>
 
 <template>
-    <header class="ui-surface min-w-0 overflow-hidden" data-test="company-brand-header">
+    <UiCard variant="surface" as="header" class="min-w-0 overflow-hidden" data-test="company-brand-header">
         <div class="grid min-w-0" :class="{ 'lg:grid-cols-5': cover }">
             <div class="grid min-w-0 content-center gap-4 p-4 sm:gap-5 sm:p-6 lg:p-8" :class="{ 'lg:col-span-3': cover }">
                 <div class="flex min-w-0 items-center gap-3 sm:gap-4">
@@ -88,5 +89,5 @@ const openings = computed(() => formatNumber(props.company.jobs_count, {}, langu
                 <dd class="font-semibold text-strong tabular-nums">{{ openings }}</dd>
             </div>
         </dl>
-    </header>
+    </UiCard>
 </template>

@@ -58,6 +58,20 @@ describe('shared form controls', () => {
         expect(wrapper.get('[role=alert]').text()).toBe('Use a different email.');
     });
 
+    it('uses the field purpose for the label and a standalone control without repeating the icon', async () => {
+        const name = ref('hr_email');
+        const wrapper = mount(defineComponent({
+            setup: () => () => h(forms.FormField, { name: name.value, label: 'Contact' }, () => h(forms.FormInput)),
+        }));
+        expect(wrapper.get('label .tabler-icon-mail').attributes('aria-hidden')).toBe('true');
+        expect(wrapper.findAll('.ui-icon')).toHaveLength(1);
+        name.value = 'phone';
+        await nextTick();
+        expect(wrapper.get('label .tabler-icon-phone').attributes('aria-hidden')).toBe('true');
+        const select = mount(forms.FormSelect, { props: { icon: 'location', options: ['A'], modelValue: '' } });
+        expect(select.get('.form-affix .tabler-icon-map-pin').attributes('aria-hidden')).toBe('true');
+    });
+
     it('keeps select values typed and readonly values in native form submissions', async () => {
         const options = [{ value: 7, label: 'Editor' }, { value: 8, label: 'Manager' }];
         const { wrapper, value } = await modelView(forms.FormSelect, 7, { name: 'role', options });

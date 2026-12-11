@@ -2,7 +2,7 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import vue from '@vitejs/plugin-vue';
-import tailwindcss from '@tailwindcss/vite';
+import { pwaStyles } from './tools/assets/pwa-styles.mjs';
 import { tablerCatalogPlugin } from './tools/icons/vite-plugin.mjs';
 import { countryFlagAssets } from './tools/assets/country-flags.mjs';
 
@@ -11,7 +11,7 @@ export default defineConfig(async ({ mode }) => ({
         tablerCatalogPlugin(),
         countryFlagAssets(),
         laravel({
-            input: ['resources/css/app.css', 'resources/scss/app.scss', 'resources/js/app.js'],
+            input: ['resources/scss/app.scss', 'resources/js/app.js'],
             refresh: true,
         }),
         vue({
@@ -22,7 +22,7 @@ export default defineConfig(async ({ mode }) => ({
                 },
             },
         }),
-        tailwindcss(),
+        pwaStyles(),
         ...(mode === 'analyze' ? [
             (await import('rollup-plugin-visualizer')).visualizer({
                 filename: 'build-analysis/stats.html',

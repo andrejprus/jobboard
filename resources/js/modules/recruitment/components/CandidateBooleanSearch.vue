@@ -23,7 +23,7 @@ function useExample() {
 
 <template>
   <div class="grid min-w-0 items-start gap-3 md:grid-cols-3">
-    <FormField id="candidate-search-mode" :label="t('candidate.search.modeLabel')" :error="modeError">
+    <FormField icon="settings" id="candidate-search-mode" :label="t('candidate.search.modeLabel')" :error="modeError">
       <FormSelect v-model="mode" :options="modes" />
     </FormField>
     <div class="min-w-0 space-y-2 md:col-span-2">
@@ -37,7 +37,7 @@ function useExample() {
       </FormField>
       <div v-if="mode === 'boolean'" class="flex flex-wrap items-center gap-2 text-sm text-secondary">
         <code class="min-w-0 wrap-anywhere">{{ expression }}</code>
-        <UiButton variant="ghost" size="sm" @click="useExample">{{ t('candidate.search.useExample') }}</UiButton>
+        <UiButton icon="search" variant="ghost" size="sm" @click="useExample">{{ t('candidate.search.useExample') }}</UiButton>
       </div>
     </div>
   </div>

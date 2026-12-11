@@ -1,4 +1,6 @@
 <script setup>
+import { pagePath } from '../../../router/pagePath.ts';
+import UiHeading from '@/components/ui/UiHeading.vue';
 import { loadCandidateDashboard } from '@/modules/candidate/api';
 import { computed } from 'vue';
 import PageHeader from '@/components/layouts/PageHeader.vue';
@@ -21,13 +23,13 @@ const auth = useAuthStore();
 const { text: t } = useLanguageStore();
 const { data, busy, error, errorState, refresh } = useCandidateResource(() => loadCandidateDashboard());
 const metrics = [
-    { key: 'interviews', icon: 'interview', label: 'candidate.dashboard.upcomingInterviews', to: '/candidate/interviews' },
-    { key: 'open_offers', icon: 'send', label: 'candidate.dashboard.openOffers', to: '/candidate/offers' },
-    { key: 'unread_messages', icon: 'messages', label: 'candidate.dashboard.unreadMessages', to: '/candidate/messages' },
+    { key: 'interviews', icon: 'interview', label: 'candidate.dashboard.upcomingInterviews', to: pagePath('candidate.interviews') },
+    { key: 'open_offers', icon: 'send', label: 'candidate.dashboard.openOffers', to: pagePath('candidate.offers') },
+    { key: 'unread_messages', icon: 'messages', label: 'candidate.dashboard.unreadMessages', to: pagePath('candidate.messages') },
     { key: 'active_applications', icon: 'documents', label: 'candidate.dashboard.activeApplications', to: { name: 'candidate.applications', query: { status_group: 'active' } } },
     { key: 'in_review', icon: 'view', label: 'candidate.status.reviewed', to: { name: 'candidate.applications', query: { status_group: 'in_review' } } },
     { key: 'unread_notifications', icon: 'notifications', label: 'candidate.dashboard.unreadNotifications', to: { name: 'candidate.notifications', query: { unread: '1' } } },
-    { key: 'favorites', icon: 'favorites', label: 'navigation.candidate.favorites', to: '/candidate/favorites' },
+    { key: 'favorites', icon: 'favorites', label: 'navigation.candidate.favorites', to: pagePath('candidate.favorites') },
 ];
 const activeMetrics = computed(() => metrics.filter(({ key }) => data.value?.stats[key] > 0));
 const suggestions = {
@@ -52,9 +54,9 @@ const resumeSuggestions = {
 const resumeGuidance = computed(() => (data.value?.resume_guidance ?? []).filter((item) => Object.hasOwn(resumeSuggestions, item))
     .map((item) => resumeSuggestions[item]));
 const lists = computed(() => [
-    { title: 'candidate.dashboard.recommendedJobs', action: 'candidate.ui.view-recommendations', items: data.value?.recommendations, to: '/candidate/recommendations', show: data.value?.recommendations_enabled },
+    { title: 'candidate.dashboard.recommendedJobs', action: 'candidate.ui.view-recommendations', items: data.value?.recommendations, to: pagePath('candidate.recommendations'), show: data.value?.recommendations_enabled },
     { title: 'candidate.dashboard.savedSearchMatches', action: 'candidate.dashboard.viewSavedSearchMatches', items: data.value?.saved_matches, to: { name: 'candidate.saved-matches' }, show: true },
-    { title: 'navigation.candidate.favorites', action: 'candidate.dashboard.viewFavorites', items: data.value?.favorites, to: '/candidate/favorites', show: true },
+    { title: 'navigation.candidate.favorites', action: 'candidate.dashboard.viewFavorites', items: data.value?.favorites, to: pagePath('candidate.favorites'), show: true },
 ].filter((list) => list.show));
 const invitedJobs = computed(() => (data.value?.application_invitations ?? []).map((invitation) => invitation.vacancy ?? ({
     id: invitation.id, slug: invitation.slug, title: invitation.title, company: { name: invitation.company },
@@ -79,7 +81,7 @@ function updateFavorites(id, saved) {
 <template>
     <PageHeader :title="auth.user?.name ? t('dashboard.candidate.welcome', undefined, { name: auth.user.name }) : t('navigation.workspace.candidate')"
       :description="t('dashboard.candidate.description')">
-        <template #actions><RouterLink to="/candidate/jobs" :class="primary">{{ t('navigation.candidate.jobs') }}</RouterLink></template>
+        <template #actions><UiButton icon="jobs" :to="{ name: 'candidate.jobs' }" :class="primary">{{ t('navigation.candidate.jobs') }}</UiButton></template>
     </PageHeader>
 
     <StateBlock v-if="busy" state="loading" layout="dashboard" />
@@ -88,7 +90,7 @@ function updateFavorites(id, saved) {
         <section class="grid gap-4" :class="{ 'lg:layout-candidate-dashboard': activeMetrics.length }">
             <UiCard variant="muted" padding="lg" aria-labelledby="candidate-dashboard-completion">
                 <UiProgress :value="data.completion.percent" :label="t('candidate.ui.profile-completeness')" show-value>
-                    <template #label><h2 id="candidate-dashboard-completion" class="text-card-title text-strong">{{ t('candidate.ui.profile-completeness') }}</h2></template>
+                    <template #label><UiHeading as="h2" id="candidate-dashboard-completion" class="text-card-title text-strong">{{ t('candidate.ui.profile-completeness') }}</UiHeading></template>
                 </UiProgress>
                 <ul v-if="profileSuggestions.length" class="mt-3 list-disc space-y-1 ps-4 text-sm text-secondary">
                     <li v-for="suggestion in profileSuggestions" :key="suggestion.label">
@@ -111,13 +113,13 @@ function updateFavorites(id, saved) {
             <CandidateRecentApplications :applications="data.latest_applications" />
             <section :class="card">
                 <div class="flex justify-between gap-3">
-                    <h2 class="font-semibold text-strong">{{ t('candidate.ui.interview-invitations') }}</h2>
-                    <RouterLink to="/candidate/interviews" :class="link" class="text-sm">{{ t('candidate.ui.open-calendar') }}</RouterLink>
+                    <UiHeading as="h2" class="font-semibold text-strong">{{ t('candidate.ui.interview-invitations') }}</UiHeading>
+                    <RouterLink :to="{ name: 'candidate.interviews' }" :class="link" class="text-sm">{{ t('candidate.ui.open-calendar') }}</RouterLink>
                 </div>
                 <p v-if="!data.interview_invitations.length" class="mt-4 text-sm text-secondary">{{ t('candidate.dashboard.interviewInvitesEmpty') }}</p>
                 <ul v-else class="mt-2 divide-y divide-subtle">
                     <li v-for="invitation in data.interview_invitations" :key="invitation.id" class="wrap-anywhere py-3 text-sm">
-                        <RouterLink :to="{ path: '/candidate/interviews', query: { interview_id: invitation.id } }" :class="link">{{ invitation.job }}</RouterLink>
+                        <RouterLink :to="{ path: pagePath('candidate.interviews'), query: { interview_id: invitation.id } }" :class="link">{{ invitation.job }}</RouterLink>
                         <p class="text-secondary">{{ invitation.company }} · <time :datetime="invitation.starts_at">{{ moment(invitation.starts_at) }}</time></p>
                     </li>
                 </ul>
@@ -127,7 +129,7 @@ function updateFavorites(id, saved) {
         <div class="mt-5 grid gap-5 lg:grid-cols-2">
             <section :class="card">
                 <div class="flex flex-wrap justify-between gap-3">
-                    <h2 class="font-semibold text-strong">{{ t('offers.heading') }}</h2>
+                    <UiHeading as="h2" class="font-semibold text-strong">{{ t('offers.heading') }}</UiHeading>
                     <RouterLink :to="{ name: 'candidate.offers' }" :class="link" class="text-sm">{{ t('candidate.offers.all') }}</RouterLink>
                 </div>
                 <p v-if="!data.latest_offers?.length" class="mt-4 text-sm text-secondary">{{ t('candidate.offers.empty') }}</p>
@@ -143,8 +145,8 @@ function updateFavorites(id, saved) {
             </section>
             <section :class="card">
                 <div class="flex flex-wrap justify-between gap-3">
-                    <h2 class="font-semibold text-strong">{{ t('navigation.candidate.notifications') }}</h2>
-                    <RouterLink to="/candidate/notifications" :class="link" class="text-sm">{{ t('candidate.dashboard.allNotifications') }}</RouterLink>
+                    <UiHeading as="h2" class="font-semibold text-strong">{{ t('navigation.candidate.notifications') }}</UiHeading>
+                    <RouterLink :to="{ name: 'candidate.notifications' }" :class="link" class="text-sm">{{ t('candidate.dashboard.allNotifications') }}</RouterLink>
                 </div>
                 <p v-if="!data.recent_notifications?.length" class="mt-4 text-sm text-secondary">{{ t('notifications.ui.no-notifications') }}</p>
                 <ul v-else class="mt-2 divide-y divide-subtle">
@@ -160,14 +162,14 @@ function updateFavorites(id, saved) {
         </div>
 
         <section v-if="invitedJobs.length" :class="card" class="mt-5 space-y-3">
-            <h2 class="font-semibold text-strong">{{ t('candidate.ui.invitations-to-apply') }}</h2>
+            <UiHeading as="h2" class="font-semibold text-strong">{{ t('candidate.ui.invitations-to-apply') }}</UiHeading>
             <JobList :jobs="invitedJobs" :columns="3" :card-states="cardStates" @favorite-change="updateFavorites" />
         </section>
 
         <div class="mt-5 grid items-start gap-5 lg:grid-cols-2">
             <section v-for="list in lists" :key="list.title" :class="list.items?.length ? 'lg:col-span-2' : card" class="min-w-0">
                 <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                    <h2 class="text-section-title font-semibold wrap-anywhere">{{ t(list.title) }}</h2>
+                    <UiHeading as="h2" class="text-section-title font-semibold wrap-anywhere">{{ t(list.title) }}</UiHeading>
                     <UiButton :to="list.to" variant="ghost" size="sm">
                         {{ t(list.action) }}<UiIcon name="forward" />
                     </UiButton>
@@ -182,8 +184,8 @@ function updateFavorites(id, saved) {
             <CandidateSavedSearches :searches="data.saved_searches ?? []" />
             <section :class="card">
                 <div class="flex flex-wrap justify-between gap-3">
-                    <h2 class="font-semibold text-strong">{{ t('candidate.dashboard.resume.heading') }}</h2>
-                    <RouterLink to="/candidate/resumes" :class="link" class="text-sm">{{ t('navigation.candidate.resumes') }}</RouterLink>
+                    <UiHeading as="h2" class="font-semibold text-strong">{{ t('candidate.dashboard.resume.heading') }}</UiHeading>
+                    <RouterLink :to="{ name: 'candidate.resumes' }" :class="link" class="text-sm">{{ t('navigation.candidate.resumes') }}</RouterLink>
                 </div>
                 <ul class="mt-3 list-disc space-y-1 ps-4 text-sm text-secondary">
                     <li v-for="suggestion in resumeGuidance" :key="suggestion">{{ t(suggestion) }}</li>

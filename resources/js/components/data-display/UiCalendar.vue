@@ -1,4 +1,5 @@
 <script setup>
+import UiButton from '@/components/ui/UiButton.vue';
 import '../../../scss/components/_calendar.scss';
 import { useLanguageStore } from '@/stores/language';
 import { computed, nextTick, ref, useId, watch } from 'vue';
@@ -143,14 +144,14 @@ function keydown(event, date) {
       <tbody>
         <tr v-for="week in weeks" :key="week[0].key">
           <td v-for="day in week" :key="day.key" role="gridcell" :aria-selected="selected === day.key" :data-outside-month="!day.inMonth || undefined">
-            <button :id="`${id}-${day.key}`" type="button" class="ui-calendar-day" :data-date="day.key" :data-selected="selected === day.key"
+            <UiButton unstyled :id="`${id}-${day.key}`" type="button" class="ui-calendar-day" :data-date="day.key" :data-selected="selected === day.key"
               :data-has-events="day.count > 0 || undefined"
               :tabindex="day.key === dayKey(focused) ? 0 : -1" :disabled="day.disabled" :aria-label="fullDate.format(day.date)"
               :aria-describedby="day.description ? `${id}-events-${day.key}` : undefined"
               :aria-current="day.key === dayKey(currentDate) ? 'date' : undefined"
               @keydown="keydown($event, day.date)" @click="select(day.date)">
-              <slot name="day" :day="day">{{ dayNumbers.format(day.date.getUTCDate()) }}</slot>
-            </button>
+              <UiIcon name="calendar" size="inline" /> <slot name="day" :day="day">{{ dayNumbers.format(day.date.getUTCDate()) }}</slot>
+            </UiButton>
             <span v-if="day.count" class="ui-calendar-event-count" aria-hidden="true">{{ dayNumbers.format(day.count) }}</span>
             <span v-if="day.description" :id="`${id}-events-${day.key}`" class="sr-only">{{ day.description }}</span>
           </td>
@@ -161,7 +162,7 @@ function keydown(event, date) {
     <ul v-if="selectedEvents.length" class="ui-calendar-events">
       <li v-for="event in selectedEvents" :key="event.id ?? event.label">
         <slot name="event" :event="event">
-          <button type="button" class="ui-calendar-event" :disabled="disabled || readonly" @click="emit('event-click', event)">{{ event.label }}</button>
+          <UiButton unstyled type="button" class="ui-calendar-event" :disabled="disabled || readonly" @click="emit('event-click', event)"><UiIcon name="calendar" size="inline" /> {{ event.label }}</UiButton>
         </slot>
       </li>
     </ul>

@@ -1,3 +1,4 @@
+import api from '@/api/client';
 import { computed, onScopeDispose, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { formatDate as localizedDate } from '@/localization/format';
@@ -198,5 +199,5 @@ export function humanize(code) {
 export function endpoint(path, query = {}) {
     const parameters = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== '' && value !== null && value !== undefined));
     const suffix = parameters.size ? '?' + parameters : '';
-    return '/api/v1/employer' + path + suffix;
+    return api.getUri({ url: path }) + suffix;
 }

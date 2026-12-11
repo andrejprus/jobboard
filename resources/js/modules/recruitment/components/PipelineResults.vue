@@ -26,9 +26,9 @@ const emit = defineEmits<{
 const language = useLanguageStore();
 const { text: t } = language;
 const views = computed(() => [
-    { id: 'board', label: t('employer.pipeline.board') },
-    { id: 'table', label: t('employer.jobs.table') },
-    { id: 'list', label: t('employer.pipeline.list') },
+    { id: 'board', icon: 'ats', label: t('employer.pipeline.board') },
+    { id: 'table', icon: 'file-spreadsheet', label: t('employer.jobs.table') },
+    { id: 'list', icon: 'list-details', label: t('employer.pipeline.list') },
 ]);
 const rows = computed(() => props.columns.flatMap(({ name, status_key, applications }) =>
     applications.map((application) => ({ ...application, stage_name: name, status_key })))
@@ -67,11 +67,11 @@ function movedLabel(iso: string) {
           <ApplicationStageBadge :name="stageColumn(column).name" :status-key="stageColumn(column).status_key" />
         </template>
         <template #card="{ item }">
-          <button type="button" class="workspace-action flex items-center gap-2 wrap-anywhere rounded text-start font-semibold text-info hover:underline"
+          <UiButton unstyled type="button" class="workspace-action flex items-center gap-2 wrap-anywhere rounded text-start font-semibold text-info hover:underline"
             aria-haspopup="dialog" @click="emit('inspect', item)">
             <UiAvatar :name="item.candidate.name" :src="item.candidate.avatar_url" :size="32" decorative />
             <span class="min-w-0">{{ item.candidate.name }}</span>
-          </button>
+          </UiButton>
           <p class="mt-1 wrap-anywhere text-secondary">{{ item.job.title }}</p>
           <time :datetime="item.created_at" class="block text-sm text-secondary">{{ dateLabel(item.created_at) }}</time>
           <time v-if="item.stage_changed_at" :datetime="item.stage_changed_at" class="block text-sm text-secondary">
@@ -84,11 +84,11 @@ function movedLabel(iso: string) {
       <UiDataTable table-key="employer.pipeline" v-if="view === 'table'" :columns="tableFields" :rows="rows" :caption="t('employer.ui.recruitment-pipeline')"
         :empty-title="t('employer.ui.no-applications-found')">
         <template #cell-candidate="{ row }">
-          <button type="button" class="workspace-action flex items-center gap-2 wrap-anywhere rounded text-start font-semibold text-info hover:underline"
+          <UiButton unstyled type="button" class="workspace-action flex items-center gap-2 wrap-anywhere rounded text-start font-semibold text-info hover:underline"
             aria-haspopup="dialog" @click="emit('inspect', tableCard(row))">
             <UiAvatar :name="tableCard(row).candidate.name" :src="tableCard(row).candidate.avatar_url" :size="24" decorative />
             <span class="min-w-0">{{ tableCard(row).candidate.name }}</span>
-          </button>
+          </UiButton>
         </template>
         <template #cell-job="{ row }">{{ tableCard(row).job.title }}</template>
         <template #cell-stage_name="{ row }">

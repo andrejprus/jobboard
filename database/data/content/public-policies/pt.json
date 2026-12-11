@@ -1,7 +1,7 @@
 {
   "privacy": [
     "Política de privacidade",
-    "Esta política explica como o JobBoard utiliza dados pessoais quando consulta ofertas, cria uma conta, recruta ou contacta o apoio.",
+    "Esta política explica como o {appName} utiliza dados pessoais quando consulta ofertas, cria uma conta, recruta ou contacta o apoio.",
     ["Dados que utilizamos", "Recebemos nome, contactos, definições da conta e a informação incluída em perfis, currículos, candidaturas, anúncios, mensagens e pedidos. O sítio também gera registos de sessão, segurança e atividade. Partilhe dados de outras pessoas apenas quando tiver autorização para o fazer."],
     ["Finalidades e fundamentos", "Usamos os dados para gerir contas, publicar ofertas, entregar candidaturas e mensagens, confirmar endereços, responder a pedidos e evitar abusos. Consoante a finalidade, o tratamento pode assentar na prestação do serviço, na sua segurança, numa obrigação legal ou no consentimento, por exemplo para comunicações facultativas."],
     ["Quem pode aceder", "Os visitantes veem anúncios publicados e informação pública dos perfis. Os empregadores veem as candidaturas que recebem. Outros acessos dependem das definições do candidato e das permissões do empregador. Pessoal autorizado e prestadores técnicos podem tratar dados para operar o serviço. A divulgação pode ser exigida por lei. Os sítios externos de candidatura têm políticas próprias."],
@@ -9,23 +9,23 @@
     ["Escolhas e direitos", "Pode gerir a visibilidade do perfil e do currículo e as comunicações facultativas. Os candidatos podem pedir a exportação de dados ou a eliminação da conta nas definições de privacidade. Nos termos da lei aplicável, pode pedir acesso, retificação, apagamento, limitação ou portabilidade, opor-se ao tratamento, retirar o consentimento e apresentar reclamação à autoridade de controlo. Escolha Privacidade no formulário de contacto."]
   ],
   "terms": [
-    "Regras de utilização do JobBoard",
-    "Use o JobBoard para procurar emprego, publicar ofertas e comunicar sobre candidaturas. As regras destinam-se a visitantes, candidatos e equipas de recrutamento.",
+    "Regras de utilização do {appName}",
+    "Use o {appName} para procurar emprego, publicar ofertas e comunicar sobre candidaturas. As regras destinam-se a visitantes, candidatos e equipas de recrutamento.",
     ["Conta e acesso", "Forneça informação exata, use um endereço de correio eletrónico a que tenha acesso e guarde as credenciais em segurança. Se representar um empregador, escolha a conta da empresa correta e dê aos colegas as permissões necessárias. Comunique suspeitas de acesso indevido ao apoio."],
     ["Ofertas, candidaturas e contacto", "Publique vagas reais e descreva a função, a entidade empregadora e o processo de candidatura com exatidão. Atualize os dados e encerre vagas preenchidas. Envie candidaturas pertinentes e comunique com respeito. Uma candidatura não garante entrevista, oferta ou emprego. Verifique o endereço antes de se candidatar num sítio externo."],
     ["Conteúdo e conduta proibida", "Partilhe apenas informação e ficheiros que tenha direito de usar. São proibidos a usurpação de identidade, os anúncios enganosos, os pedidos de pagamentos indevidos, as mensagens em massa não solicitadas, o assédio e as tentativas de acesso a dados privados. Denuncie conteúdos suspeitos através do anúncio ou do formulário de contacto."],
-    ["Moderação, conta e versões", "O JobBoard pode analisar denúncias e restringir conteúdos ou contas para proteger os utilizadores e aplicar as regras. Pode contactar o apoio a respeito de uma decisão. Os candidatos podem pedir a eliminação da conta nas definições de privacidade. A versão atual está aqui e o registo guarda a versão aceite."]
+    ["Moderação, conta e versões", "O {appName} pode analisar denúncias e restringir conteúdos ou contas para proteger os utilizadores e aplicar as regras. Pode contactar o apoio a respeito de uma decisão. Os candidatos podem pedir a eliminação da conta nas definições de privacidade. A versão atual está aqui e o registo guarda a versão aceite."]
   ],
   "cookies": [
     "Definições de cookies",
-    "O JobBoard usa cookies e armazenamento do navegador para o funcionamento do sítio e para conservar as suas escolhas.",
+    "O {appName} usa cookies e armazenamento do navegador para o funcionamento do sítio e para conservar as suas escolhas.",
     ["Cookies de sessão e segurança", "O cookie de sessão mantém a autenticação e associa os pedidos à sessão. XSRF-TOKEN protege os formulários e as alterações da conta contra pedidos falsificados. Os cookies expiram segundo as definições do sítio. Bloqueá-los pode impedir a autenticação ou o envio de formulários."],
     ["Idioma e interface", "Com a memorização ativa, o navegador guarda o idioma para futuras visitas. Caso contrário, o idioma fica na sessão do separador atual. Algumas tabelas da conta também guardam a apresentação no dispositivo. O controlo abaixo aplica-se à memorização do idioma. O cookie jobboard_locale_memory guarda durante até um ano a opção de não memorizar o idioma. Voltar a ativar a opção remove o cookie. A chave jobboard-locale guarda o código do idioma no navegador."],
-    ["Ficheiros offline e limpeza", "Quando a consulta offline está disponível, o navegador pode guardar pré-visualizações públicas de ofertas e ficheiros da aplicação. Pode limpar cookies, preferências e ficheiros offline nas definições do navegador. Pode ser necessário voltar a entrar e repor as escolhas locais. A conta no JobBoard é conservada."]
+    ["Ficheiros offline e limpeza", "Quando a consulta offline está disponível, o navegador pode guardar pré-visualizações públicas de ofertas e ficheiros da aplicação. Pode limpar cookies, preferências e ficheiros offline nas definições do navegador. Pode ser necessário voltar a entrar e repor as escolhas locais. A conta no {appName} é conservada."]
   ],
   "accessibility": [
     "Declaração de acessibilidade",
-    "O JobBoard procura tornar a procura de emprego, o registo e o recrutamento acessíveis a pessoas com necessidades diferentes. O nosso trabalho segue como referência as WCAG 2.2, nível AA.",
+    "O {appName} procura tornar a procura de emprego, o registo e o recrutamento acessíveis a pessoas com necessidades diferentes. O nosso trabalho segue como referência as WCAG 2.2, nível AA.",
     ["Como usar o sítio", "Pode navegar com o teclado, saltar para o conteúdo principal, ampliar o texto e mudar o idioma. Os formulários têm rótulos e mensagens de erro. As ofertas, as páginas públicas e os formulários adaptam-se a ecrãs pequenos."],
     ["Verificações e limitações conhecidas", "Verificamos alguns percursos com ferramentas automáticas e com o teclado. Os resultados dizem respeito aos percursos verificados. Conteúdos de empregadores, documentos carregados, sítios externos e certas combinações de navegador e tecnologias de apoio podem apresentar barreiras."],
     ["Comunicar uma barreira ou pedir ajuda", "Escolha Acessibilidade no formulário de contacto. Indique a página, a ação e, se necessário, o navegador ou a tecnologia de apoio. Não inclua palavras-passe nem documentos privados. Pode pedir ajuda ou informações num formato alternativo."]

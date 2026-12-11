@@ -2,7 +2,7 @@
 
 return [
     'account_status' => [
-        'active' => ['label' => 'Aktyvus'],
+        'active' => ['label' => 'Aktyvi'],
         'blocked' => ['label' => 'Užblokuota'],
     ],
     'admin_level' => [
@@ -15,7 +15,7 @@ return [
         'translation_manager' => ['label' => 'Vertimų tvarkytojas'],
     ],
     'application_method' => [
-        'internal' => ['label' => 'Kandidatuoti per JobBoard'],
+        'internal' => ['label' => 'Kandidatuoti per {appName}'],
         'external' => ['label' => 'Išorinis paraiškų puslapis'],
     ],
     'application_status' => [
@@ -29,7 +29,7 @@ return [
         'offer_accepted' => ['label' => 'Pasiūlymas priimtas'],
         'hired' => ['label' => 'Įdarbinta'],
         'rejected' => ['label' => 'Atmesta'],
-        'closed' => ['label' => 'Darbo vieta uždaryta'],
+        'closed' => ['label' => 'Paraiška uždaryta'],
         'withdrawn' => ['label' => 'Atšaukta'],
     ],
     'cabinet' => [
@@ -45,8 +45,8 @@ return [
     ],
     'candidate_admin_status' => [
         'active' => ['label' => 'Aktyvus'],
-        'blocked' => ['label' => 'Užblokuota'],
-        'hidden' => ['label' => 'Paslėpta'],
+        'blocked' => ['label' => 'Užblokuotas'],
+        'hidden' => ['label' => 'Paslėptas'],
     ],
     'candidate_application_status' => [
         'submitted' => ['label' => 'Pateikta'],
@@ -57,7 +57,7 @@ return [
         'hired' => ['label' => 'Įdarbinta'],
         'rejected' => ['label' => 'Atmesta'],
         'withdrawn' => ['label' => 'Atšaukta'],
-        'closed' => ['label' => 'Darbo vieta uždaryta'],
+        'closed' => ['label' => 'Paraiška uždaryta'],
     ],
     'candidate_search_mode' => [
         'keyword' => ['label' => 'Raktiniai žodžiai'],
@@ -346,9 +346,9 @@ return [
     'job_lifecycle' => [
         'active' => ['label' => 'Aktyvus'],
         'draft' => ['label' => 'Juodraštis'],
-        'paused' => ['label' => 'Pristabdyta'],
+        'paused' => ['label' => 'Pristabdytas'],
         'closed' => ['label' => 'Uždarytas'],
-        'archived' => ['label' => 'Archyvuota'],
+        'archived' => ['label' => 'Archyvuotas'],
         'expired' => ['label' => 'Terminas pasibaigė'],
     ],
     'job_management_sort' => [
@@ -542,8 +542,8 @@ return [
     ],
     'report_status' => [
         'open' => ['label' => 'Atviras'],
-        'resolved' => ['label' => 'Išspręsta'],
-        'dismissed' => ['label' => 'Atmesta'],
+        'resolved' => ['label' => 'Išnagrinėtas'],
+        'dismissed' => ['label' => 'Atmestas'],
     ],
     'report_target' => [
         'job' => ['label' => 'Darbo skelbimas'],

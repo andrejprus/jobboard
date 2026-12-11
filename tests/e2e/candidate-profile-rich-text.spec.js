@@ -118,7 +118,7 @@ test('candidate narrative format survives reload and appears in a public profile
         await companySearch.fill(company.name);
         await companySearch.press('Enter');
         await page.getByRole('button', { name: `Hide from ${company.name}`, exact: true }).click();
-        const marketing = page.getByRole('checkbox', { name: 'Email me JobBoard updates and offers (optional)' });
+        const marketing = page.getByRole('checkbox', { name: 'Email me Portal Fixture updates and offers (optional)' });
         await marketing.check();
         const restricted = responseFor(page, 'PATCH', '/api/v1/candidate/privacy');
         await page.getByRole('button', { name: 'Save privacy settings', exact: true }).click();

@@ -36,7 +36,7 @@ final readonly class JobPostingContent
         return [
             'title' => $job->title,
             'intro' => $company?->name,
-            'company' => $company?->slug ? ['name' => $company->name, 'url' => '/companies/'.rawurlencode($company->slug)] : null,
+            'company' => $company?->slug ? ['name' => $company->name, 'url' => route('web.public.company', ['slug' => $company->slug], absolute: false)] : null,
             'body' => $body,
             'bodyHtml' => $intro.self::bodyHtml($form, $body),
             'salary' => $salaryLabel,

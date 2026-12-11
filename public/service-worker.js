@@ -1,4 +1,4 @@
-const cacheName = 'jobboard-pwa-v3';
+const cacheName = 'jobboard-pwa-v4';
 const fallbackPage = '/pwa/offline';
 const jobsPage = '/pwa/jobs';
 const offlineAssets = new Map([
@@ -22,6 +22,11 @@ function isOfflinePage(response, kind) {
         && /\bpublic\b/u.test(policy) && !/\b(?:private|no-store)\b/u.test(policy);
 }
 
+function validJobs(response) {
+    return response && isOfflinePage(response, 'jobs-v1')
+        && Date.parse(response.headers.get('X-JobBoard-Snapshot-Expiry') ?? '') > Date.now();
+}
+
 self.addEventListener('install', (event) => {
     event.waitUntil((async () => {
         const cache = await caches.open(cacheName);
@@ -40,6 +45,9 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
     event.waitUntil((async () => {
+        const cache = await caches.open(cacheName);
+        const previous = await caches.match(jobsPage, { cacheName: 'jobboard-pwa-v3' });
+        if (validJobs(previous) && !await cache.match(jobsPage)) await cache.put(jobsPage, previous);
         for (const key of await caches.keys()) {
             if (key.startsWith('jobboard-pwa-') && key !== cacheName) await caches.delete(key);
         }
@@ -68,8 +76,7 @@ async function navigate(request, url) {
         if (!explicitSnapshot) return await fetch(request, { cache: 'no-store' });
 
         const response = await fromOrigin(jobsPage);
-        if (isOfflinePage(response, 'jobs-v1')
-            && Date.parse(response.headers.get('X-JobBoard-Snapshot-Expiry') ?? '') > Date.now()) {
+        if (validJobs(response)) {
             try {
                 await (await caches.open(cacheName)).put(jobsPage, response.clone());
             } catch {

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { pagePath } from '../../../router/pagePath.ts';
+import UiForm from '@/components/forms/UiForm.vue';
+import UiHeading from '@/components/ui/UiHeading.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, onScopeDispose, ref, useId, watch } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
@@ -91,7 +94,7 @@ async function send() {
             seeker_id: props.candidate.id, company_id: company == null ? null : Number(company), message: body, client_nonce: attempt.nonce,
         });
         if (active && props.companyId === company) {
-            await router.push({ path: '/employer/messages', query: { ...params.value, id: String(conversation.id) } });
+            await router.push({ path: pagePath('employer.messages'), query: { ...params.value, id: String(conversation.id) } });
         }
     } catch (reason) {
         if (active) messageError.value = validationErrors(reason).message?.[0] ?? errorMessage(reason, t('messages.send.failed'));
@@ -104,10 +107,10 @@ async function send() {
 <template>
   <component :is="surface" v-bind="surfaceAttributes" @update:open="changeOpen">
     <template v-if="!inline" #header>
-      <h2 tabindex="-1" data-autofocus class="wrap-anywhere">{{ title }}</h2>
+      <UiHeading as="h2" tabindex="-1" data-autofocus class="wrap-anywhere">{{ title }}</UiHeading>
     </template>
     <header v-if="inline" class="flex items-start justify-between gap-2 border-b border-subtle pb-3">
-      <h2 :id="headingId" ref="heading" tabindex="-1" class="text-section-heading wrap-anywhere">{{ title }}</h2>
+      <UiHeading as="h2" :id="headingId" :ref="el => { heading = el && '$el' in el ? el.$el : null }" tabindex="-1" class="text-section-heading wrap-anywhere">{{ title }}</UiHeading>
       <UiIconButton variant="ghost" size="sm" :label="t('common.ui.close')" :disabled="sending" @click="close">
         <UiIcon name="close" size="button" />
       </UiIconButton>
@@ -124,21 +127,21 @@ async function send() {
         </div>
 
         <div class="flex flex-wrap gap-2">
-          <UiButton v-if="candidate.search_actions.can_message" variant="secondary" :aria-pressed="tab === 'message'" :disabled="sending" @click="tab = 'message'">
+          <UiButton icon="messages" v-if="candidate.search_actions.can_message" variant="secondary" :aria-pressed="tab === 'message'" :disabled="sending" @click="tab = 'message'">
             {{ t('common.ui.send-message') }}
           </UiButton>
-          <UiButton v-if="candidate.search_actions.can_invite" variant="secondary" :aria-pressed="tab === 'invite'" :disabled="sending" @click="tab = 'invite'">
+          <UiButton icon="send" v-if="candidate.search_actions.can_invite" variant="secondary" :aria-pressed="tab === 'invite'" :disabled="sending" @click="tab = 'invite'">
             {{ t('candidate.ui.invite-to-apply') }}
           </UiButton>
           <UiButton icon="add" variant="ghost" :disabled="sending" @click="$emit('addToList')">{{ t('candidate.search.addToList') }}</UiButton>
         </div>
 
-        <form v-if="tab === 'message'" class="space-y-3 rounded-lg border border-subtle p-4" @submit.prevent="send">
-          <FormField :label="t('messages.ui.write-a-message')" :error="messageError" required>
+        <UiForm v-if="tab === 'message'" class="space-y-3 rounded-lg border border-subtle p-4" @submit="send">
+          <FormField icon="messages" :label="t('messages.ui.write-a-message')" :error="messageError" required>
             <FormTextarea v-model="message" :maxlength="10000" :disabled="sending" :rows="4" />
           </FormField>
           <UiButton icon="send" type="submit" :disabled="!message.trim()" :loading="sending" :loading-label="t('common.ui.loading')">{{ t('messages.ui.send') }}</UiButton>
-        </form>
+        </UiForm>
         <div v-else-if="tab === 'invite'" class="rounded-lg border border-subtle p-4">
           <CandidateInvitationForm :candidate-id="candidate.id" :company-id="companyId" />
         </div>
@@ -147,7 +150,7 @@ async function send() {
         <ul v-if="authorized.skills.length" class="flex flex-wrap gap-2 text-sm" :aria-label="t('common.ui.skills')">
           <li v-for="skill in authorized.skills" :key="skill.id" class="rounded-md bg-surface-muted px-2 py-1 text-secondary">{{ skill.name }}</li>
         </ul>
-        <UiButton :to="{ path: '/employer/candidates/' + candidate.id, query: params }" variant="secondary" :disabled="sending">{{ t('candidate.search.openProfile') }}</UiButton>
+        <UiButton icon="candidate" :to="{ path: pagePath('employer.candidate-detail', { id: candidate.id }), query: params }" variant="secondary" :disabled="sending">{{ t('candidate.search.openProfile') }}</UiButton>
       </div>
     </WorkspaceStatus>
   </component>
