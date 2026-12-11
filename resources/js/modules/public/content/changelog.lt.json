@@ -101,6 +101,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "local-sidebar-mobile-and-keyboard-check",
+                    "icon": "menu",
+                    "text": "Vietinėje svetainėje patikrinome visų trijų paskyrų šoninį meniu. Suskleidus meniu lieka matomos piktogramos. Telefone ilgesni profilio skilčių pavadinimai persikelia į kitą eilutę, o piktograma lieka prie pirmosios. Norėdami atverti profilio skiltį klaviatūra, pasirinkite jos nuorodą klavišu „Tab“ ir paspauskite „Enter“."
+                },
+                {
                     "id": "production-job-views-and-company-photos",
                     "icon": "photo",
                     "text": "Atnaujinant svetainę išsaugoti darbo skelbimų peržiūrų skaičiai. Patikrinome, kad pakartotinai perkeliant duomenis įrašai nesidubliuoja. „Tech Corp“ puslapyje atverkite skiltį „Apie įmonę“ – ten rasite biuro nuotraukas."
