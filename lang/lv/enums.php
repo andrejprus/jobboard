@@ -137,9 +137,9 @@ return [
         'all' => ['label' => 'Viss laikposms'],
     ],
     'digest_frequency' => [
-        'off' => ['label' => 'Izslēgšana'],
-        'daily' => ['label' => 'ikdienas'],
-        'weekly' => ['label' => 'Iknedēļas'],
+        'off' => ['label' => 'Izslēgts'],
+        'daily' => ['label' => 'Katru dienu'],
+        'weekly' => ['label' => 'Katru nedēļu'],
     ],
     'export_format' => [
         'json' => ['label' => 'JSON'],
@@ -148,9 +148,9 @@ return [
         'pdf' => ['label' => 'PDF'],
     ],
     'interview_format' => [
-        'remote' => ['label' => 'Attālums'],
-        'onsite' => ['label' => 'Vietne'],
-        'phone' => ['label' => 'Tālrunis'],
+        'remote' => ['label' => 'Attālināti'],
+        'onsite' => ['label' => 'Klātienē'],
+        'phone' => ['label' => 'Pa tālruni'],
     ],
     'interview_response' => [
         'accepted' => ['label' => 'Apstiprināts'],
@@ -498,7 +498,7 @@ return [
         'company_owner' => ['label' => 'Uzņēmuma īpašnieks'],
         'company_administrator' => ['label' => 'Uzņēmuma administrators'],
         'hr_manager' => ['label' => 'Personāla vadītājs'],
-        'recruiter' => ['label' => 'Rekrutacija'],
+        'recruiter' => ['label' => 'Personāla atlases speciālists'],
         'hiring_manager' => ['label' => 'Atlases vadītājs'],
         'interviewer' => ['label' => 'Intervētājs'],
         'viewer' => ['label' => 'Skatītājs'],
@@ -602,8 +602,8 @@ return [
     ],
     'user_catalog_sort' => [
         'id' => ['label' => 'ID'],
-        'name' => ['label' => 'Nosaukums'],
-        'email' => ['label' => 'E-pasta ziņas'],
+        'name' => ['label' => 'Vārds un uzvārds'],
+        'email' => ['label' => 'E-pasta adrese'],
         'created_at' => ['label' => 'Izveides laiks'],
         'status' => ['label' => 'Statuss'],
     ],

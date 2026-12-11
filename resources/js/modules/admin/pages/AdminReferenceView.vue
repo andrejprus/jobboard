@@ -65,7 +65,7 @@ const parentError = computed(() => parentSources.some(({ error }) => error.value
 const filters = useAdminQuery((signal) => listReferenceGroups({ signal }));
 const entries = useAdminQuery((signal) => listReferenceEntries(kind.value, { params: { page: page.value, q: appliedSearch.value || undefined }, signal }));
 const columns = computed(() => [
-    { key: 'id', labelKey: 'admin.ui.id' }, { key: 'code', labelKey: 'admin.ui.stable-code' }, { key: 'name', labelKey: 'common.ui.name' },
+    { key: 'id', labelKey: 'admin.ui.id' }, { key: 'code', labelKey: 'admin.ui.stable-code' }, { key: 'name', labelKey: 'common.recordName' },
     { key: 'sort_order', labelKey: 'admin.ui.order' }, { key: 'active', labelKey: 'common.ui.active' }, { key: 'registry_id', labelKey: 'admin.ui.registry-id' },
     ...(canEdit.value ? [{ key: 'edit', labelKey: 'common.ui.edit' }] : []),
 ]);
@@ -190,7 +190,7 @@ onMounted(() => { filters.load(); entries.load(); });
     <form v-if="editing" class="ui-surface grid gap-4 p-5 text-sm sm:grid-cols-2" @submit.prevent="save">
       <FormErrorSummary :errors="fieldErrors" focus-on-error class="sm:col-span-2" />
       <h2 class="text-section-heading sm:col-span-2">{{ record.id ? t('admin.ui.edit-reference-entry') : t('admin.ui.new-reference-entry') }}</h2>
-      <FormField :label="t('common.ui.name')" required name="name" :error="fieldErrors.name" :loading="busy">
+      <FormField :label="t('common.recordName')" required name="name" :error="fieldErrors.name" :loading="busy">
         <FormInput v-model.trim="form.name" maxlength="150" />
       </FormField>
       <FormField :label="t('admin.ui.stable-code')" name="code" :error="fieldErrors.code" :loading="busy">

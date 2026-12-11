@@ -126,8 +126,8 @@ return [
         'accessibility' => ['label' => 'Доступність'],
     ],
     'contact_message_status' => [
-        'open' => ['label' => 'Відкритий'],
-        'resolved' => ['label' => 'Вирішено'],
+        'open' => ['label' => 'Відкрите'],
+        'resolved' => ['label' => 'Вирішене'],
     ],
     'dashboard_period' => [
         'today' => ['label' => 'Сьогодні'],
@@ -137,9 +137,9 @@ return [
         'all' => ['label' => 'За весь час'],
     ],
     'digest_frequency' => [
-        'off' => ['label' => 'Відкрити'],
-        'daily' => ['label' => 'щоденно'],
-        'weekly' => ['label' => 'Тижневий'],
+        'off' => ['label' => 'Вимкнено'],
+        'daily' => ['label' => 'Щодня'],
+        'weekly' => ['label' => 'Щотижня'],
     ],
     'export_format' => [
         'json' => ['label' => 'JSON'],
@@ -148,9 +148,9 @@ return [
         'pdf' => ['label' => 'PDF'],
     ],
     'interview_format' => [
-        'remote' => ['label' => 'Віддалені'],
-        'onsite' => ['label' => 'на сайті'],
-        'phone' => ['label' => 'Телефонний'],
+        'remote' => ['label' => 'Дистанційно'],
+        'onsite' => ['label' => 'Очно'],
+        'phone' => ['label' => 'Телефоном'],
     ],
     'interview_response' => [
         'accepted' => ['label' => 'Підтверджено'],
@@ -490,9 +490,9 @@ return [
         'urgent' => ['label' => 'Терміновий'],
     ],
     'task_status' => [
-        'open' => ['label' => 'Відкритий'],
-        'in_progress' => ['label' => 'Прогрес'],
-        'done' => ['label' => 'Завершено'],
+        'open' => ['label' => 'Відкрите'],
+        'in_progress' => ['label' => 'У роботі'],
+        'done' => ['label' => 'Завершене'],
     ],
     'team_member_role' => [
         'company_owner' => ['label' => 'Власник компанії'],
@@ -602,8 +602,8 @@ return [
     ],
     'user_catalog_sort' => [
         'id' => ['label' => 'ID'],
-        'name' => ['label' => 'Назва'],
-        'email' => ['label' => 'Електронні листи'],
+        'name' => ['label' => 'Ім’я'],
+        'email' => ['label' => 'Адреса електронної пошти'],
         'created_at' => ['label' => 'Дата створення'],
         'status' => ['label' => 'Статус'],
     ],

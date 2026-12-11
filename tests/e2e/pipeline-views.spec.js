@@ -79,5 +79,5 @@ test('hiring views preserve the vacancy and apply the same allowed moves', async
     await selectInterfaceLanguage(page.getByTestId('interface-language'), 'lt');
     await expect(main.getByRole('tab', { name: 'Sąrašas' })).toHaveAttribute('aria-selected', 'true');
     await expect(main.getByRole('tabpanel', { name: 'Sąrašas' }).getByText('Pokalbis', { exact: true })).toBeVisible();
-    await expect(page.getByRole('combobox', { name: 'Vakansija', exact: true })).toHaveValue(String(job.id));
+    await expect(page.getByRole('combobox', { name: 'Darbo skelbimas', exact: true })).toHaveValue(String(job.id));
 });

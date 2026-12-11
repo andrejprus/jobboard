@@ -137,9 +137,9 @@ return [
         'all' => ['label' => 'За всё время'],
     ],
     'digest_frequency' => [
-        'off' => ['label' => 'Отключить'],
-        'daily' => ['label' => 'ежедневный'],
-        'weekly' => ['label' => 'Недельно'],
+        'off' => ['label' => 'Отключено'],
+        'daily' => ['label' => 'Ежедневно'],
+        'weekly' => ['label' => 'Еженедельно'],
     ],
     'export_format' => [
         'json' => ['label' => 'JSON'],
@@ -148,9 +148,9 @@ return [
         'pdf' => ['label' => 'PDF'],
     ],
     'interview_format' => [
-        'remote' => ['label' => 'Далеко'],
-        'onsite' => ['label' => 'На сайте'],
-        'phone' => ['label' => 'Телефон'],
+        'remote' => ['label' => 'Дистанционно'],
+        'onsite' => ['label' => 'Очно'],
+        'phone' => ['label' => 'По телефону'],
     ],
     'interview_response' => [
         'accepted' => ['label' => 'Подтверждено'],
@@ -492,13 +492,13 @@ return [
     'task_status' => [
         'open' => ['label' => 'Открыта'],
         'in_progress' => ['label' => 'В работе'],
-        'done' => ['label' => 'Завершено'],
+        'done' => ['label' => 'Завершена'],
     ],
     'team_member_role' => [
         'company_owner' => ['label' => 'Владелец компании'],
         'company_administrator' => ['label' => 'Администратор компании'],
         'hr_manager' => ['label' => 'Менеджер по персоналу'],
-        'recruiter' => ['label' => 'рекрутеры'],
+        'recruiter' => ['label' => 'Рекрутер'],
         'hiring_manager' => ['label' => 'Руководитель найма'],
         'interviewer' => ['label' => 'Интервьюер'],
         'viewer' => ['label' => 'Наблюдатель'],
@@ -602,8 +602,8 @@ return [
     ],
     'user_catalog_sort' => [
         'id' => ['label' => 'ID'],
-        'name' => ['label' => 'Название'],
-        'email' => ['label' => 'Электронные письма'],
+        'name' => ['label' => 'Имя'],
+        'email' => ['label' => 'Адрес электронной почты'],
         'created_at' => ['label' => 'Дата создания'],
         'status' => ['label' => 'Статус'],
     ],

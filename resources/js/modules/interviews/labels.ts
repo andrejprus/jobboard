@@ -1,13 +1,7 @@
-import { InterviewFormat, InterviewStatus, InterviewType } from '@/generated/enums';
-
-const formatKeys: Record<InterviewFormat, string> = {
-    [InterviewFormat.Remote]: 'employer.ui.remote',
-    [InterviewFormat.Onsite]: 'employer.ui.on-site',
-    [InterviewFormat.Phone]: 'employer.ui.phone',
-};
+import { InterviewStatus, InterviewType, type InterviewFormat } from '@/generated/enums';
 
 export function interviewFormatKey(format: InterviewFormat): string {
-    return formatKeys[format];
+    return `enums.interview_format.${format}.label`;
 }
 
 const typeKeys: Record<InterviewType, string> = {

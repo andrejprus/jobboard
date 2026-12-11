@@ -23,8 +23,8 @@ const { text: t } = language;
 const status = ref<'open' | 'resolved'>('open');
 const page = ref(1);
 const statusOptions = computed(() => [
-    { value: 'open', label: t('common.ui.open') },
-    { value: 'resolved', label: t('admin.contact.resolved') },
+    { value: 'open', label: t('enums.contact_message_status.open.label') },
+    { value: 'resolved', label: t('enums.contact_message_status.resolved.label') },
 ]);
 const dateOptions = { dateStyle: 'medium', timeStyle: 'short' } as const;
 
@@ -96,7 +96,7 @@ async function resolve(id: number) {
             </header>
             <p class="whitespace-pre-wrap">{{ row.message }}</p>
             <p v-if="row.resolved_at" class="text-sm text-secondary">
-              {{ t('admin.contact.resolved') }} · <time :datetime="row.resolved_at">{{ formatDate(row.resolved_at, dateOptions, language.current) }}</time>
+              {{ t('enums.contact_message_status.resolved.label') }} · <time :datetime="row.resolved_at">{{ formatDate(row.resolved_at, dateOptions, language.current) }}</time>
             </p>
             <UiButton v-else variant="secondary" :disabled="saving !== null && saving !== row.id" :loading="saving === row.id"
               :loading-label="t('components.loading')" @click="resolve(row.id)">{{ t('admin.contact.resolve') }}</UiButton>

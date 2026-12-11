@@ -126,7 +126,7 @@ return [
         'accessibility' => ['label' => 'Accessibilità'],
     ],
     'contact_message_status' => [
-        'open' => ['label' => 'aperto'],
+        'open' => ['label' => 'Aperto'],
         'resolved' => ['label' => 'Risolto'],
     ],
     'dashboard_period' => [
@@ -137,9 +137,9 @@ return [
         'all' => ['label' => 'Intero periodo'],
     ],
     'digest_frequency' => [
-        'off' => ['label' => 'Sconto'],
-        'daily' => ['label' => 'Il giorno'],
-        'weekly' => ['label' => 'Settimana'],
+        'off' => ['label' => 'Disattivato'],
+        'daily' => ['label' => 'Ogni giorno'],
+        'weekly' => ['label' => 'Ogni settimana'],
     ],
     'export_format' => [
         'json' => ['label' => 'JSON'],
@@ -148,9 +148,9 @@ return [
         'pdf' => ['label' => 'PDF'],
     ],
     'interview_format' => [
-        'remote' => ['label' => 'Remote'],
-        'onsite' => ['label' => 'Il sito'],
-        'phone' => ['label' => 'Telefono'],
+        'remote' => ['label' => 'Da remoto'],
+        'onsite' => ['label' => 'In presenza'],
+        'phone' => ['label' => 'Per telefono'],
     ],
     'interview_response' => [
         'accepted' => ['label' => 'Confermato'],
@@ -490,15 +490,15 @@ return [
         'urgent' => ['label' => 'Urgente'],
     ],
     'task_status' => [
-        'open' => ['label' => 'aperto'],
-        'in_progress' => ['label' => 'In progresso'],
-        'done' => ['label' => 'Completato'],
+        'open' => ['label' => 'Aperta'],
+        'in_progress' => ['label' => 'In corso'],
+        'done' => ['label' => 'Completata'],
     ],
     'team_member_role' => [
         'company_owner' => ['label' => 'Titolare dell’azienda'],
         'company_administrator' => ['label' => 'Amministratore aziendale'],
         'hr_manager' => ['label' => 'Responsabile delle risorse umane'],
-        'recruiter' => ['label' => 'Recruito'],
+        'recruiter' => ['label' => 'Addetto alla selezione del personale'],
         'hiring_manager' => ['label' => 'Responsabile delle assunzioni'],
         'interviewer' => ['label' => 'Intervistatore'],
         'viewer' => ['label' => 'Osservatore'],
@@ -603,7 +603,7 @@ return [
     'user_catalog_sort' => [
         'id' => ['label' => 'ID'],
         'name' => ['label' => 'Nome'],
-        'email' => ['label' => 'Email'],
+        'email' => ['label' => 'Indirizzo email'],
         'created_at' => ['label' => 'Data di creazione'],
         'status' => ['label' => 'Stato'],
     ],

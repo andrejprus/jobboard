@@ -1225,6 +1225,7 @@
     "admin.ui.reference-list": "Reference list",
     "admin.ui.edit-reference-entry": "Edit reference entry",
     "admin.ui.new-reference-entry": "New reference entry",
+    "common.recordName": "Name",
     "common.ui.name": "Name",
     "admin.ui.stable-code": "Stable code",
     "admin.ui.generated-from-the-name": "Generated from the name",

@@ -175,7 +175,7 @@ onMounted(load);
         <UiModal :open="editing !== null" :title="t('common.ui.edit')" :busy="busy" @close="editing = null">
             <form class="space-y-4" @submit.prevent="saveMetadata">
                 <UiAlert v-if="error" variant="danger" :message="error" announce />
-                <FormField :label="t('common.ui.name')" required><FormInput v-model="name" maxlength="150" required /></FormField>
+                <FormField :label="t('common.recordName')" required><FormInput v-model="name" maxlength="150" required /></FormField>
                 <FormField :label="t('media.altLanguage')" required>
                     <FormSelect :model-value="locale" flag-kind="language" :options="languageOptions"
                         @update:model-value="chooseLocale(String($event))" />

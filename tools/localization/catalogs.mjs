@@ -73,6 +73,37 @@ const vueParameters = (message) => [...message.matchAll(/\{([\w$-]+)\}/g)].map((
 const phpParameters = (message) => [...message.matchAll(/(?<![\w/]):([a-z]\w*)/gi)].map(([, name]) => name.toLowerCase());
 const signature = (names) => [...new Set(names)].sort().join(', ');
 
+// Exclude interpolation, addresses and links before comparing text intended for people.
+function proseWords(message) {
+    return message.replace(/https?:\/\/\S+|[\w.+-]+@[\w.-]+|\{[\w$-]+\}|(?<!\w):[a-z]\w*/giu, ' ')
+        .replace(/\bOpen[ -]Graph\b/giu, ' ').replace(/\b(?:AND|OR|NOT)\b/gu, ' ')
+        .toLowerCase().match(/\p{L}+/gu) ?? [];
+}
+
+const englishCommands = new Set('add apply approve cancel choose clear close continue create delete disable edit enable hide open publish reject reload remove reset retry save search select send show submit update upload view'.split(' '));
+const englishConnectives = new Set('the this your with from to of for not please'.split(' '));
+
+function languageFinding(baseWords, translation, locale) {
+    const words = proseWords(translation);
+    const command = baseWords[0];
+    if (englishCommands.has(command) && words.includes(command)) return { code: 'retained-action-word', fragment: command };
+    const cyrillic = /\p{Script=Cyrillic}/u;
+    const latin = /\p{Script=Latin}/u;
+    const [expected, other] = ['ru', 'uk'].includes(locale) ? [cyrillic, latin] : [latin, cyrillic];
+    if (!words.some((word) => expected.test(word)) && words.filter((word) => other.test(word)).length >= 3) {
+        return { code: 'unexpected-script' };
+    }
+    const phrase = ' ' + words.join(' ') + ' ';
+    for (let index = 1; index < baseWords.length; index++) {
+        const left = baseWords[index - 1];
+        const right = baseWords[index];
+        if (englishConnectives.has(left) || englishConnectives.has(right)) {
+            const fragment = left + ' ' + right;
+            if (phrase.includes(' ' + fragment + ' ')) return { code: 'retained-source-phrase', fragment };
+        }
+    }
+}
+
 function reportSourceDerivedKeys(english, source, findings) {
     for (const [key, message] of english) {
         const tail = key.split('.').at(-1);
@@ -88,6 +119,7 @@ export function compareCatalogs(catalogs, errors, findings, { php = false } = {}
     const source = php ? 'php' : 'vue';
     const comparisonIssues = php ? findings : errors;
     const counts = {};
+    const sourceWords = new Map([...english].map(([key, text]) => [key, proseWords(text)]));
     for (const [locale, messages] of catalogs) {
         let translated = 0;
         let identical = 0;
@@ -108,6 +140,10 @@ export function compareCatalogs(catalogs, errors, findings, { php = false } = {}
                 findings.push({ code: 'unchanged-copy', source, locale, key });
             } else {
                 translated++;
+            }
+            if (requiredLocales.includes(locale) && locale !== 'en' && base.trim() !== message.trim()) {
+                const issue = languageFinding(sourceWords.get(key), message, locale);
+                if (issue) findings.push({ ...issue, source, locale, key });
             }
         }
         for (const key of messages.keys()) {

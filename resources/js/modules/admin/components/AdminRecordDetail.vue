@@ -99,16 +99,11 @@ const statusGroups = {
     '/applications': 'application_status',
     '/moderation': 'report_status',
 };
-const fieldGroups = {
-    role: 'cabinet',
-    admin_level: 'admin_level',
-    moderation_status: 'moderation_status',
-    verification_status: 'company_verification_status',
-    target_type: 'report_target',
-    priority: 'report_priority',
-};
+const detailFields = computed(() => props.path === '/companies'
+    ? { ...recordFields, name: 'auth.companyName' }
+    : recordFields);
 
-function displayValue(field, value, group = field === 'status' ? statusGroups[props.path] : fieldGroups[field]) {
+function displayValue(field, value, group = field === 'status' ? statusGroups[props.path] : undefined) {
     return readableValue(field, value, language, group);
 }
 
@@ -237,7 +232,7 @@ onMounted(load);
     <StateBlock v-else-if="loading && !data" state="loading" />
     <template v-else>
       <dl class="grid gap-x-4 gap-y-3 sm:grid-cols-2">
-        <div v-for="(labelKey, field) in recordFields" v-show="record[field] !== undefined" :key="field">
+        <div v-for="(labelKey, field) in detailFields" v-show="record[field] !== undefined" :key="field">
           <dt class="text-xs font-medium text-muted">{{ t(labelKey) }}</dt>
           <dd class="mt-1 whitespace-pre-line break-words text-sm text-strong">
             <RichTextContent v-if="field === 'description' && record.description_document" :value="record.description_document" />
@@ -299,7 +294,7 @@ onMounted(load);
             <p v-if="event.meta?.reason" class="mt-1 text-secondary">{{ event.meta.reason }}</p>
             <dl v-if="event.meta?.after && typeof event.meta.after === 'object'" class="mt-2 space-y-1">
               <div v-for="(after, field) in event.meta.after" :key="field" class="flex flex-wrap gap-2 text-xs">
-                <dt class="font-medium">{{ recordFields[field] ? t(recordFields[field]) : field }}</dt>
+                <dt class="font-medium">{{ detailFields[field] ? t(detailFields[field]) : field }}</dt>
                 <dd>
                     {{ displayValue(field, event.meta.before?.[field]) }}
                     <UiIcon name="forward" :label="t('common.ui.transition-to')" />

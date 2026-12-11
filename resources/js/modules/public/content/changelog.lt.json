@@ -2,6 +2,13 @@
     {
         "date": "2026-12-11",
         "sections": {
+            "translations": [
+                {
+                    "id": "profile-actions-and-interface-translation-review",
+                    "icon": "languages",
+                    "text": "Pataisyti profilio, atrankos ir nustatymų vertimai. Norėdami pakeisti profilio duomenis, lietuviškoje paskyroje spauskite „Redaguoti profilį“. Šis mygtukas patikrintas visomis svetainės kalbomis."
+                }
+            ],
             "website": [
                 {
                     "id": "public-header-account-toolbar",

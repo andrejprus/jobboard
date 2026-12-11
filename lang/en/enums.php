@@ -603,7 +603,7 @@ return [
     'user_catalog_sort' => [
         'id' => ['label' => 'ID'],
         'name' => ['label' => 'Name'],
-        'email' => ['label' => 'Email messages'],
+        'email' => ['label' => 'Email address'],
         'created_at' => ['label' => 'Created at'],
         'status' => ['label' => 'Status'],
     ],

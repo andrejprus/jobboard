@@ -137,9 +137,9 @@ return [
         'all' => ['label' => 'Cały okres'],
     ],
     'digest_frequency' => [
-        'off' => ['label' => 'Wyłącz'],
+        'off' => ['label' => 'Wyłączone'],
         'daily' => ['label' => 'Codziennie'],
-        'weekly' => ['label' => 'Tydzień'],
+        'weekly' => ['label' => 'Co tydzień'],
     ],
     'export_format' => [
         'json' => ['label' => 'JSON'],
@@ -148,9 +148,9 @@ return [
         'pdf' => ['label' => 'PDF'],
     ],
     'interview_format' => [
-        'remote' => ['label' => 'odległość'],
-        'onsite' => ['label' => 'na miejscu'],
-        'phone' => ['label' => 'telefon'],
+        'remote' => ['label' => 'Zdalnie'],
+        'onsite' => ['label' => 'Na miejscu'],
+        'phone' => ['label' => 'Telefonicznie'],
     ],
     'interview_response' => [
         'accepted' => ['label' => 'Potwierdzono'],
@@ -491,14 +491,14 @@ return [
     ],
     'task_status' => [
         'open' => ['label' => 'Otwarte'],
-        'in_progress' => ['label' => 'w postępie'],
-        'done' => ['label' => 'Ukończono'],
+        'in_progress' => ['label' => 'W toku'],
+        'done' => ['label' => 'Ukończone'],
     ],
     'team_member_role' => [
         'company_owner' => ['label' => 'Właściciel firmy'],
         'company_administrator' => ['label' => 'Administrator firmy'],
         'hr_manager' => ['label' => 'Kierownik HR'],
-        'recruiter' => ['label' => 'Rekrutacja'],
+        'recruiter' => ['label' => 'Rekruter'],
         'hiring_manager' => ['label' => 'Kierownik ds. zatrudnienia'],
         'interviewer' => ['label' => 'Prowadzący rozmowy'],
         'viewer' => ['label' => 'Obserwator'],
@@ -602,8 +602,8 @@ return [
     ],
     'user_catalog_sort' => [
         'id' => ['label' => 'ID'],
-        'name' => ['label' => 'Nazwa'],
-        'email' => ['label' => 'Wiadomości e-mail'],
+        'name' => ['label' => 'Imię i nazwisko'],
+        'email' => ['label' => 'Adres e-mail'],
         'created_at' => ['label' => 'Data utworzenia'],
         'status' => ['label' => 'Status'],
     ],

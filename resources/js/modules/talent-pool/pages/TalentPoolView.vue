@@ -95,7 +95,7 @@ const { text: uiText } = useLanguageStore();
         <form class="space-y-2 border-t border-subtle pt-4" @submit.prevent="create">
           <FormErrorSummary :errors="validation.pick('name', 'category')" focus-on-error />
           <h3 class="text-card-title">{{ uiText('employer.ui.create-a-list') }}</h3>
-          <FormField :label="uiText('common.ui.name')" required name="name" :error="validation.messages('name')">
+          <FormField :label="uiText('candidate.search.listName')" required name="name" :error="validation.messages('name')">
             <FormInput v-model="listDraft.name" maxlength="150" />
           </FormField>
           <FormField :label="uiText('common.ui.professional-category')" name="category" :error="validation.messages('category')">

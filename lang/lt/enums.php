@@ -126,20 +126,20 @@ return [
         'accessibility' => ['label' => 'Prieinamumas'],
     ],
     'contact_message_status' => [
-        'open' => ['label' => 'Atviras'],
-        'resolved' => ['label' => 'Išspręsta'],
+        'open' => ['label' => 'Neišnagrinėta'],
+        'resolved' => ['label' => 'Išnagrinėta'],
     ],
     'dashboard_period' => [
         'today' => ['label' => 'Šiandien'],
         'week' => ['label' => 'Savaitė'],
-        'month' => ['label' => 'Mėnesio'],
+        'month' => ['label' => 'Mėnuo'],
         'year' => ['label' => 'Metai'],
         'all' => ['label' => 'Visas laikotarpis'],
     ],
     'digest_frequency' => [
-        'off' => ['label' => 'Išjungti'],
-        'daily' => ['label' => 'kasdien'],
-        'weekly' => ['label' => 'Savaitgalis'],
+        'off' => ['label' => 'Išjungta'],
+        'daily' => ['label' => 'Kasdien'],
+        'weekly' => ['label' => 'Kas savaitę'],
     ],
     'export_format' => [
         'json' => ['label' => 'JSON'],
@@ -148,9 +148,9 @@ return [
         'pdf' => ['label' => 'PDF'],
     ],
     'interview_format' => [
-        'remote' => ['label' => 'Atstumas'],
-        'onsite' => ['label' => 'Svetainė'],
-        'phone' => ['label' => 'Telefonas'],
+        'remote' => ['label' => 'Nuotoliniu būdu'],
+        'onsite' => ['label' => 'Gyvai'],
+        'phone' => ['label' => 'Telefonu'],
     ],
     'interview_response' => [
         'accepted' => ['label' => 'Patvirtinta'],
@@ -240,7 +240,7 @@ return [
         'on_call' => ['label' => 'Pagal iškvietimą'],
     ],
     'job_search_sort' => [
-        'relevance' => ['label' => 'Atitiktį'],
+        'relevance' => ['label' => 'Pagal atitiktį'],
         'latest' => ['label' => 'Naujausi pirmiausia'],
         'oldest' => ['label' => 'Seniausi pirmiausia'],
         'salary_asc' => ['label' => 'Atlyginimas nuo mažiausio'],
@@ -490,15 +490,15 @@ return [
         'urgent' => ['label' => 'Skubus'],
     ],
     'task_status' => [
-        'open' => ['label' => 'Atviras'],
-        'in_progress' => ['label' => 'Į pažangą'],
+        'open' => ['label' => 'Atvira'],
+        'in_progress' => ['label' => 'Vykdoma'],
         'done' => ['label' => 'Baigta'],
     ],
     'team_member_role' => [
         'company_owner' => ['label' => 'Įmonės savininkas'],
         'company_administrator' => ['label' => 'Įmonės administratorius'],
         'hr_manager' => ['label' => 'Personalo vadovas'],
-        'recruiter' => ['label' => 'Rekrutavimas'],
+        'recruiter' => ['label' => 'Personalo atrankos specialistas'],
         'hiring_manager' => ['label' => 'Samdos vadovas'],
         'interviewer' => ['label' => 'Pokalbių vedėjas'],
         'viewer' => ['label' => 'Stebėtojas'],
@@ -602,8 +602,8 @@ return [
     ],
     'user_catalog_sort' => [
         'id' => ['label' => 'ID'],
-        'name' => ['label' => 'Pavadinimas'],
-        'email' => ['label' => 'El. laiškai'],
+        'name' => ['label' => 'Vardas ir pavardė'],
+        'email' => ['label' => 'El. pašto adresas'],
         'created_at' => ['label' => 'Sukūrimo laikas'],
         'status' => ['label' => 'Būsena'],
     ],

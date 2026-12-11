@@ -200,6 +200,31 @@ describe('localization audit CLI', () => {
         expect(findings).not.toContainEqual(expect.objectContaining({ code: 'unchanged-copy', key: 'common.format' }));
     });
 
+    it('finds English command fragments and unexpected writing systems in partially translated text', () => {
+        const catalog = {
+            'candidate.edit': 'Edit profile', 'candidate.hint': 'Check your application',
+            'candidate.status': 'Application in progress', 'candidate.help': 'Edit {edit} at https://example.com/edit',
+            'candidate.graph': 'Open Graph with AND NOT operators',
+        };
+        for (const locale of locales) write(`resources/js/localization/locales/${locale}.json`, JSON.stringify(catalog));
+        write('resources/js/localization/locales/lt.json', JSON.stringify({
+            'candidate.edit': 'Edit profilis', 'candidate.hint': 'Patikrinkite your application',
+            'candidate.status': 'Заявка на рассмотрении', 'candidate.help': 'Redaguoti {edit} · https://example.com/edit',
+            'candidate.graph': 'Open Graph ir operatoriai AND NOT',
+        }));
+        write('resources/js/Card.vue', '<template><p>{{ $t("candidate.edit") }}</p></template>');
+        const result = run('--report');
+        expect(result.status, result.stderr).toBe(0);
+        const { findings } = JSON.parse(result.stdout);
+        const suspect = findings.filter(({ locale }) => locale === 'lt');
+        expect(suspect).toEqual(expect.arrayContaining([
+            expect.objectContaining({ code: 'retained-action-word', key: 'candidate.edit', fragment: 'edit' }),
+            expect.objectContaining({ code: 'retained-source-phrase', key: 'candidate.hint', fragment: 'your application' }),
+            expect.objectContaining({ code: 'unexpected-script', key: 'candidate.status' }),
+        ]));
+        expect(suspect.some(({ key }) => ['candidate.help', 'candidate.graph'].includes(key))).toBe(false);
+    });
+
     it('rejects source-language sentences passed to the translation function', () => {
         write('resources/js/Card.vue', '<template><p>{{ $t("Welcome to the board") }}</p></template>');
         const result = run('--report');

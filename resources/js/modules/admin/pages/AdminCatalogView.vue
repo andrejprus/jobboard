@@ -68,11 +68,7 @@ function enumChoices(group, values = []) {
 }
 
 function displayValue(key, value) {
-    const group = key === 'status' ? statusGroups[props.page] : {
-        role: 'cabinet',
-        verification_status: 'company_verification_status',
-        moderation_status: 'moderation_status',
-    }[key];
+    const group = key === 'status' ? statusGroups[props.page] : undefined;
     return readableValue(key, value, language, group);
 }
 

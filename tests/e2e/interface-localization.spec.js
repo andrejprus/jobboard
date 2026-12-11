@@ -69,7 +69,7 @@ test('the language picker loads a managed RTL dictionary and preserves the publi
     await expect(arabic).toHaveText('العربية');
     await expect(arabic).toHaveAttribute('lang', 'ar');
     await expect(arabic).toHaveAttribute('dir', 'rtl');
-    await expect(arabicOption.locator('.ui-country-flag')).toHaveCount(0);
+    await expect(arabicOption.locator('.ui-country-flag')).toHaveAttribute('src', flagAssetPattern('eg'));
     await expect(menu.getByRole('menuitemradio', { name: 'Português do Brasil', exact: true })
         .locator('.ui-country-flag')).toHaveAttribute('src', flagAssetPattern('br'));
     await selectInterfaceLanguage(language, 'ar');

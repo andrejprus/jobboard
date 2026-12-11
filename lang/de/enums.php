@@ -127,7 +127,7 @@ return [
     ],
     'contact_message_status' => [
         'open' => ['label' => 'Offen'],
-        'resolved' => ['label' => 'Gelöst'],
+        'resolved' => ['label' => 'Erledigt'],
     ],
     'dashboard_period' => [
         'today' => ['label' => 'Heute'],
@@ -137,9 +137,9 @@ return [
         'all' => ['label' => 'Gesamter Zeitraum'],
     ],
     'digest_frequency' => [
-        'off' => ['label' => 'Offen'],
-        'daily' => ['label' => 'Taglich'],
-        'weekly' => ['label' => 'Wochenweise'],
+        'off' => ['label' => 'Aus'],
+        'daily' => ['label' => 'Täglich'],
+        'weekly' => ['label' => 'Wöchentlich'],
     ],
     'export_format' => [
         'json' => ['label' => 'JSON'],
@@ -148,9 +148,9 @@ return [
         'pdf' => ['label' => 'PDF'],
     ],
     'interview_format' => [
-        'remote' => ['label' => 'Entfernung'],
-        'onsite' => ['label' => 'auf der Seite'],
-        'phone' => ['label' => 'Telefonieren'],
+        'remote' => ['label' => 'Online'],
+        'onsite' => ['label' => 'Vor Ort'],
+        'phone' => ['label' => 'Telefonisch'],
     ],
     'interview_response' => [
         'accepted' => ['label' => 'Bestätigt'],
@@ -498,7 +498,7 @@ return [
         'company_owner' => ['label' => 'Unternehmensinhaber'],
         'company_administrator' => ['label' => 'Unternehmensadministrator'],
         'hr_manager' => ['label' => 'Personalmanager'],
-        'recruiter' => ['label' => 'Rekrutierung'],
+        'recruiter' => ['label' => 'Recruiter'],
         'hiring_manager' => ['label' => 'Einstellender Manager'],
         'interviewer' => ['label' => 'Interviewer'],
         'viewer' => ['label' => 'Betrachter'],
@@ -603,7 +603,7 @@ return [
     'user_catalog_sort' => [
         'id' => ['label' => 'ID'],
         'name' => ['label' => 'Name'],
-        'email' => ['label' => 'E-Mails'],
+        'email' => ['label' => 'E-Mail-Adresse'],
         'created_at' => ['label' => 'Erstellungsdatum'],
         'status' => ['label' => 'Status'],
     ],

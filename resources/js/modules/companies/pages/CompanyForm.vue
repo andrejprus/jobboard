@@ -68,7 +68,7 @@ const legal = {
     legal_address: ['company.editor.field.legal_address', 'text', 255],
     office_address: ['company.editor.field.office_address', 'text', 255],
     email: ['common.ui.email', 'email', 255],
-    phone: ['employer.ui.phone', 'tel', 100],
+    phone: ['company.public.phone', 'tel', 100],
 };
 const contact = {
     public_address: ['company.editor.publicAddress', 'text', 255],

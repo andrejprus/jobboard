@@ -126,7 +126,7 @@ return [
         'accessibility' => ['label' => 'Accessibilité'],
     ],
     'contact_message_status' => [
-        'open' => ['label' => 'ouvert'],
+        'open' => ['label' => 'Ouvert'],
         'resolved' => ['label' => 'Résolu'],
     ],
     'dashboard_period' => [
@@ -137,9 +137,9 @@ return [
         'all' => ['label' => 'Toute la période'],
     ],
     'digest_frequency' => [
-        'off' => ['label' => 'Offre'],
-        'daily' => ['label' => 'quotidiennement'],
-        'weekly' => ['label' => 'hebdomadaire'],
+        'off' => ['label' => 'Désactivé'],
+        'daily' => ['label' => 'Chaque jour'],
+        'weekly' => ['label' => 'Chaque semaine'],
     ],
     'export_format' => [
         'json' => ['label' => 'JSON'],
@@ -148,9 +148,9 @@ return [
         'pdf' => ['label' => 'PDF'],
     ],
     'interview_format' => [
-        'remote' => ['label' => 'Remote'],
-        'onsite' => ['label' => 'sur site'],
-        'phone' => ['label' => 'Téléphone'],
+        'remote' => ['label' => 'À distance'],
+        'onsite' => ['label' => 'En présentiel'],
+        'phone' => ['label' => 'Par téléphone'],
     ],
     'interview_response' => [
         'accepted' => ['label' => 'Confirmé'],
@@ -490,9 +490,9 @@ return [
         'urgent' => ['label' => 'Urgente'],
     ],
     'task_status' => [
-        'open' => ['label' => 'ouvert'],
-        'in_progress' => ['label' => 'En progrès'],
-        'done' => ['label' => 'Terminé'],
+        'open' => ['label' => 'Ouverte'],
+        'in_progress' => ['label' => 'En cours'],
+        'done' => ['label' => 'Terminée'],
     ],
     'team_member_role' => [
         'company_owner' => ['label' => 'Propriétaire de l’entreprise'],
@@ -603,7 +603,7 @@ return [
     'user_catalog_sort' => [
         'id' => ['label' => 'ID'],
         'name' => ['label' => 'Nom'],
-        'email' => ['label' => 'Courriels'],
+        'email' => ['label' => 'Adresse e-mail'],
         'created_at' => ['label' => 'Date de création'],
         'status' => ['label' => 'Statut'],
     ],

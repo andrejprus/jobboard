@@ -126,7 +126,7 @@ return [
         'accessibility' => ['label' => 'Ligipääsetavus'],
     ],
     'contact_message_status' => [
-        'open' => ['label' => 'avatud'],
+        'open' => ['label' => 'Avatud'],
         'resolved' => ['label' => 'Lahendatud'],
     ],
     'dashboard_period' => [
@@ -137,9 +137,9 @@ return [
         'all' => ['label' => 'Kogu aeg'],
     ],
     'digest_frequency' => [
-        'off' => ['label' => 'Lõpetada'],
-        'daily' => ['label' => 'igapäevane'],
-        'weekly' => ['label' => 'Nädalane'],
+        'off' => ['label' => 'Väljas'],
+        'daily' => ['label' => 'Iga päev'],
+        'weekly' => ['label' => 'Kord nädalas'],
     ],
     'export_format' => [
         'json' => ['label' => 'JSON'],
@@ -148,9 +148,9 @@ return [
         'pdf' => ['label' => 'PDF'],
     ],
     'interview_format' => [
-        'remote' => ['label' => 'kaugus'],
+        'remote' => ['label' => 'Veebi teel'],
         'onsite' => ['label' => 'Kohapeal'],
-        'phone' => ['label' => 'telefonid'],
+        'phone' => ['label' => 'Telefoni teel'],
     ],
     'interview_response' => [
         'accepted' => ['label' => 'Kinnitatud'],
@@ -490,15 +490,15 @@ return [
         'urgent' => ['label' => 'Kiireloomuline'],
     ],
     'task_status' => [
-        'open' => ['label' => 'avatud'],
-        'in_progress' => ['label' => 'edusammud'],
+        'open' => ['label' => 'Avatud'],
+        'in_progress' => ['label' => 'Töös'],
         'done' => ['label' => 'Lõpetatud'],
     ],
     'team_member_role' => [
         'company_owner' => ['label' => 'Ettevõtte omanik'],
         'company_administrator' => ['label' => 'Ettevõtte administraator'],
         'hr_manager' => ['label' => 'Personalijuht'],
-        'recruiter' => ['label' => 'Rekruteerijad'],
+        'recruiter' => ['label' => 'Värbaja'],
         'hiring_manager' => ['label' => 'Värbav juht'],
         'interviewer' => ['label' => 'Intervjueerija'],
         'viewer' => ['label' => 'Vaataja'],
@@ -603,7 +603,7 @@ return [
     'user_catalog_sort' => [
         'id' => ['label' => 'ID'],
         'name' => ['label' => 'Nimi'],
-        'email' => ['label' => 'E-kirjad'],
+        'email' => ['label' => 'E-posti aadress'],
         'created_at' => ['label' => 'Loomise aeg'],
         'status' => ['label' => 'Olek'],
     ],

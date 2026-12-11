@@ -137,9 +137,9 @@ return [
         'all' => ['label' => 'Todo el período'],
     ],
     'digest_frequency' => [
-        'off' => ['label' => 'Descargar'],
-        'daily' => ['label' => 'Diariamente'],
-        'weekly' => ['label' => 'Semanalmente'],
+        'off' => ['label' => 'Desactivado'],
+        'daily' => ['label' => 'A diario'],
+        'weekly' => ['label' => 'Cada semana'],
     ],
     'export_format' => [
         'json' => ['label' => 'JSON'],
@@ -148,9 +148,9 @@ return [
         'pdf' => ['label' => 'PDF'],
     ],
     'interview_format' => [
-        'remote' => ['label' => 'Remote'],
-        'onsite' => ['label' => 'En el sitio'],
-        'phone' => ['label' => 'Teléfono'],
+        'remote' => ['label' => 'A distancia'],
+        'onsite' => ['label' => 'Presencial'],
+        'phone' => ['label' => 'Por teléfono'],
     ],
     'interview_response' => [
         'accepted' => ['label' => 'Confirmado'],
@@ -490,15 +490,15 @@ return [
         'urgent' => ['label' => 'Urgente'],
     ],
     'task_status' => [
-        'open' => ['label' => 'abierto'],
-        'in_progress' => ['label' => 'En el progreso'],
-        'done' => ['label' => 'Completado'],
+        'open' => ['label' => 'Abierta'],
+        'in_progress' => ['label' => 'En curso'],
+        'done' => ['label' => 'Completada'],
     ],
     'team_member_role' => [
         'company_owner' => ['label' => 'Propietario de la empresa'],
         'company_administrator' => ['label' => 'Administrador de la empresa'],
         'hr_manager' => ['label' => 'Responsable de RR. HH.'],
-        'recruiter' => ['label' => 'Recrutador'],
+        'recruiter' => ['label' => 'Especialista en selección de personal'],
         'hiring_manager' => ['label' => 'Responsable de contratación'],
         'interviewer' => ['label' => 'Entrevistador'],
         'viewer' => ['label' => 'Observador'],
@@ -603,7 +603,7 @@ return [
     'user_catalog_sort' => [
         'id' => ['label' => 'ID'],
         'name' => ['label' => 'Nombre'],
-        'email' => ['label' => 'Correos electrónicos'],
+        'email' => ['label' => 'Dirección de correo electrónico'],
         'created_at' => ['label' => 'Fecha de creación'],
         'status' => ['label' => 'Estado'],
     ],

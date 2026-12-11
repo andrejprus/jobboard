@@ -54,14 +54,27 @@ export const recordFields = {
     updated_at: 'admin.record.fields.updated', withdrawn_at: 'enums.application_status.withdrawn.label',
 };
 
-export function readableValue(key, value, language, enumGroup) {
+const fieldEnumGroups = {
+    role: 'cabinet',
+    admin_level: 'admin_level',
+    moderation_status: 'moderation_status',
+    verification_status: 'company_verification_status',
+    visibility: 'profile_audience',
+    target_type: 'report_target',
+    priority: 'report_priority',
+    reason: 'report_reason',
+    size: 'company_size',
+};
+
+export function readableValue(key, value, language, enumGroup = fieldEnumGroups[key]) {
     if (value === undefined || value === null || value === '') return '—';
     if (key === 'completion_percent') return formatNumber(Number(value) / 100, { style: 'percent' }, language.current);
     if (typeof value === 'boolean') return language.text(value ? 'jobs.ui.yes' : 'jobs.ui.no');
     if ((key.endsWith('_at') || key === 'hour') && Number.isFinite(Date.parse(value))) {
         return formatDate(value, { dateStyle: 'medium', timeStyle: 'short' }, language.current);
     }
-    const label = enumGroup && language.text(`enums.${enumGroup}.${value}.label`);
+    const label = enumGroup && /^[a-z0-9_-]+$/u.test(value)
+        && language.text(`enums.${enumGroup}.${String(value).replaceAll('-', '_')}.label`);
     if (label) return label;
     if (['role', 'admin_level', 'status', 'visibility', 'moderation_status', 'verification_status', 'target_type', 'reason', 'priority'].includes(key)) {
         return String(value).replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
