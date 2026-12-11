@@ -95,5 +95,6 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call([AdminSeeder::class, GeographySeeder::class, PlatformUiSettingsSeeder::class]);
+        $this->call(RegistrationTermsSeeder::class);
     }
 }

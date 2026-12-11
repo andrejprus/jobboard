@@ -8,6 +8,7 @@ use App\Models\Skills\Skill;
 use App\Models\Users\User;
 use App\Services\JobCategories\ReferenceCatalog;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\RegistrationTermsSeeder;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -42,10 +43,7 @@ DB::table('managed_languages')->insertOrIgnore([
     'code' => 'ru', 'name' => 'Русский', 'active' => true, 'is_default' => false,
     'created_at' => now(), 'updated_at' => now(),
 ]);
-DB::table('platform_content')->insert([
-    'slug' => 'terms', 'locale' => 'en', 'title' => 'Fixture terms of use', 'body' => 'Terms for the browser test environment.',
-    'published_at' => now(), 'created_at' => now(), 'updated_at' => now(),
-]);
+$app->make(RegistrationTermsSeeder::class)->setContainer($app)->__invoke();
 User::factory()->create(['email' => 'password-recovery@example.test']);
 DB::table('password_reset_tokens')->insert([
     'email' => 'password-recovery@example.test', 'token' => Hash::make(str_repeat('a', 64)), 'created_at' => now(),

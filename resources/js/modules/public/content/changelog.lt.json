@@ -4,6 +4,10 @@
         "sections": {
             "website": [
                 {
+                    "id": "registration-terms-and-email-confirmation",
+                    "text": "Patikrinta, kad darbo ieškančių žmonių ir darbdavių registracijos formose atsidaro naudojimo taisyklės, o laiško nuoroda patvirtina el. pašto adresą. Prieš siunčiant laiškus į išorines pašto dėžutes dar reikia prijungti svetainės pašto paslaugą."
+                },
+                {
                     "id": "public-job-categories-coverage-plan",
                     "text": "Parengtas planas, kaip darbo kategorijų kataloge visomis svetainės kalbomis pateikti daugiau darbo sričių, jų šakų ir profesijų."
                 },

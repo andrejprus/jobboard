@@ -30,6 +30,8 @@ for (const audience of ['candidate', 'employer']) {
             await chooseCountry(page, 'Registration country', 'Lithuania');
             await expect(page.locator('#phone')).not.toHaveAttribute('required', '');
         }
+        await page.getByText('JobBoard terms of use', { exact: true }).click();
+        await expect(page.getByText(/Use JobBoard to look for jobs/)).toBeVisible();
         await page.getByRole('checkbox', { name: /accept the JobBoard terms/i }).check();
         await expect(page.getByRole('checkbox', { name: /updates and offers/i })).not.toBeChecked();
         await expect(page.getByRole('progressbar', { name: 'Passphrase strength' })).toBeVisible();
