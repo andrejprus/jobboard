@@ -6,7 +6,8 @@ import SkipLink from '@/components/navigation/SkipLink.vue';
 import { accountSessions, workspaceLinks } from '@/components/navigation/workspaceLinks';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
-import UiDropdownItem from '@/components/overlays/UiDropdownItem.vue';
+import PublicAccountMenu from './PublicAccountMenu.vue';
+import PublicNavigationLinks from './PublicNavigationLinks.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiContainer from '@/components/ui/UiContainer.vue';
 import { usePlatformUi } from '@/composables/usePlatformUi';
@@ -17,7 +18,6 @@ import { useLanguageStore } from '@/stores/language';
 const CompanySelect = defineAsyncComponent(() => import('@/components/navigation/CompanySelect.vue'));
 const PublicHeaderAccountData = defineAsyncComponent(() => import('./PublicHeaderAccountData.vue'));
 const UiDrawer = defineAsyncComponent(() => import('@/components/overlays/UiDrawer.vue'));
-const UiDropdown = defineAsyncComponent(() => import('@/components/overlays/UiDropdown.vue'));
 const props = defineProps({ workspace: Boolean, cabinetLabel: { type: String, default: '' } });
 const auth = useAuthStore();
 const language = useLanguageStore();
@@ -27,8 +27,9 @@ const router = useRouter();
 const mobileMenuOpen = ref(false);
 const desktopQuery = globalThis.matchMedia?.('(min-width: 64rem)');
 const desktopNavigation = ref(desktopQuery?.matches ?? true);
-const desktopLinks = ref(null);
-const accountOpen = ref(false);
+const header = ref(null);
+const menuTrigger = ref(null);
+const showAccount = computed(() => !props.workspace && auth.isAuthenticated);
 const platform = usePlatformUi();
 const emptyAccountData = () => ({ companies: [], defaultCompanyId: null, messages: 0, notifications: 0 });
 const accountData = shallowRef(emptyAccountData());
@@ -83,12 +84,14 @@ function selectCompany(id) {
 }
 
 async function onNavigationBreakpoint(event) {
+    const previousFocus = document.activeElement;
+    const focusInHeader = header.value?.contains(previousFocus);
+    const leavingDrawer = mobileMenuOpen.value || previousFocus === menuTrigger.value;
     desktopNavigation.value = event.matches;
-    if (!event.matches || !mobileMenuOpen.value) return;
-
-    mobileMenuOpen.value = false;
+    if (event.matches) mobileMenuOpen.value = false;
     await nextTick();
-    desktopLinks.value?.querySelector('a')?.focus();
+    if (event.matches && leavingDrawer) header.value?.querySelector('.public-navigation-link')?.focus();
+    if (!event.matches && focusInHeader && !previousFocus?.isConnected) menuTrigger.value?.focus();
 }
 
 async function followMobile() {
@@ -100,89 +103,67 @@ async function followMobile() {
 
 async function logout() {
     mobileMenuOpen.value = false;
-    accountOpen.value = false;
     await auth.logout();
     if (!auth.logoutPending) await router.push(publicLinks.home.to);
 }
 
-watch(() => route.fullPath, () => { accountOpen.value = false; mobileMenuOpen.value = false; });
+watch(() => route.fullPath, () => { mobileMenuOpen.value = false; });
 onMounted(() => desktopQuery?.addEventListener('change', onNavigationBreakpoint));
 onUnmounted(() => desktopQuery?.removeEventListener('change', onNavigationBreakpoint));
 </script>
 
 <template>
-  <header data-test="site-header" class="border-b border-subtle bg-surface">
+  <header ref="header" data-test="site-header" class="border-b border-subtle bg-surface">
     <PublicHeaderAccountData v-if="audience" :key="auth.user?.id" :audience="audience" :company="activeCompany" @update="accountData = $event" />
     <SkipLink />
-    <UiContainer as="nav" size="page" class="public-navigation flex items-center gap-2 whitespace-nowrap py-1 sm:gap-3"
-      :aria-label="t('navigation.ui.global')">
-      <RouterLink :to="publicLinks.home.to" class="inline-flex min-h-11 min-w-0 items-center gap-2 whitespace-normal text-card-title font-bold text-strong">
-        <UiIcon :name="platform.settings.ui_brand_icon" size="navigation" class="shrink-0 text-primary" />
-        <span class="min-w-0 wrap-anywhere">{{ t('common.brand.name') }}</span>
-      </RouterLink>
-      <div v-if="desktopNavigation" ref="desktopLinks" class="hidden min-w-0 flex-wrap items-center gap-x-1 lg:flex">
-        <RouterLink v-for="item in navigation" :key="item.id" :to="item.to"
-          class="public-navigation-link inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm font-semibold text-secondary hover:bg-canvas hover:text-primary"
-          exact-active-class="bg-info-surface text-primary">
-          <UiIcon :name="item.icon" size="navigation" />
-          <span>{{ t(item.labelKey) }}</span>
+    <UiContainer as="nav" size="page" class="public-navigation whitespace-nowrap" :aria-label="t('navigation.ui.global')">
+      <div class="public-navigation-bar flex min-w-0 items-center gap-2 py-1 sm:gap-3">
+        <RouterLink :to="publicLinks.home.to" :title="t('common.brand.name')"
+          class="inline-flex min-h-11 min-w-0 max-w-48 items-center gap-2 text-card-title font-bold text-strong lg:shrink-0">
+          <UiIcon :name="platform.settings.ui_brand_icon" size="navigation" class="text-primary" />
+          <span class="truncate">{{ t('common.brand.name') }}</span>
         </RouterLink>
-      </div>
-      <div class="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-1 sm:gap-2">
-        <LanguageSelect compact />
-        <template v-if="!workspace && auth.isAuthenticated">
-          <RouterLink v-if="publish" :to="publish.to" class="workspace-action hidden min-h-11 items-center gap-2 rounded-md px-2 text-sm font-semibold text-primary xl:inline-flex">
-            <UiIcon :name="publish.icon" size="button" />{{ t(publish.labelKey) }}
-          </RouterLink>
-          <CompanySelect v-if="companies.length > 1" :companies="companies" :selected="activeCompany?.id" class="hidden max-w-40 xl:flex" @select="selectCompany" />
-          <UiButton v-if="cabinetLabel" variant="secondary" :to="cabinetTarget" class="hidden lg:inline-flex" data-test="cabinet-link">{{ cabinetLabel }}</UiButton>
-          <RouterLink v-for="item in activity" :key="item.to" :to="companyTarget(item.to)"
-            :aria-label="t(item.countKey, undefined, { count: item.count })"
-            class="workspace-action relative hidden min-h-11 min-w-11 items-center justify-center rounded-md hover:bg-surface-muted lg:inline-flex">
-            <UiIcon :name="item.icon" size="navigation" />
-            <span v-if="item.count" aria-hidden="true" class="absolute end-0 top-0 rounded bg-info-surface px-1 text-meta text-info">{{ item.count > 99 ? '99+' : item.count }}</span>
-          </RouterLink>
-          <UiDropdown v-model:open="accountOpen">
-            <template #trigger="{ attrs }">
-              <button v-bind="attrs" type="button" class="workspace-menu-action flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-1 text-sm sm:px-2"
-                :title="auth.user?.name" data-test="public-account-toggle">
-                <UiAvatar :name="auth.user?.name" :src="auth.user?.avatar_url ?? auth.user?.avatar" size="sm" decorative />
-                <span class="hidden max-w-40 truncate xl:block">{{ auth.user?.name }}</span>
-                <span class="sr-only">{{ t('navigation.accountMenu') }}</span>
-                <UiIcon name="expand" class="hidden sm:inline-block" />
-              </button>
+        <PublicNavigationLinks v-if="desktopNavigation && !showAccount" :links="navigation" />
+        <div class="ms-auto flex min-w-0 shrink-0 items-center gap-1 sm:gap-2">
+          <LanguageSelect compact />
+          <template v-if="showAccount">
+            <template v-if="desktopNavigation">
+              <div v-if="companies.length > 1" class="w-32 xl:w-36">
+                <CompanySelect :companies="companies" :selected="activeCompany?.id" @select="selectCompany" />
+              </div>
+              <RouterLink v-if="publish" :to="publish.to" :title="t(publish.labelKey)"
+                class="workspace-action inline-flex min-h-11 max-w-40 items-center gap-2 rounded-md px-2 text-sm font-semibold text-primary xl:max-w-60">
+                <UiIcon :name="publish.icon" size="button" /><span class="truncate">{{ t(publish.labelKey) }}</span>
+              </RouterLink>
+              <UiButton v-if="cabinetLabel" variant="secondary" :to="cabinetTarget" :title="cabinetLabel" class="max-w-48" data-test="cabinet-link">
+                <span class="truncate">{{ cabinetLabel }}</span>
+              </UiButton>
+              <RouterLink v-for="item in activity" :key="item.to" :to="companyTarget(item.to)"
+                :aria-label="t(item.countKey, undefined, { count: item.count })"
+                class="workspace-action relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-md hover:bg-surface-muted">
+                <UiIcon :name="item.icon" size="navigation" />
+                <span v-if="item.count" aria-hidden="true" class="absolute end-0 top-0 rounded bg-info-surface px-1 text-meta text-info">{{ item.count > 99 ? '99+' : item.count }}</span>
+              </RouterLink>
             </template>
-            <template #default="{ close }">
-              <p class="whitespace-normal wrap-anywhere px-3 py-2 text-sm text-secondary">{{ auth.user?.email }}</p>
-              <UiDropdownItem v-for="item in accountLinks" :key="item.labelKey" :to="item.to" @select="close">
-                <UiIcon :name="item.icon" />{{ t(item.labelKey) }}
-              </UiDropdownItem>
-              <UiDropdownItem v-if="publish" :to="publish.to" class="xl:hidden" @select="close">
-                <UiIcon :name="publish.icon" />{{ t(publish.labelKey) }}
-              </UiDropdownItem>
-              <UiDropdownItem danger @select="logout"><UiIcon name="logout" />{{ t('navigation.logout') }}</UiDropdownItem>
-            </template>
-          </UiDropdown>
-        </template>
-        <template v-else-if="!workspace && desktopNavigation">
-          <RouterLink :to="guestLinks.login.to" class="hidden rounded-md px-3 py-2 text-sm font-semibold text-strong lg:inline-flex items-center gap-2"><UiIcon name="login" size="button" />{{ t(guestLinks.login.labelKey) }}</RouterLink>
-          <span class="hidden lg:inline-flex">
-            <UiButton :to="guestLinks.register.to" icon="register">{{ t(guestLinks.register.labelKey) }}</UiButton>
-          </span>
-        </template>
-        <button type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-secondary lg:hidden"
-          :aria-label="t('navigation.menu.open')" aria-haspopup="dialog" :aria-expanded="mobileMenuOpen" @click="mobileMenuOpen = true">
-          <UiIcon name="menu" size="primary" />
-        </button>
+            <PublicAccountMenu :user="auth.user" :links="accountLinks" :publish="desktopNavigation ? null : publish" @logout="logout" />
+          </template>
+          <template v-else-if="!workspace && desktopNavigation">
+            <RouterLink :to="guestLinks.login.to" class="inline-flex min-h-11 max-w-40 items-center gap-2 rounded-md px-2 text-sm font-semibold text-strong">
+              <UiIcon name="login" size="button" /><span class="truncate">{{ t(guestLinks.login.labelKey) }}</span>
+            </RouterLink>
+            <UiButton :to="guestLinks.register.to" icon="register" class="max-w-40"><span class="truncate">{{ t(guestLinks.register.labelKey) }}</span></UiButton>
+          </template>
+          <button ref="menuTrigger" type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-secondary lg:hidden"
+            :aria-label="t('navigation.menu.open')" aria-haspopup="dialog" :aria-expanded="mobileMenuOpen" @click="mobileMenuOpen = true">
+            <UiIcon name="menu" size="primary" />
+          </button>
+        </div>
       </div>
+      <PublicNavigationLinks v-if="desktopNavigation && showAccount" :links="navigation" class="border-t border-subtle py-1" />
     </UiContainer>
     <UiDrawer v-if="mobileMenuOpen" v-model:open="mobileMenuOpen" size="sm" :title="t('navigation.menu.title')" :close-label="t('navigation.menu.close')">
       <nav class="grid gap-1 font-semibold text-strong" :aria-label="t('navigation.ui.mobile')">
-        <RouterLink v-for="item in navigation" :key="item.id" :to="item.to"
-          class="workspace-action flex items-start gap-2 rounded-md px-3 py-3 hover:bg-canvas" active-class="text-primary bg-canvas" @click="followMobile">
-          <UiIcon :name="item.icon" size="navigation" />
-            <span class="min-w-0 wrap-anywhere">{{ t(item.labelKey) }}</span>
-        </RouterLink>
+        <PublicNavigationLinks :links="navigation" drawer @follow="followMobile" />
         <div v-if="!workspace" class="mt-3 grid gap-1 border-t border-subtle pt-3">
           <template v-if="!auth.isAuthenticated">
             <RouterLink v-for="item in guestLinks" :key="item.to" :to="item.to" class="flex items-start gap-2 rounded-md px-3 py-3 hover:bg-canvas" @click="followMobile">

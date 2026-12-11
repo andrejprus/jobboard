@@ -188,3 +188,36 @@ test('employer can use the public account menu and open the company candidate se
     await expect(page.getByRole('button', { name: 'Open main menu' })).toBeFocused();
     expect(await horizontalOverflow(page)).toBe(0);
 });
+
+for (const account of ['seeker', 'employer', 'admin']) {
+    test(`public header keeps aligned controls after ${account} signs in`, async ({ page }) => {
+        await signIn(page, account, '/');
+        const header = page.getByTestId('site-header');
+        await selectInterfaceLanguage(header.getByTestId('interface-language'), 'ru');
+        for (const width of [320, 390, 768, 1024, 1280, 1440]) {
+            await page.setViewportSize({ width, height: 900 });
+            const menu = header.getByRole('button', { name: /./ }).and(header.locator('[aria-haspopup="dialog"]'));
+            if (width < 1024) await expect(menu).toBeVisible();
+            else await expect(header.locator('.public-navigation-link').first()).toBeVisible();
+            const groups = await header.evaluate((element) => {
+                const bar = element.querySelector('.public-navigation-bar');
+                const centers = (controls) => [...controls].map((node) => node.getBoundingClientRect())
+                    .filter((box) => box.width && box.height).map((box) => box.top + box.height / 2);
+                const name = bar.querySelector('a span');
+                return {
+                    toolbar: centers(bar.querySelectorAll('a, button, select')),
+                    links: centers(element.querySelectorAll('.public-navigation-link')),
+                    brandClipped: name.scrollWidth > name.clientWidth + 1,
+                };
+            });
+            expect(groups.brandClipped, String(width)).toBe(false);
+            expect(Math.max(...groups.toolbar) - Math.min(...groups.toolbar)).toBeLessThan(2);
+            if (width < 1024) expect(groups.links).toHaveLength(0);
+            else {
+                expect(Math.max(...groups.links) - Math.min(...groups.links)).toBeLessThan(2);
+                expect(groups.links[0]).toBeGreaterThan(Math.max(...groups.toolbar));
+            }
+            expect(await horizontalOverflow(page)).toBe(0);
+        }
+    });
+}

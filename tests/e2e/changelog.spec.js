@@ -158,3 +158,34 @@ test('publishes the official avatar collection update in the Lithuanian changelo
     await page.goto('/changelog');
     await expect(page.getByText('Medijos kataloge yra 510 „Tabler“ portretų.', { exact: false })).toBeVisible();
 });
+
+test('all journal sections separate headings, illustrated entries and neighboring topics', async ({ page }) => {
+    await page.goto('/changelog');
+    const history = page.getByRole('region', { name: 'Pakeitimų istorija' });
+    await expect(history.getByRole('heading', { name: 'Svetainė ir paieška' }).first()).toBeVisible();
+
+    for (const width of [320, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        const layout = await history.locator('h3').evaluateAll((headings) => {
+            const gap = (above, below) => below.getBoundingClientRect().top - above.getBoundingClientRect().bottom;
+            return headings.map((heading) => {
+                const entries = [...heading.nextElementSibling.children];
+                const previous = heading.parentElement.previousElementSibling;
+                return {
+                    illustrated: [heading, ...entries].every((item) => item.querySelector('svg[aria-hidden="true"]')),
+                    headingGap: gap(heading, entries[0]),
+                    entryGaps: entries.slice(1).map((entry, i) => gap(entries[i], entry)),
+                    groupGap: previous ? gap(previous, heading) : null,
+                };
+            });
+        });
+        expect(layout.length).toBeGreaterThan(0);
+        for (const group of layout) {
+            expect(group.illustrated).toBe(true);
+            expect(group.headingGap).toBeGreaterThanOrEqual(12);
+            for (const distance of group.entryGaps) expect(distance).toBeGreaterThanOrEqual(12);
+            if (group.groupGap !== null) expect(group.groupGap).toBeGreaterThanOrEqual(24);
+        }
+        expect(await horizontalOverflow(page)).toBe(0);
+    }
+});

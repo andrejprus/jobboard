@@ -4,109 +4,150 @@
         "sections": {
             "website": [
                 {
+                    "id": "public-header-account-toolbar",
+                    "icon": "menu",
+                    "text": "Vietinėje svetainėje prisijungus paskyros veiksmai ir svetainės nuorodos kompiuteryje rodomi atskiromis eilėmis. Telefone kalbą ir paskyrą pasieksite viršuje, o svetainės nuorodas rasite pagrindiniame meniu."
+                },
+                {
+                    "id": "changelog-section-spacing",
+                    "icon": "menu",
+                    "text": "Pakeitimų istorijoje tarp skilties pavadinimo ir pirmojo įrašo dabar paliktas tarpas. Tarp gretimų skilčių tarpas didesnis, todėl ir telefone lengviau matyti, kur prasideda kita tema."
+                },
+                {
+                    "id": "changelog-topic-icons",
+                    "icon": "palette",
+                    "text": "Pakeitimų istorijoje prie kiekvieno įrašo rodoma jo temą žyminti piktograma. Skilčių, datų ir filtrų piktogramos padeda greičiau rasti norimą įrašą."
+                },
+                {
                     "id": "local-profile-and-company-images",
+                    "icon": "photo",
                     "text": "Vietinėje svetainėje bandomųjų paskyrų meniu rodomos profilio nuotraukos. „Tech Corp“ puslapyje matyti įmonės logotipas ir viršelis. Biuro nuotraukų galeriją rasite skiltyje „Apie įmonę“. Nuotraukos taip pat rodomos įmonės darbo skelbimuose ir darbo kategorijų kataloge. Naudotojų įkeltos nuotraukos išsaugotos."
                 },
                 {
                     "id": "full-width-cabinet-layout",
+                    "icon": "menu",
                     "text": "Darbo ieškančio asmens paskyra dabar užima visą lango plotį. Viršutinėje juostoje galite suskleisti šoninį meniu ir palikti daugiau vietos turiniui. Visų trijų paskyrų išdėstymas bendras, o matomi veiksmai priklauso nuo naudotojo vaidmens. Telefone darbo ieškančių žmonių meniu lieka ekrano apačioje."
                 },
                 {
                     "id": "language-and-country-flags-across-site",
+                    "icon": "languages",
                     "text": "Prie kalbų ir šalių pavadinimų pridėtos vėliavėlės administravimo lentelėse, paskyrų formose ir darbo vietų kataloge. Jos įkeliamos iš svetainės ir veikia vietinėje aplinkoje. Kalbą ir šalį galima pasirinkti kaip anksčiau."
                 },
                 {
                     "id": "sign-in-feedback-demo-accounts-and-flags",
+                    "icon": "flag",
                     "text": "Prisijungimo klaidos rodomos viename bloke, iš kurio galima pereiti prie taisomo lauko. Vietinėje svetainėje patikrintos administratoriaus, darbo ieškančio asmens ir darbdavio bandomosios paskyros. Jų duomenis galima įrašyti į formą vienu mygtuku. Kalbos pasirinkimo vėliavėlės veikia ir vietinėje svetainėje. Nuotoliniam bandymui dar reikia atskiros aplinkos."
                 },
                 {
                     "id": "privacy-terms-cookies-accessibility-all-languages",
+                    "icon": "languages",
                     "text": "Visomis svetainės kalbomis parengti išsamesni privatumo, naudojimo taisyklių, slapukų ir prieinamumo puslapiai. Juose paaiškinta, kas gali matyti gyvenimo aprašymą, kaip išsaugoma kalba ir kur pranešti apie prieinamumo kliūtį."
                 },
                 {
                     "id": "registration-terms-and-email-confirmation",
+                    "icon": "companies",
                     "text": "Patikrinta, kad darbo ieškančių žmonių ir darbdavių registracijos formose atsidaro naudojimo taisyklės, o laiško nuoroda patvirtina el. pašto adresą. Prieš siunčiant laiškus į išorines pašto dėžutes dar reikia prijungti svetainės pašto paslaugą."
                 },
                 {
                     "id": "public-job-categories-coverage-plan",
+                    "icon": "website",
                     "text": "Parengtas planas, kaip darbo kategorijų kataloge visomis svetainės kalbomis pateikti daugiau darbo sričių, jų šakų ir profesijų."
                 },
                 {
                     "id": "public-job-categories-notice-removed",
+                    "icon": "website",
                     "text": "Darbo kategorijų puslapiuose ir skelbimo formoje visomis svetainės kalbomis pašalinta pastaba po profesijų sąrašu. Lankytojams nieko daryti nereikia."
                 },
                 {
                     "id": "occupation-certificate-search-and-qualifications",
+                    "icon": "search",
                     "text": "Darbo skelbime sertifikatų galima ieškoti visame sąraše. Kai kurioms profesijoms pateikiama nuoroda į kvalifikacijos reikalavimus, kuriuos verta patikrinti darbo vietos šalyje. Daugiau darbo sričių pavadinimų pateikiama lietuvių ir rusų kalbomis."
                 },
                 {
                     "id": "occupation-links-and-expanded-branches",
+                    "icon": "website",
                     "text": "Kiekvienoje darbo kategorijoje ir jos šakoje galima rasti profesijų. Pagrindinių kategorijų pavadinimai išversti į visas svetainėje naudojamas kalbas. Administratoriai gali keisti profesijų sąsajas su sritimis, įgūdžiais, sertifikatais ir ūkio šakomis. Pakeitus profesiją, parodomas priminimas peržiūrėti pasirinktus įgūdžius."
                 },
                 {
                     "id": "occupations-classification-and-vacancy-selection",
+                    "icon": "jobs",
                     "text": "Kuriant darbo skelbimą galima paeiliui pasirinkti profesinę kategoriją, jos sritį, profesiją ir specializaciją. Pagal profesiją siūlomi įgūdžiai ir sertifikatai. Anksčiau pasirinkti įgūdžiai išlieka pasikeitus profesijai."
                 },
                 {
                     "id": "individual-field-actions-and-location-tags",
+                    "icon": "map",
                     "text": "Administravimo skiltyje atskiram profilio ar skelbimo laukui galima pasirinkti mygtuko išvaizdą, išvalymo paaiškinimą ir kopijavimo vietą. Darbo paieškos nustatymuose pasirinktos vietovės rodomos kaip žymos. Pašalinus regioną, kito regiono miestai lieka pasirinkti."
                 },
                 {
                     "id": "vacancy-field-actions-and-local-image-editing",
+                    "icon": "jobs",
                     "text": "Darbo skelbimo laukų veiksmus galima nustatyti administravimo skiltyje ir išbandyti peržiūroje. Atvirų pozicijų skaičių galima atkurti vienu mygtuku. Pasirinktą vaizdą galima pasukti arba apkirpti kvadratu prieš jį įkeliant."
                 },
                 {
                     "id": "professional-form-actions-and-contact-fields",
+                    "icon": "email",
                     "text": "Administravimo skiltyje galima nustatyti, kuriuos profesinio profilio laukus galima išvalyti ar kopijuoti, ir tai išbandyti peržiūroje. Telefono laukelyje galima pasirinkti šalies kodą. Prieš išsaugant portfelį galima pakeisti failus ar pašalinti vieną pasirinktą priedą. Išsaugoto įmonės vaizdo pašalinimą reikia patvirtinti. Įrašo adresą galima pasiūlyti pagal pavadinimą, vertimo juodraštį galima kopijuoti, o prie atlygio matyti pasirinktą valiutą."
                 },
                 {
                     "id": "form-field-actions",
+                    "icon": "palette",
                     "text": "Paieškos ir pasirinkimo laukus galima išvalyti šalia jų esančiu mygtuku. Išvalius šalį ar regioną, susiję vietovės laukai atnaujinami. Ilgus pasirinkimų sąrašus galima išskleisti. Paieškos taško koordinates galima išvalyti kartu, o pokalbyje atskirai pašalinti dar neišsiųstą priedą. Nustatymuose galima pasirinkti, ar rodyti profesinės antraštės išvalymo mygtuką. Temos ir vertimų redaktoriuose dažniausi veiksmai pasiekiami prie pat lauko."
                 },
                 {
                     "id": "theme-type-candidate-preview-table-columns-and-chat",
+                    "icon": "messages",
                     "text": "Temos redaktoriuje galima padidinti kortelių antraštes ir pagrindinį tekstą. Plačiame ekrane kandidato profilis atveriamas šalia paieškos rezultatų. Lentelės rodinyje galima išsaugoti stulpelių plotį ir prisegti vieną stulpelį. Pokalbyje paeiliui išsiųstos to paties žmogaus žinutės grupuojamos, o naujų žinučių pradžia pažymima."
                 }
             ],
             "maintenance": [
                 {
                     "id": "production-job-views-and-company-photos",
+                    "icon": "photo",
                     "text": "Atnaujinant svetainę išsaugoti darbo skelbimų peržiūrų skaičiai. Patikrinome, kad pakartotinai perkeliant duomenis įrašai nesidubliuoja. „Tech Corp“ puslapyje atverkite skiltį „Apie įmonę“ – ten rasite biuro nuotraukas."
                 },
                 {
                     "id": "production-release-december-11",
+                    "icon": "upload",
                     "text": "Svetainės atnaujinimas apima paskyrų išdėstymą, kalbų vėliavas ir nuotraukų rodymą. Naujausius pakeitimus pamatysite iš naujo įkėlę puslapį."
                 },
                 {
                     "id": "changelog-cabinet-and-photo-guide",
+                    "icon": "photo",
                     "text": "Gruodžio 11 d. įrašai papildyti paaiškinimais, kaip suskleisti paskyros meniu ir kur rasti bandomosios įmonės biuro nuotraukas. Abu įrašus rasite pasirinkę skiltį „Svetainė ir paieška“."
                 },
                 {
                     "id": "local-employer-talent-pool-fixtures",
+                    "icon": "companies",
                     "text": "Bandomojo darbdavio kandidatų rezerve pridėti sąrašai su bandomaisiais kandidatais, pastabomis, žymomis ir saugojimo terminais. Iš kiekvieno sąrašo galima atverti kandidato paraišką."
                 },
                 {
                     "id": "public-job-categories-independent-check",
+                    "icon": "verification",
                     "text": "Darbo kategorijų pakeitimas ir plėtros planas peržiūrėti atskirai. Patikrinta, ar iš kategorijos galima atverti profesijos darbo skelbimus. Lankytojams nieko daryti nereikia."
                 },
                 {
                     "id": "eloquent-template-check-and-employer-visibility",
+                    "icon": "settings",
                     "text": "Paieškoje ir darbo sričių kataloguose neberodomi užblokuotų arba ištrintų darbdavių paskyrų skelbimai. Skelbimų skaičiai atitinka rodomus rezultatus. Papildyta svetainės šablonų patikra."
                 },
                 {
                     "id": "eloquent-database-diagnostics-and-skill-counts",
+                    "icon": "settings",
                     "text": "Pagreitintas įgūdžių sąrašo įkėlimas darbo sričių kataloge. Atnaujintos duomenų ryšių, duomenų perkėlimo ir paieškos patikros. Paskyros nustatymų keisti nereikia."
                 },
                 {
                     "id": "eloquent-catalogue-geography-and-data-transfer",
+                    "icon": "settings",
                     "text": "Atnaujinta profesijų, įgūdžių ir vietovių paieška bei duomenų perkėlimas diegiant svetainę. Patikrinta, ar skelbimų skaičiai atitinka filtrus ir ar įmonės mato tik joms prieinamus kandidatų duomenis. Paskyros nustatymų keisti nereikia."
                 },
                 {
                     "id": "eloquent-search-notifications-and-translations",
+                    "icon": "languages",
                     "text": "Atnaujinta darbo ir kandidatų paieška, rekomendacijos, pranešimai ir vertimų įkėlimas. Patikrinti skelbimų terminai, įmonių prieiga, darbo istorijos rikiavimas ir gyvenviečių ryšiai. Duomenų užklausų patikra tęsiama."
                 },
                 {
                     "id": "eloquent-catalog-and-workspace-queries",
+                    "icon": "settings",
                     "text": "Darbo skelbimų skaičiai atsižvelgia į pasirinktą vietovę ir profesiją. Atnaujinti paraiškų, pokalbių kalendoriaus ir gyvenimo aprašymo peržiūrų istorijos duomenų skaičiavimai. Tęsiame kitų duomenų užklausų patikrą."
                 }
             ]
@@ -118,414 +159,514 @@
             "website": [
                 {
                     "id": "workspace-search-table-views-calendar",
+                    "icon": "search",
                     "text": "Darbo aplinkos paieška randa skyrius, darbo skelbimus ir įmones. Darbdaviai gali rasti kandidatus, kuriuos jiems leidžiama matyti. Lentelėje galima išsaugoti stulpelių išdėstymą ir pasirinkti eilučių tankį. Darbo skelbimo peržiūra atveriama šone, todėl lengviau grįžti prie rezultatų. Pokalbių kalendoriuje galima pasirinkti mėnesį, savaitę, dieną arba darbotvarkę. Įmonių nuotraukų galerijoje pirmiausia įkeliamos mažesnės peržiūros."
                 },
                 {
                     "id": "company-profile-and-workspace-shortcuts",
+                    "icon": "companies",
                     "text": "Įmonės profilyje lengviau rasti atviras darbo vietas, o galerija įkeliama atvėrus įmonės aprašymą. Kandidato pradžios puslapyje pasiūlymai veda į reikiamą profilio dalį. Darbo aplinkos paieškoje galima matyti neseniai atvertus skyrius ir prisegti svarbiausius. Temos redaktoriuje galima palyginti, kaip skirtinguose ekranuose atrodo formos ir lentelės."
                 },
                 {
                     "id": "premium-search-workspaces-and-theme",
+                    "icon": "search",
                     "text": "Darbo paieška pagrindiniame puslapyje iškelta į pirmą planą. Ilgame darbo skelbime galima pereiti tiesiai prie pasirinktos dalies. Darbo aplinkos skyrių paieška atveriama klavišų deriniu arba mygtuku telefone. Administratoriai gali palyginti temos juodraštį su paskelbta tema."
                 },
                 {
                     "id": "public-search-reports-and-sharing",
+                    "icon": "review",
                     "text": "Darbo paieškos puslapiuose matyti susiję skelbimai, įmonės ir vietovės. Kai pakanka palyginamų skelbimų, rodoma atlyginimų mediana. Pasidalijus viešu darbo skelbimu pateikiama jo peržiūros kortelė."
                 },
                 {
                     "id": "public-job-search-optimization",
+                    "icon": "search",
                     "text": "Paieškos sistemos gali perskaityti darbo skelbimo aprašymą, sąlygas ir kandidatavimo nuorodą iš karto. Svetainės žemėlapyje pateikiami galiojančių skelbimų adresai. Administratoriai gali tvarkyti puslapių informaciją, nukreipimus, paieškos puslapius ir pranešimus „Google“."
                 },
                 {
                     "id": "official-tabler-avatar-collection",
+                    "icon": "photo",
                     "text": "Medijos kataloge yra 510 „Tabler“ portretų. Demonstracinėms paskyroms parenkami suaugusiųjų profiliams tinkami portretai. Nuotraukos įkeliamos iš „JobBoard“."
                 },
                 {
                     "id": "tabler-interface-icons",
+                    "icon": "palette",
                     "text": "Svetainės meniu, formose ir darbo aplinkose naudojamos vienodos piktogramos. Užpildytus laukus, kuriuos galima išvalyti, dabar išvalysite paspaudę kryželį. Administratoriai gali rasti ir pakeisti prekės ženklo, viešojo meniu bei profesijų kategorijų piktogramas."
                 },
                 {
                     "id": "recovery-and-support-center",
+                    "icon": "help",
                     "text": "Pagalbos centre rasite dažnus klausimus, kontaktų formą, turinio pranešimus ir prieinamumo informaciją. Kreipdamiesi galite pasirinkti kategoriją ir nurodyti temą. Klaidų puslapiai padeda grįžti į darbo paiešką arba pasiekti pagalbą."
                 },
                 {
                     "id": "indexable-public-pages",
+                    "icon": "website",
                     "text": "Pagrindiniame puslapyje, darbo skelbimuose, įmonių profiliuose ir kataloguose tekstas bei nuorodos pasiekiami iš karto. Paieškos sistemoms pateikiami galiojančių skelbimų duomenys ir kalbų nuorodos."
                 },
                 {
                     "id": "install-and-offline-vacancies",
+                    "icon": "jobs",
                     "text": "Palaikomoje naršyklėje „JobBoard“ galima įdiegti kaip programėlę. Atvėrus darbo skelbimų puslapį neprisijungus gali būti rodoma iš anksto išsaugota viešų skelbimų kopija su jos parengimo data. Nutrūkus ryšiui atsijungimo patvirtinimą galima pakartoti vėliau."
                 },
                 {
                     "id": "public-pages-performance",
+                    "icon": "edit",
                     "text": "Darbo skelbimų puslapiai įkelia mažiau duomenų. Telefone filtrai paruošiami atidarius skydelį, o greitai keičiant paiešką ankstesnė užklausa atšaukiama. Profilio nuotraukoms ir įmonių logotipams naudojami mažesni, ekranui pritaikyti vaizdai."
                 },
                 {
                     "id": "vacancy-detail-availability",
+                    "icon": "jobs",
                     "text": "Atvėrę nebegaliojančią arba nerastą darbo skelbimo nuorodą galite iškart grįžti į darbo paiešką. Uždarytame skelbime matyti, kad paraiškos nebepriimamos. Sutampanti nuotolinio darbo žyma skelbimo viršuje rodoma vieną kartą. Jei skelbimo nepavyksta paskelbti dėl per trumpo aprašymo, žymeklis grįžta į aprašymo lauką ir išsaugomas įvestas tekstas."
                 },
                 {
                     "id": "workspace-table-controls",
+                    "icon": "menu",
                     "text": "Darbo lentelėse galima keisti stulpelių tvarką ir matomumą. Naršyklė išsaugo nustatymus kiekvienai paskyrai. Telefone lentelės atveriamos kaip kortelės, o prieš eksportuojant pasirinktus naudotojus rodomas pasirinktas įrašų skaičius."
                 },
                 {
                     "id": "additional-vacancy-workplaces",
+                    "icon": "jobs",
                     "text": "Redaguodami skelbimą galite pasirinkti kelis darbo miestus. Papildomi miestai rodomi peržiūroje ir paskelbtame skelbime. Siaurame telefono ekrane svetainės meniu telpa ir prisijungus. Iš skelbimo kopijos pašalinus atlyginimo sumas, jos paskelbus nebegrįžta. Svetainės žemėlapis padeda paieškos sistemoms rasti aktyvius skelbimus."
                 },
                 {
                     "id": "localized-language-and-counts",
+                    "icon": "languages",
                     "text": "Registruojantis kalbos rodomos jų pačių pavadinimais. Skaičiai ir datos pateikiami pasirinktos kalbos formatu. Ilgesni užrašai telpa ir siaurame telefono ekrane."
                 },
                 {
                     "id": "responsive-search-and-tables",
+                    "icon": "search",
                     "text": "Telefone paieškos filtrai lieka pasiekiami atvėrus klaviatūrą. Darbdavio skelbimų sąrašas prisitaiko prie lango pločio, o lentelę galima slinkti klaviatūros rodyklėmis."
                 },
                 {
                     "id": "keyboard-access-and-tooltips",
+                    "icon": "skills",
                     "text": "Naršant klaviatūra po puslapio pakeitimo žymeklis pereina į pagrindinį turinį. Dialoguose praleidžiami paslėpti laukai, o paaiškinimai lieka matomi ir prie ekrano krašto."
                 },
                 {
                     "id": "home-vacancies",
+                    "icon": "jobs",
                     "text": "Pagrindiniame puslapyje atsirado naujausi darbo skelbimai, šiuo metu darbuotojų ieškančios įmonės ir nuorodos į skelbimus pagal miestą ar darbo sritį."
                 },
                 {
                     "id": "vacancy-filters",
+                    "icon": "jobs",
                     "text": "Darbo skelbimus galima atsirinkti pagal daugiau kriterijų. Skelbime aiškiau matyti darbo sąlygos ir kaip pateikti paraišką."
                 },
                 {
                     "id": "public-changelog",
+                    "icon": "history",
                     "text": "Puslapio apačioje atsirado nuoroda į šią pakeitimų istoriją."
                 },
                 {
                     "id": "job-browsing-by-profession-and-place",
+                    "icon": "website",
                     "text": "Darbo skelbimus galima naršyti pagal profesiją, darbo sritį, šalį, regioną ar miestą. Pasirinkta sritis arba vieta išlieka atidarius paiešką."
                 },
                 {
                     "id": "company-directory-filters",
+                    "icon": "filters",
                     "text": "Įmonių sąraše galima ieškoti pagal pavadinimą, šalį, veiklos sritį ir dydį. Galima rodyti tik patikrintas įmones arba tas, kurios šiuo metu skelbia laisvas darbo vietas."
                 },
                 {
                     "id": "job-detail-and-sharing",
+                    "icon": "jobs",
                     "text": "Skelbimo puslapyje atskirai pateikiamos darbo sąlygos, atlygis ir paraiškos pateikimas. Skelbimu galima pasidalyti, jį išsisaugoti arba pranešti apie netinkamą turinį."
                 },
                 {
                     "id": "country-flags-and-clearing",
+                    "icon": "flag",
                     "text": "Renkantis šalį šalia jos pavadinimo rodoma vėliava. Pasirinktą reikšmę galima išvalyti tame pačiame laukelyje."
                 },
                 {
                     "id": "page-width-matches-header",
+                    "icon": "menu",
                     "text": "Pakeitimų istorija ir kiti svetainės puslapiai dabar lygiuojami pagal antraštės kraštus. Keičiant puslapį turinys išlaiko tą patį plotį."
                 },
                 {
                     "id": "more-space-between-text-lines",
+                    "icon": "edit",
                     "text": "Tarp teksto eilučių, pastraipų ir sąrašo punktų palikta daugiau vietos, kad svetainės tekstą būtų lengviau skaityti ir telefone."
                 },
                 {
                     "id": "shared-navigation-and-footer",
+                    "icon": "menu",
                     "text": "Bendra svetainės viršutinė juosta ir atnaujinta poraštė matomos ir prisijungiant, atidarius įmonės kvietimą ar tvarkant paskyrą. Poraštės nuorodos suskirstytos pagal temas. Kalbą ir pakeitimų istoriją rasite atskiroje eilutėje."
                 },
                 {
                     "id": "language-menu-flags-and-native-names",
+                    "icon": "languages",
                     "text": "Svetainės viršuje ir apačioje kalbos rodomos jų pačių pavadinimais, šalia matyti atitinkamos vėliavos. Pasirinktą kalbą žymi varnelė. Kalbą galima pakeisti pele arba klaviatūra."
                 },
                 {
                     "id": "contact-page-guidance",
+                    "icon": "email",
                     "text": "Kontaktų puslapyje atnaujinta žinutės forma. Dabar matyti, kiek ženklų įrašyta, kokią informaciją pateikti ir kur rasti atsakymus ar atkurti slaptažodį. Prisijungus vardas ir el. paštas užpildomi iš anksto."
                 },
                 {
                     "id": "dedicated-faq-page",
+                    "icon": "help",
                     "text": "Dažniausiai užduodami klausimai turi atskirą puslapį, kurį galima atverti iš svetainės apačios ar kontaktų puslapio. Administratoriai gali tvarkyti klausimus ir skelbti atsakymus kiekviena kalba."
                 },
                 {
                     "id": "faq-answers-all-languages",
+                    "icon": "languages",
                     "text": "Visomis svetainės kalbomis pateikiama po 30 atsakymų apie paskyras, darbo paiešką, paraiškas, gyvenimo aprašymus ir darbuotojų atranką. Norimą temą rasite įrašę žodžius į paieškos lauką."
                 }
             ],
             "account": [
                 {
                     "id": "navigation-language-accessibility",
+                    "icon": "languages",
                     "text": "Svetainės kalbą galima pakeisti neišeinant iš puslapio. Atnaujintas meniu telefonuose, o naršant klaviatūra lengviau matyti pasirinktą nuorodą ar lauką."
                 },
                 {
                     "id": "sign-in-and-public-information",
+                    "icon": "login",
                     "text": "Prisijungimą galima papildomai apsaugoti vienkartiniu kodu. Atsirado kontaktų forma, o privatumo politiką ir naudojimo taisykles galima atverti iš puslapio apačios."
                 },
                 {
                     "id": "guided-account-setup",
+                    "icon": "register",
                     "text": "Nauji darbo ieškantys žmonės ir darbdaviai gali žingsnis po žingsnio pasiruošti darbui svetainėje. Grįžę vėliau jie gali tęsti nuo tos vietos, kurioje sustojo."
                 },
                 {
                     "id": "workspace-menu-search",
+                    "icon": "search",
                     "text": "Kai įjungta meniu paieška, darbo ieškantys žmonės, darbdaviai ir administratoriai gali greitai rasti jiems prieinamą skiltį pagal jos pavadinimą."
                 },
                 {
                     "id": "icons-beside-labels",
+                    "icon": "palette",
                     "text": "Prisijungimo, registracijos ir darbo ieškančio žmogaus meniu piktogramos rodomos šalia užrašų. Pirmoji užrašo eilutė lieka šalia piktogramos ir siaurame ekrane."
                 },
                 {
                     "id": "registration-guide-and-forms",
+                    "icon": "register",
                     "text": "Registracijos puslapyje aiškiau matyti, kuo skiriasi darbo ieškančio žmogaus ir darbdavio paskyros, kokių duomenų reikės ir kas vyks užsiregistravus. Taip pat pateikti atsakymai apie privatumą, komandos kvietimus ir naujienų prenumeratą."
                 },
                 {
                     "id": "registration-footer-links-once",
+                    "icon": "register",
                     "text": "Registracijos puslapyje privatumo politika, naudojimo sąlygos ir kontaktai pateikiami puslapio apačioje. Registruojantis galiojančias sąlygas galima atverti šalia sutikimo."
                 },
                 {
                     "id": "notification-center-and-preferences",
+                    "icon": "notifications",
                     "text": "Pranešimų varpelis atveria naujausius pranešimus. Juos galima atsirinkti pagal kategoriją, pažymėti perskaitytus po vieną arba visus kartu ir atverti susijusį įrašą. Nustatymuose galima pasirinkti, kuriuos pranešimus rodyti paskyroje. Darbdaviai gali atskirai valdyti laiškus apie naujas paraiškas. Administratoriai gali priskirti pranešimui kategoriją."
                 },
                 {
                     "id": "messages-inbox-and-attachments",
+                    "icon": "messages",
                     "text": "Kompiuteryje greta matomi pokalbių sąrašas, žinutės ir susijęs darbo skelbimas arba kandidato profilis, jei jis prieinamas. Telefone sąrašas ir pokalbis atveriami atskirai. Galima ieškoti pagal įmonės pavadinimą, matyti paskutinės žinutės laiką ir slenkant į viršų įkelti senesnes žinutes. Jei priedo nepavyksta išsiųsti, prie jo rodoma klaida, o žinutės tekstas išlieka. Grįžus į naršyklės skirtuką pokalbiai atnaujinami. Veikimas patikrintas telefone ir kompiuteryje."
                 }
             ],
             "jobSeekers": [
                 {
                     "id": "saved-searches-and-activity",
+                    "icon": "search",
                     "text": "Savo paskyroje galima išsisaugoti darbo paieškas, matyti naujausias paraiškas, kvietimus į pokalbius ir pranešimus."
                 },
                 {
                     "id": "recommendations-and-applications",
+                    "icon": "favorites",
                     "text": "Rekomenduojant darbo skelbimus atsižvelgiama į nurodytas darbo sąlygas ir profesinius gebėjimus. Paraiškoje galima atsakyti į darbdavio klausimus ir pasirinkti, kurį gyvenimo aprašymą siųsti."
                 },
                 {
                     "id": "notification-reading",
+                    "icon": "notifications",
                     "text": "Pranešimų sąraše galima rodyti tik neskaitytus pranešimus arba visus pranešimus iš karto pažymėti kaip perskaitytus."
                 },
                 {
                     "id": "application-list-filters",
+                    "icon": "filters",
                     "text": "Paraiškų sąraše galima atskirai peržiūrėti visas, aktyvias arba šiuo metu nagrinėjamas paraiškas."
                 },
                 {
                     "id": "resume-preview-before-saving",
+                    "icon": "resume",
                     "text": "Prieš išsaugant gyvenimo aprašymą galima peržiūrėti, kaip atrodys dokumentas su pasirinktu šablonu, nurodytomis kalbomis ir pažymėjimais."
                 },
                 {
                     "id": "career-achievements-list",
+                    "icon": "candidate",
                     "text": "Darbo patirties aprašyme pasiekimus galima surašyti atskirais punktais. Atvertus profilį juos lengviau perskaityti."
                 }
             ],
             "employers": [
                 {
                     "id": "employer-unread-recruitment-updates",
+                    "icon": "notifications",
                     "text": "Darbdaviai gali rodyti tik neperskaitytus atrankos pranešimus ir vienu veiksmu pažymėti visus matomus pranešimus kaip perskaitytus. Telefone kiekvienas pranešimas pateikiamas atskirame bloke su data ir veiksmu."
                 },
                 {
                     "id": "vacancy-management",
+                    "icon": "jobs",
                     "text": "Vienu veiksmu galima atnaujinti kelis skelbimus, o skelbimo formoje galima parengti papildomus klausimus kandidatams."
                 },
                 {
                     "id": "team-invitations",
+                    "icon": "email",
                     "text": "Kolegas galima pakviesti į įmonės komandą, suteikti jiems darbui reikalingas teises ir prireikus perduoti įmonės paskyros valdymą."
                 },
                 {
                     "id": "recruitment-tools",
+                    "icon": "companies",
                     "text": "Papildyti darbo su kandidatais įrankiai: galima išsisaugoti kandidatų paieškas, lyginti vertinimus ir peržiūrėti atrankos ataskaitas."
                 },
                 {
                     "id": "recruitment-views",
+                    "icon": "companies",
                     "text": "Atrankoje paraiškas galima peržiūrėti lentoje, lentelėje arba sąraše. Pasirinkta darbo vieta ir rodinys išlieka atnaujinus puslapį."
                 },
                 {
                     "id": "company-page-sections",
+                    "icon": "companies",
                     "text": "Įmonė savo viešame puslapyje gali pateikti atskiras skiltis apie darbo sąlygas, papildomas naudas ir kontaktus. Lankytojams rodomi tik tie kontaktai, kuriuos įmonė paskelbė."
                 },
                 {
                     "id": "vacancy-terms-and-draft",
+                    "icon": "jobs",
                     "text": "Rengiant skelbimą galima nurodyti darbo adresą, numatomą grafiką, bandomąjį laikotarpį ir paraiškų pateikimo terminą. Nepaskelbtą skelbimą galima išsaugoti ir prie jo grįžti vėliau."
                 },
                 {
                     "id": "candidate-search-preview-and-comparison",
+                    "icon": "search",
                     "text": "Darbdaviai gali ieškoti kandidatų pagal profesiją, įgūdžius, kalbą ir kitus kriterijus. Pasirinktus kandidatus galima palyginti. Iš greitosios peržiūros galima išsiųsti žinutę arba kvietimą kandidatuoti, jei tam suteikta teisė."
                 },
                 {
                     "id": "employer-analytics-and-team-activity",
+                    "icon": "review",
                     "text": "Darbdavio suvestinėje galima matyti paskelbtų skelbimų, gautų paraiškų ir priimtų darbuotojų skaičių per pastaruosius šešis mėnesius. Rodikliai pateikiami grafikuose ir lentelėse, o komandos veiksmų sąraše matyti, kas ir kada atnaujino skelbimą."
                 },
                 {
                     "id": "application-quick-preview",
+                    "icon": "document",
                     "text": "Atrankos sąraše galima atverti trumpą paraiškos peržiūrą ir tiesiai iš jos pereiti prie išsamios informacijos."
                 },
                 {
                     "id": "interview-invitations-and-scheduling",
+                    "icon": "calendar",
                     "text": "Darbdaviai gali planuoti ir perkelti pokalbius kalendoriuje. Gavę kvietimą kandidatai gali jį patvirtinti, atmesti arba pasiūlyti kitą laiką."
                 }
             ],
             "administrators": [
                 {
                     "id": "publish-platform-palette-and-layout",
+                    "icon": "palette",
                     "text": "Administratoriai gali peržiūrėti ir paskelbti svetainės spalvas, atkurti ankstesnę paletę, keisti darbo skelbimo skilčių tvarką, paslėpti pasirenkamas antraštės nuorodas ir papildyti trūkstamus sistemos nustatymus."
                 },
                 {
                     "id": "demo-avatar-media-catalog",
+                    "icon": "photo",
                     "text": "Administravimo skiltyje galima įkelti paveikslėlius, priskirti juos demonstracinėms paskyroms, patikrinti failus ir atsisiųsti ataskaitą. Nuotraukos pateikiamos iš svetainės, o kai nuotraukos nėra, rodomi inicialai."
                 },
                 {
                     "id": "system-data-coverage",
+                    "icon": "admin",
                     "text": "Platformos nustatymuose galima patikrinti, kurių sistemos įrašų trūksta, keisti svetainės antraštės nuorodų tvarką ir nustatyti didžiausią kandidato profesinės antraštės ilgį. Pakartotinai įdiegiant sistemos duomenis administratoriaus pakeitimai išsaugomi."
                 },
                 {
                     "id": "content-and-contact-messages",
+                    "icon": "messages",
                     "text": "Administravimo skiltyje galima peržiūrėti žinutes iš kontaktų formos, tvarkyti svetainės puslapius ir tvirtinti naujas privatumo politikos bei naudojimo taisyklių redakcijas."
                 },
                 {
                     "id": "platform-appearance-controls",
+                    "icon": "palette",
                     "text": "Administratoriai gali pasirinkti, kiek glaudžiai išdėstyti svetainės turinį, ir nuspręsti, ar rodyti įmonių nuorodas bei greitąją skelbimų peržiūrą."
                 }
             ],
             "translations": [
                 {
                     "id": "translation-workflow",
+                    "icon": "languages",
                     "text": "Vertimų skiltyje galima paskirti vertėjus konkrečioms kalboms, tvarkyti bendrą žodyną, teikti vertimus peržiūrai ir skelbti patvirtintas versijas."
                 },
                 {
                     "id": "dictionary-translations",
+                    "icon": "languages",
                     "text": "Galima atskirai tvarkyti miestų ir darbo sričių pavadinimų vertimus, parengti automatinio vertimo juodraščius ir peržiūrėti ankstesnius pakeitimus."
                 },
                 {
                     "id": "translated-vacancy-filters",
+                    "icon": "jobs",
                     "text": "Pakeitus svetainės kalbą, atnaujinami paieškos filtrų ir vietovių pavadinimai. Pasirinktos paieškos sąlygos išlieka."
                 },
                 {
                     "id": "registration-guide-all-languages",
+                    "icon": "languages",
                     "text": "Registracijos paaiškinimai, pirmieji žingsniai ir atsakymai į klausimus pasiekiami visomis svetainėje palaikomomis kalbomis."
                 }
             ],
             "maintenance": [
                 {
                     "id": "demonstration-media-and-private-attachments",
+                    "icon": "photo",
                     "text": "Demonstracinėse įmonėse ir darbo skelbimuose galima peržiūrėti darbo vietų nuotraukas, o demonstracinėse paskyrose – gyvenimo aprašymų ir kitų dokumentų pavyzdžius. Administratoriaus kataloge galima parinkti viešus vaizdus ir tvarkyti jų aprašymus. Privačius pokalbių priedus ir toliau gali atverti pokalbio dalyviai."
                 },
                 {
                     "id": "eloquent-database-maintenance",
+                    "icon": "settings",
                     "text": "Atnaujinta, kaip svetainė skaičiuoja darbo skelbimus pagal kategorijas, įmones ir įgūdžius, ir kaip tikrina susijusius duomenis. Galite toliau ieškoti darbo ir peržiūrėti įmones įprastai. Tęsiame kitų duomenų užklausų patikrą."
                 },
                 {
                     "id": "platform-quality-heading-and-profile-settings",
+                    "icon": "profile",
                     "text": "Administratoriai gali keisti puslapių bei skyrių antraščių dydį ir pasirinkti profesinės antraštės lauko pavadinimą. Kokybės skiltyje matyti, kurių sistemos įrašų trūksta. Svetainę galite naudoti kaip įprasta."
                 },
                 {
                     "id": "public-pages-leaner-load",
+                    "icon": "time",
                     "text": "Pagrindinis puslapis, darbo skelbimų sąrašas ir atskiri skelbimai įkelia mažiau duomenų. Kalbą vis dar galima keisti puslapio viršuje ir apačioje. Siaurame ekrane pagrindinės nuorodos pasiekiamos atvėrus meniu."
                 },
                 {
                     "id": "frontend-development-checks",
+                    "icon": "verification",
                     "text": "Atnaujintos svetainės kūrimo taisyklės. Naujus sąsajos elementus tikrinsime mobiliuosiuose įrenginiuose, visomis palaikomomis kalbomis ir atlikdami įprastus veiksmus svetainėje."
                 },
                 {
                     "id": "new-form-field-checks",
+                    "icon": "edit",
                     "text": "Papildėme svetainės priežiūros taisykles. Pridedant naujus formų laukus bus tikrinama, ar duomenys išsaugomi ir matomi vėl atidarius įrašą. Svetainę galite naudoti kaip įprasta."
                 },
                 {
                     "id": "tabler-changelog-review",
+                    "icon": "history",
                     "text": "Pakeitimų žurnale aprašyta, kur atnaujintos piktogramos ir kaip išvalyti laukus. Žurnalą rasite svetainės apačioje pasirinkę bet kurią sąsajos kalbą."
                 },
                 {
                     "id": "reliable-website-release-checks",
+                    "icon": "upload",
                     "text": "Atnaujintos svetainės patikros prieš naujus leidimus. Jos tiksliau nustato, ar puslapiai telpa ekrane, ir padeda patikrinti el. pašto patvirtinimą, profilio privatumą bei atrankos eigą. Telefone žodynų įrašus galima atverti pagal jų pavadinimus."
                 },
                 {
                     "id": "jobboard-database-audit-report-privacy",
+                    "icon": "settings",
                     "text": "Darbdaviai vėl gali pasirinkti ataskaitos rodiklius ir atsisiųsti ataskaitą. Naršyklės bei tarpiniai serveriai ataskaitos kopijos talpykloje nesaugo. Duomenų bazės ryšių patikros vykdomos atskiroje bandymų aplinkoje."
                 },
                 {
                     "id": "loading-and-recovery-states",
+                    "icon": "help",
                     "text": "Kol atveriamas puslapis ar lentelė, matomos būsimo turinio vietos. Nutrūkus ryšiui rodoma priežastis ir galima bandyti dar kartą. Jei nepavyksta atnaujinti darbdavio skelbimų, anksčiau įkelti duomenys lieka matomi su įspėjimu."
                 },
                 {
                     "id": "jobboard-execution-commands",
+                    "icon": "settings",
                     "text": "Svetainės patikroms naudojama atskira bandymų duomenų bazė. Patikrų ataskaitoje matyti, kurios komandos baigtos ir kurias reikia pakartoti. Geografijos duomenis galima tikrinti ir atnaujinti po vieną šalį."
                 },
                 {
                     "id": "consistent-fields-and-errors",
+                    "icon": "edit",
                     "text": "Formose suvienodinti laukeliai, jų pavadinimai ir failų pasirinkimas. Jei duomenų nepavyksta išsaugoti, įrašytas tekstas išlieka, o žymeklis pereina į pirmą laukelį su klaida. Planuojant pokalbį pakanka įvesti vietinę datą ir laiką."
                 },
                 {
                     "id": "interview-type-localization",
+                    "icon": "calendar",
                     "text": "Darbo pokalbio būdas rodomas pasirinkta svetainės kalba, o pakeitus kalbą įvesti duomenys išlieka. Ekrano skaitytuvas prie kalendoriaus datos perskaito susitikimų informaciją. Patikrinta poraštės navigacija telefone ir kompiuteryje."
                 },
                 {
                     "id": "job-questionnaire-compatibility",
+                    "icon": "settings",
                     "text": "Darbo skelbimuose kandidatams pateikiami tik paraiškai skirti klausimų duomenys. Senesniuose skelbimuose darbo būdas rodomas pasirinkta svetainės kalba."
                 },
                 {
                     "id": "hosting-release-preparation",
+                    "icon": "upload",
                     "text": "Paruoštas svetainės atnaujinimo būdas, leidžiantis išsaugoti esamas paskyras, skelbimus ir privačius dokumentus."
                 },
                 {
                     "id": "changelog-entry-required",
+                    "icon": "history",
                     "text": "Nuo šiol kiekvienas projekto atnaujinimas turi turėti įrašą pakeitimų istorijoje. Prieš išsaugant atnaujinimą patikrinama, ar įrašas pridėtas."
                 },
                 {
                     "id": "changelog-sections-and-coverage",
+                    "icon": "history",
                     "text": "Kiekvienos dienos pakeitimai suskirstyti pagal sritis. Pirmiausia rodoma data, o po ja pateikiami tos dienos įrašai."
                 },
                 {
                     "id": "changelog-review-and-request-notes",
+                    "icon": "history",
                     "text": "Peržiūrėta visa pakeitimų istorija ir papildyti trūkstami įrašai. Nuo šiol čia bus trumpai aprašytas kiekvieno prašymo rezultatas, įskaitant atliktas peržiūras ir patikrinimus."
                 },
                 {
                     "id": "changelog-search-and-filters",
+                    "icon": "history",
                     "text": "Pakeitimų istorijoje galima ieškoti pagal žodžius, sritį ir datą. Pasirinkta paieška ir filtrai išlieka pasidalijus puslapio nuoroda."
                 },
                 {
                     "id": "changelog-reconciliation-after-workspace-updates",
+                    "icon": "history",
                     "text": "Pakeitimų istorija dar kartą sutikrinta ir papildyta įrašais apie paiešką kabinetuose, kandidatų palyginimą, paraiškų peržiūrą ir darbdavio suvestinę."
                 },
                 {
                     "id": "execution-verification-and-tab-navigation",
+                    "icon": "menu",
                     "text": "Skaitant iš dešinės į kairę, rodyklių klavišais galima pereiti į gretimą skirtuką ekrane. Pagrindiniam puslapiui reikia atsisiųsti mažiau šrifto duomenų. Darbdavio kabinete vėl rodomos aktyvių, pristabdytų ir uždarytų skelbimų būsenos."
                 },
                 {
                     "id": "ftp-release-progress",
+                    "icon": "upload",
                     "text": "Paruoštas svetainės naujinimas, kuris rodo, kiek failų dar reikia įkelti ir kiek laiko tai gali užtrukti. Pasenę leidimo failai šalinami tik baigus įkėlimą."
                 },
                 {
                     "id": "consistent-workspace-widths",
+                    "icon": "menu",
                     "text": "Patikrintas puslapių plotis telefonuose ir dideliuose ekranuose, įskaitant darbo ieškančių žmonių, darbdavių ir administratorių paskyras."
                 },
                 {
                     "id": "hosting-readiness-check",
+                    "icon": "upload",
                     "text": "Patikrinta serverio parengtis ir svetainės veikimui pasirinkta tinkama PHP versija."
                 },
                 {
                     "id": "hosting-access-confirmed",
+                    "icon": "companies",
                     "text": "Patvirtinta, kad įkelti failai pasiekia pasirinktą svetainės adresą ir kad serveris gali užblokuoti prieigą prie privačių failų."
                 },
                 {
                     "id": "local-unattended-publishing",
+                    "icon": "upload",
                     "text": "Svetainės naujinimas pradedamas automatiškai. Prisijungimo duomenys saugomi tik naujinimą atliekančiame kompiuteryje."
                 },
                 {
                     "id": "publish-in-domain-root",
+                    "icon": "upload",
                     "text": "Svetainės leidimas paruoštas tiesioginiam paskelbimui pasirinktu adresu. Asmeniniai failai ir svetainės nustatymai apsaugoti nuo viešos prieigos."
                 },
                 {
                     "id": "live-domain-root-verification",
+                    "icon": "upload",
                     "text": "Svetainė paskelbta pasirinktu adresu. Patikrinta, kad veikia pradinis puslapis, pakeitimų istorija ir darbo skelbimų paieška, o privatūs duomenys lieka apsaugoti."
                 },
                 {
                     "id": "php-runtime-confirmation",
+                    "icon": "companies",
                     "text": "Patvirtinus PHP versijos pakeitimą, dar kartą patikrinta, kad atsidaro pradinis puslapis ir pakeitimų istorija bei veikia darbo skelbimų katalogas."
                 },
                 {
                     "id": "merge-local-data-on-release",
+                    "icon": "settings",
                     "text": "Į svetainę perkelti darbo skelbimai, įmonės ir susiję duomenys. Atnaujinant svetainę nauji įrašai sujungiami su esamais, o bandytojų pakeitimai išsaugomi."
                 },
                 {
                     "id": "registration-links-changelog-confirmation",
+                    "icon": "history",
                     "text": "Patikrinta, kad pakeitimų istorijoje matomas įrašas apie registracijos nuorodų sutvarkymą."
                 },
                 {
                     "id": "registration-changelog-published-check",
+                    "icon": "history",
                     "text": "Patvirtinta, kad įrašas apie registracijos nuorodas matomas paskelbtoje svetainės pakeitimų istorijoje."
                 },
                 {
                     "id": "changelog-review-interview-scheduling",
+                    "icon": "calendar",
                     "text": "Pakeitimų istorija papildyta informacija apie kvietimus į darbo pokalbius ir galimybę susitarti dėl kito laiko."
                 },
                 {
                     "id": "public-changelog-release-refresh",
+                    "icon": "history",
                     "text": "Viešoje pakeitimų istorijoje atnaujinta informacija apie darbo pokalbius ir greičiau atveriamus svetainės puslapius. Įrašus galite rasti pagal datą, sritį arba paieškos žodžius."
                 }
             ]
@@ -537,58 +678,70 @@
             "website": [
                 {
                     "id": "first-version",
+                    "icon": "history",
                     "text": "Sukurta pirmoji „JobBoard“ versija. Joje galima užsiregistruoti kaip darbo ieškančiam žmogui arba darbdaviui, ieškoti darbo skelbimų ir peržiūrėti įmonių puslapius."
                 },
                 {
                     "id": "geographic-selection",
+                    "icon": "map",
                     "text": "Ieškant darbo ir pildant formas galima pasirinkti šalį, regioną ir miestą. Pranešimai apie klaidas aiškiau nurodo, ką reikia pataisyti."
                 }
             ],
             "account": [
                 {
                     "id": "personal-accounts",
+                    "icon": "login",
                     "text": "Atsirado atskiri darbo ieškančių žmonių, darbdavių ir administratorių kabinetai. Naudotojai gali patvirtinti el. pašto adresą, atkurti slaptažodį ir atsijungti kituose įrenginiuose."
                 }
             ],
             "jobSeekers": [
                 {
                     "id": "application-history",
+                    "icon": "history",
                     "text": "Galima pateikti darbo paraišką, sekti jos būseną ir atsakyti į kvietimą į pokalbį. Jeigu atrankos etapas leidžia, paraišką galima atsiimti."
                 },
                 {
                     "id": "career-profile",
+                    "icon": "resume",
                     "text": "Profilyje galima nurodyti darbo patirtį, išsilavinimą, gebėjimus, kalbas ir pageidaujamas darbo sąlygas. Taip pat galima pasirinkti, kokią profilio informaciją matys kiti."
                 },
                 {
                     "id": "resume-library",
+                    "icon": "resume",
                     "text": "Gyvenimo aprašymą galima įkelti arba susikurti svetainėje. Darbdavys, gavęs paraišką, mato su ja išsiųstą gyvenimo aprašymo versiją."
                 },
                 {
                     "id": "messages-and-offers",
+                    "icon": "messages",
                     "text": "Susirašinėjant su darbdaviu galima dalytis priedais. Gavus darbo pasiūlymą galima jį priimti arba atmesti savo paskyroje."
                 }
             ],
             "employers": [
                 {
                     "id": "first-employer-tools",
+                    "icon": "companies",
                     "text": "Galima sukurti įmonės puslapį, rengti ir skelbti darbo skelbimus, ieškoti kandidatų pagal gebėjimus ir gauti pranešimus apie naujas paraiškas."
                 },
                 {
                     "id": "recruitment-workspace",
+                    "icon": "menu",
                     "text": "Atrankos komanda gali tvarkyti kandidatų sąrašus, keisti atrankos etapus, planuoti pokalbius, dalytis pastabomis ir užduotimis."
                 },
                 {
                     "id": "offer-workflow",
+                    "icon": "document",
                     "text": "Darbo pasiūlymą galima parengti, suderinti su kolegomis, išsiųsti kandidatui ir matyti jo atsakymą."
                 }
             ],
             "administrators": [
                 {
                     "id": "platform-administration",
+                    "icon": "edit",
                     "text": "Administravimo kabinete galima tvarkyti paskyras, tikrinti įmones ir jų dokumentus, peržiūrėti skelbimus, nagrinėti skundus ir stebėti svetainės veiklą."
                 },
                 {
                     "id": "directories-and-languages",
+                    "icon": "languages",
                     "text": "Galima tvarkyti šalių, regionų, miestų ir darbo kategorijų sąrašus, taip pat pasirinkti, kuriomis kalbomis galima naudotis svetaine."
                 }
             ]

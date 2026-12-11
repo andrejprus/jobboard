@@ -454,7 +454,7 @@
 }
 
 @layer components {
-  .public-navigation { min-block-size: var(--ui-workspace-topbar-height); }
+  .public-navigation-bar { min-block-size: var(--ui-workspace-topbar-height); }
 
   .workspace-search .workspace-search-trigger {
     display: flex;

@@ -89,6 +89,7 @@ describe('mandatory changelog', () => {
 
     it.each([
         ['duplicate entry', [day('2026-12-10', latest, latest)], 'повторяется'],
+        ['invalid icon', [day('2026-12-10', { ...latest, icon: {} })], 'пиктограммы'],
         ['unknown section', [{ date: '2026-12-10', sections: { unknown: [latest] } }], 'раздел'],
         ['empty day', [{ date: '2026-12-10', sections: {} }], 'раздел'],
         ['invalid calendar date', [day('2026-02-31', latest)], 'дата'],

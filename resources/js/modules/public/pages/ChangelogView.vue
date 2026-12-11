@@ -6,6 +6,8 @@ import StateBlock from '@/components/feedback/StateBlock.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
+import { iconRegistry, type SemanticIconName } from '@/components/icons/registry';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import copy from '@/localization/fixed/changelog.lt.json';
@@ -13,7 +15,7 @@ import { formatDate, formatNumber } from '@/localization/format';
 import history from '../content/changelog.lt.json';
 
 type Section = keyof typeof copy.sections;
-type Change = { id: string; text: string };
+type Change = { id: string; text: string; icon?: string };
 type Day = { date: string; sections: Partial<Record<Section, Change[]>> };
 type Filters = { q: string; section: Section | ''; date: string };
 
@@ -23,6 +25,15 @@ const days: Day[] = history;
 const availableSections = (Object.keys(copy.sections) as Section[])
     .filter((section) => days.some((day) => day.sections[section]?.length));
 const dateValues = new Set(days.map(({ date }) => date));
+const sectionIcons = {
+    website: 'website', account: 'profile', jobSeekers: 'candidate', employers: 'companies',
+    administrators: 'admin', translations: 'languages', maintenance: 'skills',
+} as const satisfies Record<Section, SemanticIconName>;
+
+function entryIcon(change: Change, section: Section): SemanticIconName {
+    return change.icon && Object.hasOwn(iconRegistry, change.icon)
+        ? change.icon as keyof typeof iconRegistry : sectionIcons[section];
+}
 const sectionValues = new Set<string>(availableSections);
 const displayDate = (date: string) => formatDate(date, { dateStyle: 'long' }, 'lt');
 
@@ -97,45 +108,58 @@ function clearFilters() {
 
 <template>
   <section lang="lt" dir="ltr" aria-labelledby="changelog-title"
-    class="space-y-8 py-8 sm:py-12">
-    <header class="space-y-3">
-      <UiHeading as="h1" size="xl" id="changelog-title">{{ copy.title }}</UiHeading>
+    class="grid min-w-0 gap-8 py-8 sm:py-12">
+    <header class="grid gap-3">
+      <UiHeading as="h1" size="xl" id="changelog-title" class="flex items-center gap-3">
+        <UiIcon name="history" size="category" class="text-primary" />{{ copy.title }}
+      </UiHeading>
       <p class="max-w-2xl text-secondary">{{ copy.intro }}</p>
     </header>
 
-    <div class="space-y-4">
+    <div class="grid gap-4">
       <form :aria-label="copy.filters.label" class="ui-surface grid gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4"
         @submit.prevent="applyFilters">
         <FormField id="changelog-query" :label="copy.filters.query" class="min-w-0 sm:col-span-2">
+          <template #label><UiIcon name="search" class="me-1" />{{ copy.filters.query }}</template>
           <FormSearchInput v-model="draft.q" :clearable="false" />
         </FormField>
         <FormField id="changelog-section" :label="copy.filters.section" class="min-w-0">
+          <template #label><UiIcon name="category" class="me-1" />{{ copy.filters.section }}</template>
           <FormSelect v-model="draft.section" :options="sectionOptions" />
         </FormField>
         <FormField id="changelog-date" :label="copy.filters.date" class="min-w-0">
+          <template #label><UiIcon name="calendar" class="me-1" />{{ copy.filters.date }}</template>
           <FormSelect v-model="draft.date" :options="dateOptions" />
         </FormField>
         <div class="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-4">
-          <UiButton type="submit">{{ copy.filters.apply }}</UiButton>
-          <UiButton v-if="canClear" variant="secondary" @click="clearFilters">{{ copy.filters.clear }}</UiButton>
+          <UiButton type="submit" icon="filters">{{ copy.filters.apply }}</UiButton>
+          <UiButton v-if="canClear" variant="secondary" icon="refresh" @click="clearFilters">{{ copy.filters.clear }}</UiButton>
         </div>
       </form>
 
-      <p role="status" aria-atomic="true" :class="matchCount ? 'text-sm text-secondary' : 'sr-only'">{{ resultMessage }}</p>
+      <p role="status" aria-atomic="true" :class="matchCount ? 'flex items-center gap-2 text-sm text-secondary' : 'sr-only'">
+        <UiIcon name="document" />{{ resultMessage }}
+      </p>
       <StateBlock v-if="!matchCount" :title="copy.results.none" :message="copy.results.hint" />
     </div>
 
-    <ol v-if="matchCount" role="list" class="space-y-8">
+    <ol v-if="matchCount" role="list" class="grid gap-8">
       <li v-for="day in results" :key="day.date" class="border-t border-subtle pt-6">
         <section :aria-labelledby="`changelog-${day.date}`" class="grid gap-5 lg:grid-cols-4">
-          <UiHeading as="h2" :id="`changelog-${day.date}`" class="text-balance">
+          <UiHeading as="h2" :id="`changelog-${day.date}`" class="flex items-baseline gap-2 text-balance">
+            <UiIcon name="calendar" size="navigation" class="self-start mt-1 text-primary" />
             <time :datetime="day.date">{{ displayDate(day.date) }}</time>
           </UiHeading>
-          <div class="min-w-0 space-y-6 lg:col-span-3">
-            <div v-for="section in day.sections" :key="section.key" class="space-y-3">
-              <UiHeading as="h3">{{ copy.sections[section.key] }}</UiHeading>
-              <ul class="list-disc space-y-3 ps-5 text-secondary">
-                <li v-for="change in section.entries" :key="change.id">{{ change.text }}</li>
+          <div class="grid min-w-0 gap-8 lg:col-span-3">
+            <div v-for="section in day.sections" :key="section.key" class="grid gap-4">
+              <UiHeading as="h3" class="flex items-center gap-2">
+                <UiIcon :name="sectionIcons[section.key]" size="navigation" class="text-primary" />{{ copy.sections[section.key] }}
+              </UiHeading>
+              <ul role="list" class="grid gap-3 text-secondary">
+                <li v-for="change in section.entries" :key="change.id" class="flex items-start gap-3">
+                  <UiIcon :name="entryIcon(change, section.key)" class="mt-1" />
+                  <span class="min-w-0">{{ change.text }}</span>
+                </li>
               </ul>
             </div>
           </div>

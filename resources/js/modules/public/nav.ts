@@ -1,10 +1,12 @@
 import { discoveryRoots } from '@/modules/jobs/utils/discoveryRoutes';
 import type { IconName } from '@/components/icons/registry';
+import type { RouteLocationRaw } from 'vue-router';
 import changelogCopy from '@/localization/fixed/changelog.lt.json';
 import publicNavigation from '../../../../database/data/navigation/public.json';
 
 type PublicNavId = keyof typeof publicNavigation.links;
-type PublicNavLink = { id: PublicNavId; to: string; labelKey: string; icon: IconName };
+export type HeaderLink = { to: RouteLocationRaw; labelKey: string; icon: IconName };
+type PublicNavLink = HeaderLink & { id: PublicNavId; to: string };
 
 export const publicNavIds = Object.keys(publicNavigation.links) as PublicNavId[];
 export const hideablePublicHeaderIds = publicNavigation.hideable as readonly PublicNavId[];

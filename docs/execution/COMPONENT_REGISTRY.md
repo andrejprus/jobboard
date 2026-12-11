@@ -124,8 +124,10 @@
 | [CursorControls.vue](../../resources/js/components/navigation/CursorControls.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |
 | [Footer.vue](../../resources/js/components/navigation/Footer.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |
 | [LanguageSelect.vue](../../resources/js/components/navigation/LanguageSelect.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |
+| [PublicAccountMenu.vue](../../resources/js/components/navigation/PublicAccountMenu.vue) | `components/navigation` | Общий | TypeScript | — |
 | [PublicHeader.vue](../../resources/js/components/navigation/PublicHeader.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |
 | [PublicHeaderAccountData.vue](../../resources/js/components/navigation/PublicHeaderAccountData.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |
+| [PublicNavigationLinks.vue](../../resources/js/components/navigation/PublicNavigationLinks.vue) | `components/navigation` | Общий | TypeScript | — |
 | [SkipLink.vue](../../resources/js/components/navigation/SkipLink.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |
 | [UiBreadcrumbs.vue](../../resources/js/components/navigation/UiBreadcrumbs.vue) | `components/navigation` | Общий | TypeScript | — |
 | [UiPagination.vue](../../resources/js/components/navigation/UiPagination.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |

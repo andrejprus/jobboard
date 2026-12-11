@@ -37,6 +37,8 @@ function validate(history, titles) {
 
             for (const change of changes) {
                 requireValid(typeof change?.id === 'string' && identifier.test(change.id), `Укажите идентификатор записи за ${day.date}.`);
+                requireValid(change.icon === undefined || (typeof change.icon === 'string' && identifier.test(change.icon)),
+                    `Укажите корректный код пиктограммы в записи «${change.id}».`);
                 requireValid(typeof change.text === 'string' && change.text.trim() && !/[`<>\r\n]/u.test(change.text),
                     `Введите текст записи «${change.id}» одной строкой, без разметки.`);
                 const text = normalized(change.text);

@@ -58,11 +58,11 @@ async function change(locale, close) {
         <UiButton v-bind="attrs" variant="secondary" :size="compact ? 'md' : 'sm'"
           :aria-labelledby="`${labelId} ${nameId}`" :aria-busy="language.pending !== null"
           :data-test="footer ? 'footer-language' : 'interface-language'" :data-locale="selected.code"
-          class="max-w-36 gap-2 px-2 text-xs">
+          class="max-w-36 gap-2 px-2 text-xs" :class="{ 'max-sm:w-11 max-sm:px-0': compact }">
           <span :id="labelId" class="sr-only">{{ footer ? language.text('navigation.footer.language') : language.text('navigation.language.label') }}</span>
           <UiCountryFlag :locale="selected.code"><UiIcon name="languages" size="navigation" /></UiCountryFlag>
           <span :id="nameId" :lang="selected.code" :dir="selected.direction ?? 'auto'" class="min-w-0 truncate" :class="{ 'max-sm:sr-only': compact }">{{ selected.label }}</span>
-          <UiIcon name="expand" />
+          <span :class="{ 'hidden sm:inline-flex': compact }"><UiIcon name="expand" /></span>
         </UiButton>
       </template>
       <template #default="{ close }">
