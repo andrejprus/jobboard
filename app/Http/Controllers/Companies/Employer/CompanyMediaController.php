@@ -19,6 +19,13 @@ final class CompanyMediaController
         return (new CompanyMediaResource($item))->response()->setStatusCode(201);
     }
 
+    public function update(CompanyMediaRequest $request, string $file, ManageCompanyMedia $media): CompanyMediaResource
+    {
+        $scope = $request->scope();
+
+        return new CompanyMediaResource($media->updateMetadata($scope->company, $scope->actor, $file, $request->validated()));
+    }
+
     public function destroy(CompanyMediaRequest $request, string $file, ManageCompanyMedia $media): Response
     {
         $scope = $request->scope();

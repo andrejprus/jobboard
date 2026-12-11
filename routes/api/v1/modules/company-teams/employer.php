@@ -10,6 +10,8 @@ Route::get('/team', [TeamController::class, 'index'])->name('team.index');
 
 Route::post('/team', [TeamController::class, 'store'])->name('team.store');
 
+Route::patch('/company/my-team-profile', [TeamController::class, 'updateOwnProfile'])->name('team.profile.update');
+
 Route::patch('/team/{member}', [TeamController::class, 'update'])->where(RouteId::constraints('member'))->name('team.update');
 
 Route::get('/team/departments', [TeamController::class, 'departments'])->name('team.departments');

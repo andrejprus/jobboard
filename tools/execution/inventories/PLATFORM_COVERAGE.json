@@ -4,7 +4,7 @@
     {
       "module": "admin",
       "pages": 23,
-      "components": 35,
+      "components": 36,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,
@@ -121,20 +121,20 @@
     {
       "module": "companies",
       "pages": 5,
-      "components": 10,
-      "apiOperations": 12,
-      "factories": 2,
-      "translatedEnums": 5,
-      "enumCases": 19
+      "components": 26,
+      "apiOperations": 24,
+      "factories": 9,
+      "translatedEnums": 18,
+      "enumCases": 124
     },
     {
       "module": "company-teams",
       "pages": 0,
       "components": 0,
-      "apiOperations": 12,
+      "apiOperations": 13,
       "factories": 1,
-      "translatedEnums": 3,
-      "enumCases": 28
+      "translatedEnums": 4,
+      "enumCases": 35
     },
     {
       "module": "content-management",
@@ -224,7 +224,7 @@
       "apiOperations": 27,
       "factories": 2,
       "translatedEnums": 19,
-      "enumCases": 76
+      "enumCases": 80
     },
     {
       "module": "legacy",
@@ -323,7 +323,7 @@
       "apiOperations": 1,
       "factories": 0,
       "translatedEnums": 3,
-      "enumCases": 27
+      "enumCases": 28
     },
     {
       "module": "resumes",
@@ -482,88 +482,88 @@
       "key": "api-schemas",
       "label": "Схема ответа в core.json",
       "unit": "Зарегистрированные операции API",
-      "numerator": 205,
-      "denominator": 433
+      "numerator": 213,
+      "denominator": 446
     },
     {
       "key": "api-resource-references",
       "label": "Явная ссылка на Resource в методе",
       "unit": "Зарегистрированные операции API",
-      "numerator": 359,
-      "denominator": 433
+      "numerator": 367,
+      "denominator": 446
     }
   ],
   "enumLocales": [
     {
       "locale": "de",
-      "expected": 445,
-      "found": 445,
+      "expected": 563,
+      "found": 563,
       "missing": []
     },
     {
       "locale": "en",
-      "expected": 445,
-      "found": 445,
+      "expected": 563,
+      "found": 563,
       "missing": []
     },
     {
       "locale": "es",
-      "expected": 445,
-      "found": 445,
+      "expected": 563,
+      "found": 563,
       "missing": []
     },
     {
       "locale": "et",
-      "expected": 445,
-      "found": 445,
+      "expected": 563,
+      "found": 563,
       "missing": []
     },
     {
       "locale": "fr",
-      "expected": 445,
-      "found": 445,
+      "expected": 563,
+      "found": 563,
       "missing": []
     },
     {
       "locale": "it",
-      "expected": 445,
-      "found": 445,
+      "expected": 563,
+      "found": 563,
       "missing": []
     },
     {
       "locale": "lt",
-      "expected": 445,
-      "found": 445,
+      "expected": 563,
+      "found": 563,
       "missing": []
     },
     {
       "locale": "lv",
-      "expected": 445,
-      "found": 445,
+      "expected": 563,
+      "found": 563,
       "missing": []
     },
     {
       "locale": "pl",
-      "expected": 445,
-      "found": 445,
+      "expected": 563,
+      "found": 563,
       "missing": []
     },
     {
       "locale": "pt",
-      "expected": 445,
-      "found": 445,
+      "expected": 563,
+      "found": 563,
       "missing": []
     },
     {
       "locale": "ru",
-      "expected": 445,
-      "found": 445,
+      "expected": 563,
+      "found": 563,
       "missing": []
     },
     {
       "locale": "uk",
-      "expected": 445,
-      "found": 445,
+      "expected": 563,
+      "found": 563,
       "missing": []
     }
   ],
@@ -571,8 +571,11 @@
   "seeders": [
     "AdminSeeder.php",
     "CitiesSeeder.php",
+    "CompanyIndustryClassificationSeeder.php",
+    "CompanyReferencesSeeder.php",
     "CountriesSeeder.php",
     "DatabaseSeeder.php",
+    "DemoCompaniesSeeder.php",
     "DemoUsersSeeder.php",
     "DevelopmentCompanyProfilesSeeder.php",
     "DevelopmentImagesSeeder.php",

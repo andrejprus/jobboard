@@ -31,6 +31,7 @@ return [
         'rejections' => 'Відмови',
         'time_to_hire_days' => 'Час до найму (дні)',
         'time_to_fill_days' => 'Час до закриття вакансії (дні)',
+        'application_response_rate' => 'Відгуки з відповіддю (%)',
         'response_hours' => 'Час до першої відповіді (год.)',
         'application_conversion_rate' => 'Частка переглядів із відгуком (%)',
         'interview_conversion_rate' => 'Частка відгуків зі співбесідою (%)',

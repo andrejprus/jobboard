@@ -3,6 +3,7 @@
 return [
     'discovery_help' => 'List designated enum translation groups and technical exclusions',
     'technical' => [
+        'saved_search_kind' => 'Internal identifiers for different saved search collections.',
         'occupation_link_kind' => 'Internal links between occupations, classifications and reference records.',
         'recruitment_notification_source' => 'Internal identifiers for combining recruitment notification sources.',
         'reference_kind' => 'Technical codes for reference catalog types.',

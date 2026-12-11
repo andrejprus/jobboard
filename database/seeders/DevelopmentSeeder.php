@@ -25,7 +25,7 @@ final class DevelopmentSeeder extends Seeder
         $this->call(SystemSeeder::class);
         DB::transaction($this->seedFixtures(...), attempts: 3);
         $this->call([
-            DemoUsersSeeder::class, HiringScenarioSeeder::class, DevelopmentMediaSeeder::class,
+            DemoUsersSeeder::class, HiringScenarioSeeder::class, DevelopmentMediaSeeder::class, DemoCompaniesSeeder::class,
         ]);
     }
 
@@ -63,7 +63,7 @@ final class DevelopmentSeeder extends Seeder
         $attributes = array_filter(['email' => $email, 'name' => $name], static fn ($value) => $value !== null);
 
         return User::unguarded(fn () => User::query()->firstOrCreate(
-            ['email' => $email], fn () => $factory->demo()->raw($attributes),
+            ['email' => $email], fn () => $factory->demo()->make($attributes)->getAttributes(),
         ));
     }
 

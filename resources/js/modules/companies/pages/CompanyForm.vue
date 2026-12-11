@@ -2,7 +2,7 @@
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { CompanyMediaType, CompanyVerificationStatus, PublicEnumGroup } from '@/generated/enums';
 import { createCompany, saveCompany } from '@/modules/companies/api';
-import { defineAsyncComponent, computed, nextTick, reactive, watch } from 'vue';
+import { defineAsyncComponent, computed, nextTick, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import PageHeader from '@/components/layouts/PageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -21,16 +21,27 @@ import { useGeographyLabels } from '@/modules/geography/labels';
 import { useLanguageStore } from '@/stores/language';
 import VerificationDocuments from '@/components/companies/VerificationDocuments.vue';
 import CompanyMediaEditor from '@/components/companies/CompanyMediaEditor.vue';
+import { basicFields, legalFields, privacyFields } from '../components/manager/companyManagementFields';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
 import OperationNotice from '@/components/feedback/OperationNotice.vue';
 import { humanize, panel, useWorkspaceData, useOperation } from '@/composables/employerWorkspace';
 
+const CompanyDocuments = defineAsyncComponent(() => import('../components/documents/CompanyDocuments.vue'));
+const CompanyTeamProfile = defineAsyncComponent(() => import('../components/manager/CompanyTeamProfile.vue'));
+const CompanyProfileManager = defineAsyncComponent(() => import('../components/manager/CompanyProfileManager.vue'));
 const FormRichTextEditor = defineAsyncComponent(() => import('@/components/forms/FormRichTextEditor.vue'));
 
 const router = useRouter();
 const { data, error, errorState, loading, load, params, scoped } = useWorkspaceData('/company');
 const { saving, notice, problem, errors, submit } = useOperation();
 const form = reactive({});
+const management = ref(null);
+const managementBaseline = ref(null);
+const managedProfileFields = [
+    ...Object.keys(basicFields), ...Object.keys(legalFields),
+    'profile_visibility', 'privacy', 'translations', 'work_modes', 'employment_types', 'workplace', 'career', 'compensation', 'settings',
+];
+const managedCollections = ['offices', 'departments', 'contacts', 'company_social_links', 'catalog_selections', 'hiring_stages', 'certifications'];
 const language = useLanguageStore();
 const { text: t } = language;
 const { text: geoText } = useGeographyLabels();
@@ -128,11 +139,35 @@ function narrativeValue(key) {
     return source?.[`${key}_document`] ?? source?.[key] ?? '';
 }
 
+function clone(value) {
+    return JSON.parse(JSON.stringify(value));
+}
+
+function managementData() {
+    const profile = Object.fromEntries(managedProfileFields.map((key) => [key, current(key)]));
+    profile.profile_visibility ??= 'public';
+    profile.privacy = Object.fromEntries(privacyFields.map((key) => [key, profile.privacy?.[key] ?? true]));
+    for (const key of ['translations', 'workplace', 'career', 'compensation', 'settings']) profile[key] ??= {};
+    for (const key of ['work_modes', 'employment_types']) profile[key] ??= [];
+    for (const key of ['notification_preferences', 'application_notification_preferences', 'candidate_message_preferences']) {
+        profile.settings[key] ??= {};
+    }
+    const collections = Object.fromEntries(managedCollections.map((key) => [key, data.value?.[key] ?? []]));
+    collections.certifications = collections.certifications.map((certificate) => {
+        const { verification_status: status, ...editable } = certificate;
+        return status ? editable : certificate;
+    });
+    collections.catalog_selections = collections.catalog_selections.map((row) => ({ ...row, details: row.details ?? {} }));
+    return clone({ profile, ...collections });
+}
+
 function apply() {
     for (const key of fields) form[key] = current(key);
     form.company_languages = current('company_languages') ?? [];
     for (const key of Object.keys(narratives)) form[key] = narrativeValue(key);
     for (const key of Object.keys(lists)) form[key] = current(key)?.join('\n') ?? '';
+    managementBaseline.value = managementData();
+    management.value = clone(managementBaseline.value);
 }
 
 watch(data, apply, { immediate: true });
@@ -160,6 +195,17 @@ function changes() {
         if (typeof value !== 'string' && richTextPlain(value).trim()) payload[`${key}_document`] = value;
         else payload[key] = typeof value === 'string' && value.trim() ? value : null;
     }
+
+    if (management.value) {
+        const { profile, ...collections } = management.value;
+        for (const [key, value] of Object.entries(profile)) {
+            if (JSON.stringify(value) !== JSON.stringify(managementBaseline.value.profile[key])) payload[key] = value;
+        }
+        for (const [key, value] of Object.entries(collections)) {
+            if (JSON.stringify(value) !== JSON.stringify(managementBaseline.value[key])) payload[key] = value;
+        }
+    }
+    if (!creating.value && data.value?.profile_revision != null) payload.profile_revision = data.value.profile_revision;
 
     return payload;
 }
@@ -191,7 +237,8 @@ async function save() {
 
 function setMedia(item, removing = false) {
     if (!data.value) return;
-    data.value.media = media.value.filter((existing) => existing.id !== item.id && (item.type === CompanyMediaType.Office || existing.type !== item.type));
+    const featured = item.type === CompanyMediaType.Logo || item.type === CompanyMediaType.Cover;
+    data.value.media = media.value.filter((existing) => existing.id !== item.id && (!featured || existing.type !== item.type));
     if (!removing) data.value.media.push(item);
     const value = removing ? null : item.url;
     if (item.type === CompanyMediaType.Logo) form.logo = data.value.logo = value;
@@ -279,17 +326,24 @@ const numericLimits = {
           </div>
         </template>
       </fieldset>
-      <OperationNotice :notice="notice" :problem="problem" />
-      <UiButton v-if="editable" type="submit" :disabled="saving" :loading="saving" :loading-label="t('common.ui.loading')">
-        {{ creating ? t('employer.ui.create-company') : t('employer.ui.save-company-profile') }}
-      </UiButton>
+      <fieldset v-if="management && editable" :disabled="saving">
+        <CompanyProfileManager v-model="management" :company="data" :errors="errors" :creating="creating" />
+      </fieldset>
+      <div class="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-subtle bg-surface p-3">
+        <OperationNotice :notice="notice" :problem="problem" />
+        <UiButton v-if="editable" type="submit" :disabled="saving" :loading="saving" :loading-label="t('common.ui.loading')">
+          {{ creating ? t('employer.ui.create-company') : t('employer.ui.save-company-profile') }}
+        </UiButton>
+      </div>
     </form>
     <section v-if="editable" id="company-media-uploads" :class="panel" class="mt-5 max-w-4xl" tabindex="-1">
       <h2 class="mb-4 text-section-heading text-strong">{{ t('company.editor.images') }}</h2>
       <p v-if="creating" class="text-sm text-secondary">{{ t('company.editor.saveForImages') }}</p>
-      <CompanyMediaEditor v-else :key="data.id" :items="media" :company-id="data.id" :disabled="saving" @add="setMedia"
+      <CompanyMediaEditor v-else :key="data.id" :items="media" :company-id="data.id" :offices="data.offices ?? []" :departments="data.departments ?? []" :disabled="saving" @add="setMedia"
         @remove="setMedia($event, true)" />
     </section>
+    <CompanyTeamProfile v-if="data?.my_team_profile" :key="data.id" :company-id="data.id" :profile="data.my_team_profile" />
+    <CompanyDocuments v-if="data?.can_manage" :key="data.id" :company-id="data.id" />
     <VerificationDocuments v-if="data?.can_manage" id="company-verification-documents" class="mt-5" tabindex="-1" :company-id="data.id" />
   </WorkspaceStatus>
 </template>

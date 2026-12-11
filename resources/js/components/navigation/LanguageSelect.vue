@@ -8,7 +8,7 @@ import UiDropdownItem from '@/components/overlays/UiDropdownItem.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
 
-defineProps({ footer: Boolean, compact: Boolean });
+defineProps({ footer: Boolean, iconOnly: Boolean });
 const language = useLanguageStore();
 const router = useRouter();
 const failure = ref(false);
@@ -55,14 +55,14 @@ async function change(locale, close) {
   <div v-if="language.enabled && selected" class="relative min-w-0">
     <UiDropdown :placement="footer ? 'top-start' : 'bottom-end'" fit-viewport>
       <template #trigger="{ attrs }">
-        <UiButton v-bind="attrs" variant="secondary" :size="compact ? 'md' : 'sm'"
+        <UiButton v-bind="attrs" variant="secondary" :size="iconOnly ? 'md' : 'sm'"
           :aria-labelledby="`${labelId} ${nameId}`" :aria-busy="language.pending !== null"
           :data-test="footer ? 'footer-language' : 'interface-language'" :data-locale="selected.code"
-          class="max-w-36 gap-2 px-2 text-xs" :class="{ 'max-sm:w-11 max-sm:px-0': compact }">
+          :class="iconOnly ? 'ui-icon-button min-h-11 min-w-11' : 'max-w-36 gap-2 px-2 text-xs'">
           <span :id="labelId" class="sr-only">{{ footer ? language.text('navigation.footer.language') : language.text('navigation.language.label') }}</span>
           <UiCountryFlag :locale="selected.code"><UiIcon name="languages" size="navigation" /></UiCountryFlag>
-          <span :id="nameId" :lang="selected.code" :dir="selected.direction ?? 'auto'" class="min-w-0 truncate" :class="{ 'max-sm:sr-only': compact }">{{ selected.label }}</span>
-          <span :class="{ 'hidden sm:inline-flex': compact }"><UiIcon name="expand" /></span>
+          <span :id="nameId" :lang="selected.code" :dir="selected.direction ?? 'auto'" :class="iconOnly ? 'sr-only' : 'min-w-0 truncate'">{{ selected.label }}</span>
+          <span v-if="!iconOnly"><UiIcon name="expand" /></span>
         </UiButton>
       </template>
       <template #default="{ close }">

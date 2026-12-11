@@ -159,6 +159,9 @@ return [
     'uuid' => ':Attribute peab olema õige UUID',
     'custom' => [],
     'attributes' => [
+        'visibility' => 'Kes pääseb dokumendile ligi',
+        'legal_form_id' => 'Õiguslik vorm',
+        'parent_company_id' => 'Emaettevõte',
         'candidate_headline_max' => 'ametialase pealkirja pikkuspiirang',
         'public_header_order' => 'avaliku navigeerimise järjestus',
         'ui_brand_icon' => 'brändi ikoon',

@@ -31,6 +31,7 @@ return [
         'rejections' => 'Отказы',
         'time_to_hire_days' => 'Время до найма (дн.)',
         'time_to_fill_days' => 'Время закрытия вакансии (дн.)',
+        'application_response_rate' => 'Отклики с ответом (%)',
         'response_hours' => 'Время до первого ответа (ч)',
         'application_conversion_rate' => 'Доля просмотров с откликом (%)',
         'interview_conversion_rate' => 'Доля откликов с собеседованием (%)',

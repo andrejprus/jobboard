@@ -1,5 +1,17 @@
 {
   "operations": {
+    "audience.employer.team.profile.update": {"method": "PATCH", "uri": "api/v1/employer/company/my-team-profile", "schema": "OwnCompanyTeamProfileResponse", "request": "OwnCompanyTeamProfileChanges"},
+    "audience.admin.companies.quality": {"method": "GET", "uri": "api/v1/admin/companies/quality", "schema": "CompanyQualityResponse", "middleware": ["can:admin.companies"]},
+    "audience.employer.company.documents.index": {"method": "GET", "uri": "api/v1/employer/company/documents", "schema": "CompanyDocumentPage"},
+    "audience.employer.company.documents.store": {"method": "POST", "uri": "api/v1/employer/company/documents", "schema": "CompanyManagedDocumentResponse", "status": "201"},
+    "audience.employer.company.documents.update": {"method": "PATCH", "uri": "api/v1/employer/company/documents/{document}", "schema": "CompanyManagedDocumentResponse", "request": "CompanyDocumentChange"},
+    "audience.employer.company.documents.destroy": {"method": "DELETE", "uri": "api/v1/employer/company/documents/{document}", "status": "204"},
+    "audience.employer.company.documents.download": {"method": "GET", "uri": "api/v1/employer/company/documents/{document}/download", "binary": true},
+    "audience.admin.company-documents.download": {"method": "POST", "uri": "api/v1/admin/companies/{company}/documents/{document}", "binary": true, "middleware": ["can:admin.companies", "can:admin.pii"]},
+    "audience.public.company-documents.download": {"method": "GET", "uri": "api/v1/public/companies/{company}/documents/{document}", "binary": true},
+    "audience.candidate.company-searches.index": {"method": "GET", "uri": "api/v1/candidate/company-searches", "schema": "CandidateCompanySearchPage"},
+    "audience.candidate.company-searches.store": {"method": "POST", "uri": "api/v1/candidate/company-searches", "schema": "SavedJobSearchResponse", "request": "CandidateCompanySearchInput", "status": "201"},
+    "audience.candidate.company-searches.delete": {"method": "DELETE", "uri": "api/v1/candidate/company-searches/{id}", "status": "204"},
     "audience.admin.seo.dashboard": {"method":"GET","uri":"api/v1/admin/seo/dashboard","schema":"SeoDashboardResponse","status":"200","middleware":["can:admin.seo"],"description":"Читает последний сохранённый аудит и текущее состояние очереди. До первого аудита audit равен null."},
     "audience.admin.seo.index": {"method":"GET","uri":"api/v1/admin/seo/{section}","schema":"SeoDocumentPage","status":"200","middleware":["can:admin.seo"],"description":"Читает страницу реестра, истории или последнего аудита."},
     "audience.admin.seo.store": {"method":"POST","uri":"api/v1/admin/seo/{section}","request":"SeoDocumentInput","schema":"SeoDocumentResponse","status":"201","middleware":["can:admin.seo"],"description":"Создаёт управляемую запись."},
@@ -184,6 +196,7 @@
     "audience.employer.company.show": {"method": "GET", "uri": "api/v1/employer/company", "schema": "EmployerCompanyResponse"},
     "audience.employer.company.update": {"method": "PATCH", "uri": "api/v1/employer/company", "schema": "EmployerCompanyResponse", "request": "CompanyProfileChanges", "middleware": ["can:company.manage"]},
     "audience.employer.company.media.store": {"method": "POST", "uri": "api/v1/employer/company/media", "schema": "CompanyMediaResponse"},
+    "audience.employer.company.media.update": {"method": "PATCH", "uri": "api/v1/employer/company/media/{file}", "schema": "CompanyMediaResponse", "request": "CompanyMediaMetadata"},
     "audience.employer.company.media.destroy": {"method": "DELETE", "uri": "api/v1/employer/company/media/{file}"},
     "audience.employer.team.index": {"method": "GET", "uri": "api/v1/employer/team", "schema": "CompanyTeamPage"},
     "audience.employer.team.store": {"method": "POST", "uri": "api/v1/employer/team", "schema": "CompanyInvitationIssuedResponse", "request": "CompanyInvitationRequest"},
@@ -245,6 +258,21 @@
     "audience.admin.privacy-requests.execute": {"method": "POST", "uri": "api/v1/admin/privacy-requests/{privacyRequest}/execute", "schema": "AccountDeletionResponse", "middleware": ["can:admin.users.delete"]}
   },
   "schemas": {
+    "OwnCompanyTeamProfileChanges": {"work_email?": "string|null", "work_phone?": "string|null", "professional_description?": "string|null", "is_public_contact?": "boolean"},
+    "OwnCompanyTeamProfileResponse": {"data": {"work_email": "string|null", "work_phone": "string|null", "professional_description": "string|null", "is_public_contact": "boolean"}},
+    "CompanyQualityResponse": {"data": {"checked_at": "string", "companies": "integer", "demo_companies": "integer", "demo_with_logo": "integer", "issues": "object"}},
+    "CompanyDocument": {"id": "integer", "title": "string", "type": "string", "mime": "string", "size_bytes": "integer", "download_url": "string"},
+    "CompanyManagedDocument": {"$extends": "CompanyDocument", "visibility": "string", "translations": "object", "filename": "string", "updated_at": "string|null"},
+    "CompanyManagedDocumentResponse": {"data": "@CompanyManagedDocument"},
+    "CompanyDocumentChange": {"title": "string", "type": "string", "visibility": "string", "translations?": "object"},
+    "CompanyDocumentPage": {"data": ["@CompanyManagedDocument", 24], "links": "@PageLinks", "meta": "@PageMeta"},
+    "CandidateCompanySearchInput": {"title": "string", "filters": "object"},
+    "CandidateCompanySearchPage": {"data": ["@SavedJobSearch", 50], "links": "@PageLinks", "meta": "@PageMeta"},
+    "PublicCompanyBranding": {"tagline": "string|null", "city": "string|null", "size_group": "string|null", "company_type": "string|null", "work_modes": ["string", 3], "benefits": ["string", 2], "technologies": ["string", 2]},
+    "PublicCompanySectionLocation": {"id": "integer", "name": "string", "location_type": "string", "country_code?": "string|null", "country": "string|null", "region": "string|null", "city": "string|null", "address": "string|null", "latitude": "number|null", "longitude": "number|null", "description": "string|null", "opening_hours": "string|null", "accessibility_description": "string|null", "facilities": [{"id": "integer", "label": "string", "icon": "string|null"}], "phone?": "string|null", "email?": "string|null", "is_headquarters": "boolean"},
+    "PublicCompanyWorkingLanguage": {"code": "string", "label": "string", "is_primary": "boolean", "usage_context": "string|null", "description": "string|null"},
+    "PublicCompanySections": {"locations?": ["@PublicCompanySectionLocation", 100], "contacts?": ["object", 50], "social_links?": ["object", 50], "catalog?": "object", "hiring_stages?": ["object", 40], "departments?": ["object", 100], "documents?": ["@CompanyDocument", 24], "team?": ["object", 100], "certifications?": ["object", 50], "working_languages?": ["@PublicCompanyWorkingLanguage", 50], "work_modes?": ["string", 3], "employment_types?": ["string", 20], "workplace?": "object|array|null", "career?": "object|array|null", "compensation?": "object|array|null"},
+    "CompanyOfficeOption": {"id": "integer", "name": "string", "location": "@JobEditorLocation|null"},
     "SeoDocumentFields": {"locale?":"string","type?":"string","path?":"string","title?":"string|null","description?":"string|null","canonical_path?":"string|null","robots?":"string|null","og_title?":"string|null","og_description?":"string|null","og_image_path?":"string|null","twitter_title?":"string|null","twitter_description?":"string|null","twitter_image?":"string|null","sitemap_enabled?":"boolean","indexing_enabled?":"boolean","structured_data_enabled?":"boolean","site_name?":"string|null","title_suffix?":"string|null","slug?":"string","summary?":"string","body?":"string","search_path?":"string","indexable?":"boolean","source_path?":"string","target_path?":"string","status?":"integer","enabled?":"boolean"},
     "SeoDocumentInput": {"$extends":"SeoDocumentFields","version?":"integer"},
     "SeoPreviewInput": {"$extends":"SeoDocumentFields","context?":"object"},
@@ -382,7 +410,7 @@
     "PublicCompanyDirectoryEntry": {
       "id": "integer", "name": "string", "slug": "string", "description": "string|null", "website": "string|null",
       "logo": "string|null", "verified": "boolean", "jobs_count": "integer",
-      "directory?": "@PublicCompanyDirectoryFacts|null"
+      "directory?": "@PublicCompanyDirectoryFacts|null", "branding?": "@PublicCompanyBranding|null"
     },
     "PublicCompanyDirectoryFacts": {"short_description": "string|null", "industry": "string|null", "size": "string|null", "country_code": "string|null", "country": "string|null"},
     "CandidateNotificationPage": {"data": ["@CandidateNotification", 50], "links?": "@PageLinks", "meta": "@CandidateNotificationMeta"},
@@ -397,11 +425,13 @@
       "data": {
         "id": "integer", "name": "string", "slug": "string", "description": "string|null", "description_document?": "object|null",
         "website": "string|null", "logo": "string|null", "verified": "boolean",
-        "profile": "@PublicCompanyProfile|null", "demonstration?": "boolean", "jobs_count": "integer", "jobs": ["object", 10]
+        "profile": "@PublicCompanyProfile|null", "sections?": "@PublicCompanySections", "demonstration?": "boolean", "jobs_count": "integer", "jobs": ["object", 10]
       },
       "meta": {"jobs": {"current_page": "integer", "last_page": "integer", "per_page": "integer", "total": "integer"}}
     },
     "PublicCompanyProfile": {
+      "gallery?": ["object", 112],
+      "tagline?": "string|null", "short_name?": "string|null", "company_type?": "string|null", "ownership_type?": "string|null", "size_group?": "string|null", "vision?": "string|null", "values?": "string|null", "team_description?": "string|null", "management_style_description?": "string|null", "employee_development_description?": "string|null", "work_life_balance_description?": "string|null", "inclusion_description?": "string|null", "communication_description?": "string|null", "career_development_description?": "string|null", "compensation_description?": "string|null",
       "short_description": "string|null", "industry": "string|null", "industry_id": "integer|null",
       "size": "string|null", "company_size": "string|null", "employee_count": "integer|null", "founded_year": "integer|null",
       "country_code": "string|null", "public_address": "string|null", "postal_code": "string|null",
@@ -417,12 +447,14 @@
     },
     "EmployerCompanyResponse": {"data": "@EmployerCompany|null"},
     "EmployerCompany": {
+      "company_status?": "string", "profile_revision?": "integer", "profile_completion?": {"percent": "integer", "missing": ["string"]}, "offices?": ["object", 100], "departments?": ["object", 100], "contacts?": ["object", 50], "company_social_links?": ["object", 50], "catalog_selections?": ["object", 200], "hiring_stages?": ["object", 40], "certifications?": ["object", 50], "profile_history?": ["object", 25], "parent_company_options?": ["object"], "my_team_profile?": "object|null", "manager_options?": ["object"], "pipeline_options?": ["object"], "document_options?": ["object"],
       "id": "integer", "name": "string", "slug": "string", "description": "string|null", "description_document": "object|null",
       "website": "string|null", "logo": "string|null", "verified": "boolean", "verified_at": "string|null", "can_manage": "boolean",
-      "profile": "@EmployerCompanyProfile", "media": ["@CompanyMedia", 18],
+      "profile": "@EmployerCompanyProfile", "media": ["@CompanyMedia", 114],
       "verification": {"status": "string", "publishing_restricted": "boolean", "note": "string|null"}
     },
     "EmployerCompanyProfile": {
+      "size_group?": "string|null", "privacy?": "object|array|null", "settings?": "object|array|null", "translations?": "object|array|null", "workplace?": "object|array|null", "career?": "object|array|null", "compensation?": "object|array|null", "work_modes?": ["string"], "employment_types?": ["string"],
       "legal_name": "string|null", "registration_number": "string|null", "vat_number": "string|null", "legal_address": "string|null", "office_address": "string|null",
       "country": "string|null", "country_code": "string|null", "region_id": "integer|null", "city_id": "integer|null",
       "short_description": "string|null", "industry": "string|null", "industry_id": "integer|null", "size": "string|null", "company_size": "string|null",
@@ -472,9 +504,11 @@
       "data": [{"application_id": "integer", "candidate_name": "string", "job_title": "string"}, 25], "links": "@PageLinks", "meta": "@PageMeta"
     },
     "CompanyOwnershipTransfer": {"member_id": "integer", "confirmed": "boolean"},
-    "CompanyMedia": {"id": "string", "type": "string", "url": "string"},
+    "CompanyMediaMetadata": {"title?": "string|null", "description?": "string|null", "caption?": "string|null", "alt_text?": "string|null", "visibility?": "string", "focal_x?": "number|null", "focal_y?": "number|null", "sort_order?": "integer", "location_id?": "integer|null", "department_id?": "integer|null", "translations?": "object|array"},
+    "CompanyMedia": {"$extends": "CompanyMediaMetadata", "id": "string", "type": "string", "url": "string"},
     "CompanyMediaResponse": {"data": "@CompanyMedia"},
     "CompanyProfileChanges": {
+      "profile_revision?": "integer", "offices?": ["object", 100], "departments?": ["object", 100], "contacts?": ["object", 50], "company_social_links?": ["object", 50], "catalog_selections?": ["object", 200], "hiring_stages?": ["object", 40], "certifications?": ["object", 50], "privacy?": "object|array|null", "settings?": "object|array|null", "translations?": "object|array|null", "workplace?": "object|array|null", "career?": "object|array|null", "compensation?": "object|array|null",
       "name?": "string", "description?": "string|null", "description_document?": "object|null", "short_description?": "string|null",
       "website_url?": "string|null", "website?": "string|null", "logo?": "string|null", "cover_url?": "string|null",
       "legal_name?": "string|null", "registration_number?": "string|null", "vat_number?": "string|null",
@@ -541,7 +575,7 @@
     "JobCardApplication": {"id": "integer", "status": "string"},
     "JobCardStatesResponse": {"data": ["@JobCardState", 20]},
     "JobEditorOptionsResponse": {"data": {
-      "company": "@JobEditorChoice", "can_create": "boolean", "can_manage_departments": "boolean", "references": "object", "field_actions": "@JobFieldActions",
+      "company": "@JobEditorChoice", "company_offices": ["@CompanyOfficeOption", 100], "company_defaults": "@JobEditorForm", "can_create": "boolean", "can_manage_departments": "boolean", "references": "object", "field_actions": "@JobFieldActions",
       "departments": ["@JobEditorChoice", 50], "recruiters": ["@JobEditorChoice", 50], "next_page?": "integer",
       "selected_department?": "@JobEditorChoice", "selected_recruiter?": "@JobEditorChoice",
       "career_levels": ["string"], "priorities": ["string"], "salary_periods": ["string"], "salary_bases": ["string"],
@@ -565,7 +599,7 @@
       "profession_id?": "integer|null", "specialization_id?": "integer|null", "additional_category_ids?": "@JobEditorAdditionalCategories|null",
       "required_certification_ids?": "@JobEditorCertifications|null", "preferred_certification_ids?": "@JobEditorCertifications|null",
       "language?": "string|null", "work_format?": "string|null", "career_level?": "string|null", "department_id?": "integer|null",
-      "recruiter_id?": "integer|null", "priority?": "string|null", "openings?": "integer|null", "summary?": "string|null",
+      "recruiter_id?": "integer|null", "company_office_id?": "integer|null", "priority?": "string|null", "openings?": "integer|null", "summary?": "string|null",
       "description?": "object|null", "responsibilities?": "array|null", "requirements?": "array|null", "preferred_qualifications?": "array|null",
       "benefits?": "array|null", "benefit_codes?": "array|null", "hiring_process?": "string|null", "hiring_process_document?": "object|null",
       "education_level?": "string|null", "salary?": "object|array|null", "location?": "@JobEditorLocation|array|null",
@@ -1042,7 +1076,7 @@
       "active_jobs": "integer", "jobs": "integer", "views": "integer|null", "saves": "integer", "applications": "integer",
       "new_applications": "integer", "candidates": "integer", "interviews": "integer", "offers": "integer", "accepted_offers": "integer",
       "hires": "integer", "rejections": "integer", "time_to_hire_days": "number|null", "time_to_fill_days": "number|null",
-      "response_hours": "number|null", "application_conversion_rate": "number|null", "interview_conversion_rate": "number|null",
+      "response_hours": "number|null", "application_response_rate": "number|null", "application_conversion_rate": "number|null", "interview_conversion_rate": "number|null",
       "offer_acceptance_rate": "number|null", "hire_conversion_rate": "number|null"
     },
     "AdminDashboardResponse": {

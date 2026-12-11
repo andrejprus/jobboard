@@ -2,8 +2,8 @@
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import { FormInput } from '@/components/forms';
 import { validationErrors } from '@/components/forms/validationErrors';
-import { AdminLevel, ReportPriority } from '@/generated/enums';
-import { accessPrivateRecordResource, downloadVerificationFile, executePrivacyDeletion, loadAdminApplication, loadAdminRecord, updateAdminRecord, updatePrivacyRequest } from '@/modules/admin/api';
+import { AdminLevel, CompanyStatus, ReportPriority } from '@/generated/enums';
+import { accessPrivateRecordResource, downloadCompanyDocument, downloadVerificationFile, executePrivacyDeletion, loadAdminApplication, loadAdminRecord, updateAdminRecord, updatePrivacyRequest } from '@/modules/admin/api';
 import { computed, defineAsyncComponent, onMounted, reactive, ref, useId } from 'vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { categories, notificationCategories } from '@/modules/notifications/types';
@@ -153,6 +153,22 @@ async function act(write, success) {
     }
 }
 
+const newCompanyStatus = ref('');
+const companyStatusReason = ref('');
+const companyStatusChoices = computed(() => Object.values(CompanyStatus)
+    .filter((status) => status !== record.value.company_status)
+    .map((value) => ({ value, label: t(`enums.company_status.${value}.label`) })));
+
+function changeCompanyStatus() {
+    return act(async () => {
+        await updateAdminRecord(endpoint, { company_status: newCompanyStatus.value, note: companyStatusReason.value });
+        newCompanyStatus.value = '';
+        companyStatusReason.value = '';
+        await load();
+        emit('updated');
+    }, t('admin.record.feedback.saved'));
+}
+
 function update() {
     const data = payload();
     if (data.action === 'notify') {
@@ -196,6 +212,14 @@ function resolvePrivacy(id, status) {
         form.note = '';
         await load();
     }, t('admin.record.feedback.privacyReviewed'));
+}
+
+function readCompanyDocument(file) {
+    return act(async () => {
+        const blob = await downloadCompanyDocument(endpoint, file.id, justification.value);
+        download(blob, file.filename);
+        justification.value = '';
+    }, t('admin.record.feedback.documentAccessRecorded'));
 }
 
 function readVerificationDocument(file) {
@@ -249,6 +273,27 @@ onMounted(load);
         <p v-else class="mt-1 text-muted">{{ t('admin.ui.none-recorded') }}</p>
       </section>
 
+      <form v-if="record.company_status" class="grid gap-3 border-t border-subtle pt-4 sm:grid-cols-2" @submit.prevent="changeCompanyStatus">
+        <FormField :label="t('company.management.companyStatus')" required>
+          <FormSelect v-model="newCompanyStatus" :options="companyStatusChoices" :placeholder="t('candidate.search.select')" />
+        </FormField>
+        <FormField :label="t('common.ui.reason')" required>
+          <FormInput v-model.trim="companyStatusReason" maxlength="1000" />
+        </FormField>
+        <UiButton type="submit" icon="save" :disabled="busy || !newCompanyStatus || !companyStatusReason">{{ t('admin.ui.save-entry') }}</UiButton>
+      </form>
+      <section v-if="record.company_documents?.length" class="space-y-2 text-sm">
+        <h3 class="font-semibold">{{ t('company.management.documents') }}</h3>
+        <FormField :label="t('admin.ui.document-access-justification')" class="max-w-lg">
+          <FormInput v-model.trim="justification" minlength="10" maxlength="500" />
+        </FormField>
+        <ul class="divide-y divide-subtle">
+          <li v-for="document in record.company_documents" :key="document.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
+            <span class="wrap-anywhere">{{ document.title }}</span>
+            <UiButton icon="download" variant="secondary" :disabled="busy || justification.length < 10" @click="readCompanyDocument(document)">{{ t('common.ui.download') }}</UiButton>
+          </li>
+        </ul>
+      </section>
       <section v-if="record.verification_documents" class="space-y-2 text-sm">
         <h3 class="font-semibold">{{ t('common.ui.verification-documents') }}</h3>
         <p v-if="!record.verification_documents.length" class="text-muted">{{ t('admin.verification.documentsEmpty') }}</p>

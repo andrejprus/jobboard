@@ -31,6 +31,7 @@ return [
         'rejections' => 'Rejeições',
         'time_to_hire_days' => 'Tempo até à contratação (dias)',
         'time_to_fill_days' => 'Tempo para preencher a vaga (dias)',
+        'application_response_rate' => 'Candidaturas com resposta (%)',
         'response_hours' => 'Tempo até à primeira resposta (horas)',
         'application_conversion_rate' => 'Visualizações convertidas em candidaturas (%)',
         'interview_conversion_rate' => 'Candidaturas que resultam em entrevista (%)',

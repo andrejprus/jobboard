@@ -3,6 +3,7 @@
 use App\Actions\AtsPipeline\TransitionApplicationStage;
 use App\Actions\CandidateProfiles\CreateCandidateProfile;
 use App\Actions\Companies\CreateCompany;
+use App\Actions\Companies\SaveCompanyManagement;
 use App\Actions\Companies\UpdateCompany;
 use App\Actions\Geography\WriteGeographyAction;
 use App\Actions\JobCategories\WriteReference;
@@ -17,16 +18,22 @@ use App\Enums\CandidateProfiles\JobSearchStatus;
 use App\Enums\CandidateProfiles\LanguageProficiency;
 use App\Enums\CandidateProfiles\ProfileEntryType;
 use App\Enums\Companies\CompanySize;
+use App\Enums\Companies\CompanyStatus;
 use App\Enums\Companies\CompanyVerificationStatus;
+use App\Enums\CompanyTeams\TeamMemberRole;
 use App\Enums\Geography\LocationKind;
 use App\Enums\Identity\AdminLevel;
 use App\Enums\Identity\Cabinet;
 use App\Enums\Identity\UserRole;
+use App\Enums\Interviews\InterviewFormat;
 use App\Enums\Interviews\InterviewStatus;
+use App\Enums\Interviews\InterviewType;
 use App\Enums\JobCategories\ReferenceKind;
+use App\Enums\Jobs\ApplicationMethod;
 use App\Enums\Jobs\JobDiscoveryKind;
 use App\Enums\Jobs\JobLifecycle;
 use App\Enums\Jobs\JobPriority;
+use App\Enums\Jobs\JobScheduleType;
 use App\Enums\Jobs\JobSearchSort;
 use App\Enums\Jobs\JobStatus;
 use App\Enums\Jobs\JobWorkMode;
@@ -128,15 +135,15 @@ return [
     TablerIconCatalog::class => ['Settings'],
     CandidateActivityKind::class => ['Analytics', 'Applications', 'Candidates', 'Resumes'],
     RecruitmentReportGroup::class => ['Analytics'],
-    JobWorkMode::class => ['Localization', 'Seo'],
+    JobWorkMode::class => ['Companies', 'Localization', 'Seo'],
     JobSearchSort::class => ['Localization'],
     DashboardPeriod::class => ['Administration', 'SystemHealth'],
     SortDirection::class => ['Companies', 'Jobs', 'Users'],
     ResumeVisibility::class => ['Localization'],
     ResumeTemplate::class => ['Localization'],
     ModerationStatus::class => ['Jobs'],
-    SalaryPeriod::class => ['Candidates', 'Localization', 'Seo'],
-    SalaryTaxType::class => ['Seo'],
+    SalaryPeriod::class => ['Companies', 'Candidates', 'Localization', 'Seo'],
+    SalaryTaxType::class => ['Companies', 'Seo'],
     JobPriority::class => ['Recruitment'],
     InterviewStatus::class => ['Jobs'],
     UserRole::class => ['Users'],
@@ -187,6 +194,13 @@ return [
     ChatBlocks::class => ['Candidates'],
     ProfileAssets::class => ['Messaging'],
     CreateCandidateProfile::class => ['Identity'],
+    SaveCompanyManagement::class => ['Recruitment'],
+    CompanyStatus::class => ['Jobs'],
+    TeamMemberRole::class => ['Analytics'],
+    InterviewFormat::class => ['Companies'],
+    InterviewType::class => ['Companies'],
+    ApplicationMethod::class => ['Companies'],
+    JobScheduleType::class => ['Companies'],
     CreateCompany::class => ['Identity', 'Jobs'],
     UpdateCompany::class => ['Jobs'],
     CompanyData::class => ['Identity', 'Jobs'],
@@ -195,7 +209,7 @@ return [
     WorkPreferences::class => ['CandidateMatching', 'Identity'],
     ValidLanguageLevel::class => ['Candidates'],
     CertificationEntry::class => ['CandidateProfiles'],
-    CompanyAccess::class => ['Analytics', 'Applications', 'AtsPipeline', 'Avatars', 'Candidates', 'Identity', 'Interviews', 'JobOffers', 'Jobs', 'Messaging', 'Moderation', 'Recruitment', 'Settings', 'TalentPools', 'Tasks'],
+    CompanyAccess::class => ['Companies', 'Analytics', 'Applications', 'AtsPipeline', 'Avatars', 'Candidates', 'Identity', 'Interviews', 'JobOffers', 'Jobs', 'Messaging', 'Moderation', 'Recruitment', 'Settings', 'TalentPools', 'Tasks'],
     CompanyLocation::class => ['Companies', 'Recruitment'],
     CompanyJurisdiction::class => ['Recruitment'],
     RichTextDocument::class => ['Applications', 'Companies', 'Interviews', 'JobOffers', 'Jobs', 'Recruitment', 'Resumes', 'TalentPools', 'Tasks'],
@@ -207,11 +221,11 @@ return [
     ImportGeographyDataset::class => ['Settings'],
     LocationFilters::class => ['Analytics', 'Candidates', 'Jobs', 'Seo'],
     SearchLocationsQuery::class => ['CandidateProfiles', 'Jobs', 'Seo'],
-    ValidLocationHierarchy::class => ['CandidateProfiles', 'Jobs'],
+    ValidLocationHierarchy::class => ['Companies', 'CandidateProfiles', 'Jobs'],
     WebpImage::class => ['Avatars', 'Companies', 'Media'],
     CareerFileStorage::class => ['CandidateProfiles', 'Certifications'],
     NativeReferences::class => ['CandidateProfiles', 'Candidates', 'Jobs'],
-    ReferenceCatalog::class => ['Administration', 'AtsPipeline', 'CandidateProfiles', 'Jobs', 'JobOffers', 'Seo', 'TranslationManagement'],
+    ReferenceCatalog::class => ['Companies', 'Administration', 'AtsPipeline', 'CandidateProfiles', 'Jobs', 'JobOffers', 'Seo', 'TranslationManagement'],
     ReferenceEntries::class => ['TranslationManagement'],
     WriteReference::class => ['TranslationManagement'],
     WriteGeographyAction::class => ['TranslationManagement'],
@@ -234,7 +248,7 @@ return [
     SecurityEventType::class => ['Identity', 'Users'],
     BrowserSessions::class => ['Users'],
     AdminLevel::class => ['Localization', 'Users'],
-    EnumTranslationRegistry::class => ['TranslationManagement'],
+    EnumTranslationRegistry::class => ['Companies', 'TranslationManagement'],
     TranslationAccess::class => ['TranslationManagement'],
     TranslationPermission::class => ['ContentManagement', 'TranslationManagement'],
     TranslationStatus::class => ['ContentManagement'],

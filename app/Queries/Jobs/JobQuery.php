@@ -132,7 +132,7 @@ final class JobQuery
 
     public function publiclyVisible(string $slug): JobListing
     {
-        return $this->withPublicTaxonomy($this->detailQuery()->publiclyVisible()->where('slug', $slug)->firstOrFail());
+        return $this->withPublicTaxonomy($this->detailQuery()->publiclyVisible()->withDiscoverableEmployer()->where('slug', $slug)->firstOrFail());
     }
 
     public function visibleTo(string $slug, ?User $viewer): JobListing

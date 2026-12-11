@@ -159,6 +159,9 @@ return [
     'uuid' => 'Lauko :attribute reikšmė turi būti galiojantis UUID.',
     'custom' => [],
     'attributes' => [
+        'visibility' => 'Kas gali pasiekti dokumentą',
+        'legal_form_id' => 'Teisinė forma',
+        'parent_company_id' => 'Pagrindinė įmonė',
         'candidate_headline_max' => 'profesinės antraštės ilgio riba',
         'public_header_order' => 'viešosios navigacijos tvarka',
         'ui_brand_icon' => 'prekės ženklo piktograma',

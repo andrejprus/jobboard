@@ -20,6 +20,13 @@ import UiPagination from '@/components/navigation/UiPagination.vue';
 import { useLanguageStore } from '@/stores/language';
 import CompanyBrandHeader from '../components/CompanyBrandHeader.vue';
 import CompanyContactPanel from '../components/CompanyContactPanel.vue';
+import CompanyCatalogPanel from '../components/public/CompanyCatalogPanel.vue';
+import CompanyCertificationsPanel from '../components/public/CompanyCertificationsPanel.vue';
+import CompanyDocumentsPanel from '../components/public/CompanyDocumentsPanel.vue';
+import CompanyLocationsPanel from '../components/public/CompanyLocationsPanel.vue';
+import CompanyPublicTree from '../components/public/CompanyPublicTree.vue';
+import CompanyWorkPolicies from '../components/public/CompanyWorkPolicies.vue';
+import CompanyPublicTeam from '../components/public/CompanyPublicTeam.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -33,6 +40,24 @@ const loading = ref(true);
 const retry = ref(0);
 const openingsPanel = ref(null);
 const profile = computed(() => company.value?.profile ?? {});
+const published = computed(() => company.value?.sections ?? {});
+const catalog = computed(() => published.value.catalog ?? {});
+const cultureNarratives = computed(() => ['vision', 'values', 'culture', 'team_description', 'management_style_description',
+    'employee_development_description', 'work_life_balance_description', 'inclusion_description', 'communication_description']
+    .filter((name) => profile.value[name]));
+const hasCulture = computed(() => Boolean(cultureNarratives.value.length || catalog.value.culture_attributes?.length
+    || published.value.departments?.length || published.value.hiring_stages?.length || published.value.team?.length));
+const gallery = computed(() => {
+    const images = (profile.value.gallery ?? []).map((image) => ({
+        ...image,
+        alt: image.alt_text || image.title || undefined,
+    }));
+    const listed = new Set(images.map(({ url }) => url));
+    return [...images, ...(profile.value.office_photos ?? []).filter((url) => !listed.has(url)).map((url) => ({ url }))];
+});
+const officeGallery = computed(() => gallery.value.filter(({ type }) => !type || type === 'office'));
+const hasDedicatedGallery = computed(() => gallery.value.length > 0
+    && (published.value.locations?.length || gallery.value.some(({ type }) => type && type !== 'office')));
 const featuredOpenings = computed(() => (company.value?.jobs ?? []).slice(0, 2));
 const narrativeFields = computed(() => [
     { field: 'products_services', icon: 'briefcase' },
@@ -44,16 +69,22 @@ const narrativeFields = computed(() => [
     { field: 'development', icon: 'education' },
     { field: 'hiring_process', icon: 'interview' },
 ].filter(({ field }) => profile.value[field]));
-const hasAbout = computed(() => Boolean(company.value?.description || narrativeFields.value.length || profile.value.office_photos?.length));
+const hasAbout = computed(() => Boolean(company.value?.description || narrativeFields.value.length || gallery.value.length));
 const website = computed(() => safeWebUrl(company.value?.website) ? company.value.website : null);
 const hasContact = computed(() => Boolean(website.value || profile.value.public_address || profile.value.public_email
     || profile.value.public_phone || profile.value.careers_url || profile.value.linkedin_url || profile.value.facebook_url
-    || profile.value.social_links?.length || profile.value.office_hours || profile.value.arrival_instructions
+    || profile.value.social_links?.length || published.value.contacts?.length || published.value.social_links?.length || profile.value.office_hours || profile.value.arrival_instructions
     || profile.value.accessibility_info || (profile.value.office_latitude != null && profile.value.office_longitude != null)));
 const sections = computed(() => [
     { id: 'overview', icon: 'companies' },
     ...(company.value?.jobs_count > 0 ? [{ id: 'jobs', icon: 'jobs' }] : []),
     ...(hasAbout.value ? [{ id: 'about', icon: 'info' }] : []),
+    ...(catalog.value.benefits?.length || catalog.value.workplace_facilities?.length ? [{ id: 'benefits', icon: 'favorites' }] : []),
+    ...(published.value.locations?.length ? [{ id: 'locations', icon: 'location' }] : []),
+    ...(hasCulture.value ? [{ id: 'culture', icon: 'team' }] : []),
+    ...(catalog.value.technologies?.length ? [{ id: 'technologies', icon: 'skills' }] : []),
+    ...(hasDedicatedGallery.value ? [{ id: 'gallery', icon: 'photo' }] : []),
+    ...(published.value.documents?.length ? [{ id: 'documents', icon: 'documents' }] : []),
     ...(hasContact.value || route.query.tab === 'contact' ? [{ id: 'contact', icon: 'phone' }] : []),
 ].map((item) => ({ ...item, label: label(item.id) })));
 const activeTab = computed(() => {
@@ -62,17 +93,22 @@ const activeTab = computed(() => {
 });
 const localizedLanguages = computed(() => {
     const labels = new Intl.DisplayNames([language.current], { type: 'language' });
-    return (profile.value.company_languages ?? []).map((code) => {
+    const rows = new Map((published.value.working_languages ?? []).map((row) => [row.code, row]));
+    for (const code of profile.value.company_languages ?? []) {
+        if (rows.has(code)) continue;
         try {
-            return { code, label: labels.of(code) ?? code };
+            rows.set(code, { code, label: labels.of(code) ?? code });
         } catch {
-            return { code, label: code };
+            rows.set(code, { code, label: code });
         }
-    });
+    }
+    return [...rows.values()].sort((first, second) => Number(Boolean(second.is_primary)) - Number(Boolean(first.is_primary)));
 });
 const overviewFacts = computed(() => [
     { key: 'company.editor.field.employee_count', value: profile.value.employee_count == null ? null : formatNumber(profile.value.employee_count, {}, language.current) },
     { key: 'company.editor.field.founded_year', value: profile.value.founded_year },
+    { key: 'company.directory.field.company_type', value: profile.value.company_type && language.text('enums.company_type.' + profile.value.company_type + '.label') },
+    { key: 'company.directory.field.ownership_type_id', value: profile.value.ownership_type },
 ].filter(({ value }) => value != null && value !== ''));
 
 watch([() => route.params.slug, () => route.query.page, retry, () => language.current], async ([slug, page], [previousSlug], onCleanup) => {
@@ -143,22 +179,36 @@ function go(page) {
                 <RichTextContent v-if="company.description" :value="company.description_document ?? company.description" class="max-w-prose wrap-anywhere text-secondary" />
                 <p v-else class="max-w-prose whitespace-pre-line wrap-anywhere text-secondary">{{ profile.products_services }}</p>
               </section>
-              <section v-if="overviewFacts.length || localizedLanguages.length" class="ui-surface min-w-0 space-y-4 p-4 sm:p-6">
+              <section v-if="overviewFacts.length || localizedLanguages.length || published.work_modes?.length" class="ui-surface min-w-0 space-y-4 p-4 sm:p-6">
                 <UiHeading as="h2" size="md">{{ label('overview') }}</UiHeading>
                 <dl class="divide-y divide-subtle text-sm">
                   <div v-for="fact in overviewFacts" :key="fact.key" class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
                     <dt class="text-secondary">{{ language.text(fact.key) }}</dt>
                     <dd class="font-semibold text-strong">{{ fact.value }}</dd>
                   </div>
+                  <div v-if="published.work_modes?.length" class="space-y-2 py-2">
+                    <dt class="text-secondary">{{ label('workEnvironment') }}</dt>
+                    <dd class="font-semibold">{{ published.work_modes.map((mode) => language.text('enums.work_mode.' + mode + '.label')).join(' · ') }}</dd>
+                  </div>
                   <div v-if="localizedLanguages.length" class="space-y-2 py-2">
                     <dt class="text-secondary">{{ language.text('company.editor.companyLanguages') }}</dt>
                     <dd class="flex flex-wrap gap-x-3 gap-y-1 font-semibold text-strong">
-                      <UiFlagLabel v-for="item in localizedLanguages" :key="item.code" :locale="item.code" :label="item.label" />
+                      <div v-for="item in localizedLanguages" :key="item.code" class="space-y-1">
+                        <UiFlagLabel :locale="item.code" :label="item.label" />
+                        <p v-if="item.usage_context" class="text-sm text-secondary">
+                          {{ language.text('enums.company_language_usage.' + item.usage_context + '.label') }}
+                        </p>
+                        <p v-if="item.description" class="text-sm text-secondary wrap-anywhere">{{ item.description }}</p>
+                      </div>
                     </dd>
                   </div>
                 </dl>
               </section>
             </div>
+            <CompanyWorkPolicies :sections="published" />
+            <CompanyCertificationsPanel v-if="published.certifications?.length" :certifications="published.certifications" />
+            <CompanyCatalogPanel v-if="catalog.business_models?.length" :heading="language.text('company.directory.field.business_model_ids')"
+              :entries="catalog.business_models" icon="companies" />
             <div v-if="featuredOpenings.length" class="space-y-3">
               <UiHeading as="h2" size="md">{{ label('jobs') }}</UiHeading>
               <JobList :jobs="featuredOpenings" :columns="2" variant="compact" load-logos-when-visible />
@@ -194,12 +244,60 @@ function go(page) {
                 <RichTextContent :value="profile[`${item.field}_document`] ?? profile[item.field]" class="max-w-prose wrap-anywhere text-secondary" />
               </section>
             </div>
-            <section v-if="profile.office_photos?.length" class="space-y-3">
+            <section v-if="officeGallery.length" class="space-y-3">
               <UiHeading as="h3" size="sm">{{ label('officePhotos') }}</UiHeading>
-              <MediaGallery :images="profile.office_photos.map((url) => ({ url }))"
+              <MediaGallery :images="officeGallery"
                 :title="label('officePhotos')" :synthetic="company.demonstration" />
             </section>
           </section>
+        </template>
+        <template #benefits>
+          <div v-if="activeTab === 'benefits'" class="space-y-5 py-4">
+            <CompanyCatalogPanel v-if="catalog.benefits?.length" :heading="label('benefits')"
+              :description="profile.benefits" :entries="catalog.benefits" icon="favorites" />
+            <CompanyCatalogPanel v-if="catalog.workplace_facilities?.length" :heading="language.text('company.directory.field.facility_ids')"
+              :entries="catalog.workplace_facilities" icon="companies" />
+            <p v-if="profile.career_development_description" class="whitespace-pre-line text-secondary wrap-anywhere">
+              {{ profile.career_development_description }}
+            </p>
+          </div>
+        </template>
+        <template #locations>
+          <CompanyLocationsPanel v-if="activeTab === 'locations'" :locations="published.locations" />
+        </template>
+        <template #culture>
+          <div v-if="activeTab === 'culture'" class="space-y-6 py-4">
+            <CompanyCatalogPanel v-if="catalog.culture_attributes?.length" :heading="label('culture')"
+              :entries="catalog.culture_attributes" icon="team" />
+            <div v-if="cultureNarratives.length" class="grid gap-4 sm:grid-cols-2">
+              <section v-for="field in cultureNarratives" :key="field" class="ui-surface space-y-3 p-4 sm:p-5">
+                <UiHeading as="h3" size="sm">{{ field === 'culture' ? label('field.culture') : language.text('company.manager.field.' + field) }}</UiHeading>
+                <RichTextContent :value="profile[field]" class="max-w-prose wrap-anywhere text-secondary" />
+              </section>
+            </div>
+            <CompanyPublicTeam v-if="published.team?.length" :members="published.team" />
+            <CompanyPublicTree v-if="published.departments?.length" :heading="label('departmentStructure')" :items="published.departments" />
+            <CompanyPublicTree v-if="published.hiring_stages?.length" :heading="label('recruitment')" :items="published.hiring_stages" icon="interview" />
+          </div>
+        </template>
+        <template #technologies>
+          <CompanyCatalogPanel v-if="activeTab === 'technologies'" class="py-4" :heading="label('technologies')"
+            :entries="catalog.technologies" icon="skills" />
+        </template>
+        <template #gallery>
+          <section v-if="activeTab === 'gallery'" class="space-y-3 py-4">
+            <UiHeading as="h2" size="md">{{ label('gallery') }}</UiHeading>
+            <MediaGallery :images="gallery" :title="label('gallery')" :synthetic="company.demonstration" />
+            <ul v-if="gallery.some((image) => image.caption || image.description)" class="grid gap-3 sm:grid-cols-2">
+              <li v-for="image in gallery.filter((item) => item.caption || item.description)" :key="image.url" class="ui-surface space-y-2 p-4">
+                <UiHeading v-if="image.title" as="h3" size="sm">{{ image.title }}</UiHeading>
+                <p class="whitespace-pre-line text-secondary wrap-anywhere">{{ image.caption || image.description }}</p>
+              </li>
+            </ul>
+          </section>
+        </template>
+        <template #documents>
+          <CompanyDocumentsPanel v-if="activeTab === 'documents'" :documents="published.documents" />
         </template>
         <template #contact>
           <CompanyContactPanel v-if="activeTab === 'contact'" :company="company" :website="website" />

@@ -1,5 +1,8 @@
 // Сгенерировано командой php tools/enums/generate.php.
 
+import { TranslationPermission } from './bootstrap.ts';
+export { LocaleDirection, TranslationPermission } from './bootstrap.ts';
+
 export const AccountStatus = {
     Active: "active",
     Blocked: "blocked",
@@ -151,6 +154,53 @@ export const CompanyCatalogSort = {
 } as const;
 export type CompanyCatalogSort = (typeof CompanyCatalogSort)[keyof typeof CompanyCatalogSort];
 
+export const CompanyContactKind = {
+    GeneralEmail: "general_email",
+    GeneralPhone: "general_phone",
+    HrEmail: "hr_email",
+    HrPhone: "hr_phone",
+    RecruitmentEmail: "recruitment_email",
+    RecruitmentPhone: "recruitment_phone",
+    SupportEmail: "support_email",
+    SupportPhone: "support_phone",
+} as const;
+export type CompanyContactKind = (typeof CompanyContactKind)[keyof typeof CompanyContactKind];
+
+export const CompanyContactMethod = {
+    Email: "email",
+    Phone: "phone",
+    PlatformMessage: "platform_message",
+    ContactForm: "contact_form",
+    ExternalWebsite: "external_website",
+} as const;
+export type CompanyContactMethod = (typeof CompanyContactMethod)[keyof typeof CompanyContactMethod];
+
+export const CompanyDocumentType = {
+    Presentation: "presentation",
+    Brochure: "brochure",
+    Registration: "registration_document",
+    BusinessLicense: "business_license",
+    TaxRegistration: "tax_registration_document",
+    Verification: "verification_document",
+    Certificate: "certificate",
+    Policy: "policy",
+    Recruitment: "recruitment_document",
+    Onboarding: "onboarding_document",
+    Report: "report",
+    ContractTemplate: "contract_template",
+    Other: "other",
+} as const;
+export type CompanyDocumentType = (typeof CompanyDocumentType)[keyof typeof CompanyDocumentType];
+
+export const CompanyDocumentVisibility = {
+    Public: "public",
+    Members: "company_members",
+    Recruiters: "authorized_recruiters",
+    Administrators: "authorized_administrators",
+    Private: "private",
+} as const;
+export type CompanyDocumentVisibility = (typeof CompanyDocumentVisibility)[keyof typeof CompanyDocumentVisibility];
+
 export const CompanyInvitationStatus = {
     Pending: "pending",
     Accepted: "accepted",
@@ -159,12 +209,55 @@ export const CompanyInvitationStatus = {
 } as const;
 export type CompanyInvitationStatus = (typeof CompanyInvitationStatus)[keyof typeof CompanyInvitationStatus];
 
+export const CompanyLanguageUsage = {
+    InternalCommunication: "internal_communication",
+    CustomerCommunication: "customer_communication",
+    Recruitment: "recruitment",
+    Documentation: "documentation",
+    Management: "management",
+    InternationalOperations: "international_operations",
+} as const;
+export type CompanyLanguageUsage = (typeof CompanyLanguageUsage)[keyof typeof CompanyLanguageUsage];
+
+export const CompanyLocationType = {
+    Headquarters: "headquarters",
+    RegionalOffice: "regional_office",
+    Branch: "branch",
+    Store: "store",
+    Warehouse: "warehouse",
+    Factory: "factory",
+    Laboratory: "laboratory",
+    ResearchCenter: "research_center",
+    Coworking: "coworking",
+    ServiceCenter: "service_center",
+    DistributionCenter: "distribution_center",
+    Restaurant: "restaurant",
+    Hotel: "hotel",
+    Other: "other",
+} as const;
+export type CompanyLocationType = (typeof CompanyLocationType)[keyof typeof CompanyLocationType];
+
 export const CompanyMediaType = {
     Logo: "logo",
     Cover: "cover",
     Office: "office",
+    Team: "team",
+    Workplace: "workplace",
+    Equipment: "equipment",
+    Production: "production",
+    Event: "event",
+    Product: "product",
 } as const;
 export type CompanyMediaType = (typeof CompanyMediaType)[keyof typeof CompanyMediaType];
+
+export const CompanyMembershipStatus = {
+    Invited: "invited",
+    Active: "active",
+    Suspended: "suspended",
+    Inactive: "inactive",
+    Removed: "removed",
+} as const;
+export type CompanyMembershipStatus = (typeof CompanyMembershipStatus)[keyof typeof CompanyMembershipStatus];
 
 export const CompanyPermission = {
     JobsView: "jobs.view",
@@ -187,6 +280,13 @@ export const CompanyPermission = {
 } as const;
 export type CompanyPermission = (typeof CompanyPermission)[keyof typeof CompanyPermission];
 
+export const CompanyProfileVisibility = {
+    Public: "public",
+    AuthenticatedUsers: "authenticated_users",
+    Private: "private",
+} as const;
+export type CompanyProfileVisibility = (typeof CompanyProfileVisibility)[keyof typeof CompanyProfileVisibility];
+
 export const CompanyReviewAction = {
     Verify: "verify",
     Reject: "reject",
@@ -197,6 +297,13 @@ export const CompanyReviewAction = {
 export type CompanyReviewAction = (typeof CompanyReviewAction)[keyof typeof CompanyReviewAction];
 
 export const CompanySize = {
+    Solo: "solo",
+    Micro: "micro",
+    Small: "small",
+    Medium: "medium",
+    Large: "large",
+    Enterprise: "enterprise",
+    GlobalEnterprise: "global_enterprise",
     UnderTen: "0-9",
     TenToFortyNine: "10-49",
     FiftyToTwoHundredFortyNine: "50-249",
@@ -204,7 +311,36 @@ export const CompanySize = {
 } as const;
 export type CompanySize = (typeof CompanySize)[keyof typeof CompanySize];
 
+export const CompanyStatus = {
+    Draft: "draft",
+    Active: "active",
+    Inactive: "inactive",
+    Suspended: "suspended",
+    Archived: "archived",
+} as const;
+export type CompanyStatus = (typeof CompanyStatus)[keyof typeof CompanyStatus];
+
+export const CompanyType = {
+    PrivateCompany: "private_company",
+    PublicCompany: "public_company",
+    GovernmentOrganization: "government_organization",
+    MunicipalOrganization: "municipal_organization",
+    NonprofitOrganization: "nonprofit_organization",
+    EducationalInstitution: "educational_institution",
+    HealthcareInstitution: "healthcare_institution",
+    InternationalOrganization: "international_organization",
+    SelfEmployed: "self_employed",
+    RecruitmentAgency: "recruitment_agency",
+    StaffingAgency: "staffing_agency",
+    Other: "other",
+} as const;
+export type CompanyType = (typeof CompanyType)[keyof typeof CompanyType];
+
 export const CompanyVerificationStatus = {
+    Unverified: "unverified",
+    UnderReview: "under_review",
+    AdditionalInformationRequired: "additional_information_required",
+    Revoked: "revoked",
     Pending: "pending",
     DocumentsRequested: "documents_requested",
     Verified: "verified",
@@ -268,6 +404,14 @@ export const ExportFormat = {
     Pdf: "pdf",
 } as const;
 export type ExportFormat = (typeof ExportFormat)[keyof typeof ExportFormat];
+
+export const HiringStageDurationUnit = {
+    Minutes: "minutes",
+    Hours: "hours",
+    Days: "days",
+    Weeks: "weeks",
+} as const;
+export type HiringStageDurationUnit = (typeof HiringStageDurationUnit)[keyof typeof HiringStageDurationUnit];
 
 export const IndexingStatus = {
     Pending: "pending",
@@ -412,6 +556,10 @@ export const JobScheduleType = {
     Flexible: "flexible",
     Shift: "shift",
     Rotating: "rotating",
+    NightShift: "night_shift",
+    Weekend: "weekend",
+    CompressedWorkweek: "compressed_workweek",
+    IndividualSchedule: "individual_schedule",
     OnCall: "on_call",
 } as const;
 export type JobScheduleType = (typeof JobScheduleType)[keyof typeof JobScheduleType];
@@ -456,12 +604,6 @@ export const LanguageProficiency = {
     Native: "native",
 } as const;
 export type LanguageProficiency = (typeof LanguageProficiency)[keyof typeof LanguageProficiency];
-
-export const LocaleDirection = {
-    LeftToRight: "ltr",
-    RightToLeft: "rtl",
-} as const;
-export type LocaleDirection = (typeof LocaleDirection)[keyof typeof LocaleDirection];
 
 export const LocationKind = {
     Country: "country",
@@ -654,6 +796,7 @@ export const RecruitmentMetric = {
     TimeToHireDays: "time_to_hire_days",
     TimeToFillDays: "time_to_fill_days",
     ResponseHours: "response_hours",
+    ApplicationResponseRate: "application_response_rate",
     ApplicationConversionRate: "application_conversion_rate",
     InterviewConversionRate: "interview_conversion_rate",
     OfferAcceptanceRate: "offer_acceptance_rate",
@@ -751,6 +894,14 @@ export const ResumeVisibility = {
 } as const;
 export type ResumeVisibility = (typeof ResumeVisibility)[keyof typeof ResumeVisibility];
 
+export const SalaryPaymentFrequency = {
+    Weekly: "weekly",
+    Biweekly: "biweekly",
+    Monthly: "monthly",
+    Other: "other",
+} as const;
+export type SalaryPaymentFrequency = (typeof SalaryPaymentFrequency)[keyof typeof SalaryPaymentFrequency];
+
 export const SalaryPeriod = {
     Hourly: "hourly",
     Daily: "daily",
@@ -760,12 +911,37 @@ export const SalaryPeriod = {
 } as const;
 export type SalaryPeriod = (typeof SalaryPeriod)[keyof typeof SalaryPeriod];
 
+export const SalaryReviewFrequency = {
+    Monthly: "monthly",
+    Quarterly: "quarterly",
+    Semiannually: "semiannually",
+    Annually: "annually",
+    Irregularly: "irregularly",
+    Unspecified: "unspecified",
+} as const;
+export type SalaryReviewFrequency = (typeof SalaryReviewFrequency)[keyof typeof SalaryReviewFrequency];
+
 export const SalaryTaxType = {
     Gross: "gross",
     Net: "net",
     Unknown: "unknown",
 } as const;
 export type SalaryTaxType = (typeof SalaryTaxType)[keyof typeof SalaryTaxType];
+
+export const SalaryTransparency = {
+    AlwaysDisclosed: "always_disclosed",
+    PartiallyDisclosed: "partially_disclosed",
+    DisclosedDuringRecruitment: "disclosed_during_recruitment",
+    NotDisclosed: "not_disclosed",
+    Unspecified: "unspecified",
+} as const;
+export type SalaryTransparency = (typeof SalaryTransparency)[keyof typeof SalaryTransparency];
+
+export const SavedSearchKind = {
+    Jobs: "jobs",
+    Companies: "companies",
+} as const;
+export type SavedSearchKind = (typeof SavedSearchKind)[keyof typeof SavedSearchKind];
 
 export const ScorecardRating = {
     One: 1,
@@ -833,6 +1009,8 @@ export type TaskStatus = (typeof TaskStatus)[keyof typeof TaskStatus];
 export const TeamMemberRole = {
     CompanyOwner: "company_owner",
     CompanyAdministrator: "company_administrator",
+    Director: "director",
+    Analyst: "analyst",
     HrManager: "hr_manager",
     Recruiter: "recruiter",
     HiringManager: "hiring_manager",
@@ -863,24 +1041,6 @@ export const TranslationExchangeFormat = {
     Zip: "zip",
 } as const;
 export type TranslationExchangeFormat = (typeof TranslationExchangeFormat)[keyof typeof TranslationExchangeFormat];
-
-export const TranslationPermission = {
-    View: "translations.view",
-    Create: "translations.create",
-    Edit: "translations.edit",
-    Review: "translations.review",
-    Approve: "translations.approve",
-    Publish: "translations.publish",
-    Restore: "translations.restore",
-    Import: "translations.import",
-    Export: "translations.export",
-    MachineTranslate: "translations.machine_translate",
-    ManageLanguages: "translations.manage_languages",
-    ManageGlossary: "translations.manage_glossary",
-    ManageProviders: "translations.manage_providers",
-    ManageSettings: "translations.manage_settings",
-} as const;
-export type TranslationPermission = (typeof TranslationPermission)[keyof typeof TranslationPermission];
 
 export const TranslationProvider = {
     Memory: "memory",
@@ -969,7 +1129,7 @@ export const UserRole = {
 export type UserRole = (typeof UserRole)[keyof typeof UserRole];
 
 export const publicEnumChoices = {
-    [PublicEnumGroup.CompanySize]: [CompanySize.UnderTen, CompanySize.TenToFortyNine, CompanySize.FiftyToTwoHundredFortyNine, CompanySize.AtLeastTwoHundredFifty],
+    [PublicEnumGroup.CompanySize]: [CompanySize.Solo, CompanySize.Micro, CompanySize.Small, CompanySize.Medium, CompanySize.Large, CompanySize.Enterprise, CompanySize.GlobalEnterprise, CompanySize.UnderTen, CompanySize.TenToFortyNine, CompanySize.FiftyToTwoHundredFortyNine, CompanySize.AtLeastTwoHundredFifty],
     [PublicEnumGroup.JobSearchStatus]: [JobSearchStatus.ActiveSearch, JobSearchStatus.OpenToOffers, JobSearchStatus.TemporarilyUnavailable, JobSearchStatus.NotInterested],
     [PublicEnumGroup.JobSearchSort]: [JobSearchSort.Relevance, JobSearchSort.Latest, JobSearchSort.Oldest, JobSearchSort.SalaryAsc, JobSearchSort.SalaryDesc],
     [PublicEnumGroup.JobWorkMode]: [JobWorkMode.Office, JobWorkMode.Hybrid, JobWorkMode.Remote],

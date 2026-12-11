@@ -3,6 +3,7 @@
 return [
     'discovery_help' => 'Wyświetl grupy tłumaczeń i wyjątki techniczne typów wyliczeniowych',
     'technical' => [
+        'saved_search_kind' => 'Wewnętrzne identyfikatory zbiorów zapisanych wyszukiwań.',
         'occupation_link_kind' => 'Wewnętrzne powiązania zawodów, klasyfikacji i wpisów słownikowych.',
         'recruitment_notification_source' => 'Wewnętrzne identyfikatory do łączenia źródeł powiadomień rekrutacyjnych.',
         'reference_kind' => 'Techniczne kody typów słowników.',

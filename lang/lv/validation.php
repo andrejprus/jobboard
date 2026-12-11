@@ -159,6 +159,9 @@ return [
     'uuid' => ':Attribute jābūt derīgam UUID.',
     'custom' => [],
     'attributes' => [
+        'visibility' => 'Kas var piekļūt dokumentam',
+        'legal_form_id' => 'Juridiskā forma',
+        'parent_company_id' => 'Mātes uzņēmums',
         'candidate_headline_max' => 'profesionālā virsraksta garuma ierobežojums',
         'public_header_order' => 'publiskās navigācijas secība',
         'ui_brand_icon' => 'zīmola ikona',

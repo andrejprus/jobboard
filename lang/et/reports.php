@@ -31,6 +31,7 @@ return [
         'rejections' => 'Tagasilükatud avaldused',
         'time_to_hire_days' => 'Aeg töölevõtmiseni (päevades)',
         'time_to_fill_days' => 'Aeg ametikoha täitmiseni (päevades)',
+        'application_response_rate' => 'Vastatud avaldused (%)',
         'response_hours' => 'Aeg esimese vastuseni (tundides)',
         'application_conversion_rate' => 'Kandideerimisega lõppenud vaatamised (%)',
         'interview_conversion_rate' => 'Vestluseni jõudnud avaldused (%)',

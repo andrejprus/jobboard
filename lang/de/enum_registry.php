@@ -3,6 +3,7 @@
 return [
     'discovery_help' => 'Übersetzungsgruppen und technische Ausnahmen von Enums auflisten',
     'technical' => [
+        'saved_search_kind' => 'Interne Kennungen für Sammlungen gespeicherter Suchen.',
         'occupation_link_kind' => 'Interne Verknüpfungen von Berufen, Klassifikationen und Verzeichniseinträgen.',
         'recruitment_notification_source' => 'Interne Kennungen für die Zusammenführung von Benachrichtigungsquellen im Recruiting.',
         'reference_kind' => 'Technische Codes für Referenzkatalogtypen.',

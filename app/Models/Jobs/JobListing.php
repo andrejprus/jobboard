@@ -11,6 +11,7 @@ use App\Enums\Moderation\ModerationStatus;
 use App\Filters\Jobs\JobKeywords;
 use App\Models\Applications\Application;
 use App\Models\Companies\Company;
+use App\Models\Companies\CompanyOffice;
 use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Favorites\CandidateFavorite;
 use App\Models\Interviews\RecruitmentInterview;
@@ -43,6 +44,7 @@ use Illuminate\Support\Carbon;
  * @property JobPriority|null $priority
  * @property JobStatus|null $status
  * @property ModerationStatus|null $moderation_status
+ * @property int|null $company_office_id
  * @property array<string, mixed>|null $matching_requirements
  */
 #[ObservedBy(JobIndexingObserver::class)]
@@ -69,9 +71,13 @@ class JobListing extends Model
         $this->attributes['title_sort_key'] = strtolower($title);
     }
 
-    /**
-     * @return array<string, string>
-     */
+    /** @return BelongsTo<CompanyOffice, $this> */
+    public function companyOffice(): BelongsTo
+    {
+        return $this->belongsTo(CompanyOffice::class);
+    }
+
+    /** @return array<string, string> */
     protected function casts(): array
     {
         return [
@@ -79,6 +85,7 @@ class JobListing extends Model
             'publication_order_at' => 'datetime', 'moderated_at' => 'datetime', 'published_at' => 'datetime', 'expires_at' => 'datetime',
             'closed_at' => 'datetime', 'archived_at' => 'datetime', 'paused_at' => 'datetime',
             'matching_salary_max_minor' => 'integer', 'matching_requirements' => 'array', 'screening_questions' => 'array', 'is_draft' => 'boolean',
+            'company_office_id' => 'integer',
         ];
     }
 
@@ -249,7 +256,7 @@ class JobListing extends Model
     public function scopeWithDiscoverableEmployer(Builder $query, bool $indexableOnly = false): void
     {
         $company = new Company;
-        $employers = $company->newQuery()->whereHas('user', static fn (Builder $owner) => $indexableOnly
+        $employers = $company->newQuery()->visibleInDirectory()->whereHas('user', static fn (Builder $owner) => $indexableOnly
             ? $owner->searchIndexable() : $owner->accountAvailable())->select($company->getQualifiedKeyName());
 
         $query->whereIn($this->qualifyColumn('company_id'), $employers);
@@ -345,7 +352,7 @@ class JobListing extends Model
         $companyId = $viewer?->isEmployer() && ! $viewer->isBlocked() ? $viewer->company?->getKey() : null;
 
         $query->where(fn (Builder $q) => $q
-            ->publiclyVisible()
+            ->publiclyVisible()->withDiscoverableEmployer()
             ->when($companyId !== null, fn (Builder $own) => $own->orWhere($this->qualifyColumn('company_id'), $companyId)));
     }
 

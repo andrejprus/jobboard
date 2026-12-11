@@ -38,6 +38,11 @@ function updateSelection(records) {
     if (city && city.id === props.form.location.city_id) props.form.location.city_name = city.native_name || city.name;
 }
 
+function applyOffice(id) {
+    const office = props.options.company_offices?.find((item) => item.id === id);
+    if (office?.location) Object.assign(props.form.location, office.location);
+}
+
 const { text: uiText } = useLanguageStore();
 </script>
 
@@ -45,6 +50,11 @@ const { text: uiText } = useLanguageStore();
   <div class="grid gap-6">
     <section class="grid gap-4">
       <UiHeading as="h2" size="md">{{ text('workLocation') }}</UiHeading>
+      <JobField v-if="options.company_offices?.length" name="company_office_id" :label="uiText('company.management.vacancyOffice')" :errors="errors">
+        <FormSelect v-model="form.company_office_id" :empty-value="null" :placeholder="uiText('candidate.search.select')"
+            :options="options.company_offices.map((office) => ({ value: office.id, label: office.name }))"
+            @update:model-value="applyOffice" />
+      </JobField>
       <FormField :id="fieldId('location.country')" :error="locationErrors" :required="form.work_format !== JobWorkMode.Remote">
         <FormLocationSelect :model-value="location" :country-label="text('workCountry')" required-level="country"
           :region-id="fieldId('location.region_id')" :city-id="fieldId('location.city_id')"

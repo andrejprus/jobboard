@@ -31,6 +31,7 @@ return [
         'rejections' => 'Noraidījumi',
         'time_to_hire_days' => 'Laiks līdz pieņemšanai darbā (dienas)',
         'time_to_fill_days' => 'Laiks līdz vakances aizpildīšanai (dienas)',
+        'application_response_rate' => 'Pieteikumi, uz kuriem atbildēts (%)',
         'response_hours' => 'Laiks līdz pirmajai atbildei (stundas)',
         'application_conversion_rate' => 'Skatījumi, pēc kuriem iesniegts pieteikums (%)',
         'interview_conversion_rate' => 'Pieteikumi, kam sekojusi intervija (%)',

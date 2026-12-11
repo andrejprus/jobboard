@@ -107,7 +107,7 @@ describe('audience isolation (the real tree)', () => {
 
         for (const a of AUDIENCES) {
             const routes = read(path.join(JS, 'modules', a, 'routes.js'));
-            const withoutGeneratedConstants = routes.replace(/^import \{ TranslationPermission \} from '@\/generated\/enums';$/m, '');
+            const withoutGeneratedConstants = routes.replace(/^import \{ TranslationPermission \} from '@\/generated\/enums\/bootstrap';$/m, '');
             expect(withoutGeneratedConstants, `${a}/routes.js`).not.toMatch(STATIC_IMPORT);
             expect(routes, `${a}/routes.js`).not.toMatch(/\bexport\s+.*\bfrom\b/);
             expect(specifiersOf(routes).length, `${a}/routes.js`).toBeGreaterThan(0);

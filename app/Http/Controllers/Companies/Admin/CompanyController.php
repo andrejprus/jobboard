@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Companies\Admin;
 
 use App\Actions\Companies\ModerateCompany;
+use App\Actions\Companies\SetCompanyStatus;
 use App\Actions\Companies\VerifyCompany;
 use App\Enums\Companies\CompanyReviewAction;
+use App\Enums\Companies\CompanyStatus;
 use App\Http\Requests\Companies\SearchAdminCompaniesRequest;
 use App\Http\Requests\Moderation\ModerateCompanyRequest;
 use App\Http\Resources\Companies\Admin\CompanyAdminDetailResource;
@@ -32,8 +34,15 @@ final class CompanyController
         Company $company,
         ModerateCompany $moderate,
         VerifyCompany $verify,
+        SetCompanyStatus $setStatus,
         AdminCompanyCatalog $catalog,
     ): CompanyAdminDetailResource {
+        if ($request->validated('company_status') !== null) {
+            $setStatus->handle($request->user(), $company, CompanyStatus::from($request->validated('company_status')), $request->validated('note'));
+
+            return new CompanyAdminDetailResource($catalog->details($company));
+        }
+
         $decision = CompanyReviewAction::from($request->validated('action'));
         $note = $request->validated('note');
         if ($decision === CompanyReviewAction::Verify) {

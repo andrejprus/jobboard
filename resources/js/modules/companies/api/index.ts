@@ -54,3 +54,12 @@ export const previewCompanyInvitation = (token: string, options?: RequestOptions
 
 export const loadTeamDepartments = (options?: RequestOptions) =>
     employerApi.get<CompanyTeamDepartmentPage>('/team/departments', options);
+
+export const listCompanyDocuments = (options?: RequestOptions) =>
+    employerApi.get('/company/documents', options);
+export const createCompanyDocument = (payload: FormData, options?: RequestOptions) =>
+    employerApi.post('/company/documents', payload, options);
+export const updateCompanyDocument = (id: number, payload: unknown, options?: RequestOptions) =>
+    employerApi.patch(`/company/documents/${id}`, payload, options);
+export const removeCompanyDocument = (id: number, options?: RequestOptions) =>
+    employerApi.delete(`/company/documents/${id}`, options);

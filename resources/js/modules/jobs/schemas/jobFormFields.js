@@ -57,7 +57,7 @@ export function defaults() {
     return {
         title: '', category_id: null, subcategory_id: null, profession_id: null, specialization_id: null, additional_category_ids: [],
         job_type_id: null, language: 'en', work_format: onSiteWorkFormatCode, expires_on: null,
-        career_level: null, department_id: null, recruiter_id: null, priority: JobPriority.Normal, openings: 1,
+        career_level: null, department_id: null, company_office_id: null, recruiter_id: null, priority: JobPriority.Normal, openings: 1,
         summary: '', description: { type: 'doc', content: [{ type: 'paragraph' }] }, responsibilities: [],
         requirements: [], preferred_qualifications: [], benefits: [], benefit_codes: [], hiring_process: '', hiring_process_document: null, education_level: null,
         salary: { min: null, max: null, currency: null, period: null, basis: SalaryTaxType.Unknown, negotiable: false, visible: true },
@@ -115,7 +115,7 @@ const fieldsByStage = {
     basics: ['title', 'category_id', 'subcategory_id', 'profession_id', 'specialization_id', 'additional_category_ids',
         'job_type_id', 'language', 'work_format', 'career_level', 'department_id', 'recruiter_id', 'priority', 'openings'],
     description: descriptiveFields,
-    location: ['salary', 'location', 'additional_locations'],
+    location: ['salary', 'location', 'additional_locations', 'company_office_id'],
     qualifications: ['education_level', 'required_skill_ids', 'preferred_skill_ids', 'experience_min', 'experience_max', 'languages', 'certificates',
         'required_certification_ids', 'preferred_certification_ids'],
     conditions: ['conditions', 'expires_on'],

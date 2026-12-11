@@ -17,7 +17,6 @@ use App\Http\Resources\Companies\Public\LegacyCompanyDetailResource;
 use App\Http\Resources\Companies\Public\LegacyCompanyPageResource;
 use App\Queries\Companies\CompanyCatalog;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class CompanyController extends Controller
 {
@@ -31,18 +30,19 @@ class CompanyController extends Controller
         return new LegacyCompanyDetailResource($catalog->legacyDetails($slug));
     }
 
-    public function publicIndex(PublicCompanyPageRequest $request, CompanyCatalog $catalog): AnonymousResourceCollection
+    public function publicIndex(PublicCompanyPageRequest $request, CompanyCatalog $catalog): JsonResponse
     {
-        return CompanyListResource::collection($catalog->paginateDirectory(
-            $request->pageNumber(), $request->filters(),
-        )->appends($request->validated()));
+        $viewer = $request->user('sanctum');
+        $page = $catalog->paginateDirectory($request->pageNumber(), $request->filters(), $viewer)->appends($request->validated());
+
+        return CompanyListResource::collection($page)->response()->header('Cache-Control', 'private, no-store');
     }
 
-    public function publicShow(PageRequest $request, string $slug, CompanyCatalog $catalog): CompanyPublicResource
+    public function publicShow(PageRequest $request, string $slug, CompanyCatalog $catalog): JsonResponse
     {
-        [$company, $jobs] = $catalog->details($slug, $request->pageNumber());
+        [$company, $jobs] = $catalog->details($slug, $request->pageNumber(), $request->user('sanctum'));
 
-        return new CompanyPublicResource($company, $jobs);
+        return (new CompanyPublicResource($company, $jobs))->response()->header('Cache-Control', 'private, no-store');
     }
 
     public function store(StoreCompanyRequest $request, CreateCompany $create): JsonResponse

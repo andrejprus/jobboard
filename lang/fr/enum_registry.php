@@ -3,6 +3,7 @@
 return [
     'discovery_help' => 'Lister les groupes de traduction et les exceptions techniques des énumérations',
     'technical' => [
+        'saved_search_kind' => 'Identifiants internes des ensembles de recherches enregistrées.',
         'occupation_link_kind' => 'Liens internes entre les métiers, les classifications et les entrées de référence.',
         'recruitment_notification_source' => 'Identifiants internes de regroupement des sources de notifications de recrutement.',
         'reference_kind' => 'Codes techniques des types de référentiels.',

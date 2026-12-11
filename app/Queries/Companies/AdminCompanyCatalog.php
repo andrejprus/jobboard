@@ -3,6 +3,8 @@
 namespace App\Queries\Companies;
 
 use App\Enums\Companies\CompanyCatalogSort;
+use App\Enums\Companies\CompanyDocumentVisibility;
+use App\Enums\Companies\CompanyStatus;
 use App\Enums\Companies\CompanyVerificationStatus;
 use App\Enums\System\SortDirection;
 use App\Filters\BooleanSearch;
@@ -36,6 +38,10 @@ final class AdminCompanyCatalog
             });
         }
 
+        if (isset($filters['company_status'])) {
+            $companies->where('company_status', CompanyStatus::from($filters['company_status']));
+        }
+
         $sort = isset($filters['sort']) ? CompanyCatalogSort::from($filters['sort']) : CompanyCatalogSort::CreatedAt;
         $direction = isset($filters['direction']) ? SortDirection::from($filters['direction']) : SortDirection::Desc;
 
@@ -58,6 +64,9 @@ final class AdminCompanyCatalog
             'team' => $members,
             'verification_documents' => $company->verificationDocuments()
                 ->latest('id')->limit(50)->get(['id', 'name', 'mime_type', 'size_bytes', 'created_at']),
+            'company_documents' => $company->documents()
+                ->where('visibility', CompanyDocumentVisibility::Administrators)->latest('id')->limit(50)
+                ->get(['id', 'type', 'title', 'filename', 'mime', 'size_bytes']),
             'history' => AdminHistory::for($company, ['company']),
         ];
     }

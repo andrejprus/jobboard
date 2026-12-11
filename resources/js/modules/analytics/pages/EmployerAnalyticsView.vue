@@ -65,6 +65,11 @@ const { text: uiText } = useLanguageStore();
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-5">
         <UiStatCard v-for="(label, name) in data.labels" :key="name" :label="label" :value="data.metrics[name]" />
       </div>
+      <div v-if="data.company_structure" class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <UiStatCard :label="uiText('company.public.locations')" :value="data.company_structure.locations_count" />
+        <UiStatCard :label="uiText('company.public.departmentStructure')" :value="data.company_structure.departments_count" />
+        <UiStatCard :label="uiText('company.management.activeRecruiters')" :value="data.company_structure.active_recruiters_count" />
+      </div>
       <div class="grid gap-5 xl:grid-cols-2">
         <UiChart :title="uiText('employer.ui.applications-by-month')" :data="trend"
           :value-label="uiText('employer.dashboard.applications')" :label-label="uiText('employer.ui.month')" show-table-control />

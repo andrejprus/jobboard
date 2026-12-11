@@ -31,6 +31,7 @@ return [
         'rejections' => 'Atmestos paraiškos',
         'time_to_hire_days' => 'Laikas iki įdarbinimo (d.)',
         'time_to_fill_days' => 'Laikas iki darbo vietos užpildymo (d.)',
+        'application_response_rate' => 'Paraiškos, į kurias atsakyta (%)',
         'response_hours' => 'Laikas iki pirmo atsakymo (val.)',
         'application_conversion_rate' => 'Peržiūrų, virtusių paraiškomis, dalis (%)',
         'interview_conversion_rate' => 'Paraiškų, virtusių pokalbiais, dalis (%)',

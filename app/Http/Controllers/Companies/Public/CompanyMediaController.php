@@ -14,7 +14,7 @@ final class CompanyMediaController
 {
     public function __invoke(ImageVariantRequest $request, Company $company, string $file, CompanyCatalog $catalog): StreamedResponse
     {
-        $path = $catalog->publishedMedia($company, $file);
+        $path = $catalog->publishedMedia($company, $file, $request->user('sanctum'));
 
         $width = $request->safe()->nullableInteger('w');
 

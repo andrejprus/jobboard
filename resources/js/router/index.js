@@ -4,7 +4,7 @@ import { useFlashStore } from '@/stores/flash'
 import { safeRedirect } from './redirect'
 import { rememberLegacyInvitation } from './companyInvitation'
 import { LEGACY_REDIRECTS, homePath, legacyTarget } from '@/modules/audiences'
-import { TranslationPermission } from '@/generated/enums'
+import { TranslationPermission } from '@/generated/enums/bootstrap'
 import { routes } from './records'
 
 export { routes }

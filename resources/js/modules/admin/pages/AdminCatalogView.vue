@@ -1,4 +1,6 @@
 <script setup>
+import CompanyQualityPanel from '../components/CompanyQualityPanel.vue';
+import { CompanyStatus } from '@/generated/enums';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { FormField, FormInput, FormSelect } from '@/components/forms';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
@@ -36,12 +38,13 @@ const definition = computed(() => props.page === 'verification' ? { ...catalogs.
 const pagination = reactive({ page: 1, sort: undefined, direction: 'desc' });
 const sort = computed(() => ({ key: pagination.sort, dir: pagination.direction }));
 const selected = ref(null);
+const showCompanyQuality = ref(false);
 const applied = ref({});
 const selectedIds = ref([]);
 const canExport = computed(() => props.page === 'users' && auth.can('admin.users.export'));
 const tableQuery = computed(() => ({
     search: definition.value.search ? applied.value.search : undefined,
-    filters: { status: applied.value.status, role: applied.value.role, moderation_status: applied.value.moderation_status },
+    filters: { status: applied.value.status, role: applied.value.role, moderation_status: applied.value.moderation_status, company_status: applied.value.company_status },
 }));
 const exportSelection = ref(null);
 const exportDescription = computed(() => {
@@ -60,6 +63,7 @@ const columns = computed(() => definition.value.detail
     ? [...definition.value.columns, { key: 'detail', labelKey: 'common.ui.details' }]
     : definition.value.columns);
 const statusOptions = computed(() => enumChoices(statusGroups[props.page], definition.value.statuses));
+const companyStatusOptions = computed(() => enumChoices('company_status', Object.values(CompanyStatus)));
 const roleOptions = computed(() => enumChoices('cabinet', definition.value.roles));
 const moderationOptions = computed(() => enumChoices('moderation_status', Object.values(ModerationStatus)));
 const rowLabel = (row) => row.name ?? row.title ?? row.id;
@@ -184,10 +188,14 @@ watch(() => props.page, () => {
 <template>
   <section class="space-y-4">
     <PageHeader :title="copy.pages[page].title" :description="copy.pages[page].description">
-      <template v-if="canExport" #actions>
-        <UiButton icon="export" variant="secondary" :loading="countingExport" @click="confirmCatalogExport">{{ uiText('admin.ui.export-csv') }}</UiButton>
+      <template v-if="canExport || page === 'companies'" #actions>
+        <UiButton v-if="canExport" icon="export" variant="secondary" :loading="countingExport" @click="confirmCatalogExport">{{ uiText('admin.ui.export-csv') }}</UiButton>
+        <UiButton v-if="page === 'companies'" icon="audit" variant="secondary" :aria-expanded="showCompanyQuality" @click="showCompanyQuality = !showCompanyQuality">
+          {{ uiText('company.management.quality') }}
+        </UiButton>
       </template>
     </PageHeader>
+    <CompanyQualityPanel v-if="page === 'companies' && showCompanyQuality" />
 
     <UiModal v-if="exportSelection" open :title="uiText(exportSelection.title)" :busy="exporting" :close-on-backdrop="false"
       :description="exportDescription"
@@ -225,6 +233,10 @@ watch(() => props.page, () => {
         <FormField v-if="definition.roles" :label="uiText('common.ui.role')">
           <FormSelect :model-value="filters.role" :options="roleOptions" :placeholder="uiText('admin.ui.all-roles')"
             :disabled="disabled" @update:model-value="setFilter('role', $event)" />
+        </FormField>
+        <FormField v-if="page === 'companies' || page === 'verification'" :label="uiText('company.management.companyStatus')">
+          <FormSelect :model-value="filters.company_status" :options="companyStatusOptions" :placeholder="uiText('common.ui.all-statuses')"
+            :disabled="disabled" @update:model-value="setFilter('company_status', $event)" />
         </FormField>
         <FormField v-if="page === 'jobs'" :label="uiText('navigation.admin.moderation')">
           <FormSelect :model-value="filters.moderation_status" :options="moderationOptions" :placeholder="uiText('admin.ui.all-decisions')"

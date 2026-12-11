@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import FormSearchActions from '@/components/forms/FormSearchActions.vue';
-import { computed, reactive, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
-import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
+import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import { useReferenceOptions } from '@/components/forms/formCatalog';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
-import type { CompanyDirectorySelection } from '../composables/useCompanyDirectory';
+import CompanyAdvancedFilters from './public/CompanyAdvancedFilters.vue';
+import { sortKeys, toQuery } from './public/directoryCriteria';
+import type { CompanyDirectorySelection } from './public/directoryCriteria';
 
 const props = defineProps<{
     filters: CompanyDirectorySelection;
@@ -21,30 +23,53 @@ const props = defineProps<{
 const emit = defineEmits<{ apply: [selection: CompanyDirectorySelection]; clear: [] }>();
 const language = useLanguageStore();
 const { text: t } = language;
-const draft = reactive({ ...props.filters });
-watch(() => props.filters, (next) => Object.assign(draft, next));
+const draft = ref<CompanyDirectorySelection>({ ...props.filters });
+const advanced = ref(false);
+watch(() => props.filters, (next) => { draft.value = { ...next }; });
 
-const industry = useReferenceOptions('industries', { locale: () => language.current });
-const industryId = computed({
-    get: () => draft.industry_id ?? '',
-    set: (value: number | '') => { draft.industry_id = value === '' ? null : value; },
-});
+const industry = useReferenceOptions('industries', { locale: () => language.current, maxPages: 5 });
+const primaryIndustry = computed(() => industry.options.value.filter(({ parent_id, value }) =>
+    parent_id === null || value === draft.value.industry_id));
 const location = computed({
-    get: () => ({ country: draft.country_code, region: null, city: null }),
-    set: (value: { country: string | null }) => { draft.country_code = value.country; },
+    get: () => ({ country: draft.value.country_code ?? null, region: draft.value.region_id ?? null, city: draft.value.city_ids?.length === 1 ? draft.value.city_ids[0] : null }),
+    set: (value: { country: string | null; region: number | null; city: number | null }) => {
+        Object.assign(draft.value, { country_code: value.country, region_id: value.region, city_ids: value.city === null ? [] : [value.city] });
+    },
 });
-const canClear = computed(() => Object.values(draft).some(Boolean) || Object.values(props.filters).some(Boolean));
+const label = (name: string) => {
+    const keys: Record<string, string> = {
+        q: 'common.ui.search', country_code: 'geography.country', region_id: 'geography.region', city_ids: 'geography.city',
+        size: 'company.editor.field.size', verified: 'jobs.search.verifiedCompany', industry_id: 'company.editor.field.industry',
+        has_jobs: 'company.directory.hiringOnly',
+    };
+    return t(keys[name] ?? 'company.directory.field.' + name);
+};
+const sortOptions = computed(() => sortKeys.map((value) => ({ value, label: t('company.directory.sort.' + value) })));
+const chips = computed(() => Object.keys(toQuery(props.filters)).filter((name) => name !== 'sort')
+    .map((name) => ({ name: name as keyof CompanyDirectorySelection, label: label(name) })));
+const canClear = computed(() => Object.keys(toQuery(draft.value)).length || Object.keys(toQuery(props.filters)).length);
 
 function clear() {
-    Object.assign(draft, { q: '', country_code: null, industry_id: null, size: '', verified: false, has_jobs: false });
+    draft.value = {};
     emit('clear');
+}
+
+function remove(name: keyof CompanyDirectorySelection) {
+    const next = { ...props.filters };
+    delete next[name];
+    if (name === 'country_code') delete next.region_id;
+    if (name === 'country_code' || name === 'region_id') delete next.city_ids;
+    if (name === 'category_id') delete next.subcategory_id;
+    if (name === 'category_id' || name === 'subcategory_id') delete next.profession_id;
+    if (name === 'category_id' || name === 'subcategory_id' || name === 'profession_id') delete next.specialization_id;
+    emit('apply', next);
 }
 </script>
 
 <template>
     <form class="ui-surface space-y-4 p-4 sm:p-5" :aria-label="t('common.ui.apply-filters')"
         @submit.prevent="emit('apply', { ...draft })">
-        <FormField id="company-directory-query" name="q" :label="t('common.ui.search')" :error="errors.q">
+        <FormField id="company-directory-query" name="q" :label="label('q')" :error="errors.q">
             <FormSearchActions>
                 <FormSearchInput v-model="draft.q" maxlength="100">
                     <template #prefix><UiIcon name="search" /></template>
@@ -59,23 +84,40 @@ function clear() {
                 </template>
             </FormSearchActions>
         </FormField>
+        <FormLocationSelect v-model="location" />
+        <p v-if="errors.country_code?.length || errors.region_id?.length || errors.city_ids?.length" role="alert" class="text-danger">
+            {{ [...(errors.country_code ?? []), ...(errors.region_id ?? []), ...(errors.city_ids ?? [])].join(' ') }}
+        </p>
         <div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <FormField id="company-directory-country" name="country_code" :error="errors.country_code">
-                <FormLocationSelect v-model="location" max-level="country" />
-            </FormField>
-            <FormField id="company-directory-industry" name="industry_id" :label="t('company.editor.field.industry')"
+            <FormField id="company-directory-industry" name="industry_id" :label="label('industry_id')"
                 :loading="industry.loading.value" :error="errors.industry_id ?? (industry.error.value ? t('common.reference.unavailable') : undefined)">
-                <FormSelect v-model="industryId" :options="industry.options.value" :placeholder="t('company.editor.selectIndustry')" />
+                <FormSelect v-model="draft.industry_id" :options="primaryIndustry" :placeholder="t('company.editor.selectIndustry')" />
                 <UiButton icon="refresh" v-if="industry.error.value" variant="ghost" size="sm" @click="industry.reload">{{ t('common.retry') }}</UiButton>
             </FormField>
-            <FormField id="company-directory-size" name="size" :label="t('company.editor.field.size')"
-                :description="t('company.directory.sizeHint')" :error="errors.size">
+            <FormField id="company-directory-size" name="size" :label="label('size')" :error="errors.size">
                 <FormInput v-model="draft.size" maxlength="100" />
+            </FormField>
+            <FormField id="company-directory-order" name="sort" :label="t('company.directory.sortLabel')" :error="errors.sort">
+                <FormSelect v-model="draft.sort" :options="sortOptions" :placeholder="t('company.directory.sort.relevance')" />
             </FormField>
         </div>
         <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <FormCheckbox v-model="draft.verified" :label="t('jobs.search.verifiedCompany')" />
-            <FormCheckbox v-model="draft.has_jobs" :label="t('company.directory.hiringOnly')" />
+            <FormCheckbox v-model="draft.verified" :label="label('verified')" />
+            <FormCheckbox v-model="draft.has_jobs" :label="label('has_jobs')" />
+            <UiButton :icon="advanced ? 'collapse' : 'expand'" variant="secondary"
+                :aria-expanded="advanced" aria-controls="company-directory-advanced" @click="advanced = !advanced">
+                {{ t('company.directory.advanced') }}
+            </UiButton>
         </div>
+        <div id="company-directory-advanced" v-show="advanced">
+            <CompanyAdvancedFilters v-if="advanced" v-model="draft" :errors="errors" />
+        </div>
+        <ul v-if="chips.length" class="flex flex-wrap gap-2">
+            <li v-for="chip in chips" :key="chip.name">
+                <UiButton icon="close" size="sm" variant="secondary" :aria-description="t('company.directory.removeFilter', undefined, { filter: chip.label })" @click="remove(chip.name)">
+                    {{ chip.label }}
+                </UiButton>
+            </li>
+        </ul>
     </form>
 </template>

@@ -2,6 +2,7 @@
 
 namespace App\Models\SavedSearches;
 
+use App\Enums\SavedSearches\SavedSearchKind;
 use App\Models\Users\User;
 use Database\Factories\SavedSearches\SavedSearchFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,11 +19,11 @@ class SavedSearch extends Model
 
     protected $table = 'candidate_saved_searches';
 
-    protected $fillable = ['user_id', 'title', 'filters'];
+    protected $fillable = ['user_id', 'title', 'filters', 'search_kind'];
 
     protected function casts(): array
     {
-        return ['filters' => 'array'];
+        return ['filters' => 'array', 'search_kind' => SavedSearchKind::class];
     }
 
     /** @return BelongsTo<User, $this> */

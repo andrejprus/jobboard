@@ -69,7 +69,7 @@
       "layout": "resources/js/components/layouts/PublicLayout.vue",
       "component": "resources/js/modules/companies/pages/CompanyIndexView.vue",
       "access": [],
-      "group": "common, components, navigation, errors, editor, jobs, offers, company, geography, enums",
+      "group": "common, components, navigation, errors, editor, jobs, offers, company, geography, candidate, enums",
       "redirect": false
     },
     {
@@ -2117,6 +2117,22 @@
       ]
     },
     {
+      "uri": "api/v1/admin/companies/quality",
+      "method": "GET|HEAD",
+      "name": "audience.admin.companies.quality",
+      "action": "App\\Http\\Controllers\\Companies\\Admin\\CompanyQualityController",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:6,1",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.companies"
+      ]
+    },
+    {
       "uri": "api/v1/admin/companies/{company}",
       "method": "GET|HEAD",
       "name": "audience.admin.companies.show",
@@ -2144,6 +2160,22 @@
         "App\\Http\\Middleware\\Identity\\RequireApiAbility",
         "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
         "Illuminate\\Auth\\Middleware\\Authorize:admin.companies"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/companies/{company}/documents/{document}",
+      "method": "POST",
+      "name": "audience.admin.company-documents.download",
+      "action": "App\\Http\\Controllers\\Companies\\Admin\\CompanyDocumentsController@download",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.companies",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.pii"
       ]
     },
     {
@@ -4196,6 +4228,48 @@
       ]
     },
     {
+      "uri": "api/v1/candidate/company-searches",
+      "method": "GET|HEAD",
+      "name": "audience.candidate.company-searches.index",
+      "action": "App\\Http\\Controllers\\Companies\\Candidate\\CompanySearchController@index",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:candidate"
+      ]
+    },
+    {
+      "uri": "api/v1/candidate/company-searches",
+      "method": "POST",
+      "name": "audience.candidate.company-searches.store",
+      "action": "App\\Http\\Controllers\\Companies\\Candidate\\CompanySearchController@store",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:candidate"
+      ]
+    },
+    {
+      "uri": "api/v1/candidate/company-searches/{id}",
+      "method": "DELETE",
+      "name": "audience.candidate.company-searches.delete",
+      "action": "App\\Http\\Controllers\\Companies\\Candidate\\CompanySearchController@destroy",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:candidate"
+      ]
+    },
+    {
       "uri": "api/v1/candidate/dashboard",
       "method": "GET|HEAD",
       "name": "audience.candidate.dashboard",
@@ -5726,6 +5800,77 @@
       ]
     },
     {
+      "uri": "api/v1/employer/company/documents",
+      "method": "GET|HEAD",
+      "name": "audience.employer.company.documents.index",
+      "action": "App\\Http\\Controllers\\Companies\\Employer\\CompanyDocumentsController@index",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:employer"
+      ]
+    },
+    {
+      "uri": "api/v1/employer/company/documents",
+      "method": "POST",
+      "name": "audience.employer.company.documents.store",
+      "action": "App\\Http\\Controllers\\Companies\\Employer\\CompanyDocumentsController@store",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:employer"
+      ]
+    },
+    {
+      "uri": "api/v1/employer/company/documents/{document}",
+      "method": "DELETE",
+      "name": "audience.employer.company.documents.destroy",
+      "action": "App\\Http\\Controllers\\Companies\\Employer\\CompanyDocumentsController@destroy",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:employer"
+      ]
+    },
+    {
+      "uri": "api/v1/employer/company/documents/{document}",
+      "method": "PATCH",
+      "name": "audience.employer.company.documents.update",
+      "action": "App\\Http\\Controllers\\Companies\\Employer\\CompanyDocumentsController@update",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:employer"
+      ]
+    },
+    {
+      "uri": "api/v1/employer/company/documents/{document}/download",
+      "method": "GET|HEAD",
+      "name": "audience.employer.company.documents.download",
+      "action": "App\\Http\\Controllers\\Companies\\Employer\\CompanyDocumentsController@download",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:employer",
+        "web"
+      ]
+    },
+    {
       "uri": "api/v1/employer/company/media",
       "method": "POST",
       "name": "audience.employer.company.media.store",
@@ -5744,6 +5889,34 @@
       "method": "DELETE",
       "name": "audience.employer.company.media.destroy",
       "action": "App\\Http\\Controllers\\Companies\\Employer\\CompanyMediaController@destroy",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:employer"
+      ]
+    },
+    {
+      "uri": "api/v1/employer/company/media/{file}",
+      "method": "PATCH",
+      "name": "audience.employer.company.media.update",
+      "action": "App\\Http\\Controllers\\Companies\\Employer\\CompanyMediaController@update",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:employer"
+      ]
+    },
+    {
+      "uri": "api/v1/employer/company/my-team-profile",
+      "method": "PATCH",
+      "name": "audience.employer.team.profile.update",
+      "action": "App\\Http\\Controllers\\CompanyTeams\\Employer\\TeamController@updateOwnProfile",
       "middleware": [
         "api",
         "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
@@ -6990,6 +7163,17 @@
       "middleware": [
         "api",
         "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
+      ]
+    },
+    {
+      "uri": "api/v1/public/companies/{company}/documents/{document}",
+      "method": "GET|HEAD",
+      "name": "audience.public.company-documents.download",
+      "action": "App\\Http\\Controllers\\Companies\\Public\\CompanyDocumentsController@download",
+      "middleware": [
+        "api",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "web"
       ]
     },
     {

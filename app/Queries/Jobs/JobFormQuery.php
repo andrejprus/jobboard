@@ -24,7 +24,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 final readonly class JobFormQuery
 {
-    public function __construct(private ReferenceCatalog $catalog) {}
+    public function __construct(private ReferenceCatalog $catalog, private CompanyJobDefaults $companyDefaults) {}
 
     public function options(Company $company, User $actor, string $locale, int $page, ?int $department, ?int $recruiter, bool $compactTaxonomy = false): array
     {
@@ -59,6 +59,7 @@ final readonly class JobFormQuery
 
         return [
             'company' => $company->only(['id', 'name']),
+            ...$this->companyDefaults->read($company, $reference),
             'field_actions' => PlatformSetting::get('job_field_actions'),
             'can_create' => CompanyAccess::allows($actor, $company, CompanyAccess::JOBS_MANAGE),
             'can_manage_departments' => CompanyAccess::hasAbility($actor, $company, CompanyAccess::COMPANY_MANAGE),

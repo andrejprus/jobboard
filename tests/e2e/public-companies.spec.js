@@ -19,7 +19,7 @@ test('company directory filters real companies, keeps the URL state and links to
     await jsonFrom(await page.request.patch('/api/v1/employer/company', {
         headers: { ...sessionHeaders(page), 'X-XSRF-TOKEN': decodeURIComponent(csrf.value) },
         data: {
-            country_code: 'LT', industry_id: industry.id, size: '51–200', short_description: 'Build accessible hiring tools.',
+            country_code: 'LT', industry_id: industry.id, size: '51–200', employee_count: null, short_description: 'Build accessible hiring tools.',
         },
     }));
 
@@ -48,7 +48,7 @@ test('company directory filters real companies, keeps the URL state and links to
         await expect(card.getByText('Build accessible hiring tools.')).toBeVisible();
         await expect(card.getByText('Information technology', { exact: true })).toBeVisible();
         await expect(card.getByText('Verified company')).toBeVisible();
-        await expect(card.getByText('Lithuania', { exact: true })).toBeVisible();
+        await expect(card.getByText(/Lithuania/u)).toBeVisible();
         for (const width of [320, 360, 375, 390, 414, 480, 640, 768, 1024, 1280, 1440, 1920, 2560]) {
             await directory.setViewportSize({ width, height: 900 });
             expect(await horizontalOverflow(directory), `Directory width ${width}`).toBe(0);

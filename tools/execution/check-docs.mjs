@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync } from 'node:fs';
 import { readTasks, taskGroups } from './tasks.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -15,7 +15,8 @@ const rows = readTasks();
 for (const group of taskGroups) {
     assert.ok(rows.some(({ id }) => id.startsWith(group + '-')), 'Нет задач группы ' + group);
 }
-assert.ok(!existsSync(new URL('docs/', root)), 'Руководство проекта должно находиться в README.md.');
+assert.equal(lstatSync(new URL('docs', root), { throwIfNoEntry: false }), undefined,
+    'Каталог docs/ создавать нельзя. Ведите руководство и отчёты в README.md.');
 const { scripts } = JSON.parse(read('package.json'));
 assert.ok(scripts['check:changelog'], 'Проверка литовского журнала обязательна.');
 const changelog = JSON.parse(read('resources/js/modules/public/content/changelog.lt.json'));

@@ -3,6 +3,7 @@
 return [
     'discovery_help' => 'Kuva loendite tõlkerühmad ja tehnilised erandid',
     'technical' => [
+        'saved_search_kind' => 'Salvestatud otsingute kogude sisemised tunnused.',
         'occupation_link_kind' => 'Ametite, klassifikaatorite ja registrikirjete sisemised seosed.',
         'recruitment_notification_source' => 'Värbamisteadete allikate ühendamise sisemised tunnused.',
         'reference_kind' => 'Teatmikuliikide tehnilised koodid.',

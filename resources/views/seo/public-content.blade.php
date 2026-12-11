@@ -2,6 +2,7 @@
     $languageQuery = request()->query->has('lang') ? ['lang' => app()->getLocale()] : [];
     $linkTo = static fn (string $path): string => $languageQuery === [] ? $path : $path.(str_contains($path, '?') ? '&' : '?').http_build_query($languageQuery);
     $pagination = $content['pagination'] ?? null;
+    $paginationQuery = [...$languageQuery, ...($content['pagination_query'] ?? [])];
     $currentPage = $pagination?->currentPage() ?? $content['page'] ?? 1;
     $lastPage = $pagination?->lastPage() ?? $content['lastPage'] ?? 1;
 @endphp
@@ -55,6 +56,42 @@
                 <p class="max-w-prose whitespace-pre-line wrap-anywhere">{{ $detail['value'] }}</p>
             </section>
         @endforeach
+        @if (!empty($content['employer']['offices']))
+            <section class="space-y-3">
+                <h2 class="text-section-heading">{{ $content['employer']['offices_title'] }}</h2>
+                <ul class="grid gap-3 sm:grid-cols-2">
+                    @foreach ($content['employer']['offices'] as $office)
+                        <li class="space-y-2">
+                            <strong>{{ $office['name'] }}</strong>
+                            @if ($office['address'])<address class="not-italic">{{ $office['address'] }}</address>@endif
+                            @if ($office['description'])<p>{{ $office['description'] }}</p>@endif
+                            @if ($office['opening_hours'])<p>{{ $office['opening_hours'] }}</p>@endif
+                            @if ($office['map'])<a class="text-primary underline" href="{{ $office['map'] }}">{{ $content['employer']['map_label'] }}</a>@endif
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+        @foreach ($content['employer']['catalog'] ?? [] as $group)
+            <section class="space-y-2">
+                <h2 class="text-section-heading">{{ $group['heading'] }}</h2>
+                <ul class="flex flex-wrap gap-3">
+                    @foreach ($group['items'] as $item)
+                        <li>{{ $item }}</li>
+                    @endforeach
+                </ul>
+            </section>
+        @endforeach
+        @if (!empty($content['employer']['documents']))
+            <section class="space-y-2">
+                <h2 class="text-section-heading">{{ $content['employer']['documents_title'] }}</h2>
+                <ul class="space-y-2">
+                    @foreach ($content['employer']['documents'] as $document)
+                        <li><a class="text-primary underline wrap-anywhere" href="{{ $document['url'] }}">{{ $document['title'] }}</a></li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
         @if ($content['employer']['address'] || $content['employer']['links'])
             <section class="space-y-3">
                 <h2 class="text-section-heading">{{ $content['employer']['title'] }}</h2>
@@ -169,10 +206,12 @@
     @if ($lastPage > 1)
         <div class="flex flex-wrap gap-4">
             @if ($currentPage > 1)
-                <a class="text-primary underline" rel="prev" href="{{ $currentPage === 2 ? $linkTo($content['path']) : url()->query($content['path'], [...$languageQuery, 'page' => $currentPage - 1]) }}">{{ __('seo.pages.previous') }}</a>
+                <a class="text-primary underline" rel="prev" href="{{ $currentPage === 2
+                    ? $content['path'].($paginationQuery === [] ? '' : '?'.http_build_query($paginationQuery))
+                    : url()->query($content['path'], [...$paginationQuery, 'page' => $currentPage - 1]) }}">{{ __('seo.pages.previous') }}</a>
             @endif
             @if ($currentPage < $lastPage)
-                <a class="text-primary underline" rel="next" href="{{ url()->query($content['path'], [...$languageQuery, 'page' => $currentPage + 1]) }}">{{ __('seo.pages.next') }}</a>
+                <a class="text-primary underline" rel="next" href="{{ url()->query($content['path'], [...$paginationQuery, 'page' => $currentPage + 1]) }}">{{ __('seo.pages.next') }}</a>
             @endif
         </div>
     @endif

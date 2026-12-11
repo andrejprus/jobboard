@@ -232,14 +232,17 @@ test('company team invitation and revocation scope assigned vacancies @company-t
     const memberContext = await browser.newContext({ baseURL });
     try {
         const member = await memberContext.newPage();
-        const assignedTitle = 'Platform Engineer E2E';
         await signIn(page, 'employer', '/employer/team');
         const owner = await currentAccount(page);
         const companyId = owner.company.id;
+        const { data: vacancies } = await jsonFrom(await audienceGet(page, `/api/v1/employer/jobs?company_id=${companyId}&per_page=50`));
+        const assignedVacancy = vacancies.find((vacancy) => vacancy.lifecycle === 'active');
+        expect(assignedVacancy).toBeDefined();
+        const assignedTitle = assignedVacancy.title;
         await page.getByLabel('Employer email').fill(memberEmail);
         await page.getByRole('combobox', { name: 'Role', exact: true }).selectOption('viewer');
         await page.getByLabel('Position', { exact: true }).fill('External hiring reviewer');
-        await page.getByLabel('Assigned vacancies').selectOption({ label: assignedTitle });
+        await page.getByLabel('Assigned vacancies').selectOption(String(assignedVacancy.id));
         const saved = responseFor(page, 'POST', '/api/v1/employer/team');
         await page.getByRole('button', { name: 'Create invitation', exact: true }).click();
         await jsonFrom(await saved, 201);
@@ -300,7 +303,7 @@ test('company team invitation and revocation scope assigned vacancies @company-t
         await expect(assigned).toBeVisible();
         await expect(member.getByRole('link', { name: 'Create vacancy', exact: true })).toHaveCount(0);
         const { data: visibleJobs } = await jsonFrom(await audienceGet(member, `/api/v1/employer/jobs?company_id=${companyId}`));
-        expect(visibleJobs.map(({ title }) => title)).toEqual([assignedTitle]);
+        expect(visibleJobs.map(({ id }) => id)).toEqual([assignedVacancy.id]);
         expect((await audienceGet(member, `/api/v1/employer/team?company_id=${companyId}`)).status()).toBe(403);
 
         await member.getByTestId('back-to-site').click();
@@ -324,7 +327,7 @@ test('company team invitation and revocation scope assigned vacancies @company-t
 
         const invitedMember = page.getByRole('listitem').filter({ hasText: 'External hiring reviewer' });
         await invitedMember.getByRole('button', { name: 'Edit access' }).click();
-        await page.getByRole('checkbox', { name: 'Active membership' }).uncheck();
+        await page.getByRole('combobox', { name: 'Membership status' }).selectOption('inactive');
         const revoked = responseFor(page, 'PATCH', `/api/v1/employer/team/${membership.id}`);
         await page.getByRole('button', { name: 'Save membership', exact: true }).click();
         expect((await jsonFrom(await revoked)).data.active).toBe(false);
@@ -340,7 +343,7 @@ test('company team invitation and revocation scope assigned vacancies @company-t
 
         await invitedMember.getByRole('button', { name: 'Edit access' }).click();
         await page.getByRole('combobox', { name: 'Role', exact: true }).selectOption('company_administrator');
-        await page.getByRole('checkbox', { name: 'Active membership' }).check();
+        await page.getByRole('combobox', { name: 'Membership status' }).selectOption('active');
         const promoted = responseFor(page, 'PATCH', `/api/v1/employer/team/${membership.id}`);
         await page.getByRole('button', { name: 'Save membership', exact: true }).click();
         expect((await jsonFrom(await promoted)).data.role).toBe('company_administrator');

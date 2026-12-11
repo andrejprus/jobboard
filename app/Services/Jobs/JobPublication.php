@@ -2,6 +2,7 @@
 
 namespace App\Services\Jobs;
 
+use App\Enums\Companies\CompanyStatus;
 use App\Enums\Jobs\JobStatus;
 use App\Exceptions\ApiProblem;
 use App\Models\Companies\Company;
@@ -13,7 +14,7 @@ final class JobPublication
     public static function assertAllowed(Company $company, ?int $except = null): void
     {
         // Publication of different vacancies competes for the same company quota.
-        Company::query()->lockForUpdate()->findOrFail($company->id);
+        $company = Company::query()->lockForUpdate()->findOrFail($company->id);
         ApiProblem::when(self::isRestricted($company), 403, 'jobboard_messages.job_publication_restricted');
         ApiProblem::when(self::atLimit($company, $except), 422, 'jobboard_validation.active_jobs_limit');
     }
@@ -25,7 +26,7 @@ final class JobPublication
 
     private static function isRestricted(Company $company): bool
     {
-        return $company->adminReview()->where('publishing_restricted', true)->exists();
+        return $company->company_status !== CompanyStatus::Active || $company->adminReview()->where('publishing_restricted', true)->exists();
     }
 
     private static function atLimit(Company $company, ?int $except = null): bool

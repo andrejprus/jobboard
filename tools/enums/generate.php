@@ -25,7 +25,7 @@ $locale = preg_match('/\A'.ManagedLanguage::CODE.'\z/', $locale) ? $locale : 'en
 $translator = new Translator(new FileLoader(new Filesystem, $root.'/lang'), $locale);
 $translator->setFallback('en');
 
-$destination = $root.'/resources/js/generated/enums/index.ts';
+$destination = $root.'/resources/js/generated/enums';
 $writer = new FlatModuleWriter('index.ts');
 $transformer = TypeScriptTransformer::create(TypeScriptTransformerConfigFactory::create()
     ->outputDirectory($root.'/resources/js')
@@ -39,8 +39,16 @@ if ($names === [] || count($names) !== count(array_unique($names))) {
     exit(1);
 }
 
-$output = "// Сгенерировано командой php tools/enums/generate.php.\n\n"
-    .$writer->output($types->all(), $types)[0]->contents
+$header = "// Сгенерировано командой php tools/enums/generate.php.\n\n";
+$bootstrapNames = ['LocaleDirection', 'TranslationPermission'];
+$bootstrapTypes = array_values(array_filter($types->all(), static fn ($type) => in_array($type->getName(), $bootstrapNames, true)));
+$featureTypes = array_values(array_filter($types->all(), static fn ($type) => ! in_array($type->getName(), $bootstrapNames, true)));
+$bootstrapWriter = new FlatModuleWriter('bootstrap.ts');
+$bootstrap = $header.$bootstrapWriter->output($bootstrapTypes, $types)[0]->contents;
+$output = $header
+    ."import { TranslationPermission } from './bootstrap.ts';\n"
+    ."export { LocaleDirection, TranslationPermission } from './bootstrap.ts';\n\n"
+    .$writer->output($featureTypes, $types)[0]->contents
     ."export const publicEnumChoices = {\n";
 foreach (PublicEnumGroup::cases() as $group) {
     $cases = array_map(static function (BackedEnum $case): string {
@@ -83,19 +91,25 @@ if ($unclassified !== [] || $missing !== []) {
     exit(1);
 }
 
+$files = ['index.ts' => $output, 'bootstrap.ts' => $bootstrap];
 if (in_array('--check', $argv, true)) {
-    if (! is_file($destination) || file_get_contents($destination) !== $output) {
-        fwrite(STDERR, $translator->get('console.enum_sync.outdated').PHP_EOL);
-        exit(1);
+    foreach ($files as $file => $contents) {
+        $path = $destination.'/'.$file;
+        if (! is_file($path) || file_get_contents($path) !== $contents) {
+            fwrite(STDERR, $translator->get('console.enum_sync.outdated').PHP_EOL);
+            exit(1);
+        }
     }
     echo $translator->get('console.enum_sync.current').PHP_EOL;
     exit;
 }
 
-if (! is_dir(dirname($destination))) {
-    mkdir(dirname($destination), 0755, true);
+if (! is_dir($destination)) {
+    mkdir($destination, 0755, true);
 }
-if (file_put_contents($destination, $output, LOCK_EX) === false) {
-    exit(1);
+foreach ($files as $file => $contents) {
+    if (file_put_contents($destination.'/'.$file, $contents, LOCK_EX) === false) {
+        exit(1);
+    }
 }
 echo $translator->get('console.enum_sync.generated').PHP_EOL;

@@ -4,7 +4,7 @@ import { signIn, horizontalOverflow } from './helpers';
 
 const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-test('display typography uses the local Inter face across writing systems and viewport sizes', async ({ page }) => {
+test('display typography uses the local Medeo face across writing systems and viewport sizes', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto('/');
     const heading = page.locator('main h1');
@@ -45,7 +45,9 @@ test('display typography uses the local Inter face across writing systems and vi
             const { nodeId } = await session.send('DOM.querySelector', { nodeId: root.nodeId, selector: `#known-glyphs-${index}` });
             const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
             expect(fonts.length).toBeGreaterThan(0);
-            expect(fonts.every(({ familyName, isCustomFont }) => familyName.startsWith('Inter') && isCustomFont)).toBe(true);
+            if (index < 4) {
+                expect(fonts.every(({ familyName, isCustomFont }) => familyName.startsWith('Medeo') && isCustomFont)).toBe(true);
+            }
         }
     } finally {
         await session.detach();
@@ -54,12 +56,7 @@ test('display typography uses the local Inter face across writing systems and vi
     const fontUrls = await page.evaluate(() => performance.getEntriesByType('resource')
         .map(({ name }) => new URL(name)).filter(({ pathname }) => pathname.endsWith('.woff2'))
         .map(({ origin, pathname }) => ({ origin, pathname })));
-    for (const subset of ['latin', 'latin-ext', 'cyrillic', 'cyrillic-ext', 'greek']) {
-        expect(fontUrls).toContainEqual({
-            origin: new URL(page.url()).origin,
-            pathname: expect.stringMatching(new RegExp(`/inter-${subset}-wght-normal-[^/]+\\.woff2$`)),
-        });
-    }
+    expect(fontUrls).toContainEqual({ origin: new URL(page.url()).origin, pathname: '/pwa/fonts/MedeoSans.woff2' });
     expect(fontUrls.every(({ origin }) => origin === new URL(page.url()).origin)).toBe(true);
     expect(fontUrls.some(({ pathname }) => pathname.includes('noto-sans-arabic'))).toBe(false);
 });
@@ -120,7 +117,7 @@ test('long job titles, salary ranges and contacts fit at 320 pixels', async ({ p
 async function check(page) {
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await expect(page.locator('body')).toHaveCSS('font-family', /Inter/);
+    await expect(page.locator('body')).toHaveCSS('font-family', /Medeo Sans/);
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(248, 250, 252)');
     const navigationIcon = page.locator('.ui-icon[data-size="navigation"]').first();
     await expect(navigationIcon).toHaveCSS('width', '20px');

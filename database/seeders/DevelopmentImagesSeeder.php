@@ -25,7 +25,8 @@ final class DevelopmentImagesSeeder extends Seeder
         LegacyCompanyFixtures::recognize();
         $this->call([SystemImagesSeeder::class, TablerAvatarsSeeder::class, UserAvatarsSeeder::class]);
 
-        $companies = Company::query()->whereHas('user', fn ($query) => $query->where('is_demo', true)->accountAvailable())
+        $companies = Company::query()->whereHas('user', fn ($query) => $query->where('is_demo', true)->accountAvailable()
+            ->where('email', 'not like', '%@companies.demo.jobboard.test'))
             ->with(['user', 'publicProfile'])->lazyById(50);
         foreach ($companies as $company) {
             $this->company($media, $company);

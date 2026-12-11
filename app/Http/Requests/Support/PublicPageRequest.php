@@ -4,7 +4,7 @@ namespace App\Http\Requests\Support;
 
 use App\Rules\Fields;
 
-final class PublicPageRequest extends PageRequest
+class PublicPageRequest extends PageRequest
 {
     private bool $invalidPage = false;
 

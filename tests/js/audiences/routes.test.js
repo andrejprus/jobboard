@@ -62,7 +62,7 @@ describe.each(Object.entries(MODULES))('%s route tree', (audience, module) => {
         const loaders = new Set(withComponent.map((record) => record.component));
         expect(source.match(/\(\)\s*=>\s*import\(/g)?.length).toBe(loaders.size);
 
-        const specifiers = specifiersOf(source).filter((specifier) => specifier !== '@/generated/enums');
+        const specifiers = specifiersOf(source).filter((specifier) => specifier !== '@/generated/enums/bootstrap');
         expect(specifiers.length).toBe(loaders.size);
         for (const specifier of specifiers) {
             const target = resolveOnDisk(specifier, routesFile);

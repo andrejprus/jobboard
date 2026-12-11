@@ -13,11 +13,25 @@ use App\Enums\Candidates\CandidateAdminStatus;
 use App\Enums\Candidates\CandidateSearchMode;
 use App\Enums\Candidates\SkillProficiency;
 use App\Enums\Companies\CompanyCatalogSort;
+use App\Enums\Companies\CompanyContactKind;
+use App\Enums\Companies\CompanyContactMethod;
+use App\Enums\Companies\CompanyDocumentType;
+use App\Enums\Companies\CompanyDocumentVisibility;
+use App\Enums\Companies\CompanyLanguageUsage;
+use App\Enums\Companies\CompanyLocationType;
 use App\Enums\Companies\CompanyMediaType;
+use App\Enums\Companies\CompanyProfileVisibility;
 use App\Enums\Companies\CompanyReviewAction;
 use App\Enums\Companies\CompanySize;
+use App\Enums\Companies\CompanyStatus;
+use App\Enums\Companies\CompanyType;
 use App\Enums\Companies\CompanyVerificationStatus;
+use App\Enums\Companies\HiringStageDurationUnit;
+use App\Enums\Companies\SalaryPaymentFrequency;
+use App\Enums\Companies\SalaryReviewFrequency;
+use App\Enums\Companies\SalaryTransparency;
 use App\Enums\CompanyTeams\CompanyInvitationStatus;
+use App\Enums\CompanyTeams\CompanyMembershipStatus;
 use App\Enums\CompanyTeams\CompanyPermission;
 use App\Enums\CompanyTeams\TeamMemberRole;
 use App\Enums\ContentManagement\ContactMessageCategory;
@@ -81,6 +95,7 @@ use App\Enums\Reports\RecruitmentReportGroup;
 use App\Enums\Resumes\ResumeFormat;
 use App\Enums\Resumes\ResumeTemplate;
 use App\Enums\Resumes\ResumeVisibility;
+use App\Enums\SavedSearches\SavedSearchKind;
 use App\Enums\Security\SecurityEventType;
 use App\Enums\Seo\IndexingStatus;
 use App\Enums\Seo\IndexingType;
@@ -115,9 +130,23 @@ return [
         'candidate_admin_status' => CandidateAdminStatus::class,
         'candidate_application_status' => CandidateApplicationStatus::class,
         'candidate_search_mode' => CandidateSearchMode::class,
+        'company_contact_kind' => CompanyContactKind::class,
+        'company_contact_method' => CompanyContactMethod::class,
+        'company_language_usage' => CompanyLanguageUsage::class,
+        'company_location_type' => CompanyLocationType::class,
+        'company_profile_visibility' => CompanyProfileVisibility::class,
+        'company_status' => CompanyStatus::class,
+        'company_type' => CompanyType::class,
+        'hiring_stage_duration_unit' => HiringStageDurationUnit::class,
+        'salary_payment_frequency' => SalaryPaymentFrequency::class,
+        'salary_review_frequency' => SalaryReviewFrequency::class,
+        'salary_transparency' => SalaryTransparency::class,
         'company_catalog_sort' => CompanyCatalogSort::class,
+        'company_document_type' => CompanyDocumentType::class,
+        'company_document_visibility' => CompanyDocumentVisibility::class,
         'company_invitation_status' => CompanyInvitationStatus::class,
         'company_media_type' => CompanyMediaType::class,
+        'company_membership_status' => CompanyMembershipStatus::class,
         'company_permission' => CompanyPermission::class,
         'company_review_action' => CompanyReviewAction::class,
         'company_size' => CompanySize::class,
@@ -197,6 +226,7 @@ return [
         'work_mode' => JobWorkMode::class,
     ],
     'technical' => [
+        SavedSearchKind::class => 'saved_search_kind',
         CandidateApplicationGroup::class => 'candidate_application_group',
         OnboardingOperation::class => 'onboarding_protocol',
         OnboardingStep::class => 'onboarding_protocol',

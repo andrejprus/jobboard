@@ -6,7 +6,7 @@ import { sessionApi } from '@/modules/identity/api/session';
 import { nextPageParameters } from '@/api/pagination';
 import { commonLanguageGroups } from '@/localization/groups';
 import { bundledMessages, createInterfaceI18n, hasBundledMessages, messageFunctions } from '@/localization/messages';
-import { LocaleDirection } from '@/generated/enums';
+import { LocaleDirection } from '@/generated/enums/bootstrap';
 
 const localeCode = /^[a-z]{2,8}(?:-[a-zA-Z0-9]{2,8}){0,7}$/;
 const languageMemoryCookie = 'jobboard_locale_memory';

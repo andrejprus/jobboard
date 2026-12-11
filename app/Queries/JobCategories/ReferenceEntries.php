@@ -54,6 +54,7 @@ final readonly class ReferenceEntries
             'categories', 'skills', 'employment_types' => $entries->whereHas('referenceEntry',
                 fn (Builder $reference) => $reference->where('parent_id', $parent)),
             'skill_synonyms' => $entries->where('skill_id', $parent),
+            'legal_forms' => $entries->where('country_id', $parent),
             default => $entries->where('parent_id', $parent),
         };
     }

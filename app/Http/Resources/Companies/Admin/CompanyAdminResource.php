@@ -27,6 +27,7 @@ final class CompanyAdminResource extends JsonResource
             'legal_address' => $profile?->legal_address,
             'industry' => $profile?->industry,
             'size' => $profile?->size,
+            'company_status' => $this->company_status->value,
             'verification_status' => $verification->value,
             'verification_note' => $review?->note,
             'verified_at' => $this->verified_at?->toISOString(),

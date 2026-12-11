@@ -60,6 +60,7 @@ final class JobFormRules
             'work_format' => $presence($referenceCode()),
             'career_level' => $presence($referenceCode()),
             'department_id' => Fields::id()->nullable(),
+            'company_office_id' => Fields::id()->nullable(),
             'recruiter_id' => Fields::id()->nullable(),
             'priority' => $presence(FluentRule::enum(JobPriority::class)),
             'openings' => $presence(FluentRule::integer()->between(1, 1000)),

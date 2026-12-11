@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Companies\Web;
 
+use App\Enums\Companies\CompanyProfileVisibility;
+use App\Http\Requests\Companies\PublicCompanyPageRequest;
 use App\Http\Requests\Support\PublicPageRequest;
 use App\Queries\Companies\CompanyCatalog;
 use App\Services\Companies\PublicCompanyContent;
@@ -11,11 +13,11 @@ use Illuminate\Http\Response;
 
 final class CompanyPageController
 {
-    public function index(PublicPageRequest $request, CompanyCatalog $companies, PublicPage $seo): Response
+    public function index(PublicCompanyPageRequest $request, CompanyCatalog $companies, PublicPage $seo): Response
     {
         $variant = $request->isSearchVariant();
-        $page = $variant ? null : $companies->paginate($request->pageNumber(), indexableOnly: true);
-        if (! $request->isValidPage($page?->lastPage() ?? $request->pageNumber())) {
+        $page = $companies->paginateDirectory($request->pageNumber(), $request->filters(), $request->user());
+        if (! $request->isValidPage($page->lastPage())) {
             return PublicPage::render(['noIndex' => true], 404);
         }
         $title = __('seo.pages.companies_title');
@@ -23,17 +25,17 @@ final class CompanyPageController
 
         return PublicPage::render([
             ...$seo->metadata('/companies', $title, $description, ! $variant, page: $request->pageNumber(), type: 'companies',
-                variables: ['company_count' => $page?->total()]),
+                variables: ['company_count' => $page->total()]),
             'publicEntry' => 'resources/js/modules/companies/pages/CompanyIndexView.vue',
-            'publicContent' => ['title' => $title, 'intro' => $description, 'companies' => $page?->items() ?? [],
-                'pagination' => $page, 'path' => '/companies'],
-        ]);
+            'publicContent' => ['title' => $title, 'intro' => $description, 'companies' => $page->items(),
+                'pagination' => $page, 'pagination_query' => $request->safe()->except('page'), 'path' => '/companies'],
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     public function show(PublicPageRequest $request, string $slug, CompanyCatalog $companies, PublicPage $seo, PublicCompanyContent $content): Response
     {
         try {
-            [$company, $jobs] = $companies->details($slug, $request->pageNumber());
+            [$company, $jobs] = $companies->details($slug, $request->pageNumber(), $request->user());
         } catch (ModelNotFoundException) {
             return PublicPage::render(['noIndex' => true], 404);
         }
@@ -42,21 +44,36 @@ final class CompanyPageController
         }
 
         $path = '/companies/'.rawurlencode($company->slug);
-        $short = PublicPage::plain($company->publicProfile?->short_description);
-        $body = PublicPage::plain($company->description) ?: PublicPage::plain($company->publicProfile?->history);
+        $profile = $company->publicProfile;
+        $business = $profile?->discloses('business_information') ?? true;
+        $locale = app()->getLocale();
+        $short = $business ? PublicPage::plain($profile?->translated('short_description', $locale, $profile->short_description)) : '';
+        $history = $business ? PublicPage::plain($profile?->translated('history', $locale, $profile->history)) : '';
+        $body = PublicPage::plain(PublicCompanyContent::description($company)) ?: $history;
         $description = ($short ?: $body) ?: __('seo.pages.company_description', ['name' => $company->name]);
-        $indexable = ! $request->isSearchVariant() && $company->user?->canBeIndexed() === true && ($jobs->total() > 0 || $short !== '' || $body !== '');
+        $public = ($profile->profile_visibility ?? CompanyProfileVisibility::Public) === CompanyProfileVisibility::Public;
+        $indexable = $public && ! $request->isSearchVariant() && $company->user?->canBeIndexed() === true
+            && ($jobs->total() > 0 || $short !== '' || $body !== '');
         $organization = ['@type' => 'Organization', 'name' => $company->name, 'url' => PublicPage::absoluteUrl($path)];
+        $fallbackLocale = (string) config('app.fallback_locale');
+        $translations = $business ? array_filter($profile->translations ?? [],
+            fn (array $copy): bool => filled($copy['description'] ?? null) || filled($copy['short_description'] ?? null)) : [];
+        $locales = $translations === [] ? [] : array_unique([$fallbackLocale, ...array_keys($translations)]);
+        $breadcrumbs = [
+            ['title' => __('seo.pages.companies_title'), 'url' => PublicPage::absoluteUrl('/companies')],
+            ['title' => $company->name, 'url' => PublicPage::absoluteUrl($path)],
+        ];
 
         return PublicPage::render([
-            ...$seo->metadata($path, $company->name, $description, $indexable, localized: false,
+            ...$seo->metadata($path, $public ? $company->name : __('seo.pages.companies_title'),
+                $public ? $description : __('seo.pages.companies_description'), $indexable, localized: in_array($locale, $locales, true),
                 page: $request->pageNumber(), type: 'company', variables: [
                     'company' => $company->name, 'company_name' => $company->name, 'jobs_count' => $jobs->total(),
                 ],
-                schema: $organization),
+                breadcrumbs: $breadcrumbs, schema: $organization, locales: $locales),
             'publicEntry' => 'resources/js/modules/companies/pages/CompanyShow.vue',
             'publicContent' => ['title' => $company->name, 'intro' => $short !== $body ? $short : '', 'body' => $body,
-                'employer' => $content->present($company), 'jobs' => $jobs->items(), 'pagination' => $jobs, 'path' => $path],
-        ]);
+                'employer' => $content->present($company), 'breadcrumbs' => $breadcrumbs, 'jobs' => $jobs->items(), 'pagination' => $jobs, 'path' => $path],
+        ])->header('Cache-Control', 'private, no-store');
     }
 }

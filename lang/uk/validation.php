@@ -159,6 +159,9 @@ return [
     'uuid' => 'Поле :attribute має бути коректним UUID ідентифікатором.',
     'custom' => [],
     'attributes' => [
+        'visibility' => 'Хто має доступ до документа',
+        'legal_form_id' => 'Правова форма',
+        'parent_company_id' => 'Материнська компанія',
         'candidate_headline_max' => 'межа довжини професійного заголовка',
         'public_header_order' => 'порядок публічної навігації',
         'ui_brand_icon' => 'піктограма бренду',

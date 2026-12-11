@@ -4,7 +4,9 @@ namespace App\Http\Requests\Companies;
 
 use App\Http\Requests\Recruitment\CompanyRecruitmentRequest;
 use App\Models\Companies\CompanyProfile;
+use App\Models\Geography\Country;
 use App\Rules\Companies\CompanyFields;
+use App\Rules\Companies\CompanyManagementRules;
 use App\Services\CompanyTeams\CompanyAccess;
 
 final class CompanyProfileRequest extends CompanyRecruitmentRequest
@@ -19,9 +21,15 @@ final class CompanyProfileRequest extends CompanyRecruitmentRequest
     public function rules(): array
     {
         $current = CompanyProfile::find($this->scope()->company->id);
-        $country = $this->has('country_code') ? $this->input('country_code') : $current?->country_code;
+        $registrationCountry = $this->input('registration_country_id', $current?->registration_country_id);
+        $registrationCode = is_numeric($registrationCountry) ? Country::query()->whereKey((int) $registrationCountry)->value('code') : null;
+        $country = $registrationCode ?? ($this->has('country_code') ? $this->input('country_code') : $current?->country_code);
 
-        return CompanyFields::profileRules(false, CompanyFields::country($country), $current);
+        return [
+            ...CompanyFields::profileRules(false, CompanyFields::country($country), $current),
+            ...CompanyManagementRules::profile($this->scope()->company),
+            ...CompanyManagementRules::collections(),
+        ];
     }
 
     public function profileData(): array

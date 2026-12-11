@@ -91,3 +91,8 @@ export function listContactMessages(options: RequestOptions) {
 export function resolveContactMessage(id: number, options: RequestOptions) {
     return adminApi.patch<ContactMessageResponse>(`/contact-messages/${id}/resolve`, undefined, options);
 }
+
+export const downloadCompanyDocument = (recordPath: `/${string}`, id: number, justification: string) =>
+    adminApi.post(`${recordPath}/documents/${id}`, { justification }, { responseType: 'blob' });
+
+export const inspectCompanyQuality = (options?: RequestOptions) => adminApi.get('/companies/quality', options);

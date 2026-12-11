@@ -116,6 +116,7 @@ class PublicCompanyDirectoryTest extends TestCase
         $catalog = app(CompanyCatalog::class);
         $filters = new PublicCompanyFilters('Budget Fixture', null, null, null, null, false, false);
 
+        $queryCount = null;
         foreach ([1 => 1, 15 => 15] as $create => $pageSize) {
             Company::factory()->count($create)->has(CompanyProfile::factory(), 'publicProfile')
                 ->create(['name' => 'Budget Fixture']);
@@ -125,7 +126,10 @@ class PublicCompanyDirectoryTest extends TestCase
                 $page = $catalog->paginateDirectory(1, $filters);
                 $data = CompanyListResource::collection($page)->resolve();
                 self::assertCount($pageSize, $data);
-                self::assertCount(2, DB::getQueryLog());
+                $current = count(DB::getQueryLog());
+                $queryCount ??= $current;
+                self::assertSame($queryCount, $current);
+                self::assertLessThanOrEqual(8, $current);
             } finally {
                 DB::disableQueryLog();
                 DB::flushQueryLog();

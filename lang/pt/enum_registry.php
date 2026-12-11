@@ -3,6 +3,7 @@
 return [
     'discovery_help' => 'Listar os grupos de tradução e as exceções técnicas das enumerações',
     'technical' => [
+        'saved_search_kind' => 'Identificadores internos de coleções de pesquisas guardadas.',
         'occupation_link_kind' => 'Ligações internas entre profissões, classificações e registos de referência.',
         'recruitment_notification_source' => 'Identificadores internos para combinar fontes de notificações de recrutamento.',
         'reference_kind' => 'Códigos técnicos dos tipos de catálogo.',

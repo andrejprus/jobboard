@@ -1,9 +1,14 @@
 <?php
 
+use App\Data\Companies\PublicCompanyFilters;
 use App\Enums\Applications\CandidateApplicationGroup;
 use App\Enums\CandidateProfiles\LanguageProficiency;
 use App\Enums\Candidates\CandidateSearchMode;
 use App\Enums\Candidates\SkillProficiency;
+use App\Enums\Companies\CompanyStatus;
+use App\Enums\Companies\CompanyType;
+use App\Enums\Companies\CompanyVerificationStatus;
+use App\Enums\Companies\SalaryTransparency;
 use App\Enums\Geography\LocationKind;
 use App\Enums\Geography\LocationSort;
 use App\Enums\Jobs\JobAdminSort;
@@ -11,6 +16,7 @@ use App\Enums\Jobs\JobDateFilter;
 use App\Enums\Jobs\JobLifecycle;
 use App\Enums\Jobs\JobManagementSort;
 use App\Enums\Jobs\JobPriority;
+use App\Enums\Jobs\JobScheduleType;
 use App\Enums\Jobs\JobSearchSort;
 use App\Enums\Jobs\JobStatus;
 use App\Enums\Jobs\JobWorkMode;
@@ -34,6 +40,10 @@ $enum = static fn (string ...$values): array => ['type' => 'string', 'enum' => $
 $country = ['type' => 'string', 'pattern' => '^[A-Za-z]{2}$'];
 $date = ['type' => 'string', 'format' => 'date'];
 $flag = ['type' => 'integer', 'enum' => [0, 1]];
+$companyLists = array_fill_keys(
+    array_map(static fn (string $key): string => $key.'[]', array_keys(PublicCompanyFilters::REFERENCE_LISTS)),
+    ['type' => 'array', 'minItems' => 1, 'maxItems' => 20, 'uniqueItems' => true, 'items' => $id],
+);
 $page = ['page' => [...$id, 'maximum' => 1000000, 'default' => 1]];
 $boundedPage = [...$page, 'per_page' => [...$id, 'maximum' => 50]];
 $place = ['country_code' => $country, 'region_id' => $id, 'city_id' => $id];
@@ -135,8 +145,33 @@ return [
             'description' => 'Идентификаторы вакансий текущей страницы. Возвращаются только активные публичные вакансии с состоянием текущего соискателя.'],
     ],
     'audience.candidate.jobs' => [...$page, ...$jobSearch],
-    'audience.public.companies.index' => [...$page, 'q' => $text(100), 'id' => $id,
-        'country_code' => $country, 'industry_id' => $id, 'size' => $text(100), 'verified' => $flag, 'has_jobs' => $flag],
+    'audience.public.companies.index' => [...$page, ...$companyLists, 'q' => $text(100), 'id' => $id,
+        'country_code' => $country, 'region_id' => $id, 'industry_id' => $id, 'ownership_type_id' => $id,
+        'city_ids[]' => ['type' => 'array', 'maxItems' => 20, 'uniqueItems' => true, 'items' => $id],
+        'size' => $text(100), 'size_group' => $enum('solo', 'micro', 'small', 'medium', 'large', 'enterprise', 'global_enterprise'),
+        'company_type' => $backed(CompanyType::class),
+        'sort' => $enum(...PublicCompanyFilters::SORTS),
+        'employees_min' => $id, 'employees_max' => $id, 'founded_from' => $id, 'founded_to' => $id, 'jobs_min' => $id,
+        'work_mode' => $backed(JobWorkMode::class),
+        'job_work_mode' => $backed(JobWorkMode::class),
+        'schedule_type' => $backed(JobScheduleType::class),
+        'category_id' => $id, 'subcategory_id' => $id, 'profession_id' => $id, 'specialization_id' => $id, 'job_type_id' => $id,
+        'contract_type' => $text(100), 'language_codes[]' => ['type' => 'array', 'maxItems' => 12, 'items' => $text(12)],
+        'salary_policy' => $backed(SalaryTransparency::class),
+        'salary_currency' => $text(3), 'salary_period' => $backed(SalaryPeriod::class),
+        'salary_tax_type' => $enum('gross', 'net'), 'salary_min' => ['type' => 'number'], 'salary_max' => ['type' => 'number'],
+        ...array_fill_keys(['verified', 'has_jobs', 'headquarters_only', 'has_branches', 'international_offices',
+            'public_salary', ...PublicCompanyFilters::CAREER_FLAGS], $flag),
+    ],
+    'audience.candidate.company-searches.index' => $page,
+    'audience.employer.company.documents.index' => [...$page, 'company_id' => $id],
+    'audience.employer.company.documents.store' => ['company_id' => $id],
+    'audience.employer.company.documents.update' => ['company_id' => $id],
+    'audience.employer.company.documents.destroy' => ['company_id' => $id],
+    'audience.employer.company.documents.download' => ['company_id' => $id],
+    'audience.admin.companies.index' => [...$page, 'search' => $text(255),
+        'company_status' => $backed(CompanyStatus::class),
+        'status' => $backed(CompanyVerificationStatus::class)],
     'audience.public.companies.show' => $page,
     'audience.public.languages.index' => $page,
     'audience.public.translations.manifest' => ['groups[]' => ['type' => 'array', 'minItems' => 1, 'maxItems' => 24, 'uniqueItems' => true, 'items' => $text(64)]],

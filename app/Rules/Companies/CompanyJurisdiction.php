@@ -18,7 +18,7 @@ final class CompanyJurisdiction
         ];
     }
 
-    private static function postalCode(?string $country): StringRule
+    public static function postalCode(?string $country): StringRule
     {
         return Fields::text(20)->nullable()->rule(function (string $attribute, mixed $value, Closure $fail) use ($country): void {
             if ($country === null) {

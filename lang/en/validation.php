@@ -159,6 +159,9 @@ return [
     'custom' => [
     ],
     'attributes' => [
+        'visibility' => 'Who can access this document',
+        'legal_form_id' => 'Legal form',
+        'parent_company_id' => 'Parent company',
         'candidate_headline_max' => 'professional headline limit',
         'public_header_order' => 'public navigation order',
         'ui_brand_icon' => 'brand icon',

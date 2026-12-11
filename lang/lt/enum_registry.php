@@ -3,6 +3,7 @@
 return [
     'discovery_help' => 'Išvardyti vertimų grupes ir technines išimtis',
     'technical' => [
+        'saved_search_kind' => 'Vidiniai išsaugotų paieškų rinkinių identifikatoriai.',
         'occupation_link_kind' => 'Vidinės profesijų, klasifikacijų ir žinynų įrašų sąsajos.',
         'recruitment_notification_source' => 'Vidiniai įdarbinimo pranešimų šaltinių jungimo identifikatoriai.',
         'reference_kind' => 'Techniniai žinynų tipų kodai.',

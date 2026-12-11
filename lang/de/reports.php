@@ -31,6 +31,7 @@ return [
         'rejections' => 'Absagen',
         'time_to_hire_days' => 'Dauer bis zur Einstellung (Tage)',
         'time_to_fill_days' => 'Dauer bis zur Stellenbesetzung (Tage)',
+        'application_response_rate' => 'Bewerbungen mit Rückmeldung (%)',
         'response_hours' => 'Zeit bis zur ersten Antwort (Stunden)',
         'application_conversion_rate' => 'Aufrufe mit Bewerbung (%)',
         'interview_conversion_rate' => 'Bewerbungen mit Vorstellungsgespräch (%)',

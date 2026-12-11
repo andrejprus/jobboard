@@ -138,7 +138,7 @@ class AdminProvisioningTest extends TestCase
 
         $this->assertSame(1, User::where('is_admin', true)->where('admin_level', AdminLevel::Owner)->count());
         $this->assertSame('admin', User::where('email', 'admin@example.com')->firstOrFail()->cabinet());
-        $this->assertSame(12, User::candidates()->count());
+        $this->assertSame(12, User::candidates()->where('email', 'not like', 'portfolio-candidate-%@demo.jobboard.test')->count());
         $this->assertSame(0, User::where('is_admin', true)->has('company')->count());
     }
 

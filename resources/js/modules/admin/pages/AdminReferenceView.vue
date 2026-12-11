@@ -30,10 +30,16 @@ const IconPicker = defineAsyncComponent(() => import('@/components/icon-picker/I
 const OccupationLinksEditor = defineAsyncComponent(() => import('../components/OccupationLinksEditor.vue'));
 const geographicKinds = ['countries', 'regions', 'cities'];
 const readOnlyKinds = ['application_statuses', 'skill_synonyms'];
+const companyKinds = [
+    'legal_forms', 'business_models', 'ownership_types', 'benefit_categories', 'benefits', 'culture_attributes',
+    'workplace_facilities', 'technology_categories', 'technologies', 'technology_specializations', 'social_platforms',
+    'department_templates', 'hiring_stage_templates', 'company_certification_types',
+];
 const parentKinds = {
     subcategories: ['categories'], professions: ['categories', 'subcategories'],
     positions: ['categories', 'subcategories', 'professions'],
-    industries: ['industries'],
+    industries: ['industries'], benefits: ['benefit_categories'],
+    technologies: ['technology_categories'], technology_specializations: ['technologies'],
 };
 const kind = ref('categories');
 const page = ref(1);
@@ -50,13 +56,14 @@ const parentQuery = ref('');
 const parentLabel = ref('');
 const editing = computed(() => record.value !== null);
 const canEdit = computed(() => !readOnlyKinds.includes(kind.value));
-const hasTaxonomyIcon = computed(() => ['categories', 'subcategories', 'professions', 'positions'].includes(kind.value));
+const hasTaxonomyIcon = computed(() => ['categories', 'subcategories', 'professions', 'positions', 'industries', ...companyKinds].includes(kind.value));
 const inheritedIcon = computed(() => !form.icon_code && form.parent_id === (record.value?.parent_id ?? null) ? record.value?.default_icon : null);
 const allowedParents = computed(() => editing.value ? parentKinds[kind.value] ?? [] : []);
-const parentSources = ['categories', 'subcategories', 'professions', 'industries'].map((source) => useReferenceOptions(
+const parentSources = [...new Set(Object.values(parentKinds).flat())].map((source) => useReferenceOptions(
     () => allowedParents.value.includes(source) ? source : null,
     { locale: () => language.current, valueKey: 'registry_id', query: parentQuery, maxPages: 1 },
 ));
+const registrationCountries = useReferenceOptions(() => editing.value && kind.value === 'legal_forms' ? 'countries' : null, { locale: () => language.current });
 const pendingParentSearch = computed(() => parentSearch.value.trim() !== parentQuery.value);
 const parentChoices = computed(() => pendingParentSearch.value ? []
     : parentSources.flatMap(({ options }) => options.value.filter(({ value }) => value != null && value !== record.value?.registry_id)));
@@ -112,7 +119,7 @@ function edit(entry = {}) {
         labels: JSON.stringify(entry.labels ?? {}, null, 2), active: entry.active ?? true,
         description_labels: JSON.stringify(entry.description_labels ?? {}, null, 2),
         synonyms: (entry.synonyms ?? []).join('\n'),
-        icon_code: entry.icon_code ?? '',
+        icon_code: entry.icon_code ?? '', country_id: entry.country_id ?? null,
     });
 }
 
@@ -132,9 +139,9 @@ async function save() {
 
     busy.value = true;
     try {
-        const { code, description, description_labels, synonyms, icon_code, ...fields } = form;
+        const { code, description, description_labels, synonyms, icon_code, country_id, ...fields } = form;
         const content = typeof description === 'string' ? { description: description || null } : { description_document: description };
-        const payload = { ...fields, ...content, labels, description_labels: descriptionLabels };
+        const payload = { ...fields, ...content, labels, description_labels: descriptionLabels, ...(kind.value === 'legal_forms' ? { country_id } : {}) };
         if (hasTaxonomyIcon.value && icon_code !== (record.value.icon_code ?? '')) payload.icon_code = icon_code || null;
         if (kind.value === 'skills') payload.synonyms = synonyms.split(/\r?\n/u).map((name) => name.trim()).filter(Boolean);
         if (record.value.id) {
@@ -198,6 +205,9 @@ onMounted(() => { filters.load(); entries.load(); });
       </FormField>
       <FormField :label="t('admin.ui.sort-order')" required name="sort_order" :error="fieldErrors.sort_order" :loading="busy">
         <FormInput v-model.number="form.sort_order" type="number" min="0" max="100000" />
+      </FormField>
+      <FormField v-if="kind === 'legal_forms'" name="country_id" required :label="t('company.management.registrationCountry')" :error="fieldErrors.country_id">
+        <FormSelect v-model="form.country_id" :options="registrationCountries.options.value" flag-kind="country" />
       </FormField>
       <FormField v-if="allowedParents.length" id="reference-parent" name="parent_id" :label="t('admin.references.parentEntry')" :error="fieldErrors.parent_id" :disabled="busy">
         <FormCombobox v-model="form.parent_id" :options="parentChoices" :selected-label="parentLabel" :filter="false"

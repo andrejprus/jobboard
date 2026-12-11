@@ -30,6 +30,7 @@ const desktopNavigation = ref(desktopQuery?.matches ?? true);
 const header = ref(null);
 const menuTrigger = ref(null);
 const showAccount = computed(() => !props.workspace && auth.isAuthenticated);
+const cabinetIcon = computed(() => ({ admin: 'admin', candidate: 'candidate', employer: 'companies' }[auth.cabinet] ?? 'profile'));
 const platform = usePlatformUi();
 const emptyAccountData = () => ({ companies: [], defaultCompanyId: null, messages: 0, notifications: 0 });
 const accountData = shallowRef(emptyAccountData());
@@ -125,7 +126,6 @@ onUnmounted(() => desktopQuery?.removeEventListener('change', onNavigationBreakp
         </RouterLink>
         <PublicNavigationLinks v-if="desktopNavigation && !showAccount" :links="navigation" />
         <div class="ms-auto flex min-w-0 shrink-0 items-center gap-1 sm:gap-2">
-          <LanguageSelect compact />
           <template v-if="showAccount">
             <template v-if="desktopNavigation">
               <div v-if="companies.length > 1" class="w-32 xl:w-36">
@@ -135,7 +135,7 @@ onUnmounted(() => desktopQuery?.removeEventListener('change', onNavigationBreakp
                 class="workspace-action inline-flex min-h-11 max-w-40 items-center gap-2 rounded-md px-2 text-sm font-semibold text-primary xl:max-w-60">
                 <UiIcon :name="publish.icon" size="button" /><span class="truncate">{{ t(publish.labelKey) }}</span>
               </RouterLink>
-              <UiButton v-if="cabinetLabel" variant="secondary" :to="cabinetTarget" :title="cabinetLabel" class="max-w-48" data-test="cabinet-link">
+              <UiButton v-if="cabinetLabel" variant="secondary" :to="cabinetTarget" :title="cabinetLabel" :icon="cabinetIcon" class="max-w-48" data-test="cabinet-link">
                 <span class="truncate">{{ cabinetLabel }}</span>
               </UiButton>
               <RouterLink v-for="item in activity" :key="item.to" :to="companyTarget(item.to)"
@@ -157,6 +157,7 @@ onUnmounted(() => desktopQuery?.removeEventListener('change', onNavigationBreakp
             :aria-label="t('navigation.menu.open')" aria-haspopup="dialog" :aria-expanded="mobileMenuOpen" @click="mobileMenuOpen = true">
             <UiIcon name="menu" size="primary" />
           </button>
+          <LanguageSelect icon-only />
         </div>
       </div>
       <PublicNavigationLinks v-if="desktopNavigation && showAccount" :links="navigation" class="border-t border-subtle py-1" />
@@ -183,7 +184,7 @@ onUnmounted(() => desktopQuery?.removeEventListener('change', onNavigationBreakp
               <UiIcon :name="publish.icon" size="button" />{{ t(publish.labelKey) }}
             </RouterLink>
             <RouterLink v-if="cabinetLabel" :to="cabinetTarget" class="vertical-menu-item rounded-md px-3 py-3 text-primary hover:bg-canvas" data-test="cabinet-link" @click="followMobile">
-              <UiIcon name="layout" size="navigation" />{{ cabinetLabel }}
+              <UiIcon :name="cabinetIcon" size="navigation" />{{ cabinetLabel }}
             </RouterLink>
             <RouterLink v-for="item in accountLinks" :key="item.labelKey" :to="item.to" class="workspace-action vertical-menu-item rounded-md px-3 py-3 hover:bg-canvas" @click="followMobile">
               <UiIcon :name="item.icon" size="navigation" />{{ t(item.labelKey) }}

@@ -44,6 +44,7 @@ export const stages = {
     'platform-quality': stage(gates['platform-quality'], [browser('platform-quality')]),
     menus: stage(gates.menus, [browser('system-data')]),
     'public-header-order': stage([feature('Settings/PublicHeaderOrderTest.php')], [browser('system-data')]),
+    'header-language': stage([feature('Settings/PublicHeaderOrderTest.php')], [browser('navigation-shell', 'language-switching')]),
     'job-details': stage([feature('WebRoutesTest.php', 'Jobs/JobDetailTest.php', 'ApiPerformance/Search/JobDetailQueryTest.php')], [
         npm('test', '--', 'resources/js/modules/jobs/tests/JobShow.test.js', 'resources/js/modules/jobs/tests/job-card.test.js'),
         browser('job-detail', 'job-detail-variants', 'candidate-lifecycle', 'application-rich-text'),
@@ -80,6 +81,9 @@ export const stages = {
     ]),
     resumes: stage([feature(...resumeTests)], [browser('resume-manager')]),
     employer: stage([feature('Cabinets/Employer/EmployerDashboardTest.php', 'Cabinets/Employer/CompanyTeamWorkflowTest.php', 'Cabinets/Employer/CompanyProfileTest.php')], [browser('employer-dashboard', 'employer', 'company-profile')]),
+    'company-management': stage([feature('Companies', 'Database/CompanyModernSeederTest.php', 'Jobs/JobFormWorkflowTest.php', 'Database/AnalyticsEloquentTest.php')], [
+        browser('company-management-employer', 'company-management-directory', 'company-media-metadata'),
+    ]),
     'candidate-search': stage([feature('CandidateTest.php', 'Cabinets/Employer/CandidateSearchCenterTest.php')], [browser('candidate-search', 'preferences-search')]),
     ats: stage([feature('Cabinets/Employer/RecruitmentTest.php', 'Cabinets/Employer/CompanyOperationsTest.php')], [browser('pipeline-views', 'recruitment-content-rich-text')]),
     interviews: stage([feature(...interviewTests)], [browser(...interviewScenarios)]),
@@ -117,6 +121,7 @@ const taskOverrides = {
     'ATS-002': 'interviews', 'DB-002': 'isolation', 'DB-004': 'seeders', 'DB-005': 'seeders', 'SEC-003': 'reports',
     'UI-005': 'platform-theme', 'UI-007': 'platform-pages', 'UI-009': 'menus', 'UI-010': 'public-header-order', 'UI-013': 'input-actions', 'VAL-002': 'candidate-headline-limit',
     'ADMIN-002': 'seeders', 'ADMIN-003': 'settings-revisions', 'ADMIN-004': 'platform-quality',
+    'EMPLOYER-004': 'company-management', 'PUBLIC-003': 'company-management', 'DB-006': 'company-management', 'UI-015': 'header-language',
     'VAL-003': 'platform-forms', 'VAL-004': 'platform-forms', 'UI-011': 'platform-theme', 'UI-012': 'premium-visual',
     'CI-003': 'automation', 'CI-004': 'dependencies', 'CI-005': 'automation',
 };

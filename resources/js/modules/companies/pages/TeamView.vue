@@ -2,7 +2,7 @@
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import { FormCheckbox } from '@/components/forms';
-import { CompanyPermission, TeamMemberRole } from '@/generated/enums';
+import { CompanyMembershipStatus, CompanyPermission, TeamMemberRole } from '@/generated/enums';
 import FormField from '@/components/forms/FormField.vue';
 import FormInput from '@/components/forms/FormInput.vue';
 import FormMultiSelect from '@/components/forms/FormMultiSelect.vue';
@@ -47,10 +47,19 @@ const departments = ref([]);
 const departmentPage = ref(1);
 const nextDepartmentPage = ref(null);
 const loadingDepartments = ref(false);
-const form = reactive({ email: '', role: TeamMemberRole.Recruiter, position: '', department_id: null, job_ids: [], permissions: [], active: true });
+const emptyMember = () => ({
+    email: '', role: TeamMemberRole.Recruiter, position: '', department_id: null, location_id: null, job_ids: [], permissions: [],
+    membership_status: CompanyMembershipStatus.Active, revoke_contact_consent: false,
+});
+const form = reactive(emptyMember());
+const statusLabel = (value) => uiText(`enums.company_membership_status.${value}.label`);
+const roleLabel = (value) => uiText(`enums.team_member_role.${value}.label`, humanize(value));
+const membershipOptions = computed(() => Object.values(CompanyMembershipStatus)
+    .filter((value) => value !== CompanyMembershipStatus.Invited).map((value) => ({ value, label: statusLabel(value) })));
+const editingMember = computed(() => data.value?.find((member) => member.id === editing.value));
 const roleOptions = computed(() => Object.values(TeamMemberRole)
     .filter((value) => response.value?.roles?.includes(value))
-    .map((value) => ({ value, label: humanize(value) })));
+    .map((value) => ({ value, label: roleLabel(value) })));
 const permissionOptions = computed(() => Object.values(CompanyPermission)
     .filter((value) => response.value?.permissions?.includes(value))
     .map((value) => ({ value, label: value.replace('.', ' · ') })));
@@ -81,9 +90,11 @@ async function loadDepartments() {
 function edit(member) {
     editing.value = member?.id ?? null;
     Object.assign(form, member
-        ? { email: member.user.email, role: member.role, position: member.position, department_id: member.department_id,
-            job_ids: member.jobs.map((job) => job.id), permissions: [...member.permissions], active: member.active }
-        : { email: '', role: TeamMemberRole.Recruiter, position: '', department_id: null, job_ids: [], permissions: [], active: true });
+        ? { email: member.user.email, role: member.role, position: member.position, department_id: member.department_id, location_id: member.location_id,
+            job_ids: member.jobs.map((job) => job.id), permissions: [...member.permissions],
+            membership_status: member.membership_status ?? (member.active ? CompanyMembershipStatus.Active : CompanyMembershipStatus.Inactive),
+            revoke_contact_consent: false }
+        : emptyMember());
 }
 
 watch(() => route.query.company_id, () => {
@@ -101,9 +112,10 @@ function save() {
     const editingId = editing.value;
     const selection = params.value;
     submit(async () => {
-        const { email, ...values } = form;
+        const { email, membership_status, location_id, revoke_contact_consent, ...values } = form;
         if (editingId) {
-            await updateCompanyMember(editingId, values, { params: selection });
+            const profile = revoke_contact_consent ? { is_public_contact: false } : {};
+            await updateCompanyMember(editingId, { ...values, membership_status, location_id, ...profile }, { params: selection });
         } else {
             const { data: invitation } = await inviteCompanyMember({ ...values, email }, { params: selection });
             if (selection.company_id !== params.value.company_id) return;
@@ -150,8 +162,8 @@ function transfer() {
             <div class="flex min-w-0 items-center gap-3">
               <UiAvatar :name="member.user.name" :src="member.user.avatar_url" :size="40" decorative />
               <div class="min-w-0 wrap-anywhere">
-                <p class="font-semibold">{{ member.user.name }} <span v-if="!member.active" class="ml-1 font-normal text-secondary">{{ uiText('employer.ui.inactive-2') }}</span></p>
-                <p class="text-secondary">{{ humanize(member.role) }}{{ member.position ? ` · ${member.position}` : '' }}</p>
+                <p class="font-semibold">{{ member.user.name }} <span v-if="!member.active" class="ml-1 font-normal text-secondary">({{ statusLabel(member.membership_status ?? CompanyMembershipStatus.Inactive) }})</span></p>
+                <p class="text-secondary">{{ roleLabel(member.role) }}{{ member.position ? ` · ${member.position}` : '' }}</p>
                 <p v-if="member.department_name" class="text-secondary">{{ member.department_name }}</p>
                 <p v-if="member.jobs.length" class="text-muted">{{ member.jobs.map((job) => job.title).join(', ') }}</p>
               </div>
@@ -204,8 +216,16 @@ function transfer() {
         <FormField name="permissions" :label="uiText('employer.ui.additional-permissions')" :error="validation.messages('permissions')" :loading="saving">
           <FormMultiSelect v-model="form.permissions" :options="permissionOptions" :size="4" />
         </FormField>
-        <FormField v-if="editing" name="active" :error="validation.messages('active')" :loading="saving">
-          <FormCheckbox v-model="form.active" :label="uiText('employer.ui.active-membership')" />
+        <FormField v-if="editing" name="location_id" :label="uiText('company.manager.field.location_id')"
+          :error="validation.messages('location_id')" :loading="saving">
+          <FormSelect v-model="form.location_id" :options="response.office_options ?? []" :placeholder="uiText('company.manager.select')" />
+        </FormField>
+        <FormField v-if="editing" name="membership_status" :label="uiText('company.manager.membershipStatus')"
+          :error="validation.messages('membership_status')" :loading="saving">
+          <FormSelect v-model="form.membership_status" :options="membershipOptions" :clearable="false" />
+        </FormField>
+        <FormField v-if="editingMember?.is_public_contact" name="revoke_contact_consent" :loading="saving">
+          <FormCheckbox v-model="form.revoke_contact_consent" :label="uiText('company.manager.revokeContactConsent')" />
         </FormField>
         <OperationNotice :notice="notice" :problem="problem" />
         <div class="flex gap-2">

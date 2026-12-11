@@ -83,8 +83,8 @@ export function useJobForm() {
         clientKey = globalThis.crypto?.randomUUID?.() ?? undefined;
     }
 
-    function accept(record) {
-        Object.assign(form, hydrate(record?.form));
+    function accept(record, initialForm) {
+        Object.assign(form, hydrate(record?.form ?? initialForm));
         draftId.value = record?.id ?? null;
         revision.value = record?.revision ?? null;
         draftStatus.value = record?.status ?? '';
@@ -145,7 +145,7 @@ export function useJobForm() {
             }
             optionsLocale = locale;
             options.value = catalog.data;
-            accept(record.data);
+            accept(record.data, catalog.data.company_defaults);
             mode.value = activeJob.value ? 'editing' : copiedFrom.value ? 'duplication' : requestedDraft ? 'draft' : 'creation';
             if (draftStatus.value === JobDraftStatus.Published || (activeJob.value && route.query.intent === JobFormIntent.Publish)) {
                 stage.value = 'preview';

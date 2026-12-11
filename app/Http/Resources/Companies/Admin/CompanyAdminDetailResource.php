@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Companies\Admin;
 
 use App\Http\Resources\Verification\CompanyVerificationDocumentResource;
+use App\Models\Companies\CompanyDocument;
 use App\Models\CompanyTeams\CompanyMember;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -22,6 +23,12 @@ final class CompanyAdminDetailResource extends JsonResource
                 'active' => (int) $member->active,
             ]),
             'verification_documents' => CompanyVerificationDocumentResource::collection($this->resource['verification_documents']),
+            'company_documents' => $this->resource['company_documents']->map(fn (CompanyDocument $file) => [
+                'id' => $file->id, 'title' => $file->title, 'filename' => $file->filename, 'type' => $file->type->value,
+                'download_url' => route('audience.admin.company-documents.download', [
+                    'company' => $this->resource['company']->id, 'document' => $file->id,
+                ], false),
+            ]),
             'history' => $this->resource['history'],
         ];
     }

@@ -48,7 +48,8 @@ final class DevelopmentCompanyProfilesSeeder extends Seeder
             ->whereIn('name', array_column(self::OFFICES, 0))->whereHas('region', fn ($query) => $query->whereIn('code', array_column(self::OFFICES, 1)))
             ->with('region')->get()->keyBy(fn (City $city) => $city->region->code.'|'.$city->name);
 
-        $companies = Company::query()->whereHas('user', fn ($query) => $query->employers()->accountAvailable()->where('is_demo', true))
+        $companies = Company::query()->whereHas('user', fn ($query) => $query->employers()->accountAvailable()->where('is_demo', true)
+            ->where('email', 'not like', '%@companies.demo.jobboard.test'))
             ->select('id')->lazyById(50);
         foreach ($companies as $row) {
             DB::transaction(function () use ($row, $cities, $industries, $languages): void {

@@ -14,10 +14,19 @@ const profile = computed(() => props.company.profile ?? {});
 const address = computed(() => [...new Set([profile.value.public_address, profile.value.postal_code,
     profile.value.location?.city, profile.value.location?.region, profile.value.location?.country].filter(Boolean))].join(', '));
 const hasMap = computed(() => profile.value.office_latitude != null && profile.value.office_longitude != null);
-const contacts = computed(() => [
-    { key: 'company.public.email', icon: 'email', url: profile.value.public_email && `mailto:${profile.value.public_email}`, value: profile.value.public_email },
-    { key: 'company.public.phone', icon: 'phone', url: safePhoneUri(profile.value.public_phone), value: profile.value.public_phone },
-].filter(({ url }) => url));
+const contacts = computed(() => {
+    const current = [
+        { key: 'company.public.email', icon: 'email', url: profile.value.public_email && `mailto:${profile.value.public_email}`, value: profile.value.public_email },
+        { key: 'company.public.phone', icon: 'phone', url: safePhoneUri(profile.value.public_phone), value: profile.value.public_phone },
+        ...(props.company.sections?.contacts ?? []).map((item) => {
+            const email = item.kind.endsWith('_email');
+            return { key: 'enums.company_contact_kind.' + item.kind + '.label', icon: email ? 'email' : 'phone',
+                url: email && item.value ? `mailto:${item.value}` : safePhoneUri(item.value), value: item.value,
+                person: item.contact_person, position: item.contact_position, hours: item.contact_hours };
+        }),
+    ];
+    return [...new Map(current.filter(({ url }) => url).map((item) => [item.url, item])).values()];
+});
 const links = computed(() => {
     const items = [
         { key: 'company.public.website', url: props.website },
@@ -25,11 +34,12 @@ const links = computed(() => {
         { key: 'company.public.linkedin', url: profile.value.linkedin_url },
         { key: 'company.public.facebook', url: profile.value.facebook_url },
         ...(profile.value.social_links ?? []).map((url) => ({ url })),
+        ...(props.company.sections?.social_links ?? []),
     ];
     const unique = new Map();
-    for (const { key, url } of items) {
+    for (const { key, url, label, icon } of items) {
         const href = safeWebUrl(url);
-        if (href && !unique.has(href)) unique.set(href, { href, key, host: new URL(href).hostname });
+        if (href && !unique.has(href)) unique.set(href, { href, key, label, icon, host: new URL(href).hostname });
     }
     return [...unique.values()];
 });
@@ -49,7 +59,7 @@ const hasIntroduction = computed(() => Boolean(props.company.description || prof
             <section v-if="hasDirectory" class="ui-surface min-w-0 space-y-4 p-4 sm:p-6" aria-labelledby="company-contact-heading">
                 <UiHeading as="h2" size="md" id="company-contact-heading">{{ t('company.public.contact') }}</UiHeading>
                 <dl v-if="contacts.length" class="grid gap-3">
-                    <div v-for="item in contacts" :key="item.key" class="grid min-w-0 layout-icon-content items-start gap-x-3">
+                    <div v-for="item in contacts" :key="item.url" class="grid min-w-0 layout-icon-content items-start gap-x-3">
                         <dt class="col-span-2 grid grid-cols-subgrid items-center text-sm text-secondary">
                             <UiIcon :name="item.icon" class="text-primary" size="navigation" />
                             {{ t(item.key) }}
@@ -57,6 +67,8 @@ const hasIntroduction = computed(() => Boolean(props.company.description || prof
                         <dd class="col-start-2 min-w-0">
                             <a class="inline-flex min-h-11 items-center wrap-anywhere font-semibold text-info underline" :href="item.url"
                                 :aria-label="t(item.key) + ': ' + item.value">{{ item.value }}</a>
+                            <p v-if="item.person || item.position" class="text-sm text-secondary wrap-anywhere">{{ [item.person, item.position].filter(Boolean).join(' · ') }}</p>
+                            <p v-if="item.hours" class="text-sm text-secondary wrap-anywhere">{{ item.hours }}</p>
                         </dd>
                     </div>
                 </dl>
@@ -66,8 +78,8 @@ const hasIntroduction = computed(() => Boolean(props.company.description || prof
                         <li v-for="link in links" :key="link.href" class="min-w-0">
                             <a :href="link.href" target="_blank" rel="noopener noreferrer"
                                 class="inline-flex min-h-11 max-w-full items-center gap-2 rounded-md border border-subtle px-3 py-2 text-sm font-medium text-info hover:underline">
-                                <span class="min-w-0 wrap-anywhere">{{ link.key ? t(link.key) : link.host }}</span>
-                                <UiIcon name="external" size="inline" class="shrink-0" />
+                                <span class="min-w-0 wrap-anywhere">{{ link.label || (link.key ? t(link.key) : link.host) }}</span>
+                                <UiIcon :name="link.icon || 'external'" size="inline" class="shrink-0" />
                             </a>
                         </li>
                     </ul>

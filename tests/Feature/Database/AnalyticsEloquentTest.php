@@ -72,6 +72,10 @@ final class AnalyticsEloquentTest extends TestCase
         $this->getJson('/api/v1/employer/dashboard')->assertOk()
             ->assertJsonPath('data.insights.trend.4.hires', 2)
             ->assertJsonPath('data.insights.trend.5.hires', 0);
+
+        Application::factory()->for($job, 'job')->create(['status' => ApplicationStatus::Pending]);
+        $this->getJson('/api/v1/employer/analytics')->assertOk()
+            ->assertJsonPath('data.metrics.application_response_rate', 66.7);
     }
 
     public function test_system_health_rolls_requests_up_by_hour_and_combines_route_buckets(): void

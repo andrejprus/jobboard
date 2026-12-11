@@ -24,6 +24,7 @@ use App\Support\SalaryAmounts;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 final readonly class JobDrafts
 {
@@ -80,6 +81,7 @@ final readonly class JobDrafts
             return [$existing, false];
         }
         JobFormValidation::assertSkillLists($data);
+        $this->assertAvailableOffice($data, ($job ?? $copy)?->company_office_id);
         $now = now();
         $new = [
             'company_id' => $this->company->id,
@@ -125,6 +127,7 @@ final readonly class JobDrafts
         }
         $data = array_replace($previous, $new);
         JobFormValidation::assertSkillLists($data);
+        $this->assertAvailableOffice($new, isset($previous['company_office_id']) ? (int) $previous['company_office_id'] : null);
         $updated = $this->query()->where(['id' => $draft->id, 'status' => JobDraftStatus::Draft, 'revision' => $revision])->update([
             'revision' => $revision + 1,
             ...SalaryAmounts::jobForm($data),
@@ -134,6 +137,13 @@ final readonly class JobDrafts
         abort_unless($updated === 1, 409, __('jobboard_messages.draft_edit_conflict'));
 
         return $this->find($draft->id);
+    }
+
+    private function assertAvailableOffice(array $form, ?int $previousOffice): void
+    {
+        if (! JobFormValidation::companyOfficeIsAvailable($form, $this->company, $previousOffice)) {
+            throw ValidationException::withMessages(['form.company_office_id' => __('jobboard_validation.active_option')]);
+        }
     }
 
     public static function data(object $draft): array
@@ -196,6 +206,7 @@ final readonly class JobDrafts
             ...$form,
             'title' => $job->title,
             'category_id' => $job->category_id,
+            'company_office_id' => $job->company_office_id,
             'job_type_id' => $job->job_type_id,
             'priority' => $details?->priority?->value ?? ($form['priority'] ?? JobPriority::Normal->value),
             'openings' => $details->openings ?? ($form['openings'] ?? 1),

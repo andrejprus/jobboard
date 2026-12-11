@@ -129,7 +129,7 @@ final readonly class SubmitApplication
         $candidate = User::query()->lockForUpdate()->findOrFail($user->id);
         abort_if($candidate->isBlocked() || ! $candidate->isSeeker(), 403);
 
-        return [$candidate, JobListing::with('jobFormDetails')->approved()->lockForUpdate()->findOrFail($id)];
+        return [$candidate, JobListing::with('jobFormDetails')->approved()->withDiscoverableEmployer()->lockForUpdate()->findOrFail($id)];
     }
 
     private function unavailable(JobListing $job, array $options): ?ApplicationSubmissionFailure

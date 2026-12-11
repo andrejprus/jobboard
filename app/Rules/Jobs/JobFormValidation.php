@@ -37,7 +37,7 @@ final class JobFormValidation
     private const FIELDS = [
         'title', 'category_id', 'subcategory_id', 'profession_id', 'specialization_id', 'additional_category_ids',
         'job_type_id', 'language', 'work_mode', 'work_format', 'career_level',
-        'department_id', 'recruiter_id', 'priority', 'openings', 'summary', 'description',
+        'department_id', 'company_office_id', 'recruiter_id', 'priority', 'openings', 'summary', 'description',
         'responsibilities', 'requirements', 'preferred_qualifications', 'benefits', 'benefit_codes', 'hiring_process', 'hiring_process_document',
         'education_level', 'salary', 'location', 'additional_locations', 'required_skill_ids', 'preferred_skill_ids', 'languages',
         'experience_min', 'experience_max', 'certificates', 'required_certification_ids', 'preferred_certification_ids',
@@ -70,6 +70,12 @@ final class JobFormValidation
         }
 
         return $form;
+    }
+
+    public static function companyOfficeIsAvailable(array $form, Company $company, ?int $previousOffice): bool
+    {
+        return ! isset($form['company_office_id']) || (int) $form['company_office_id'] === $previousOffice
+            || $company->offices()->where('is_active', true)->whereKey($form['company_office_id'])->exists();
     }
 
     /** @return array{form: array, countryName: ?string} */
@@ -218,6 +224,9 @@ final class JobFormValidation
         $contract = $form['conditions']['contract_type'] ?? null;
         if ($contract !== null && ! self::referenceCode('contract_types', $contract)) {
             $errors['form.conditions.contract_type'] = __('jobboard_validation.active_contract');
+        }
+        if (! self::companyOfficeIsAvailable($form, $company, $job?->company_office_id)) {
+            $errors['form.company_office_id'] = __('jobboard_validation.active_option');
         }
         if (isset($form['department_id']) && ! JobFormDepartment::query()->where('company_id', $company->id)->whereKey($form['department_id'])->exists()) {
             $errors['form.department_id'] = __('jobboard_validation.company_department');

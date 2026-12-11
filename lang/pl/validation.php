@@ -159,6 +159,9 @@ return [
     'uuid' => 'Pole :attribute musi być poprawnym identyfikatorem UUID.',
     'custom' => [],
     'attributes' => [
+        'visibility' => 'Kto może uzyskać dostęp do dokumentu',
+        'legal_form_id' => 'Forma prawna',
+        'parent_company_id' => 'Firma-matka',
         'candidate_headline_max' => 'limit długości nagłówka zawodowego',
         'public_header_order' => 'kolejność nawigacji publicznej',
         'ui_brand_icon' => 'ikona marki',

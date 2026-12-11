@@ -31,6 +31,7 @@ return [
         'rejections' => 'Rifiuti',
         'time_to_hire_days' => 'Tempo fino all’assunzione (giorni)',
         'time_to_fill_days' => 'Tempo per coprire la posizione (giorni)',
+        'application_response_rate' => 'Candidature con risposta (%)',
         'response_hours' => 'Tempo fino alla prima risposta (ore)',
         'application_conversion_rate' => 'Visualizzazioni che generano candidature (%)',
         'interview_conversion_rate' => 'Candidature che arrivano al colloquio (%)',

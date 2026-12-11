@@ -16,6 +16,8 @@ use Illuminate\Validation\ValidationException;
 
 final class CreateCompany
 {
+    public function __construct(private readonly SaveCompanyManagement $management) {}
+
     public function __invoke(User $actor, CompanyData $data): Company
     {
         $document = $data->descriptionDocument === null
@@ -68,7 +70,7 @@ final class CreateCompany
                 $profile['description_document'] = $document;
             }
             if ($profile !== [] && $profile !== ['description_document' => null]) {
-                $company->publicProfile()->create($profile);
+                $company->publicProfile()->create($this->management->normalize($company, new CompanyProfile, $actor, $profile));
             }
 
             return $company;

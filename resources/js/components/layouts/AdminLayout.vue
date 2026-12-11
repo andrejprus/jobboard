@@ -95,7 +95,7 @@ watch(() => route.fullPath, async () => {
       <div class="ms-auto flex items-center gap-1 sm:gap-3">
         <div v-if="$slots.environment" data-slot="environment"><slot name="environment" /></div>
         <div v-if="$slots['system-status']" data-slot="system-status"><slot name="system-status" /></div>
-        <WorkspaceAccountMenu audience="admin" :labels="copy.layout" :settings="settings" />
+        <WorkspaceAccountMenu audience="admin" :labels="copy.layout" :settings="settings" settings-icon="settings" />
       </div>
     </template>
   </WorkspaceLayout>

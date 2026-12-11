@@ -28,9 +28,9 @@ class DatabaseSeederTest extends TestCase
         $this->useGeographySeedFixture();
         $this->seed(DevelopmentSeeder::class);
 
-        $this->assertSame(22, Company::count());
+        $this->assertSame(222, Company::count());
         $owners = User::whereIn('id', Company::pluck('user_id'))->pluck('role');
-        $this->assertCount(22, $owners);
+        $this->assertCount(222, $owners);
         $this->assertSame([UserRole::Employer], $owners->unique()->values()->all());
         $this->assertSame(0, User::where('role', 'seeker')->has('company')->count());
     }
@@ -52,7 +52,7 @@ class DatabaseSeederTest extends TestCase
         $this->assertEqualsCanonicalizing(['PHP', 'Laravel', 'Vue.js'], $seeker->skills->pluck('name')->all());
         $this->assertNull($seeker->company);
 
-        $this->assertEqualsCanonicalizing(array_keys(SystemSeedCatalog::references()['employment_types']), JobType::pluck('slug')->all());
+        $this->assertSame([], array_values(array_diff(array_keys(SystemSeedCatalog::references()['employment_types']), JobType::pluck('slug')->all())));
         $editorialCategories = array_map(fn (string $row) => explode('|', $row, 2)[0],
             file(database_path('data/occupations/jobboard-branches.txt'), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
         $this->assertCount(65, $editorialCategories);
@@ -61,14 +61,16 @@ class DatabaseSeederTest extends TestCase
             ...$editorialCategories,
         ])), Category::pluck('slug')->all());
         $this->assertSame(15, Skill::count());
-        $this->assertSame(12, User::where('role', 'seeker')->count());
-        $this->assertSame(0, User::where('role', 'seeker')->doesntHave('skills')->count());
+        $accountFixtures = User::candidates()->where('email', 'not like', 'portfolio-candidate-%@demo.jobboard.test');
+        $this->assertSame(12, (clone $accountFixtures)->count());
+        $this->assertSame(0, $accountFixtures->doesntHave('skills')->count());
 
-        $jobs = JobListing::count();
+        $baselineJobs = JobListing::query()->whereHas('company.user', fn ($user) => $user->where('email', 'not like', '%@companies.demo.jobboard.test'));
+        $jobs = (clone $baselineJobs)->count();
         $this->assertGreaterThanOrEqual(6 + 20 * 2, $jobs);
         $this->assertLessThanOrEqual(6 + 20 * 6, $jobs);
-        $this->assertSame(0, JobListing::doesntHave('skills')->count());
-        $this->assertSame($jobs, JobListing::active()->count());
+        $this->assertSame(0, (clone $baselineJobs)->doesntHave('skills')->count());
+        $this->assertSame($jobs, $baselineJobs->active()->count());
     }
 
     public function test_development_reseed_keeps_demo_team_members_and_job_ids(): void

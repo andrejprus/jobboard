@@ -14,7 +14,7 @@ export const catalogs = {
         statuses: Object.values(CandidateAdminStatus), search: true, detail: '/candidates',
     },
     companies: {
-        columns: [column('id', 'admin.ui.id', true), column('name', 'navigation.employer.section.company', true), column('country', 'geography.country'), column('verification_status', 'navigation.admin.verification'), column('active_jobs_count', 'admin.record.fields.activeJobs'), column('applications_count', 'navigation.admin.applications'), column('reports_count', 'admin.record.fields.complaints')],
+        columns: [column('id', 'admin.ui.id', true), column('name', 'navigation.employer.section.company', true), column('country', 'geography.country'), column('company_status', 'common.ui.status'), column('verification_status', 'navigation.admin.verification'), column('active_jobs_count', 'admin.record.fields.activeJobs'), column('applications_count', 'navigation.admin.applications'), column('reports_count', 'admin.record.fields.complaints')],
         statuses: Object.values(CompanyVerificationStatus), search: true, detail: '/companies',
     },
     verification: { detail: '/companies', preset: CompanyVerificationStatus.Pending },
@@ -43,7 +43,7 @@ export const recordFields = {
     administrative_actions_count: 'admin.record.fields.administrativeActions', jobs_count: 'admin.record.fields.vacancies', applications_count: 'navigation.admin.applications',
     category: 'admin.record.fields.professionCategory', visibility: 'admin.record.fields.profileVisibility', completion_percent: 'candidate.ui.profile-completeness', resume_count: 'admin.translations.groups.resumes', profile_updated_at: 'admin.record.fields.profileUpdated',
     website: 'company.editor.field.website', legal_name: 'company.editor.field.legal_name', registration_number: 'company.editor.field.registration_number', legal_address: 'company.editor.field.legal_address',
-    industry: 'company.editor.field.industry', size: 'company.editor.field.size', owner_name: 'admin.record.fields.owner', verification_status: 'navigation.admin.verification',
+    company_status: 'common.ui.status', industry: 'company.editor.field.industry', size: 'company.editor.field.size', owner_name: 'admin.record.fields.owner', verification_status: 'navigation.admin.verification',
     verification_note: 'admin.record.fields.verificationNote', verified_at: 'admin.record.fields.verifiedAt', publishing_restricted: 'admin.record.fields.publishingRestricted',
     active_jobs_count: 'admin.record.fields.activeJobs', hires_count: 'admin.record.fields.hires', title: 'common.ui.title', company: 'navigation.employer.section.company', employment_type: 'candidate.profile.employmentType',
     location: 'common.ui.location', city: 'geography.city', salary_range: 'admin.record.fields.salary', currency: 'common.ui.currency', published_at: 'common.ui.published', expires_at: 'admin.record.fields.expires',
@@ -59,6 +59,7 @@ const fieldEnumGroups = {
     admin_level: 'admin_level',
     moderation_status: 'moderation_status',
     verification_status: 'company_verification_status',
+    company_status: 'company_status',
     visibility: 'profile_audience',
     target_type: 'report_target',
     priority: 'report_priority',
@@ -76,7 +77,7 @@ export function readableValue(key, value, language, enumGroup = fieldEnumGroups[
     const label = enumGroup && /^[a-z0-9_-]+$/u.test(value)
         && language.text(`enums.${enumGroup}.${String(value).replaceAll('-', '_')}.label`);
     if (label) return label;
-    if (['role', 'admin_level', 'status', 'visibility', 'moderation_status', 'verification_status', 'target_type', 'reason', 'priority'].includes(key)) {
+    if (['role', 'admin_level', 'status', 'visibility', 'moderation_status', 'company_status', 'verification_status', 'target_type', 'reason', 'priority'].includes(key)) {
         return String(value).replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
     }
 

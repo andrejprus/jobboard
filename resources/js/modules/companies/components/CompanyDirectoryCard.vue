@@ -13,7 +13,18 @@ import { formatNumber } from '@/localization/format';
 import { useLanguageStore } from '@/stores/language';
 import type { PublicCompanyDirectoryResponse } from '@/types/openapi.generated';
 
-const props = defineProps<{ company: PublicCompanyDirectoryResponse['data'][number] }>();
+type Branding = {
+    tagline?: string | null;
+    city?: string | null;
+    size_group?: string | null;
+    work_modes?: string[];
+    benefits?: string[];
+    technologies?: string[];
+};
+const props = withDefaults(defineProps<{
+    company: PublicCompanyDirectoryResponse['data'][number] & { branding?: Branding | null };
+    variant?: 'compact' | 'standard' | 'detailed' | 'horizontal';
+}>(), { variant: 'standard' });
 const language = useLanguageStore();
 const { text: t } = language;
 const titleId = useId();
@@ -21,6 +32,7 @@ const profile = computed(() => ({ name: 'company-details', params: { slug: props
 const vacancies = computed(() => ({ name: 'jobs', query: { company_id: String(props.company.id) } }));
 const companySize = computed(() => {
     const stored = props.company.directory?.size;
+    if (props.company.branding?.size_group) return enumLabel(PublicEnumGroup.CompanySize, props.company.branding.size_group, t);
     return Object.values(CompanySize).some((size) => size === stored) && stored
         ? enumLabel(PublicEnumGroup.CompanySize, stored, t)
         : stored;
@@ -28,7 +40,8 @@ const companySize = computed(() => {
 </script>
 
 <template>
-    <UiCard as="article" class="h-full" :aria-labelledby="titleId" data-test="company-directory-card">
+    <UiCard as="article" class="h-full" :data-company-card-variant="variant" :aria-labelledby="titleId" data-test="company-directory-card">
+        <div :class="variant === 'horizontal' ? 'grid gap-3 sm:grid-cols-2 sm:items-start' : 'space-y-3'">
         <header class="flex min-w-0 items-center gap-3">
             <UiAvatar class="shrink-0" :src="company.logo ?? ''" :name="company.name" decorative />
             <div class="min-w-0 space-y-1">
@@ -37,23 +50,33 @@ const companySize = computed(() => {
                     :label="t('company.public.verified')" :dot="false" />
             </div>
         </header>
-        <div class="mt-4 space-y-3 text-sm text-secondary wrap-anywhere">
-            <p v-if="company.directory?.short_description">{{ company.directory.short_description }}</p>
+        <div class="space-y-3 text-sm text-secondary wrap-anywhere">
+            <p v-if="variant !== 'compact' && company.directory?.short_description">{{ company.directory.short_description }}</p>
             <dl v-if="company.directory?.industry || company.directory?.size || company.directory?.country" class="space-y-2">
                 <div v-if="company.directory.country" class="flex flex-wrap items-center gap-2">
                     <dt class="sr-only">{{ t('geography.country') }}</dt>
-                    <dd class="flex items-center gap-2"><UiCountryFlag :code="company.directory.country_code"><UiIcon name="location" /></UiCountryFlag>{{ company.directory.country }}</dd>
+                    <dd class="flex items-center gap-2"><UiCountryFlag :code="company.directory.country_code"><UiIcon name="location" /></UiCountryFlag>{{ [company.branding?.city, company.directory.country].filter(Boolean).join(', ') }}</dd>
                 </div>
                 <div v-if="company.directory.industry" class="flex flex-wrap gap-x-2">
                     <dt class="text-muted">{{ t('company.editor.field.industry') }}</dt>
                     <dd>{{ company.directory.industry }}</dd>
                 </div>
-                <div v-if="company.directory.size" class="flex flex-wrap gap-x-2">
+                <div v-if="companySize" class="flex flex-wrap gap-x-2">
                     <dt class="text-muted">{{ t('company.editor.field.size') }}</dt>
                     <dd>{{ companySize }}</dd>
                 </div>
             </dl>
+            <p v-if="variant !== 'compact' && company.branding?.work_modes?.length" class="flex items-start gap-2">
+                <UiIcon name="jobs" />{{ company.branding.work_modes.map((mode) => enumLabel(PublicEnumGroup.JobWorkMode, mode, t)).join(' · ') }}
+            </p>
+            <p v-if="variant === 'detailed' && company.branding?.benefits?.length" class="flex items-start gap-2">
+                <UiIcon name="favorites" />{{ company.branding.benefits.join(' · ') }}
+            </p>
+            <p v-if="variant === 'detailed' && company.branding?.technologies?.length" class="flex items-start gap-2">
+                <UiIcon name="skills" />{{ company.branding.technologies.join(' · ') }}
+            </p>
             <p>{{ t('company.ui.value1-open-vacancies', undefined, { value1: formatNumber(company.jobs_count, {}, language.current) }) }}</p>
+        </div>
         </div>
         <template #footer>
             <div class="flex flex-wrap items-center gap-2">

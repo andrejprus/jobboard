@@ -159,6 +159,9 @@ return [
     'uuid' => 'Le champ :attribute doit être un UUID valide',
     'custom' => [],
     'attributes' => [
+        'visibility' => 'Qui peut accéder à ce document',
+        'legal_form_id' => 'Forme juridique',
+        'parent_company_id' => 'Société mère',
         'candidate_headline_max' => 'longueur maximale du titre professionnel',
         'public_header_order' => 'ordre de la navigation publique',
         'ui_brand_icon' => 'icône de la marque',

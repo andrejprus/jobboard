@@ -54,7 +54,7 @@ final readonly class RecruitmentMetrics
             'accepted_offers' => $accepted,
             'hires' => $hires,
             'rejections' => self::inStatus(clone $apps, [ApplicationStatus::Rejected])->count(),
-            ...$this->durations($apps),
+            ...$this->durations($apps, $total),
             'application_conversion_rate' => self::rate($total, $views),
             'interview_conversion_rate' => self::rate($interviewed, $total),
             'offer_acceptance_rate' => self::rate($accepted, $offered),
@@ -219,7 +219,7 @@ final readonly class RecruitmentMetrics
     }
 
     /** @param Builder<Application> $apps */
-    private function durations(Builder $apps): array
+    private function durations(Builder $apps, int $total): array
     {
         $hire = $this->transitionScope([ApplicationStatus::Hired]);
         $response = $this->transitionScope([
@@ -265,6 +265,7 @@ final readonly class RecruitmentMetrics
             'time_to_hire_days' => $hired === 0 ? null : round($hireSeconds / $hired / 86400, 1),
             'time_to_fill_days' => $filled === 0 ? null : round($fillSeconds / $filled / 86400, 1),
             'response_hours' => $responded === 0 ? null : round($responseSeconds / $responded / 3600, 1),
+            'application_response_rate' => self::rate($responded, $total),
         ];
     }
 

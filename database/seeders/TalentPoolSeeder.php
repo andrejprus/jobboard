@@ -86,7 +86,7 @@ final class TalentPoolSeeder extends Seeder
         [$name, $tags, $note, $retentionDays, $reminderDays] = $fixture;
         $email = "talent-pool-{$key}@demo.jobboard.test";
         $candidate = User::unguarded(fn () => User::query()->firstOrCreate(
-            ['email' => $email], fn () => User::factory()->seeker()->demo()->raw(['name' => $name, 'email' => $email]),
+            ['email' => $email], fn () => User::factory()->seeker()->demo()->make(['name' => $name, 'email' => $email])->getAttributes(),
         ));
         if (! $candidate->is_demo || ! $candidate->isSeeker()) {
             throw new LogicException('A reserved talent pool fixture email belongs to another account.');

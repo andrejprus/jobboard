@@ -885,11 +885,20 @@ export type ChatHistoryResponse = {
     };
 };
 
+export type CompanyDocument = {
+    "id": number;
+    "title": string;
+    "type": "presentation" | "brochure" | "registration_document" | "business_license" | "tax_registration_document" | "verification_document" | "certificate" | "policy" | "recruitment_document" | "onboarding_document" | "report" | "contract_template" | "other";
+    "mime": string;
+    "size_bytes": number;
+    "download_url": string;
+};
+
 export type CompanyInvitation = {
     "id": number;
     "company_id": number;
     "email": string;
-    "role": "company_administrator" | "hr_manager" | "recruiter" | "hiring_manager" | "interviewer" | "viewer";
+    "role": "company_administrator" | "director" | "analyst" | "hr_manager" | "recruiter" | "hiring_manager" | "interviewer" | "viewer";
     "status": "pending" | "accepted" | "expired" | "revoked";
     "expires_at": string;
 };
@@ -918,10 +927,24 @@ export type CompanyInvitationRequest = CompanyMemberChanges & {
     "role": string;
 };
 
-export type CompanyMedia = {
+export type CompanyMedia = CompanyMediaMetadata & {
     "id": string;
-    "type": "logo" | "cover" | "office";
+    "type": string;
     "url": string;
+};
+
+export type CompanyMediaMetadata = {
+    "title"?: string | null;
+    "description"?: string | null;
+    "caption"?: string | null;
+    "alt_text"?: string | null;
+    "visibility"?: string;
+    "focal_x"?: number | null;
+    "focal_y"?: number | null;
+    "sort_order"?: number;
+    "location_id"?: number | null;
+    "department_id"?: number | null;
+    "translations"?: Record<string, unknown> | Array<unknown>;
 };
 
 export type CompanyMediaResponse = {
@@ -932,7 +955,7 @@ export type CompanyMember = {
     "id": number;
     "company_id": number;
     "user_id": number;
-    "role": "company_owner" | "company_administrator" | "hr_manager" | "recruiter" | "hiring_manager" | "interviewer" | "viewer";
+    "role": "company_owner" | "company_administrator" | "director" | "analyst" | "hr_manager" | "recruiter" | "hiring_manager" | "interviewer" | "viewer";
     "position": string | null;
     "job_title": string | null;
     "department_id": number | null;
@@ -948,7 +971,7 @@ export type CompanyMember = {
 };
 
 export type CompanyMemberChanges = {
-    "role"?: "company_administrator" | "hr_manager" | "recruiter" | "hiring_manager" | "interviewer" | "viewer";
+    "role"?: "company_administrator" | "director" | "analyst" | "hr_manager" | "recruiter" | "hiring_manager" | "interviewer" | "viewer";
     "position"?: string | null;
     "job_title"?: string | null;
     "department_id"?: number | null;
@@ -964,6 +987,20 @@ export type CompanyMemberResponse = {
 };
 
 export type CompanyProfileChanges = {
+    "profile_revision"?: number;
+    "offices"?: Array<Record<string, unknown>>;
+    "departments"?: Array<Record<string, unknown>>;
+    "contacts"?: Array<Record<string, unknown>>;
+    "company_social_links"?: Array<Record<string, unknown>>;
+    "catalog_selections"?: Array<Record<string, unknown>>;
+    "hiring_stages"?: Array<Record<string, unknown>>;
+    "certifications"?: Array<Record<string, unknown>>;
+    "privacy"?: Record<string, unknown> | Array<unknown> | null;
+    "settings"?: Record<string, unknown> | Array<unknown> | null;
+    "translations"?: Record<string, unknown> | Array<unknown> | null;
+    "workplace"?: Record<string, unknown> | Array<unknown> | null;
+    "career"?: Record<string, unknown> | Array<unknown> | null;
+    "compensation"?: Record<string, unknown> | Array<unknown> | null;
     "name"?: string;
     "description"?: string | null;
     "description_document"?: Record<string, unknown> | null;
@@ -998,7 +1035,7 @@ export type CompanyProfileChanges = {
     "industry_id"?: number | null;
     "industry"?: string | null;
     "size"?: string | null;
-    "company_size"?: "0-9" | "10-49" | "50-249" | "250-plus" | null;
+    "company_size"?: "solo" | "micro" | "small" | "medium" | "large" | "enterprise" | "global_enterprise" | "0-9" | "10-49" | "50-249" | "250-plus" | null;
     "employee_count"?: number | null;
     "employees_count"?: number | null;
     "founded_year"?: number | null;
@@ -1126,7 +1163,7 @@ export type DictionaryTranslationHistoryPage = {
 };
 
 export type DictionaryTranslationKind = {
-    "id": "categories" | "subcategories" | "professions" | "positions" | "skills" | "industries" | "currencies" | "languages" | "language_levels" | "education_levels" | "experience_levels" | "employment_types" | "work_formats" | "contract_types" | "benefits" | "rejection_reasons" | "certifications" | "countries" | "regions" | "cities";
+    "id": "categories" | "subcategories" | "professions" | "positions" | "skills" | "industries" | "currencies" | "languages" | "language_levels" | "education_levels" | "experience_levels" | "employment_types" | "work_formats" | "contract_types" | "benefits" | "rejection_reasons" | "certifications" | "benefit_categories" | "technology_categories" | "technologies" | "technology_specializations" | "legal_forms" | "business_models" | "ownership_types" | "culture_attributes" | "workplace_facilities" | "social_platforms" | "department_templates" | "hiring_stage_templates" | "company_certification_types" | "countries" | "regions" | "cities";
     "fields": Array<"name" | "description">;
 };
 
@@ -1343,6 +1380,25 @@ export type EmployerCandidateSearchPreferences = {
 };
 
 export type EmployerCompany = {
+    "company_status"?: string;
+    "profile_revision"?: number;
+    "profile_completion"?: {
+        "percent": number;
+        "missing": Array<string>;
+    };
+    "offices"?: Array<Record<string, unknown>>;
+    "departments"?: Array<Record<string, unknown>>;
+    "contacts"?: Array<Record<string, unknown>>;
+    "company_social_links"?: Array<Record<string, unknown>>;
+    "catalog_selections"?: Array<Record<string, unknown>>;
+    "hiring_stages"?: Array<Record<string, unknown>>;
+    "certifications"?: Array<Record<string, unknown>>;
+    "profile_history"?: Array<Record<string, unknown>>;
+    "parent_company_options"?: Array<Record<string, unknown>>;
+    "my_team_profile"?: Record<string, unknown> | null;
+    "manager_options"?: Array<Record<string, unknown>>;
+    "pipeline_options"?: Array<Record<string, unknown>>;
+    "document_options"?: Array<Record<string, unknown>>;
     "id": number;
     "name": string;
     "slug": string;
@@ -1363,6 +1419,15 @@ export type EmployerCompany = {
 };
 
 export type EmployerCompanyProfile = {
+    "size_group"?: string | null;
+    "privacy"?: Record<string, unknown> | Array<unknown> | null;
+    "settings"?: Record<string, unknown> | Array<unknown> | null;
+    "translations"?: Record<string, unknown> | Array<unknown> | null;
+    "workplace"?: Record<string, unknown> | Array<unknown> | null;
+    "career"?: Record<string, unknown> | Array<unknown> | null;
+    "compensation"?: Record<string, unknown> | Array<unknown> | null;
+    "work_modes"?: Array<string>;
+    "employment_types"?: Array<string>;
     "legal_name": string | null;
     "registration_number": string | null;
     "vat_number": string | null;
@@ -1894,6 +1959,7 @@ export type JobEditorForm = {
     "career_level"?: string | null;
     "department_id"?: number | null;
     "recruiter_id"?: number | null;
+    "company_office_id"?: number | null;
     "priority"?: string | null;
     "openings"?: number | null;
     "summary"?: string | null;
@@ -2323,6 +2389,16 @@ export type PlatformUiPreferences = {
     "ui_company_navigation": boolean;
 };
 
+export type PublicCompanyBranding = {
+    "tagline": string | null;
+    "city": string | null;
+    "size_group": string | null;
+    "company_type": string | null;
+    "work_modes": Array<string>;
+    "benefits": Array<string>;
+    "technologies": Array<string>;
+};
+
 export type PublicCompanyDirectoryEntry = {
     "id": number;
     "name": string;
@@ -2333,6 +2409,7 @@ export type PublicCompanyDirectoryEntry = {
     "verified": boolean;
     "jobs_count": number;
     "directory"?: PublicCompanyDirectoryFacts | null;
+    "branding"?: PublicCompanyBranding | null;
 };
 
 export type PublicCompanyDirectoryFacts = {
@@ -2350,11 +2427,27 @@ export type PublicCompanyDirectoryResponse = {
 };
 
 export type PublicCompanyProfile = {
+    "gallery"?: Array<Record<string, unknown>>;
+    "tagline"?: string | null;
+    "short_name"?: string | null;
+    "company_type"?: string | null;
+    "ownership_type"?: string | null;
+    "size_group"?: string | null;
+    "vision"?: string | null;
+    "values"?: string | null;
+    "team_description"?: string | null;
+    "management_style_description"?: string | null;
+    "employee_development_description"?: string | null;
+    "work_life_balance_description"?: string | null;
+    "inclusion_description"?: string | null;
+    "communication_description"?: string | null;
+    "career_development_description"?: string | null;
+    "compensation_description"?: string | null;
     "short_description": string | null;
     "industry": string | null;
     "industry_id": number | null;
     "size": string | null;
-    "company_size": "0-9" | "10-49" | "50-249" | "250-plus" | null;
+    "company_size": "solo" | "micro" | "small" | "medium" | "large" | "enterprise" | "global_enterprise" | "0-9" | "10-49" | "50-249" | "250-plus" | null;
     "employee_count": number | null;
     "founded_year": number | null;
     "country_code": string | null;
@@ -2408,6 +2501,7 @@ export type PublicCompanyResponse = {
         "logo": string | null;
         "verified": boolean;
         "profile": PublicCompanyProfile | null;
+        "sections"?: PublicCompanySections;
         "demonstration"?: boolean;
         "jobs_count": number;
         "jobs": Array<Record<string, unknown>>;
@@ -2420,6 +2514,56 @@ export type PublicCompanyResponse = {
             "total": number;
         };
     };
+};
+
+export type PublicCompanySectionLocation = {
+    "id": number;
+    "name": string;
+    "location_type": string;
+    "country_code"?: string | null;
+    "country": string | null;
+    "region": string | null;
+    "city": string | null;
+    "address": string | null;
+    "latitude": number | null;
+    "longitude": number | null;
+    "description": string | null;
+    "opening_hours": string | null;
+    "accessibility_description": string | null;
+    "facilities": Array<{
+        "id": number;
+        "label": string;
+        "icon": string | null;
+    }>;
+    "phone"?: string | null;
+    "email"?: string | null;
+    "is_headquarters": boolean;
+};
+
+export type PublicCompanySections = {
+    "locations"?: Array<PublicCompanySectionLocation>;
+    "contacts"?: Array<Record<string, unknown>>;
+    "social_links"?: Array<Record<string, unknown>>;
+    "catalog"?: Record<string, unknown>;
+    "hiring_stages"?: Array<Record<string, unknown>>;
+    "departments"?: Array<Record<string, unknown>>;
+    "documents"?: Array<CompanyDocument>;
+    "team"?: Array<Record<string, unknown>>;
+    "certifications"?: Array<Record<string, unknown>>;
+    "working_languages"?: Array<PublicCompanyWorkingLanguage>;
+    "work_modes"?: Array<string>;
+    "employment_types"?: Array<string>;
+    "workplace"?: Record<string, unknown> | Array<unknown> | null;
+    "career"?: Record<string, unknown> | Array<unknown> | null;
+    "compensation"?: Record<string, unknown> | Array<unknown> | null;
+};
+
+export type PublicCompanyWorkingLanguage = {
+    "code": string;
+    "label": string;
+    "is_primary": boolean;
+    "usage_context": string | null;
+    "description": string | null;
 };
 
 export type PublicHeaderIcons = {

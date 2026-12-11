@@ -7,6 +7,7 @@ use App\Actions\CompanyTeams\ChangeTeamMemberRole;
 use App\Actions\CompanyTeams\InviteTeamMember;
 use App\Actions\CompanyTeams\RevokeTeamInvitation;
 use App\Actions\CompanyTeams\TransferCompanyOwnership;
+use App\Actions\CompanyTeams\UpdateOwnTeamProfile;
 use App\Actions\CompanyTeams\UpdateTeamMember;
 use App\Data\CompanyTeams\TeamMemberData;
 use App\Enums\CompanyTeams\CompanyPermission;
@@ -16,9 +17,11 @@ use App\Http\Requests\CompanyTeams\AcceptTeamInvitationRequest;
 use App\Http\Requests\CompanyTeams\EligibleTeamMembersRequest;
 use App\Http\Requests\CompanyTeams\InviteTeamMemberRequest;
 use App\Http\Requests\CompanyTeams\TransferTeamOwnershipRequest;
+use App\Http\Requests\CompanyTeams\UpdateOwnTeamProfileRequest;
 use App\Http\Requests\CompanyTeams\UpdateTeamMemberRequest;
 use App\Http\Resources\CompanyTeams\CompanyTeamResource;
 use App\Http\Resources\CompanyTeams\EligibleTeamMemberResource;
+use App\Http\Resources\CompanyTeams\OwnTeamProfileResource;
 use App\Http\Resources\CompanyTeams\TeamActivityResource;
 use App\Http\Resources\CompanyTeams\TeamAssignmentResource;
 use App\Http\Resources\CompanyTeams\TeamInvitationPreviewResource;
@@ -126,6 +129,13 @@ final class TeamController
         $transfer->handle($request->user(), $request->scope()->company, $request->safe()->integer('member_id'));
 
         return response()->noContent();
+    }
+
+    public function updateOwnProfile(UpdateOwnTeamProfileRequest $request, UpdateOwnTeamProfile $update): OwnTeamProfileResource
+    {
+        $scope = $request->scope();
+
+        return new OwnTeamProfileResource($update->handle($scope->company, $scope->actor, $request->validated()));
     }
 
     public function update(UpdateTeamMemberRequest $request, int $member, ChangeTeamMemberRole $changeRole, UpdateTeamMember $update): JsonResponse

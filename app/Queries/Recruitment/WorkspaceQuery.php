@@ -5,6 +5,7 @@ namespace App\Queries\Recruitment;
 use App\Enums\Applications\ApplicationStatus;
 use App\Enums\Jobs\JobPriority;
 use App\Models\Applications\Application;
+use App\Models\AtsPipeline\RecruitmentStageDefinition;
 use App\Models\AtsPipeline\RecruitmentStageTransition;
 use App\Models\Companies\Company;
 use App\Models\Companies\CompanyProfile;
@@ -30,12 +31,42 @@ final class WorkspaceQuery
         return ['companies' => $companies, 'default_company_id' => CompanyAccess::defaultCompanyId($user)];
     }
 
-    public function companyProfile(Company $company): array
+    public function companyProfile(Company $company, bool $editable = false, ?User $actor = null): array
     {
+        if ($editable) {
+            $company->load([
+                'offices' => fn ($relation) => $relation->with('country:id,code')->orderByDesc('is_headquarters')->orderBy('id')->limit(50),
+                'contacts' => fn ($relation) => $relation->orderBy('id')->limit(30),
+                'socialLinks' => fn ($relation) => $relation->orderBy('sort_order')->orderBy('id')->limit(30),
+                'departments' => fn ($relation) => $relation->orderBy('sort_order')->orderBy('id')->limit(80),
+                'catalogSelections' => fn ($relation) => $relation->orderBy('kind')->orderBy('id')->limit(200),
+                'hiringStages' => fn ($relation) => $relation->orderBy('sort_order')->orderBy('id')->limit(40),
+                'certifications' => fn ($relation) => $relation->orderBy('id')->limit(30),
+                'profileActivity' => fn ($relation) => $relation->limit(12),
+            ]);
+        }
+
         return [
             'company' => $company,
             'profile' => CompanyProfile::find($company->id),
             'review' => $company->adminReview()->first(['status', 'publishing_restricted', 'note']),
+            'ownTeamProfile' => $actor === null ? null : $company->members()->where('user_id', $actor->id)->enabled()->first(),
+            'managementOptions' => $editable && $actor !== null ? $this->managementOptions($company, $actor) : [],
+        ];
+    }
+
+    private function managementOptions(Company $company, User $actor): array
+    {
+        return [
+            'parent_company_options' => CompanyAccess::companies($actor)->whereKeyNot($company->id)->orderBy('name')
+                ->limit(50)->get(['id', 'name'])->map(fn ($row) => ['value' => $row->id, 'label' => $row->name]),
+            'member_options' => $company->members()->where('active', true)->with('user:id,name')->orderBy('id')
+                ->limit(100)->get(['id', 'user_id'])->filter(fn ($row) => $row->user !== null)
+                ->map(fn ($row) => ['value' => $row->id, 'label' => (string) $row->user?->getAttribute('name')])->values(),
+            'pipeline_options' => RecruitmentStageDefinition::query()->whereBelongsTo($company)->orderBy('position')
+                ->limit(30)->get(['id', 'name'])->map(fn ($row) => ['value' => $row->id, 'label' => $row->name]),
+            'document_options' => $company->documents()->whereIn('type', ['certificate', 'verification_document'])->orderBy('title')
+                ->limit(50)->get(['id', 'title'])->map(fn ($row) => ['value' => $row->id, 'label' => $row->title]),
         ];
     }
 

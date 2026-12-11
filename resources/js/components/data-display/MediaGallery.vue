@@ -10,6 +10,8 @@ type GalleryImage = {
     alt?: string;
     width?: number;
     height?: number;
+    focal_x?: number | null;
+    focal_y?: number | null;
     credit?: { name: string; source_url: string; license: string; license_url: string };
 };
 
@@ -43,6 +45,7 @@ watch(() => props.images.map((image) => image.url).join('\0'), () => { active.va
             <li v-for="(image, index) in images" :key="image.url">
                 <button type="button" class="block w-full rounded-lg text-start" :aria-label="label(image, index)" @click="showImage(index, $event)">
                     <UiImage v-bind="imageSources(image)" alt="" :width="image.width ?? 480" :height="image.height ?? 270"
+                        :focal-x="image.focal_x ?? undefined" :focal-y="image.focal_y ?? undefined"
                         :aspect-ratio="featured && image.credit ? undefined : '16/9'"
                         :loading="featured && index === 0 ? 'eager' : 'lazy'" />
                 </button>

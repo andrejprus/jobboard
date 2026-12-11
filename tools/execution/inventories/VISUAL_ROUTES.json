@@ -160,6 +160,7 @@
         "offers",
         "company",
         "geography",
+        "candidate",
         "enums"
       ],
       "fixture": "static"

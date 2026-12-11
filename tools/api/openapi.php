@@ -7,6 +7,8 @@ use App\Enums\CandidateProfiles\JobSearchStatus;
 use App\Enums\CandidateProfiles\LanguageProficiency;
 use App\Enums\CandidateProfiles\ProfileEntryType;
 use App\Enums\CandidateProfiles\RemoteWorkPreference;
+use App\Enums\Companies\CompanyDocumentType;
+use App\Enums\Companies\CompanyDocumentVisibility;
 use App\Enums\Companies\CompanyMediaType;
 use App\Enums\Companies\CompanySize;
 use App\Enums\CompanyTeams\CompanyInvitationStatus;
@@ -346,6 +348,12 @@ $schemas['BulkJobActionRequest']['properties']['action']['enum'] = array_column(
 $schemas['JobRecruitmentChanges']['properties']['priority']['enum'] = array_column(JobPriority::cases(), 'value');
 $schemas['JobRecruitmentChanges']['properties']['openings'] += ['minimum' => 1, 'maximum' => 10000];
 $schemas['CompanyMedia']['properties']['type']['enum'] = array_column(CompanyMediaType::cases(), 'value');
+foreach (['CompanyDocument', 'CompanyManagedDocument', 'CompanyDocumentChange'] as $schema) {
+    $schemas[$schema]['properties']['type'] = enumSchema(CompanyDocumentType::class);
+}
+foreach (['CompanyManagedDocument', 'CompanyDocumentChange'] as $schema) {
+    $schemas[$schema]['properties']['visibility'] = enumSchema(CompanyDocumentVisibility::class);
+}
 $schemas['CompanyProfileChanges']['properties']['name'] += ['minLength' => 2, 'maxLength' => 200];
 foreach (['description' => 20000, 'short_description' => 500, 'legal_name' => 250] as $field => $limit) {
     $schemas['CompanyProfileChanges']['properties'][$field]['anyOf'][0]['maxLength'] = $limit;
@@ -727,6 +735,19 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
             ]];
         }
 
+        if ($name === 'audience.employer.company.documents.store') {
+            $document = $schemas['CompanyDocumentChange'];
+            $document['properties']['file'] = ['type' => 'string', 'format' => 'binary', 'description' => 'PDF или DOCX до 15 МиБ.'];
+            $document['required'][] = 'file';
+            $operation['requestBody'] = ['required' => true, 'content' => ['multipart/form-data' => jsonMedia($document)]];
+        }
+        if ($name === 'audience.admin.company-documents.download') {
+            $operation['requestBody'] = ['required' => true, 'content' => ['application/json' => jsonMedia([
+                'type' => 'object', 'required' => ['justification'],
+                'properties' => ['justification' => ['type' => 'string', 'minLength' => 10, 'maxLength' => 500]],
+            ])]];
+        }
+
         if ($name === 'audience.candidate.apply') {
             $fields = [
                 'job_id' => ['type' => 'integer', 'minimum' => 1, 'description' => 'Идентификатор совпадает с параметром URL.'],
@@ -787,6 +808,10 @@ foreach (Router::getRoutes()->getRoutes() as $route) {
         } elseif ($name === 'audience.public.openapi') {
             $successful = ['description' => 'Машиночитаемый документ OpenAPI.', 'headers' => $headers,
                 'content' => ['application/vnd.oai.openapi+json' => jsonMedia(['type' => 'object'])]];
+        } elseif ($spec['binary'] ?? false) {
+            $successful = ['description' => 'Документ доступен в пределах выбранной компании и прав пользователя.', 'headers' => $headers,
+                'content' => array_fill_keys(['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+                    jsonMedia(['type' => 'string', 'format' => 'binary']))];
         } elseif ($name === 'audience.public.company-media.show') {
             $successful = ['description' => 'Изображение, опубликованное в профиле компании.', 'headers' => $headers,
                 'content' => array_fill_keys(['image/jpeg', 'image/png', 'image/webp'], jsonMedia(['type' => 'string', 'format' => 'binary'])),

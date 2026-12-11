@@ -6,6 +6,8 @@ enum TeamMemberRole: string
 {
     case CompanyOwner = 'company_owner';
     case CompanyAdministrator = 'company_administrator';
+    case Director = 'director';
+    case Analyst = 'analyst';
     case HrManager = 'hr_manager';
     case Recruiter = 'recruiter';
     case HiringManager = 'hiring_manager';
@@ -15,7 +17,7 @@ enum TeamMemberRole: string
     /** @return list<self> */
     public static function delegable(): array
     {
-        return [self::CompanyAdministrator, self::HrManager, self::Recruiter, self::HiringManager, self::Interviewer, self::Viewer];
+        return [self::CompanyAdministrator, self::Director, self::Analyst, self::HrManager, self::Recruiter, self::HiringManager, self::Interviewer, self::Viewer];
     }
 
     /** @return list<self> */

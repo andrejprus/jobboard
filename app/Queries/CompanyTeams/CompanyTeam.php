@@ -35,6 +35,8 @@ final class CompanyTeam
         return [
             'members' => $members,
             'owner' => $owner,
+            'office_options' => $company->offices()->where('is_active', true)->orderBy('name')->orderBy('id')
+                ->limit(50)->get(['id', 'name'])->map(fn ($office) => ['value' => $office->id, 'label' => $office->name]),
             'roles' => CompanyAccess::rolesAllowedToDelegate($actor, $company),
             'can_transfer' => CompanyAccess::isOwner($actor, $company),
             'can_view_assignments' => $canViewAssignments,

@@ -25,7 +25,7 @@ const publicGroups: Readonly<Record<string, readonly string[] | undefined>> = {
     'job-locations-detail': ['home', 'geography', 'media'],
     jobs: jobSearchGroups,
     'job-details': jobDetails,
-    companies: ['company', 'geography'],
+    companies: ['company', 'geography', 'candidate', 'enums'],
     'company-invitation': ['auth', 'employer'],
     'company-details': ['company', 'geography', 'candidate', 'media'],
     'candidate-public': ['candidate', 'company', 'geography'],

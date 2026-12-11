@@ -5,13 +5,16 @@ namespace App\Queries\Analytics;
 use App\Enums\Reports\RecruitmentReportGroup;
 use App\Services\Recruitment\RecruitmentScope;
 
-final class RecruitmentAnalyticsQuery
+final readonly class RecruitmentAnalyticsQuery
 {
+    public function __construct(private CompanyStructureStatistics $companyStructure) {}
+
     public function dashboard(RecruitmentScope $scope, array $filters): array
     {
         $metrics = new RecruitmentMetrics($scope, $filters);
 
         return [
+            'company_structure' => $this->companyStructure->read($scope),
             'metrics' => $metrics->summary(),
             'sources' => $metrics->grouped(RecruitmentReportGroup::Source),
             'trend' => $metrics->grouped(RecruitmentReportGroup::Month),

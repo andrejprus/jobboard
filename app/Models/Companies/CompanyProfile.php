@@ -2,18 +2,38 @@
 
 namespace App\Models\Companies;
 
+use App\Enums\Companies\CompanyProfileVisibility;
+use App\Enums\Companies\CompanySize;
+use App\Enums\Companies\CompanyType;
 use App\Models\Geography\City;
 use App\Models\Geography\Country;
 use App\Models\Geography\Region;
 use App\Models\JobCategories\ReferenceEntry;
 use App\Services\ContentManagement\RichTextDocument;
 use Database\Factories\Companies\CompanyProfileFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
+ * @property CompanyProfileVisibility $profile_visibility
+ * @property CompanyType|null $company_type
+ * @property string|null $short_name
+ * @property string|null $tagline
+ * @property int|null $ownership_type_id
+ * @property int|null $legal_form_id
+ * @property int|null $registration_country_id
+ * @property int|null $parent_company_id
+ * @property array<string, array<string, string|null>>|null $translations
+ * @property array<string, bool>|null $privacy
+ * @property list<string>|null $work_modes
+ * @property list<string>|null $employment_types
+ * @property array<string, mixed>|null $workplace
+ * @property array<string, mixed>|null $career
+ * @property array<string, mixed>|null $compensation
+ * @property array<string, mixed>|null $settings
  * @property int $company_id
  * @property int|null $region_id
  * @property int|null $city_id
@@ -56,6 +76,7 @@ use Illuminate\Support\Carbon;
  * @property array<array-key, string>|null $social_links
  * @property list<string>|null $office_photos
  * @property list<string>|null $company_languages
+ * @property array<string, array<string, mixed>>|null $media_metadata
  * @property array<string, string>|null $media
  * @property array<string, mixed>|null $description_document
  * @property array<string, mixed>|null $history_document
@@ -85,12 +106,42 @@ class CompanyProfile extends Model
         'accessibility_info', 'products_services', 'careers_url',
     ];
 
+    public const array MANAGEMENT_NARRATIVES = [
+        'vision', 'values', 'team_description', 'management_style_description', 'employee_development_description',
+        'work_life_balance_description', 'inclusion_description', 'communication_description',
+        'career_development_description', 'compensation_description',
+    ];
+
+    public const array TRANSLATION_FIELDS = [
+        'tagline', 'short_description', 'description', 'mission', 'history', 'culture', 'work_conditions',
+        'benefits', 'development', 'hiring_process', 'products_services', ...self::MANAGEMENT_NARRATIVES,
+    ];
+
+    public const array VISIBILITY_SECTIONS = [
+        'employees_count', 'salary_policy', 'company_contact_details', 'individual_employee_contacts',
+        'headquarters_address', 'office_addresses', 'department_structure', 'public_team_members', 'certifications',
+        'media_gallery', 'hiring_process', 'company_statistics', 'business_information',
+    ];
+
+    public const array LEGAL_FIELDS = [
+        'registration_country_id', 'legal_form_id', 'parent_company_id', 'registration_date', 'license_expiration_date',
+        'tax_number', 'registration_authority', 'authorized_representative', 'registered_office', 'company_group_name',
+        'business_license_number', 'legal_postal_code',
+    ];
+
+    public const array MANAGEMENT_FIELDS = [
+        'short_name', 'tagline', 'company_type', 'ownership_type_id', 'profile_visibility',
+        'translations', 'privacy', 'work_modes', 'employment_types', 'workplace', 'career', 'compensation',
+        'settings', ...self::MANAGEMENT_NARRATIVES, ...self::LEGAL_FIELDS,
+    ];
+
     public const FIELDS = [
         'legal_name', 'registration_number', 'vat_number', 'country', 'country_code', 'region_id', 'city_id', 'legal_address', 'office_address',
         'industry', 'size', 'employee_count', 'founded_year', 'phone', 'email', 'social_links',
         'cover_url', 'office_photos', 'history', 'mission', 'culture', 'work_conditions',
         'benefits', 'development', 'hiring_process', 'short_description', 'industry_id', 'public_address',
         'postal_code', 'public_email', 'public_phone', 'linkedin_url', 'facebook_url', 'company_languages', ...self::PUBLIC_DETAIL_FIELDS,
+        ...self::MANAGEMENT_FIELDS,
     ];
 
     public const NARRATIVE_DOCUMENTS = [
@@ -106,8 +157,25 @@ class CompanyProfile extends Model
     {
         return [
             'social_links' => 'array', 'office_photos' => 'array', 'employee_count' => 'integer', 'founded_year' => 'integer',
+            'media_metadata' => 'array',
             'company_languages' => 'array', 'media' => 'array', 'industry_id' => 'integer',
             'office_latitude' => 'float', 'office_longitude' => 'float', 'demo_profile_seeded_at' => 'datetime',
+            'profile_visibility' => CompanyProfileVisibility::class,
+            'company_type' => CompanyType::class,
+            'ownership_type_id' => 'integer',
+            'registration_country_id' => 'integer',
+            'legal_form_id' => 'integer',
+            'parent_company_id' => 'integer',
+            'registration_date' => 'immutable_date:Y-m-d',
+            'license_expiration_date' => 'immutable_date:Y-m-d',
+            'translations' => 'array',
+            'privacy' => 'array',
+            'work_modes' => 'array',
+            'employment_types' => 'array',
+            'workplace' => 'array',
+            'career' => 'array',
+            'compensation' => 'array',
+            'settings' => 'array',
             'description_document' => 'array',
             'history_document' => 'array',
             'mission_document' => 'array',
@@ -117,6 +185,62 @@ class CompanyProfile extends Model
             'development_document' => 'array',
             'hiring_process_document' => 'array',
         ];
+    }
+
+    public function discloses(string $section): bool
+    {
+        return in_array($section, self::VISIBILITY_SECTIONS, true) && ($this->privacy[$section] ?? true);
+    }
+
+    /** @param Builder<self> $query */
+    public function scopeDisclosing(Builder $query, string $section): void
+    {
+        if (! in_array($section, self::VISIBILITY_SECTIONS, true)) {
+            $query->whereKey([]);
+
+            return;
+        }
+
+        $field = 'privacy->'.$section;
+        $query->where(fn (Builder $privacy) => $privacy->whereNull($field)->orWhere($field, true));
+    }
+
+    public function sizeGroup(): ?CompanySize
+    {
+        return CompanySize::forEmployees($this->employee_count) ?? CompanySize::tryFrom($this->size ?? '');
+    }
+
+    public function translated(string $field, string $locale, ?string $default = null): ?string
+    {
+        if (! in_array($field, self::TRANSLATION_FIELDS, true)) {
+            return $default;
+        }
+
+        return $this->translations[$locale][$field] ?? $default;
+    }
+
+    /** @return BelongsTo<ReferenceEntry, $this> */
+    public function ownershipType(): BelongsTo
+    {
+        return $this->belongsTo(ReferenceEntry::class, 'ownership_type_id')->where('kind', 'ownership_types');
+    }
+
+    /** @return BelongsTo<ReferenceEntry, $this> */
+    public function legalForm(): BelongsTo
+    {
+        return $this->belongsTo(ReferenceEntry::class, 'legal_form_id')->where('kind', 'legal_forms');
+    }
+
+    /** @return BelongsTo<Country, $this> */
+    public function registrationCountry(): BelongsTo
+    {
+        return $this->belongsTo(Country::class, 'registration_country_id');
+    }
+
+    /** @return BelongsTo<Company, $this> */
+    public function parentCompany(): BelongsTo
+    {
+        return $this->belongsTo(Company::class, 'parent_company_id');
     }
 
     /** @return BelongsTo<Company, $this> */

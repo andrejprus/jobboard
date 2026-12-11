@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { signIn, horizontalOverflow, selectInterfaceLanguage } from './helpers';
+import { flagAssetPattern, horizontalOverflow, openInterfaceLanguages, selectInterfaceLanguage, signIn } from './helpers';
 
 async function expectIconBesideText(control, labelSelector) {
     await expect(control).toBeVisible();
@@ -19,6 +19,22 @@ async function expectIconBesideText(control, labelSelector) {
         };
     }, labelSelector);
     expect(positions).toEqual({ beside: true, sameRow: true });
+}
+
+async function expectRightmostFlag(header, code) {
+    const trigger = header.getByTestId('interface-language');
+    const flag = trigger.locator('img');
+    await expect(trigger).toBeVisible();
+    await expect(flag).toHaveAttribute('src', flagAssetPattern(code));
+    await expect.poll(() => flag.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect(trigger.locator('svg')).toHaveCount(0);
+    await expect(trigger.locator('[lang]')).toHaveClass('sr-only');
+    const toolbar = await header.locator('.public-navigation-bar').boundingBox();
+    const button = await trigger.boundingBox();
+    expect(button.width).toBeGreaterThanOrEqual(44);
+    expect(button.height).toBeGreaterThanOrEqual(44);
+    expect(button.x + button.width).toBeCloseTo(toolbar.x + toolbar.width, 0);
+    return trigger;
 }
 
 test('icons stay beside the first line of labels in registration and the mobile cabinet', async ({ page }) => {
@@ -72,12 +88,19 @@ for (const [cabinet, account, routes] of [
 ]) {
     test(`${cabinet} workspace spans the window and aligns its content with the toolbar`, async ({ page }) => {
         await signIn(page, account, routes[0]);
+        const header = page.getByTestId('site-header');
+        await selectInterfaceLanguage(header.getByTestId('interface-language'), 'en');
+        await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
         for (const width of [1728, 390]) {
             await page.setViewportSize({ width, height: 900 });
             for (const route of routes) {
                 await page.goto(route);
                 await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
+                await expectRightmostFlag(header, 'gb');
+                if (width > 1000 && cabinet !== 'admin') {
+                    await expect(page.locator('.workspace-topbar .workspace-brand svg')).toBeVisible();
+                }
                 const sides = await page.evaluate(() => {
                     const rightEdge = (element) => element.getBoundingClientRect().right - parseFloat(getComputedStyle(element).paddingRight);
                     const bar = document.querySelector('.workspace-topbar');
@@ -157,6 +180,33 @@ test('public footer links reach help and published legal documents on a phone', 
     expect(await horizontalOverflow(page)).toBe(0);
 });
 
+test('guest header uses a local flag and native language names at desktop and mobile widths', async ({ page }) => {
+    await page.goto('/jobs');
+    const header = page.getByTestId('site-header');
+
+    for (const width of [1440, 320]) {
+        await page.setViewportSize({ width, height: 900 });
+        const trigger = await expectRightmostFlag(header, 'gb');
+        await expect(trigger).toHaveAccessibleName(/English/u);
+        await trigger.press('ArrowDown');
+        const menu = await openInterfaceLanguages(trigger);
+        const english = menu.getByRole('menuitemradio', { name: 'English', exact: true });
+        const lithuanian = menu.getByRole('menuitemradio', { name: 'Lietuvių', exact: true });
+        const polish = menu.getByRole('menuitemradio', { name: 'Polski', exact: true });
+        await expect(english).toHaveAttribute('aria-checked', 'true');
+        await expect(lithuanian.locator('img')).toHaveAttribute('src', flagAssetPattern('lt'));
+        await expect(polish.locator('img')).toHaveAttribute('src', flagAssetPattern('pl'));
+        await page.keyboard.press('Escape');
+        await expect(trigger).toBeFocused();
+        await selectInterfaceLanguage(trigger, 'lt');
+        await expect(page.locator('html')).toHaveAttribute('lang', 'lt');
+        await expectRightmostFlag(header, 'lt');
+        await selectInterfaceLanguage(trigger, 'en');
+        await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+        expect(await horizontalOverflow(page)).toBe(0);
+    }
+});
+
 test('employer can use the public account menu and open the company candidate search', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await signIn(page, 'employer', '/jobs');
@@ -167,6 +217,7 @@ test('employer can use the public account menu and open the company candidate se
     await account.press('ArrowDown');
     const menu = header.getByRole('menu');
     await expect(menu.getByRole('menuitem', { name: 'Profile settings' })).toBeFocused();
+    for (const action of await menu.getByRole('menuitem').all()) await expect(action.locator('svg')).toBeVisible();
     const audit = await new AxeBuilder({ page }).include('header')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(audit.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
@@ -196,9 +247,13 @@ for (const account of ['seeker', 'employer', 'admin']) {
         await selectInterfaceLanguage(header.getByTestId('interface-language'), 'ru');
         for (const width of [320, 390, 768, 1024, 1280, 1440]) {
             await page.setViewportSize({ width, height: 900 });
+            await expectRightmostFlag(header, 'ru');
             const menu = header.getByRole('button', { name: /./ }).and(header.locator('[aria-haspopup="dialog"]'));
             if (width < 1024) await expect(menu).toBeVisible();
-            else await expect(header.locator('.public-navigation-link').first()).toBeVisible();
+            else {
+                await expect(header.getByTestId('cabinet-link').locator('svg')).toBeVisible();
+                for (const link of await header.locator('.public-navigation-link').all()) await expect(link.locator('svg')).toBeVisible();
+            }
             const groups = await header.evaluate((element) => {
                 const bar = element.querySelector('.public-navigation-bar');
                 const centers = (controls) => [...controls].map((node) => node.getBoundingClientRect())
@@ -219,5 +274,10 @@ for (const account of ['seeker', 'employer', 'admin']) {
             }
             expect(await horizontalOverflow(page)).toBe(0);
         }
+        await page.setViewportSize({ width: 320, height: 900 });
+        await header.locator('[aria-haspopup="dialog"]').click();
+        const drawer = page.getByRole('dialog');
+        await expect(drawer.getByTestId('cabinet-link').locator('svg')).toBeVisible();
+        for (const link of await drawer.locator('.public-navigation-link').all()) await expect(link.locator('svg')).toBeVisible();
     });
 }

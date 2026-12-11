@@ -13,18 +13,30 @@ import { formatNumber } from '@/localization/format';
 import { useLanguageStore } from '@/stores/language';
 import type { PublicCompanyResponse } from '@/types/openapi.generated';
 
-const props = defineProps<{ company: PublicCompanyResponse['data']; website: string | null }>();
+type CompanyProfilePresentation = NonNullable<PublicCompanyResponse['data']['profile']> & {
+    tagline?: string | null;
+    size_group?: string | null;
+};
+const props = defineProps<{
+    company: Omit<PublicCompanyResponse['data'], 'profile' | 'sections'> & {
+        profile?: CompanyProfilePresentation | null;
+        sections?: { locations?: { is_headquarters: boolean; city?: string | null; region?: string | null; country?: string | null; country_code?: string | null }[] } | null;
+    };
+    website: string | null;
+}>();
 const emit = defineEmits<{ openJobs: [] }>();
 const language = useLanguageStore();
 const { text: t } = language;
 const profile = computed(() => props.company.profile);
+const headquarters = computed(() => props.company.sections?.locations?.find((office) => office.is_headquarters));
 const location = computed(() => {
-    const place = profile.value?.location;
+    const place = headquarters.value ?? profile.value?.location;
     return [...new Set([place?.city, place?.region, place?.country].filter(Boolean))].join(', ');
 });
-const size = computed(() => profile.value?.company_size
-    ? enumLabel(PublicEnumGroup.CompanySize, profile.value.company_size, t)
-    : profile.value?.size);
+const size = computed(() => {
+    const group = profile.value?.size_group ?? profile.value?.company_size;
+    return group ? enumLabel(PublicEnumGroup.CompanySize, group, t) : profile.value?.size;
+});
 const cover = computed(() => profile.value?.cover_url ? responsiveMedia(profile.value.cover_url, [320, 480, 768, 1024, 1440]) : null);
 const openings = computed(() => formatNumber(props.company.jobs_count, {}, language.current));
 </script>
@@ -41,11 +53,12 @@ const openings = computed(() => formatNumber(props.company.jobs_count, {}, langu
                             :label="t('company.public.verified')" icon="verification" />
                     </div>
                 </div>
+                <p v-if="profile?.tagline" class="text-body font-semibold text-strong wrap-anywhere">{{ profile.tagline }}</p>
                 <p v-if="profile?.short_description || company.description" class="line-clamp-3 max-w-prose text-body text-secondary wrap-anywhere">
                     {{ profile?.short_description || company.description }}
                 </p>
                 <p v-if="location" class="flex min-w-0 items-start gap-2 text-sm text-secondary wrap-anywhere">
-                    <UiCountryFlag :code="profile?.country_code"><UiIcon name="location" class="shrink-0" /></UiCountryFlag>
+                    <UiCountryFlag :code="headquarters?.country_code ?? profile?.country_code"><UiIcon name="location" class="shrink-0" /></UiCountryFlag>
                     <span>{{ location }}</span>
                 </p>
                 <div v-if="company.jobs_count || website" class="flex flex-wrap gap-2">

@@ -1115,6 +1115,21 @@
     "schema": null
   },
   {
+    "uri": "/api/v1/admin/companies/quality",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "audience.admin.companies.quality",
+    "module": "companies",
+    "handler": "App\\Http\\Controllers\\Companies\\Admin\\CompanyQualityController",
+    "requests": [],
+    "contracts": [
+      "App\\Http\\Resources\\Companies\\Admin\\CompanyQualityResource"
+    ],
+    "schema": "CompanyQualityResponse"
+  },
+  {
     "uri": "/api/v1/admin/companies/{company}",
     "methods": [
       "PATCH"
@@ -1127,6 +1142,7 @@
     ],
     "contracts": [
       "App\\Actions\\Companies\\ModerateCompany",
+      "App\\Actions\\Companies\\SetCompanyStatus",
       "App\\Actions\\Companies\\VerifyCompany",
       "App\\Http\\Resources\\Companies\\Admin\\CompanyAdminDetailResource",
       "App\\Queries\\Companies\\AdminCompanyCatalog"
@@ -1147,6 +1163,20 @@
       "App\\Http\\Resources\\Companies\\Admin\\CompanyAdminDetailResource",
       "App\\Queries\\Companies\\AdminCompanyCatalog"
     ],
+    "schema": null
+  },
+  {
+    "uri": "/api/v1/admin/companies/{company}/documents/{document}",
+    "methods": [
+      "POST"
+    ],
+    "name": "audience.admin.company-documents.download",
+    "module": "companies",
+    "handler": "App\\Http\\Controllers\\Companies\\Admin\\CompanyDocumentsController@download",
+    "requests": [
+      "App\\Http\\Requests\\Administration\\SensitiveAccessRequest"
+    ],
+    "contracts": [],
     "schema": null
   },
   {
@@ -3448,6 +3478,51 @@
     "schema": null
   },
   {
+    "uri": "/api/v1/candidate/company-searches",
+    "methods": [
+      "POST"
+    ],
+    "name": "audience.candidate.company-searches.store",
+    "module": "companies",
+    "handler": "App\\Http\\Controllers\\Companies\\Candidate\\CompanySearchController@store",
+    "requests": [
+      "App\\Http\\Requests\\Companies\\Public\\SaveCompanySearchRequest"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\SavedSearches\\Candidate\\SavedSearchResource"
+    ],
+    "schema": "SavedJobSearchResponse"
+  },
+  {
+    "uri": "/api/v1/candidate/company-searches",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "audience.candidate.company-searches.index",
+    "module": "companies",
+    "handler": "App\\Http\\Controllers\\Companies\\Candidate\\CompanySearchController@index",
+    "requests": [
+      "App\\Http\\Requests\\Support\\PageRequest"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\SavedSearches\\Candidate\\SavedSearchResource"
+    ],
+    "schema": "CandidateCompanySearchPage"
+  },
+  {
+    "uri": "/api/v1/candidate/company-searches/{id}",
+    "methods": [
+      "DELETE"
+    ],
+    "name": "audience.candidate.company-searches.delete",
+    "module": "companies",
+    "handler": "App\\Http\\Controllers\\Companies\\Candidate\\CompanySearchController@destroy",
+    "requests": [],
+    "contracts": [],
+    "schema": null
+  },
+  {
     "uri": "/api/v1/candidate/dashboard",
     "methods": [
       "GET",
@@ -5223,6 +5298,84 @@
     "schema": "EmployerCompanyResponse"
   },
   {
+    "uri": "/api/v1/employer/company/documents",
+    "methods": [
+      "POST"
+    ],
+    "name": "audience.employer.company.documents.store",
+    "module": "companies",
+    "handler": "App\\Http\\Controllers\\Companies\\Employer\\CompanyDocumentsController@store",
+    "requests": [
+      "App\\Http\\Requests\\Companies\\SaveCompanyDocumentRequest"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\Companies\\Employer\\CompanyManagedDocumentResource"
+    ],
+    "schema": "CompanyManagedDocumentResponse"
+  },
+  {
+    "uri": "/api/v1/employer/company/documents",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "audience.employer.company.documents.index",
+    "module": "companies",
+    "handler": "App\\Http\\Controllers\\Companies\\Employer\\CompanyDocumentsController@index",
+    "requests": [
+      "App\\Http\\Requests\\Companies\\CompanyDocumentsRequest"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\Companies\\Employer\\CompanyManagedDocumentResource"
+    ],
+    "schema": "CompanyDocumentPage"
+  },
+  {
+    "uri": "/api/v1/employer/company/documents/{document}",
+    "methods": [
+      "DELETE"
+    ],
+    "name": "audience.employer.company.documents.destroy",
+    "module": "companies",
+    "handler": "App\\Http\\Controllers\\Companies\\Employer\\CompanyDocumentsController@destroy",
+    "requests": [
+      "App\\Http\\Requests\\Companies\\CompanyDocumentsRequest"
+    ],
+    "contracts": [],
+    "schema": null
+  },
+  {
+    "uri": "/api/v1/employer/company/documents/{document}",
+    "methods": [
+      "PATCH"
+    ],
+    "name": "audience.employer.company.documents.update",
+    "module": "companies",
+    "handler": "App\\Http\\Controllers\\Companies\\Employer\\CompanyDocumentsController@update",
+    "requests": [
+      "App\\Http\\Requests\\Companies\\SaveCompanyDocumentRequest"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\Companies\\Employer\\CompanyManagedDocumentResource"
+    ],
+    "schema": "CompanyManagedDocumentResponse"
+  },
+  {
+    "uri": "/api/v1/employer/company/documents/{document}/download",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "audience.employer.company.documents.download",
+    "module": "companies",
+    "handler": "App\\Http\\Controllers\\Companies\\Employer\\CompanyDocumentsController@download",
+    "requests": [
+      "App\\Http\\Requests\\Companies\\CompanyDocumentsRequest"
+    ],
+    "contracts": [],
+    "schema": null
+  },
+  {
     "uri": "/api/v1/employer/company/media",
     "methods": [
       "POST"
@@ -5254,6 +5407,40 @@
       "App\\Actions\\Companies\\ManageCompanyMedia"
     ],
     "schema": null
+  },
+  {
+    "uri": "/api/v1/employer/company/media/{file}",
+    "methods": [
+      "PATCH"
+    ],
+    "name": "audience.employer.company.media.update",
+    "module": "companies",
+    "handler": "App\\Http\\Controllers\\Companies\\Employer\\CompanyMediaController@update",
+    "requests": [
+      "App\\Http\\Requests\\Companies\\CompanyMediaRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\Companies\\ManageCompanyMedia",
+      "App\\Http\\Resources\\Companies\\Employer\\CompanyMediaResource"
+    ],
+    "schema": "CompanyMediaResponse"
+  },
+  {
+    "uri": "/api/v1/employer/company/my-team-profile",
+    "methods": [
+      "PATCH"
+    ],
+    "name": "audience.employer.team.profile.update",
+    "module": "company-teams",
+    "handler": "App\\Http\\Controllers\\CompanyTeams\\Employer\\TeamController@updateOwnProfile",
+    "requests": [
+      "App\\Http\\Requests\\CompanyTeams\\UpdateOwnTeamProfileRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\CompanyTeams\\UpdateOwnTeamProfile",
+      "App\\Http\\Resources\\CompanyTeams\\OwnTeamProfileResource"
+    ],
+    "schema": "OwnCompanyTeamProfileResponse"
   },
   {
     "uri": "/api/v1/employer/dashboard",
@@ -6775,6 +6962,21 @@
       "App\\Queries\\Companies\\CompanyCatalog"
     ],
     "schema": "PublicCompanyDirectoryResponse"
+  },
+  {
+    "uri": "/api/v1/public/companies/{company}/documents/{document}",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "audience.public.company-documents.download",
+    "module": "companies",
+    "handler": "App\\Http\\Controllers\\Companies\\Public\\CompanyDocumentsController@download",
+    "requests": [],
+    "contracts": [
+      "App\\Queries\\Companies\\CompanyCatalog"
+    ],
+    "schema": null
   },
   {
     "uri": "/api/v1/public/companies/{slug}",

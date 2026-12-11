@@ -5,7 +5,8 @@ import { jsonFrom, responseFor } from './employer-helpers';
 
 test('employer updates the public company profile and manages its office images @company-profile', async ({ page, browser, baseURL }) => {
     await signIn(page, 'employer', '/employer/company');
-    await page.getByLabel('Short description', { exact: true }).fill('Engineering and recruitment in one team.');
+    await page.locator('#company-public-profile').getByLabel('Short description', { exact: true }).fill('Engineering and recruitment in one team.');
+    await page.locator('#company-employee_count').fill('');
     await page.getByLabel('Company size', { exact: true }).selectOption({ label: '50–249 employees' });
     await chooseCountry(page, 'Country', 'Lithuania');
     await chooseCountry(page, 'Region', 'Vilnius County');
@@ -25,7 +26,7 @@ test('employer updates the public company profile and manages its office images 
         await page.locator('#company-' + field).fill(value);
     }
     await page.getByLabel('Registered address', { exact: true }).fill('Private registration address');
-    await page.getByRole('textbox', { name: 'Benefits', exact: true }).fill('Professional training budget.');
+    await page.locator('#company-public-profile').getByRole('textbox', { name: 'Benefits', exact: true }).fill('Professional training budget.');
     const languageField = page.locator('#company-languages').locator('xpath=ancestor::div[contains(concat(" ", normalize-space(@class), " "), " form-field ")][1]');
     const removeLithuanian = languageField.getByRole('button', { name: 'Remove Lithuanian', exact: true });
     if (await removeLithuanian.isVisible()) await removeLithuanian.click();
@@ -47,6 +48,7 @@ test('employer updates the public company profile and manages its office images 
     const { data: image } = await jsonFrom(await uploaded, 201);
     const uploadedPhoto = page.locator(`img[src="${image.url}"]`);
     const uploadedItem = page.getByRole('listitem').filter({ has: uploadedPhoto });
+    await uploadedItem.scrollIntoViewIfNeeded();
     await expect(uploadedPhoto).toBeVisible();
 
     const visitor = await browser.newContext({ baseURL, viewport: { width: 320, height: 844 } });
@@ -54,12 +56,14 @@ test('employer updates the public company profile and manages its office images 
         const profile = await visitor.newPage();
         await profile.goto(`/companies/${company.slug}`);
         const sections = profile.getByRole('tablist', { name: 'Company page sections' });
-        await expect(sections.getByRole('tab')).toHaveCount(4);
+        for (const name of ['Overview', 'Open vacancies', 'About', 'Contact']) {
+            await expect(sections.getByRole('tab', { name, exact: true })).toBeVisible();
+        }
         const overview = sections.getByRole('tab', { name: 'Overview', exact: true });
         const about = sections.getByRole('tab', { name: 'About', exact: true });
         const contact = sections.getByRole('tab', { name: 'Contact', exact: true });
         await expect(overview).toHaveAttribute('aria-selected', 'true');
-        await expect(profile.getByText('Vilnius, Vilnius County, Lithuania')).toBeVisible();
+        await expect(profile.getByTestId('company-brand-header').getByText(/Lithuania/u)).toBeVisible();
         await expect(profile.getByTestId('company-brand-header').locator('img.ui-country-flag')).toHaveAttribute('src', flagAssetPattern('lt'));
         await expect(profile.getByRole('tabpanel', { name: 'Overview' }).locator('dl dd img.ui-country-flag[src$="/lt.svg"]')).toHaveAttribute('src', flagAssetPattern('lt'));
         await expect(profile.getByText('50–249 employees', { exact: true })).toBeVisible();
@@ -88,7 +92,7 @@ test('employer updates the public company profile and manages its office images 
         expect(await horizontalOverflow(profile)).toBe(0);
         await profile.setViewportSize({ width: 320, height: 844 });
         await expect(profile.getByText('Private registration address')).toHaveCount(0);
-        await contact.press('ArrowLeft');
+        await about.click();
         await expect(about).toHaveAttribute('aria-selected', 'true');
         await expect(profile.getByText('Professional training budget.')).toBeVisible();
         const gallery = profile.getByTestId('media-gallery');

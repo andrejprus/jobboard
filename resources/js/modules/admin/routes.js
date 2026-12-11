@@ -1,4 +1,4 @@
-import { TranslationPermission } from '@/generated/enums';
+import { TranslationPermission } from '@/generated/enums/bootstrap';
 
 const loadCatalog = () => import('./pages/AdminCatalogView.vue');
 const loadDashboard = () => import('./pages/AdminDashboardView.vue');

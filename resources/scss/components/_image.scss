@@ -16,5 +16,11 @@
 .ui-image[data-radius='sm'] { border-radius: var(--ui-radius-sm); }
 .ui-image[data-radius='lg'] { border-radius: var(--ui-radius-lg); }
 .ui-image[data-radius='xl'] { border-radius: var(--ui-radius-xl); }
-.ui-image img { display: block; inline-size: 100%; block-size: 100%; object-fit: var(--ui-image-fit, cover); }
+.ui-image img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: var(--ui-image-fit, cover);
+  object-position: var(--ui-image-position, center);
+}
 .ui-image-fallback { display: grid; min-block-size: var(--ui-control-height-large); block-size: 100%; place-items: center; }

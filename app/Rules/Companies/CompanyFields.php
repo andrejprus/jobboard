@@ -16,6 +16,9 @@ final class CompanyFields
 {
     private const ALIASES = [
         'website_url' => 'website',
+        'career_page_url' => 'careers_url',
+        'cover_image' => 'cover_url',
+        'summary' => 'short_description',
         'address' => 'office_address',
         'employees_count' => 'employee_count',
         'company_history' => 'history',
@@ -69,6 +72,7 @@ final class CompanyFields
         );
         $rules = [
             ...self::rules($create),
+            ...CompanyManagementRules::profile(),
             'short_description' => Fields::text(500)->nullable(),
             'legal_name' => Fields::text(250)->nullable(),
             ...CompanyJurisdiction::rules($country),

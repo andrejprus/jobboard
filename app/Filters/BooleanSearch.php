@@ -93,7 +93,18 @@ class BooleanSearch
      */
     public static function whereContains(Builder $query, string $column, string $term, string $boolean = 'and'): Builder
     {
-        return self::whereLiteralLike($query, $column, $term, $boolean, contains: true);
+        return self::whereLiteralLike($query, $column, $term, $boolean, leading: true, trailing: true);
+    }
+
+    /**
+     * @template T of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<T>  $query
+     * @return Builder<T>
+     */
+    public static function whereStartsWith(Builder $query, string $column, string $term, string $boolean = 'and'): Builder
+    {
+        return self::whereLiteralLike($query, $column, $term, $boolean, leading: false, trailing: true);
     }
 
     /**
@@ -104,7 +115,7 @@ class BooleanSearch
      */
     public static function whereCaseInsensitiveEquals(Builder $query, string $column, string $term, string $boolean = 'and'): Builder
     {
-        return self::whereLiteralLike($query, $column, $term, $boolean, contains: false);
+        return self::whereLiteralLike($query, $column, $term, $boolean, leading: false, trailing: false);
     }
 
     /**
@@ -113,10 +124,10 @@ class BooleanSearch
      * @param  Builder<T>  $query
      * @return Builder<T>
      */
-    private static function whereLiteralLike(Builder $query, string $column, string $term, string $boolean, bool $contains): Builder
+    private static function whereLiteralLike(Builder $query, string $column, string $term, string $boolean, bool $leading, bool $trailing): Builder
     {
         if (! str_contains($term, '%') && ! str_contains($term, '_')) {
-            return $query->whereLike($column, $contains ? '%'.$term.'%' : $term, boolean: $boolean);
+            return $query->whereLike($column, ($leading ? '%' : '').$term.($trailing ? '%' : ''), boolean: $boolean);
         }
 
         // Laravel compiles case-sensitive matching on SQLite. Bind its native
@@ -124,9 +135,9 @@ class BooleanSearch
         $pattern = strtr($term, ['[' => '[[]', ']' => '[]]', '*' => '[*]', '?' => '[?]']);
         $pattern = preg_replace_callback('/[A-Za-z]/', static fn (array $letter): string => '['.strtolower($letter[0]).strtoupper($letter[0]).']', $pattern);
 
-        return $query->where(static function (Builder $predicate) use ($column, $pattern, $contains): void {
+        return $query->where(static function (Builder $predicate) use ($column, $pattern, $leading, $trailing): void {
             $predicate->whereLike($column, '', caseSensitive: true);
-            $predicate->setBindings([$contains ? '*'.$pattern.'*' : $pattern]);
+            $predicate->setBindings([($leading ? '*' : '').$pattern.($trailing ? '*' : '')]);
         }, boolean: $boolean);
     }
 
@@ -142,22 +153,23 @@ class BooleanSearch
             return;
         }
 
-        $variants = $terms;
-        foreach ($terms as $term) {
-            if (preg_match('/[^\x00-\x7f]/u', $term)) {
-                $variants[] = mb_strtolower($term);
-                $variants[] = mb_strtoupper($term);
-                $variants[] = mb_convert_case($term, MB_CASE_TITLE);
-                $variants[] = mb_strtoupper(mb_substr($term, 0, 1)).mb_strtolower(mb_substr($term, 1));
-            }
-        }
+        $variants = array_unique(array_merge(...array_map(self::caseVariants(...), $terms)));
 
         $query->where(function (Builder $matches) use ($columns, $variants): void {
-            foreach (array_unique($variants) as $variant) {
+            foreach ($variants as $variant) {
                 foreach ($columns as $column) {
                     self::whereContains($matches, $column, $variant, 'or');
                 }
             }
         }, boolean: $boolean);
+    }
+
+    /** @return list<string> */
+    public static function caseVariants(string $term): array
+    {
+        return preg_match('/[^\x00-\x7f]/u', $term) ? array_values(array_unique([
+            $term, mb_strtolower($term), mb_strtoupper($term), mb_convert_case($term, MB_CASE_TITLE),
+            mb_strtoupper(mb_substr($term, 0, 1)).mb_strtolower(mb_substr($term, 1)),
+        ])) : [$term];
     }
 }

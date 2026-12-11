@@ -1002,6 +1002,12 @@
     "routes": []
   },
   {
+    "path": "resources/js/modules/admin/components/CompanyQualityPanel.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
     "path": "resources/js/modules/admin/components/FaqQuestionsEditor.vue",
     "kind": "Модульный",
     "typed": true,
@@ -1431,6 +1437,102 @@
   },
   {
     "path": "resources/js/modules/companies/components/TeamActivityPanels.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/documents/CompanyDocuments.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/manager/CompanyManagerFields.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/manager/CompanyManagerRows.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/manager/CompanyProfileManager.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/manager/CompanyTeamProfile.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/public/CompanyAdvancedFilters.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/public/CompanyCatalogPanel.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/public/CompanyCertificationsPanel.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/public/CompanyDocumentsPanel.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/public/CompanyLocationsPanel.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/public/CompanyPublicBranch.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/public/CompanyPublicTeam.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/public/CompanyPublicTree.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/public/CompanyReferenceMultiFilter.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/public/CompanySavedSearches.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/public/CompanyWorkPolicies.vue",
     "kind": "Модульный",
     "typed": false,
     "routes": []

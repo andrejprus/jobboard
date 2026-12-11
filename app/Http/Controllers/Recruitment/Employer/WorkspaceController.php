@@ -48,7 +48,7 @@ final class WorkspaceController
 
         $editable = CompanyAccess::hasAbility($request->user(), $company, CompanyAccess::COMPANY_MANAGE);
 
-        return new WorkspaceCompanyResource($workspace->companyProfile($company), $editable);
+        return new WorkspaceCompanyResource($workspace->companyProfile($company, $editable, $request->user()), $editable);
     }
 
     public function updateCompany(CompanyProfileRequest $request, UpdateWorkspaceCompany $update, WorkspaceQuery $workspace): WorkspaceCompanyResource
@@ -56,7 +56,7 @@ final class WorkspaceController
         $scope = $request->scope();
         $company = $update->handle($scope, $request->profileData());
 
-        return new WorkspaceCompanyResource($workspace->companyProfile($company), $scope->can(CompanyAccess::COMPANY_MANAGE));
+        return new WorkspaceCompanyResource($workspace->companyProfile($company, true, $scope->actor), true);
     }
 
     public function settings(Request $request, AccountSettings $settings): EmployerSettingsResource

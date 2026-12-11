@@ -8,6 +8,7 @@ use App\Models\Companies\CompanyProfile;
 use App\Services\Companies\CompanyMedia;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 
 /**
@@ -25,7 +26,7 @@ class CompanyWorkspaceResource extends JsonResource
     public function toArray(Request $request): array
     {
         $fields = [...CompanyProfile::FIELDS, ...CompanyProfile::NARRATIVE_DOCUMENTS];
-        $profile = $this->profile?->only($fields) ?? [];
+        $profile = $this->profile === null ? [] : Arr::only($this->profile->attributesToArray(), $fields);
 
         return [
             ...$this->resource->only(['id', 'name', 'slug', 'description', 'logo', 'website']),
@@ -35,6 +36,7 @@ class CompanyWorkspaceResource extends JsonResource
             'media' => $this->profile === null ? [] : CompanyMedia::assets($this->resource, $this->profile),
             'profile' => [...array_replace(array_fill_keys($fields, null), $profile),
                 'company_size' => CompanySize::code($this->profile?->size),
+                'size_group' => $this->profile?->sizeGroup()?->value,
             ],
         ];
     }

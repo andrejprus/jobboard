@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\JobCategories;
 
+use App\Models\Geography\Country;
 use App\Models\Skills\SkillSynonym;
 use App\Rules\Fields;
 use App\Services\ContentManagement\RichTextDocument;
@@ -31,6 +32,9 @@ abstract class SaveReferenceRequest extends FormRequest
             'description_document' => FluentRule::array(['type', 'content'])->nullable(),
             'sort_order' => FluentRule::integer()->sometimes()->min(0)->max(100000),
             'parent_id' => Fields::id()->nullable(),
+            'country_id' => $this->route('kind') === 'legal_forms'
+                ? Fields::id()->required()->exists(Country::class, 'id')
+                : FluentRule::field()->rule('missing'),
             'active' => FluentRule::boolean()->sometimes(),
             'icon_code' => ReferenceCatalog::supportsIcons($this->route('kind'))
                 ? FluentRule::string()->sometimes()->nullable()->max(120)->rule(static function (string $attribute, mixed $value, Closure $fail): void {

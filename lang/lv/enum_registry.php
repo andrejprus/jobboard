@@ -3,6 +3,7 @@
 return [
     'discovery_help' => 'Uzskaitīt tulkojumu grupas un tehniskos izņēmumus',
     'technical' => [
+        'saved_search_kind' => 'Saglabāto meklējumu kopu iekšējie identifikatori.',
         'occupation_link_kind' => 'Iekšējās saites starp profesijām, klasifikācijām un uzziņu ierakstiem.',
         'recruitment_notification_source' => 'Iekšējie identifikatori atlases paziņojumu avotu apvienošanai.',
         'reference_kind' => 'Tehniskie uzziņu katalogu veidu kodi.',

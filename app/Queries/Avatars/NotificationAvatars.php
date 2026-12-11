@@ -3,13 +3,18 @@
 namespace App\Queries\Avatars;
 
 use App\Models\Companies\Company;
+use App\Models\Notifications\RecruitmentActivity;
 use App\Models\Users\User;
 use App\Services\Avatars\AvatarUrls;
 use Illuminate\Support\Collection;
 
 final class NotificationAvatars
 {
-    /** @param Collection<int, \stdClass> $entries */
+    /**
+     * @template TEntry of RecruitmentActivity|\stdClass
+     *
+     * @param  Collection<int, TEntry>  $entries
+     */
     public function attach(Collection $entries, User $viewer, Company $company): void
     {
         $ids = $entries->pluck('avatar_actor_id')->filter()->unique()->all();

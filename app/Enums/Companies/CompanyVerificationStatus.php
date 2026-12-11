@@ -4,6 +4,10 @@ namespace App\Enums\Companies;
 
 enum CompanyVerificationStatus: string
 {
+    case Unverified = 'unverified';
+    case UnderReview = 'under_review';
+    case AdditionalInformationRequired = 'additional_information_required';
+    case Revoked = 'revoked';
     case Pending = 'pending';
     case DocumentsRequested = 'documents_requested';
     case Verified = 'verified';

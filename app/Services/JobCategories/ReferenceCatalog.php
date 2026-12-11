@@ -27,6 +27,9 @@ final class ReferenceCatalog
         'countries', 'regions', 'cities', 'currencies', 'languages', 'language_levels',
         'education_levels', 'experience_levels', 'employment_types', 'work_formats', 'contract_types',
         'benefits', 'application_statuses', 'rejection_reasons', 'certifications',
+        'benefit_categories', 'technology_categories', 'technologies', 'technology_specializations',
+        'legal_forms', 'business_models', 'ownership_types', 'culture_attributes', 'workplace_facilities',
+        'social_platforms', 'department_templates', 'hiring_stage_templates', 'company_certification_types',
     ];
 
     public const READ_ONLY_KINDS = ['countries', 'regions', 'cities', 'skill_synonyms', 'application_statuses'];
@@ -36,6 +39,21 @@ final class ReferenceCatalog
         'subcategories' => 'tabler:sitemap',
         'professions' => 'tabler:briefcase',
         'positions' => 'tabler:id-badge-2',
+        'industries' => 'tabler:building-factory-2',
+        'benefits' => 'tabler:gift',
+        'benefit_categories' => 'tabler:gift',
+        'technology_categories' => 'tabler:tools',
+        'technologies' => 'tabler:tools',
+        'technology_specializations' => 'tabler:tool',
+        'legal_forms' => 'tabler:building-bank',
+        'business_models' => 'tabler:briefcase',
+        'ownership_types' => 'tabler:building',
+        'culture_attributes' => 'tabler:users-group',
+        'workplace_facilities' => 'tabler:armchair',
+        'social_platforms' => 'tabler:world',
+        'department_templates' => 'tabler:sitemap',
+        'hiring_stage_templates' => 'tabler:list-check',
+        'company_certification_types' => 'tabler:certificate',
     ];
 
     public const ICON_COLUMNS = [
@@ -74,9 +92,13 @@ final class ReferenceCatalog
         }
 
         return ReferenceEntry::query()->with('parent.parent.parent')
+            ->when($kind === 'industries', fn (Builder $industries) => $industries
+                ->withExists(['sourceRecords as follows_economic_classification' => fn (Builder $source) => $source->where('source', 'nace-2-1')])
+                ->orderBy('follows_economic_classification'))
             ->when($occupationParent === null, fn (Builder $entries) => $entries->where('kind', $kind),
                 fn (Builder $entries) => $entries->specializesOccupation($occupationParent))
-            ->when(! $includeInactive, fn (Builder $entries) => $entries->where('active', true)->withoutInactiveAncestors())
+            ->when(! $includeInactive, fn (Builder $entries) => $entries->where('active', true)->withoutInactiveAncestors()
+                ->when($kind === 'legal_forms', fn (Builder $legal) => $legal->whereRelation('country', 'is_active', true)))
             ->orderBy('sort_order')->orderBy('name')->orderBy('id');
     }
 
@@ -106,6 +128,7 @@ final class ReferenceCatalog
             'created_at' => $entry->getRawOriginal('created_at'),
             'updated_at' => $reference?->getRawOriginal('updated_at') ?? $entry->getRawOriginal('updated_at'),
             'parent_id' => $occupationParent ?? $reference?->parent_id,
+            'country_id' => $reference?->country_id,
             'parent_kind' => $occupationParent === null ? $parent?->kind : 'professions',
             'parent_name' => $parent?->name,
             'icon_code' => $reference?->icon_code,
@@ -251,6 +274,9 @@ final class ReferenceCatalog
             'active' => $data['active'] ?? $record?->active ?? true,
             'updated_at' => now(),
         ];
+        if ($kind === 'legal_forms') {
+            $attributes['country_id'] = $data['country_id'] ?? $record?->country_id;
+        }
         if (array_key_exists('description_document', $data)) {
             $attributes['description_document'] = $data['description_document'] === null ? null
                 : json_encode($data['description_document'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
@@ -314,6 +340,10 @@ final class ReferenceCatalog
     private function validateParent(string $kind, ?int $parent, ?int $entry): void
     {
         if ($parent === null) {
+            if (in_array($kind, ['technologies', 'technology_specializations'], true)) {
+                throw ValidationException::withMessages(['parent_id' => [__('jobboard_validation.reference_parent')]]);
+            }
+
             return;
         }
 
@@ -322,6 +352,9 @@ final class ReferenceCatalog
             'professions' => ['categories', 'subcategories'],
             'positions' => ['categories', 'subcategories', 'professions'],
             'industries' => ['industries'],
+            'benefits' => ['benefit_categories'],
+            'technologies' => ['technology_categories'],
+            'technology_specializations' => ['technologies'],
             default => [],
         };
 

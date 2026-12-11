@@ -95,7 +95,9 @@ function isNavigationActive(path, item) {
     </template>
     <template #toolbar>
       <RouterLink v-slot="{ href, navigate }" :to="companyRoute('/employer')" custom>
-        <a :href="href" class="employer-topbar__brand workspace-brand hidden sm:block" @click="navigate">{{ copy.layout.brand }}</a>
+        <a :href="href" class="employer-topbar__brand workspace-brand hidden items-center gap-2 sm:inline-flex" @click="navigate">
+          <UiIcon name="jobs" size="navigation" /><span>{{ copy.layout.brand }}</span>
+        </a>
       </RouterLink>
       <div class="employer-topbar__company min-w-0 truncate px-2 text-sm sm:px-0" data-slot="company-name">
         <slot name="company-name">
@@ -126,7 +128,7 @@ function isNavigationActive(path, item) {
         </RouterLink>
 
         <WorkspaceAccountMenu audience="employer" :labels="copy.layout"
-          :settings="shortcuts.account ? companyRoute(shortcuts.account.to) : undefined" />
+          :settings="shortcuts.account ? companyRoute(shortcuts.account.to) : undefined" :settings-icon="shortcuts.account?.icon" />
       </div>
     </template>
     <template #sidebar="{ collapsed }">

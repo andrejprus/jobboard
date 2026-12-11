@@ -31,6 +31,7 @@ return [
         'rejections' => 'Rejections',
         'time_to_hire_days' => 'Time to hire (days)',
         'time_to_fill_days' => 'Time to fill (days)',
+        'application_response_rate' => 'Applications with a response (%)',
         'response_hours' => 'Time to first response (hours)',
         'application_conversion_rate' => 'Views to application (%)',
         'interview_conversion_rate' => 'Interview conversion (%)',

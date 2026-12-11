@@ -31,6 +31,7 @@ return [
         'rejections' => 'Odrzucone aplikacje',
         'time_to_hire_days' => 'Czas do zatrudnienia (dni)',
         'time_to_fill_days' => 'Czas do obsadzenia stanowiska (dni)',
+        'application_response_rate' => 'Zgłoszenia z odpowiedzią (%)',
         'response_hours' => 'Czas do pierwszej odpowiedzi (godz.)',
         'application_conversion_rate' => 'Wyświetlenia zakończone aplikacją (%)',
         'interview_conversion_rate' => 'Aplikacje zakończone rozmową (%)',

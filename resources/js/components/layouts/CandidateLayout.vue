@@ -38,10 +38,14 @@ watch(() => route.fullPath, () => hideMore());
 <template>
   <WorkspaceLayout audience="candidate" :labels="copy.layout">
     <template #toolbar>
-      <RouterLink to="/candidate" class="workspace-brand min-w-0 wrap-anywhere">{{ language.text('navigation.workspace.candidate', copy.layout.brand) }}</RouterLink>
+      <RouterLink to="/candidate" class="workspace-brand flex min-w-0 items-center gap-2">
+        <UiIcon name="candidate" size="navigation" /><span class="min-w-0 wrap-anywhere">{{ language.text('navigation.workspace.candidate', copy.layout.brand) }}</span>
+      </RouterLink>
       <div class="ms-auto flex shrink-0 items-center gap-1">
         <div ref="mobileCommandTarget" class="md:hidden"></div>
-        <RouterLink to="/" class="workspace-action hidden rounded-md px-3 py-2 text-sm sm:inline-flex" data-test="back-to-site">{{ language.text('navigation.backToSite', copy.layout.backToSite) }}</RouterLink>
+        <RouterLink to="/" class="workspace-action hidden items-center gap-2 rounded-md px-3 py-2 text-sm sm:inline-flex" data-test="back-to-site">
+          <UiIcon name="home" size="navigation" /><span>{{ language.text('navigation.backToSite', copy.layout.backToSite) }}</span>
+        </RouterLink>
         <RouterLink v-if="shortcuts.messages" :to="shortcuts.messages.to"
           :aria-label="language.text('navigation.unreadMessages', undefined, { count: indicators.messages.value })"
           class="workspace-action relative hidden min-h-9 items-center rounded-md px-2 hover:bg-surface-muted sm:inline-flex">

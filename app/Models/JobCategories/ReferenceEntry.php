@@ -4,6 +4,7 @@ namespace App\Models\JobCategories;
 
 use App\Enums\JobCategories\OccupationLinkKind;
 use App\Enums\JobCategories\ReferenceKind;
+use App\Models\Geography\Country;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
 use App\Support\Settings\ReferenceSearchTerms;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
+/** @property int|null $country_id */
 final class ReferenceEntry extends Model
 {
     protected $fillable = ['default_icon_code'];
@@ -54,6 +56,12 @@ final class ReferenceEntry extends Model
     public function parent(): BelongsTo
     {
         return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    /** @return BelongsTo<Country, $this> */
+    public function country(): BelongsTo
+    {
+        return $this->belongsTo(Country::class);
     }
 
     /** @return HasMany<self, $this> */

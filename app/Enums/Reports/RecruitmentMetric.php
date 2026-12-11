@@ -19,6 +19,7 @@ enum RecruitmentMetric: string
     case TimeToHireDays = 'time_to_hire_days';
     case TimeToFillDays = 'time_to_fill_days';
     case ResponseHours = 'response_hours';
+    case ApplicationResponseRate = 'application_response_rate';
     case ApplicationConversionRate = 'application_conversion_rate';
     case InterviewConversionRate = 'interview_conversion_rate';
     case OfferAcceptanceRate = 'offer_acceptance_rate';

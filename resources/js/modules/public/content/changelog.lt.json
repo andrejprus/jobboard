@@ -38,6 +38,21 @@
             ],
             "website": [
                 {
+                    "id": "header-language-flag-and-account-icons",
+                    "icon": "languages",
+                    "text": "Viršutinės juostos dešiniajame krašte rodoma pasirinktos kalbos vėliavėlė. Paspaudę ją matysite vėliavėles ir kalbų pavadinimus jų pačių kalbomis. Prisijungus meniu nuorodas lengviau atpažinti pagal piktogramas."
+                },
+                {
+                    "id": "company-directory-employer-branding",
+                    "icon": "filters",
+                    "text": "Įmonių kataloge galite ieškoti darbdavių pagal biurų vietoves, veiklos sritis, naudojamas technologijas, darbuotojų naudas ir darbo sąlygas. Prisijungę išsaugokite pasirinktus filtrus."
+                },
+                {
+                    "id": "company-public-details-and-documents",
+                    "icon": "companies",
+                    "text": "Viešame įmonės profilyje rodomi darbdavio paskelbti biurai, darbo sąlygos, komanda ir dokumentai. Atverkite įmonę ir pasirinkite reikiamą skiltį."
+                },
+                {
                     "id": "company-contacts-office-map",
                     "icon": "map",
                     "text": "Įmonės kontaktų skiltyje rasite biuro adresą, darbo laiką, atvykimo ir prieinamumo informaciją. Žemėlapis įkeliamas iš svetainės. Nuoroda po juo atveria pasirinktą vietą „OpenStreetMap“."
@@ -160,6 +175,16 @@
             ],
             "maintenance": [
                 {
+                    "id": "project-report-in-main-guide",
+                    "icon": "documents",
+                    "text": "Įmonių katalogo atnaujinimo ataskaita perkelta į pagrindinį projekto vadovą. Ten pateikti bandymų rezultatai ir dar neįgyvendinti darbai."
+                },
+                {
+                    "id": "employer-demonstration-directory-seeds",
+                    "icon": "seed",
+                    "text": "Demonstracinėje aplinkoje parengtos įvairių sričių įmonės su biurais, nuotraukomis, dokumentais ir skelbimais. Suvestinės skaičiuojamos iš bandymų aplinkoje sukurtų atrankos duomenų."
+                },
+                {
                     "id": "local-company-profile-examples",
                     "icon": "seed",
                     "text": "Vietinėje svetainėje papildyti bandomųjų įmonių profiliai. Atverkite įmonę kataloge ir pasirinkite kontaktų skiltį, kad pamatytumėte užpildytą pavyzdį."
@@ -259,6 +284,21 @@
             ],
             "employers": [
                 {
+                    "id": "employer-company-profile-and-privacy",
+                    "icon": "admin",
+                    "text": "Įmonės paskyroje dabar galite redaguoti biurus, padalinius, darbo sąlygas, įmonės kultūrą ir atrankos etapus. Pasirinkite, kuriuos duomenis rodyti viešame profilyje."
+                },
+                {
+                    "id": "company-office-and-vacancy-defaults",
+                    "icon": "location",
+                    "text": "Kurdami darbo skelbimą galite pasirinkti aktyvų įmonės biurą. Įmonės nustatymuose pasirinktos pradinės reikšmės užpildo naują skelbimą."
+                },
+                {
+                    "id": "company-documents-and-team-privacy",
+                    "icon": "documents",
+                    "text": "Įmonės dokumentams galima pasirinkti prieigos teises. Komandos narys pats sprendžia, ar paviešinti savo darbo kontaktus."
+                },
+                {
                     "id": "edit-company-public-office-details",
                     "icon": "address-book",
                     "text": "Įmonės profilyje galite paskelbti produktus ir paslaugas, karjeros puslapį, biuro koordinates ir informaciją lankytojams. Išsaugoję atverkite įmonės viešąjį profilį."
@@ -267,6 +307,13 @@
                     "id": "employer-recruitment-labels-detail",
                     "icon": "interview",
                     "text": "Pokalbių formatai, užduočių būsenos ir atrankos specialisto vaidmuo darbdavio paskyroje dabar rodomi pasirinkta sąsajos kalba."
+                }
+            ],
+            "administrators": [
+                {
+                    "id": "company-reference-management-and-quality",
+                    "icon": "audit",
+                    "text": "Administravimo skiltyje galima tvarkyti įmonių žinynus, peržiūrėti įmonių duomenų kokybę ir keisti veiklos būseną. Verifikacijos būsena rodoma atskirai."
                 }
             ]
         }

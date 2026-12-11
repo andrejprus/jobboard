@@ -640,6 +640,44 @@ class JobFormWorkflowTest extends TestCase
             ->assertJsonPath('data.form.description.content.0.content.0.marks.1.attrs', ['href' => 'https://example.test/jobs']);
     }
 
+    public function test_new_vacancy_defaults_and_saved_office_are_scoped_to_the_active_company(): void
+    {
+        $owner = $this->employer();
+        $company = $owner->company()->firstOrFail();
+        $office = $company->offices()->create([
+            'name' => 'Primary office', 'location_type' => 'headquarters', 'is_public' => false, 'is_active' => true,
+            'street' => 'Private office address',
+        ]);
+        $external = $this->employer()->company()->firstOrFail()->offices()->create([
+            'name' => 'Other employer office', 'location_type' => 'branch', 'is_public' => true, 'is_active' => true,
+        ]);
+        $company->publicProfile()->updateOrCreate([], ['settings' => [
+            'default_job_location' => $office->id, 'default_work_mode' => 'remote',
+            'default_currency' => 'EUR', 'default_job_publication_duration' => 28,
+        ]]);
+        Sanctum::actingAs($owner);
+        $api = '/api/v1/employer/job-form';
+        $this->getJson($api.'/options')->assertOk()->assertJsonPath('data.company_defaults.company_office_id', $office->id)
+            ->assertJsonPath('data.company_defaults.work_format', 'remote')->assertJsonPath('data.company_offices.0.location', null)
+            ->assertJsonCount(1, 'data.company_offices')->assertDontSee('Private office address');
+
+        $this->postJson($api.'/drafts', ['form' => [...$this->complete(), 'company_office_id' => $external->id]])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.company_office_id');
+
+        $draft = $this->postJson($api.'/drafts', ['form' => [...$this->complete(), 'company_office_id' => $office->id]])->assertCreated();
+        $this->patchJson($api.'/drafts/'.$draft->json('data.id'), [
+            'revision' => $draft->json('data.revision'), 'form' => ['company_office_id' => $external->id],
+        ])->assertUnprocessable()->assertJsonValidationErrors('form.company_office_id');
+        $office->update(['is_active' => false]);
+        $this->postJson($api.'/drafts/'.$draft->json('data.id').'/publish', ['revision' => $draft->json('data.revision')])
+            ->assertUnprocessable()->assertJsonValidationErrors('form.company_office_id');
+        $office->update(['is_active' => true]);
+        $published = $this->postJson($api.'/drafts/'.$draft->json('data.id').'/publish', ['revision' => $draft->json('data.revision')])->assertOk();
+        $job = JobListing::query()->findOrFail($published->json('data.published_job.id'));
+        $this->assertSame($office->id, $job->company_office_id);
+        $this->getJson($api.'/jobs/'.$job->id)->assertOk()->assertJsonPath('data.form.company_office_id', $office->id);
+    }
+
     private function complete(): array
     {
         return [

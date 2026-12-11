@@ -21,6 +21,7 @@ final class SystemSeeder extends Seeder
                 SystemReferencesSeeder::class,
             ]);
             $this->callWith(GeographySeeder::class, ['missingOnly' => true]);
+            $this->call([CompanyIndustryClassificationSeeder::class, CompanyReferencesSeeder::class]);
         }, attempts: 5);
         $this->call(SystemImagesSeeder::class);
     }

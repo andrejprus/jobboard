@@ -3,6 +3,7 @@
 namespace App\Services\CompanyTeams;
 
 use App\Data\CompanyTeams\TeamMemberData;
+use App\Enums\CompanyTeams\CompanyMembershipStatus;
 use App\Enums\CompanyTeams\CompanyPermission;
 use App\Enums\CompanyTeams\TeamMemberRole;
 use App\Models\Companies\Company;
@@ -15,7 +16,7 @@ use Illuminate\Validation\ValidationException;
 
 final class TeamMemberWrites
 {
-    private const FIELDS = ['role', 'position', 'department_id', 'permissions', 'active'];
+    private const FIELDS = ['role', 'position', 'department_id', 'permissions', 'active', 'location_id', 'membership_status', 'is_public_contact'];
 
     /** @return array{User, Company} */
     public function authorize(User $actor, Company $selection): array
@@ -51,6 +52,10 @@ final class TeamMemberWrites
         if ($department !== null && ! JobFormDepartment::query()->where(['id' => $department, 'company_id' => $company->id])->exists()) {
             throw ValidationException::withMessages(['department_id' => __('recruitment_validation.team.department')]);
         }
+        $office = $changes->attributes['location_id'] ?? null;
+        if ($office !== null && ! $company->offices()->whereKey($office)->where('is_active', true)->exists()) {
+            throw ValidationException::withMessages(['location_id' => __('recruitment_validation.team.department')]);
+        }
     }
 
     public function persist(User $actor, Company $company, CompanyMember $member, TeamMemberRole $role, TeamMemberData $changes, ?User $participant = null): CompanyMember
@@ -58,7 +63,19 @@ final class TeamMemberWrites
         $this->validate($actor, $company, $role, $changes);
         $created = ! $member->exists;
         $before = $this->auditValues($member);
-        $attributes = Arr::only($changes->attributes, ['position', 'department_id', 'permissions', 'active']);
+        $attributes = Arr::only($changes->attributes, ['position', 'department_id', 'permissions', 'active', 'location_id', 'membership_status']);
+        if (isset($attributes['membership_status'])) {
+            $state = CompanyMembershipStatus::from($attributes['membership_status']);
+            $attributes['active'] = $state === CompanyMembershipStatus::Active;
+        } elseif (isset($attributes['active'])) {
+            $state = $attributes['active'] ? CompanyMembershipStatus::Active : CompanyMembershipStatus::Inactive;
+        }
+        if (isset($state)) {
+            $attributes['membership_status'] = $state;
+        }
+        if (array_key_exists('is_public_contact', $changes->attributes)) {
+            $member->forceFill(['is_public_contact' => false]);
+        }
         if (isset($attributes['permissions'])) {
             $attributes['permissions'] = array_map(CompanyPermission::from(...), $attributes['permissions']);
         }
@@ -85,6 +102,7 @@ final class TeamMemberWrites
         return [
             ...$member->only(self::FIELDS),
             'role' => $member->role?->value,
+            'membership_status' => $member->status()->value,
             'permissions' => $member->permissions?->map(fn (CompanyPermission $permission) => $permission->value)->all(),
         ];
     }

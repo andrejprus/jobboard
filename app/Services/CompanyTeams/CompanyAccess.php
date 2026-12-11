@@ -47,6 +47,11 @@ final class CompanyAccess
     public const OFFERS_APPROVE = CompanyPermission::OffersApprove->value;
 
     private const ROLE_ABILITIES = [
+        TeamMemberRole::Director->value => [
+            CompanyPermission::JobsView, CompanyPermission::JobsManage, CompanyPermission::ApplicationsView,
+            CompanyPermission::AnalyticsView, CompanyPermission::OffersView, CompanyPermission::OffersApprove,
+        ],
+        TeamMemberRole::Analyst->value => [CompanyPermission::JobsView, CompanyPermission::AnalyticsView],
         TeamMemberRole::HrManager->value => [
             CompanyPermission::JobsView, CompanyPermission::JobsManage, CompanyPermission::ApplicationsView, CompanyPermission::ApplicationsManage,
             CompanyPermission::CandidatesSearch, CompanyPermission::AnalyticsView, CompanyPermission::InterviewsManage, CompanyPermission::NotesView,
@@ -86,7 +91,7 @@ final class CompanyAccess
     /** @return Builder<CompanyMember> */
     public static function activeMemberships(User $user): Builder
     {
-        return CompanyMember::query()->where('user_id', $user->id)->where('active', true)
+        return CompanyMember::query()->where('user_id', $user->id)->enabled()
             ->whereIn('role', TeamMemberRole::delegable())
             ->when(! $user->isEmployer() || $user->isBlocked(), fn (Builder $query) => $query->whereKey([]));
     }
@@ -119,7 +124,7 @@ final class CompanyAccess
 
         $members = self::forAbility(
             CompanyMember::query()->select('id')->whereColumn('user_id', $users->getModel()->getQualifiedKeyName())
-                ->where('company_id', $company->id)->where('active', true),
+                ->where('company_id', $company->id)->enabled(),
             $ability, $jobId, restrictAssignments: $jobId !== null,
         );
 
@@ -163,6 +168,7 @@ final class CompanyAccess
         return self::defaultCompany($user)->value('id');
     }
 
+    /** @return Builder<Company> */
     private static function defaultCompany(User $user): Builder
     {
         return self::companies($user)
@@ -222,7 +228,7 @@ final class CompanyAccess
             return true;
         }
 
-        return $jobId !== null && self::memberJobs($member?->id)->whereKey($jobId)->exists();
+        return $jobId !== null && self::memberJobs($member->id)->whereKey($jobId)->exists();
     }
 
     /** @return Builder<JobListing> */

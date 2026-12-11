@@ -1,0 +1,129 @@
+<?php
+
+namespace Database\Seeders\Support;
+
+use App\Enums\Applications\ApplicationStatus;
+use App\Enums\Interviews\InterviewFormat;
+use App\Enums\Interviews\InterviewStatus;
+use App\Enums\JobOffers\OfferStatus;
+use App\Models\Applications\Application;
+use App\Models\Companies\Company;
+use App\Models\Geography\City;
+use App\Models\Interviews\RecruitmentInterview;
+use App\Models\JobCategories\Category;
+use App\Models\JobCategories\JobType;
+use App\Models\JobOffers\RecruitmentOffer;
+use App\Models\Jobs\JobListing;
+use App\Models\Users\User;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use RuntimeException;
+
+final class DemoCompanyRecruitment
+{
+    public function populate(Company $company, array $sector, City $location, int $index, bool $showcase): void
+    {
+        if ($index >= 195 || (! $showcase && $index % 13 === 0)) {
+            return;
+        }
+
+        $titles = $showcase
+            ? ['Senior Laravel Developer', 'Frontend Vue Developer', 'QA Engineer', 'DevOps Engineer', 'Project Manager', 'IT Recruiter', 'Customer Support Specialist']
+            : array_slice($sector[8], 0, 1 + $index % count($sector[8]));
+        $category = Category::query()->where('slug', $sector[3])->sole();
+        $jobType = JobType::query()->where('slug', 'full-time')->sole();
+        $country = $location->country->code;
+        foreach ($titles as $slot => $title) {
+            $slug = $company->slug.'-'.Str::slug($title);
+            $job = $company->jobs()->where('slug', $slug)->first();
+            if ($job === null) {
+                $factory = JobListing::factory()->for($category)->for($jobType, 'jobType')->for($company);
+                $factory = ! $showcase && $slot === 2 ? $factory->draft() : $factory->published();
+                $hybrid = $sector[2] === 'software' && $slot % 3 !== 2;
+                $office = $company->offices()->where('is_headquarters', true)->first();
+                $job = $factory->create([
+                    'slug' => $slug, 'title' => $title,
+                    'description' => $company->name.' '.$sector[4].".\n\nIn this role you will work with a named mentor, agree measurable priorities and document your decisions. The listing is part of the JobBoard demonstration dataset.",
+                    'location' => $location->name.' · '.$country,
+                    'country' => $country, 'city' => $location->name, 'company_office_id' => $office?->id,
+                    'salary_range' => null,
+                    'created_at' => now()->subDays(32 - $slot),
+                    'published_at' => ! $showcase && $slot === 2 ? null : now()->subDays(30 - $slot),
+                    'expires_at' => now()->addDays(45),
+                ]);
+
+                $job->jobFormDetails()->create([
+                    'data' => [
+                        'summary' => 'A fictional opportunity to practise job search and application workflows.',
+                        'location' => ['country' => $country, 'region_id' => $location->region_id, 'city_id' => $location->id, 'city_name' => $location->name,
+                            'latitude' => $location->latitude, 'longitude' => $location->longitude],
+                        'work_format' => $hybrid ? 'hybrid' : 'onsite',
+                        'salary' => ['min' => 1300 + $slot * 220 + $index % 10 * 50, 'max' => 1600 + $slot * 300 + $index % 10 * 50,
+                            'currency' => $country === 'PL' ? 'PLN' : ($country === 'SE' ? 'SEK' : 'EUR'), 'period' => 'monthly', 'tax_type' => 'gross', 'visible' => true],
+                        'application' => ['method' => 'internal'],
+                    ],
+                ]);
+            }
+            if ($slot === 0) {
+                $this->application($company, $job, $index, $showcase);
+            }
+        }
+    }
+
+    private function application(Company $company, JobListing $job, int $index, bool $showcase): void
+    {
+        $number = $index % 16 + 1;
+        $email = "portfolio-candidate-{$number}@demo.jobboard.test";
+        $candidate = User::query()->where('email', $email)->first()
+            ?? User::factory()->seeker()->demo()->create([
+                'name' => 'Fictional candidate '.$number, 'email' => $email, 'password' => Hash::make(Str::random(48), ['rounds' => 4]),
+            ]);
+        if (! $candidate->is_demo || ! $candidate->isSeeker()) {
+            return;
+        }
+        $resumePath = "resumes/company-demo-candidate-{$number}.pdf";
+        $storage = Storage::disk('local');
+        if (! $storage->exists($resumePath) && ! $storage->put($resumePath, DemoMediaFiles::pdf(
+            'Fictional candidate '.$number, 'Demonstration résumé', 'Synthetic work history for JobBoard catalogue acceptance exercises.'
+        ))) {
+            throw new RuntimeException('Unable to write a demonstration résumé.');
+        }
+
+        $status = match (true) {
+            $showcase || $index % 7 === 0 => ApplicationStatus::Hired,
+            $index % 4 === 0 => ApplicationStatus::Offer,
+            $index % 2 === 0 => ApplicationStatus::Interview,
+            default => ApplicationStatus::Pending,
+        };
+        $application = Application::query()->firstOrCreate(['job_id' => $job->id, 'user_id' => $candidate->id], [
+            'resume_path' => $resumePath, 'cover_letter' => 'Fictional application for practising the hiring workflow.',
+            'status' => $status, 'created_at' => now()->subDays(12),
+        ]);
+        if ($status !== ApplicationStatus::Pending) {
+            $interviewAt = $status === ApplicationStatus::Interview ? now()->addDays(4)->startOfHour() : now()->subDays(6)->startOfHour();
+            RecruitmentInterview::query()->firstOrCreate(['application_id' => $application->id, 'company_id' => $company->id], [
+                'organizer_id' => $company->user_id, 'starts_at' => $interviewAt, 'ends_at' => $interviewAt->copy()->addMinutes(45),
+                'timezone' => 'UTC', 'format' => InterviewFormat::Remote, 'title' => 'Introductory interview · Demo',
+                'proposed_at' => now()->subDays(8),
+                'status' => $status === ApplicationStatus::Interview ? InterviewStatus::Invited : InterviewStatus::Completed,
+            ]);
+        }
+        if (in_array($status, [ApplicationStatus::Hired, ApplicationStatus::Offer], true)) {
+            $this->offer($company, $application, $job->title, $status);
+        }
+    }
+
+    private function offer(Company $company, Application $application, string $title, ApplicationStatus $status): void
+    {
+        $accepted = $status === ApplicationStatus::Hired;
+        RecruitmentOffer::unguarded(fn () => RecruitmentOffer::query()->firstOrCreate(
+            ['application_id' => $application->id, 'company_id' => $company->id, 'version' => 1],
+            ['revision' => 1, 'title' => $title.' · Demo offer', 'terms' => 'This fictional offer is for testing only.',
+                'status' => $accepted ? OfferStatus::Accepted : OfferStatus::Sent,
+                'sent_at' => now()->subDays(3), 'responded_at' => $accepted ? now()->subDay() : null,
+                'expires_on' => now()->addDays(12)->toDateString(),
+            ],
+        ));
+    }
+}

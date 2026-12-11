@@ -26,6 +26,7 @@ final class PublicReferenceEntryResource extends JsonResource
             'description' => ReferenceCatalog::description($this->resource, $this->locale, $this->fallbackLocale),
             'icon' => ReferenceCatalog::icon($this->resource, $request->route('kind')),
             'parent_id' => $this->parent_id,
+            'country_id' => $this->when(isset($this->country_id), $this->country_id ?? null),
             'parent_kind' => $this->parent_kind ?? null,
             'sort_order' => (int) $this->sort_order,
             'active' => (bool) $this->active,

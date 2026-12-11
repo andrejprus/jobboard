@@ -23,6 +23,7 @@ use App\Services\Notifications\RecruitmentActivity;
 use App\Support\Jobs\ApplicationDeadline;
 use App\Support\Jobs\ScreeningQuestions;
 use App\Support\SalaryAmounts;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -97,7 +98,7 @@ final readonly class CommitJobDraft
             $job->save();
             $skills = array_values(array_unique(array_merge($data['required_skill_ids'] ?? [], $data['preferred_skill_ids'] ?? [])));
             $job->skills()->sync($skills);
-            JobFormDetails::query()->updateOrCreate(['job_id' => $job->id], ['data' => $data]);
+            JobFormDetails::query()->updateOrCreate(['job_id' => $job->id], ['data' => Arr::except($data, 'company_office_id')]);
             $this->updateRecruitment($company, $job, JobPriority::from($data['priority']), (int) $data['openings'], isset($data['recruiter_id']) ? (int) $data['recruiter_id'] : null);
 
             $this->audit->record($new ? 'job.created' : 'job.updated', $job, [
@@ -140,6 +141,7 @@ final readonly class CommitJobDraft
         return [
             'title' => $data['title'],
             'description' => trim(RichTextDocument::plain($data['description'])),
+            'company_office_id' => $data['company_office_id'] ?? null,
             'category_id' => $data['category_id'], 'job_type_id' => $data['job_type_id'],
             'location' => $place === [] ? __('runtime.jobs.remote_location', locale: 'en') : implode(', ', $place),
             'country' => $country, 'city' => $city,
