@@ -175,6 +175,11 @@
             ],
             "maintenance": [
                 {
+                    "id": "local-laravel-development-tools",
+                    "icon": "settings",
+                    "text": "Vietinėje kūrimo aplinkoje parengti „Laravel“ įrankiai projekto nustatymams, duomenų struktūrai ir dokumentacijai tikrinti. Svetainės naudotojams papildomų veiksmų nereikia."
+                },
+                {
                     "id": "project-report-in-main-guide",
                     "icon": "documents",
                     "text": "Įmonių katalogo atnaujinimo ataskaita perkelta į pagrindinį projekto vadovą. Ten pateikti bandymų rezultatai ir dar neįgyvendinti darbai."

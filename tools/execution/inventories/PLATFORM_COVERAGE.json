@@ -125,7 +125,7 @@
       "apiOperations": 24,
       "factories": 9,
       "translatedEnums": 18,
-      "enumCases": 124
+      "enumCases": 126
     },
     {
       "module": "company-teams",
@@ -496,74 +496,74 @@
   "enumLocales": [
     {
       "locale": "de",
-      "expected": 563,
-      "found": 563,
+      "expected": 565,
+      "found": 565,
       "missing": []
     },
     {
       "locale": "en",
-      "expected": 563,
-      "found": 563,
+      "expected": 565,
+      "found": 565,
       "missing": []
     },
     {
       "locale": "es",
-      "expected": 563,
-      "found": 563,
+      "expected": 565,
+      "found": 565,
       "missing": []
     },
     {
       "locale": "et",
-      "expected": 563,
-      "found": 563,
+      "expected": 565,
+      "found": 565,
       "missing": []
     },
     {
       "locale": "fr",
-      "expected": 563,
-      "found": 563,
+      "expected": 565,
+      "found": 565,
       "missing": []
     },
     {
       "locale": "it",
-      "expected": 563,
-      "found": 563,
+      "expected": 565,
+      "found": 565,
       "missing": []
     },
     {
       "locale": "lt",
-      "expected": 563,
-      "found": 563,
+      "expected": 565,
+      "found": 565,
       "missing": []
     },
     {
       "locale": "lv",
-      "expected": 563,
-      "found": 563,
+      "expected": 565,
+      "found": 565,
       "missing": []
     },
     {
       "locale": "pl",
-      "expected": 563,
-      "found": 563,
+      "expected": 565,
+      "found": 565,
       "missing": []
     },
     {
       "locale": "pt",
-      "expected": 563,
-      "found": 563,
+      "expected": 565,
+      "found": 565,
       "missing": []
     },
     {
       "locale": "ru",
-      "expected": 563,
-      "found": 563,
+      "expected": 565,
+      "found": 565,
       "missing": []
     },
     {
       "locale": "uk",
-      "expected": 563,
-      "found": 563,
+      "expected": 565,
+      "found": 565,
       "missing": []
     }
   ],
