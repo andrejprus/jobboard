@@ -228,7 +228,7 @@
         </ul>
     @endif
     @if ($lastPage > 1)
-        <div class="flex flex-wrap gap-4">
+        <div class="ui-pagination">
             @if ($currentPage > 1)
                 <x-action icon="chevron-left" data-variant="secondary" rel="prev" :href="$currentPage === 2
                     ? $content['path'].($paginationQuery === [] ? '' : '?'.http_build_query($paginationQuery))

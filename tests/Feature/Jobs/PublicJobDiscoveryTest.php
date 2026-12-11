@@ -142,6 +142,9 @@ final class PublicJobDiscoveryTest extends TestCase
         $this->withoutVite();
         $region = $this->geographicRegion('LT', 'LT-FALLBACK', 'Office county');
         $city = $this->geographicCity($region, 'Office town');
+        foreach (range(1, 24) as $number) {
+            $this->geographicCity($region, 'Settlement '.$number);
+        }
         $this->geographicRegion('LT', 'LT-INACTIVE', 'Disabled district')->update(['is_active' => false]);
         $country = $region->country;
         JobListing::factory()->published()->create(['country' => null, 'city' => null]);
@@ -151,10 +154,13 @@ final class PublicJobDiscoveryTest extends TestCase
         $this->getJson(self::API.'countries/'.$country->id)->assertOk()
             ->assertJsonFragment(['name' => 'Office county'])->assertJsonMissing(['name' => 'Disabled district']);
         $this->getJson(self::API.'regions/'.$region->id)->assertOk()
-            ->assertJsonFragment(['name' => 'Office town'])->assertJsonPath('data.jobs_count', 0);
+            ->assertJsonFragment(['name' => 'Office town'])->assertJsonPath('data.jobs_count', 0)
+            ->assertJsonCount(0, 'data.latest_jobs')->assertJsonPath('data.last_page', 2);
+        $this->getJson(self::API.'cities/'.$city->id)->assertOk()
+            ->assertJsonPath('data.jobs_count', 0)->assertJsonPath('data.last_page', 1);
         $this->get('/job-locations/countries/'.$country->id.'?lang=en')->assertOk()
             ->assertSee('noindex')->assertSee('/job-locations/regions/'.$region->id)->assertSee('Office county');
-        $this->get('/job-locations/cities/'.$city->id)->assertOk()->assertSee('noindex');
+        $this->get('/job-locations/cities/'.$city->id)->assertOk()->assertSee('noindex')->assertDontSee('rel="next"', false);
     }
 
     public function test_metadata_uses_real_locale_urls_and_excludes_empty_pages_from_indexing(): void

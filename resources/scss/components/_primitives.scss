@@ -375,6 +375,14 @@
 .ui-accordion-trigger:disabled { color: var(--ui-color-text-muted); }
 .ui-accordion-content { padding: var(--ui-space-2) var(--ui-space-3) var(--ui-space-4); }
 .ui-breadcrumbs ol, .ui-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); }
+
+.ui-pagination {
+  justify-content: center;
+  justify-self: stretch;
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: center;
+}
 .ui-breadcrumbs { color: var(--ui-color-text-secondary); font-size: var(--ui-font-secondary); }
 .ui-breadcrumbs li {
   display: inline-flex;

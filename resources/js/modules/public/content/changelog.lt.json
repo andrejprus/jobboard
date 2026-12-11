@@ -43,6 +43,11 @@
             ],
             "website": [
                 {
+                    "id": "center-pagination-in-result-sections",
+                    "icon": "list-details",
+                    "text": "Puslapiavimo valdikliai lygiuojami sąrašo centre. Vietovių kataloge prie jų nurodoma, kuris sąrašas turi kelis puslapius, o pranešimas apie laisvas darbo vietas rodomas atskiroje skiltyje."
+                },
+                {
                     "id": "navigation-action-buttons-with-icons",
                     "icon": "link",
                     "text": "Nuorodos į darbo kategorijas, darbus pagal vietovę ir kitas susijusias skiltis pateikiamos kaip mygtukai su piktogramomis. Juos galima atverti ir naujame skirtuke."

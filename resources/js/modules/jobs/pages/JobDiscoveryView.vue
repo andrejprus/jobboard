@@ -151,9 +151,15 @@ function changePage(next: number) {
                 <p v-if="directoryOnly && !entry" class="rounded-lg border border-subtle bg-surface-muted p-4 text-secondary">
                     {{ t('jobs.discovery.emptyDirectory') }}
                 </p>
-                <JobDiscoveryBranches :title="branchTitle" :nodes="branchNodes" :localized-url="localizedUrl" :heading="Boolean(entry) || root === 'countries'" />
-                <JobDiscoveryBranches :title="t('jobs.discovery.professions')" :nodes="directProfessions" :localized-url="localizedUrl" heading />
-                <UiPagination :page="data.page" :last-page="data.last_page" :loading="loading" size="md" compact @update:page="changePage" />
+                <section v-if="branchNodes.length || directProfessions.length" class="space-y-4">
+                    <JobDiscoveryBranches :title="branchTitle" :nodes="branchNodes" :localized-url="localizedUrl" :heading="Boolean(entry) || root === 'countries'" />
+                    <JobDiscoveryBranches :title="t('jobs.discovery.professions')" :nodes="directProfessions" :localized-url="localizedUrl" heading />
+                    <div v-if="data.last_page > 1" class="space-y-2 text-center">
+                        <p class="text-sm text-secondary">{{ branchTitle }}</p>
+                        <UiPagination :label="`${branchTitle} · ${t('common.ui.pagination')}`" :page="data.page" :last-page="data.last_page"
+                            :loading="loading" size="md" compact @update:page="changePage" />
+                    </div>
+                </section>
 
                 <JobDiscoveryBranches :title="t('home.cities')" :nodes="data.cities" :localized-url="localizedUrl" heading />
 
@@ -164,9 +170,12 @@ function changePage(next: number) {
                     </div>
                     <JobList :jobs="data.latest_jobs" :columns="3" />
                 </section>
-                <StateBlock v-else-if="entry" :title="t('jobs.discovery.emptyNode')">
-                    <template v-if="root !== 'countries'" #action><UiButton icon="jobs" :to="{ name: 'jobs' }" variant="secondary">{{ t('navigation.browseJobs') }}</UiButton></template>
-                </StateBlock>
+                <section v-else-if="entry" class="ui-section-flow" aria-labelledby="job-discovery-openings">
+                    <UiHeading id="job-discovery-openings" as="h2">{{ t('home.featuredJobs') }}</UiHeading>
+                    <StateBlock :title="t('jobs.discovery.emptyNode')">
+                        <template v-if="root !== 'countries'" #action><UiButton icon="jobs" :to="{ name: 'jobs' }" variant="secondary">{{ t('navigation.browseJobs') }}</UiButton></template>
+                    </StateBlock>
+                </section>
 
                 <JobDiscoveryBranches :title="t('jobs.discovery.categories')" :nodes="data.categories" :search-filters="data.filters" heading />
 

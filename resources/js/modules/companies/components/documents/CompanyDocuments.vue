@@ -8,6 +8,7 @@ import { FormField, FormFileUpload, FormInput, FormSelect } from '@/components/f
 import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
+import UiPagination from '@/components/navigation/UiPagination.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { useLanguageStore } from '@/stores/language';
@@ -165,12 +166,9 @@ onScopeDispose(() => loadController?.abort());
                 </div>
             </li>
         </ul>
-        <div v-if="lastPage > 1" class="flex flex-wrap items-center gap-2">
-            <UiButton variant="secondary" icon="back" :disabled="page === 1 || loading" @click="page--">{{ t('jobs.search.previous') }}</UiButton>
-            <span>{{ page }} / {{ lastPage }}</span>
-            <UiButton variant="secondary" icon="forward" :disabled="page >= lastPage || loading" @click="page++">{{ t('jobs.search.next') }}</UiButton>
-        </div>
-        <UiForm v-if="metadata" class="grid items-start gap-4 border-t border-subtle pt-4 sm:grid-cols-2" @submit.stop="save">
+        <UiPagination v-model:page="page" :last-page="lastPage" :loading="loading" size="md" compact
+            :previous-label="t('jobs.search.previous')" :next-label="t('jobs.search.next')" />
+        <UiForm v-if="metadata" :validation-route="metadata.id ? 'audience.employer.company.documents.update' : 'audience.employer.company.documents.store'" :validation-values="metadata" class="grid items-start gap-4 border-t border-subtle pt-4 sm:grid-cols-2" @submit.stop="save">
             <FormErrorSummary :errors="errors" class="sm:col-span-2" />
             <FormField name="title" :label="t('common.recordName')" required :error="errors.title"><FormInput v-model="metadata.title" maxlength="200" /></FormField>
             <FormField icon="file" name="type" :label="t('company.management.documentType')" required :error="errors.type">

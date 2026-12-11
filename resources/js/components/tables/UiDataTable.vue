@@ -112,7 +112,12 @@ const density = ref(defaultTableDensity);
 const views = ref([]);
 const activeView = ref('');
 const viewName = ref('');
-const viewError = ref('');
+const viewNameIssue = computed(() => {
+    const name = tableViewName(viewName.value);
+    if (!name) return 'components.table.viewNameInvalid';
+    if (views.value.some((view) => view.name.toLowerCase() === name.toLowerCase())) return 'components.table.viewNameUsed';
+    return views.value.length >= tableViewLimit ? 'components.table.viewLimit' : '';
+});
 const viewMessage = ref('');
 const storageAvailable = ref(true);
 const viewSelectId = useId();
@@ -161,7 +166,6 @@ function readPreferences() {
     applyPresentation(saved);
     views.value = saved.views;
     activeView.value = saved.active;
-    viewError.value = '';
     viewMessage.value = '';
     storageAvailable.value = true;
 }
@@ -233,20 +237,13 @@ function pinColumn(checked) {
 }
 
 function saveView() {
-    if (locked.value) return;
+    if (locked.value || viewNameIssue.value) return;
     const name = tableViewName(viewName.value);
-    viewMessage.value = '';
-    if (!name) viewError.value = 'components.table.viewNameInvalid';
-    else if (views.value.some((view) => view.name.toLowerCase() === name.toLowerCase())) viewError.value = 'components.table.viewNameUsed';
-    else if (views.value.length >= tableViewLimit) viewError.value = 'components.table.viewLimit';
-    else {
-        views.value = [...views.value, { name, ...currentPresentation() }];
-        viewName.value = '';
-        viewError.value = '';
-        activeView.value = name;
-        savePreferences();
-        if (storageAvailable.value) viewMessage.value = 'components.table.viewSaved';
-    }
+    views.value = [...views.value, { name, ...currentPresentation() }];
+    viewName.value = '';
+    activeView.value = name;
+    savePreferences();
+    if (storageAvailable.value) viewMessage.value = 'components.table.viewSaved';
 }
 
 async function removeView() {
@@ -516,10 +513,9 @@ watchPostEffect((cleanup) => {
           <FormField icon="layout" :label="t('components.table.density')" :disabled="locked">
             <FormSelect :model-value="density" :options="densityOptions" :clearable="false" @update:model-value="selectDensity" />
           </FormField>
-          <UiForm class="grid gap-2" @submit="saveView">
-            <FormField icon="edit" :label="t('components.table.viewName')" :disabled="locked" :error="viewError ? t(viewError) : undefined">
-              <FormInput :model-value="viewName" :maxlength="tableViewNameLimit" :clearable="false" autocomplete="off"
-                @update:model-value="viewName = $event; viewError = ''" />
+          <UiForm :validation-issues="{ name: viewNameIssue && t(viewNameIssue) }" class="grid gap-2" @submit="saveView">
+            <FormField icon="edit" :label="t('components.table.viewName')" name="name" :disabled="locked" required>
+              <FormInput v-model="viewName" :maxlength="tableViewNameLimit" :clearable="false" autocomplete="off" />
             </FormField>
             <div class="flex flex-wrap gap-2">
               <UiButton icon="save" type="submit" size="sm" :disabled="locked || !viewName.trim()">{{ t('components.table.saveView') }}</UiButton>
@@ -626,12 +622,12 @@ watchPostEffect((cleanup) => {
       </table>
     </div>
 
-    <nav v-if="showPagination" :aria-label="tableLabels.pagination" class="flex flex-wrap items-center justify-between gap-3 border-t border-subtle px-4 py-2 text-sm" data-test="pagination">
+    <nav v-if="showPagination" :aria-label="tableLabels.pagination" class="ui-pagination border-t border-subtle px-4 py-2 text-sm" data-test="pagination">
       <p class="text-secondary" role="status">
         <span data-test="page-status">{{ tableLabels.page(page, lastPage) }}</span>
         <span v-if="total !== null" class="ml-2 text-muted" data-test="page-total">{{ tableLabels.total(total) }}</span>
       </p>
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center justify-center gap-2">
         <UiButton icon="back" variant="secondary" :size="cards ? 'md' : 'sm'" :disabled="!table.getCanPreviousPage() || locked" data-test="page-prev" @click="table.previousPage()">{{ tableLabels.previous }}</UiButton>
         <UiButton icon="forward" variant="secondary" :size="cards ? 'md' : 'sm'" :disabled="!table.getCanNextPage() || locked" data-test="page-next" @click="table.nextPage()">{{ tableLabels.next }}</UiButton>
       </div>
