@@ -1,5 +1,26 @@
 [
     {
+        "date": "2026-12-11",
+        "sections": {
+            "website": [
+                {
+                    "id": "public-job-categories-coverage-plan",
+                    "text": "Parengtas planas, kaip darbo kategorijų kataloge visomis svetainės kalbomis pateikti daugiau darbo sričių, jų šakų ir profesijų."
+                },
+                {
+                    "id": "public-job-categories-notice-removed",
+                    "text": "Darbo kategorijų puslapiuose ir skelbimo formoje visomis svetainės kalbomis pašalinta pastaba po profesijų sąrašu. Lankytojams nieko daryti nereikia."
+                }
+            ],
+            "maintenance": [
+                {
+                    "id": "public-job-categories-independent-check",
+                    "text": "Darbo kategorijų pakeitimas ir plėtros planas peržiūrėti atskirai. Patikrinta, ar iš kategorijos galima atverti profesijos darbo skelbimus. Lankytojams nieko daryti nereikia."
+                }
+            ]
+        }
+    },
+    {
         "date": "2026-12-10",
         "sections": {
             "website": [

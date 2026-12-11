@@ -4,6 +4,8 @@ import { checkPublicLocales, horizontalOverflow, selectInterfaceLanguage } from 
 
 const widths = [320, 360, 375, 390, 414, 480, 640, 768, 1024, 1280, 1440, 1920, 2560];
 const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+const escoNotice = 'This service uses the ESCO classification of the European Commission.';
+const escoNoticeLink = 'a[href="https://esco.ec.europa.eu/"]';
 
 test('robots publishes an XML sitemap for the public site', async ({ request }) => {
     const robots = await request.get('/robots.txt');
@@ -24,7 +26,9 @@ test('robots publishes an XML sitemap for the public site', async ({ request }) 
     expect(await pages.text()).toContain(catalogUrl.href);
     const catalog = await request.get(catalogUrl.href);
     expect(catalog.ok()).toBe(true);
-    expect(await catalog.text()).toContain(`<link rel="canonical" href="${catalogUrl.href}" />`);
+    const markup = await catalog.text();
+    expect(markup).toContain(`<link rel="canonical" href="${catalogUrl.href}" />`);
+    expect(markup).not.toContain(escoNotice);
 });
 
 test('visitors explore the profession tree and search within the selected branch', async ({ page }) => {
@@ -41,6 +45,8 @@ test('visitors explore the profession tree and search within the selected branch
     await page.getByRole('link', { name: /^Platform Engineer Vacancies/ }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Platform Engineer' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 3, name: 'Platform Engineer E2E' })).toBeVisible();
+    await expect(page.getByRole('main').getByText(escoNotice, { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('main').locator(escoNoticeLink)).toHaveCount(0);
 
     const breadcrumbs = page.getByRole('navigation', { name: 'Vacancy navigation' });
     await expect(breadcrumbs.getByRole('link', { name: 'Platform infrastructure' })).toBeVisible();
@@ -105,6 +111,8 @@ test('a failed directory request can be retried and an absent record returns 404
 
 test('active locales render the public catalog in their own language on a narrow screen', { tag: '@public-locale-sweep' }, async ({ page }) => {
     await checkPublicLocales(page, '/job-categories', 'jobs.discovery.categories', async (page) => {
-        await expect(page.getByRole('main').locator('a[href^="/job-categories/categories/"]').first()).toBeVisible();
+        const catalog = page.locator('main#main');
+        await expect(catalog.locator('a[href^="/job-categories/categories/"]').first()).toBeVisible();
+        await expect(catalog.locator(escoNoticeLink)).toHaveCount(0);
     }, { localeInUrl: true });
 });
