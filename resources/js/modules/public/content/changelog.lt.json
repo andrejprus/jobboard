@@ -5,11 +5,11 @@
             "website": [
                 {
                     "id": "local-profile-and-company-images",
-                    "text": "Vietinėje svetainėje bandomosiose paskyrose rodomi portretai, o „Tech Corp“ puslapyje – logotipas, viršelis ir biuro nuotraukos. Nuotraukos taip pat rodomos susietuose darbo skelbimuose ir kategorijose. Naudotojų įkelti vaizdai išsaugoti."
+                    "text": "Vietinėje svetainėje bandomųjų paskyrų meniu rodomos profilio nuotraukos. „Tech Corp“ puslapyje matyti įmonės logotipas ir viršelis. Biuro nuotraukų galeriją rasite skiltyje „Apie įmonę“. Nuotraukos taip pat rodomos įmonės darbo skelbimuose ir darbo kategorijų kataloge. Naudotojų įkeltos nuotraukos išsaugotos."
                 },
                 {
                     "id": "full-width-cabinet-layout",
-                    "text": "Darbo ieškančio asmens paskyra su šoniniu meniu dabar išnaudoja visą lango plotį. Visų trijų paskyrų išdėstymas bendras, o meniu ir veiksmai priklauso nuo naudotojo vaidmens. Telefone darbo ieškantiems žmonėms meniu lieka ekrano apačioje."
+                    "text": "Darbo ieškančio asmens paskyra dabar užima visą lango plotį. Viršutinėje juostoje galite suskleisti šoninį meniu ir palikti daugiau vietos turiniui. Visų trijų paskyrų išdėstymas bendras, o matomi veiksmai priklauso nuo naudotojo vaidmens. Telefone darbo ieškančių žmonių meniu lieka ekrano apačioje."
                 },
                 {
                     "id": "language-and-country-flags-across-site",
@@ -69,6 +69,10 @@
                 }
             ],
             "maintenance": [
+                {
+                    "id": "changelog-cabinet-and-photo-guide",
+                    "text": "Gruodžio 11 d. įrašai papildyti paaiškinimais, kaip suskleisti paskyros meniu ir kur rasti bandomosios įmonės biuro nuotraukas. Abu įrašus rasite pasirinkę skiltį „Svetainė ir paieška“."
+                },
                 {
                     "id": "local-employer-talent-pool-fixtures",
                     "text": "Bandomojo darbdavio kandidatų rezerve pridėti sąrašai su bandomaisiais kandidatais, pastabomis, žymomis ir saugojimo terminais. Iš kiekvieno sąrašo galima atverti kandidato paraišką."
