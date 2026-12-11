@@ -70,6 +70,10 @@
             ],
             "maintenance": [
                 {
+                    "id": "production-job-views-and-company-photos",
+                    "text": "Atnaujinant svetainę išsaugoti darbo skelbimų peržiūrų skaičiai. Patikrinome, kad pakartotinai perkeliant duomenis įrašai nesidubliuoja. „Tech Corp“ puslapyje atverkite skiltį „Apie įmonę“ – ten rasite biuro nuotraukas."
+                },
+                {
                     "id": "production-release-december-11",
                     "text": "Svetainės atnaujinimas apima paskyrų išdėstymą, kalbų vėliavas ir nuotraukų rodymą. Naujausius pakeitimus pamatysite iš naujo įkėlę puslapį."
                 },
