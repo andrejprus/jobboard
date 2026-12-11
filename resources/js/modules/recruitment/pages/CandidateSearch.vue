@@ -301,14 +301,15 @@ onScopeDispose(() => lookup?.abort());
   </PageHeader>
 
   <form :class="panel" class="min-w-0 space-y-3" @submit.prevent="search()">
-    <CandidateBooleanSearch v-model="searchQuery" v-model:mode="searchMode" :error="fieldErrors.search" :mode-error="fieldErrors.search_mode" />
-    <div class="flex flex-wrap gap-2">
-      <UiButton type="submit" :loading="loading" :loading-label="t('common.ui.loading')">
-        <template #leading><UiIcon name="search" size="button" /></template>
-        {{ t('candidate.ui.search-candidates') }}
-      </UiButton>
-      <UiButton icon="restore" v-if="hasCriteria || Object.keys(appliedFilters).length" variant="ghost" @click="resetSearch">{{ t('jobs.search.reset') }}</UiButton>
-    </div>
+    <CandidateBooleanSearch v-model="searchQuery" v-model:mode="searchMode" :error="fieldErrors.search" :mode-error="fieldErrors.search_mode">
+      <template #actions>
+        <UiButton type="submit" :loading="loading" :loading-label="t('common.ui.loading')">
+          <template #leading><UiIcon name="search" size="button" /></template>
+          {{ t('candidate.ui.search-candidates') }}
+        </UiButton>
+        <UiButton icon="restore" v-if="hasCriteria || Object.keys(appliedFilters).length" variant="ghost" @click="resetSearch">{{ t('jobs.search.reset') }}</UiButton>
+      </template>
+    </CandidateBooleanSearch>
   </form>
 
   <div ref="columns" class="candidate-search-columns mt-4" :data-preview="Boolean(previewCandidate && inlinePreview)">
@@ -318,10 +319,13 @@ onScopeDispose(() => lookup?.abort());
         <FormErrorSummary v-if="Object.keys(fieldErrors).some((field) => !['search', 'search_mode'].includes(field))"
           :errors="fieldErrors" :field-ids="fieldIds" :title="t('candidate.search.checkFilters')" focus-on-error />
         <FormField id="candidate-skills" :label="t('candidate.ui.skills-smart-search')" :error="filterMessages('skills')">
-          <FormSkillsSelect v-model="selectedSkills" :max-skills="50" />
+          <FormSkillsSelect v-model="selectedSkills" :max-skills="50">
+            <template #actions>
+              <UiButton icon="filters" type="submit" :loading="loading" :loading-label="t('common.ui.loading')">{{ t('common.ui.apply-filters') }}</UiButton>
+            </template>
+          </FormSkillsSelect>
         </FormField>
         <CandidateSearchFilters v-model:filters="filters" v-model:location="location" v-model:open="expanded" :errors="fieldErrors" />
-        <UiButton icon="filters" type="submit" :loading="loading" :loading-label="t('common.ui.loading')" class="w-full">{{ t('common.ui.apply-filters') }}</UiButton>
       </form>
       <form v-if="hasCriteria" class="space-y-3 border-t border-subtle pt-4" @submit.prevent="saveSearch">
         <FormField id="saved-candidate-search" :label="t('employer.workspace.searchName')" :error="errors.name">

@@ -165,7 +165,7 @@ test('candidate edits personal, contact and regional settings from a mobile prof
         buffer: fixturePng,
     });
     const uploaded = responseFor(page, 'POST', '/api/v1/candidate/profile/avatar');
-    await main.getByRole('button', { name: 'Upload photo', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Edit selected image' }).getByRole('button', { name: 'Use edited image' }).click();
     expect((await jsonFrom(await uploaded)).data.profile.avatar).toBe('/api/v1/candidate/profile/avatar');
     await expect(main.getByRole('img', { name: 'Your profile photo' })).toBeVisible();
     const avatar = main.locator('[aria-labelledby="candidate-profile-name"] img');

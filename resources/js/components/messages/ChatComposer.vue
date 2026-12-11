@@ -1,14 +1,14 @@
 <script setup>
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
-import { computed } from 'vue';
+import { computed, defineAsyncComponent, shallowRef, watch } from 'vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { FormErrorSummary, FormField, FormFileUpload, FormTextarea, InputActionButton } from '@/components/forms';
 import FormError from '@/components/forms/FormError.vue';
 import UiProgress from '@/components/feedback/UiProgress.vue';
 import { useFieldValidation } from '@/components/forms/validationErrors';
 import { formatNumber } from '@/localization/format';
-import { attachmentAccept, fileSize, messageBodyLength, messageBodyLimit } from '@/modules/messaging/schemas/chatData.js';
+import { attachmentAccept, fileSize, messageBodyLength, messageBodyLimit, uploadLimits } from '@/modules/messaging/schemas/chatData.js';
 
 const props = defineProps({
     draft: { type: Object, required: true },
@@ -17,7 +17,22 @@ const props = defineProps({
     legacy: Boolean,
     blockedByMe: Boolean,
 });
-const emit = defineEmits(['body', 'files', 'remove', 'send', 'cancel']);
+const emit = defineEmits(['body', 'files', 'replace-image', 'remove', 'send', 'cancel']);
+const ImageEditor = defineAsyncComponent(() => import('@/components/forms/FormImageEditor.vue'));
+const editing = shallowRef(null);
+function canEditImage(file) {
+    return ['image/jpeg', 'image/png', 'image/webp'].includes(file.type)
+        || (!file.type && /\.(?:jpe?g|png|webp)$/iu.test(file.name));
+}
+
+function applyImage(file) {
+    if (editing.value && props.enabled) emit('replace-image', editing.value.index, editing.value.file, file);
+    editing.value = null;
+}
+
+watch(() => [props.draft.files, props.enabled], () => {
+    if (editing.value && (!props.enabled || props.draft.files[editing.value.index] !== editing.value.file)) editing.value = null;
+});
 const language = useLanguageStore();
 const { text: uiText } = language;
 const validation = useFieldValidation(() => props.draft.errors);
@@ -81,6 +96,9 @@ function removeFile(index) {
                     <div class="flex min-w-0 items-center gap-2">
                         <UiIcon name="attachment" class="shrink-0" />
                         <span class="min-w-0 wrap-anywhere">{{ file.name }} <small class="text-secondary">{{ fileSize(file.size) }}</small></span>
+                        <InputActionButton v-if="canEditImage(file)" action="edit_image"
+                            :label="uiText('components.inputActions.editImage') + ' ' + file.name"
+                            :disabled="uploading || !enabled" @click="editing = { file, index }" />
                         <InputActionButton action="remove" :label="uiText('common.actions.removeNamed', undefined, { name: file.name })"
                             :disabled="uploading || !enabled" @click="removeFile(index)" />
                     </div>
@@ -118,5 +136,6 @@ function removeFile(index) {
                 </UiButton>
             </div>
         </form>
+        <ImageEditor v-if="editing" :file="editing.file" :max-size="uploadLimits.each" @close="editing = null" @apply="applyImage" />
     </div>
 </template>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Avatars\Admin;
 
 use App\Actions\Avatars\Admin\AssignDemoAvatar;
+use App\Actions\Avatars\Admin\DeleteUploadedAvatar;
 use App\Actions\Avatars\Admin\SyncTablerAvatars;
 use App\Actions\Avatars\Admin\UploadAvatarAsset;
 use App\Http\Requests\Avatars\Admin\AssignDemoAvatarRequest;
@@ -22,6 +23,7 @@ use App\Queries\Avatars\Admin\AvatarMediaCatalog;
 use App\Services\Avatars\TablerAvatarCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class AvatarMediaController
@@ -42,6 +44,13 @@ final class AvatarMediaController
     public function store(UploadAvatarAssetRequest $request, UploadAvatarAsset $upload): AvatarAssetResource
     {
         return new AvatarAssetResource($upload($request->validated('image')));
+    }
+
+    public function destroy(int $asset, DeleteUploadedAvatar $delete): Response
+    {
+        $delete($asset);
+
+        return response()->noContent();
     }
 
     public function preview(ImageVariantRequest $request, int $asset, AvatarMediaCatalog $catalog): StreamedResponse

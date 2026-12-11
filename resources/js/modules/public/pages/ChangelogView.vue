@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { LocationQuery } from 'vue-router';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import FormField from '@/components/forms/FormField.vue';
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
-import { iconRegistry, type SemanticIconName } from '@/components/icons/registry';
+import type { IconName, SemanticIconName } from '@/components/icons/registry';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import copy from '@/localization/fixed/changelog.lt.json';
@@ -15,7 +16,7 @@ import { formatDate, formatNumber } from '@/localization/format';
 import history from '../content/changelog.lt.json';
 
 type Section = keyof typeof copy.sections;
-type Change = { id: string; text: string; icon?: string };
+type Change = { id: string; text: string; icon: string };
 type Day = { date: string; sections: Partial<Record<Section, Change[]>> };
 type Filters = { q: string; section: Section | ''; date: string };
 
@@ -30,10 +31,6 @@ const sectionIcons = {
     administrators: 'admin', translations: 'languages', maintenance: 'skills',
 } as const satisfies Record<Section, SemanticIconName>;
 
-function entryIcon(change: Change, section: Section): SemanticIconName {
-    return change.icon && Object.hasOwn(iconRegistry, change.icon)
-        ? change.icon as keyof typeof iconRegistry : sectionIcons[section];
-}
 const sectionValues = new Set<string>(availableSections);
 const displayDate = (date: string) => formatDate(date, { dateStyle: 'long' }, 'lt');
 
@@ -56,13 +53,23 @@ function readFilters(query: LocationQuery): Filters {
 
 const active = computed(() => readFilters(route.query));
 const draft = ref<Filters>({ ...active.value });
-watch(active, (filters) => { draft.value = { ...filters }; });
+let pending: ReturnType<typeof setTimeout> | undefined;
+watch(active, (filters) => {
+    if (draft.value.q.trim() === filters.q && draft.value.date === filters.date && draft.value.section === filters.section) return;
+    clearTimeout(pending);
+    draft.value = { ...filters };
+});
+watch(draft, () => {
+    clearTimeout(pending);
+    pending = setTimeout(applyFilters, 180);
+}, { deep: true });
+onBeforeUnmount(() => clearTimeout(pending));
 
 const canClear = computed(() => [active.value, draft.value].some(({ q, section, date }) => q || section || date));
 const normalize = (text: string) => text.toLocaleLowerCase('lt').normalize('NFD').replace(/\p{M}/gu, '');
 
 const results = computed(() => {
-    const { q, section, date } = active.value;
+    const { q, section, date } = draft.value;
     const terms = q ? normalize(q).split(/\s+/u).filter(Boolean) : [];
     const sections = section ? [section] : availableSections;
 
@@ -92,6 +99,7 @@ const resultMessage = computed(() => {
 });
 
 function applyFilters() {
+    clearTimeout(pending);
     const { q, section, date } = draft.value;
     return router.push({
         name: 'changelog',
@@ -121,20 +129,26 @@ function clearFilters() {
         @submit.prevent="applyFilters">
         <FormField id="changelog-query" :label="copy.filters.query" class="min-w-0 sm:col-span-2">
           <template #label><UiIcon name="search" class="me-1" />{{ copy.filters.query }}</template>
-          <FormSearchInput v-model="draft.q" :clearable="false" />
+          <FormSearchActions>
+            <FormSearchInput v-model="draft.q" :clearable="false" />
+            <template #actions>
+              <UiButton type="submit" icon="filters" :aria-label="copy.filters.apply">
+                <span class="hidden sm:inline">{{ copy.filters.apply }}</span>
+              </UiButton>
+              <UiButton v-if="canClear" variant="secondary" icon="refresh" :aria-label="copy.filters.clear" @click="clearFilters">
+                <span class="hidden sm:inline">{{ copy.filters.clear }}</span>
+              </UiButton>
+            </template>
+          </FormSearchActions>
         </FormField>
         <FormField id="changelog-section" :label="copy.filters.section" class="min-w-0">
           <template #label><UiIcon name="category" class="me-1" />{{ copy.filters.section }}</template>
-          <FormSelect v-model="draft.section" :options="sectionOptions" />
+          <FormSelect v-model="draft.section" :clearable="false" :options="sectionOptions" />
         </FormField>
         <FormField id="changelog-date" :label="copy.filters.date" class="min-w-0">
           <template #label><UiIcon name="calendar" class="me-1" />{{ copy.filters.date }}</template>
-          <FormSelect v-model="draft.date" :options="dateOptions" />
+          <FormSelect v-model="draft.date" :clearable="false" :options="dateOptions" />
         </FormField>
-        <div class="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-4">
-          <UiButton type="submit" icon="filters">{{ copy.filters.apply }}</UiButton>
-          <UiButton v-if="canClear" variant="secondary" icon="refresh" @click="clearFilters">{{ copy.filters.clear }}</UiButton>
-        </div>
       </form>
 
       <p role="status" aria-atomic="true" :class="matchCount ? 'flex items-center gap-2 text-sm text-secondary' : 'sr-only'">
@@ -157,7 +171,7 @@ function clearFilters() {
               </UiHeading>
               <ul role="list" class="grid gap-3 text-secondary">
                 <li v-for="change in section.entries" :key="change.id" class="flex items-start gap-3">
-                  <UiIcon :name="entryIcon(change, section.key)" class="mt-1" />
+                  <UiIcon :name="change.icon as IconName" class="mt-1" />
                   <span class="min-w-0">{{ change.text }}</span>
                 </li>
               </ul>

@@ -79,6 +79,13 @@ final class CompanyFields
             'legal_address' => Fields::text(255)->nullable(),
             'office_address' => Fields::text(255)->nullable(),
             'public_address' => Fields::text(255)->nullable(),
+            'office_latitude' => FluentRule::numeric()->nullable()->between(-90, 90),
+            'office_longitude' => FluentRule::numeric()->nullable()->between(-180, 180),
+            'office_hours' => Fields::text(255)->nullable(),
+            'arrival_instructions' => Fields::text(2000)->nullable(),
+            'accessibility_info' => Fields::text(2000)->nullable(),
+            'products_services' => Fields::text(5000)->nullable(),
+            'careers_url' => Fields::safeUrl(255)->nullable(),
             'industry' => Fields::text(255)->nullable(),
             'industry_id' => Fields::id()->nullable()->rule(Rule::exists(ReferenceEntry::class, 'id')->where('kind', 'industries')
                 ->where(fn ($query) => $query->where('active', true)->orWhere('id', $current?->industry_id))),

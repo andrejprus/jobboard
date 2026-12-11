@@ -125,7 +125,7 @@ function period(entry) {
     <StateBlock v-else-if="error && resumes.length === 0" state="error" :title="t('candidate.ui.profile-unavailable')" :message="error" />
     <template v-else-if="candidate">
       <header class="ui-surface p-6">
-        <div class="flex flex-wrap items-start gap-4">
+        <div class="flex flex-wrap items-center gap-4">
           <UiAvatar :src="profile.avatar_url ?? profile.avatar ?? candidate.avatar_url" :name="candidate.name" size="xl" decorative />
           <div class="min-w-0 flex-1">
             <p v-if="profile.headline" class="text-sm font-semibold text-info">{{ profile.headline }}</p>

@@ -36,7 +36,7 @@ async function logout() {
       class="workspace-menu-action flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-1 text-sm sm:px-2"
       :aria-expanded="open" :aria-controls="`${audience}-user-menu`" data-test="user-menu-toggle" @click="flip()">
       <UiAvatar :name="auth.user?.name" :src="auth.user?.avatar_url ?? auth.user?.avatar" size="sm" decorative />
-      <span class="sr-only max-w-40 truncate sm:not-sr-only">{{ auth.user?.name }}</span>
+      <span class="sr-only max-w-40 whitespace-normal wrap-anywhere text-start sm:not-sr-only">{{ auth.user?.name }}</span>
       <span class="sr-only">{{ t('navigation.accountMenu', labels.userMenu) }}</span>
       <span class="hidden sm:inline-flex"><UiIcon name="expand" size="inline" /></span>
     </button>

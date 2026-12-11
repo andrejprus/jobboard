@@ -1,4 +1,5 @@
 <script setup>
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { FormField, FormInput, FormSelect } from '@/components/forms';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiModal from '@/components/overlays/UiModal.vue';
@@ -209,11 +210,18 @@ watch(() => props.page, () => {
       :query="definition.search || definition.statuses ? tableQuery : undefined" :selectable="canExport" :row-label="rowLabel"
       :page="meta?.current_page ?? 1" :page-size="meta?.per_page ?? 25" :last-page="meta?.last_page ?? 1" :total="meta?.total ?? null" :sort="sort"
       @apply-query="applyQuery" @retry="load" @sort="applySort" @update:page="showPage">
-      <template #filters="{ filters, setFilter, disabled }">
-        <FormField v-if="definition.statuses" :label="uiText('common.ui.status')">
-          <FormSelect :model-value="filters.status" :options="statusOptions" :placeholder="uiText('common.ui.all-statuses')"
+      <template v-if="definition.statuses" #primary-filter="{ filters, setFilter, disabled }">
+        <FormField :label="uiText('common.ui.status')">
+          <FormSearchActions>
+            <FormSelect :model-value="filters.status" :options="statusOptions" :placeholder="uiText('common.ui.all-statuses')"
             :disabled="disabled" @update:model-value="setFilter('status', $event)" />
+            <template v-if="!definition.search" #actions>
+              <UiButton type="submit" icon="filters" :disabled="disabled">{{ uiText('common.ui.apply-filters') }}</UiButton>
+            </template>
+          </FormSearchActions>
         </FormField>
+      </template>
+      <template #filters="{ filters, setFilter, disabled }">
         <FormField v-if="definition.roles" :label="uiText('common.ui.role')">
           <FormSelect :model-value="filters.role" :options="roleOptions" :placeholder="uiText('admin.ui.all-roles')"
             :disabled="disabled" @update:model-value="setFilter('role', $event)" />

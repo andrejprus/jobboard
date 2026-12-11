@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import LocationSearchField from '@/components/geography/LocationSearchField.vue';
+import type { Place } from '@/modules/geography/searchPlaces';
 import UiCountryFlag from '@/components/data-display/UiCountryFlag.vue';
 import MediaGallery from '@/components/data-display/MediaGallery.vue';
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
@@ -31,6 +33,8 @@ const loading = ref(true);
 const error = ref('');
 const notFound = ref(false);
 const retry = ref(0);
+const place = shallowRef<Place | null>(null);
+const placeKinds = { country: 'countries', region: 'regions', city: 'cities' } as const;
 const previousTitle = document.title;
 
 const page = computed(() => typeof route.query.page === 'string' && /^\d{1,7}$/u.test(route.query.page)
@@ -49,12 +53,15 @@ const branchTitle = computed(() => {
         case 'professions': return t('jobs.discovery.professions');
         case 'regions': return t('geography.regions');
         case 'cities': return t('geography.cities');
+        case 'countries': return t('geography.countries');
         default: return rootTitle.value;
     }
 });
 
 const branchNodes = computed(() => data.value?.children.filter((child) =>
     data.value?.kind !== 'categories' || child.kind !== 'professions') ?? []);
+const directoryOnly = computed(() => props.root === 'countries' && branchNodes.value.length > 0
+    && branchNodes.value.every((node) => node.jobs_count === null));
 const directProfessions = computed(() => data.value?.kind === 'categories'
     ? data.value.children.filter((child) => child.kind === 'professions') : []);
 
@@ -95,6 +102,13 @@ watch([kind, entry, page, () => language.current, retry], async ([group, id, sel
     }
 }, { immediate: true });
 
+function openPlace() {
+    const selected = place.value;
+    if (selected) {
+        void router.push(discoveryLink('countries', localizedUrl.value, { id: selected.id, kind: placeKinds[selected.kind] }));
+    }
+}
+
 function changePage(next: number) {
     void router.push({ query: { ...route.query, page: next > 1 ? String(next) : undefined } });
 }
@@ -103,12 +117,21 @@ function changePage(next: number) {
 <template>
     <div class="space-y-6 py-6 sm:py-8">
         <UiBreadcrumbs :items="breadcrumbs" :label="t('jobs.detail.breadcrumbs')" />
-        <PageHeader :title="title" :description="activeNode?.description ?? ''">
-            <template v-if="activeNode?.country_code" #leading><UiCountryFlag :code="activeNode.country_code" /></template>
-            <template v-if="data?.jobs_count" #actions>
-                <UiButton icon="jobs" :to="{ name: 'jobs', query: data.filters }">{{ t('navigation.browseJobs') }}</UiButton>
-            </template>
-        </PageHeader>
+        <div :class="{ 'ui-surface rounded-lg p-4 sm:p-6': root === 'countries' }">
+            <PageHeader :title="title" :description="activeNode?.description ?? ''">
+                <template v-if="activeNode?.country_code" #leading><UiCountryFlag :code="activeNode.country_code" /></template>
+                <template v-if="data && (data.jobs_count || root === 'countries')" #actions>
+                    <UiButton icon="jobs" :to="{ name: 'jobs', query: data.jobs_count ? data.filters : {} }">{{ t('navigation.browseJobs') }}</UiButton>
+                </template>
+            </PageHeader>
+            <form v-if="root === 'countries' && !entry" class="mt-4 max-w-2xl border-t border-subtle pt-4" @submit.prevent="openPlace">
+                <LocationSearchField v-model="place">
+                    <template #actions>
+                        <UiButton type="submit" icon="forward" :disabled="!place">{{ t('common.ui.open') }}</UiButton>
+                    </template>
+                </LocationSearchField>
+            </form>
+        </div>
 
         <MediaGallery v-if="root === 'countries' && activeNode?.image" :images="[activeNode.image]" :title="activeNode.name"
             :synthetic="activeNode.image.synthetic" featured />
@@ -121,10 +144,13 @@ function changePage(next: number) {
         <template v-else-if="data">
             <StateBlock v-if="data.page > data.last_page" :action-label="t('jobs.search.previous')" @action="changePage(data.last_page)" />
             <StateBlock v-else-if="!entry && !data.children.length" :title="t('jobs.discovery.emptyDirectory')">
-                <template #action><UiButton icon="jobs" :to="{ name: 'jobs' }" variant="secondary">{{ t('navigation.browseJobs') }}</UiButton></template>
+                <template v-if="root !== 'countries'" #action><UiButton icon="jobs" :to="{ name: 'jobs' }" variant="secondary">{{ t('navigation.browseJobs') }}</UiButton></template>
             </StateBlock>
             <div v-else class="space-y-8" :aria-busy="loading || undefined">
-                <JobDiscoveryBranches :title="branchTitle" :nodes="branchNodes" :localized-url="localizedUrl" :heading="Boolean(entry)" />
+                <p v-if="directoryOnly && !entry" class="rounded-lg border border-subtle bg-surface-muted p-4 text-secondary">
+                    {{ t('jobs.discovery.emptyDirectory') }}
+                </p>
+                <JobDiscoveryBranches :title="branchTitle" :nodes="branchNodes" :localized-url="localizedUrl" :heading="Boolean(entry) || root === 'countries'" />
                 <JobDiscoveryBranches :title="t('jobs.discovery.professions')" :nodes="directProfessions" :localized-url="localizedUrl" heading />
                 <UiPagination :page="data.page" :last-page="data.last_page" :loading="loading" size="md" compact @update:page="changePage" />
 
@@ -138,7 +164,7 @@ function changePage(next: number) {
                     <JobList :jobs="data.latest_jobs" :columns="3" />
                 </section>
                 <StateBlock v-else-if="entry" :title="t('jobs.discovery.emptyNode')">
-                    <template #action><UiButton icon="jobs" :to="{ name: 'jobs' }" variant="secondary">{{ t('navigation.browseJobs') }}</UiButton></template>
+                    <template v-if="root !== 'countries'" #action><UiButton icon="jobs" :to="{ name: 'jobs' }" variant="secondary">{{ t('navigation.browseJobs') }}</UiButton></template>
                 </StateBlock>
 
                 <JobDiscoveryBranches :title="t('jobs.discovery.categories')" :nodes="data.categories" :search-filters="data.filters" heading />
@@ -160,7 +186,7 @@ function changePage(next: number) {
                     <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list">
                         <li v-for="company in data.companies" :key="company.id" class="min-w-0">
                             <RouterLink :to="{ name: 'company-details', params: { slug: company.slug } }"
-                                class="ui-surface flex h-full items-start gap-3 rounded-lg p-4 hover:border-control">
+                                class="ui-surface flex h-full items-center gap-3 rounded-lg p-4 hover:border-control">
                                 <UiAvatar :name="company.name" :src="company.logo ?? ''" decorative />
                                 <span class="min-w-0 space-y-1 wrap-anywhere">
                                     <span class="block font-semibold text-strong">{{ company.name }}</span>

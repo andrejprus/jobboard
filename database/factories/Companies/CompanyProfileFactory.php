@@ -18,4 +18,17 @@ class CompanyProfileFactory extends Factory
             'employee_count' => $this->faker->numberBetween(2, 200),
         ];
     }
+
+    public function withPublicOffice(): static
+    {
+        return $this->state(fn () => [
+            'office_latitude' => $this->faker->latitude(),
+            'office_longitude' => $this->faker->longitude(),
+            'office_hours' => 'Monday to Friday, 09:00–17:00',
+            'arrival_instructions' => 'Use the main entrance and ask for reception.',
+            'accessibility_info' => 'Step-free entrance and lift to the office.',
+            'products_services' => $this->faker->sentence(),
+            'careers_url' => 'https://careers.example.org/jobs',
+        ]);
+    }
 }

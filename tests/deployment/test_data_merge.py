@@ -5,7 +5,9 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from tools.deployment.deployment_data import render_merge_handler
+from urllib.parse import quote
+from unittest.mock import patch
+from tools.deployment.deployment_data import collect_data, render_merge_handler
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -160,6 +162,47 @@ class ReleaseDataTest(unittest.TestCase):
                     deploymentDataQuery($database, 'job_listings')->whereKey(1)->value('title')]);
             ''')
             self.assertEqual(saved, ['Tester edit', 'https://two.example', 'Server job'])
+
+    def test_export_rebases_only_recognized_internal_links_in_seeded_demo_profiles(self):
+        with tempfile.TemporaryDirectory() as name:
+            project = Path(name)
+            path = project / 'fixture.sqlite'
+            path.touch()
+            origin, destination = 'https://fixture.test', 'https://board.example'
+            (project / '.env').write_text('DB_DATABASE=fixture.sqlite\nAPP_URL=' + origin + '\n')
+            php_fixture(path, r'''
+                $schema->create('users', function (Blueprint $table): void {
+                    $table->id(); $table->boolean('is_demo'); $table->string('role');
+                });
+                $schema->create('companies', function (Blueprint $table): void {
+                    $table->id(); $table->foreignId('user_id'); $table->string('slug'); $table->string('website');
+                });
+                $schema->create('company_profiles', function (Blueprint $table): void {
+                    $table->unsignedBigInteger('company_id')->primary(); $table->timestamp('demo_profile_seeded_at')->nullable();
+                    foreach (['careers_url','linkedin_url','facebook_url','public_email'] as $name) { $table->string($name); }
+                });
+                foreach ([1 => 'sample', 2 => 'edited', 3 => 'ordinary', 4 => 'unmarked'] as $id => $slug) {
+                    $local = 'https://fixture.test/companies/'.$slug;
+                    $page = $id === 2 ? 'https://own.example/our-team' : $local;
+                    deploymentDataQuery($database, 'users')->forceCreate(['id' => $id, 'is_demo' => $id !== 3, 'role' => 'employer']);
+                    deploymentDataQuery($database, 'companies')->forceCreate(['id' => $id, 'user_id' => $id, 'slug' => $slug, 'website' => $page]);
+                    deploymentDataQuery($database, 'company_profiles')->forceCreate(['company_id' => $id, 'demo_profile_seeded_at' => $id === 4 ? null : '2026-12-11',
+                        'careers_url' => $page.'?tab=jobs', 'linkedin_url' => 'https://www.linkedin.com/sharing/share-offsite/?url='.rawurlencode($page),
+                        'facebook_url' => 'https://www.facebook.com/sharer/sharer.php?u='.rawurlencode($page), 'public_email' => 'author@company.example']);
+                }
+            ''')
+            with patch.dict('os.environ', {'APP_URL': origin}):
+                payload, excluded = collect_data(project, 'site', destination)
+            self.assertEqual(excluded, [])
+            companies, profiles = payload['tables']['companies'], payload['tables']['company_profiles']
+            for company, profile, expected in zip(companies, profiles, [
+                destination + '/companies/sample', 'https://own.example/our-team', origin + '/companies/ordinary', origin + '/companies/unmarked',
+            ]):
+                self.assertEqual(company['website'], expected)
+                self.assertEqual(profile['careers_url'], expected + '?tab=jobs')
+                self.assertEqual(profile['facebook_url'], 'https://www.facebook.com/sharer/sharer.php?u=' + quote(expected, safe=''))
+                self.assertEqual(profile['linkedin_url'], 'https://www.linkedin.com/sharing/share-offsite/?url=' + quote(expected, safe=''))
+                self.assertEqual(profile['public_email'], 'author@company.example')
 
     def test_export_uses_read_only_database_and_preserves_location_identity(self):
         with tempfile.TemporaryDirectory() as name:

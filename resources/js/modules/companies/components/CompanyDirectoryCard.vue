@@ -29,8 +29,8 @@ const companySize = computed(() => {
 
 <template>
     <UiCard as="article" class="h-full" :aria-labelledby="titleId" data-test="company-directory-card">
-        <header class="flex items-start gap-3">
-            <UiAvatar :src="company.logo ?? ''" :name="company.name" decorative />
+        <header class="flex min-w-0 items-center gap-3">
+            <UiAvatar class="shrink-0" :src="company.logo ?? ''" :name="company.name" decorative />
             <div class="min-w-0 space-y-1">
                 <UiHeading as="h2" :id="titleId" size="sm" class="wrap-anywhere">{{ company.name }}</UiHeading>
                 <UiStatusBadge v-if="company.verified" :status="CompanyVerificationStatus.Verified"

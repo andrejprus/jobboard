@@ -22,7 +22,7 @@ async function upload(page, name, color) {
     await page.getByRole('button', { name: 'Upload image', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Upload image' });
     await dialog.getByLabel('Image file').setInputFiles({ name, mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
-    await dialog.getByRole('button', { name: 'Upload image' }).click();
+    await page.getByRole('dialog', { name: 'Edit selected image' }).getByRole('button', { name: 'Use edited image' }).click();
     await expect(dialog).toHaveCount(0);
     await expect(page.getByRole('status').getByText('Image added to the catalog.')).toBeVisible();
 }

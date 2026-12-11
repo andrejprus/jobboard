@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Cabinets\Employer;
 
+use App\Enums\CompanyTeams\TeamMemberRole;
+use App\Models\Companies\CompanyProfile;
+use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Geography\City;
 use App\Models\Geography\Country;
 use App\Models\Geography\Region;
@@ -9,6 +12,7 @@ use App\Models\Users\User;
 use App\Services\JobCategories\ReferenceCatalog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -18,6 +22,73 @@ class CompanyProfileTest extends TestCase
     use RefreshDatabase;
 
     private const EDIT = '/api/v1/employer/company';
+
+    public function test_public_office_migration_preserves_existing_profiles_on_rollback_and_upgrade(): void
+    {
+        $profile = CompanyProfile::factory()->withPublicOffice()->create(['short_description' => 'Before migration']);
+        $migration = require database_path('migrations/2026_12_26_000140_extend_company_public_profiles.php');
+        $migration->down();
+        self::assertFalse(Schema::hasColumn('company_profiles', 'office_latitude'));
+        self::assertFalse(Schema::hasColumn('company_profiles', 'demo_profile_seeded_at'));
+        self::assertSame('Before migration', $profile->refresh()->short_description);
+        $migration->up();
+        self::assertTrue(Schema::hasColumns('company_profiles', CompanyProfile::PUBLIC_DETAIL_FIELDS));
+        self::assertTrue(Schema::hasColumn('company_profiles', 'demo_profile_seeded_at'));
+        self::assertNull($profile->refresh()->office_latitude);
+        self::assertSame('Before migration', $profile->short_description);
+    }
+
+    public function test_public_office_details_are_editable_at_creation_and_by_an_authorized_team_member(): void
+    {
+        $owner = $this->employerWithoutCompany();
+        Sanctum::actingAs($owner);
+        $fields = CompanyProfile::factory()->withPublicOffice()->make(['company_id' => 1])->only(CompanyProfile::PUBLIC_DETAIL_FIELDS);
+        self::assertIsFloat($fields['office_latitude']);
+        self::assertIsFloat($fields['office_longitude']);
+        $created = $this->postJson('/api/companies', ['name' => 'Open Office', ...$fields])->assertCreated();
+        $public = '/api/v1/public/companies/'.$created->json('slug');
+        $this->getJson(self::EDIT)->assertOk()->assertJson(['data' => ['profile' => $fields]]);
+        $this->getJson($public)->assertOk()->assertJson(['data' => ['profile' => $fields]]);
+
+        $member = $this->employerWithoutCompany();
+        $membership = CompanyMember::factory()->for($owner->company()->firstOrFail())->for($member)
+            ->create(['role' => TeamMemberRole::Viewer]);
+        Sanctum::actingAs($member);
+        $scoped = self::EDIT.'?company_id='.$created->json('id');
+        $changes = ['office_hours' => 'By appointment', 'careers_url' => null, 'arrival_instructions' => 'Use the east entrance.'];
+        $this->patchJson($scoped, $changes)->assertForbidden();
+        $this->getJson($public)->assertJsonPath('data.profile.office_hours', $fields['office_hours']);
+        $membership->update(['role' => TeamMemberRole::CompanyAdministrator]);
+        $this->patchJson($scoped, $changes)->assertOk()->assertJson(['data' => ['profile' => $changes]]);
+        $this->getJson($public)->assertOk()->assertJson(['data' => ['profile' => [...$fields, ...$changes]]]);
+
+        Sanctum::actingAs($this->employer());
+        $this->patchJson($scoped, ['products_services' => 'Unauthorized change'])->assertForbidden();
+        $this->getJson($public)->assertJsonPath('data.profile.products_services', $fields['products_services']);
+    }
+
+    public function test_office_coordinates_allow_zero_partial_updates_and_clearing_both_axes(): void
+    {
+        $owner = $this->employerWithoutCompany();
+        Sanctum::actingAs($owner);
+        $this->postJson('/api/companies', ['name' => 'Incomplete pin', 'office_latitude' => 0])
+            ->assertUnprocessable()->assertJsonValidationErrors('office_longitude');
+        $this->assertFalse($owner->company()->exists());
+        $this->postJson('/api/companies', ['name' => 'Office on the equator', 'office_latitude' => 0, 'office_longitude' => -2.25])
+            ->assertCreated();
+        $this->patchJson(self::EDIT, ['office_longitude' => 0])
+            ->assertOk()->assertJsonPath('data.profile.office_latitude', 0)->assertJsonPath('data.profile.office_longitude', 0);
+        $this->patchJson(self::EDIT, ['office_latitude' => null, 'office_hours' => 'Must roll back'])
+            ->assertUnprocessable()->assertJsonValidationErrors('office_latitude');
+        $this->getJson(self::EDIT)->assertJsonPath('data.profile.office_latitude', 0)->assertJsonPath('data.profile.office_hours', null);
+        $this->patchJson(self::EDIT, ['office_latitude' => null, 'office_longitude' => null])
+            ->assertOk()->assertJsonPath('data.profile.office_latitude', null)->assertJsonPath('data.profile.office_longitude', null);
+        $this->patchJson(self::EDIT, [
+            'office_latitude' => 91, 'office_longitude' => -181, 'careers_url' => 'javascript:alert(1)',
+            'office_hours' => str_repeat('h', 256), 'arrival_instructions' => str_repeat('a', 2001),
+            'accessibility_info' => str_repeat('a', 2001), 'products_services' => str_repeat('p', 5001),
+        ])->assertUnprocessable()->assertJsonValidationErrors(CompanyProfile::PUBLIC_DETAIL_FIELDS);
+    }
 
     public function test_profile_uses_a_size_code_and_discloses_only_public_geography(): void
     {
@@ -192,9 +263,8 @@ class CompanyProfileTest extends TestCase
         $other = $this->employer();
         Sanctum::actingAs($owner);
 
-        $upload = fn (string $name = 'office.png') => UploadedFile::fake()->createWithContent($name, base64_decode(
-            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=',
-        ));
+        $png = UploadedFile::fake()->image('fixture.png', 8, 4)->getContent();
+        $upload = fn (string $name = 'office.png') => UploadedFile::fake()->createWithContent($name, $png);
         $this->postJson(self::EDIT.'/media', ['type' => 'logo', 'image' => $upload('office.svg')])
             ->assertUnprocessable()->assertJsonValidationErrors('image');
         $this->postJson(self::EDIT.'/media', ['type' => 'logo', 'image' => $upload()->size(5121)])
@@ -217,9 +287,10 @@ class CompanyProfileTest extends TestCase
         $result = $this->postJson(self::EDIT.'/media', ['type' => 'office', 'image' => $upload()])
             ->assertCreated()->json('data');
         $file = $result['id'];
-        $this->get($result['url'])->assertOk()
-            ->assertHeader('Content-Type', 'image/png')
+        $stored = $this->get($result['url'])->assertOk()
+            ->assertHeader('Content-Type', 'image/webp')
             ->assertHeader('X-Content-Type-Options', 'nosniff');
+        self::assertSame(IMAGETYPE_WEBP, getimagesizefromstring($stored->streamedContent())[2]);
         $this->getJson('/api/v1/public/companies/'.$owner->company->slug)
             ->assertOk()->assertJsonPath('data.profile.office_photos.0', $result['url']);
 

@@ -118,6 +118,7 @@ use App\Services\Users\AdminUsers;
 use App\Support\Audit\MetaSanitizer;
 use App\Support\Geography\GeographyNames;
 use App\Support\Icons\TablerIconCatalog;
+use App\Support\Integrations\WebpImage;
 // Export the actual operation or value type and name all approved consuming modules.
 use App\Support\Jobs\ScreeningQuestions;
 use App\Support\Jobs\SearchTerms;
@@ -207,13 +208,14 @@ return [
     LocationFilters::class => ['Analytics', 'Candidates', 'Jobs', 'Seo'],
     SearchLocationsQuery::class => ['CandidateProfiles', 'Jobs', 'Seo'],
     ValidLocationHierarchy::class => ['CandidateProfiles', 'Jobs'],
+    WebpImage::class => ['Avatars', 'Companies', 'Media'],
     CareerFileStorage::class => ['CandidateProfiles', 'Certifications'],
     NativeReferences::class => ['CandidateProfiles', 'Candidates', 'Jobs'],
     ReferenceCatalog::class => ['Administration', 'AtsPipeline', 'CandidateProfiles', 'Jobs', 'JobOffers', 'Seo', 'TranslationManagement'],
     ReferenceEntries::class => ['TranslationManagement'],
     WriteReference::class => ['TranslationManagement'],
     WriteGeographyAction::class => ['TranslationManagement'],
-    ManagedLanguage::class => ['Applications', 'Candidates', 'ContentManagement', 'Identity', 'JobCategories', 'JobOffers', 'Messaging', 'Reports', 'Resumes', 'Seo', 'TranslationManagement'],
+    ManagedLanguage::class => ['Applications', 'Candidates', 'Companies', 'ContentManagement', 'Identity', 'JobCategories', 'JobOffers', 'Messaging', 'Reports', 'Resumes', 'Seo', 'TranslationManagement'],
     PlatformContent::class => ['Identity', 'Seo'],
     JobDiscovery::class => ['Candidates'],
     ScreeningQuestions::class => ['Applications'],

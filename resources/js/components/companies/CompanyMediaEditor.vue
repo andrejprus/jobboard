@@ -10,7 +10,6 @@ import FormField from '@/components/forms/FormField.vue';
 import FormImageUpload from '@/components/forms/FormImageUpload.vue';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiButton from '@/components/ui/UiButton.vue';
-import UiIcon from '@/components/icons/UiIcon.vue';
 import UiProgress from '@/components/feedback/UiProgress.vue';
 import { useUploadProgress } from '@/composables/useUploadProgress';
 
@@ -81,14 +80,10 @@ async function remove() {
       <FormField :id="`company-upload-${type}`" :label="t(label)" :error="errors[type]"
         :description="t('company.editor.imageTypes', undefined, { size: limit })">
         <FormImageUpload v-model="files[type]" :disabled="disabled || Boolean(active)" accept="image/jpeg,image/png,image/webp"
-          :max-size="limit * 1024 * 1024" />
+          :max-size="limit * 1024 * 1024" @ready="upload(type)" />
       </FormField>
       <UiProgress v-if="active === type && uploadProgress.active.value" :value="uploadProgress.percent.value"
         :label="t('common.ui.upload-a-file')" show-value />
-      <UiButton variant="secondary" :disabled="disabled || !files[type] || Boolean(active)" @click="upload(type)">
-        <template #leading><UiIcon name="upload" /></template>
-        {{ t('common.ui.upload-a-file') }}
-      </UiButton>
       <ul v-if="items.some((item) => item.type === type)" class="grid gap-3">
         <li v-for="(item, index) in items.filter((entry) => entry.type === type)" :key="item.id" class="grid gap-1">
           <img :src="item.url" :alt="t(label) + ' ' + (index + 1)" class="h-24 max-w-full rounded-lg object-cover">

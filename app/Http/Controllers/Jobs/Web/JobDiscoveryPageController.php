@@ -52,7 +52,8 @@ final class JobDiscoveryPageController
         if (! $request->isValidPage($page['last_page'])) {
             return PublicPage::render(['noIndex' => true], 404);
         }
-        $indexable = ! $request->isSearchVariant() && ($entry === null ? $page['children'] !== [] : $page['jobs_count'] > 0);
+        $hasIndexableContent = $entry === null ? $page['children'] !== [] && ! $page['directory_only'] : $page['jobs_count'] > 0;
+        $indexable = ! $request->isSearchVariant() && $hasIndexableContent && ($page['page'] === 1 || ! $page['directory_only']);
         $nodes = [];
         foreach ($page['children'] as $child) {
             $childKind = isset($child->kind) ? JobDiscoveryKind::from($child->kind) : $page['children_kind'];
@@ -88,7 +89,7 @@ final class JobDiscoveryPageController
             'publicEntry' => 'resources/js/modules/jobs/pages/JobDiscoveryView.vue',
             'publicContent' => ['title' => $title, 'intro' => $description, 'root' => $root, 'nodes' => $nodes,
                 'jobs' => $page['latest_jobs'], 'page' => $page['page'], 'lastPage' => $page['last_page'], 'path' => $path,
-                'breadcrumbs' => $breadcrumbs, 'links' => $related],
+                'breadcrumbs' => $breadcrumbs, 'links' => $related, 'searchPath' => $geographic ? url()->query('/jobs', $page['jobs_count'] ? $page['filters'] : []) : null],
         ]);
     }
 }

@@ -126,7 +126,7 @@ describe('PublicLayout shell', () => {
     });
 
     // jsdom has no layout, so these check the DOM the layout depends on.
-    it('regression: every desktop header item stays on one line for guests, seekers and employers', async () => {
+    it('keeps navigation controls on a single row and allows long account names to wrap', async () => {
         for (const user of [null, seeker, employer]) {
             const { wrapper } = await mountPage(PublicLayout, { path: '/', user });
             const who = user?.role ?? 'guest';
@@ -141,10 +141,10 @@ describe('PublicLayout shell', () => {
             expect(wrappable, who).toEqual([]);
         }
 
-        // the long-ish user name only shows from xl up, cut short if needed, with the full name as a tooltip
+        // The account name may wrap independently of the navigation links.
         const { wrapper } = await mountPage(PublicLayout, { path: '/', user: employer });
         const name = wrapper.find('nav').findAll('span').find((s) => s.text() === 'Erin Employer');
-        expect(name.classes()).toEqual(expect.arrayContaining(['hidden', 'xl:block', 'truncate']));
+        expect(name.classes()).toEqual(expect.arrayContaining(['hidden', 'xl:block', 'whitespace-normal', 'wrap-anywhere']));
         expect(name.element.parentElement.getAttribute('title')).toBe('Erin Employer');
     });
 
@@ -215,7 +215,7 @@ describe('PublicLayout shell', () => {
         await menu(wrapper).find('button[type="button"]').trigger('click');
         expect(menuOpen(wrapper)).toBe(false);
 
-        expect(labels).toEqual(['Home', 'Find Jobs', 'Companies', 'About Us', 'Contact Us', 'Log in', 'Register']);
+        expect(labels).toEqual(['Home', 'Find Jobs', 'Jobs by location', 'Companies', 'About Us', 'Contact Us', 'Log in', 'Register']);
         for (const label of labels) {
             await openMenu(wrapper);
             await menu(wrapper).findAll('a').find((a) => a.text() === label).trigger('click');

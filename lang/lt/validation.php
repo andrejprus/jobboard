@@ -1,6 +1,6 @@
 <?php
 
-// Laravel-Lang/lang 12.20.2 (MIT) with JobBoard extensions. See docs/validation.md.
+// Laravel-Lang/lang 12.20.2 (MIT) with JobBoard extensions.
 return [
     'accepted' => 'Laukas :attribute turi būti priimtas.',
     'accepted_if' => 'Laukas :attribute turi būti priimtas kai :other yra :value.',

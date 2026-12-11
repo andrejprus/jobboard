@@ -36,7 +36,9 @@ try {
     for (const file of ['favicon.png', 'manifest.webmanifest', 'service-worker.js']) {
         copyFileSync(path.join(root, 'public', file), path.join(fixture, 'public', file));
     }
-    cpSync(path.join(root, 'public/pwa'), path.join(fixture, 'public/pwa'), { recursive: true });
+    for (const directory of ['pwa', 'maps']) {
+        cpSync(path.join(root, 'public', directory), path.join(fixture, 'public', directory), { recursive: true });
+    }
     run(php, ['artisan', 'config:cache'], runtimeEnv);
     run(php, ['artisan', 'route:cache'], runtimeEnv);
     run(php, ['tools/testing/verify-fixture.php', fixture, 'browser-runtime'], runtimeEnv);

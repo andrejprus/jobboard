@@ -24,7 +24,7 @@ watch(() => route.fullPath, () => { open.value = false; });
       <button v-bind="attrs" aria-haspopup="menu" type="button" class="workspace-menu-action flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-1 text-sm sm:px-2"
         :title="user.name" data-test="public-account-toggle">
         <UiAvatar :name="user.name" :src="user.avatar_url ?? user.avatar" size="sm" decorative />
-        <span class="hidden max-w-32 truncate xl:block">{{ user.name }}</span>
+        <span class="hidden max-w-32 whitespace-normal wrap-anywhere text-start xl:block">{{ user.name }}</span>
         <span class="sr-only">{{ t('navigation.accountMenu') }}</span>
         <span class="hidden sm:inline-flex"><UiIcon name="expand" /></span>
       </button>

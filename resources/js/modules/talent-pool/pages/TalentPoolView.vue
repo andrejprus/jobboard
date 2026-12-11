@@ -112,7 +112,7 @@ const { text: uiText } = useLanguageStore();
             <p v-if="!entries?.length" class="mt-2 text-sm text-secondary">{{ uiText('employer.ui.no-eligible-candidates-saved') }}</p>
             <ul v-else class="mt-2 divide-y divide-subtle">
               <li v-for="entry in entries" :key="entry.id" class="flex flex-wrap justify-between gap-3 py-3 text-sm">
-                <div class="flex min-w-0 items-start gap-3">
+                <div class="flex min-w-0 items-center gap-3">
                   <UiAvatar :name="entry.candidate_name" :src="entry.candidate_avatar_url" :size="40" decorative />
                   <div class="min-w-0 wrap-anywhere">
                     <RouterLink :to="scoped(`/employer/applications/${entry.application_id}`)" class="font-semibold text-info hover:underline">{{ entry.candidate_name }}</RouterLink>

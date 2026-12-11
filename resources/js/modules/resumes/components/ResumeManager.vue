@@ -1,4 +1,5 @@
 <script setup>
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { FormField, FormInput, FormSearchInput, FormSelect } from '@/components/forms';
 import { copyResume, deleteResume, grantResumeAccess, listResumes, revokeResumeGrant, searchResumeGrantCompanies, updateResume } from '@/modules/resumes/api';
 import { useLanguageStore } from '@/stores/language';
@@ -146,10 +147,14 @@ async function revoke(resume, record) {
                     </li>
                 </ul>
                 <form class="flex flex-wrap items-end gap-2" @submit.prevent="findCompanies">
-                    <FormField :label="uiText('auth.companyName')" required class="min-w-40 flex-1">
-                      <FormSearchInput v-model="shareSearch" :class="input" maxlength="150" />
+                    <FormField :label="uiText('auth.companyName')" required class="min-w-0 flex-1">
+                      <FormSearchActions>
+                        <FormSearchInput v-model="shareSearch" :class="input" maxlength="150" />
+                        <template #actions>
+                          <button :class="button" :disabled="saving">{{ uiText('resumes.ui.find-companies') }}</button>
+                        </template>
+                      </FormSearchActions>
                     </FormField>
-                    <button :class="button" :disabled="saving">{{ uiText('resumes.ui.find-companies') }}</button>
                 </form>
                 <form v-if="companies.length" class="grid items-end gap-2 sm:grid-cols-2" @submit.prevent="grant(resume)">
                     <FormField :label="uiText('navigation.employer.section.company')" required>

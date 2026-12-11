@@ -59,6 +59,8 @@ export function uploadAvatarImage(image: File) {
     return api.post<{ data: AvatarAsset }>(endpoint, form).then(({ data }) => data.data);
 }
 
+export const deleteUploadedAvatar = (assetId: number) => api.delete(`${endpoint}/assets/${assetId}`);
+
 export const assignDemoAvatar = (userId: number, assetId: number | null) => api.put<{ data: DemoAssignment }>(
     `${endpoint}/assignments/${userId}`, { avatar_asset_id: assetId },
 ).then(({ data }) => data.data);

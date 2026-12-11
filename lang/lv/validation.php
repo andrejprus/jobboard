@@ -1,6 +1,6 @@
 <?php
 
-// Laravel-Lang/lang 12.20.2 (MIT) with JobBoard extensions. See docs/validation.md.
+// Laravel-Lang/lang 12.20.2 (MIT) with JobBoard extensions.
 return [
     'accepted' => ':Attribute ir jābūt pieņemtam.',
     'accepted_if' => ':Attribute ir jāpieņem, ja :other ir :value.',

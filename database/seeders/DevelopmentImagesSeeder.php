@@ -7,11 +7,10 @@ use App\Enums\Companies\CompanyMediaType;
 use App\Models\Companies\Company;
 use App\Models\Media\MediaAsset;
 use App\Models\Media\MediaAttachment;
-use App\Models\Users\User;
 use Database\Seeders\Support\DemoMediaFiles;
+use Database\Seeders\Support\LegacyCompanyFixtures;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Hash;
 
 final class DevelopmentImagesSeeder extends Seeder
 {
@@ -23,7 +22,7 @@ final class DevelopmentImagesSeeder extends Seeder
             return;
         }
 
-        $this->recognizeLegacyDemoUsers();
+        LegacyCompanyFixtures::recognize();
         $this->call([SystemImagesSeeder::class, TablerAvatarsSeeder::class, UserAvatarsSeeder::class]);
 
         $companies = Company::query()->whereHas('user', fn ($query) => $query->where('is_demo', true)->accountAvailable())
@@ -33,27 +32,17 @@ final class DevelopmentImagesSeeder extends Seeder
         }
     }
 
-    private function recognizeLegacyDemoUsers(): void
+    public static function scene(Company $company): string
     {
-        // Earlier development seeds created these fixed fixtures before the demo flag existed.
-        foreach (['employer' => 'Test Employer', 'candidate' => 'Test Seeker'] as $cabinet => $name) {
-            $credentials = config("identity.development_sign_in.{$cabinet}");
-            $user = User::query()->accountAvailable()->where('is_demo', false)
-                ->where('email', $credentials['email'])->where('name', $name)
-                ->when($cabinet === 'employer', fn ($query) => $query->whereRelation('company', 'slug', 'tech-corp'))
-                ->first();
+        $hash = hexdec(substr(hash('sha256', $company->slug), 0, 4));
 
-            if ($user?->cabinet() === $cabinet && Hash::check($credentials['password'], $user->getAuthPassword())) {
-                $user->update(['is_demo' => true]);
-            }
-        }
+        return $company->slug === 'tech-corp' ? 'software' : self::WORKPLACES[$hash % count(self::WORKPLACES)];
     }
 
     private function company(ManageCompanyMedia $media, Company $company): void
     {
         $profile = $company->publicProfile;
-        $hash = hexdec(substr(hash('sha256', $company->slug), 0, 4));
-        $scene = $company->slug === 'tech-corp' ? 'software' : self::WORKPLACES[$hash % count(self::WORKPLACES)];
+        $scene = self::scene($company);
         if (blank($company->logo)) {
             DemoMediaFiles::upload(DemoMediaFiles::logo($company->slug), 'company-mark.webp',
                 fn (UploadedFile $file) => $media->upload($company, $company->user, CompanyMediaType::Logo, $file, preserveFeatured: true));
@@ -61,7 +50,7 @@ final class DevelopmentImagesSeeder extends Seeder
         if (blank($profile?->cover_url)) {
             $media->upload($company, $company->user, CompanyMediaType::Cover, DemoMediaFiles::image($scene), preserveFeatured: true);
         }
-        if (empty($profile?->office_photos) && ! in_array(CompanyMediaType::Office->value, $profile?->media ?? [], true)) {
+        if (empty($profile->office_photos) && ! in_array(CompanyMediaType::Office->value, $profile->media ?? [], true)) {
             $media->upload($company, $company->user, CompanyMediaType::Office, DemoMediaFiles::image($scene));
             $media->upload($company, $company->user, CompanyMediaType::Office,
                 DemoMediaFiles::image(in_array($scene, ['logistics', 'manufacturing', 'energy'], true) ? 'construction' : 'onboarding'));

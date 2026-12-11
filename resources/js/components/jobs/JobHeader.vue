@@ -20,7 +20,7 @@ const { text: t } = useLanguageStore();
 
 <template>
     <header class="job-detail-panel" :class="{ 'border-info-line': !preview }" data-test="job-detail-header">
-        <div class="flex flex-wrap items-start gap-3 sm:gap-4">
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
             <UiAvatar v-if="company?.name" :name="company.name" :src="company.logo ?? ''" :size="preview ? 'md' : 'lg'" decorative />
             <div class="min-w-0 flex-1 wrap-anywhere">
                 <UiHeading :as="preview ? 'h2' : 'h1'" size="lg">{{ title }}</UiHeading>

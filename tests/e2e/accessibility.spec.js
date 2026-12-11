@@ -34,7 +34,7 @@ test('display typography uses the local Inter face across writing systems and vi
             sample.textContent = text;
             document.body.append(sample);
         }
-        await document.fonts.load('400 16px "Inter Variable"', samples.join(' '));
+        await document.fonts.load('400 16px "Medeo Sans"', samples.join(' '));
     }, samples);
     const session = await page.context().newCDPSession(page);
     try {

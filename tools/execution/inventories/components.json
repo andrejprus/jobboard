@@ -1,0 +1,2269 @@
+[
+  {
+    "path": "resources/js/App.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/applications/ApplicationCoverLetter.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/applications/ApplicationResumePicker.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/applications/ApplicationScreeningQuestions.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/applications/CandidateApplicationDetails.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/applications/CandidateOfferPanel.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/applications/JobApplicationDialog.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/applications/OfferPanel.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/applications/OfferVersions.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/candidates/CandidateCard.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/candidates/CandidateFields.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/candidates/CandidateSummary.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/candidates/EditorFields.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/candidates/ProfileEvidenceSelect.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/charts/UiChart.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/charts/UiStatCard.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/companies/CompanyMediaEditor.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/companies/VerificationDocuments.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/dashboard/CandidateActivityMetrics.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/dashboard/CandidateRecentApplications.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/dashboard/CandidateSavedSearches.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/dashboard/MetricBreakdown.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/data-display/FileIcon.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/data-display/MediaGallery.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/data-display/RichTextContent.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/data-display/RichTextNode.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/data-display/UiAvatar.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/data-display/UiBadge.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/data-display/UiCalendar.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/data-display/UiCountryFlag.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/data-display/UiDescriptionList.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/data-display/UiFlagLabel.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/data-display/UiImage.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/data-display/UiKanbanBoard.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/data-display/UiStatusBadge.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/data-display/UiTimeline.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/feedback/AuthFeedback.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/feedback/FlashNotice.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/feedback/OfflineBanner.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/feedback/OperationNotice.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/feedback/ReportContent.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/feedback/StateBlock.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/feedback/StateIllustration.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/feedback/UiAlert.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/feedback/UiEmptyState.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/feedback/UiErrorState.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/feedback/UiLoadingState.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/feedback/UiProgress.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/feedback/UiSkeleton.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/feedback/UiSpinner.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/feedback/UiToast.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/feedback/WorkspaceStatus.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/EnumSelect.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormCheckbox.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormClearButton.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormCombobox.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormContactActions.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormCopyAction.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormCurrencyInput.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormDatePicker.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormDateRangePicker.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormDescription.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormEmailInput.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormError.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormErrorSummary.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormField.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormFileUpload.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormIdentifierInput.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormImageEditor.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormImageUpload.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormInput.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormLabel.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormLanguageSelect.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormLocationSelect.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormMultiSelect.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormNumberInput.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormPasswordInput.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormPhoneCountries.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormPhoneInput.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormRadioGroup.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormRichTextEditor.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormSalaryRange.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormSearchActions.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormSearchInput.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormSelect.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormSkillsSelect.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormStepper.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormSwitch.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormTagInput.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormTextList.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormTextarea.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/FormTimePicker.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/InputActionButton.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/InputGroup.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/forms/InputSelections.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/geography/CompanyOfficeMap.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/geography/LocationSearchField.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/icon-picker/IconPicker.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/icons/UiIcon.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/jobs/JobCard.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/jobs/JobDetailContent.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/jobs/JobField.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/jobs/JobHeader.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/jobs/JobList.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/jobs/JobListSkeleton.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/jobs/JobSalary.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/jobs/JobSearchCatalog.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/jobs/JobSearchEmptyState.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/layouts/AdminLayout.vue",
+    "kind": "Макет",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/layouts/CandidateLayout.vue",
+    "kind": "Макет",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/layouts/EmployerLayout.vue",
+    "kind": "Макет",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/layouts/PageHeader.vue",
+    "kind": "Макет",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/layouts/PublicLayout.vue",
+    "kind": "Макет",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/layouts/SettingsSection.vue",
+    "kind": "Макет",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/layouts/WorkspaceLayout.vue",
+    "kind": "Макет",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/messages/ChatComposer.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/messages/ChatContext.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/messages/ChatInbox.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/messages/ChatThreadPane.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/navigation/CompanySelect.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/navigation/CursorControls.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/navigation/Footer.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/navigation/LanguageSelect.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/navigation/PublicAccountMenu.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/navigation/PublicHeader.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/navigation/PublicHeaderAccountData.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/navigation/PublicNavigationLinks.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/navigation/SkipLink.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/navigation/UiBreadcrumbs.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/navigation/UiPagination.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/navigation/UiTabs.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/navigation/WorkspaceAccountMenu.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/navigation/WorkspaceNavigation.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/navigation/WorkspaceNavigationSearch.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/notifications/NotificationBell.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/notifications/NotificationDropdown.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/notifications/NotificationItem.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/notifications/NotificationList.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/notifications/NotificationSettings.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/overlays/UiCommandPalette.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/overlays/UiConfirmDialog.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/overlays/UiDrawer.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/overlays/UiDropdown.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/overlays/UiDropdownItem.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/overlays/UiModal.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/overlays/UiPopover.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/overlays/UiSheet.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/overlays/UiTooltip.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/resumes/ResumeAccessHistory.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/resumes/ResumeBuilder.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/resumes/ResumePreview.vue",
+    "kind": "Общий",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/tables/UiDataTable.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/ui/UiAccordion.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/ui/UiButton.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/ui/UiCard.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/ui/UiContainer.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/ui/UiDivider.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/ui/UiGrid.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/ui/UiHeading.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/ui/UiIconButton.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/ui/UiLink.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/ui/UiStack.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/components/ui/UiText.vue",
+    "kind": "Общий",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/AdminRecordDetail.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/AvatarAssignmentsPanel.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/AvatarCatalogPanel.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/AvatarMaintenancePanel.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/FaqQuestionsEditor.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/OccupationLinksEditor.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/components/PublicImageLibraryPanel.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/pages/AdminAvatarMediaView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "admin.avatar-media"
+    ]
+  },
+  {
+    "path": "resources/js/modules/admin/pages/AdminBackupView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "admin.backup"
+    ]
+  },
+  {
+    "path": "resources/js/modules/admin/pages/AdminCatalogView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "admin.users",
+      "admin.candidates",
+      "admin.companies",
+      "admin.jobs",
+      "admin.applications",
+      "admin.moderation",
+      "admin.verification",
+      "admin.audit-log"
+    ]
+  },
+  {
+    "path": "resources/js/modules/admin/pages/AdminContactMessagesView.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "admin.contact-messages"
+    ]
+  },
+  {
+    "path": "resources/js/modules/admin/pages/AdminContentView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "admin.content",
+      "admin.faq"
+    ]
+  },
+  {
+    "path": "resources/js/modules/admin/pages/AdminDashboardView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "admin.dashboard",
+      "admin.analytics"
+    ]
+  },
+  {
+    "path": "resources/js/modules/admin/pages/AdminDictionaryTranslations.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "admin.translation-dictionaries"
+    ]
+  },
+  {
+    "path": "resources/js/modules/admin/pages/AdminGeographyView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "admin.geography"
+    ]
+  },
+  {
+    "path": "resources/js/modules/admin/pages/AdminLanguageView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "admin.languages"
+    ]
+  },
+  {
+    "path": "resources/js/modules/admin/pages/AdminMonitoringView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "admin.monitoring"
+    ]
+  },
+  {
+    "path": "resources/js/modules/admin/pages/AdminReferenceView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "admin.references"
+    ]
+  },
+  {
+    "path": "resources/js/modules/admin/pages/AdminTranslationTerminology.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "admin.translation-terminology"
+    ]
+  },
+  {
+    "path": "resources/js/modules/admin/pages/AdminTranslationWorkspace.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "admin.translations"
+    ]
+  },
+  {
+    "path": "resources/js/modules/admin/seo/AdminSeoView.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": [
+      "admin.seo"
+    ]
+  },
+  {
+    "path": "resources/js/modules/admin/seo/SeoDashboardPanel.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/seo/SeoDocumentEditor.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/seo/SeoIndexingPanel.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/seo/SeoSearchReports.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/translation-workspace/DictionaryTranslationEditor.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/translation-workspace/EnumTranslationTree.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/translation-workspace/TranslationAudit.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/translation-workspace/TranslationEditor.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/translation-workspace/TranslationExport.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/translation-workspace/TranslationImport.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/translation-workspace/TranslationMachine.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/translation-workspace/TranslationPreview.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/translation-workspace/TranslationProviderSettings.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/admin/translation-workspace/TranslationSuggestions.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/analytics/pages/EmployerAnalyticsView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.analytics"
+    ]
+  },
+  {
+    "path": "resources/js/modules/applications/components/ApplicationReviewEvidence.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/applications/components/ApplicationReviewHistory.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/applications/components/ApplicationStageBadge.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/applications/pages/ApplicationView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.applications.show"
+    ]
+  },
+  {
+    "path": "resources/js/modules/applications/pages/CandidateApplicationsView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "candidate.applications"
+    ]
+  },
+  {
+    "path": "resources/js/modules/applications/pages/EmployerApplicationsView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.candidates"
+    ]
+  },
+  {
+    "path": "resources/js/modules/avatars/components/AvatarMediaResults.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/avatars/components/AvatarPicker.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate-preferences/components/CandidatePreferencesEditor.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate-preferences/pages/PreferencesView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "candidate.preferences"
+    ]
+  },
+  {
+    "path": "resources/js/modules/candidate-profile/components/CandidateInvitationForm.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate-profile/components/CandidateProfile.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate-profile/components/CandidateProfileHeader.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate-profile/components/editors/CandidateExperienceForm.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate-profile/components/editors/CandidateIdentityForm.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate-profile/components/editors/CertificationForm.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate-profile/components/editors/EducationForm.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate-profile/components/editors/EntrySection.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate-profile/components/editors/LanguageEditor.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate-profile/components/editors/PortfolioEditor.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate-profile/components/editors/ProfileEntryCard.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate-profile/components/editors/SkillsEditor.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/candidate-profile/pages/CandidateDetail.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "candidate-public",
+      "employer.candidate-detail"
+    ]
+  },
+  {
+    "path": "resources/js/modules/candidate-profile/pages/ProfileView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "candidate.profile"
+    ]
+  },
+  {
+    "path": "resources/js/modules/candidate/pages/CandidateDashboard.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "candidate.dashboard"
+    ]
+  },
+  {
+    "path": "resources/js/modules/candidate/pages/CandidateStatisticsView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "candidate.statistics"
+    ]
+  },
+  {
+    "path": "resources/js/modules/companies/components/CompanyBrandHeader.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/CompanyContactPanel.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/CompanyDirectoryCard.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/CompanyDirectoryFilters.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/components/TeamActivityPanels.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/companies/pages/CompanyForm.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.company"
+    ]
+  },
+  {
+    "path": "resources/js/modules/companies/pages/CompanyIndexView.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "companies"
+    ]
+  },
+  {
+    "path": "resources/js/modules/companies/pages/CompanyInvitationView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "company-invitation"
+    ]
+  },
+  {
+    "path": "resources/js/modules/companies/pages/CompanyShow.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "company-details"
+    ]
+  },
+  {
+    "path": "resources/js/modules/companies/pages/TeamView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.team"
+    ]
+  },
+  {
+    "path": "resources/js/modules/employer/pages/EmployerDashboard.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.dashboard"
+    ]
+  },
+  {
+    "path": "resources/js/modules/geography/components/GeographyBranch.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/geography/components/GeographyEditor.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/identity/components/AuthPanel.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/identity/components/DemoSignInPanel.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/identity/components/PasswordSetupFields.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/identity/components/RegistrationDetails.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/identity/components/RegistrationOverview.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/identity/pages/AccountSecurityView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "account-security"
+    ]
+  },
+  {
+    "path": "resources/js/modules/identity/pages/ForgotPasswordView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "forgot-password"
+    ]
+  },
+  {
+    "path": "resources/js/modules/identity/pages/LoginView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "login"
+    ]
+  },
+  {
+    "path": "resources/js/modules/identity/pages/RegisterView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "register",
+      "register-candidate",
+      "register-employer"
+    ]
+  },
+  {
+    "path": "resources/js/modules/identity/pages/ResetPasswordView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "reset-password"
+    ]
+  },
+  {
+    "path": "resources/js/modules/identity/pages/SessionsView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "account-sessions"
+    ]
+  },
+  {
+    "path": "resources/js/modules/identity/pages/VerifyEmailView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "verify-email",
+      "email-verified"
+    ]
+  },
+  {
+    "path": "resources/js/modules/interviews/components/InterviewForm.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/interviews/components/InterviewHistory.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/interviews/pages/CalendarView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.calendar",
+      "employer.interviews"
+    ]
+  },
+  {
+    "path": "resources/js/modules/interviews/pages/InterviewsView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "candidate.interviews"
+    ]
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobDetailActions.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobDiscoveryBranches.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobDraftsTable.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobFilterChips.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobFilterDrawer.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobFilterLookup.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobFilters.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobManagementDialog.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobManagementMetrics.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobQuickPreview.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobResultsHeader.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobSearchBar.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobShareDialog.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/JobSortSelect.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/SavedSearchDialog.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/editor/JobAdditionalLocations.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/editor/JobApplication.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/editor/JobBasics.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/editor/JobCategorySelector.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/editor/JobCertificationSelect.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/editor/JobCompanyField.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/editor/JobCompensation.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/editor/JobConditions.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/editor/JobDescription.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/editor/JobForm.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/editor/JobPreview.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/components/editor/JobQualifications.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/jobs/pages/DiscoveryView.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "candidate.recommendations",
+      "candidate.favorites",
+      "candidate.saved-matches"
+    ]
+  },
+  {
+    "path": "resources/js/modules/jobs/pages/JobDetailView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.jobs.show"
+    ]
+  },
+  {
+    "path": "resources/js/modules/jobs/pages/JobDiscoveryView.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "job-categories",
+      "job-categories-detail",
+      "job-locations",
+      "job-locations-detail"
+    ]
+  },
+  {
+    "path": "resources/js/modules/jobs/pages/JobDraftsView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.jobs.drafts"
+    ]
+  },
+  {
+    "path": "resources/js/modules/jobs/pages/JobFormView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.jobs.new",
+      "employer.jobs.edit"
+    ]
+  },
+  {
+    "path": "resources/js/modules/jobs/pages/JobIndex.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "jobs",
+      "candidate.jobs"
+    ]
+  },
+  {
+    "path": "resources/js/modules/jobs/pages/JobShow.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "job-details"
+    ]
+  },
+  {
+    "path": "resources/js/modules/jobs/pages/JobsView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.jobs"
+    ]
+  },
+  {
+    "path": "resources/js/modules/jobs/pages/SavedSearchesView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "candidate.saved-searches"
+    ]
+  },
+  {
+    "path": "resources/js/modules/messaging/pages/ChatView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "candidate.messages",
+      "employer.messages"
+    ]
+  },
+  {
+    "path": "resources/js/modules/notifications/pages/CandidateNotificationsView.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "candidate.notifications"
+    ]
+  },
+  {
+    "path": "resources/js/modules/notifications/pages/EmployerActivityView.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "employer.notifications"
+    ]
+  },
+  {
+    "path": "resources/js/modules/notifications/pages/NotificationCenter.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/offers/pages/CandidateOffersView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "candidate.offers"
+    ]
+  },
+  {
+    "path": "resources/js/modules/offers/pages/EmployerOffersView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.offers"
+    ]
+  },
+  {
+    "path": "resources/js/modules/onboarding/components/OnboardingReturn.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/onboarding/pages/OnboardingView.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "candidate.onboarding",
+      "employer.onboarding"
+    ]
+  },
+  {
+    "path": "resources/js/modules/public/components/ContactHelp.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/public/components/HomeJobSearch.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/public/pages/AboutView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "about"
+    ]
+  },
+  {
+    "path": "resources/js/modules/public/pages/AccessibilityStatementView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "accessibility"
+    ]
+  },
+  {
+    "path": "resources/js/modules/public/pages/ChangelogView.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "changelog"
+    ]
+  },
+  {
+    "path": "resources/js/modules/public/pages/ContactView.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "contact",
+      "report-content"
+    ]
+  },
+  {
+    "path": "resources/js/modules/public/pages/CookieSettingsView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "cookies"
+    ]
+  },
+  {
+    "path": "resources/js/modules/public/pages/FaqView.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "faq"
+    ]
+  },
+  {
+    "path": "resources/js/modules/public/pages/HelpCenterView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "help"
+    ]
+  },
+  {
+    "path": "resources/js/modules/public/pages/HomeView.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "home"
+    ]
+  },
+  {
+    "path": "resources/js/modules/public/pages/LegalDocumentView.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "privacy",
+      "terms"
+    ]
+  },
+  {
+    "path": "resources/js/modules/public/pages/NotFoundView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "not-found"
+    ]
+  },
+  {
+    "path": "resources/js/modules/recruitment/components/CandidateBooleanSearch.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/recruitment/components/CandidateQuickPreview.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/recruitment/components/CandidateSearchFilters.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/recruitment/components/CandidateSearchSelection.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/recruitment/components/PipelineResults.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/recruitment/components/PipelineStageSelect.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/recruitment/components/ScorecardPanel.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/recruitment/pages/CandidateListsView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.candidate-lists"
+    ]
+  },
+  {
+    "path": "resources/js/modules/recruitment/pages/CandidateMatch.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.jobs.matches"
+    ]
+  },
+  {
+    "path": "resources/js/modules/recruitment/pages/CandidateSearch.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.candidate-search"
+    ]
+  },
+  {
+    "path": "resources/js/modules/recruitment/pages/FavoriteCandidatesView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.favorite-candidates"
+    ]
+  },
+  {
+    "path": "resources/js/modules/recruitment/pages/PipelineView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.pipeline"
+    ]
+  },
+  {
+    "path": "resources/js/modules/recruitment/pages/RecommendedCandidatesView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.recommended-candidates"
+    ]
+  },
+  {
+    "path": "resources/js/modules/recruitment/pages/SavedCandidateSearchesView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.saved-searches"
+    ]
+  },
+  {
+    "path": "resources/js/modules/recruitment/pages/ScorecardCompareView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.candidates.compare"
+    ]
+  },
+  {
+    "path": "resources/js/modules/recruitment/pages/TasksView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.tasks"
+    ]
+  },
+  {
+    "path": "resources/js/modules/reports/pages/ReportsView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.reports"
+    ]
+  },
+  {
+    "path": "resources/js/modules/resumes/components/ResumeCard.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/resumes/components/ResumeManager.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/resumes/components/ResumeUploadDialog.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/resumes/pages/ResumeAlerts.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.alerts"
+    ]
+  },
+  {
+    "path": "resources/js/modules/resumes/pages/ResumesView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "candidate.resumes"
+    ]
+  },
+  {
+    "path": "resources/js/modules/settings/components/CandidatePrivacyEditor.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/settings/components/FieldActionsEditor.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/settings/components/PublicHeaderOrderEditor.vue",
+    "kind": "Модульный",
+    "typed": false,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/settings/components/SystemDatasetStatusPanel.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/settings/pages/AdminJobDetailSectionsView.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "admin.page-sections"
+    ]
+  },
+  {
+    "path": "resources/js/modules/settings/pages/AdminPlatformQualityView.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "admin.platform-quality"
+    ]
+  },
+  {
+    "path": "resources/js/modules/settings/pages/AdminSettingsView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "admin.settings"
+    ]
+  },
+  {
+    "path": "resources/js/modules/settings/pages/AdminThemeView.vue",
+    "kind": "Страница",
+    "typed": true,
+    "routes": [
+      "admin.themes"
+    ]
+  },
+  {
+    "path": "resources/js/modules/settings/pages/CandidatePrivacyView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "candidate.privacy"
+    ]
+  },
+  {
+    "path": "resources/js/modules/settings/pages/CandidateSettingsView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "candidate.settings"
+    ]
+  },
+  {
+    "path": "resources/js/modules/settings/pages/EmployerSettingsView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.settings"
+    ]
+  },
+  {
+    "path": "resources/js/modules/settings/theme/ThemePlayground.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/settings/theme/ThemePreview.vue",
+    "kind": "Модульный",
+    "typed": true,
+    "routes": []
+  },
+  {
+    "path": "resources/js/modules/talent-pool/pages/TalentPoolView.vue",
+    "kind": "Страница",
+    "typed": false,
+    "routes": [
+      "employer.talent-pool"
+    ]
+  }
+]

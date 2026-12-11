@@ -20,7 +20,7 @@ import { displayName } from '@/modules/jobs/utils/jobPresentation';
 import type { PublicHomeResponse } from '@/types/openapi.generated';
 import HomeJobSearch from '../components/HomeJobSearch.vue';
 import { loadPublicHome } from '../api';
-import { faqLink, publicDiscoveryLinks } from '../nav';
+import { faqLink, publicDiscoveryLinks } from '../footerLinks';
 
 const StateBlock = defineAsyncComponent(() => import('@/components/feedback/StateBlock.vue'));
 
@@ -164,7 +164,7 @@ watch([() => route.query.section, loading], ([section, pending]) => {
                     <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         <li v-for="company in overview.companies" :key="company.id">
                             <RouterLink :to="{ name: 'company-details', params: { slug: company.slug } }"
-                                class="flex h-full items-start gap-3 rounded-lg border border-subtle bg-surface p-4 hover:border-control">
+                                class="flex h-full items-center gap-3 rounded-lg border border-subtle bg-surface p-4 hover:border-control">
                                 <UiAvatar :name="company.name" :src="company.logo ?? ''" size="md" load-when-visible decorative />
                                 <span class="min-w-0">
                                     <span class="block wrap-anywhere font-semibold text-strong">{{ company.name }}</span>

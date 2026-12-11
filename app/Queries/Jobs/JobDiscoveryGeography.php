@@ -39,6 +39,26 @@ final readonly class JobDiscoveryGeography
         return [...$hierarchy, ['kind' => $kind, 'entry' => $entry]];
     }
 
+    /**
+     * @param  array{country: ?Country, region: ?Region, city: ?City}  $location
+     * @return Builder<Country>|Builder<Region>|Builder<City>
+     */
+    public function directory(JobDiscoveryKind $kind, array $location): Builder
+    {
+        $branches = match ($kind) {
+            JobDiscoveryKind::Countries => $this->locations->available('country')->select([...self::BRANCH_FIELDS, 'code']),
+            JobDiscoveryKind::Regions => $this->locations->available('region')->whereBelongsTo($location['country'])
+                ->select([...self::BRANCH_FIELDS, 'country_id', 'code']),
+            JobDiscoveryKind::Cities => $this->locations->available('city')->whereBelongsTo($location['country'])
+                ->when($location['region'] !== null, fn (Builder $query) => $query->whereBelongsTo($location['region']),
+                    fn (Builder $query) => $query->whereNull('region_id'))
+                ->select([...self::BRANCH_FIELDS, 'country_id', 'region_id']),
+            default => throw new \LogicException('A geographic kind is required.'),
+        };
+
+        return $branches->orderBy('discovery_sort_order')->orderBy('search_name')->orderBy('id');
+    }
+
     /** @return Builder<Country> */
     public function countries(bool $indexableOnly = false): Builder
     {

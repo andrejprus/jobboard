@@ -82,7 +82,7 @@ const { text: uiText } = useLanguageStore();
             :load-earlier="loadEarlier" @retry="loadThread()" @context="contextOpen = true" @report="reported = $event">
             <ChatComposer v-if="context && selected" :draft="draft" :enabled="canSend" :unavailable="!context.sending_allowed"
                 :legacy="client.legacy" :blocked-by-me="context.blocked_by_me"
-                @body="drafts.body" @files="drafts.choose" @remove="drafts.remove" @send="drafts.send" @cancel="drafts.cancel()" />
+                @body="drafts.body" @files="drafts.choose" @replace-image="drafts.replaceImage" @remove="drafts.remove" @send="drafts.send" @cancel="drafts.cancel()" />
         </ChatThreadPane>
         <div v-else-if="desktop" class="grid min-h-0 place-items-center bg-canvas p-4">
             <StateBlock :state="threadError ? 'error' : 'empty'" :title="threadError || uiText('messages.selectConversation')" />

@@ -1,4 +1,5 @@
 <script setup>
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { loadAdminDashboard, loadDashboardFilters } from '@/modules/admin/api';
 import { defineAsyncComponent, computed, onMounted, reactive, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
@@ -110,9 +111,14 @@ const health = (status) => Object.hasOwn(healthLabels, status) ? t(healthLabels[
       :description="props.page === 'dashboard' ? t('dashboard.admin.description') : copy.pages[props.page].description" />
     <StateBlock v-if="!auth.can('admin.overview')" :title="uiText('admin.ui.dashboard-access-is-restricted')" :message="uiText('admin.dashboard.permissionRequired')" />
     <template v-else>
-      <form class="ui-surface grid items-end gap-3 p-4 sm:grid-cols-3 2xl:grid-cols-7" :aria-label="uiText('admin.ui.statistics-filters')" @submit.prevent="load">
+      <form class="ui-surface grid items-start gap-3 p-4 sm:grid-cols-3 2xl:grid-cols-7" :aria-label="uiText('admin.ui.statistics-filters')" @submit.prevent="load">
         <FormField :label="uiText('admin.ui.period')">
-          <FormSelect v-model="filter.period" :options="periodOptions" />
+          <FormSearchActions>
+            <FormSelect v-model="filter.period" :options="periodOptions" />
+            <template #actions>
+              <UiButton icon="filters" type="submit" :loading="loading" :loading-label="uiText('components.loading')">{{ uiText('common.ui.apply-filters') }}</UiButton>
+            </template>
+          </FormSearchActions>
         </FormField>
         <FormField :label="uiText('candidate.settings.language')">
           <FormInput v-model.trim="filter.locale" maxlength="12" dir="ltr" spellcheck="false"><template #prefix><UiCountryFlag :locale="filter.locale" /></template></FormInput>
@@ -129,7 +135,6 @@ const health = (status) => Object.hasOwn(healthLabels, status) ? t(healthLabels[
         <div class="sm:col-span-3 2xl:col-span-7">
           <FormLocationSelect v-model="location" :label="text('location')" />
         </div>
-        <UiButton icon="filters" type="submit" :loading="loading" :loading-label="uiText('components.loading')">{{ uiText('common.ui.apply-filters') }}</UiButton>
       </form>
 
       <StateBlock v-if="error" state="error" :message="error" :action-label="uiText('common.retry')" @action="load" />

@@ -8,6 +8,7 @@ use App\Models\Companies\CompanyProfile;
 use App\Models\Users\User;
 use App\Services\Companies\CompanyMedia;
 use App\Services\Notifications\RecruitmentActivity;
+use App\Support\Integrations\WebpImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -21,16 +22,12 @@ final class ManageCompanyMedia
     public function upload(Company $target, User $actor, CompanyMediaType $type, UploadedFile $image, bool $preserveFeatured = false): array
     {
         $companyId = $target->id;
-        $extension = array_search($image->getMimeType(), CompanyMedia::MIME_TYPES, true);
-        if (! is_string($extension)) {
-            throw ValidationException::withMessages(['image' => __('validation.image', ['attribute' => __('runtime.validation.image')])]);
-        }
-
-        $file = Str::uuid()->toString().'.'.$extension;
+        $encoded = WebpImage::fromUpload($image);
+        $file = Str::uuid()->toString().'.webp';
         $disk = Storage::disk('local');
         $path = CompanyMedia::path($companyId, $file);
         try {
-            if ($disk->putFileAs(dirname($path), $image, $file) === false) {
+            if ($disk->put($path, $encoded->bytes) === false) {
                 throw new RuntimeException(__('errors.document_store_failed'));
             }
             $replaced = DB::transaction(function () use ($actor, $companyId, $type, $file, $preserveFeatured): ?array {

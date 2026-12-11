@@ -1,7 +1,11 @@
-const cacheName = 'jobboard-pwa-v2';
+const cacheName = 'jobboard-pwa-v3';
 const fallbackPage = '/pwa/offline';
 const jobsPage = '/pwa/jobs';
 const offlineAssets = new Map([
+    ['/pwa/medeo.css', 'text/css'],
+    ['/pwa/fonts/MedeoSans.woff2', 'font/woff2'],
+    ['/pwa/fonts/MedeoSans-Italic.woff2', 'font/woff2'],
+    ['/pwa/fonts/MedeoMono.woff2', 'font/woff2'],
     ['/pwa/offline.css', 'text/css'],
     ['/pwa/offline.js', 'javascript'],
 ]);

@@ -31,7 +31,7 @@ LOCK = 'jobboard/.jobboard-deploy.lock'
 STAGING_FILE = f'{LOCK}/payload'
 MAX_MANIFEST = 8 * 1024 * 1024
 ERRORS = ftplib.all_errors + (ValueError, subprocess.CalledProcessError)
-DIRECT_RULES = br'''Options -Indexes -MultiViews
+IMAGE_DIRECT_RULES = br'''Options -Indexes -MultiViews
 RewriteEngine On
 RewriteCond %{HTTP:Authorization} .
 RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -48,7 +48,7 @@ RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [F,END]
 RewriteRule ^ index.php [END]
 '''
-PREVIOUS_DIRECT_RULES = DIRECT_RULES.replace(br'RewriteRule ^robots\.txt$ index.php [END]' + b'\n', b'').replace(
+PREVIOUS_DIRECT_RULES = IMAGE_DIRECT_RULES.replace(br'RewriteRule ^robots\.txt$ index.php [END]' + b'\n', b'').replace(
     br'|pwa/(?:jobboard-share|icon-512)\.png|', br'|robots\.txt|',
 )
 LEGACY_DIRECT_RULES = PREVIOUS_DIRECT_RULES.replace(br'RewriteRule ^deploy\.command(?:/|$) - [F,END,NC]' + b'\n', b'')
@@ -58,9 +58,21 @@ APP_ROOTS = (
 )
 APP_FILES = frozenset((
     'artisan', 'composer.json', 'composer.lock', 'bootstrap/app.php',
-    'bootstrap/providers.php', 'docs/api-contracts/openapi.json',
+    'bootstrap/providers.php',
 ))
-WEB_FILES = frozenset(('.htaccess', 'index.php', 'favicon.png', 'robots.txt', 'pwa/jobboard-share.png', 'pwa/icon-512.png'))
+STATIC_FILES = frozenset((
+    'pwa/icon-512.png', 'pwa/jobboard-share.png', 'pwa/medeo.css', 'pwa/fonts/OFL.txt', 'pwa/fonts/MedeoSans.woff2',
+    'pwa/fonts/MedeoSans-Italic.woff2', 'pwa/fonts/MedeoMono.woff2',
+    'maps/world.webp', 'maps/vilnius.webp', 'maps/kaunas.webp', 'maps/klaipeda.webp',
+    'maps/siauliai.webp', 'maps/panevezys.webp',
+))
+WEB_FILES = STATIC_FILES | {'.htaccess', 'index.php', 'favicon.png', 'robots.txt'}
+DIRECT_RULES = IMAGE_DIRECT_RULES.replace(
+    br'pwa/(?:jobboard-share|icon-512)\.png',
+    '|'.join(re.escape(path) for path in sorted(STATIC_FILES)).encode(),
+)
+# Existing remote manifests may still own this retired file. Accept it only for cleanup.
+RETIRED_FILES = frozenset(('jobboard/docs/api-contracts/openapi.json',))
 REQUIRED_FILES = frozenset((
     'jobboard/app/Providers/AppServiceProvider.php', 'jobboard/bootstrap/app.php',
     'jobboard/composer.lock', 'jobboard/config/app.php', 'jobboard/routes/web.php',
@@ -278,11 +290,14 @@ def previous_state(remote):
         return {}, vite_assets(vite) if vite is not None else set()
     if not isinstance(document, dict) or document.get('version') != 1:
         raise ValueError('Манифест предыдущего выпуска имеет неподдерживаемый формат.')
+    def previously_managed(path):
+        return isinstance(path, str) and (path in RETIRED_FILES or managed(path))
+
     files, pending = document.get('files'), document.get('pending')
     if not isinstance(files, dict) or not isinstance(pending, list) or not all(
-        managed(path) and isinstance(digest, str) and re.fullmatch(r'[0-9a-f]{64}', digest)
+        previously_managed(path) and isinstance(digest, str) and re.fullmatch(r'[0-9a-f]{64}', digest)
         for path, digest in files.items()
-    ) or not all(managed(path) for path in pending):
+    ) or not all(previously_managed(path) for path in pending):
         raise ValueError('Манифест предыдущего выпуска содержит недопустимые файлы.')
     return files, set(pending)
 
@@ -313,7 +328,7 @@ def make_plan(remote, files, web_root=False):
 
 def public_router_status(remote):
     content = remote.read_file('.htaccess', limit=64 * 1024)
-    if content not in (None, DIRECT_RULES, PREVIOUS_DIRECT_RULES, LEGACY_DIRECT_RULES):
+    if content not in (None, DIRECT_RULES, IMAGE_DIRECT_RULES, PREVIOUS_DIRECT_RULES, LEGACY_DIRECT_RULES):
         raise ValueError('В веб-корне уже есть собственные правила Apache. Согласуйте их перед публикацией.')
     return content
 
@@ -562,7 +577,7 @@ def run(ftp, directory, release, args):
         remote = Remote(ftp, direct=True)
         active_rules = public_router_status(remote)
         if args.dry_run:
-            collect_data(PROJECT, args.data_source)
+            collect_data(PROJECT, args.data_source, args.web_root)
             print('Предварительная проверка завершена. На сервере изменений нет.')
             return
         with remote.lock():
@@ -586,7 +601,7 @@ def run(ftp, directory, release, args):
         print(f'  удалить {path}')
     if args.dry_run:
         if args.merge_data:
-            collect_data(PROJECT, args.data_source)
+            collect_data(PROJECT, args.data_source, args.web_root)
         print('Предварительная проверка завершена. На сервере изменений нет.')
         return
     with remote.lock():

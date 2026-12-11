@@ -6,6 +6,7 @@ use App\Http\Middleware\Identity\EnsureAccountIsActive;
 use App\Models\Applications\Application;
 use App\Models\AtsPipeline\RecruitmentCase;
 use App\Models\AtsPipeline\RecruitmentStageTransition;
+use App\Models\Companies\CompanyProfile;
 use App\Models\Interviews\RecruitmentInterview;
 use App\Models\Jobs\JobFormDetails;
 use App\Models\Jobs\JobListing;
@@ -137,6 +138,35 @@ final class ApiCoreContractTest extends TestCase
 
         $this->withToken($response->json('data.token'));
         $this->contractRequest('account.me')->assertJsonPath('data.id', $user->id);
+    }
+
+    public function test_company_details_support_old_empty_profiles_and_exclude_private_office_fields_in_both_apis(): void
+    {
+        $company = $this->employer()->company;
+        $versioned = fn () => $this->contractRequest('audience.public.companies.show', ['slug' => $company->slug]);
+        $legacy = fn () => $this->getJson('/api/companies/'.$company->slug)->assertOk();
+        $versioned()->assertJsonPath('data.profile', null);
+        $legacy()->assertJsonPath('profile', null);
+
+        $profile = $company->publicProfile()->create([
+            'email' => 'private@employer.example', 'phone' => '+1 202 555 0199', 'office_address' => 'Private office',
+            'legal_address' => 'Private address', 'legal_name' => 'Private name', 'registration_number' => 'Private identifier',
+            'vat_number' => 'Private tax number', 'public_email' => 'careers@employer.example', 'postal_code' => '12345',
+        ]);
+        foreach ([[$versioned(), 'data.profile'], [$legacy(), 'profile']] as [$response, $prefix]) {
+            $response->assertJsonPath($prefix.'.public_email', 'careers@employer.example')->assertJsonPath($prefix.'.postal_code', null);
+            foreach (CompanyProfile::PUBLIC_DETAIL_FIELDS as $field) {
+                $response->assertJsonPath($prefix.'.'.$field, null);
+            }
+            foreach (['office_address', 'legal_address', 'legal_name', 'registration_number', 'vat_number', 'phone', 'email', 'demo_profile_seeded_at'] as $private) {
+                $response->assertJsonMissingPath($prefix.'.'.$private);
+            }
+        }
+        $profile->update(['office_latitude' => 0, 'office_longitude' => 21.1318, 'public_address' => 'Meeting square']);
+        foreach ([[$versioned(), 'data.profile'], [$legacy(), 'profile']] as [$response, $prefix]) {
+            $response->assertJsonPath($prefix.'.office_latitude', 0)->assertJsonPath($prefix.'.office_longitude', 21.1318)
+                ->assertJsonPath($prefix.'.postal_code', '12345');
+        }
     }
 
     public function test_public_and_employer_job_resources_use_distinct_shapes_and_bound_page_sizes(): void
@@ -499,7 +529,7 @@ final class ApiCoreContractTest extends TestCase
 
     private function contract(): stdClass
     {
-        return $this->coreContract ??= json_decode(file_get_contents(base_path('docs/api-contracts/core.json')), flags: JSON_THROW_ON_ERROR);
+        return $this->coreContract ??= json_decode(file_get_contents(base_path('resources/contracts/core.json')), flags: JSON_THROW_ON_ERROR);
     }
 
     private function assertSchemaDefinition(mixed $schema, array $seen): void

@@ -61,8 +61,8 @@ $inventory = "[\n".implode(",\n", array_map(
 ))."\n]\n";
 
 if (in_array('--check', $argv, true)) {
-    if ($inventory !== file_get_contents($root.'/docs/perf/api-endpoints.json')) {
-        fwrite(STDERR, "Устарел реестр API. Сохраните вывод php tools/perf/inventory.php в docs/perf/api-endpoints.json.\n");
+    if ($inventory !== file_get_contents($root.'/tools/perf/baselines/api-endpoints.json')) {
+        fwrite(STDERR, "Устарел реестр API. Сохраните вывод php tools/perf/inventory.php в tools/perf/baselines/api-endpoints.json.\n");
         exit(1);
     }
 

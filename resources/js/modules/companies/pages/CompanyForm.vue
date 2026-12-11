@@ -75,6 +75,12 @@ const contact = {
     postal_code: ['company.editor.postalCode', 'text', 20],
     public_email: ['company.editor.publicEmail', 'email', 255],
     public_phone: ['company.editor.publicPhone', 'tel', 100],
+    office_hours: ['company.public.field.office_hours', 'text', 255],
+    office_latitude: ['company.public.field.office_latitude', 'number'],
+    office_longitude: ['company.public.field.office_longitude', 'number'],
+    arrival_instructions: ['company.public.field.arrival_instructions', 'textarea', 2000],
+    accessibility_info: ['company.public.field.accessibility_info', 'textarea', 2000],
+    careers_url: ['company.public.field.careers_url', 'url', 255],
     linkedin_url: ['company.editor.linkedin', 'url', 255],
     facebook_url: ['company.editor.facebook', 'url', 255],
 };
@@ -85,7 +91,7 @@ const narratives = {
 };
 const additionalNarratives = Object.fromEntries(Object.entries(narratives).filter(([key]) => key !== 'description'));
 const lists = { social_links: 'company.editor.field.social_links', office_photos: 'company.editor.field.office_photos' };
-const fields = [...Object.keys(identity), ...Object.keys(legal), ...Object.keys(contact), 'short_description', 'industry_id', 'company_size', 'company_languages', ...locationKeys];
+const fields = [...Object.keys(identity), ...Object.keys(legal), ...Object.keys(contact), 'short_description', 'products_services', 'industry_id', 'company_size', 'company_languages', ...locationKeys];
 const current = (key) => data.value?.[key] ?? data.value?.profile?.[key] ?? null;
 const media = computed(() => data.value?.media ?? []);
 const manageIdentity = computed(() => Object.fromEntries(Object.entries(identity).filter(([key]) =>
@@ -192,14 +198,12 @@ function setMedia(item, removing = false) {
     if (item.type === CompanyMediaType.Cover) form.cover_url = data.value.profile.cover_url = value;
 }
 
-function numberMin(key, type) {
-    if (type !== 'number') return undefined;
-    return key === 'founded_year' ? 1000 : 0;
-}
-
-function numberMax(key) {
-    return key === 'founded_year' ? new Date().getFullYear() : key === 'employee_count' ? 100000000 : undefined;
-}
+const numericLimits = {
+    employee_count: { min: 0, max: 100000000 },
+    founded_year: { min: 1000, max: new Date().getFullYear() },
+    office_latitude: { min: -90, max: 90, step: 'any' },
+    office_longitude: { min: -180, max: 180, step: 'any' },
+};
 </script>
 
 <template>
@@ -226,6 +230,9 @@ function numberMax(key) {
           <FormField id="company-short_description" name="short_description" :label="t('company.editor.summary')" :error="fieldError('short_description')">
             <FormTextarea v-model="form.short_description" :maxlength="500" :rows="2" />
           </FormField>
+          <FormField id="company-products_services" name="products_services" :label="t('company.public.field.products_services')" :error="fieldError('products_services')">
+            <FormTextarea v-model="form.products_services" :maxlength="5000" :rows="3" />
+          </FormField>
           <FormField v-for="(label, key) in additionalNarratives" :id="`company-narrative-${key}`" :key="key"
             :name="key" :label="t(label)" :error="fieldError(key)" :disabled="saving || !editable">
             <FormRichTextEditor v-model="form[key]" format="json" />
@@ -250,7 +257,8 @@ function numberMax(key) {
               <FormIdentifierInput v-if="key === 'slug'" v-model="form.slug" :source="form.name" :maxlength="Number(limit)"
                 :pattern="creating ? '[a-z0-9]+(?:-[a-z0-9]+)*' : undefined" :readonly="!creating" />
               <FormPhoneInput v-else-if="type === 'tel'" v-model="form[key]" :maxlength="limit" />
-              <FormInput v-else v-model="form[key]" :type="type" :maxlength="limit" :minlength="key === 'name' ? 2 : undefined" :min="numberMin(key, type)" :max="numberMax(key)" />
+              <FormTextarea v-else-if="type === 'textarea'" v-model="form[key]" :maxlength="limit" :rows="3" />
+              <FormInput v-else v-model="form[key]" :type="type" :maxlength="limit" :minlength="key === 'name' ? 2 : undefined" v-bind="numericLimits[key]" />
             </FormField>
             <template v-if="section.id === 'company-details'">
               <FormField id="company-size" name="company_size" :label="t('company.editor.field.size')" :error="fieldError('company_size')"

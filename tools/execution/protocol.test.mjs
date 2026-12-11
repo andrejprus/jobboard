@@ -50,7 +50,7 @@ test('platform and menu diagnostics select registered checks and real navigation
 });
 
 test('platform coverage measures installed enum labels and factory files independently of route coverage', () => {
-    const report = JSON.parse(readFileSync('docs/execution/PLATFORM_COVERAGE.json', 'utf8'));
+    const report = JSON.parse(readFileSync('tools/execution/inventories/PLATFORM_COVERAGE.json', 'utf8'));
     const locales = Object.keys(JSON.parse(readFileSync('database/data/system/locales.json', 'utf8')).locales).sort();
     const catalog = JSON.parse(artisan('enums:discover').stdout);
     const cases = Object.values(catalog.groups).flatMap(group => group.cases);

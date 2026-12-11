@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Storage;
 /**
  * In-process performance harness for the job board API.
  *
- *   php tools/perf/measure.php --label=before --out=docs/perf/results-before.json --explain
+ *   php tools/perf/measure.php --label=before --out=tools/perf/baselines/results-before.json --explain
  *
  * Boots the Laravel app once, builds the deterministic dataset in a temporary SQLite file
  * (tools/perf/dataset.php), then sends every request of tools/perf/endpoints.php through
@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\Storage;
  *   --out=<file>        write the results as JSON (relative paths resolve against the project root)
  *   --runs=<n>          timed runs per endpoint after one warmup run (default 5); medians are reported
  *   --job-scale=<n>     1 or 2. Scale the vacancy and application corpus (default 1)
- *   --explain           write a grouped trace of Laravel's captured statements to docs/perf/plans-<label>.txt
+ *   --explain           write a grouped trace of Laravel's captured statements to tools/perf/baselines/plans-<label>.txt
  *   --endpoint=<text>   only endpoints whose name or path contains <text> (comma separated list allowed)
  *   --api=v1            use path_v1 instead of path; entries without a path_v1 are skipped
  *   --keep-db           keep the temporary directory (database, uploads) and print its location
@@ -548,14 +548,14 @@ if ($opts['out'] !== null) {
     }
 }
 if ($opts['explain']) {
-    $traceFile = $root.'/docs/perf/plans-'.$opts['label'].'.txt';
+    $traceFile = $root.'/tools/perf/baselines/plans-'.$opts['label'].'.txt';
     if (! is_dir(dirname($traceFile))) {
         mkdir(dirname($traceFile), 0775, true);
     }
     $header = "Laravel SQL trace per endpoint during warmup (without bound values)\nlabel: {$opts['label']}   api: {$report['api']}   sqlite: {$environment['sqlite']}   dataset fingerprint: {$ctx['fingerprint']['all']}\n";
     $text = $header."\n".implode("\n\n", $traceText)."\n";
     file_put_contents($traceFile, str_replace([$paths['dir'], $root, sys_get_temp_dir()], ['<tmp>', '<root>', '<tmp>'], $text));
-    $say('SQL trace written to docs/perf/plans-'.$opts['label'].'.txt');
+    $say('SQL trace written to tools/perf/baselines/plans-'.$opts['label'].'.txt');
 }
 
 $say(sprintf('%d endpoints, %d queries, %d duplicate statements, %d unexpected status, %d server errors; live database %s; storage changes: %d',

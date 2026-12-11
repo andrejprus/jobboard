@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { computed, reactive, watch } from 'vue';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
 import FormField from '@/components/forms/FormField.vue';
@@ -43,12 +44,22 @@ function clear() {
 <template>
     <form class="ui-surface space-y-4 p-4 sm:p-5" :aria-label="t('common.ui.apply-filters')"
         @submit.prevent="emit('apply', { ...draft })">
-        <div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <FormField id="company-directory-query" name="q" :label="t('common.ui.search')" :error="errors.q">
+        <FormField id="company-directory-query" name="q" :label="t('common.ui.search')" :error="errors.q">
+            <FormSearchActions>
                 <FormSearchInput v-model="draft.q" maxlength="100">
                     <template #prefix><UiIcon name="search" /></template>
                 </FormSearchInput>
-            </FormField>
+                <template #actions>
+                    <UiButton icon="filters" type="submit" :disabled="busy" :title="t('common.ui.apply-filters')">
+                        <span class="sr-only sm:not-sr-only">{{ t('common.ui.apply-filters') }}</span>
+                    </UiButton>
+                    <UiButton icon="restore" v-if="canClear" variant="secondary" :title="t('jobs.search.reset')" @click="clear">
+                        <span class="sr-only sm:not-sr-only">{{ t('jobs.search.reset') }}</span>
+                    </UiButton>
+                </template>
+            </FormSearchActions>
+        </FormField>
+        <div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <FormField id="company-directory-country" name="country_code" :error="errors.country_code">
                 <FormLocationSelect v-model="location" max-level="country" />
             </FormField>
@@ -62,15 +73,9 @@ function clear() {
                 <FormInput v-model="draft.size" maxlength="100" />
             </FormField>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
-                <FormCheckbox v-model="draft.verified" :label="t('jobs.search.verifiedCompany')" />
-                <FormCheckbox v-model="draft.has_jobs" :label="t('company.directory.hiringOnly')" />
-            </div>
-            <div class="flex flex-wrap gap-2">
-                <UiButton icon="filters" type="submit" :disabled="busy">{{ t('common.ui.apply-filters') }}</UiButton>
-                <UiButton icon="restore" v-if="canClear" variant="secondary" @click="clear">{{ t('jobs.search.reset') }}</UiButton>
-            </div>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <FormCheckbox v-model="draft.verified" :label="t('jobs.search.verifiedCompany')" />
+            <FormCheckbox v-model="draft.has_jobs" :label="t('company.directory.hiringOnly')" />
         </div>
     </form>
 </template>

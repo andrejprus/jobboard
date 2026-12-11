@@ -3,7 +3,8 @@ import { useLanguageStore } from '@/stores/language';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiLink from '@/components/ui/UiLink.vue';
-import { accessibilityLink, cookieLink, faqLink, legalDocuments, publicLinks, reportLink } from '../nav';
+import { legalDocuments, publicLinks } from '../nav';
+import { accessibilityLink, cookieLink, faqLink, reportLink } from '../footerLinks';
 
 const { text: t } = useLanguageStore();
 const topics = [

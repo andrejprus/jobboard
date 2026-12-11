@@ -12,8 +12,23 @@ test('employer updates the public company profile and manages its office images 
     await chooseCountry(page, 'City', 'Vilnius');
     await page.getByLabel('Public email', { exact: true }).fill('careers@company.example');
     await page.getByLabel('Public address', { exact: true }).fill('14 Public Avenue');
+    const visit = {
+        office_hours: 'Monday to Friday, 09:00 to 17:00',
+        arrival_instructions: 'Take the courtyard entrance opposite the bus stop.',
+        accessibility_info: 'A lift connects the entrance to reception.',
+        products_services: 'Workforce scheduling and training software.',
+        careers_url: 'https://careers.company.example/openings',
+        office_latitude: '54.687157',
+        office_longitude: '25.279652',
+    };
+    for (const [field, value] of Object.entries(visit)) {
+        await page.locator('#company-' + field).fill(value);
+    }
     await page.getByLabel('Registered address', { exact: true }).fill('Private registration address');
     await page.getByRole('textbox', { name: 'Benefits', exact: true }).fill('Professional training budget.');
+    const languageField = page.locator('#company-languages').locator('xpath=ancestor::div[contains(concat(" ", normalize-space(@class), " "), " form-field ")][1]');
+    const removeLithuanian = languageField.getByRole('button', { name: 'Remove Lithuanian', exact: true });
+    if (await removeLithuanian.isVisible()) await removeLithuanian.click();
     await page.getByRole('combobox', { name: 'Working languages' }).fill('Lithuanian');
     const lithuanian = page.getByRole('option', { name: 'Lithuanian', exact: true });
     await expect(lithuanian.locator('img')).toHaveAttribute('src', flagAssetPattern('lt'));
@@ -28,9 +43,7 @@ test('employer updates the public company profile and manages its office images 
     const officeUpload = page.getByLabel('Office photo', { exact: true });
     await officeUpload.setInputFiles({ name: 'office.png', mimeType: 'image/png', buffer: fixturePng });
     const uploaded = responseFor(page, 'POST', '/api/v1/employer/company/media');
-    await page.locator('div').filter({ has: officeUpload }).filter({
-        has: page.getByRole('button', { name: 'Upload a file', exact: true }),
-    }).last().getByRole('button', { name: 'Upload a file', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Edit selected image' }).getByRole('button', { name: 'Use edited image' }).click();
     const { data: image } = await jsonFrom(await uploaded, 201);
     const uploadedPhoto = page.locator(`img[src="${image.url}"]`);
     const uploadedItem = page.getByRole('listitem').filter({ has: uploadedPhoto });
@@ -48,7 +61,7 @@ test('employer updates the public company profile and manages its office images 
         await expect(overview).toHaveAttribute('aria-selected', 'true');
         await expect(profile.getByText('Vilnius, Vilnius County, Lithuania')).toBeVisible();
         await expect(profile.getByTestId('company-brand-header').locator('img.ui-country-flag')).toHaveAttribute('src', flagAssetPattern('lt'));
-        await expect(profile.getByRole('tabpanel', { name: 'Overview' }).locator('img.ui-country-flag')).toHaveAttribute('src', flagAssetPattern('lt'));
+        await expect(profile.getByRole('tabpanel', { name: 'Overview' }).locator('dl dd img.ui-country-flag[src$="/lt.svg"]')).toHaveAttribute('src', flagAssetPattern('lt'));
         await expect(profile.getByText('50–249 employees', { exact: true })).toBeVisible();
         await overview.focus();
         await overview.press('End');
@@ -56,6 +69,24 @@ test('employer updates the public company profile and manages its office images 
         await expect(contact).toHaveAttribute('aria-selected', 'true');
         await expect(profile.getByRole('tabpanel', { name: 'Contact' })).toBeVisible();
         await expect(profile.getByRole('link', { name: 'Email: careers@company.example', exact: true })).toHaveAttribute('href', 'mailto:careers@company.example');
+        const contacts = profile.getByRole('tabpanel', { name: 'Contact' });
+        await expect(contacts.locator('address')).toContainText('14 Public Avenue');
+        for (const field of ['office_hours', 'arrival_instructions', 'accessibility_info', 'products_services']) {
+            await expect(contacts.getByText(visit[field], { exact: true })).toBeVisible();
+        }
+        await expect(contacts.locator('a[href="' + visit.careers_url + '"]')).toBeVisible();
+        const officeMap = contacts.getByTestId('company-office-map');
+        await expect(officeMap).toBeVisible();
+        const mapAsset = await officeMap.locator('svg image').getAttribute('href');
+        expect(mapAsset).toMatch(/^\/maps\/[^/]+\.webp$/u);
+        const mapResponse = await profile.request.get(mapAsset);
+        expect(mapResponse.ok()).toBe(true);
+        expect(mapResponse.headers()['content-type']).toContain('image/webp');
+        expect(await horizontalOverflow(profile)).toBe(0);
+        await profile.setViewportSize({ width: 1440, height: 900 });
+        await expect(officeMap).toBeVisible();
+        expect(await horizontalOverflow(profile)).toBe(0);
+        await profile.setViewportSize({ width: 320, height: 844 });
         await expect(profile.getByText('Private registration address')).toHaveCount(0);
         await contact.press('ArrowLeft');
         await expect(about).toHaveAttribute('aria-selected', 'true');

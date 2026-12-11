@@ -8,10 +8,11 @@ final readonly class SocialCard
 
     public const HEIGHT = 630;
 
-    public const VERSION = 1;
+    public const VERSION = 2;
 
     public string $alt;
 
+    /** @param  'job'|'company'|'taxonomy'|'geography'  $template */
     public function __construct(
         public string $path,
         public string $locale,
@@ -30,6 +31,7 @@ final readonly class SocialCard
         return hash('sha256', json_encode([self::VERSION, $this], JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE));
     }
 
+    /** @return 'job'|'company'|'taxonomy'|'geography'|null */
     public static function templateFor(string $path): ?string
     {
         return match (true) {

@@ -45,7 +45,7 @@ const collapsed = computed(() => collapsedOverride.value ?? platform.settings.ui
         </aside>
         <div class="workspace-content">
           <slot name="before-main" />
-          <main id="main" tabindex="-1" class="min-w-0 focus:outline-none">
+          <main id="main" tabindex="-1" :class="`${audience}-main`" class="min-w-0 focus:outline-none">
             <FlashNotice class="mb-4" :notices="flash.items" :label="t('navigation.notifications', labels.notices)"
               :dismiss-label="t('navigation.dismissNotice', labels.dismissNotice)" @dismiss="flash.dismiss" />
             <slot name="before-page" />

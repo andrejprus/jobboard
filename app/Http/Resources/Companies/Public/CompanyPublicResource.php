@@ -59,7 +59,7 @@ class CompanyPublicResource extends CompanyListResource
                 'industry', 'size', 'employee_count', 'founded_year', 'social_links', 'cover_url', 'office_photos',
                 'history', 'mission', 'culture', 'work_conditions', 'benefits', 'development', 'hiring_process',
                 'short_description', 'industry_id', 'country_code', 'public_address', 'public_email', 'public_phone',
-                'linkedin_url', 'facebook_url', 'company_languages',
+                'linkedin_url', 'facebook_url', 'company_languages', ...CompanyProfile::PUBLIC_DETAIL_FIELDS,
             ]),
             'industry' => $this->localizedName($profile, 'industry') ?? $profile->industry,
             ...($this->jobsPage === null ? [] : [

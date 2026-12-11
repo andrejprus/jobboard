@@ -8,7 +8,7 @@ final class OpenApiController
 {
     public function __invoke(): BinaryFileResponse
     {
-        return response()->file(base_path('docs/api-contracts/openapi.json'), [
+        return response()->file(base_path('resources/contracts/openapi.json'), [
             'Content-Type' => 'application/vnd.oai.openapi+json',
         ]);
     }

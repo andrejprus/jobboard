@@ -28,14 +28,14 @@ const roles = computed(() => [
                 <li v-for="role in roles" :key="role.key" :data-account-role="role.key" data-test="demo-account"
                     class="grid gap-3 p-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h3 :id="`${titleId}-${role.key}`" class="flex items-center gap-2 text-sm font-semibold">
+                        <UiHeading as="h3" size="sm" :id="`${titleId}-${role.key}`" class="flex items-center gap-2">
                             <UiIcon :name="role.icon" size="navigation" class="text-primary" />
                             {{ role.label }}
-                        </h3>
+                        </UiHeading>
                         <UiButton variant="secondary" size="sm" :disabled="disabled" :aria-describedby="`${titleId}-${role.key}`"
                             @click="emit('select', props.accounts[role.key])">{{ t('auth.demo.fill') }}</UiButton>
                     </div>
-                    <dl class="grid gap-y-2 text-sm sm:grid-cols-[minmax(0,auto)_minmax(0,1fr)] sm:items-baseline sm:gap-x-3 sm:gap-y-1">
+                    <dl class="grid gap-y-2 text-sm sm:grid-cols-2 sm:items-baseline sm:gap-x-3 sm:gap-y-1">
                         <div class="grid min-w-0 sm:contents">
                             <dt class="wrap-anywhere text-muted">{{ t('auth.demo.username') }}</dt>
                             <dd><code class="wrap-anywhere" dir="ltr">{{ accounts[role.key].email }}</code></dd>

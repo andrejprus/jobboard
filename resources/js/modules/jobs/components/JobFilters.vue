@@ -186,7 +186,11 @@ watch(selection, (next) => emit('draft', next));
 <template>
     <form :id="jobSearchFilterFormId" class="job-filter-form" :aria-label="t('home.search.filters')" @submit.prevent="emit('apply', selection)">
         <div class="job-filter-group">
-            <JobSearchCatalog v-model:category="category" v-model:employment="employment" v-model:mode="mode" @selection="setCatalog" />
+            <JobSearchCatalog v-model:category="category" v-model:employment="employment" v-model:mode="mode" @selection="setCatalog">
+                <template v-if="!externalSubmit" #actions>
+                    <UiButton icon="filters" type="submit">{{ t('common.ui.apply-filters') }}</UiButton>
+                </template>
+            </JobSearchCatalog>
             <JobFilterLookup v-if="!draft.category_id || parentId || draft.subcategory_id"
                 v-model="draft.subcategory_id" id="job-search-subcategory" kind="subcategories" :parent-id="parentId"
                 :label="t(fieldLabels.subcategory_id)" @label="recordLabel('subcategory_id', $event)" />
@@ -265,6 +269,5 @@ watch(selection, (next) => emit('draft', next));
 
         <p v-if="experience.error.value || education.error.value || currencies.error.value || languages.error.value || benefits.error.value"
             role="alert" class="text-sm text-danger">{{ t('common.reference.unavailable') }}</p>
-        <UiButton icon="filters" v-if="!externalSubmit" type="submit" class="w-full">{{ t('common.ui.apply-filters') }}</UiButton>
     </form>
 </template>

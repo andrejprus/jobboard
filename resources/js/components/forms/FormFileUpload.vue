@@ -69,7 +69,9 @@ function clearSelection() {
 }
 
 function reflectFiles(files) {
-    if (!input.value || !canReplaceFiles) return;
+    if (!input.value) return;
+    if (!files.length) { input.value.value = ''; return; }
+    if (!canReplaceFiles) return;
     const selection = new DataTransfer();
     files.forEach((file) => selection.items.add(file));
     input.value.files = selection.files;
@@ -88,13 +90,7 @@ function replaceFile() {
     if (!locked.value) input.value?.click();
 }
 
-function replaceDraftFile(file) {
-    if (locked.value || props.picker || props.multiple || !canReplaceFiles || !accepted(file)
-        || (props.maxSize != null && file.size > props.maxSize)) return;
-    update([file], true);
-}
-
-defineExpose({ replaceDraftFile });
+defineExpose({ showSelection: reflectFiles });
 
 function update(files, fromDrop = false) {
     if (locked.value) return;

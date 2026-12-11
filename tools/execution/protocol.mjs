@@ -127,7 +127,7 @@ function command() {
     switch (operation) {
         case 'init':
             mkdirSync(resultsPath, { recursive: true });
-            result = { ...summary(tasks), registry: 'docs/execution/TASKS.md', results: resultsPath };
+            result = { ...summary(tasks), registry: 'tools/execution/tasks.json', results: resultsPath };
             break;
         case 'status': result = summary(tasks); break;
         case 'resume': {

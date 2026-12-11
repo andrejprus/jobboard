@@ -35,7 +35,7 @@ const status = computed(() => {
 
 <template>
   <UiCard aria-labelledby="candidate-profile-name" variant="muted" padding="lg">
-    <div class="grid min-w-0 items-start gap-4 sm:layout-icon-content">
+    <div class="grid min-w-0 items-center gap-4 sm:layout-icon-content">
       <UiAvatar :src="avatarSrc" :name="name" size="xl" decorative />
       <div class="grid min-w-0 gap-4">
         <div class="flex flex-wrap items-start justify-between gap-3">

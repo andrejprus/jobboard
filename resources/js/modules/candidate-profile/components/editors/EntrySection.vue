@@ -128,6 +128,17 @@ async function run(action, messageKey) {
     }
 }
 
+async function savePortfolioImage(image) {
+    if (props.type !== 'portfolio' || !editor.value?.id) return;
+    const id = editor.value.id;
+    await run(async () => {
+        const response = await storeProfileEntry(`/profile/entries/${id}`, multipart('portfolio', { image }, true));
+        editor.value = response.data;
+        delete draft.value.image;
+        await refresh(meta.value.current_page);
+    }, 'candidate.records.saved');
+}
+
 async function save() {
     const issues = narrativeLengthErrors(category.value.fields, draft.value, t);
     if (Object.keys(issues).length) {
@@ -226,11 +237,14 @@ function fieldId(path) {
                 :field-ids="Object.fromEntries(Object.keys(errors).map((key) => [key, fieldId(key)]))" focus-on-error />
             <p v-if="problem && !Object.keys(errors).length" role="alert" class="text-sm text-danger">{{ problem }}</p>
             <component :is="category.component" v-model="draft" :errors="errors" :busy="pending" :skills="editingSkills" :evidence="editor.evidence ?? []"
-                v-bind="type === 'work' ? { legacyAchievements: legacyWorkAchievements } : {}" />
+                v-bind="type === 'work' ? { legacyAchievements: legacyWorkAchievements } : {}"
+                v-on="type === 'portfolio' ? { imageReady: savePortfolioImage } : {}" />
             <FormCheckbox v-if="editor.document_url" id="candidate-entry-remove_document" v-model="draft.remove_document" class="mr-2" :label="t('candidate.ui.remove-attached-certificate-document')" />
             <fieldset v-if="editor.assets?.length" id="candidate-entry-assets" tabindex="-1" class="space-y-2">
                 <legend class="font-medium text-strong">{{ t('candidate.ui.existing-files') }}</legend>
-                <FormCheckbox :key="asset.id" class="mr-2" :checked="draft.remove_asset_ids?.includes(asset.id)" @change="assetRemoval(asset)" :label="t('candidate.ui.remove-value1', undefined, { value1: (asset.name) })" />
+                <FormCheckbox v-for="asset in editor.assets" :key="asset.id" class="mr-2"
+                    :model-value="Boolean(draft.remove_asset_ids?.includes(asset.id))" :disabled="pending"
+                    :label="t('candidate.ui.remove-value1', undefined, { value1: asset.name })" @update:model-value="assetRemoval(asset)" />
             </fieldset>
             <div class="flex flex-wrap gap-2">
                 <button :class="primary" :disabled="pending">{{ t('candidate.ui.save-value1', undefined, { value1: (category.singular) }) }}</button>

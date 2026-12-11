@@ -1,7 +1,6 @@
 @import 'tailwindcss' source(none);
 /* Shared by the application and Storybook. Sass has a separate entry. */
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/noto-sans-arabic';
+@import '../../public/pwa/medeo.css';
 @import './themes/light.css';
 @import './tokens.css';
 @import './theme.css';

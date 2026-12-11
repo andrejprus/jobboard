@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const journal = 'resources/js/modules/public/content/changelog.lt.json';
 const catalog = 'resources/js/localization/fixed/changelog.lt.json';
+const iconCodes = 'resources/js/components/icons/codes.generated.json';
 const identifier = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const normalized = (text) => text.trim().normalize('NFC').replace(/\s+/gu, ' ');
@@ -17,7 +18,7 @@ function calendarDate(value) {
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-function validate(history, titles) {
+function validate(history, titles, icons) {
     requireValid(Array.isArray(history) && history.length, 'Нужен JSON со списком дней журнала.');
     requireValid(isObject(titles), 'Нужен литовский каталог названий разделов.');
     const entries = new Map();
@@ -37,7 +38,7 @@ function validate(history, titles) {
 
             for (const change of changes) {
                 requireValid(typeof change?.id === 'string' && identifier.test(change.id), `Укажите идентификатор записи за ${day.date}.`);
-                requireValid(change.icon === undefined || (typeof change.icon === 'string' && identifier.test(change.icon)),
+                requireValid(typeof change.icon === 'string' && Object.hasOwn(icons, change.icon),
                     `Укажите корректный код пиктограммы в записи «${change.id}».`);
                 requireValid(typeof change.text === 'string' && change.text.trim() && !/[`<>\r\n]/u.test(change.text),
                     `Введите текст записи «${change.id}» одной строкой, без разметки.`);
@@ -75,18 +76,20 @@ function previousEntries(history) {
 function checkStaged() {
     if (!git(['diff', '--cached', '--name-only', '-z', '--'])) return;
 
-    const entries = validate(indexedJson(journal), indexedJson(catalog).sections);
+    const entries = validate(indexedJson(journal), indexedJson(catalog).sections, indexedJson(iconCodes));
     const previous = previousEntries(JSON.parse(git(['show', `HEAD:${journal}`], false) ?? '[]'));
     const previousIds = new Set(previous.map(({ id }) => id));
     const previousTexts = new Set(previous.map(({ text }) => normalized(text)));
     requireValid([...entries].some(([id, text]) => !previousIds.has(id) && !previousTexts.has(text)),
         `Перед коммитом добавьте новую запись на литовском в ${journal} и включите файл в индекс Git.`);
+    requireValid(git(['diff', '--cached', '--name-only', '--', 'README.md']).trim() === 'README.md',
+        'Перед коммитом обновите README.md вместе с журналом изменений.');
 }
 
 try {
     const options = process.argv.slice(2);
     if (options.length === 0) {
-        validate(JSON.parse(readFileSync(journal, 'utf8')), JSON.parse(readFileSync(catalog, 'utf8')).sections);
+        validate(JSON.parse(readFileSync(journal, 'utf8')), JSON.parse(readFileSync(catalog, 'utf8')).sections, JSON.parse(readFileSync(iconCodes, 'utf8')));
     } else {
         requireValid(options.length === 1 && options[0] === '--staged', 'Допустимый параметр проверки журнала: --staged.');
         checkStaged();

@@ -10,7 +10,10 @@ import { countryFlagAssets } from '../tools/assets/country-flags.mjs';
  */
 const config = {
     stories: ['../stories/**/*.stories.js'],
-    staticDirs: [],
+    staticDirs: [
+        { from: '../public/pwa/fonts', to: '/pwa/fonts' },
+        { from: '../public/maps', to: '/maps' },
+    ],
     core: { disableTelemetry: true },
     framework: {
         name: '@storybook/vue3-vite',

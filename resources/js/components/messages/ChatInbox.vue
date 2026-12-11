@@ -65,7 +65,7 @@ function moveFocus(event) {
             <ul v-else ref="list" :aria-label="uiText('messages.ui.conversations')" class="space-y-1" @keydown="moveFocus">
                 <li v-for="thread in threads" :key="thread.id">
                     <RouterLink :to="destination(thread.id)" :aria-current="selected === thread.id ? 'page' : undefined" :data-conversation-id="thread.id"
-                        :class="['grid layout-icon-content items-start gap-3 rounded-lg border p-3 text-sm transition-colors',
+                        :class="['grid layout-icon-content items-center gap-3 rounded-lg border p-3 text-sm transition-colors',
                             selected === thread.id ? 'border-control bg-info-surface' : 'border-transparent hover:bg-surface-muted']"
                         data-test="conversation">
                         <UiAvatar :name="person(thread).name || uiText('messages.contact')" :src="safeAvatar(person(thread).avatar_url ?? person(thread).avatar)" decorative size="sm" />

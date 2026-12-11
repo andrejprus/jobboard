@@ -33,18 +33,18 @@ const titleId = useId();
                     class="ui-surface flex h-full flex-col gap-3 rounded-lg p-4 hover:border-control">
                     <UiImage v-if="node.image" :src="node.image.url" alt="" :width="node.image.width" :height="node.image.height"
                         aspect-ratio="16/9" class="w-full" />
-                    <span class="flex w-full items-start gap-3">
-                    <UiCountryFlag v-if="node.country_code" :code="node.country_code" class="mt-1" />
-                    <UiIcon v-else :name="(node.icon ?? (discoveryGroup[node.kind] === 'countries' ? 'location' : 'jobs')) as IconName"
-                        :size="node.icon ? 'category' : 'inline'" class="mt-1 shrink-0 text-primary" />
-                    <span class="min-w-0 flex-1 wrap-anywhere">
-                        <span class="block font-semibold text-strong">{{ node.name }}</span>
-                        <span v-if="node.jobs_count !== null" class="block text-caption text-secondary">
-                            {{ t('jobs.search.total', undefined, { count: node.jobs_count }) }}
+                    <span class="flex w-full items-center gap-3">
+                        <UiCountryFlag v-if="node.country_code" :code="node.country_code" class="shrink-0" />
+                        <UiIcon v-else :name="(node.icon ?? (discoveryGroup[node.kind] === 'countries' ? 'location' : 'jobs')) as IconName"
+                            :size="node.icon ? 'category' : 'inline'" class="shrink-0 text-primary" />
+                        <span class="min-w-0 flex-1 wrap-anywhere">
+                            <span class="block font-semibold text-strong">{{ node.name }}</span>
+                            <span v-if="node.jobs_count !== null" class="block text-caption text-secondary">
+                                {{ t('jobs.search.total', undefined, { count: node.jobs_count }) }}
+                            </span>
+                            <span v-if="node.description" class="mt-1 block text-sm text-secondary">{{ node.description }}</span>
                         </span>
-                        <span v-if="node.description" class="mt-1 block text-sm text-secondary">{{ node.description }}</span>
-                    </span>
-                    <UiIcon name="forward" class="mt-1 shrink-0 text-secondary" />
+                        <UiIcon name="forward" class="shrink-0 text-secondary" />
                     </span>
                 </RouterLink>
             </li>

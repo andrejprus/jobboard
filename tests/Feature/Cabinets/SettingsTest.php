@@ -23,9 +23,9 @@ class SettingsTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const DEFAULT_HEADER = ['home', 'jobs', 'companies', 'about', 'contact'];
+    private const DEFAULT_HEADER = ['home', 'jobs', 'locations', 'companies', 'about', 'contact'];
 
-    private const DEFAULT_HEADER_ICONS = ['home' => 'home', 'jobs' => 'jobs', 'companies' => 'companies', 'about' => 'info', 'contact' => 'email'];
+    private const DEFAULT_HEADER_ICONS = ['home' => 'home', 'jobs' => 'jobs', 'locations' => 'location', 'companies' => 'companies', 'about' => 'info', 'contact' => 'email'];
 
     private const DEFAULT_JOB_ACTIONS = [
         'hide_clear' => [], 'enable_copy' => [], 'enable_reset' => [],

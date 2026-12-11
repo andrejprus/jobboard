@@ -1,4 +1,5 @@
 <script setup>
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { computed, ref } from 'vue';
 import { FormField, FormInput, FormSelect } from '@/components/forms';
 import UiAlert from '@/components/feedback/UiAlert.vue';
@@ -90,11 +91,15 @@ async function inspect() {
     <div class="space-y-4">
       <form class="flex flex-wrap items-end gap-3" @submit.prevent="loadReport">
         <FormField class="min-w-0 flex-1 basis-52" :label="t('seo_admin.search.report')" required :disabled="loadingReport">
-          <FormSelect v-model="kind" :options="options" :clearable="false" />
+          <FormSearchActions>
+            <FormSelect v-model="kind" :options="options" :clearable="false" />
+            <template #actions>
+              <UiButton type="submit" variant="secondary" icon="search" :loading="loadingReport" :disabled="loadingReport || !kind">
+              {{ t('seo_admin.search.load') }}
+              </UiButton>
+            </template>
+          </FormSearchActions>
         </FormField>
-        <UiButton type="submit" variant="secondary" icon="search" :loading="loadingReport" :disabled="loadingReport || !kind">
-          {{ t('seo_admin.search.load') }}
-        </UiButton>
       </form>
       <UiAlert v-if="reportError" variant="danger" :message="reportError" announce />
       <div v-if="report" class="space-y-4">
@@ -119,11 +124,15 @@ async function inspect() {
       <form class="space-y-3" @submit.prevent="inspect">
         <FormField :label="t('seo_admin.search.inspect_url')" :description="t('seo_admin.search.inspect_description')" required
           :disabled="inspecting" :error="urlError">
-          <FormInput v-model="url" type="url" maxlength="2048" @update:model-value="urlError = ''" />
+          <FormSearchActions>
+            <FormInput v-model="url" type="url" maxlength="2048" @update:model-value="urlError = ''" />
+            <template #actions>
+              <UiButton type="submit" variant="secondary" icon="search" :loading="inspecting" :disabled="inspecting || !url">
+              {{ t('seo_admin.search.inspect_submit') }}
+              </UiButton>
+            </template>
+          </FormSearchActions>
         </FormField>
-        <UiButton type="submit" variant="secondary" icon="search" :loading="inspecting" :disabled="inspecting || !url">
-          {{ t('seo_admin.search.inspect_submit') }}
-        </UiButton>
       </form>
       <UiAlert v-if="inspectionError" variant="danger" :message="inspectionError" announce />
       <div v-if="inspection" class="space-y-2">

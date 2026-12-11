@@ -173,15 +173,17 @@ watch(() => props.outboundRevision, async () => {
                                             </a>
                                             <a v-if="safeAttachmentLink(item.preview_url)" :href="safeAttachmentLink(item.preview_url)"
                                                 :aria-label="item.name ? `${uiText('common.ui.preview')} ${item.name}` : uiText('common.ui.preview')"
-                                                class="inline-flex min-h-11 items-center gap-2 text-sm text-info underline" target="_blank" rel="noopener noreferrer">
-                                                <UiIcon name="view" size="inline" /> {{ uiText('common.ui.preview') }}
+                                                class="inline-flex min-h-11 flex-col items-start gap-1 py-1 text-sm text-info underline" target="_blank" rel="noopener" referrerpolicy="same-origin">
+                                                <img v-if="['image/jpeg', 'image/png', 'image/webp'].includes(item.mime)" :src="safeAttachmentLink(item.preview_url)"
+                                                    alt="" loading="lazy" decoding="async" class="max-h-48 max-w-full rounded-md object-contain" />
+                                                <span class="inline-flex items-center gap-2"><UiIcon name="view" size="inline" /> {{ uiText('common.ui.preview') }}</span>
                                             </a>
                                         </li>
                                     </ul>
                                     <div class="flex flex-wrap items-center justify-between gap-x-3">
                                         <time :datetime="message.created_at" class="text-xs text-muted">{{ messageTime(message.created_at) }}</time>
                                         <button v-if="reportsAvailable && !own(message)" type="button" class="min-h-11 rounded px-2 text-xs text-secondary underline hover:bg-surface-muted"
-                                            :aria-label="uiText('messages.ui.report-message')" @click="emit('report', message.id)">{{ uiText('messages.ui.report') }}</button>
+                                            :aria-label="uiText('messages.ui.report-message')" @click="emit('report', message.id)">{{ uiText('messages.ui.report-message') }}</button>
                                     </div>
                                 </div>
                             </div>

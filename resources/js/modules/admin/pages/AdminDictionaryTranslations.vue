@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 import { TranslationStatus } from '@/generated/enums';
@@ -113,10 +114,14 @@ function open(row: unknown, field: DictionaryField) {
           </div>
           <div class="flex flex-wrap items-end gap-3">
             <FormField id="dictionary-translation-search" class="min-w-0 flex-1" :label="t('admin.translations.dictionaries.search')">
-              <FormSearchInput v-model="search" maxlength="100" />
+              <FormSearchActions>
+                <FormSearchInput v-model="search" maxlength="100" />
+                <template #actions>
+                  <UiButton icon="search" type="submit" variant="secondary">{{ t('common.ui.search') }}</UiButton>
+                  <UiButton icon="restore" v-if="search || query" variant="ghost" @click="clear"><span class="sr-only sm:not-sr-only">{{ t('admin.translations.clearFilters') }}</span></UiButton>
+                </template>
+              </FormSearchActions>
             </FormField>
-            <UiButton icon="search" type="submit" variant="secondary">{{ t('common.ui.search') }}</UiButton>
-            <UiButton icon="restore" v-if="search || query" variant="ghost" @click="clear">{{ t('admin.translations.clearFilters') }}</UiButton>
           </div>
         </form>
       </UiCard>

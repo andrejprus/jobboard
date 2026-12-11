@@ -147,7 +147,7 @@ function transfer() {
         </p>
         <ul class="divide-y divide-subtle">
           <li v-for="member in data" :key="member.id" class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-            <div class="flex min-w-0 items-start gap-3">
+            <div class="flex min-w-0 items-center gap-3">
               <UiAvatar :name="member.user.name" :src="member.user.avatar_url" :size="40" decorative />
               <div class="min-w-0 wrap-anywhere">
                 <p class="font-semibold">{{ member.user.name }} <span v-if="!member.active" class="ml-1 font-normal text-secondary">{{ uiText('employer.ui.inactive-2') }}</span></p>

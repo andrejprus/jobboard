@@ -260,7 +260,7 @@ onUnmounted(() => catalogRequest?.abort());
 
       <fieldset :disabled="saving" class="space-y-5 disabled:opacity-70">
         <SettingsSection :title="uiText('candidate.ui.roles-and-industries')">
-          <div class="grid gap-4 sm:grid-cols-2">
+          <div class="grid items-start gap-4 sm:grid-cols-2">
             <FormField id="desired_job_title" name="desired_job_title" :label="uiText('candidate.ui.desired-job-title')" :error="matches('desired_job_title')" class="sm:col-span-2">
               <FormInput v-model.trim="form.desired_job_title" maxlength="150" />
             </FormField>
@@ -289,7 +289,7 @@ onUnmounted(() => catalogRequest?.abort());
               </InputSelections>
             </template>
           </div>
-          <div class="grid gap-4 sm:grid-cols-2">
+          <div class="grid items-start gap-4 sm:grid-cols-2">
             <FormField id="search_radius" name="search_radius" :label="uiText('candidate.ui.search-radius-km')" :description="uiText('candidate.preferences.radiusHint')" :error="matches('search_radius')">
               <FormNumberInput v-model="form.search_radius" :min="0" :max="1000" :step="1" />
             </FormField>
@@ -346,7 +346,7 @@ onUnmounted(() => catalogRequest?.abort());
         </SettingsSection>
 
         <SettingsSection :title="uiText('candidate.ui.expected-salary')" :description="uiText('candidate.preferences.salaryCurrencyHint')">
-          <div class="grid gap-4 sm:grid-cols-2">
+          <div class="grid items-start gap-4 sm:grid-cols-2">
             <FormField id="expected_salary_min" name="expected_salary_min" :label="uiText('candidate.ui.minimum')" :error="matches('expected_salary_min')">
               <FormCurrencyInput v-model="form.expected_salary_min" :currency="form.expected_salary_currency ?? ''" decimal-text maxlength="15" pattern="[0-9]{1,10}([.,][0-9]{1,4})?" />
             </FormField>

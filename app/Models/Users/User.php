@@ -39,7 +39,10 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-/** @property AdminLevel|null $admin_level */
+/**
+ * @property AdminLevel|null $admin_level
+ * @property UserRole|null $role
+ */
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
@@ -119,7 +122,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function cabinet(): string
     {
-        return $this->cabinetType()?->value ?? '';
+        return $this->cabinetType()->value ?? '';
     }
 
     public function cabinetType(): ?Cabinet
@@ -162,6 +165,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->is_demo === false && ! $this->isBlocked();
     }
 
+    /** @param Builder<self> $query */
     public function scopeSearchIndexable(Builder $query): void
     {
         $query->where('is_demo', false)->accountAvailable();
@@ -201,6 +205,8 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * Candidates who allow employers to find them (setting `profile_visibility`, on unless switched off).
+     *
+     * @param  Builder<self>  $query
      */
     public function scopeDiscoverableByEmployers(Builder $query): void
     {
@@ -259,6 +265,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Application::class);
     }
 
+    /** @return HasOne<Company, $this> */
     public function company(): HasOne
     {
         return $this->hasOne(Company::class);

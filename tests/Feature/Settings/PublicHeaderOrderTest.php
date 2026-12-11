@@ -18,8 +18,8 @@ final class PublicHeaderOrderTest extends TestCase
     {
         $public = '/api/v1/public/settings';
         $settings = '/api/v1/admin/settings';
-        $default = ['home', 'jobs', 'companies', 'about', 'contact'];
-        $order = ['jobs', 'home', 'companies', 'about', 'contact'];
+        $default = ['home', 'jobs', 'locations', 'companies', 'about', 'contact'];
+        $order = ['jobs', 'home', 'locations', 'companies', 'about', 'contact'];
         $initial = $this->getJson($public)->assertOk()->assertJsonPath('data.public_header_order', $default)->headers->get('ETag');
         Sanctum::actingAs($this->seeker());
         $this->patchJson($settings, ['public_header_order' => $order])->assertForbidden();
@@ -52,14 +52,14 @@ final class PublicHeaderOrderTest extends TestCase
     {
         PlatformSetting::query()->insert(['key' => 'public_header_order', 'value' => '["unregistered"]']);
         $this->getJson('/api/v1/public/settings')->assertOk()
-            ->assertJsonPath('data.public_header_order', ['home', 'jobs', 'companies', 'about', 'contact']);
+            ->assertJsonPath('data.public_header_order', ['home', 'jobs', 'locations', 'companies', 'about', 'contact']);
     }
 
     public function test_existing_order_survives_additions_to_the_canonical_dataset(): void
     {
         PlatformSetting::query()->insert(['key' => 'public_header_order', 'value' => '["jobs","home","old-code","contact","companies"]']);
         $this->getJson('/api/v1/public/settings')->assertOk()
-            ->assertJsonPath('data.public_header_order', ['jobs', 'home', 'contact', 'companies', 'about']);
+            ->assertJsonPath('data.public_header_order', ['jobs', 'home', 'contact', 'companies', 'locations', 'about']);
     }
 
     public function test_only_optional_header_links_can_be_hidden_and_reseeding_preserves_the_override(): void
@@ -71,7 +71,7 @@ final class PublicHeaderOrderTest extends TestCase
         $this->patchJson($settings, ['public_header_hidden' => ['about']])->assertForbidden();
         Sanctum::actingAs($this->admin());
 
-        foreach ([['home'], ['jobs'], ['companies'], ['unknown'], ['about', 'about'], ['about' => true]] as $invalid) {
+        foreach ([['home'], ['jobs'], ['locations'], ['companies'], ['unknown'], ['about', 'about'], ['about' => true]] as $invalid) {
             $this->patchJson($settings, ['public_header_hidden' => $invalid])->assertUnprocessable()
                 ->assertJsonValidationErrors(['public_header_hidden']);
         }

@@ -1,4 +1,4 @@
-// Сгенерировано из docs/api-contracts/openapi.json. Команда npm run api:types.
+// Сгенерировано из resources/contracts/openapi.json. Команда npm run api:types.
 
 export type AccountResponse = {
     "data": {
@@ -984,6 +984,13 @@ export type CompanyProfileChanges = {
     "address"?: string | null;
     "public_address"?: string | null;
     "postal_code"?: string | null;
+    "office_latitude"?: number | null;
+    "office_longitude"?: number | null;
+    "office_hours"?: string | null;
+    "arrival_instructions"?: string | null;
+    "accessibility_info"?: string | null;
+    "products_services"?: string | null;
+    "careers_url"?: string | null;
     "phone"?: string | null;
     "email"?: string | null;
     "public_phone"?: string | null;
@@ -1346,13 +1353,65 @@ export type EmployerCompany = {
     "verified": boolean;
     "verified_at": string | null;
     "can_manage": boolean;
-    "profile": Record<string, unknown>;
+    "profile": EmployerCompanyProfile;
     "media": Array<CompanyMedia>;
     "verification": {
         "status": string;
         "publishing_restricted": boolean;
         "note": string | null;
     };
+};
+
+export type EmployerCompanyProfile = {
+    "legal_name": string | null;
+    "registration_number": string | null;
+    "vat_number": string | null;
+    "legal_address": string | null;
+    "office_address": string | null;
+    "country": string | null;
+    "country_code": string | null;
+    "region_id": number | null;
+    "city_id": number | null;
+    "short_description": string | null;
+    "industry": string | null;
+    "industry_id": number | null;
+    "size": string | null;
+    "company_size": string | null;
+    "employee_count": number | null;
+    "founded_year": number | null;
+    "email": string | null;
+    "phone": string | null;
+    "public_address": string | null;
+    "postal_code": string | null;
+    "public_email": string | null;
+    "public_phone": string | null;
+    "office_latitude": number | null;
+    "office_longitude": number | null;
+    "office_hours": string | null;
+    "arrival_instructions": string | null;
+    "accessibility_info": string | null;
+    "products_services": string | null;
+    "careers_url": string | null;
+    "cover_url": string | null;
+    "linkedin_url": string | null;
+    "facebook_url": string | null;
+    "company_languages": Array<string>;
+    "social_links": Array<string>;
+    "office_photos": Array<string>;
+    "history": string | null;
+    "mission": string | null;
+    "culture": string | null;
+    "work_conditions": string | null;
+    "benefits": string | null;
+    "development": string | null;
+    "hiring_process": string | null;
+    "history_document": Record<string, unknown> | null;
+    "mission_document": Record<string, unknown> | null;
+    "culture_document": Record<string, unknown> | null;
+    "work_conditions_document": Record<string, unknown> | null;
+    "benefits_document": Record<string, unknown> | null;
+    "development_document": Record<string, unknown> | null;
+    "hiring_process_document": Record<string, unknown> | null;
 };
 
 export type EmployerCompanyResponse = {
@@ -2166,7 +2225,7 @@ export type PlatformSettingsChanges = {
     "candidate_headline_max"?: number;
     "candidate_headline_label"?: string;
     "candidate_headline_clearable"?: boolean;
-    "public_header_order"?: Array<"home" | "jobs" | "companies" | "about" | "contact">;
+    "public_header_order"?: Array<"home" | "jobs" | "locations" | "companies" | "about" | "contact">;
     "public_header_icons"?: PublicHeaderIcons;
     "public_header_hidden"?: Array<string>;
     "candidate_field_actions"?: CandidateFieldActionChanges;
@@ -2306,6 +2365,13 @@ export type PublicCompanyProfile = {
         "region": string | null;
         "city": string | null;
     };
+    "office_latitude": number | null;
+    "office_longitude": number | null;
+    "office_hours": string | null;
+    "arrival_instructions": string | null;
+    "accessibility_info": string | null;
+    "products_services": string | null;
+    "careers_url": string | null;
     "public_email": string | null;
     "public_phone": string | null;
     "linkedin_url": string | null;
@@ -2360,6 +2426,7 @@ export type PublicHeaderIcons = {
     "home": string;
     "jobs": string;
     "companies": string;
+    "locations": string;
     "about": string;
     "contact": string;
 };
@@ -2535,7 +2602,7 @@ export type PublicMediaImage = {
 
 export type PublicPlatformSettings = PlatformUiPreferences & {
     "maintenance_banner": string | null;
-    "public_header_order": Array<"home" | "jobs" | "companies" | "about" | "contact">;
+    "public_header_order": Array<"home" | "jobs" | "locations" | "companies" | "about" | "contact">;
     "public_header_icons": PublicHeaderIcons;
     "public_header_hidden": Array<string>;
 };

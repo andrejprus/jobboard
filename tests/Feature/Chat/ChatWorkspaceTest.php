@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Chat;
 
+use App\Enums\Identity\DeviceTokenAbility;
 use App\Models\Applications\Application;
 use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Jobs\JobListing;
@@ -90,6 +91,21 @@ class ChatWorkspaceTest extends TestCase
         $this->get($download)->assertForbidden();
         $this->get($preview)->assertForbidden();
         $this->getJson($url.'/history')->assertForbidden();
+    }
+
+    public function test_attachment_navigation_also_accepts_a_scoped_device_token(): void
+    {
+        Storage::fake('local');
+        $conversation = Conversation::factory()->create();
+        $message = Message::factory()->for($conversation)->create(['sender_id' => $conversation->employer_id]);
+        $file = MessageAttachment::factory()->for($message)->create(['mime' => 'image/png']);
+        Storage::disk('local')->put($file->storage_path, UploadedFile::fake()->image('test.png')->getContent());
+        $path = self::CANDIDATE."/{$conversation->id}/attachments/{$file->id}/preview";
+
+        $user = $conversation->seeker;
+        $token = $user->createToken('test-device', [DeviceTokenAbility::CandidateRead->value])->plainTextToken;
+        $this->withToken($token)->get($path)->assertOk()
+            ->assertHeader('Content-Type', 'image/png')->assertHeader('Cross-Origin-Resource-Policy', 'same-origin');
     }
 
     public function test_company_search_and_candidate_context_respect_conversation_access_and_profile_visibility(): void

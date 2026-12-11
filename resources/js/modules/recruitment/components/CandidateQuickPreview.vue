@@ -115,7 +115,7 @@ async function send() {
     <p class="sr-only" aria-live="polite">{{ authorized?.name }}</p>
     <WorkspaceStatus :loading="isFetching" :error="previewError" :error-state="readFailure(error).state" @retry="refetch()">
       <div v-if="authorized" class="min-w-0 space-y-5 wrap-anywhere">
-        <div class="flex items-start gap-3">
+        <div class="flex items-center gap-3">
           <UiAvatar :src="text('avatar_url') || text('avatar')" :name="authorized.name" size="lg" decorative />
           <div class="min-w-0">
             <p v-if="text('headline') || text('profession')" class="text-card-title font-semibold text-strong">{{ text('headline') || text('profession') }}</p>

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { checkPublicLocales, horizontalOverflow, selectInterfaceLanguage } from './helpers';
+import { checkPublicLocales, horizontalOverflow, selectInterfaceLanguage, signIn } from './helpers';
 
 const widths = [320, 360, 375, 390, 414, 480, 640, 768, 1024, 1280, 1440, 1920, 2560];
 const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -104,6 +104,26 @@ test('geography only opens related branches and explicit locale links work on re
     await page.getByRole('main').getByRole('link', { name: 'Browse jobs', exact: true }).click();
     await expect(page).toHaveURL(/country_code=LT.*region_id=\d+.*city_id=\d+/);
     await expect(page.getByRole('heading', { name: 'Platform Engineer E2E' })).toBeVisible();
+});
+
+test('signed-in candidates can browse locations from both versions of the site header', async ({ page }) => {
+    await signIn(page, 'seeker', '/candidate/preferences');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const header = page.getByTestId('site-header');
+    await header.getByRole('link', { name: 'Jobs by location', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Countries', exact: true })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('link', { name: /^Lithuania Vacancies/ })).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 844 });
+    await header.getByRole('button', { name: 'Open main menu' }).click();
+    await page.getByRole('navigation', { name: 'Mobile' }).getByRole('link', { name: 'Jobs by location', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Jobs by location', exact: true })).toBeVisible();
+    const location = page.getByRole('combobox', { name: 'Location', exact: true });
+    await location.fill('Vilnius');
+    await page.getByRole('option', { name: /^Vilnius,/ }).click();
+    await page.getByRole('button', { name: 'Open', exact: true }).click();
+    await expect(page).toHaveURL(/\/job-locations\/cities\/\d+$/u);
+    await expect(page.getByRole('heading', { name: 'Vilnius', level: 1 })).toBeVisible();
+    expect(await horizontalOverflow(page)).toBe(0);
 });
 
 test('a failed directory request can be retried and an absent record returns 404', async ({ page }) => {

@@ -166,16 +166,16 @@ class ProfessionalEditorsTest extends TestCase
         Storage::fake('local');
         $this->patchJson(self::API.'/profile', ['avatar' => 'https://example.test/portrait.png'])
             ->assertUnprocessable()->assertJsonValidationErrors(['avatar']);
-        $image = UploadedFile::fake()->createWithContent('avatar.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aHzcAAAAASUVORK5CYII='));
+        $image = UploadedFile::fake()->image('avatar.png', 10, 10);
         $this->postJson(self::API.'/profile/avatar', ['avatar' => UploadedFile::fake()->create('avatar.png', 1, 'image/png')])
             ->assertUnprocessable()->assertJsonValidationErrors(['avatar']);
         $this->postJson(self::API.'/profile/avatar', ['avatar' => (clone $image)->size(5121)])
             ->assertUnprocessable()->assertJsonValidationErrors(['avatar']);
         $this->postJson(self::API.'/profile/avatar', ['avatar' => $image])->assertOk()
             ->assertJsonPath('data.profile.avatar', self::API.'/profile/avatar')->assertJsonMissingPath('data.profile.avatar_path');
-        $this->get(self::API.'/profile/avatar')->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->get(self::API.'/profile/avatar')->assertOk()->assertHeader('Content-Type', 'image/webp');
         $this->get(self::API.'/profile/avatar?w=96')->assertOk()
-            ->assertHeader('Content-Type', 'image/png')->assertHeader('Cache-Control', 'no-store, private');
+            ->assertHeader('Content-Type', 'image/webp')->assertHeader('Cache-Control', 'no-store, private');
         Sanctum::actingAs($this->seeker());
         $this->get(self::API.'/profile/avatar')->assertNotFound();
         $this->get(self::API.'/profile/avatar?w=96')->assertNotFound();
@@ -526,6 +526,35 @@ class ProfessionalEditorsTest extends TestCase
         $this->get($download)->assertNotFound();
         $this->deleteJson(self::API.'/profile/entries/'.$entry['id'])->assertNotFound();
         $this->assertNotNull(ProfileEntry::find($entry['id']));
+    }
+
+    public function test_portfolio_photo_can_be_replaced_and_removed_independently_of_its_documents(): void
+    {
+        Storage::fake('local');
+        $owner = $this->seeker();
+        Sanctum::actingAs($owner);
+        $image = UploadedFile::fake()->image('project.png', 14, 5);
+        $file = UploadedFile::fake()->image('reference.png', 5, 6);
+        $original = $file->getContent();
+        $entry = $this->entry('portfolio', ['title' => 'Workshop', 'visibility' => 'private',
+            'image' => $image, 'attachments' => [$file],
+        ])->assertCreated()->json('data');
+        $path = self::API.'/profile/entries/'.$entry['id'];
+        $previous = $entry['assets'][0]['url'];
+        $reference = $entry['assets'][1]['url'];
+        $this->assertSame($original, $this->get($reference)->assertDownload('reference.png')->streamedContent());
+
+        $changed = $this->post($path, ['_method' => 'PATCH', 'type' => 'portfolio', 'data_json' => '{}',
+            'data' => ['image' => UploadedFile::fake()->image('new.png', 7, 9)],
+        ], ['Accept' => 'application/json'])->assertOk()->assertJsonPath('data.details.title', 'Workshop')->json('data.assets');
+        $photo = collect($changed)->sole('kind', 'image');
+        $this->assertSame('new.webp', $photo['name']);
+        $bytes = $this->get($photo['url'])->assertOk()->streamedContent();
+        $this->assertSame([7, 9, IMAGETYPE_WEBP], array_slice(getimagesizefromstring($bytes), 0, 3));
+        $this->get($previous)->assertNotFound();
+        $this->patchJson($path, ['data' => ['remove_asset_ids' => [$photo['id']]]])->assertOk()->assertJsonCount(1, 'data.assets');
+        $this->get($photo['url'])->assertNotFound();
+        $this->assertSame($original, $this->get($reference)->assertDownload('reference.png')->streamedContent());
     }
 
     public function test_external_portfolio_delivery_enforces_both_profile_and_project_visibility(): void

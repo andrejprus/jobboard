@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
-import manifest from '../../docs/execution/VISUAL_ROUTES.json' with { type: 'json' };
+import manifest from '../../tools/execution/inventories/VISUAL_ROUTES.json' with { type: 'json' };
 import { auditWidths, captureSizes } from '../../tools/execution/visual-pages.mjs';
 import { currentAccount, horizontalOverflow, sessionHeaders, signIn } from '../e2e/helpers';
 

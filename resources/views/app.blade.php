@@ -63,6 +63,7 @@
         ...empty($staticPublicPage) ? ['resources/js/app.js'] : [],
         ...isset($publicEntry) ? ['resources/js/components/layouts/PublicLayout.vue', $publicEntry] : []])
     @isset($recovery)
+    <link rel="stylesheet" href="/pwa/medeo.css">
     <link rel="stylesheet" href="/pwa/offline.css" />
     @endisset
     <link id="platform-theme-stylesheet" rel="stylesheet" href="{{ route('web.theme.stylesheet', absolute: false) }}" />

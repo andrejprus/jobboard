@@ -48,6 +48,27 @@
     @elseif (!empty($content['body']))
         <div class="max-w-prose whitespace-pre-line wrap-anywhere" @if(isset($content['language'])) lang="{{ $content['language'] }}" @endif>{{ $content['body'] }}</div>
     @endif
+    @isset($content['employer'])
+        @foreach ($content['employer']['details'] as $detail)
+            <section class="space-y-2">
+                <h2 class="text-section-heading">{{ $detail['label'] }}</h2>
+                <p class="max-w-prose whitespace-pre-line wrap-anywhere">{{ $detail['value'] }}</p>
+            </section>
+        @endforeach
+        @if ($content['employer']['address'] || $content['employer']['links'])
+            <section class="space-y-3">
+                <h2 class="text-section-heading">{{ $content['employer']['title'] }}</h2>
+                @if ($content['employer']['address'])
+                    <address class="not-italic">{{ $content['employer']['address'] }}</address>
+                @endif
+                <ul class="flex flex-wrap gap-4">
+                    @foreach ($content['employer']['links'] as $href => $label)
+                        <li><a class="text-primary underline wrap-anywhere" href="{{ $href }}">{{ $label }}</a></li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+    @endisset
     @foreach (($content['sections'] ?? []) as $section)
         <section class="space-y-2">
             <h2 class="text-section-heading">{{ $section['label'] }}</h2>

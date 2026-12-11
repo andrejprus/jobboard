@@ -10,6 +10,7 @@ import re
 import subprocess
 from time import time
 from urllib.error import HTTPError, URLError
+from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from uuid import uuid4
 
@@ -36,16 +37,17 @@ def load_registry():
     return json.loads((TOOLS / 'data-sync-tables.json').read_text(encoding='utf-8'))
 
 
-def database_path(project):
+def local_data_source(project):
     settings = {}
     for line in (project / '.env').read_text(encoding='utf-8').splitlines():
-        if line.startswith(('DB_CONNECTION=', 'DB_DATABASE=')):
+        if line.startswith(('DB_CONNECTION=', 'DB_DATABASE=', 'APP_URL=')):
             name, value = line.split('=', 1)
             values = shlex.split(value, comments=True)
             settings[name] = values[0] if values else ''
     if settings.get('DB_CONNECTION', 'sqlite') != 'sqlite':
         raise ValueError('Перенос поддерживает локальную SQLite.')
-    return (project / (settings.get('DB_DATABASE') or 'database/database.sqlite')).resolve()
+    path = (project / (settings.get('DB_DATABASE') or 'database/database.sqlite')).resolve()
+    return path, (os.environ.get('APP_URL') or settings.get('APP_URL') or 'http://localhost').rstrip('/')
 
 
 def linked_files(table, row):
@@ -64,8 +66,29 @@ def linked_files(table, row):
     return []
 
 
-def collect_data(project, source):
-    db_path = database_path(project)
+def adapt_demo_company_links(tables, origin, destination):
+    if origin == destination:
+        return
+    owners = {user['id'] for user in tables.get('users', []) if user.get('is_demo') == 1 and user.get('role') == 'employer'}
+    profiles = {profile['company_id']: profile for profile in tables.get('company_profiles', []) if profile.get('demo_profile_seeded_at')}
+    for company in tables.get('companies', []):
+        profile = profiles.get(company['id'])
+        if profile is None or company.get('user_id') not in owners or not company.get('slug'):
+            continue
+        path = '/companies/' + quote(company['slug'], safe='')
+        local, published = origin + path, destination + path
+        if company.get('website') == local:
+            company['website'] = published
+        if profile.get('careers_url') == local + '?tab=jobs':
+            profile['careers_url'] = published + '?tab=jobs'
+        for key, prefix in [('linkedin_url', 'https://www.linkedin.com/sharing/share-offsite/?url='),
+                            ('facebook_url', 'https://www.facebook.com/sharer/sharer.php?u=')]:
+            if profile.get(key) == prefix + quote(local, safe=''):
+                profile[key] = prefix + quote(published, safe='')
+
+
+def collect_data(project, source, destination):
+    db_path, origin = local_data_source(project)
     extracted = subprocess.run(
         [os.environ.get('PHP_BIN', 'php'), str(TOOLS / 'export-release-data.php'), str(db_path)],
         input=json.dumps(sorted(OPERATIONAL | RELEASE_CATALOGS | EDITORIAL)), text=True, capture_output=True, check=False,
@@ -73,6 +96,7 @@ def collect_data(project, source):
     if extracted.returncode:
         raise ValueError(extracted.stderr.strip() or 'Локальная SQLite недоступна для чтения.')
     database = json.loads(extracted.stdout)
+    adapt_demo_company_links(database['tables'], origin, destination.rstrip('/'))
     excluded = database['excluded']
     payload = {'source': source, 'tables': database['tables'], 'files': {}, 'geography': database['geography'],
                'avatars': database['avatars']}
@@ -138,7 +162,7 @@ def send_data(remote, url, body):
 
 
 def sync_data(remote, project, url, source):
-    payload, unsupported = collect_data(project, source)
+    payload, unsupported = collect_data(project, source, url)
     body = json.dumps(payload, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode()
     if len(body) > MAX_PAYLOAD:
         raise ValueError('Объём синхронизации превышает размер одной передачи.')

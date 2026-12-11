@@ -53,7 +53,7 @@ final class SocialCardRenderer
 
     private function font(): string
     {
-        return resource_path('fonts/seo/NotoSans.ttf');
+        return resource_path('fonts/seo/MedeoSans-Regular.ttf');
     }
 
     private function text(GdImage $canvas, string $font, int $size, int $x, int $y, int $color, string $text): void

@@ -1,6 +1,6 @@
 <?php
 
-// Laravel-Lang/lang 12.20.2 (MIT) with JobBoard extensions. See docs/validation.md.
+// Laravel-Lang/lang 12.20.2 (MIT) with JobBoard extensions.
 return [
     'accepted' => 'El campo :attribute debe ser aceptado.',
     'accepted_if' => 'El campo :attribute debe ser aceptado cuando :other sea :value.',

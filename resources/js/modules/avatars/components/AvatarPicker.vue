@@ -1,4 +1,5 @@
 <script setup>
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { computed, ref } from 'vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import FormField from '@/components/forms/FormField.vue';
@@ -33,9 +34,13 @@ const selection = computed({
   <div class="space-y-3">
     <form class="flex flex-wrap items-end gap-3" @submit.prevent="emit('search', search.trim())">
       <FormField class="min-w-0 flex-1 basis-52" :label="searchLabel" :disabled="disabled">
-        <FormSearchInput v-model="search" maxlength="120" data-autofocus />
+        <FormSearchActions>
+          <FormSearchInput v-model="search" maxlength="120" data-autofocus />
+          <template #actions>
+            <UiButton type="submit" variant="secondary" :disabled="disabled">{{ submitLabel }}</UiButton>
+          </template>
+        </FormSearchActions>
       </FormField>
-      <UiButton type="submit" variant="secondary" :disabled="disabled">{{ submitLabel }}</UiButton>
     </form>
     <AvatarMediaResults :loading="loading" :empty="!items.length" :empty-message="emptyMessage" :error="error"
       :error-state="errorState" :page="page" :last-page="lastPage" :disabled="disabled"

@@ -37,6 +37,7 @@
   --color-overlay: var(--ui-color-overlay);
 
   --font-sans: var(--ui-font-family);
+  --font-mono: 'Medeo Mono', monospace;
   --font-weight-normal: var(--ui-weight-normal);
   --font-weight-medium: var(--ui-weight-medium);
   --font-weight-semibold: var(--ui-weight-semibold);

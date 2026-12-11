@@ -69,7 +69,7 @@ require dirname(__DIR__, 2).'/vendor/autoload.php';
 $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
-$core = json_decode(file_get_contents(base_path('docs/api-contracts/core.json')), true, flags: JSON_THROW_ON_ERROR);
+$core = json_decode(file_get_contents(base_path('resources/contracts/core.json')), true, flags: JSON_THROW_ON_ERROR);
 $queryFilters = require __DIR__.'/query-parameters.php';
 
 function reference(string $kind, string $name): array
@@ -906,7 +906,7 @@ $document = [
     ],
 ];
 $json = json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";
-$destination = base_path('docs/api-contracts/openapi.json');
+$destination = base_path('resources/contracts/openapi.json');
 if (in_array('--check', $argv, true)) {
     if (! is_file($destination) || file_get_contents($destination) !== $json) {
         fwrite(STDERR, "Контракт OpenAPI устарел. Выполните php tools/api/openapi.php и проверьте изменения.\n");

@@ -22,7 +22,7 @@ export function discoveryKind(value: unknown): value is Kind {
     return typeof value === 'string' && Object.hasOwn(discoveryGroup, value);
 }
 
-export function discoveryLink(root: DiscoveryRoot, locale?: string, node?: JobDiscoveryNode): RouteLocationRaw {
+export function discoveryLink(root: DiscoveryRoot, locale?: string, node?: Pick<JobDiscoveryNode, 'id' | 'kind'>): RouteLocationRaw {
     const name = discoveryRoots[root].name;
     const query = locale ? { lang: locale } : {};
     return node ? { name: name + '-detail', params: { kind: node.kind, entry: node.id }, query } : { name, query };

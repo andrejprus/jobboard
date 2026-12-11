@@ -1,4 +1,5 @@
 <script setup>
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { JobLifecycle, JobManagementSort, ModerationStatus, SortDirection } from '@/generated/enums';
 import { computed, inject, onScopeDispose, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -149,9 +150,15 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
       </UiButton>
     </template>
   </PageHeader>
-  <form class="workspace-panel mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5" @submit.prevent="apply">
+  <form class="workspace-panel mb-4 grid gap-3 items-start sm:grid-cols-2 xl:grid-cols-4" @submit.prevent="apply">
     <FormField id="job-management-search" :label="t('common.ui.search')" class="xl:col-span-2">
-      <FormSearchInput v-model="current.search" :maxlength="150" />
+      <FormSearchActions>
+        <FormSearchInput v-model="current.search" :maxlength="150" />
+        <template #actions>
+          <UiButton icon="filters" type="submit">{{ t('common.ui.apply-filters') }}</UiButton>
+          <UiButton icon="restore" variant="secondary" @click="clear"><span class="sr-only sm:not-sr-only">{{ t('employer.jobs.reset') }}</span></UiButton>
+        </template>
+      </FormSearchActions>
     </FormField>
     <FormField id="job-management-status" :label="t('common.ui.status')">
       <FormSelect v-model="current.lifecycle" :options="[{ value: '', label: t('common.ui.all-statuses') }, ...jobLifecycleStates.map((value) => ({ value, label: lifecycleLabel(value) }))]" />
@@ -159,10 +166,6 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
     <FormField id="job-management-priority" :label="t('common.ui.priority')">
       <FormSelect v-model="current.priority" :options="[{ value: '', label: t('jobs.ui.any') }, ...jobPriorities.map((value) => ({ value, label: humanize(value) }))]" />
     </FormField>
-    <div class="flex flex-wrap items-end gap-2">
-      <UiButton icon="filters" type="submit">{{ t('common.ui.apply-filters') }}</UiButton>
-      <UiButton variant="secondary" @click="clear">{{ t('employer.jobs.reset') }}</UiButton>
-    </div>
   </form>
 
   <section v-if="state === JobLifecycle.Draft && canManage" aria-labelledby="job-management-personal-drafts" class="mb-6 space-y-3">

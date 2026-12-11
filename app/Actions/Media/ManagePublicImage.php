@@ -7,35 +7,19 @@ use App\Models\JobCategories\Category;
 use App\Models\Jobs\JobListing;
 use App\Models\Media\MediaAsset;
 use App\Models\Media\MediaAttachment;
+use App\Support\Integrations\WebpImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use RuntimeException;
 use Throwable;
 
 final class ManagePublicImage
 {
     public function upload(UploadedFile $file, array $alt): MediaAsset
     {
-        abort_unless(function_exists('imagewebp'), 503, __('errors.document_store_failed'));
-        $metadata = @getimagesize($file->path());
-        abort_unless($metadata !== false && $metadata[0] * $metadata[1] <= 12_000_000, 422,
-            __('validation.dimensions', ['attribute' => __('avatar_media.image')]));
-        $source = @file_get_contents($file->path());
-        $image = is_string($source) ? @imagecreatefromstring($source) : false;
-        abort_unless($image !== false, 422, __('validation.image', ['attribute' => __('avatar_media.image')]));
-        imagepalettetotruecolor($image);
-        imagesavealpha($image, true);
-        ob_start();
-        try {
-            if (! imagewebp($image, null, 86)) {
-                throw new RuntimeException(__('errors.document_store_failed'));
-            }
-            $bytes = (string) ob_get_contents();
-        } finally {
-            ob_end_clean();
-        }
+        $image = WebpImage::fromUpload($file, maxPixels: 12_000_000);
+        $bytes = $image->bytes;
 
         $checksum = hash('sha256', $bytes);
         $disk = Storage::disk('local');
@@ -54,7 +38,7 @@ final class ManagePublicImage
             $asset = MediaAsset::query()->firstOrCreate(['sha256' => $checksum], [
                 'code' => 'uploaded-'.$checksum, 'path' => $path,
                 'name' => Str::limit(mb_scrub($file->getClientOriginalName()), 150, ''),
-                'mime' => 'image/webp', 'size_bytes' => strlen($bytes), 'width' => imagesx($image), 'height' => imagesy($image),
+                'mime' => 'image/webp', 'size_bytes' => strlen($bytes), 'width' => $image->width, 'height' => $image->height,
                 'source' => 'administrator', 'license' => 'operator-upload', 'alt_text' => array_filter($alt), 'synthetic' => false,
             ]);
         } catch (Throwable $failure) {
@@ -69,6 +53,7 @@ final class ManagePublicImage
         return $asset;
     }
 
+    /** @param 'category'|'city'|'job' $kind */
     public function assign(MediaAsset $asset, string $kind, int $id): MediaAsset
     {
         return DB::transaction(function () use ($asset, $kind, $id): MediaAsset {

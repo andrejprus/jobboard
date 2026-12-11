@@ -13,7 +13,7 @@ use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 /**
- * The access matrix of docs/cabinets/overview.md, asserted against real routes of every group.
+ * The cabinet access matrix asserted against real routes of every group.
  * The audience route files are empty skeletons, so probe routes with the very same middleware stack stand in for them.
  */
 class CabinetAccessMatrixTest extends TestCase

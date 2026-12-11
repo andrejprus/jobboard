@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { apiValidationErrors } from '@/api/errors';
 import StateBlock from '@/components/feedback/StateBlock.vue';
@@ -176,9 +177,15 @@ onMounted(loadLanguages);
       <UiTabs :items="tabs" :label="label('title')">
         <template #glossary>
           <div class="space-y-4">
-            <form class="flex flex-wrap items-end gap-3" @submit.prevent="searchGlossary">
-              <FormField :label="label('search')"><FormSearchInput v-model="search" maxlength="200" /></FormField>
-              <UiButton icon="search" type="submit" variant="secondary">{{ t('common.ui.search') }}</UiButton>
+            <form class="flex flex-wrap items-start gap-3" @submit.prevent="searchGlossary">
+              <FormField :label="label('search')">
+                <FormSearchActions>
+                  <FormSearchInput v-model="search" maxlength="200" />
+                  <template #actions>
+                    <UiButton icon="search" type="submit" variant="secondary">{{ t('common.ui.search') }}</UiButton>
+                  </template>
+                </FormSearchActions>
+              </FormField>
               <UiButton v-if="canManage" type="button" @click="editTerm()">{{ label('create') }}</UiButton>
             </form>
             <UiDataTable table-key="admin.translation-glossary" :columns="columns" :rows="results.data.value ?? []" :caption="label('glossary')"
@@ -211,14 +218,18 @@ onMounted(loadLanguages);
         <template #memory>
           <form class="space-y-4" @submit.prevent="searchMemory">
             <FormField :label="label('search_memory')" :description="label('memory_hint')" required>
-              <FormTextarea v-model="text" rows="3" maxlength="10000" dir="auto" />
+              <FormSearchActions>
+                <FormTextarea v-model="text" rows="3" maxlength="10000" dir="auto" />
+                <template #actions>
+                  <UiButton icon="search" type="submit" :loading="memory.loading.value">{{ t('common.ui.search') }}</UiButton>
+                </template>
+              </FormSearchActions>
             </FormField>
             <div class="flex flex-wrap items-end gap-3">
               <FormField :label="label('domain')">
                 <FormSelect v-model="domain" :options="domainOptions" :placeholder="label('all_domains')" />
               </FormField>
               <FormCheckbox v-model="includeSimilar" :label="label('include_similar')" />
-              <UiButton icon="search" type="submit" :loading="memory.loading.value">{{ t('common.ui.search') }}</UiButton>
             </div>
             <UiDataTable table-key="admin.translation-memory" v-if="memoryInput" :columns="memoryColumns"
               :rows="memoryRows" row-key="key" :caption="label('memory')" :loading="memory.loading.value" :error="memory.error.value" :error-state="memory.errorState.value"

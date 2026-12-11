@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { computed, watchEffect } from 'vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormSelect from '@/components/forms/FormSelect.vue';
@@ -36,7 +37,10 @@ watchEffect(() => {
 
 <template>
     <FormField id="category" :label="t('common.ui.category')">
-        <FormSelect v-model="category" :options="categories" :placeholder="t('jobs.ui.all-categories')" :loading="categoriesLoading" />
+        <FormSearchActions>
+            <FormSelect v-model="category" :options="categories" :placeholder="t('jobs.ui.all-categories')" :loading="categoriesLoading" />
+            <template v-if="$slots.actions" #actions><slot name="actions" /></template>
+        </FormSearchActions>
     </FormField>
     <FormField id="type" :label="t('jobs.ui.job-type')">
         <FormSelect v-model="employment" :options="types" :placeholder="t('jobs.ui.all-types')" :loading="typesLoading" />

@@ -63,17 +63,12 @@ test('a local image can be edited without leaving the file field', async ({ page
     await page.goto('/iframe.html?id=forms-formimageupload--default&viewMode=story');
     const file = fileURLToPath(new URL('../../public/pwa/jobboard-share.png', import.meta.url));
     await page.getByLabel('Profile photo').setInputFiles(file);
-    const edit = page.getByRole('button', { name: 'Edit selected image' });
-    await edit.press('Enter');
     const dialog = page.getByRole('dialog', { name: 'Edit selected image' });
-    await dialog.getByRole('img').waitFor();
     await dialog.getByRole('button', { name: 'Rotate clockwise' }).press('Enter');
     await dialog.getByRole('checkbox', { name: 'Square crop' }).check();
     await dialog.getByRole('button', { name: 'Use edited image' }).click();
-    await expect(edit).toBeFocused();
-    const image = page.getByRole('img', { name: 'Profile photo preview: jobboard-share.png' });
-    await expect(image).toHaveJSProperty('naturalWidth', 630);
-    await expect(image).toHaveJSProperty('naturalHeight', 630);
+    const image = page.getByRole('img', { name: 'Profile photo preview: jobboard-share.webp' });
+    await expect.poll(() => image.evaluate(node => node.naturalWidth > 0 && node.naturalWidth === node.naturalHeight)).toBe(true);
     expect(await horizontalOverflow(page)).toBe(0);
 });
 

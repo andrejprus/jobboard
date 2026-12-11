@@ -135,4 +135,33 @@ describe('professional profile editors', () => {
         expect(payload.get('data[attachments][0]').name).toBe('review.pdf');
         expect(JSON.parse(payload.get('data_json'))).toMatchObject({ title: 'Hiring workspace', visibility: 'private' });
     });
+    it('updates just the photograph of an existing project and preserves the rest of the draft', async () => {
+        const record = { id: 8, type: 'portfolio', details: { title: 'Existing project', visibility: 'private' },
+            assets: [{ id: 'existing', name: 'previous.webp', kind: 'image', url: '/photo' }] };
+        const revised = { ...record, assets: [{ id: 'latest', name: 'new.webp', kind: 'image', url: '/new-photo' }] };
+        api.get.mockImplementation(async url => url === `${base}/profile/entries`
+            ? { data: { data: [record], meta: { current_page: 1, last_page: 1 } } } : resources(url));
+        api.post.mockResolvedValue({ data: { data: revised } });
+        const { wrapper } = await mountApp({ path: '/candidate/profile?section=portfolio', user: USERS.candidate });
+        await wrapper.findAll('button').find(button => button.text() === 'Edit').trigger('click');
+        const title = wrapper.get('input[name=title]');
+        await title.setValue('Unsaved new title');
+        const image = new File(['image'], 'new.webp', { type: 'image/webp' });
+        wrapper.getComponent({ name: 'FormImageUpload' }).vm.$emit('ready', image);
+        await flushPromises();
+
+        const [endpoint, request] = api.post.mock.calls.at(-1);
+        expect(endpoint).toBe(`${base}/profile/entries/8`);
+        expect(request.get('_method')).toBe('PATCH');
+        expect(request.get('data[image]').name).toBe('new.webp');
+        expect(JSON.parse(request.get('data_json'))).toEqual({});
+        expect(title.element.value).toBe('Unsaved new title');
+        const remove = wrapper.get('#candidate-entry-assets input[type=checkbox]');
+        await remove.setValue(true);
+        await wrapper.get('form').trigger('submit');
+        await flushPromises();
+        expect(api.patch).toHaveBeenCalledWith(endpoint,
+            { data: expect.objectContaining({ title: 'Unsaved new title', remove_asset_ids: ['latest'] }) }, undefined);
+    });
+
 });

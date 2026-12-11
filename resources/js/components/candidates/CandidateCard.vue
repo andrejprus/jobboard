@@ -54,7 +54,7 @@ function showPreview(event: MouseEvent) {
 
 <template>
   <article class="min-w-0 space-y-4 rounded-lg border bg-surface p-4 sm:p-5" :class="previewing ? 'border-primary ring-1 ring-primary' : 'border-subtle'">
-    <div class="flex min-w-0 items-start gap-3">
+    <div class="flex min-w-0 items-center gap-3">
       <UiAvatar :src="profileText('avatar_url') || profileText('avatar')" :name="candidate.name" size="lg" decorative />
       <div class="min-w-0 flex-1 wrap-anywhere">
         <h3 class="text-card-title font-semibold">

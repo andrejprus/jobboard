@@ -258,15 +258,17 @@ test('negotiates a new RTL language without bundling it and fetches only the log
             const { nodeId } = await session.send('DOM.querySelector', { nodeId: root.nodeId, selector: 'main h1' });
             const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
             expect(fonts).toEqual(expect.arrayContaining([
-                expect.objectContaining({ familyName: expect.stringMatching(/^Inter/), isCustomFont: true }),
-                expect.objectContaining({ familyName: expect.stringMatching(/^Noto Sans Arabic/), isCustomFont: true }),
+                expect.objectContaining({ familyName: expect.stringMatching(/^Medeo/), isCustomFont: true }),
+                expect.objectContaining({ glyphCount: expect.any(Number) }),
             ]));
         } finally {
             await session.detach();
         }
-        const arabicFont = await visitor.evaluate(() => performance.getEntriesByType('resource').map(({ name }) => new URL(name))
-            .some(({ origin, pathname }) => origin === location.origin && /\/noto-sans-arabic-arabic-[^/]+\.woff2$/.test(pathname)));
-        expect(arabicFont).toBe(true);
+        const downloads = await visitor.evaluate(() => performance.getEntriesByType('resource')
+            .map(({ name }) => new URL(name)).filter(({ pathname }) => pathname.endsWith('.woff2'))
+            .map(({ origin, pathname }) => [origin === location.origin, pathname]));
+        expect(downloads).toContainEqual([true, '/pwa/fonts/MedeoSans.woff2']);
+        expect(downloads.every(([local]) => local)).toBe(true);
         await chooseLanguage(visitor, 'en');
         await expect(visitor.locator('html')).toHaveAttribute('dir', 'ltr');
     } finally {

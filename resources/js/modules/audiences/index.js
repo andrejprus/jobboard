@@ -62,6 +62,10 @@ export function legacyTarget(entry, cabinet, params = {}) {
     return template.replace(/:(\w+)/g, (_, key) => encodeURIComponent(String(params[key] ?? '')));
 }
 
+export function navigationItemIsActive(currentPath, item) {
+    return pathIsActive(currentPath, item.to, item);
+}
+
 /** Is `to` the page the user is on? `exact` items (dashboards) only match their own path. */
 export function pathIsActive(currentPath, to, { exact = false, activePaths = [] } = {}) {
     return [to, ...activePaths].some((path) => typeof path === 'string'

@@ -1,4 +1,5 @@
 <script setup>
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { searchSkills } from '@/api/skills';
 import { useLanguageStore } from '@/stores/language';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
@@ -114,22 +115,25 @@ onBeforeUnmount(() => {
 <template>
     <div class="form-stack">
         <FormLabel v-if="label" :for="id" :required="required">{{ label }}</FormLabel>
-        <FormCombobox ref="combobox" reset-on-select v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-skill-error` : undefined }) }"
-            :clearable="clearable" :clearable-selection="canClear" :clear-selection-label="uiText('components.selection.clearAll')"
-            :filter="Boolean(options)" :name="undefined" :options="choices" :disabled="unavailable || (limitReached && !canClear)"
-            :required="required" :satisfied="model.length > 0" :placeholder="placeholder" :aria-busy="pending || undefined"
-            :options-loading="pending"
-            :aria-autocomplete="options ? undefined : 'list'" @open="setOpen(true)" @close="setOpen(false)" @search="search" @select="select" @clear-selection="clear">
-            <template v-if="error && !pending" #actions>
-                <InputActionButton action="refresh" :disabled="locked" :aria-describedby="`${id}-skill-error`" @click="retry" />
-            </template>
-            <template #empty>
-                <template v-if="pending">{{ uiText('components.ui.searching-skills') }}</template>
-                <template v-else-if="options">{{ uiText('components.ui.no-matching-options') }}</template>
-                <template v-else-if="term && !error">{{ uiText('components.ui.no-skills-match-value1', undefined, { value1: term }) }}</template>
-                <template v-else-if="!error">{{ uiText('components.skills.searchPrompt') }}</template>
-            </template>
-        </FormCombobox>
+        <FormSearchActions>
+            <FormCombobox ref="combobox" reset-on-select v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-skill-error` : undefined }) }"
+                :clearable="clearable" :clearable-selection="canClear" :clear-selection-label="uiText('components.selection.clearAll')"
+                :filter="Boolean(options)" :name="undefined" :options="choices" :disabled="unavailable || (limitReached && !canClear)"
+                :required="required" :satisfied="model.length > 0" :placeholder="placeholder" :aria-busy="pending || undefined"
+                :options-loading="pending"
+                :aria-autocomplete="options ? undefined : 'list'" @open="setOpen(true)" @close="setOpen(false)" @search="search" @select="select" @clear-selection="clear">
+                <template v-if="error && !pending" #actions>
+                    <InputActionButton action="refresh" :disabled="locked" :aria-describedby="`${id}-skill-error`" @click="retry" />
+                </template>
+                <template #empty>
+                    <template v-if="pending">{{ uiText('components.ui.searching-skills') }}</template>
+                    <template v-else-if="options">{{ uiText('components.ui.no-matching-options') }}</template>
+                    <template v-else-if="term && !error">{{ uiText('components.ui.no-skills-match-value1', undefined, { value1: term }) }}</template>
+                    <template v-else-if="!error">{{ uiText('components.skills.searchPrompt') }}</template>
+                </template>
+            </FormCombobox>
+            <template v-if="$slots.actions" #actions><slot name="actions" /></template>
+        </FormSearchActions>
         <FormError v-if="error" :id="`${id}-skill-error`" :messages="error" />
         <InputSelections :items="selections" :locked="locked" :label="uiText('components.ui.selected-skills')" @remove="remove($event.skill)">
             <template #default="{ item }"><slot name="skill" :skill="item.skill">{{ item.label }}</slot></template>

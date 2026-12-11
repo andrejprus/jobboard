@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { onScopeDispose, ref, watch } from 'vue';
 import { searchDebounceMs } from '@/composables/searchDebounce';
 import FormField from '@/components/forms/FormField.vue';
@@ -37,9 +38,13 @@ onScopeDispose(() => clearTimeout(timer));
 <template>
     <form class="job-search-bar" role="search" :aria-label="t('jobs.search.title')" @submit.prevent="submit">
         <FormField id="search" :label="t('home.search.keyword')" :error="keyword === props.keyword ? errors : undefined">
-            <FormSearchInput :model-value="keyword" maxlength="150" :pending="pending" :placeholder="t('home.search.keywordPrompt')"
-                @update:model-value="input" @clear="submit" />
+            <FormSearchActions>
+              <FormSearchInput :model-value="keyword" maxlength="150" :pending="pending" :placeholder="t('home.search.keywordPrompt')"
+              @update:model-value="input" @clear="submit" />
+              <template #actions>
+                <UiButton type="submit"><UiIcon name="search" size="button" />{{ t('common.ui.search') }}</UiButton>
+              </template>
+            </FormSearchActions>
         </FormField>
-        <UiButton type="submit"><UiIcon name="search" size="button" />{{ t('common.ui.search') }}</UiButton>
     </form>
 </template>

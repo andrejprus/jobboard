@@ -9,7 +9,7 @@ import NotificationBell from '@/components/notifications/NotificationBell.vue';
 import { useDisclosure } from '@/composables/useDisclosure';
 import { useWorkspaceIndicators } from '@/composables/useWorkspaceIndicators';
 import { useCopy } from '@/localization/cabinets/candidate';
-import { pathIsActive, visibleNav } from '@/modules/audiences';
+import { navigationItemIsActive, visibleNav } from '@/modules/audiences';
 import { navSections } from '@/modules/candidate/nav';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
@@ -29,7 +29,7 @@ const tabs = computed(() => sections.value.flatMap((section) => section.items));
 const shortcuts = computed(() => Object.fromEntries(tabs.value.map((item) => [item.id, item])));
 const mobileTabs = computed(() => tabs.value.filter((item) => item.mobileLabelKey));
 const moreTabs = computed(() => tabs.value.filter((item) => !item.mobileLabelKey));
-const isActive = (item) => pathIsActive(route.path, item.to, item);
+const isActive = (item) => navigationItemIsActive(route.path, item);
 
 const { open: moreOpen, root: moreRoot, toggle: moreToggle, hide: hideMore, flip: flipMore } = useDisclosure();
 watch(() => route.fullPath, () => hideMore());
@@ -55,7 +55,7 @@ watch(() => route.fullPath, () => hideMore());
     </template>
     <template #sidebar="{ collapsed }">
       <WorkspaceNavigationSearch :sections="sections" :mobile-target="mobileCommandTarget" class="mx-2 mt-2" />
-      <WorkspaceNavigation :sections="sections" :label="language.text('navigation.candidateArea', copy.layout.navLabel)"
+      <WorkspaceNavigation :sections="sections" :active="navigationItemIsActive" :label="language.text('navigation.candidateArea', copy.layout.navLabel)"
         messages-item="messages" :unread-messages="indicators.messages.value" :collapsed="collapsed" class="px-2 py-4" />
     </template>
     <template v-if="$slots['profile-completeness']" #before-main>

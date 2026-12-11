@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Enforcement of the module boundaries (docs/cabinets/target-model.md section 6):
+// Enforcement of the cabinet module boundaries:
 //   - modules/admin, modules/candidate and modules/employer never import each other,
 //   - a layout imports only its own audience module, a module only its own layout,
 //   - components/** knows nothing about audiences, layouts or the registry,

@@ -1,4 +1,5 @@
 <script setup>
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, nextTick, ref } from 'vue';
 import UiBadge from '@/components/data-display/UiBadge.vue';
@@ -162,14 +163,18 @@ async function retry(row) {
             <span class="sr-only">{{ t('seo_admin.dashboard.clear_filter') }}</span>
           </UiButton>
           <div class="flex flex-wrap items-end justify-between gap-3">
-            <form v-if="section !== 'indexing'" class="flex min-w-0 flex-wrap items-end gap-3" @submit.prevent="applyFilters">
+            <form v-if="section !== 'indexing'" class="flex min-w-0 flex-wrap items-start gap-3" @submit.prevent="applyFilters">
               <FormField class="min-w-0 flex-1 basis-52" :label="t('common.ui.search')">
-                <FormSearchInput v-model="search" maxlength="120" />
+                <FormSearchActions>
+                  <FormSearchInput v-model="search" maxlength="120" />
+                  <template #actions>
+                    <UiButton type="submit" variant="secondary">{{ t('common.ui.search') }}</UiButton>
+                  </template>
+                </FormSearchActions>
               </FormField>
               <FormField v-if="translatedSections.includes(section)" class="min-w-0 basis-40" :label="fieldLabel('locale')">
                 <FormSelect v-model="locale" flag-kind="language" :options="languages" :placeholder="t('seo_admin.all_languages')" @change="applyFilters" />
               </FormField>
-              <UiButton type="submit" variant="secondary">{{ t('common.ui.search') }}</UiButton>
             </form>
             <UiButton v-if="editing" @click="selected = {}">{{ t('admin.ui.add-entry') }}</UiButton>
           </div>

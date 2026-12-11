@@ -30,48 +30,50 @@ const openings = computed(() => formatNumber(props.company.jobs_count, {}, langu
 </script>
 
 <template>
-    <header class="ui-surface grid overflow-hidden" :class="{ 'lg:grid-cols-5': cover }" data-test="company-brand-header">
-        <div class="min-w-0 space-y-4 p-4 sm:p-6 lg:p-8" :class="{ 'lg:col-span-3': cover }">
-            <div class="flex items-start gap-3 sm:gap-4">
-                <UiAvatar :src="company.logo" :name="company.name" size="lg" decorative />
-                <div class="min-w-0 space-y-2">
-                    <UiHeading as="h1" size="xl" class="wrap-anywhere">{{ company.name }}</UiHeading>
-                    <div v-if="company.verified || location" class="flex flex-wrap items-center gap-x-3 gap-y-2">
-                        <UiStatusBadge v-if="company.verified" :status="CompanyVerificationStatus.Verified" :label="t('company.public.verified')" icon="verification" />
-                        <p v-if="location" class="flex min-w-0 items-start gap-1 text-sm text-secondary wrap-anywhere">
-                            <UiCountryFlag :code="profile?.country_code"><UiIcon name="location" class="shrink-0" /></UiCountryFlag><span>{{ location }}</span>
-                        </p>
+    <header class="ui-surface min-w-0 overflow-hidden" data-test="company-brand-header">
+        <div class="grid min-w-0" :class="{ 'lg:grid-cols-5': cover }">
+            <div class="grid min-w-0 content-center gap-4 p-4 sm:gap-5 sm:p-6 lg:p-8" :class="{ 'lg:col-span-3': cover }">
+                <div class="flex min-w-0 items-center gap-3 sm:gap-4">
+                    <UiAvatar :src="company.logo" :name="company.name" size="lg" decorative />
+                    <div class="min-w-0 space-y-2">
+                        <UiHeading as="h1" size="xl" class="wrap-anywhere">{{ company.name }}</UiHeading>
+                        <UiStatusBadge v-if="company.verified" :status="CompanyVerificationStatus.Verified"
+                            :label="t('company.public.verified')" icon="verification" />
                     </div>
                 </div>
+                <p v-if="profile?.short_description || company.description" class="line-clamp-3 max-w-prose text-body text-secondary wrap-anywhere">
+                    {{ profile?.short_description || company.description }}
+                </p>
+                <p v-if="location" class="flex min-w-0 items-start gap-2 text-sm text-secondary wrap-anywhere">
+                    <UiCountryFlag :code="profile?.country_code"><UiIcon name="location" class="shrink-0" /></UiCountryFlag>
+                    <span>{{ location }}</span>
+                </p>
+                <div v-if="company.jobs_count || website" class="flex flex-wrap gap-2">
+                    <UiButton v-if="company.jobs_count" icon="jobs" @click="emit('openJobs')">{{ t('company.public.jobs') }}</UiButton>
+                    <UiButton v-if="website" :href="website" variant="secondary" target="_blank" rel="noopener noreferrer">
+                        {{ t('company.public.website') }}
+                        <template #trailing><UiIcon name="external" size="button" /></template>
+                    </UiButton>
+                </div>
             </div>
-            <p v-if="profile?.short_description" class="max-w-prose text-body text-secondary wrap-anywhere">{{ profile.short_description }}</p>
-
-            <div v-if="company.jobs_count || website" class="flex flex-wrap items-center gap-2">
-                <UiButton v-if="company.jobs_count" icon="jobs" @click="emit('openJobs')">{{ t('company.public.jobs') }}</UiButton>
-                <UiButton v-if="website" :href="website" variant="secondary" target="_blank" rel="noopener noreferrer">
-                    {{ t('company.public.website') }}
-                    <template #trailing><UiIcon name="external" size="button" /></template>
-                </UiButton>
+            <div v-if="cover" class="relative aspect-company-cover overflow-hidden bg-surface-muted lg:col-span-2 lg:aspect-auto">
+                <img class="absolute inset-0 h-full w-full object-cover" width="1024" height="576" alt="" decoding="async"
+                    sizes="(min-width: 90rem) 32rem, (min-width: 64rem) 40vw, calc(100vw - 1.5rem)" :srcset="cover.srcset" :src="cover.src">
             </div>
-
-            <dl class="flex flex-wrap gap-x-6 gap-y-3 border-t border-subtle pt-3 text-sm">
-                <div v-if="profile?.industry" class="min-w-0 wrap-anywhere">
-                    <dt class="text-secondary">{{ t('company.editor.field.industry') }}</dt>
-                    <dd class="font-semibold text-strong">{{ profile.industry }}</dd>
-                </div>
-                <div v-if="size" class="min-w-0 wrap-anywhere">
-                    <dt class="text-secondary">{{ t('company.editor.field.size') }}</dt>
-                    <dd class="font-semibold text-strong">{{ size }}</dd>
-                </div>
-                <div>
-                    <dt class="text-secondary">{{ t('company.public.jobs') }}</dt>
-                    <dd class="text-body font-semibold text-strong tabular-nums">{{ openings }}</dd>
-                </div>
-            </dl>
         </div>
-        <div v-if="cover" class="relative aspect-video overflow-hidden bg-canvas lg:col-span-2 lg:aspect-auto">
-            <img class="absolute inset-0 h-full w-full object-cover" width="1024" height="576" alt="" decoding="async"
-                sizes="(min-width: 90rem) 32rem, (min-width: 64rem) 40vw, calc(100vw - 1.5rem)" :srcset="cover.srcset" :src="cover.src">
-        </div>
+        <dl class="flex flex-wrap items-start gap-x-8 gap-y-3 border-t border-subtle bg-surface-muted px-4 py-4 text-sm sm:px-6 lg:px-8">
+            <div v-if="profile?.industry" class="min-w-0 space-y-1">
+                <dt class="flex items-center gap-2 text-secondary"><UiIcon name="category" />{{ t('company.editor.field.industry') }}</dt>
+                <dd class="font-semibold text-strong wrap-anywhere">{{ profile.industry }}</dd>
+            </div>
+            <div v-if="size" class="min-w-0 space-y-1">
+                <dt class="flex items-center gap-2 text-secondary"><UiIcon name="team" />{{ t('company.editor.field.size') }}</dt>
+                <dd class="font-semibold text-strong wrap-anywhere">{{ size }}</dd>
+            </div>
+            <div class="space-y-1">
+                <dt class="flex items-center gap-2 text-secondary"><UiIcon name="jobs" />{{ t('company.public.jobs') }}</dt>
+                <dd class="font-semibold text-strong tabular-nums">{{ openings }}</dd>
+            </div>
+        </dl>
     </header>
 </template>

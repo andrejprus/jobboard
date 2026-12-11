@@ -115,3 +115,6 @@ blob-report/
 *.sqlite-wal
 *.sqlite-shm
 GATES.md
+
+# Python bytecode created by deployment tests
+__pycache__/

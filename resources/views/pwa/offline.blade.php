@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
     <title>{{ __($snapshot ? 'pwa.snapshot_title' : 'pwa.offline_title') . ' · ' . config('app.name') }}</title>
+    <link rel="stylesheet" href="/pwa/medeo.css">
     <link rel="stylesheet" href="/pwa/offline.css">
     <script defer src="/pwa/offline.js"></script>
 </head>

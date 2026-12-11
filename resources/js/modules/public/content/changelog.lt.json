@@ -4,6 +4,21 @@
         "sections": {
             "jobSeekers": [
                 {
+                    "id": "stable-preference-multiselect-fields",
+                    "icon": "forms",
+                    "text": "Pasirinkus darbo kategoriją ar veiklos sritį, žyma atsiranda po laukeliu. Gretimi laukeliai lieka sulygiuoti viršuje."
+                },
+                {
+                    "id": "navigate-job-locations-in-session",
+                    "icon": "location",
+                    "text": "Prisijungę viršutiniame meniu galite atverti darbo vietovių katalogą. Šalis ir regionus galima naršyti ir tada, kai skelbimuose dar nenurodyta vietovė."
+                },
+                {
+                    "id": "saved-search-name-and-notifications",
+                    "icon": "save",
+                    "text": "Atnaujindami išsaugotos paieškos sąlygas išlaikote jos pavadinimą ir pranešimų nustatymus."
+                },
+                {
                     "id": "candidate-update-saved-job-search",
                     "icon": "search",
                     "text": "Pakeitę išsaugotos darbo paieškos raktažodį ar filtrus, spauskite „Išsaugoti pakeitimus“. Skiltyje „Išsaugotos paieškos“ rasite tą pačią paiešką su atnaujintomis sąlygomis."
@@ -11,12 +26,42 @@
             ],
             "translations": [
                 {
+                    "id": "report-message-moderation-wording",
+                    "icon": "flag",
+                    "text": "Norėdami pranešti moderatoriams apie netinkamą žinutę, pokalbyje pasirinkite „Pranešti apie žinutę“. Darbo skelbimuose atitinkamas veiksmas vadinamas „Pranešti apie skelbimą“."
+                },
+                {
                     "id": "profile-actions-and-interface-translation-review",
                     "icon": "languages",
                     "text": "Pataisyti profilio, atrankos ir nustatymų vertimai. Norėdami pakeisti profilio duomenis, lietuviškoje paskyroje spauskite „Redaguoti profilį“. Šis mygtukas patikrintas visomis svetainės kalbomis."
                 }
             ],
             "website": [
+                {
+                    "id": "company-contacts-office-map",
+                    "icon": "map",
+                    "text": "Įmonės kontaktų skiltyje rasite biuro adresą, darbo laiką, atvykimo ir prieinamumo informaciją. Žemėlapis įkeliamas iš svetainės. Nuoroda po juo atveria pasirinktą vietą „OpenStreetMap“."
+                },
+                {
+                    "id": "search-actions-next-to-fields",
+                    "icon": "filters",
+                    "text": "Paieškos ir filtravimo mygtukai rodomi šalia įvesties laukų. Telefone paiešką taip pat galite paleisti toje pačioje eilutėje."
+                },
+                {
+                    "id": "live-changelog-search",
+                    "icon": "history",
+                    "text": "Pakeitimų istorijos rezultatai atnaujinami rašant arba pasirinkus sritį ar datą. Nukopijavę adresą galite pasidalyti atrinktais įrašais."
+                },
+                {
+                    "id": "directory-centred-logo-names",
+                    "icon": "companies",
+                    "text": "Įmonių kataloge logotipas lygiuojamas su visu pavadinimu, net kai pavadinimas užima dvi eilutes."
+                },
+                {
+                    "id": "offline-medeo-font",
+                    "icon": "typography",
+                    "text": "Svetainėje naudojamas „Medeo“ šriftas. Jis įkeliamas iš pačios svetainės ir pasiekiamas įdiegtos programėlės neprisijungus atveriamuose puslapiuose."
+                },
                 {
                     "id": "public-header-account-toolbar",
                     "icon": "menu",
@@ -115,6 +160,21 @@
             ],
             "maintenance": [
                 {
+                    "id": "local-company-profile-examples",
+                    "icon": "seed",
+                    "text": "Vietinėje svetainėje papildyti bandomųjų įmonių profiliai. Atverkite įmonę kataloge ir pasirinkite kontaktų skiltį, kad pamatytumėte užpildytą pavyzdį."
+                },
+                {
+                    "id": "journal-icons-and-release-notes",
+                    "icon": "icons",
+                    "text": "Skelbiant pakeitimą tikrinama, ar įrašui parinkta galiojanti piktograma. Prie ankstesnių naujienų pridėti išsamesni paaiškinimai apie išsaugotą paiešką ir darbdavio paskyros vertimus."
+                },
+                {
+                    "id": "project-guide-and-team-review",
+                    "icon": "team",
+                    "text": "Projekto vadovas ir viešoji pakeitimų istorija atnaujinami kartu. Pakeitimus rengia keli vykdytojai, o rezultatai papildomai tikrinami."
+                },
+                {
                     "id": "local-sidebar-mobile-and-keyboard-check",
                     "icon": "menu",
                     "text": "Vietinėje svetainėje patikrinome visų trijų paskyrų šoninį meniu. Suskleidus meniu lieka matomos piktogramos. Telefone ilgesni profilio skilčių pavadinimai persikelia į kitą eilutę, o piktograma lieka prie pirmosios. Norėdami atverti profilio skiltį klaviatūra, pasirinkite jos nuorodą klavišu „Tab“ ir paspauskite „Enter“."
@@ -172,6 +232,16 @@
             ],
             "account": [
                 {
+                    "id": "crop-rotate-and-remove-uploaded-images",
+                    "icon": "photo",
+                    "text": "Pasirinkta profilio ar įmonės nuotrauka įkeliama automatiškai. Ją galite apkirpti, pasukti ir pašalinti. Nuotraukos saugomos „WebP“ formatu."
+                },
+                {
+                    "id": "private-conversation-image-preview",
+                    "icon": "attachment",
+                    "text": "Prieš siųsdami nuotrauką galite ją apkirpti arba pasukti. Išsiųsta nuotrauka matoma pokalbyje. Paspaudę nuotrauką galite atverti ją atskirame skirtuke, kol esate prisijungę kaip pokalbio dalyvis."
+                },
+                {
                     "id": "workspace-menu-group-headings",
                     "icon": "menu",
                     "text": "Visų trijų paskyrų šoniniame meniu grupių pavadinimai, pavyzdžiui, „Profilis ir kandidatūros“, rodomi didesniu, ryškesniu šriftu. Tarp grupių palikta daugiau vietos, o kiekviena grupė turi savo piktogramą."
@@ -180,6 +250,18 @@
                     "id": "vertical-menu-link-alignment",
                     "icon": "menu",
                     "text": "Profilio skiltyse, paskyrų meniu, darbo skelbimo kūrimo žingsniuose ir svetainės poraštėje nuorodos prasideda kairėje. Kiekvieno punkto pradžioje matysite jo paskirtį žyminčią piktogramą."
+                }
+            ],
+            "employers": [
+                {
+                    "id": "edit-company-public-office-details",
+                    "icon": "address-book",
+                    "text": "Įmonės profilyje galite paskelbti produktus ir paslaugas, karjeros puslapį, biuro koordinates ir informaciją lankytojams. Išsaugoję atverkite įmonės viešąjį profilį."
+                },
+                {
+                    "id": "employer-recruitment-labels-detail",
+                    "icon": "interview",
+                    "text": "Pokalbių formatai, užduočių būsenos ir atrankos specialisto vaidmuo darbdavio paskyroje dabar rodomi pasirinkta sąsajos kalba."
                 }
             ]
         }

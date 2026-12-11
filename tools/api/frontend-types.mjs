@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const spec = JSON.parse(readFileSync(new URL('../../docs/api-contracts/openapi.json', import.meta.url), 'utf8'));
+const spec = JSON.parse(readFileSync(new URL('../../resources/contracts/openapi.json', import.meta.url), 'utf8'));
 const target = fileURLToPath(new URL('../../resources/js/types/openapi.generated.ts', import.meta.url));
 const pending = new Set([
     'AdminOccupationLinksInput', 'AdminOccupationLinksResponse', 'AdminReferencePage',
@@ -70,7 +70,7 @@ for (const name of pending) {
     if (!schema) throw new Error(`OpenAPI schema missing: ${name}`);
     aliases.push(`export type ${name} = ${typeFor(schema)};`);
 }
-const output = '// Сгенерировано из docs/api-contracts/openapi.json. Команда npm run api:types.\n\n' + aliases.sort().join('\n\n') + '\n';
+const output = '// Сгенерировано из resources/contracts/openapi.json. Команда npm run api:types.\n\n' + aliases.sort().join('\n\n') + '\n';
 if (process.argv.includes('--check')) {
     if (readFileSync(target, 'utf8') !== output) throw new Error('Выполните npm run api:types после изменения OpenAPI.');
     console.log('OPENAPI TYPES VERIFIED');

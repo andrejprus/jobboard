@@ -1,4 +1,5 @@
 <script setup>
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { useLanguageStore } from '@/stores/language';
 import { computed, ref, watch } from 'vue';
@@ -49,12 +50,18 @@ const { text: uiText } = useLanguageStore();
       <RouterLink v-if="comparing.length >= 2 && comparing.length <= 8" :to="scoped('/employer/candidates/compare', { application_ids: comparing.join(',') })" :class="secondaryButton">{{ uiText('employer.ui.compare-scorecards') }}</RouterLink>
     </template>
   </PageHeader>
-  <form class="mb-4 flex flex-wrap items-end gap-3" @submit.prevent="apply">
-    <FormField :label="uiText('employer.ui.candidate-name')"><FormSearchInput v-model="search" /></FormField>
+  <form class="mb-4 grid min-w-0 items-start gap-3 md:grid-cols-2" @submit.prevent="apply">
+    <FormField :label="uiText('employer.ui.candidate-name')">
+      <FormSearchActions>
+        <FormSearchInput v-model="search" />
+        <template #actions>
+          <button type="submit" :class="secondaryButton">{{ uiText('common.ui.apply-filters') }}</button>
+        </template>
+      </FormSearchActions>
+    </FormField>
     <FormField :label="uiText('common.ui.vacancy')">
       <FormSelect v-model="selected" :options="vacancyOptions.map(({ id, title }) => ({ value: id, label: title }))" :placeholder="uiText('employer.ui.all-vacancies')" />
     </FormField>
-    <button type="submit" :class="secondaryButton">{{ uiText('common.ui.apply-filters') }}</button>
   </form>
   <UiDataTable table-key="employer.applications" :columns="columns" :rows="data ?? []" :caption="uiText('employer.ui.company-applicants')" :loading="loading" :error="error" :error-state="errorState"
     :page="meta.current_page ?? page" :last-page="meta.last_page ?? 1" :total="meta.total ?? null"

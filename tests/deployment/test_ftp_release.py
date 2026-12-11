@@ -1,12 +1,14 @@
 import json
 import logging
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import threading
 import unittest
+from unittest.mock import Mock
 
 from pyftpdlib.authorizers import DummyAuthorizer
 from pyftpdlib.handlers import FTPHandler
@@ -15,6 +17,8 @@ from pyftpdlib.servers import FTPServer
 
 
 PROJECT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(PROJECT / 'tools/deployment'))
+from ftp_release import DIRECT_RULES, IMAGE_DIRECT_RULES, public_router_status
 
 
 def write(root, path, content):
@@ -133,6 +137,38 @@ class DeployCommandTest(unittest.TestCase):
         self.assertIn('К загрузке 0 файлов', repeat.stdout)
         self.assertIn('К удалению 0 файлов', repeat.stdout)
         self.assertNotIn('synthetic-password', first.stdout + first.stderr)
+
+    def test_maps_fonts_contracts_and_retired_openapi_migrate_in_an_existing_release(self):
+        old = 'jobboard/docs/api-contracts/openapi.json'
+        write(self.domain, old, 'previous contract')
+        write(self.domain, 'jobboard/.deploy-manifest.json', json.dumps({
+            'version': 1, 'files': {old: 'a' * 64}, 'pending': [],
+        }))
+        files = ['jobboard/resources/contracts/core.json', 'jobboard/resources/contracts/openapi.json',
+                 'jobboard/resources/fonts/seo/MedeoSans-Regular.ttf', 'public_html/pwa/medeo.css']
+        for folder in ['pwa/fonts', 'maps']:
+            files.extend('public_html/' + path.relative_to(PROJECT / 'public').as_posix()
+                         for path in (PROJECT / 'public' / folder).iterdir() if path.is_file() and not path.name.startswith('.'))
+        for path in files:
+            write(self.release, path, path)
+        write(self.release, 'public_html/maps/unregistered.php', 'outside the static file list')
+
+        result = self.deploy('--apply')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.domain / old).exists())
+        self.assertFalse((self.domain / 'public_html/maps/unregistered.php').exists())
+        for path in files:
+            self.assertEqual((self.domain / path).read_text(), path)
+
+        # The direct-layout Apache router must serve every registered public file.
+        router = Mock()
+        router.read_file.return_value = IMAGE_DIRECT_RULES
+        self.assertEqual(public_router_status(router), IMAGE_DIRECT_RULES)
+        pattern = next(line.split()[1] for line in DIRECT_RULES.splitlines() if b'^(' in line and b'favicon' in line)
+        for path in files:
+            if path.startswith('public_html/'):
+                self.assertIsNotNone(re.fullmatch(pattern, path[len('public_html/'):].encode()), path)
+        self.assertIsNone(re.fullmatch(pattern, b'maps/unregistered.php'))
 
     def test_failed_transfer_preserves_old_files_and_retry_recovers(self):
         first = self.deploy('--apply')

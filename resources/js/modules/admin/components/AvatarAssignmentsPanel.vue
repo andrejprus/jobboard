@@ -1,4 +1,5 @@
 <script setup>
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { computed, onMounted, ref } from 'vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import UiAlert from '@/components/feedback/UiAlert.vue';
@@ -87,9 +88,14 @@ onMounted(accounts.load);
 
 <template>
   <div class="space-y-4">
-    <form class="flex flex-wrap items-end gap-3" @submit.prevent="applyFilters">
+    <form class="flex flex-wrap items-start gap-3" @submit.prevent="applyFilters">
       <FormField class="min-w-0 flex-1 basis-56" :label="t('admin.avatar-media.search-accounts')">
-        <FormSearchInput v-model="search" maxlength="120" />
+        <FormSearchActions>
+          <FormSearchInput v-model="search" maxlength="120" />
+          <template #actions>
+            <UiButton icon="search" type="submit" variant="secondary">{{ t('common.ui.search') }}</UiButton>
+          </template>
+        </FormSearchActions>
       </FormField>
       <FormField class="min-w-0 basis-48" :label="t('admin.avatar-media.assignment-status')">
         <FormSelect v-model="status" @change="applyFilters">
@@ -100,7 +106,6 @@ onMounted(accounts.load);
           </template>
         </FormSelect>
       </FormField>
-      <UiButton icon="search" type="submit" variant="secondary">{{ t('common.ui.search') }}</UiButton>
     </form>
     <UiAlert v-if="saved" variant="success" :message="t('admin.avatar-media.assignment-saved')" announce dismissible @dismiss="saved = false" />
     <AvatarMediaResults :loading="accounts.loading.value" :empty="!accounts.data.value?.length"

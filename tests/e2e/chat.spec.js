@@ -27,6 +27,7 @@ test('mobile conversation opens separately and sends a protected attachment', as
     await page.locator('#chat-attachment-input').setInputFiles([
         { name: 'unneeded.pdf', mimeType: 'application/pdf', buffer: pdfDocument() },
         { name: 'reference.pdf', mimeType: 'application/pdf', buffer: pdfDocument() },
+        { name: 'diagram.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAIklEQVR4nGMU65nOQApgIkk1w6gG4gATkergYFQDMYBkDQDv2gFZXK2M7gAAAABJRU5ErkJggg==', 'base64') },
     ]);
     const remove = page.getByRole('button', { name: 'Remove unneeded.pdf', exact: true });
     await remove.press('Space');
@@ -45,10 +46,18 @@ test('mobile conversation opens separately and sends a protected attachment', as
     const guest = await request.get(url, { headers: { Accept: 'application/json' } });
     expect(guest.status()).toBe(401);
     const preview = await page.getByRole('link', { name: 'Preview reference.pdf', exact: true }).getAttribute('href');
-    const inline = await page.request.get(preview, { headers: sessionHeaders(page) });
+    const inline = await page.request.get(preview);
     expect(inline.headers()['content-disposition']).toContain('inline');
     expect(inline.headers()['cache-control']).toContain('no-store');
     expect((await request.get(preview, { headers: { Accept: 'application/json' } })).status()).toBe(401);
+
+    const imageLink = page.getByRole('link', { name: 'Preview diagram.png', exact: true });
+    await expect.poll(() => imageLink.locator('img').evaluate((image) => image.naturalWidth)).toBe(16);
+    const opened = page.waitForEvent('popup');
+    await imageLink.click();
+    const tab = await opened;
+    await expect(tab.locator('img')).toBeVisible();
+    await tab.close();
 
     await page.locator('#chat-attachment-input').setInputFiles({ name: 'criteria.csv', mimeType: 'text/csv', buffer: Buffer.from('criterion,weight\nPlanning,5\n') });
     const csvSent = page.waitForResponse((response) =>

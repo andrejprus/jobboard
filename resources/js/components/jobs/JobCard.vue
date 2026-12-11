@@ -67,7 +67,7 @@ const applyLabel = computed(() => props.job.card?.external_application ? 'jobs.d
     <article data-test="job-card" class="group ui-surface flex h-full min-w-0 flex-col gap-3 p-4 focus-within:border-primary hover:border-control"
         :aria-labelledby="titleId" :data-variant="compact ? 'compact' : 'standard'"
         :class="[compact ? '' : 'sm:p-5', selected ? 'border-primary ring-1 ring-primary' : '']">
-        <header class="flex items-start gap-3">
+        <header class="flex items-center gap-3">
             <UiAvatar :name="job.company?.name" :src="job.company?.logo ?? ''" :size="compact ? 'sm' : 'md'" :load-when-visible="loadLogosWhenVisible" decorative>
                 <UiIcon v-if="!job.company?.name" name="companies" size="navigation" />
             </UiAvatar>

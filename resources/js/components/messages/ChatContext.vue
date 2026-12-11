@@ -40,7 +40,7 @@ const typeByFormat = {
 
 <template>
     <div class="min-w-0 space-y-4 p-4">
-        <div class="flex items-start gap-3">
+        <div class="flex items-center gap-3">
             <UiAvatar :name="partner.name ?? uiText('messages.contact')" :src="safeAvatar(partner.avatar_url ?? partner.avatar)" size="md" decorative />
             <div class="min-w-0">
                 <h3 class="wrap-anywhere font-semibold text-strong">{{ partner.name || uiText('messages.contact') }}</h3>

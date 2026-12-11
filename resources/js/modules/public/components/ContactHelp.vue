@@ -5,7 +5,7 @@ import UiIcon from '@/components/icons/UiIcon.vue';
 import UiLink from '@/components/ui/UiLink.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
-import { faqLink } from '../nav';
+import { faqLink } from '../footerLinks';
 
 const auth = useAuthStore();
 const { text: t } = useLanguageStore();

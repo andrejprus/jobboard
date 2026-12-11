@@ -1,4 +1,5 @@
 <script setup>
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import '../../../scss/components/_data-table.scss';
 import {
     columnFilteringFeature, columnOrderingFeature, columnPinningFeature, columnVisibilityFeature, functionalUpdate, globalFilteringFeature,
@@ -433,12 +434,16 @@ watchPostEffect((cleanup) => {
     <span v-if="(loading && !$slots.loading) || refreshing" class="sr-only" role="status">{{ loadingText ?? defaults.loading }}</span>
     <StateBlock v-if="!loading && (retained || (partial && !error))" class="m-2" :state="retained ? 'stale' : 'partial'"
       :message="error" :action-label="locked ? undefined : retryLabel ?? defaults.retry" @action="retry" />
-    <form v-if="query" class="flex flex-wrap items-end gap-3 border-b border-subtle p-4" :aria-label="t('components.table.filterRecords')" @submit.prevent="applyQuery">
+    <form v-if="query" class="flex flex-wrap items-start gap-3 border-b border-subtle p-4" :aria-label="t('components.table.filterRecords')" @submit.prevent="applyQuery">
       <FormField v-if="typeof query.search === 'string'" :label="t('common.ui.search')" class="w-full min-w-0 sm:flex-1">
-        <FormSearchInput v-model="search" :maxlength="searchLimit" :pending="refreshing" @clear="applyQuery" />
+        <FormSearchActions>
+          <FormSearchInput v-model="search" :maxlength="searchLimit" :pending="refreshing" @clear="applyQuery" />
+          <template #actions><UiButton type="submit" icon="filters" :disabled="locked">{{ t('common.ui.apply-filters') }}</UiButton></template>
+        </FormSearchActions>
       </FormField>
+      <slot name="primary-filter" :filters="filters" :set-filter="setFilter" :disabled="locked" />
       <slot name="filters" :filters="filters" :set-filter="setFilter" :disabled="locked" />
-      <UiButton type="submit" :disabled="locked">{{ t('common.ui.apply-filters') }}</UiButton>
+      <UiButton v-if="typeof query.search !== 'string' && !$slots['primary-filter']" type="submit" :disabled="locked">{{ t('common.ui.apply-filters') }}</UiButton>
     </form>
     <div v-if="showRows && selectable && eligibleRows.length" class="flex flex-wrap items-center gap-3 border-b border-subtle p-3" data-test="table-selection">
       <slot name="selection" :all-selected="pageSelected" :count="selectedCount" :toggle-page="togglePage" :disabled="mutationsLocked">

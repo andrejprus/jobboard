@@ -33,9 +33,10 @@ function readJson(path) {
 }
 
 try {
-    const [{ routes }, { publicNav, guestLinks, footerGroups }, { CompanyPermission }, ...sidebars] = await Promise.all([
+    const [{ routes }, { publicNav, guestLinks }, { footerGroups }, { CompanyPermission }, ...sidebars] = await Promise.all([
         vite.ssrLoadModule('/resources/js/router/records.js'),
         vite.ssrLoadModule(modules + 'public/nav.ts'),
+        vite.ssrLoadModule(modules + 'public/footerLinks.ts'),
         vite.ssrLoadModule('/resources/js/generated/enums/index.ts'),
         ...cabinets.map((cabinet) => vite.ssrLoadModule(modules + cabinet + '/nav.js')),
     ]);

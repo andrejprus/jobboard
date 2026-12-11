@@ -44,6 +44,17 @@ export function useChatDrafts(key, client, activeId, canSend, confirmed) {
         else edit(current, { files: selected, fileError: '' }, ['attachments']);
     }
 
+    function replaceImage(index, original, replacement) {
+        if (!key.value || original === replacement) return;
+        const current = find(key.value);
+        if (current.state === 'uploading' || current.files[index] !== original) return;
+        const files = [...current.files];
+        files[index] = replacement;
+        const issue = attachmentError(files, translate);
+        if (issue) current.fileError = issue;
+        else edit(current, { files, fileError: '' }, ['attachments']);
+    }
+
     function remove(index) {
         if (!key.value) return;
         const current = find(key.value);
@@ -116,5 +127,5 @@ export function useChatDrafts(key, client, activeId, canSend, confirmed) {
         Object.assign(current, empty());
     }
 
-    return { draft, body, choose, remove, send, cancel, acknowledge };
+    return { draft, body, choose, replaceImage, remove, send, cancel, acknowledge };
 }

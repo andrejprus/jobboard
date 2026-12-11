@@ -76,7 +76,9 @@ final class DevelopmentSeeder extends Seeder
         if ($company && $company->user_id !== $owner->id) {
             return;
         }
-        $company ??= Company::factory()->for($owner, 'user')->create(array_filter(['slug' => $slug, 'name' => $name]));
+        $company ??= Company::factory()->for($owner, 'user')->create([
+            ...array_filter(['slug' => $slug, 'name' => $name]), 'description' => null, 'website' => null,
+        ]);
         foreach (range(1, $jobs) as $index) {
             $jobSlug = $slug.'-demo-position-'.$index;
             if ($company->jobs()->where('slug', $jobSlug)->exists()) {

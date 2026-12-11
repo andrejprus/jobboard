@@ -171,7 +171,11 @@ function templateIn(file, rootNode) {
     const moduleComponent = sourcePath.startsWith('resources/js/modules/');
     function walk(node, ignored = false) {
         const skip = ignored || ['style', 'script', 'code', 'pre'].includes(node.tag);
-        if (!skip && node.tag === 'svg' && sourcePath !== chartPath) {
+        // Chart axes and geographic coordinates need an SVG viewport. Map pictograms still use UiIcon.
+        const geographicViewport = sourcePath === 'resources/js/components/geography/CompanyOfficeMap.vue'
+            && node.children?.some((child) => child.tag === 'image')
+            && node.children.every((child) => !child.tag || ['image', 'foreignObject'].includes(child.tag));
+        if (!skip && node.tag === 'svg' && sourcePath !== chartPath && !geographicViewport) {
             invalid.push(`Use UiIcon for inline pictograms in ${sourcePath}:${node.loc.start.line}`);
         }
         if (!skip && moduleComponent && node.type === 1 && node.tagType === 0) {

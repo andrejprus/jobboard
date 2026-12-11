@@ -6,8 +6,8 @@ declare(strict_types=1);
 /**
  * Before / after comparison of two tools/perf/measure.php result files (markdown on stdout).
  *
- *   php tools/perf/compare.php docs/perf/results-before.json docs/perf/results-after.json
- *   php tools/perf/compare.php docs/perf/results-before.json      (single run: plain table)
+ *   php tools/perf/compare.php tools/perf/baselines/results-before.json tools/perf/baselines/results-after.json
+ *   php tools/perf/compare.php tools/perf/baselines/results-before.json      (single run: plain table)
  *
  * Options:
  *   --strict   exit 1 when the dataset fingerprints differ, an endpoint needs more queries,

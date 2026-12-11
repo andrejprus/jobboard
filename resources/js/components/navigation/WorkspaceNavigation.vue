@@ -1,14 +1,13 @@
 <script setup>
 import { RouterLink, useRoute } from 'vue-router';
 import UiIcon from '@/components/icons/UiIcon.vue';
-import { pathIsActive } from '@/modules/audiences';
 import { useLanguageStore } from '@/stores/language';
 
-const props = defineProps({
+defineProps({
     sections: { type: Array, required: true },
     label: { type: String, required: true },
     destination: { type: Function, default: (to) => to },
-    active: Function,
+    active: { type: Function, required: true },
     messagesItem: String,
     unreadMessages: { type: Number, default: 0 },
     collapsed: Boolean,
@@ -22,10 +21,6 @@ function follow(event, navigate) {
     navigate(event);
     if (event.defaultPrevented) emit('follow');
 }
-
-function isActive(item) {
-    return props.active ? props.active(route.path, item) : pathIsActive(route.path, item.to, item);
-}
 </script>
 
 <template>
@@ -38,7 +33,7 @@ function isActive(item) {
             <ul role="list" class="space-y-1">
                 <li v-for="item in section.items" :key="item.id">
                     <RouterLink v-slot="{ href, navigate }" :to="destination(item.to)" custom>
-                        <a :href="href" :data-item="item.id" :aria-current="isActive(item) ? 'page' : undefined"
+                        <a :href="href" :data-item="item.id" :aria-current="active(route.path, item) ? 'page' : undefined"
                             :title="collapsed ? t(item.labelKey) : undefined"
                             class="workspace-nav-link vertical-menu-item rounded-md px-3 py-2 text-sm"
                             @click="follow($event, navigate)">

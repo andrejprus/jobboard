@@ -17,7 +17,7 @@
   --ui-available-block-size: var(--ui-visible-block-size, 100dvh);
   --ui-available-block-start: var(--ui-visible-block-start, 0px);
 
-  --ui-font-family: 'Inter Variable', 'Noto Sans Arabic Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ui-font-family: 'Medeo Sans', sans-serif;
   --ui-font-display-mobile: var(--ui-font-page);
   --ui-font-display-desktop: var(--ui-font-page);
   --ui-font-display: var(--ui-font-display-mobile);

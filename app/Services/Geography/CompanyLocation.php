@@ -10,6 +10,14 @@ final class CompanyLocation
 {
     public static function merge(CompanyProfile $profile, array $fields): array
     {
+        if (array_key_exists('office_latitude', $fields) || array_key_exists('office_longitude', $fields)) {
+            $coordinates = array_replace($profile->only(['office_latitude', 'office_longitude']), $fields);
+            if (isset($coordinates['office_latitude']) xor isset($coordinates['office_longitude'])) {
+                $missing = isset($coordinates['office_latitude']) ? 'office_longitude' : 'office_latitude';
+                throw ValidationException::withMessages([$missing => __('jobboard_validation.coordinate_pair')]);
+            }
+        }
+
         $keys = ['country_code', 'region_id', 'city_id'];
         if (! array_intersect($keys, array_keys($fields))) {
             if (array_key_exists('country', $fields) && $fields['country'] !== $profile->country) {

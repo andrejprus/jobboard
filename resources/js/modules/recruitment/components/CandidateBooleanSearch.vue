@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { computed } from 'vue';
 import { FormField, FormSearchInput, FormSelect } from '@/components/forms';
 import UiButton from '@/components/ui/UiButton.vue';
@@ -29,7 +30,10 @@ function useExample() {
       <FormField id="keywords" name="search"
         :label="t(mode === 'boolean' ? 'candidate.ui.keywords-boolean-search' : 'candidate.search.keywords')"
         :description="mode === 'boolean' ? t('candidate.search.booleanGuide') : undefined" :error="error">
-        <FormSearchInput v-model="query" :placeholder="mode === 'boolean' ? expression : undefined" :maxlength="255" />
+        <FormSearchActions>
+          <FormSearchInput v-model="query" :placeholder="mode === 'boolean' ? expression : undefined" :maxlength="255" />
+          <template #actions><slot name="actions" /></template>
+        </FormSearchActions>
       </FormField>
       <div v-if="mode === 'boolean'" class="flex flex-wrap items-center gap-2 text-sm text-secondary">
         <code class="min-w-0 wrap-anywhere">{{ expression }}</code>

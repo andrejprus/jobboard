@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Companies\Web;
 
 use App\Http\Requests\Support\PublicPageRequest;
 use App\Queries\Companies\CompanyCatalog;
+use App\Services\Companies\PublicCompanyContent;
 use App\Support\PublicPage;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Response;
@@ -29,7 +30,7 @@ final class CompanyPageController
         ]);
     }
 
-    public function show(PublicPageRequest $request, string $slug, CompanyCatalog $companies, PublicPage $seo): Response
+    public function show(PublicPageRequest $request, string $slug, CompanyCatalog $companies, PublicPage $seo, PublicCompanyContent $content): Response
     {
         try {
             [$company, $jobs] = $companies->details($slug, $request->pageNumber());
@@ -55,7 +56,7 @@ final class CompanyPageController
                 schema: $organization),
             'publicEntry' => 'resources/js/modules/companies/pages/CompanyShow.vue',
             'publicContent' => ['title' => $company->name, 'intro' => $short !== $body ? $short : '', 'body' => $body,
-                'jobs' => $jobs->items(), 'pagination' => $jobs, 'path' => $path],
+                'employer' => $content->present($company), 'jobs' => $jobs->items(), 'pagination' => $jobs, 'path' => $path],
         ]);
     }
 }

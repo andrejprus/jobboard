@@ -7,7 +7,7 @@ import UiAlert from '@/components/feedback/UiAlert.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiModal from '@/components/overlays/UiModal.vue';
-import { FormField, FormFileUpload, FormInput, FormSelect } from '@/components/forms';
+import { FormField, FormImageUpload, FormInput, FormSelect } from '@/components/forms';
 import AvatarMediaResults from '@/modules/avatars/components/AvatarMediaResults.vue';
 import { useLanguageStore } from '@/stores/language';
 import { errorMessage } from '@/localization/apiErrors';
@@ -156,10 +156,10 @@ onMounted(load);
             <form class="space-y-4" @submit.prevent="submit">
                 <UiAlert v-if="error" variant="danger" :message="error" announce />
                 <template v-if="uploadOpen">
-                    <FormField :label="t('admin.avatar-media.image-file')" required>
-                        <FormFileUpload v-model="file" accept=".jpg,.jpeg,.png,.webp" :max-size="5 * 1024 * 1024" />
-                    </FormField>
                     <FormField :label="t('media.alt')"><FormInput v-model="alt" maxlength="180" /></FormField>
+                    <FormField :label="t('admin.avatar-media.image-file')" required>
+                        <FormImageUpload v-model="file" accept=".jpg,.jpeg,.png,.webp" :max-size="5 * 1024 * 1024" :disabled="busy" @ready="submit" />
+                    </FormField>
                 </template>
                 <template v-else>
                     <FormField :label="t('media.category')" required>
@@ -167,8 +167,8 @@ onMounted(load);
                     </FormField>
                     <FormField :label="t('media.targetId')" required><FormInput v-model="targetId" type="number" min="1" /></FormField>
                 </template>
-                <UiButton type="submit" :loading="busy" :disabled="uploadOpen ? !file : !targetId">
-                    {{ uploadOpen ? t('admin.avatar-media.upload') : t('media.attach') }}
+                <UiButton v-if="!uploadOpen" type="submit" :loading="busy" :disabled="!targetId">
+                    {{ t('media.attach') }}
                 </UiButton>
             </form>
         </UiModal>

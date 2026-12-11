@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, onScopeDispose, provide, ref, shallowRef, watchPostEffect } from 'vue';
+import { onScopeDispose, provide, ref, useId } from 'vue';
+import Cropper from 'cropperjs';
+import 'cropperjs/dist/cropper.css';
 import { formatNumber } from '@/localization/format';
 import { useLanguageStore } from '@/stores/language';
 import UiModal from '../overlays/UiModal.vue';
@@ -13,79 +15,88 @@ const props = defineProps<{ file: File; maxSize?: number }>();
 const emit = defineEmits<{ close: []; apply: [file: File] }>();
 provide(formFieldKey, null);
 const { text: t } = useLanguageStore();
-const bitmap = shallowRef<ImageBitmap>();
-const preview = ref<HTMLCanvasElement>();
-const turns = ref(0);
+const hintId = useId();
+const source = URL.createObjectURL(props.file);
+const ready = ref(false);
 const square = ref(false);
 const busy = ref(false);
 const error = ref('');
-const changed = computed(() => turns.value !== 0 || square.value);
+let cropper: Cropper | undefined;
 let closed = false;
 
-onMounted(async () => {
-    try {
-        const decoded = await createImageBitmap(props.file);
-        if (closed) {
-            decoded.close();
-            return;
-        }
-        if (decoded.width * decoded.height > 24_000_000) {
-            decoded.close();
-            error.value = t('components.files.imageTooLargeToEdit');
-            return;
-        }
-        bitmap.value = decoded;
-    } catch {
-        if (!closed) error.value = t('errors.actionFailed');
+function initialize(event: Event) {
+    const image = event.target as HTMLImageElement;
+    if (image.naturalWidth * image.naturalHeight > 24_000_000) {
+        error.value = t('components.files.imageTooLargeToEdit');
+        return;
     }
-});
+    cropper = new Cropper(image, {
+        viewMode: 1, autoCropArea: 1, zoomable: false, toggleDragModeOnDblclick: false,
+        ready() { ready.value = true; },
+    });
+}
 
 onScopeDispose(() => {
     closed = true;
-    bitmap.value?.close();
+    cropper?.destroy();
+    URL.revokeObjectURL(source);
 });
 
-function render(canvas: HTMLCanvasElement, image: ImageBitmap, maximum?: number) {
-    const side = Math.min(image.width, image.height);
-    const width = square.value ? side : image.width;
-    const height = square.value ? side : image.height;
-    const sideways = turns.value % 2 !== 0;
-    const scale = maximum ? Math.min(1, maximum / Math.max(width, height)) : 1;
-    const paintedWidth = Math.max(1, Math.round(width * scale));
-    const paintedHeight = Math.max(1, Math.round(height * scale));
-    canvas.width = sideways ? paintedHeight : paintedWidth;
-    canvas.height = sideways ? paintedWidth : paintedHeight;
-    const context = canvas.getContext('2d');
-    if (!context) return false;
-    context.translate(canvas.width / 2, canvas.height / 2);
-    context.rotate(turns.value * Math.PI / 2);
-    context.drawImage(image, (image.width - width) / 2, (image.height - height) / 2, width, height,
-        -paintedWidth / 2, -paintedHeight / 2, paintedWidth, paintedHeight);
-    return true;
+function useSquare(value: boolean) {
+    square.value = value;
+    cropper?.setAspectRatio(value ? 1 : NaN);
 }
 
-watchPostEffect(() => {
-    if (!bitmap.value || !preview.value) return;
-    try {
-        if (!render(preview.value, bitmap.value, 960)) error.value = t('errors.actionFailed');
-    } catch {
-        error.value = t('errors.actionFailed');
-    }
-});
+function rotate() {
+    if (!cropper) return;
+    const frame = cropper.getData();
+    const previousHeight = cropper.getCanvasData().naturalHeight;
+    cropper.clear().rotate(90);
+    const image = cropper.getCanvasData();
+    const viewport = cropper.getContainerData();
+    const scale = Math.min(viewport.width / image.naturalWidth, viewport.height / image.naturalHeight);
+    const width = image.naturalWidth * scale;
+    const height = image.naturalHeight * scale;
+    cropper.setCanvasData({ width, left: (viewport.width - width) / 2, top: (viewport.height - height) / 2 });
+    cropper.crop().setData({
+        x: previousHeight - frame.y - frame.height,
+        y: frame.x,
+        width: frame.height,
+        height: frame.width,
+    });
+}
+
+function adjust(event: KeyboardEvent) {
+    if (!cropper || !ready.value || busy.value) return;
+    const offsets: Record<string, [number, number]> = {
+        ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4],
+    };
+    const delta = offsets[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    const [dx, dy] = delta;
+    const box = cropper.getCropBoxData();
+    cropper.setCropBoxData(event.shiftKey
+        ? { width: Math.max(1, box.width + dx), height: Math.max(1, box.height + dy) }
+        : { left: box.left + dx, top: box.top + dy });
+}
 
 async function apply() {
-    if (!bitmap.value || !changed.value || busy.value) return;
+    if (!cropper || !ready.value || busy.value) return;
     busy.value = true;
     error.value = '';
     try {
-        const canvas = document.createElement('canvas');
-        if (!render(canvas, bitmap.value)) {
-            error.value = t('errors.actionFailed');
+        const area = cropper.getData(true);
+        const image = cropper.getImageData();
+        if (area.x === 0 && area.y === 0 && area.width === image.naturalWidth
+            && area.height === image.naturalHeight && !(area.rotate % 360)) {
+            emit('apply', props.file);
             return;
         }
-        const encoded = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, props.file.type, 0.9));
+        const canvas = cropper.getCroppedCanvas({ imageSmoothingEnabled: true, imageSmoothingQuality: 'high' });
+        const encoded = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.8));
         if (closed) return;
-        if (!encoded || encoded.type !== props.file.type) {
+        if (!encoded || encoded.type !== 'image/webp') {
             error.value = t('errors.actionFailed');
             return;
         }
@@ -93,7 +104,8 @@ async function apply() {
             error.value = t('components.files.tooLarge', undefined, { name: props.file.name, limit: formatNumber(props.maxSize) });
             return;
         }
-        emit('apply', new File([encoded], props.file.name, { type: encoded.type }));
+        const name = props.file.name.replace(/\.[^.]*$/, '') + '.webp';
+        emit('apply', new File([encoded], name, { type: encoded.type }));
     } catch {
         if (!closed) error.value = t('errors.actionFailed');
     } finally {
@@ -105,18 +117,22 @@ async function apply() {
 <template>
     <UiModal open :title="t('components.inputActions.editImage')" :busy="busy" @close="emit('close')">
         <div class="form-stack">
-            <canvas v-if="bitmap" ref="preview" class="mx-auto block max-h-80 max-w-full object-contain"
-                role="img" :aria-label="t('components.files.selectedImage', undefined, { name: file.name })" />
-            <p v-else-if="!error" role="status" class="form-description">{{ t('common.ui.loading') }}</p>
-            <div v-if="bitmap" class="flex flex-wrap items-center gap-3">
-                <InputActionButton action="rotate_image" :disabled="busy" @click="turns = (turns + 1) % 4" />
-                <FormCheckbox v-model="square" :label="t('components.files.squareCrop')" :disabled="busy" />
+            <div class="relative h-64 min-w-0 overflow-hidden rounded-lg bg-canvas sm:h-80"
+                role="group" tabindex="0" :aria-describedby="hintId" :aria-label="t('components.inputActions.editImage')" @keydown="adjust">
+                <img :src="source" :alt="t('components.files.selectedImage', undefined, { name: file.name })"
+                    class="block max-h-full max-w-full" @load="initialize" @error="error = t('errors.actionFailed')">
+            </div>
+            <p :id="hintId" class="form-description">{{ t('components.files.cropKeyboardHelp') }}</p>
+            <p v-if="!ready && !error" role="status" class="form-description">{{ t('common.ui.loading') }}</p>
+            <div v-if="ready" class="flex flex-wrap items-center gap-3">
+                <InputActionButton action="rotate_image" :disabled="busy" @click="rotate" />
+                <FormCheckbox :model-value="square" :label="t('components.files.squareCrop')" :disabled="busy" @update:model-value="useSquare" />
             </div>
             <FormError v-if="error" :messages="error" />
         </div>
         <template #footer>
             <UiButton variant="secondary" :disabled="busy" @click="emit('close')">{{ t('editor.cancel') }}</UiButton>
-            <UiButton :disabled="!changed" :loading="busy" @click="apply">{{ t('components.files.useEditedImage') }}</UiButton>
+            <UiButton :disabled="!ready" :loading="busy" @click="apply">{{ t('components.files.useEditedImage') }}</UiButton>
         </template>
     </UiModal>
 </template>

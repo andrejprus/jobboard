@@ -1,4 +1,5 @@
 <script setup>
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { FormSearchInput } from '@/components/forms';
 import { ProfileAudience } from '@/generated/enums';
 import { createPrivacyRequest, listPrivacyRequests, loadPrivacySettings, savePrivacySettings, searchPrivacyCompanies } from '@/modules/settings/api';
@@ -150,9 +151,13 @@ async function request(kind) {
                     </li>
                 </ul>
                 <FormField :label="uiText('settings.ui.find-a-company')">
-                  <FormSearchInput v-model="search" maxlength="150" :class="input" :placeholder="uiText('auth.companyName')" @keydown.enter.prevent="lookup" />
+                  <FormSearchActions>
+                    <FormSearchInput v-model="search" maxlength="150" :class="input" :placeholder="uiText('auth.companyName')" @keydown.enter.prevent="lookup" />
+                    <template #actions>
+                      <button type="button" :class="button" :disabled="searches.saving.value || !search.trim()" @click="lookup">{{ uiText('settings.ui.search-companies') }}</button>
+                    </template>
+                  </FormSearchActions>
                 </FormField>
-                <button type="button" :class="button" :disabled="searches.saving.value || !search.trim()" @click="lookup">{{ uiText('settings.ui.search-companies') }}</button>
                 <p v-if="searches.issue.value" role="alert" class="text-sm text-danger">{{ searches.issue.value }}</p>
                 <p v-if="hasSearched && !results.length" class="text-sm text-secondary">{{ uiText('settings.ui.no-matching-companies') }}</p>
                 <ul v-if="results.length" class="flex flex-wrap gap-2">

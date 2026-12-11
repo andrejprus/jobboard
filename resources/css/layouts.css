@@ -103,10 +103,6 @@
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
 }
 
-@utility layout-home-search {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-}
-
 @utility layout-report-editor {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
 }
@@ -117,6 +113,10 @@
 
 @utility layout-content-action {
   grid-template-columns: minmax(0, 1fr) auto;
+}
+
+@utility aspect-company-cover {
+  aspect-ratio: 3 / 1;
 }
 
 @utility layout-icon-content {
@@ -198,11 +198,6 @@
   }
 
   @container job-search (width >= 34rem) {
-    .job-search-bar {
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: end;
-    }
-
     .job-results-header {
       grid-template-columns: minmax(0, 1fr) minmax(var(--ui-grid-column-sm), var(--ui-job-search-filter-max-width));
       align-items: start;

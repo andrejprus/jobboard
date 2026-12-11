@@ -1,4 +1,5 @@
 <script setup>
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
 import { InterviewStatus, InterviewType } from '@/generated/enums';
 import FormCheckbox from '@/components/forms/FormCheckbox.vue';
@@ -219,10 +220,16 @@ function updateStatus(row, status) {
           <summary v-if="route.meta.calendar && view === 'agenda'" class="cursor-pointer rounded-sm py-2 text-sm font-medium">
             {{ t('candidate.search.filters') }}
           </summary>
-          <form class="flex flex-wrap items-end gap-3" @submit.prevent="applyDates">
+          <form class="flex flex-wrap items-start gap-3" @submit.prevent="applyDates">
             <FormField :label="t('employer.ui.from')"><FormDatePicker v-model="from" /></FormField>
-            <FormField :label="t('employer.ui.through')"><FormDatePicker v-model="to" /></FormField>
-            <UiButton type="submit" variant="secondary">{{ t('employer.ui.apply-dates') }}</UiButton>
+            <FormField :label="t('employer.ui.through')">
+              <FormSearchActions>
+                <FormDatePicker v-model="to" />
+                <template #actions>
+                  <UiButton type="submit" variant="secondary">{{ t('employer.ui.apply-dates') }}</UiButton>
+                </template>
+              </FormSearchActions>
+            </FormField>
           </form>
         </component>
         <FormCheckbox v-model="mine" @change="page = 1">{{ t('employer.ui.my-calendar') }}</FormCheckbox>

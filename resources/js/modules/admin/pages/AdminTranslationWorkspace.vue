@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import UiFlagLabel from '@/components/data-display/UiFlagLabel.vue';
 import { computed, defineAsyncComponent, onScopeDispose, reactive, ref, watch } from 'vue';
 import { useQuery, useQueryClient } from '@tanstack/vue-query';
@@ -350,10 +351,14 @@ async function openEnumEditor(key: string) {
           </div>
           <div class="flex flex-wrap items-end gap-3">
             <FormField id="translation-search" class="min-w-0 flex-1" :label="t('admin.translations.search')">
-              <FormSearchInput v-model="search" maxlength="160" />
+              <FormSearchActions>
+                <FormSearchInput v-model="search" maxlength="160" />
+                <template #actions>
+                  <UiButton icon="search" type="submit" variant="secondary">{{ t('common.ui.search') }}</UiButton>
+                  <UiButton icon="restore" variant="ghost" @click="setQueue()"><span class="sr-only sm:not-sr-only">{{ t('admin.translations.clearFilters') }}</span></UiButton>
+                </template>
+              </FormSearchActions>
             </FormField>
-            <UiButton icon="search" type="submit" variant="secondary">{{ t('common.ui.search') }}</UiButton>
-            <UiButton icon="restore" variant="ghost" @click="setQueue()">{{ t('admin.translations.clearFilters') }}</UiButton>
           </div>
         </form>
         <div class="mt-4 flex flex-wrap gap-2">

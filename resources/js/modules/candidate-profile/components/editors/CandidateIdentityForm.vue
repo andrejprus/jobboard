@@ -8,7 +8,7 @@ import FormErrorSummary from '@/components/forms/FormErrorSummary.vue';
 import FormField from '@/components/forms/FormField.vue';
 import FormImageUpload from '@/components/forms/FormImageUpload.vue';
 import UiAvatar from '@/components/data-display/UiAvatar.vue';
-import { button, card, failure, link, primary } from '../../../../composables/candidateWorkspace';
+import { button, card, failure, link } from '../../../../composables/candidateWorkspace';
 import { identityFields, identitySections, narrativeLengthErrors } from './editorFields';
 import EditorFields from '@/components/candidates/EditorFields.vue';
 import UiProgress from '@/components/feedback/UiProgress.vue';
@@ -141,20 +141,19 @@ async function save() {
             <RouterLink :to="{ name: 'candidate.profile', query: { section: 'privacy' } }" :class="link">{{ uiText('candidate.profile.contactVisibility') }}</RouterLink>
         </p>
 
-        <form v-if="section === 'identity'" class="grid items-start gap-4 rounded-lg border border-subtle bg-canvas p-4 sm:layout-icon-content" @submit.prevent="upload">
+        <div v-if="section === 'identity'" class="grid items-start gap-4 rounded-lg border border-subtle bg-canvas p-4 sm:layout-icon-content">
             <UiAvatar v-if="avatarSrc" :src="avatarSrc" :name="profile.name" :aria-label="uiText('candidate.ui.your-profile-photo')" size="xl" />
             <div class="space-y-3">
                 <FormField id="candidate-profile-avatar" :label="uiText('candidate.ui.profile-photo')" name="avatar" :description="uiText('candidate.avatar.fileRequirements')" :error="errors.avatar" :disabled="busy">
-                    <FormImageUpload v-model="avatar" accept=".jpg,.jpeg,.png,.webp" :max-size="5242880" :preview-label="uiText('candidate.ui.profile-photo')" />
+                    <FormImageUpload v-model="avatar" accept=".jpg,.jpeg,.png,.webp" :max-size="5242880" :preview-label="uiText('candidate.ui.profile-photo')" @ready="upload" />
                 </FormField>
                 <UiProgress v-if="uploadProgress.active.value" :value="uploadProgress.percent.value" :label="uiText('candidate.ui.upload-photo')" show-value />
                 <div class="flex flex-wrap gap-2">
-                    <button :class="primary" :disabled="busy || !avatar">{{ uiText('candidate.ui.upload-photo') }}</button>
                     <button v-if="profile.profile.avatar" type="button" :class="button" :disabled="busy"
                         @click="commit(() => deleteAvatar(), 'candidate.profile.photoRemoved', true)">{{ uiText('candidate.ui.remove-photo') }}</button>
                 </div>
             </div>
-        </form>
+        </div>
 
         <form class="space-y-4" @submit.prevent="save">
             <FormErrorSummary v-if="Object.keys(errors).length && !errors.avatar" :errors="errors" :title="uiText('auth.failure.validation')"

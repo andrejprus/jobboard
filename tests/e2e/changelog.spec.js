@@ -107,10 +107,15 @@ test('finds a Lithuanian update with combined filters and restores a shared addr
     await filters.getByLabel('Sritis').selectOption({ label: 'Darbo ieškantiems' });
     await filters.getByLabel('Data').selectOption('2026-12-10');
     await search.fill('PERSKAITYTUS PRANESIMUS');
-    await search.press('Enter');
+    await expect(page).toHaveURL(/q=PERSKAITYTUS/);
 
     const matches = journal.getByRole('region', { name: '2026 m. gruodžio 10 d.', exact: true });
     await expect(matches.getByRole('heading', { level: 3 })).toHaveText('Darbo ieškantiems');
+    const bounds = await search.boundingBox();
+    for (const action of await filters.getByRole('button').all()) {
+        const button = await action.boundingBox();
+        expect(Math.abs(button.y + button.height / 2 - bounds.y - bounds.height / 2)).toBeLessThan(3);
+    }
     await expect(matches.getByText(/^Pranešimų sąraše/)).toBeVisible();
     await expect(journal.locator('time')).toHaveCount(1);
     await expect(journal.getByRole('status')).toHaveText('Rastas 1 įrašas.');
@@ -126,7 +131,7 @@ test('finds a Lithuanian update with combined filters and restores a shared addr
     await expect(matches.getByText(/^Pranešimų sąraše/)).toBeVisible();
 
     await search.fill('žodis-be-rezultatų');
-    await filters.getByRole('button', { name: 'Rodyti' }).click();
+    await expect(page).toHaveURL(/q=.*be-rezultat/);
     await expect(journal.getByRole('status')).toHaveText('Pakeitimų nerasta.');
     await expect(journal.locator('time')).toHaveCount(0);
 

@@ -24,7 +24,7 @@ final class DevelopmentMediaSeeder extends Seeder
         if (! app()->environment(['local', 'testing'])) {
             return;
         }
-        $this->call(DevelopmentImagesSeeder::class);
+        $this->call(DevelopmentCompanyProfilesSeeder::class);
 
         foreach (User::query()->where('is_demo', true)->candidates()->whereNull('account_deleted_at')->lazyById(50) as $candidate) {
             if ($candidate->isBlocked()) {

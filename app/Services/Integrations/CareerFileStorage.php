@@ -2,6 +2,7 @@
 
 namespace App\Services\Integrations;
 
+use App\Support\Integrations\WebpImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -15,15 +16,25 @@ final class CareerFileStorage
 
     public static function store(UploadedFile $file, string $directory, string $kind): array
     {
-        $path = $file->store($directory, 'local');
-        abort_unless(is_string($path), 503, __('errors.document_store_failed'));
+        $name = self::filename($file->getClientOriginalName());
+        if ($kind === 'image') {
+            $image = WebpImage::fromUpload($file, $directory === 'career-avatars' ? 'avatar' : 'image');
+            $path = $directory.'/'.Str::uuid().'.webp';
+            abort_unless(Storage::disk('local')->put($path, $image->bytes), 503, __('errors.document_store_failed'));
+            $name = pathinfo($name, PATHINFO_FILENAME).'.webp';
+            $mime = 'image/webp';
+        } else {
+            $path = $file->store($directory, 'local');
+            abort_unless(is_string($path), 503, __('errors.document_store_failed'));
+            $mime = $file->getMimeType() ?? 'application/octet-stream';
+        }
 
         return [
             'id' => (string) Str::uuid(),
             'kind' => $kind,
             'path' => $path,
-            'name' => self::filename($file->getClientOriginalName()),
-            'mime' => $file->getMimeType() ?? 'application/octet-stream',
+            'name' => $name,
+            'mime' => $mime,
         ];
     }
 

@@ -26,7 +26,11 @@ export const ImagePreview = {
         drawing.fillRect(0, 0, 32, 32);
         const blob = await new Promise((resolve) => image.toBlob(resolve, 'image/png'));
         await userEvent.upload(canvas.getByLabelText('Profile photo'), new File([blob], 'profile-photo.png', { type: 'image/png' }));
-        await expect(canvas.getByRole('img', { name: 'Profile photo preview: profile-photo.png' })).toBeVisible();
+        const dialog = await within(canvasElement.ownerDocument.body).findByRole('dialog', { name: 'Edit selected image' });
+        const apply = await within(dialog).findByRole('button', { name: 'Use edited image' });
+        await within(dialog).findByRole('button', { name: 'Rotate clockwise' });
+        await userEvent.click(apply);
+        await expect(await canvas.findByRole('img', { name: 'Profile photo preview: profile-photo.png' })).toBeVisible();
     },
 };
 

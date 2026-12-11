@@ -2,6 +2,7 @@
 
 namespace App\Http\Responses;
 
+use App\Support\Integrations\WebpImage;
 use GdImage;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -44,20 +45,8 @@ final class ImageVariant
             return null;
         }
 
-        if ($metadata[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
-            $orientation = (int) (@exif_read_data($source)['Orientation'] ?? 1);
-            if (in_array($orientation, [2, 4, 5, 7], true)) {
-                imageflip($image, in_array($orientation, [2, 5, 7], true) ? IMG_FLIP_HORIZONTAL : IMG_FLIP_VERTICAL);
-            }
-            $rotation = match ($orientation) {
-                3 => 180,
-                5, 8 => 90,
-                6, 7 => -90,
-                default => 0,
-            };
-            if ($rotation !== 0) {
-                $image = imagerotate($image, $rotation, 0) ?: $image;
-            }
+        if ($metadata[2] === IMAGETYPE_JPEG) {
+            $image = WebpImage::orientJpeg($image, $source);
         }
 
         $width = min($width, imagesx($image));
@@ -69,7 +58,7 @@ final class ImageVariant
         imagecopyresampled($variant, $image, 0, 0, 0, 0, $width, $height, imagesx($image), imagesy($image));
 
         return response()->stream(static function () use ($variant): void {
-            imagewebp($variant, null, 82);
+            imagewebp($variant, null, WebpImage::QUALITY);
         }, headers: [
             'Content-Type' => 'image/webp',
             'Cache-Control' => 'private, no-store',

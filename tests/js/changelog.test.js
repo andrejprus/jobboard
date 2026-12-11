@@ -10,8 +10,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 const hooks = fileURLToPath(new URL('../../.githooks/', import.meta.url));
 const catalog = 'resources/js/localization/fixed/changelog.lt.json';
 const journal = 'resources/js/modules/public/content/changelog.lt.json';
-const first = { id: 'first-release', text: 'Sukurta pirmoji svetainės versija.' };
-const latest = { id: 'search-improved', text: 'Darbo skelbimų paieška tapo patogesnė.' };
+const first = { id: 'first-release', icon: 'website', text: 'Sukurta pirmoji svetainės versija.' };
+const latest = { id: 'search-improved', icon: 'search', text: 'Darbo skelbimų paieška tapo patogesnė.' };
 const day = (date, ...changes) => ({ date, sections: { website: changes } });
 
 let fixture;
@@ -40,6 +40,7 @@ beforeEach(() => {
     git('config', 'user.name', 'JobBoard fixture');
     git('config', 'user.email', 'fixture@example.test');
     git('config', 'commit.gpgsign', 'false');
+    write('resources/js/components/icons/codes.generated.json', { website: 'tabler:world', search: 'tabler:search' });
     write(catalog, { sections: { website: 'Svetainė ir paieška' } });
     write(journal, [day('2026-12-09', first)]);
     git('add', '.');
@@ -60,6 +61,9 @@ describe('mandatory changelog', () => {
         expect(commit()).toMatchObject({ status: 1, stderr: expect.stringContaining('добавьте новую запись') });
 
         git('add', journal);
+        expect(commit()).toMatchObject({ status: 1, stderr: expect.stringContaining('README.md') });
+        write('README.md', 'Atnaujinta.');
+        git('add', 'README.md');
         expect(commit().status).toBe(0);
     });
 
@@ -84,11 +88,16 @@ describe('mandatory changelog', () => {
 
         write(journal, [day('2026-12-09', first, latest)]);
         git('add', journal);
+        expect(commit()).toMatchObject({ status: 1, stderr: expect.stringContaining('README.md') });
+        write('README.md', 'Atnaujinta.');
+        git('add', 'README.md');
         expect(commit().status).toBe(0);
     });
 
     it.each([
         ['duplicate entry', [day('2026-12-10', latest, latest)], 'повторяется'],
+        ['missing icon', [day('2026-12-10', { ...latest, icon: undefined })], 'пиктограммы'],
+        ['unknown icon', [day('2026-12-10', { ...latest, icon: 'not-an-icon' })], 'пиктограммы'],
         ['invalid icon', [day('2026-12-10', { ...latest, icon: {} })], 'пиктограммы'],
         ['unknown section', [{ date: '2026-12-10', sections: { unknown: [latest] } }], 'раздел'],
         ['empty day', [{ date: '2026-12-10', sections: {} }], 'раздел'],

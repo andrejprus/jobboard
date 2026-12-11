@@ -8,7 +8,7 @@ import WorkspaceNavigationSearch from '@/components/navigation/WorkspaceNavigati
 import { focusableIn, useDisclosure } from '@/composables/useDisclosure';
 import { useCopy } from '@/localization/cabinets/admin';
 import { navSections } from '@/modules/admin/nav';
-import { visibleNav } from '@/modules/audiences';
+import { navigationItemIsActive, visibleNav } from '@/modules/audiences';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import WorkspaceLayout from './WorkspaceLayout.vue';
@@ -65,7 +65,7 @@ watch(() => route.fullPath, async () => {
         </div>
 
         <WorkspaceNavigationSearch :sections="sections" class="mx-2 my-2" />
-        <WorkspaceNavigation :sections="sections" :label="language.text('navigation.adminArea', copy.layout.navLabel)"
+        <WorkspaceNavigation :sections="sections" :active="navigationItemIsActive" :label="language.text('navigation.adminArea', copy.layout.navLabel)"
           :collapsed="collapsed && !drawerOpen" class="min-h-0 flex-1 overflow-y-auto px-2 pb-4" />
 
         <div class="admin-sidebar__footer shrink-0 px-2 py-3">

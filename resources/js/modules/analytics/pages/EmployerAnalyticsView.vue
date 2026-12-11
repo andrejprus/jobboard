@@ -1,4 +1,5 @@
 <script setup>
+import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { useLanguageStore } from '@/stores/language';
 import { defineAsyncComponent, computed, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -47,13 +48,17 @@ const { text: uiText } = useLanguageStore();
   <PageHeader :title="uiText('employer.ui.recruitment-analytics')" :description="uiText('employer.analytics.intro')">
     <template #actions><RouterLink :to="scoped('/employer/reports')" :class="secondaryButton">{{ uiText('employer.ui.build-a-report') }}</RouterLink></template>
   </PageHeader>
-  <form class="mb-5 flex flex-wrap items-end gap-3" @submit.prevent="apply">
+  <form class="mb-5 grid min-w-0 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3" @submit.prevent="apply">
     <FormField :label="uiText('employer.ui.applications-from')"><FormDatePicker v-model="draft.from" /></FormField>
     <FormField :label="uiText('employer.ui.applications-through')"><FormDatePicker v-model="draft.to" /></FormField>
     <FormField :label="uiText('common.ui.vacancy')">
-      <FormSelect v-model="draft.job_id" :options="vacancyOptions.map(({ id, title }) => ({ value: id, label: title }))" :placeholder="uiText('employer.ui.all-vacancies')" />
+      <FormSearchActions>
+        <FormSelect v-model="draft.job_id" :options="vacancyOptions.map(({ id, title }) => ({ value: id, label: title }))" :placeholder="uiText('employer.ui.all-vacancies')" />
+        <template #actions>
+          <button type="submit" :class="secondaryButton">{{ uiText('common.ui.apply-filters') }}</button>
+        </template>
+      </FormSearchActions>
     </FormField>
-    <button type="submit" :class="secondaryButton">{{ uiText('common.ui.apply-filters') }}</button>
   </form>
   <WorkspaceStatus layout="dashboard" :loading="loading" :error="error" :error-state="errorState" @retry="load">
     <div v-if="data" class="space-y-5">

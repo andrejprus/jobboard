@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import manifest from '../../docs/execution/VISUAL_ROUTES.json' with { type: 'json' };
+import manifest from '../../tools/execution/inventories/VISUAL_ROUTES.json' with { type: 'json' };
 import languageSeed from '../../database/data/system/locales.json' with { type: 'json' };
 import { auditWidths, captureSizes } from '../execution/visual-pages.mjs';
 import { firefoxAppData } from './firefox-data.mjs';

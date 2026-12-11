@@ -132,6 +132,21 @@ final class ManagedLanguage
         return $payload;
     }
 
+    /** Use the request's published Laravel translations and the same locale order as the Vue catalog. */
+    public function pageLabels(string $group): array
+    {
+        $labels = [];
+        $prefix = $group.'.';
+        $default = $this->activeLanguages()->first()->code ?? null;
+        foreach ($this->fallbacks(app()->getLocale(), $default) as $code) {
+            $shipped = array_filter($this->ui->entries($code), static fn (string $key): bool => str_starts_with($key, $prefix), ARRAY_FILTER_USE_KEY);
+            $published = Lang::get($group, locale: $code, fallback: false);
+            $labels = array_replace($labels, $shipped, is_array($published) ? Arr::dot($published, $prefix) : []);
+        }
+
+        return $labels;
+    }
+
     /** @param list<string> $groups */
     private function groupedPayload(string $locale, array $groups): array
     {

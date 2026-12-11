@@ -1,7 +1,6 @@
 <script setup>
 import { defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue';
 import FormFileUpload from './FormFileUpload.vue';
-import InputActionButton from './lazyInputActionButton';
 import { useLanguageStore } from '@/stores/language';
 
 defineOptions({ inheritAttrs: false });
@@ -13,26 +12,30 @@ const props = defineProps({
     picker: Boolean,
 });
 const { text: t } = useLanguageStore();
-const model = defineModel({ default: null });
+const emit = defineEmits(['ready']);
+const model = defineModel({ type: [Object, Array], default: null });
 const previews = ref([]);
 const upload = ref(null);
 const editing = ref(null);
 const ImageEditor = defineAsyncComponent(() => import('./FormImageEditor.vue'));
-const supportedFormats = new Set(['image/jpeg', 'image/png', 'image/webp']);
-
-function canEdit(file, locked) {
-    return !locked && !props.multiple && !props.picker && file instanceof File && supportedFormats.has(file.type)
-        && typeof createImageBitmap === 'function' && typeof DataTransfer === 'function';
+function select(file) {
+    if (file instanceof File && !props.multiple && !props.picker) {
+        editing.value = file;
+        return;
+    }
+    model.value = file;
 }
 
-function edit(event, file) {
-    event.currentTarget?.focus();
-    editing.value = file;
+function closeEditor() {
+    editing.value = null;
+    upload.value?.showSelection(model.value ? [model.value] : []);
 }
 
 function apply(file) {
-    if (model.value === editing.value) upload.value?.replaceDraftFile(file);
+    model.value = file;
     editing.value = null;
+    upload.value?.showSelection([file]);
+    emit('ready', file);
 }
 
 function release() {
@@ -57,15 +60,12 @@ onBeforeUnmount(release);
 
 <template>
     <div class="form-stack">
-        <FormFileUpload ref="upload" v-model="model" v-bind="$attrs" :accept="accept" :max-size="maxSize"
+        <FormFileUpload ref="upload" :model-value="model" @update:model-value="select" v-bind="$attrs" :accept="accept" :max-size="maxSize"
             :multiple="multiple" :picker="picker">
             <template v-if="$slots.file" #file="data"><slot name="file" v-bind="data" /></template>
-            <template #actions="data">
-                <slot name="actions" v-bind="data" />
-                <InputActionButton v-if="canEdit(model, data.locked)" action="edit_image" @click="edit($event, model)" />
-            </template>
+            <template v-if="$slots.actions" #actions="data"><slot name="actions" v-bind="data" /></template>
         </FormFileUpload>
-        <ImageEditor v-if="editing" :file="editing" :max-size="maxSize" @close="editing = null" @apply="apply" />
+        <ImageEditor v-if="editing" :file="editing" :max-size="maxSize" @close="closeEditor" @apply="apply" />
         <div v-if="previews.length" class="form-grid">
             <template v-for="preview in previews" :key="preview.url">
                 <slot name="preview" v-bind="preview">

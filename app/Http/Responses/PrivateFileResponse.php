@@ -16,6 +16,7 @@ final class PrivateFileResponse
             'Content-Type' => $mime,
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
+            'Cross-Origin-Resource-Policy' => 'same-origin',
         ]);
     }
 

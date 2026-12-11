@@ -65,7 +65,7 @@ network('registers an installable app whose offline cache contains only the publ
     await expect.poll(() => page.evaluate(async () => {
         const key = (await caches.keys()).find((name) => name.startsWith('jobboard-pwa-'));
         return (await (await caches.open(key)).keys()).map((entry) => new URL(entry.url).pathname).sort();
-    })).toEqual(['/pwa/jobs', '/pwa/offline', '/pwa/offline.css', '/pwa/offline.js']);
+    })).toEqual(['/pwa/fonts/MedeoMono.woff2', '/pwa/fonts/MedeoSans-Italic.woff2', '/pwa/fonts/MedeoSans.woff2', '/pwa/jobs', '/pwa/medeo.css', '/pwa/offline', '/pwa/offline.css', '/pwa/offline.js']);
 
     connection.setOnline(false);
     await page.goto(url('/jobs'));

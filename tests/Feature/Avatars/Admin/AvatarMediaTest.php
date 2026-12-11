@@ -27,6 +27,7 @@ final class AvatarMediaTest extends TestCase
         $this->getJson(self::MEDIA)->assertForbidden();
         $this->postJson(self::MEDIA)->assertForbidden();
         $this->getJson(self::MEDIA.'/assets/1/preview')->assertForbidden();
+        $this->deleteJson(self::MEDIA.'/assets/1')->assertForbidden();
         $this->getJson(self::MEDIA.'/assignments')->assertForbidden();
         $this->putJson(self::MEDIA.'/assignments/1')->assertForbidden();
         $this->getJson(self::MEDIA.'/audit')->assertForbidden();
@@ -80,6 +81,31 @@ final class AvatarMediaTest extends TestCase
         $this->get(self::MEDIA."/assets/{$avatar}/preview")->assertNotFound();
     }
 
+    public function test_only_unused_uploaded_avatars_can_be_deleted(): void
+    {
+        Storage::fake('local');
+        $this->actingAs(User::factory()->admin()->create());
+        $asset = AvatarAsset::query()->findOrFail($this->upload('Photo.png', 7));
+        $endpoint = self::MEDIA."/assets/{$asset->id}";
+        $this->assertSame('image/webp', $asset->mime);
+        $this->assertStringEndsWith('.webp', $asset->path);
+        $preview = $this->get($endpoint.'/preview')->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $this->assertSame(IMAGETYPE_WEBP, getimagesizefromstring($preview->streamedContent())[2]);
+
+        $user = $this->demoUser('Avatar holder');
+        $user->avatarAsset()->associate($asset)->save();
+        $this->deleteJson($endpoint)->assertConflict();
+        $user->avatarAsset()->dissociate()->save();
+        $asset->update(['source' => 'tabler']);
+        $this->deleteJson($endpoint)->assertConflict();
+        Storage::disk('local')->assertExists($asset->path);
+        $asset->update(['source' => 'uploaded']);
+        $this->deleteJson($endpoint)->assertNoContent();
+        Storage::disk('local')->assertMissing($asset->path);
+        $this->get($endpoint.'/preview')->assertNotFound();
+        $this->deleteJson($endpoint)->assertNotFound();
+    }
+
     public function test_only_demo_accounts_can_be_assigned_replaced_or_cleared(): void
     {
         Storage::fake('local');
@@ -96,10 +122,11 @@ final class AvatarMediaTest extends TestCase
             ->assertOk()->assertJsonPath('data.avatar.id', $first);
         $this->assertNotNull($demo->refresh()->avatar_managed_at);
         $managedAt = $demo->avatar_managed_at;
+        $this->assertNotNull($managedAt);
         $this->travel(1)->minute();
         $this->putJson(self::MEDIA."/assignments/{$demo->id}", ['avatar_asset_id' => $first])
             ->assertOk()->assertJsonPath('data.avatar.id', $first);
-        $this->assertTrue($demo->refresh()->avatar_managed_at->equalTo($managedAt));
+        $this->assertEquals($managedAt, $demo->refresh()->avatar_managed_at);
         $this->putJson(self::MEDIA."/assignments/{$demo->id}", ['avatar_asset_id' => $second])
             ->assertOk()->assertJsonPath('data.avatar.id', $second);
 

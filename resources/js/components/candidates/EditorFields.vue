@@ -32,6 +32,7 @@ const props = defineProps({
     busy: Boolean,
     identity: Boolean,
 });
+const emit = defineEmits(['image-ready']);
 const model = defineModel({ type: Object, default: () => ({}) });
 const languageStore = useLanguageStore();
 const lookups = ref({});
@@ -179,7 +180,7 @@ function issue(field) {
                 :clearable="field.clearable ?? true"
                 :max-tags="field.maxTags ?? 30" :max-length="field.maxlength ?? 150" @update:model-value="set(field.key, $event)" />
             <FormImageUpload v-else-if="field.type === 'image'" :model-value="model[field.key] ?? null" accept=".jpg,.jpeg,.png,.webp"
-                :max-size="5242880" @update:model-value="set(field.key, $event)" />
+                :max-size="5242880" @update:model-value="set(field.key, $event)" @ready="emit('image-ready', $event)" />
             <FormFileUpload v-else-if="field.type === 'file'" :model-value="model[field.key] ?? null" :accept="field.accept"
                 :multiple="field.multiple" :max-size="5242880" :max-files="field.multiple ? 8 : undefined" @update:model-value="set(field.key, $event)" />
         </FormField>

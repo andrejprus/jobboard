@@ -23,6 +23,9 @@ final readonly class PublicJobDiscovery
         private JobQuery $jobs,
     ) {}
 
+    /**
+     * @return array{list<array{kind: JobDiscoveryKind, entry: object}>, array<string, int|string>, array}
+     */
     public function context(JobDiscoveryKind $kind, ?int $id): array
     {
         $geographic = $kind->belongsToGeography();
@@ -59,6 +62,10 @@ final readonly class PublicJobDiscovery
         $country = $kind === JobDiscoveryKind::Countries && $detail;
         $rootKind = $geographic ? JobDiscoveryKind::Countries : JobDiscoveryKind::Categories;
         $childrenKind = $detail ? $this->childKind($kind, $location) : $kind;
+        $directoryOnly = $geographic && $childrenKind !== null && $children?->total() === 0;
+        if ($directoryOnly) {
+            $children = $this->geography->directory($childrenKind, $location)->paginate(self::PAGE_SIZE, page: $page);
+        }
 
         return [
             'kind' => $kind,
@@ -66,6 +73,7 @@ final readonly class PublicJobDiscovery
             'hierarchy' => $hierarchy,
             'filters' => $filters,
             'children_kind' => $childrenKind,
+            'directory_only' => $directoryOnly,
             'children' => $children?->items() ?? [],
             'page' => $page,
             'last_page' => $children?->lastPage() ?? 1,

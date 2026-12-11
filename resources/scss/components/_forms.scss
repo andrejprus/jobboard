@@ -15,8 +15,30 @@
 
     .form-field, .form-stack {
         display: grid;
+        align-content: start;
         gap: var(--ui-space-2);
         min-inline-size: 0;
+    }
+
+    .form-search-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) fit-content(55%);
+        align-items: center;
+        gap: var(--ui-space-2);
+        min-inline-size: 0;
+    }
+
+    .form-search-actions-buttons {
+        display: flex;
+        align-items: center;
+        gap: var(--ui-space-1);
+        min-inline-size: 0;
+
+        button {
+            min-inline-size: 0;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
     }
 
     .form-label, .form-legend {
@@ -110,6 +132,7 @@
         flex: 1 1 var(--ui-grid-column-sm);
     }
 
+    .form-input-layout:has(> select[multiple]),
     .form-input-layout:has(> .form-control):has(> .form-affix, > .form-input-actions > *) {
         flex-wrap: nowrap;
         gap: 0;
@@ -132,6 +155,10 @@
             background-color: transparent;
             outline: 0;
             &:focus { outline: 0; box-shadow: none; }
+        }
+
+        > select.form-control[multiple] {
+            min-block-size: calc(var(--ui-select-multiple-height) - 2 * var(--ui-border-width));
         }
 
         > .form-affix {
@@ -301,7 +328,7 @@
     }
 
     .form-summary-list button {
-        min-block-size: var(--ui-hit-area-min, 1.5rem);
+        min-block-size: var(--ui-hit-area-min, var(--ui-space-6));
     }
 
     .form-summary button {
