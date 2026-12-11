@@ -4,6 +4,7 @@ namespace App\Models\Settings;
 
 use App\Models\Users\User;
 use App\Support\Settings\JobFieldActions;
+use App\Support\Settings\LocaleDateFormats;
 use App\Support\Settings\PlatformUiSettings;
 use App\Support\Settings\ProfessionalProfileForm;
 use App\Support\Settings\PublicHeaderNavigation;
@@ -23,6 +24,7 @@ use Illuminate\Validation\ValidationException;
  *  max_active_jobs_per_employer  int     0      active job limit enforced at publication, with 0 meaning unlimited
  *  candidate_headline_max        int     150    maximum length of a new professional headline
  *  candidate_headline_clearable  bool    true   show the clear action in the professional headline field
+ *  date_formats                  map     locale-specific numeric date formats used by the interface
  *
  * Public interface preferences are defined in PlatformUiSettings.
  *
@@ -102,6 +104,15 @@ class PlatformSetting extends Model
                 'default' => [],
                 'rules' => ['bail', 'present', 'array', PublicHeaderNavigation::validateHidden(...)],
             ],
+            'date_formats' => [
+                'type' => 'map',
+                'default' => LocaleDateFormats::defaults(),
+                'rules' => ['bail', 'required', 'array', function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (! LocaleDateFormats::validate($value)) {
+                        $fail('The selected date formats are invalid.');
+                    }
+                }],
+            ],
             ...PlatformUiSettings::fields(),
         ]);
     }
@@ -127,6 +138,7 @@ class PlatformSetting extends Model
         $settings['public_header_order'] = PublicHeaderNavigation::order($settings['public_header_order']);
         $settings['public_header_icons'] = PublicHeaderNavigation::icons($settings['public_header_icons']);
         $settings['public_header_hidden'] = PublicHeaderNavigation::hidden($settings['public_header_hidden']);
+        $settings['date_formats'] = LocaleDateFormats::resolve($settings['date_formats']);
         $settings['candidate_field_actions'] = ProfessionalProfileForm::actionSettings($settings['candidate_field_actions']);
         $settings['job_field_actions'] = JobFieldActions::settings($settings['job_field_actions']);
         $limit = $settings['candidate_headline_max'];

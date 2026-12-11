@@ -293,7 +293,7 @@ onScopeDispose(() => lookup?.abort());
 </script>
 
 <template>
-  <div class="candidate-search">
+  <div class="candidate-search w-full min-w-0 max-w-none">
   <PageHeader :title="t('common.ui.candidate-search')" :description="t('candidate.search.intro')">
     <template #actions>
       <UiButton icon="candidate-search" v-if="canRecommend" :to="scoped(pagePath('employer.recommended-candidates'))" variant="secondary">{{ t('navigation.employer.recommended-candidates') }}</UiButton>
@@ -302,7 +302,7 @@ onScopeDispose(() => lookup?.abort());
     </template>
   </PageHeader>
 
-  <UiForm :class="panel" class="min-w-0 space-y-3" validation-route="audience.employer.candidate-search" @submit="search()">
+  <UiForm :class="panel" class="w-full min-w-0 max-w-none space-y-3" validation-route="audience.employer.candidate-search" @submit="search()">
     <CandidateBooleanSearch v-model="searchQuery" v-model:mode="searchMode" :error="fieldErrors.search" :mode-error="fieldErrors.search_mode">
       <template #actions>
         <UiButton type="submit" :loading="loading" :loading-label="t('common.ui.loading')">
@@ -314,7 +314,7 @@ onScopeDispose(() => lookup?.abort());
     </CandidateBooleanSearch>
   </UiForm>
 
-  <div ref="columns" class="candidate-search-columns mt-4" :data-preview="Boolean(previewCandidate && inlinePreview)">
+  <div ref="columns" class="candidate-search-columns mt-4 w-full min-w-0 max-w-none" :data-preview="Boolean(previewCandidate && inlinePreview)">
     <aside :class="panel" class="min-w-0 space-y-4" aria-labelledby="candidate-filters-heading">
       <UiHeading id="candidate-filters-heading">{{ t('candidate.search.filters') }}</UiHeading>
       <UiForm class="min-w-0 space-y-3" validation-route="audience.employer.candidate-search" @submit="search()">

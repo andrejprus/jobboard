@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onUpdated, provide, ref, shallowRef, watch } from 'vue';
+import { loadRouteFieldRules } from '@/generated/validation/loadRouteFieldRules';
 import { useLanguageStore } from '@/stores/language';
 import { liveFormKey, useLiveValidation } from './liveValidation';
 import { fieldPath } from './liveRules';
@@ -27,19 +28,43 @@ const messages = computed(() => {
 provide(liveFormKey, validation);
 
 let loading;
+let generation = 0;
+let ready = false;
+let unavailable = false;
 let submission = 0;
-watch([() => props.validationRoute, () => JSON.stringify(props.validationRouteParams)], ([name], previous, onCleanup) => {
-    rules.value = {};
+
+function loadRules(retry = false) {
+    const name = props.validationRoute;
+    if (!name || ready || (unavailable && !retry)) return;
+    if (loading) return loading;
+    const version = generation;
+    const params = props.validationRouteParams;
+    loading = loadRouteFieldRules(name, params)
+        .then((result) => {
+            if (version !== generation) return;
+            rules.value = result;
+            ready = true;
+            validation.refresh();
+        }).catch(() => {
+            if (version === generation) unavailable = true;
+        }).finally(() => { if (version === generation) loading = undefined; });
+    return loading;
+}
+
+function prepareRules(event) {
+    if (event.target.matches?.('input, textarea, select, [contenteditable="true"]')) loadRules();
+}
+
+watch([() => props.validationRoute, () => JSON.stringify(props.validationRouteParams)], () => {
+    ++generation;
     ++submission;
-    if (previous.length) reset();
-    let active = true;
-    onCleanup(() => { active = false; });
-    loading = name ? import('@/generated/validationRules')
-        .then(({ routeFieldRules }) => {
-            if (active) { rules.value = routeFieldRules(name, props.validationRouteParams); validation.refresh(); }
-        }, () => { /* The browser and the server still validate if the metadata chunk is unavailable. */ })
-        .finally(() => { if (active) loading = undefined; }) : undefined;
-}, { immediate: true });
+    rules.value = {};
+    loading = undefined;
+    ready = false;
+    unavailable = false;
+    reset();
+    if (form.value?.contains(form.value.ownerDocument.activeElement)) loadRules();
+});
 
 watch(() => language.current, validation.schedule, { flush: 'post' });
 onUpdated(validation.schedule);
@@ -63,7 +88,8 @@ function focusField(path) {
 async function submit(event) {
     const request = ++submission;
     if (event.submitter?.formNoValidate) { emit('submit', event); return; }
-    if (loading) await loading;
+    const pending = loadRules(true);
+    if (pending) await pending;
     if (!form.value || request !== submission || !validate()) return;
     validation.beginSubmission();
     emit('submit', event);
@@ -73,7 +99,8 @@ defineExpose({ validate });
 </script>
 
 <template>
-    <form ref="form" novalidate v-on="validation.events" @reset="reset" @submit.prevent="submit">
+    <form ref="form" novalidate v-on="validation.events" @focusin.capture="prepareRules" @focusout.capture="prepareRules"
+        @input.capture="prepareRules" @change.capture="prepareRules" @reset="reset" @submit.prevent="submit">
         <FormErrorSummary v-if="messages.length" :errors="messages" :on-field-focus="focusField" />
         <slot />
         <Teleport v-for="entry in bare" :key="entry.id" :to="entry.anchor">

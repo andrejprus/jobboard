@@ -1,5 +1,4 @@
 <script setup>
-import UiHeading from '@/components/ui/UiHeading.vue';
 import { listBrowserSessions, revokeBrowserSession } from '@/modules/identity/api';
 import { useLanguageStore } from '@/stores/language';
 import { formatDate } from '@/localization/format';
@@ -8,6 +7,9 @@ import UiButton from '@/components/ui/UiButton.vue';
 import StateBlock from '@/components/feedback/StateBlock.vue';
 import { errorMessage } from '@/localization/apiErrors';
 import { useAuthStore } from '@/stores/auth';
+import UiCard from '@/components/ui/UiCard.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
+import PageHeader from '@/components/layouts/PageHeader.vue';
 
 const auth = useAuthStore();
 const language = useLanguageStore();
@@ -58,30 +60,59 @@ const { text: uiText } = useLanguageStore();
 </script>
 
 <template>
-  <section class="w-full min-w-0 space-y-5 py-6 sm:py-8">
-    <div class="ui-section-flow">
-      <UiButton icon="back" variant="ghost" size="sm" :to="auth.homePath" class="justify-self-start">{{ t('auth.backToWorkspace') }}</UiButton>
-      <UiHeading as="h1" class="text-page-title text-strong">{{ t('auth.browserSessions') }}</UiHeading>
-      <UiButton icon="security" variant="secondary" :to="{ name: 'account-security' }" class="justify-self-start">{{ t('auth.factor.security') }}</UiButton>
-    </div>
+  <section class="w-full min-w-0 space-y-5 py-6 sm:py-8" data-test="sessions-page">
+    <PageHeader :title="t('auth.browserSessions')">
+      <template #actions>
+        <UiButton icon="back" variant="ghost" size="sm" :to="auth.homePath">{{ t('auth.backToWorkspace') }}</UiButton>
+        <UiButton icon="security" variant="secondary" :to="{ name: 'account-security' }">{{ t('auth.factor.security') }}</UiButton>
+      </template>
+    </PageHeader>
     <p v-if="error" class="rounded-md bg-danger-surface p-3 text-sm text-danger" role="alert">{{ error }}</p>
     <p v-if="message" class="rounded-md bg-success-surface p-3 text-sm text-success" role="status">{{ message }}</p>
     <StateBlock v-if="loading && available === null" state="loading" />
     <StateBlock v-else-if="available === null && error" state="error" :action-label="t('common.retry')" @action="readSessions" />
     <StateBlock v-else-if="available === false" state="empty" :title="uiText('auth.ui.session-management-is-unavailable')" />
     <StateBlock v-else-if="!sessions.length" state="empty" :title="uiText('auth.ui.no-active-browser-sessions-2')" />
-    <template v-else>
-      <UiButton icon="logout" v-if="hasOthers" type="button" variant="secondary" :disabled="!!busy" @click="endSession()">{{ t('auth.endOtherSessions') }}</UiButton>
-      <ul class="divide-y divide-subtle rounded-lg border border-subtle bg-surface" :aria-busy="loading || !!busy">
-        <li v-for="session in sessions" :key="session.id" class="flex flex-wrap items-center justify-between gap-3 p-4">
-          <div class="min-w-0 flex-1">
-            <p class="break-words text-sm font-medium text-strong">{{ session.user_agent || t('auth.browser') }}</p>
-            <p class="mt-1 text-xs text-muted">{{ date(session.last_activity_at) }}{{ session.ip_address ? ` · ${session.ip_address}` : '' }}</p>
+    <UiCard v-else variant="surface" class="grid w-full min-w-0 gap-4 p-4 sm:gap-5 sm:p-6">
+      <header class="flex min-w-0 flex-wrap items-center justify-between gap-3">
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="grid size-10 shrink-0 place-items-center rounded-lg border border-info-line bg-info-surface text-primary">
+            <UiIcon name="tabler:device-desktop" size="navigation" />
+          </span>
+          <div class="min-w-0">
+            <h2 class="text-section-title font-semibold text-strong">{{ t('auth.browserSessions') }}</h2>
+            <p class="text-sm text-secondary">{{ t('auth.browser') }}</p>
           </div>
-          <span v-if="session.current" class="text-sm font-medium text-success">{{ t('auth.currentSession') }}</span>
-          <UiButton icon="logout" v-else type="button" variant="secondary" :disabled="!!busy" @click="endSession(session.id)">{{ t('auth.endSession') }}</UiButton>
+        </div>
+        <span class="grid size-9 shrink-0 place-items-center rounded-full bg-surface-muted text-sm font-semibold tabular-nums text-strong"
+          :aria-label="t('auth.browserSessions')">{{ sessions.length }}</span>
+        <UiButton icon="logout" v-if="hasOthers" type="button" variant="secondary" :disabled="!!busy" @click="endSession()">
+          {{ t('auth.endOtherSessions') }}
+        </UiButton>
+      </header>
+      <ul class="grid min-w-0 gap-3" :aria-busy="loading || !!busy">
+        <li v-for="session in sessions" :key="session.id"
+          class="grid min-w-0 gap-3 rounded-lg border border-subtle bg-canvas p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-5 sm:p-4">
+          <div class="flex min-w-0 items-start gap-3">
+            <span class="grid size-9 shrink-0 place-items-center rounded-md bg-surface-muted text-secondary">
+              <UiIcon name="tabler:browser" size="navigation" />
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="break-words text-sm font-medium text-strong">{{ session.user_agent || t('auth.browser') }}</p>
+              <p class="mt-1 text-sm text-secondary">{{ date(session.last_activity_at) }}</p>
+              <p v-if="session.ip_address" class="mt-1 break-all font-mono text-xs text-muted">{{ session.ip_address }}</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
+            <span v-if="session.current" class="inline-flex items-center gap-1.5 rounded-full bg-success-surface px-2.5 py-1 text-xs font-medium text-success">
+              <UiIcon name="success" size="inline" />{{ t('auth.currentSession') }}
+            </span>
+            <UiButton icon="logout" v-else type="button" variant="secondary" size="sm" :disabled="!!busy" @click="endSession(session.id)">
+              {{ t('auth.endSession') }}
+            </UiButton>
+          </div>
         </li>
       </ul>
-    </template>
+    </UiCard>
   </section>
 </template>

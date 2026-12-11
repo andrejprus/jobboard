@@ -73,11 +73,11 @@ describe('inline form guidance', () => {
     it('uses the active registration rules and rechecks password confirmation when its source changes', async () => {
         const { wrapper } = render(() => [input('password'), input('password_confirmation'), input('terms_accepted', { type: 'checkbox' })],
             { validationRoute: 'auth.register.candidate' });
-        await vi.dynamicImportSettled();
         const password = wrapper.get('#password');
         const confirm = wrapper.get('#password_confirmation');
         const terms = wrapper.get('#terms_accepted');
         await password.setValue('short');
+        await vi.dynamicImportSettled();
         await flushPromises();
         expect(wrapper.get('#password-error').text()).toContain('12');
         await password.setValue('long password #123');

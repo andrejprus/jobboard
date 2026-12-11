@@ -54,6 +54,7 @@ export const routes = [
             { path: 'companies/:slug', name: 'company-details', component: () => import('../modules/companies/pages/CompanyShow.vue'), meta: { localized: true } },
             { path: 'candidates/:id', name: 'candidate-public', component: () => import('../modules/candidate-profile/pages/CandidateDetail.vue') },
             { path: 'about', name: 'about', component: () => import('../modules/public/pages/AboutView.vue') },
+            { path: 'mobile-app', name: 'mobile-app', component: () => import('../modules/public/pages/AppDownloadView.vue'), meta: { localized: true } },
             { path: 'help', name: 'help', component: () => import('../modules/public/pages/HelpCenterView.vue') },
             { path: 'contact', name: 'contact', component: () => import('../modules/public/pages/ContactView.vue') },
             { path: 'report-content', name: 'report-content', component: () => import('../modules/public/pages/ContactView.vue'), props: { report: true } },

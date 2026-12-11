@@ -1,5 +1,6 @@
 import { inject, provide, reactive } from 'vue';
 import { loadPublicSettings } from '@/modules/public/api';
+import { setDateFormats } from '@/localization/format';
 import { hiddenPublicHeaderLinks, orderPublicNavigation, publicNav, publicNavIds } from '@/modules/public/nav';
 
 export const platformUiChoices = {
@@ -35,6 +36,7 @@ function createPlatformUi() {
     let request;
 
     function apply(values) {
+        setDateFormats(values?.date_formats);
         for (const [key, options] of Object.entries(platformUiChoices)) {
             if (options.includes(values?.[key])) settings[key] = values[key];
         }

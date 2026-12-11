@@ -24,6 +24,7 @@ import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
+import { formatDate as formatLocaleDate } from '@/localization/format';
 import { errorMessage } from '@/localization/apiErrors';
 import WorkspaceStatus from '@/components/feedback/WorkspaceStatus.vue';
 import UiPagination from '@/components/navigation/UiPagination.vue';
@@ -63,8 +64,11 @@ const periodLabel = computed(() => {
     const start = asDay(from.value);
     const end = asDay(to.value);
     if (!start || !end) return '';
-    const formatter = new Intl.DateTimeFormat(language.current, { dateStyle: 'medium', timeZone: 'UTC' });
-    return from.value === to.value ? formatter.format(start) : formatter.formatRange(start, end);
+    const formatOptions = { dateStyle: 'medium', timeZone: 'UTC' };
+    const startLabel = formatLocaleDate(start, formatOptions, language.current);
+    return from.value === to.value
+        ? startLabel
+        : `${startLabel} – ${formatLocaleDate(end, formatOptions, language.current)}`;
 });
 const selectedApplication = computed(() => {
     const id = Number(route.query.application_id);

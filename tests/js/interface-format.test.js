@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { formatCurrency, formatDate, formatNumber, formatRelative } from '@/localization/format';
+import { formatCurrency, formatDate, formatNumber, formatRelative, setDateFormats } from '@/localization/format';
 import { createInterfaceI18n, messageFunctions } from '@/localization/messages';
 
 it('formats dates, relative periods, precise amounts and numbers in the selected locale', () => {
@@ -36,7 +36,20 @@ it('uses the original number for plural selection and the interface locale for i
 
 it('keeps civil dates intact while formatting event instants in the selected calendar context', () => {
     const options = { dateStyle: 'medium', timeZone: 'America/Los_Angeles' };
-    expect(formatDate('2026-03-15', options, 'en')).toBe('Mar 15, 2026');
-    expect(formatDate('2026-03-15T00:00:00Z', options, 'en')).toBe('Mar 14, 2026');
+    expect(formatDate('2026-03-15', options, 'en')).toBe('03/15/2026');
+    expect(formatDate('2026-03-15T00:00:00Z', options, 'en')).toBe('03/14/2026');
     expect(formatDate('2026-02-31', options, 'en')).toBe('');
+});
+
+it('uses administrator-selected numeric date formats per interface locale', () => {
+    setDateFormats({ lt: 'year_month_day_dash', en: 'month_day_year_slash', de: 'day_month_year_dot' });
+
+    expect(formatDate('2026-03-15', { dateStyle: 'medium' }, 'lt')).toBe('2026-03-15');
+    expect(formatDate('2026-03-15', { dateStyle: 'medium' }, 'en')).toBe('03/15/2026');
+    expect(formatDate('2026-03-15', { dateStyle: 'medium' }, 'de')).toBe('15.03.2026');
+    expect(formatDate('2026-03-15', { dateStyle: 'medium' }, 'xx')).toBe('15/03/2026');
+    expect(formatDate('2026-03-15T12:30:00Z', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }, 'lt'))
+        .toBe('2026-03-15 12:30');
+
+    setDateFormats({});
 });

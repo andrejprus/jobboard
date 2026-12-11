@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, shallowRef, watch } from 'vue';
 import type { Component } from 'vue';
-import { filledIcons, iconRegistry, immediateTablerIcons } from './registry';
+import { filledIcons, iconRegistry, immediateIcons } from './registry';
 import type { IconName } from './registry';
 import { iconSizeRole, iconSizes } from './sizes';
 import type { IconSize } from './sizes';
@@ -29,14 +29,14 @@ const tones: readonly Tone[] = ['primary', 'success', 'warning', 'danger', 'info
 const color = computed(() => tones.includes(props.color) ? `var(--ui-color-${props.color})` : 'currentColor');
 const localGlyph = computed(() => {
     if (props.loading) return iconRegistry.loading;
-    if (Object.hasOwn(immediateTablerIcons, props.name)) return immediateTablerIcons[props.name as keyof typeof immediateTablerIcons];
+    if (Object.hasOwn(immediateIcons, props.name)) return immediateIcons[props.name as keyof typeof immediateIcons];
     if (!Object.hasOwn(iconRegistry, props.name)) return null;
     const name = props.name as keyof typeof iconRegistry;
     return (props.variant === 'filled' ? filledIcons[name] : null) ?? iconRegistry[name];
 });
 const lazyGlyph = shallowRef<Component | null>(null);
 const lazyCode = computed(() => {
-    if (props.loading || (props.variant !== 'filled' && Object.hasOwn(immediateTablerIcons, props.name))) return null;
+    if (props.loading || (props.variant !== 'filled' && Object.hasOwn(immediateIcons, props.name))) return null;
     if (Object.hasOwn(iconRegistry, props.name)) {
         const semantic = props.name as keyof typeof iconRegistry;
         return props.variant === 'filled' && !filledIcons[semantic] ? semantic : null;

@@ -1,6 +1,6 @@
 import type { Component } from 'vue';
 import {
-    IconAdjustments, IconAlertCircle, IconAlertTriangle, IconArchive, IconArrowDown, IconArrowLeft,
+    IconAccessible, IconAdjustments, IconAlertCircle, IconAlertTriangle, IconArchive, IconArrowDown, IconArrowLeft,
     IconArrowRight, IconArrowUp, IconArrowsSort, IconBan, IconBell, IconBellFilled, IconBookmark,
     IconBookmarkFilled, IconBriefcase, IconBuilding, IconCalendar, IconCategory,
     IconChartBar, IconCheck, IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp,
@@ -12,7 +12,7 @@ import {
     IconLogin, IconLogout, IconMail, IconMap, IconMapPin, IconMenu2, IconMessages, IconMinus,
     IconPackage, IconPalette, IconPaperclip, IconPencil, IconPhone, IconPhoto,
     IconPlus, IconRefresh, IconRosetteDiscountCheck, IconRosetteDiscountCheckFilled,
-    IconSchool, IconSearch, IconSettings, IconShare, IconShieldCheck,
+    IconSchool, IconSearch, IconSettings, IconShare, IconShieldCheck, IconShieldLock,
     IconSpeakerphone, IconStar, IconStarFilled, IconTools, IconTrash, IconUpload, IconUser,
     IconUserPlus, IconUsers, IconUsersGroup, IconWallet, IconWorld, IconX,
 } from '@tabler/icons-vue';
@@ -128,5 +128,11 @@ export const publicCategoryIcons = {
     'tabler:users-group': IconUsersGroup,
 } as const satisfies Readonly<Record<TablerIconName, Component>>;
 
-// This catalog glyph must also be available when the connection disappears.
-export const immediateTablerIcons = { ...publicCategoryIcons, 'tabler:archive': IconArchive } as const;
+// These legal and offline links are present in every public layout.
+export const immediateIcons = {
+    ...publicCategoryIcons,
+    archive: IconArchive,
+    privacy: IconShieldLock,
+    'tabler:accessible': IconAccessible,
+    'tabler:archive': IconArchive,
+} as const;

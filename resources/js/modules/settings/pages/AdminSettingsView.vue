@@ -23,6 +23,7 @@ import { errorMessage } from '@/localization/apiErrors';
 import { useCopy } from '../../../localization/cabinets/admin';
 import professionalProfileForm from '../../../../../database/data/forms/candidate-professional.json';
 import actionAppearance from '../../../../../database/data/forms/input-actions.json';
+import { DATE_FORMAT_OPTIONS, DATE_FORMAT_PREVIEW } from '@/localization/format';
 
 const copy = useCopy();
 const platform = usePlatformUi();
@@ -39,6 +40,7 @@ const values = reactive({
     candidate_headline_clearable: true,
     candidate_field_actions: { ...actionDefaults },
     job_field_actions: { ...actionDefaults, enable_reset: [] },
+    date_formats: {},
     ...platformUiDefaults,
 });
 const headlineBounds = ref(null);
@@ -162,6 +164,17 @@ const { text: uiText } = useLanguageStore();
         <div class="grid gap-x-4 border-t border-subtle pt-2 md:grid-cols-2">
           <FormField v-for="key in platformUiSwitches" :key="key" :name="key" :error="errors[key]">
             <FormCheckbox :icon="fieldIcon(key)" v-model="values[key]" :label="uiText(switchLabels[key])" />
+          </FormField>
+        </div>
+      </SettingsSection>
+      <SettingsSection :title="uiText('admin.settings.dateFormats')">
+        <p class="mb-4 text-sm text-secondary">{{ uiText('admin.settings.dateFormatsDescription') }}</p>
+        <div class="grid gap-4 md:grid-cols-2">
+          <FormField v-for="locale in Object.keys(values.date_formats)" :key="locale" icon="calendar"
+            :label="String(locale).toUpperCase()" :name="`date_formats.${locale}`" :error="errors.date_formats">
+            <FormSelect v-model="values.date_formats[locale]" :options="DATE_FORMAT_OPTIONS.map((value) => ({
+              value, label: `${uiText(`admin.settings.dateFormat.${value}`)} · ${DATE_FORMAT_PREVIEW[value]}`,
+            }))" />
           </FormField>
         </div>
       </SettingsSection>

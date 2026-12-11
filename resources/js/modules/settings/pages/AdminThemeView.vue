@@ -16,6 +16,7 @@ import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useComponentCopy } from '@/components/copy';
 import { errorMessage } from '@/localization/apiErrors';
+import { formatDate as localizedDate } from '@/localization/format';
 import { useLanguageStore } from '@/stores/language';
 import type { PlatformThemePublication, PlatformThemeResponse, PlatformThemeTokens, PlatformThemeTypography } from '@/types/openapi.generated';
 import lightTheme from '../../../../../database/data/design/light-theme.json';
@@ -266,7 +267,7 @@ function restoreSelected() {
 }
 
 function formatDate(value: string) {
-    return new Intl.DateTimeFormat(language.current, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+    return localizedDate(value, { dateStyle: 'medium', timeStyle: 'short' }, language.current);
 }
 
 onMounted(() => {

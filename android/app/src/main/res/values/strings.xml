@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">JobBoard</string>
+    <string name="connection_error">Could not connect. Check your internet connection.</string>
+    <string name="external_link_unavailable">This link cannot be opened on this device.</string>
+</resources>
