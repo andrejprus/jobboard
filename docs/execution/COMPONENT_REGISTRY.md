@@ -115,6 +115,7 @@
 | [PageHeader.vue](../../resources/js/components/layouts/PageHeader.vue) | `components/layouts` | Макет | JavaScript или шаблон | — |
 | [PublicLayout.vue](../../resources/js/components/layouts/PublicLayout.vue) | `components/layouts` | Макет | JavaScript или шаблон | — |
 | [SettingsSection.vue](../../resources/js/components/layouts/SettingsSection.vue) | `components/layouts` | Макет | JavaScript или шаблон | — |
+| [WorkspaceLayout.vue](../../resources/js/components/layouts/WorkspaceLayout.vue) | `components/layouts` | Макет | JavaScript или шаблон | — |
 | [ChatComposer.vue](../../resources/js/components/messages/ChatComposer.vue) | `components/messages` | Общий | JavaScript или шаблон | — |
 | [ChatContext.vue](../../resources/js/components/messages/ChatContext.vue) | `components/messages` | Общий | JavaScript или шаблон | — |
 | [ChatInbox.vue](../../resources/js/components/messages/ChatInbox.vue) | `components/messages` | Общий | JavaScript или шаблон | — |
@@ -129,6 +130,8 @@
 | [UiBreadcrumbs.vue](../../resources/js/components/navigation/UiBreadcrumbs.vue) | `components/navigation` | Общий | TypeScript | — |
 | [UiPagination.vue](../../resources/js/components/navigation/UiPagination.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |
 | [UiTabs.vue](../../resources/js/components/navigation/UiTabs.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |
+| [WorkspaceAccountMenu.vue](../../resources/js/components/navigation/WorkspaceAccountMenu.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |
+| [WorkspaceNavigation.vue](../../resources/js/components/navigation/WorkspaceNavigation.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |
 | [WorkspaceNavigationSearch.vue](../../resources/js/components/navigation/WorkspaceNavigationSearch.vue) | `components/navigation` | Общий | JavaScript или шаблон | — |
 | [NotificationBell.vue](../../resources/js/components/notifications/NotificationBell.vue) | `components/notifications` | Общий | TypeScript | — |
 | [NotificationDropdown.vue](../../resources/js/components/notifications/NotificationDropdown.vue) | `components/notifications` | Общий | TypeScript | — |
@@ -230,7 +233,6 @@
 | [CompanyInvitationView.vue](../../resources/js/modules/companies/pages/CompanyInvitationView.vue) | `modules/companies/pages` | Страница | JavaScript или шаблон | `company-invitation` |
 | [CompanyShow.vue](../../resources/js/modules/companies/pages/CompanyShow.vue) | `modules/companies/pages` | Страница | JavaScript или шаблон | `company-details` |
 | [TeamView.vue](../../resources/js/modules/companies/pages/TeamView.vue) | `modules/companies/pages` | Страница | JavaScript или шаблон | `employer.team` |
-| [EmployerNavigation.vue](../../resources/js/modules/employer/components/EmployerNavigation.vue) | `modules/employer/components` | Модульный | JavaScript или шаблон | — |
 | [EmployerDashboard.vue](../../resources/js/modules/employer/pages/EmployerDashboard.vue) | `modules/employer/pages` | Страница | JavaScript или шаблон | `employer.dashboard` |
 | [GeographyBranch.vue](../../resources/js/modules/geography/components/GeographyBranch.vue) | `modules/geography/components` | Модульный | JavaScript или шаблон | — |
 | [GeographyEditor.vue](../../resources/js/modules/geography/components/GeographyEditor.vue) | `modules/geography/components` | Модульный | JavaScript или шаблон | — |

@@ -4,6 +4,10 @@
         "sections": {
             "website": [
                 {
+                    "id": "full-width-cabinet-layout",
+                    "text": "Darbo ieškančio asmens paskyra su šoniniu meniu dabar išnaudoja visą lango plotį. Visų trijų paskyrų išdėstymas bendras, o meniu ir veiksmai priklauso nuo naudotojo vaidmens. Telefone darbo ieškantiems žmonėms meniu lieka ekrano apačioje."
+                },
+                {
                     "id": "language-and-country-flags-across-site",
                     "text": "Prie kalbų ir šalių pavadinimų pridėtos vėliavėlės administravimo lentelėse, paskyrų formose ir darbo vietų kataloge. Jos įkeliamos iš svetainės ir veikia vietinėje aplinkoje. Kalbą ir šalį galima pasirinkti kaip anksčiau."
                 },

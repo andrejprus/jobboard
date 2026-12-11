@@ -1,6 +1,6 @@
 /* Tailwind compiles these selectors against the same breakpoints as responsive utilities. */
 @layer components {
-  html:has(.workspace-topbar) {
+  html:has(.workspace-topbar:not(.candidate-topbar)) {
     scroll-padding-block-start: calc(var(--ui-workspace-topbar-height) + var(--ui-safe-top) + var(--ui-space-2));
   }
 
@@ -38,13 +38,10 @@
     padding-block: var(--ui-safe-top) var(--ui-safe-bottom);
   }
 
-  .candidate-workspace {
+  .candidate-shell .workspace-columns {
     padding-block-end: calc(var(--ui-candidate-dock-clearance) + env(safe-area-inset-bottom, 0px));
 
-    @variant md {
-      grid-template-columns: minmax(0, var(--workspace-sidebar-width)) minmax(0, 1fr);
-      padding-block-end: var(--ui-space-10);
-    }
+    @variant md { padding-block-end: 0; }
   }
 
   .candidate-site-footer {
@@ -57,44 +54,40 @@
     display: none;
   }
 
-  .candidate-shell[data-sidebar-collapsed='true'] {
-    @variant md {
-      .candidate-sidebar__link { justify-content: center; }
-      .workspace-nav-label { @apply sr-only; }
+  .workspace-shell :is(.workspace-topbar, .workspace-content) {
+    @variant sm { padding-inline: var(--ui-space-6); }
+    @variant lg { padding-inline: var(--ui-space-8); }
+  }
+
+  .workspace-topbar.employer-topbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--ui-space-1);
+    padding-block: var(--ui-space-1);
+
+    @variant sm {
+      display: flex;
+      gap: var(--ui-space-3);
+      padding-block: 0;
     }
   }
 
-  :is(.admin-sidebar, .employer-sidebar) {
-    @variant lg {
-      inline-size: var(--workspace-sidebar-width);
-    }
+  .workspace-sidebar-toggle { display: none; }
+
+  .candidate-shell .workspace-sidebar-toggle {
+    @variant md { display: inline-flex; }
+  }
+
+  :is(.admin-shell, .employer-shell) .workspace-sidebar-toggle {
+    @variant lg { display: inline-flex; }
+  }
+
+  .admin-sidebar {
+    @variant lg { inline-size: var(--workspace-sidebar-width); }
   }
 
   .admin-body {
-    @variant lg {
-      padding-inline-start: var(--workspace-sidebar-width);
-    }
-  }
-
-  .employer-sidebar {
-    @variant lg {
-      inset-block-start: calc(var(--ui-workspace-topbar-height) + var(--ui-safe-top));
-      block-size: calc(var(--ui-available-block-size) - var(--ui-workspace-topbar-height) - var(--ui-safe-top));
-    }
-  }
-
-  :is(.admin-shell, .employer-shell)[data-sidebar-collapsed='true'] {
-    @variant lg {
-      :is(.workspace-nav-label, .workspace-nav-heading) {
-        position: absolute;
-        inline-size: var(--ui-size-visually-hidden);
-        block-size: var(--ui-size-visually-hidden);
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-      }
-      .workspace-nav-link[data-item] { justify-content: center; }
-    }
+    @variant lg { padding-inline-start: var(--workspace-sidebar-width); }
   }
 
   .chat-bubble {
@@ -470,12 +463,8 @@
     color: var(--ui-color-text-secondary);
   }
 
-  .candidate-shell[data-sidebar-collapsed='true'] .workspace-search .workspace-search-trigger {
-    @variant md { justify-content: center; }
-  }
-
-  :is(.admin-shell, .employer-shell)[data-sidebar-collapsed='true'] .workspace-search .workspace-search-trigger {
-    @variant lg { justify-content: center; }
+  .workspace-sidebar[data-nav-collapsed='true'] .workspace-search .workspace-search-trigger {
+    justify-content: center;
   }
 
   :is(.form-save-bar, .job-editor-stepper .form-stepper-controls) {

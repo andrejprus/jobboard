@@ -352,8 +352,7 @@ describe('CandidateLayout', () => {
         expect(texts(wrapper, '[data-test="tabs"] a[data-item]').map(clean)).toEqual(labelsOf(candidateNav));
         expect(texts(wrapper, '[data-test="bottom-bar"] a[data-item]').map(clean)).toEqual(mobileLabels);
         expect(texts(wrapper, '[data-test="tabs"] h2')).toEqual(candidateNav.map(itemLabel));
-        // no sidebar
-        expect(wrapper.find('aside[data-test]').exists()).toBe(false);
+        expect(wrapper.find('aside#candidate-sidebar[data-test="tabs"]').exists()).toBe(true);
     });
 
     it('production builds show the ready tabs', async () => {
@@ -376,10 +375,10 @@ describe('CandidateLayout', () => {
         expect(wrapper.findAll('[data-item][aria-current]').map((a) => a.attributes('data-item'))).toEqual(['dashboard', 'dashboard']);
     });
 
-    it('uses the same page container for its header and workspace and preserves navigation landmarks', async () => {
+    it('uses the shared workspace and preserves navigation landmarks', async () => {
         const { wrapper } = await open('/candidate/settings');
-        expect(wrapper.get('.candidate-header > .ui-container').attributes('data-size')).toBe('page');
-        expect(wrapper.get('.candidate-workspace.ui-container').attributes('data-size')).toBe('page');
+        expect(wrapper.find('.workspace-body > .workspace-topbar.candidate-topbar').exists()).toBe(true);
+        expect(wrapper.find('.workspace-columns > .workspace-content > main').exists()).toBe(true);
         expect(wrapper.findAll('a[data-test="skip-link"][href="#main"]')).toHaveLength(1);
         expect(wrapper.findAll('main')).toHaveLength(1);
         expect(wrapper.findAll('footer.site-footer')).toHaveLength(1);
@@ -423,8 +422,8 @@ describe('CandidateLayout', () => {
     });
 });
 
-describe('the three layouts are different tools, not one shell', () => {
-    it('each has its own identity class, its own landmarks and its own navigation sections', async () => {
+describe('shared workspace', () => {
+    it('renders the same shell with navigation and controls for each role', async () => {
         mockWorkspaceReads(USERS.employer);
         const a = await mountApp({ path: '/admin', user: admin });
         const e = await mountApp({ path: '/employer', user: USERS.employer });
@@ -437,7 +436,7 @@ describe('the three layouts are different tools, not one shell', () => {
         const headings = (w) => w.findAll('[data-section] h2').map((h) => h.text());
         expect(headings(a.wrapper)).toEqual(expect.arrayContaining(['Control', 'Quality & Trust']));
         expect(headings(e.wrapper)).toEqual(expect.arrayContaining(['Hiring', 'Company']));
-        expect(headings(c.wrapper)).toEqual([]);
+        expect(headings(c.wrapper)).toEqual(candidateNav.map(itemLabel));
         for (const name of ['Control', 'Quality & Trust', 'Insight & Security', 'Platform']) expect(headings(e.wrapper)).not.toContain(name);
         for (const name of ['Hiring', 'Company', 'Insights']) expect(headings(a.wrapper)).not.toContain(name);
 
@@ -448,7 +447,15 @@ describe('the three layouts are different tools, not one shell', () => {
         expect(navLabels(c.wrapper)).toEqual(['Candidate sections', 'Candidate sections (bottom bar)']);
 
         // The global navigation and focus target are shared by all workspaces.
-        for (const { wrapper } of [a, e, c]) {
+        for (const [audience, { wrapper }] of [['admin', a], ['employer', e], ['candidate', c]]) {
+            const shell = wrapper.get(`.workspace-shell.${audience}-shell`);
+            const toggle = shell.get('.workspace-sidebar-toggle');
+            const sidebar = shell.get(`#${audience}-sidebar`);
+            expect(toggle.attributes('aria-controls')).toBe(sidebar.attributes('id'));
+            const expanded = toggle.attributes('aria-expanded') === 'true';
+            await toggle.trigger('click');
+            expect(toggle.attributes('aria-expanded')).toBe(String(!expanded));
+            expect(sidebar.attributes('data-nav-collapsed')).toBe(String(expanded));
             expect(wrapper.findAll('main#main')).toHaveLength(1);
             expect(wrapper.findAll('a[data-test="skip-link"][href="#main"]')).toHaveLength(1);
             expect(wrapper.findAll('header[data-test="site-header"]')).toHaveLength(1);

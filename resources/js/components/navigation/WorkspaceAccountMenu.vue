@@ -1,0 +1,56 @@
+<script setup>
+import { watch } from 'vue';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
+import UiAvatar from '@/components/data-display/UiAvatar.vue';
+import UiIcon from '@/components/icons/UiIcon.vue';
+import { useDisclosure } from '@/composables/useDisclosure';
+import { useAuthStore } from '@/stores/auth';
+import { useLanguageStore } from '@/stores/language';
+import { accountSessions } from './workspaceLinks';
+
+defineProps({
+    audience: { type: String, required: true },
+    labels: { type: Object, required: true },
+    settings: [String, Object],
+    settingsIcon: { type: String, default: 'candidate' },
+});
+
+const route = useRoute();
+const router = useRouter();
+const auth = useAuthStore();
+const { text: t } = useLanguageStore();
+const { open, root, toggle, hide, flip } = useDisclosure();
+
+watch(() => route.fullPath, () => hide());
+
+async function logout() {
+    hide();
+    await auth.logout();
+    if (!auth.logoutPending) router.push('/');
+}
+</script>
+
+<template>
+  <div ref="root" class="relative shrink-0">
+    <button ref="toggle" type="button"
+      class="workspace-menu-action flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-1 text-sm sm:px-2"
+      :aria-expanded="open" :aria-controls="`${audience}-user-menu`" data-test="user-menu-toggle" @click="flip()">
+      <UiAvatar :name="auth.user?.name" :src="auth.user?.avatar_url ?? auth.user?.avatar" size="sm" decorative />
+      <span class="sr-only max-w-40 truncate sm:not-sr-only">{{ auth.user?.name }}</span>
+      <span class="sr-only">{{ t('navigation.accountMenu', labels.userMenu) }}</span>
+      <span class="hidden sm:inline-flex"><UiIcon name="expand" size="inline" /></span>
+    </button>
+    <div v-if="open" :id="`${audience}-user-menu`" class="workspace-account-menu absolute end-0 layer-menu mt-2 w-60 rounded-md py-1 shadow-ui-overlay" data-test="user-menu">
+      <p class="wrap-anywhere px-3 py-2 text-sm text-secondary">{{ auth.user?.email }}</p>
+      <RouterLink v-if="settings" :to="settings" class="workspace-action workspace-menu-link workspace-menu-action">
+        <UiIcon :name="settingsIcon" />{{ t('navigation.profileSettings') }}
+      </RouterLink>
+      <RouterLink :to="accountSessions.to" class="workspace-action workspace-menu-link workspace-menu-action">
+        <UiIcon :name="accountSessions.icon" />{{ t(accountSessions.labelKey) }}
+      </RouterLink>
+      <button type="button" class="workspace-menu-action block w-full px-3 py-2 text-start text-sm" data-test="logout" @click="logout">
+        <UiIcon name="logout" class="me-1" />{{ t('navigation.logout', labels.logout) }}
+      </button>
+    </div>
+  </div>
+</template>

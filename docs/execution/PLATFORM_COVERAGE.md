@@ -33,7 +33,7 @@
 | `companies` | 5 | 9 | 12 | 2 | 5 | 19 |
 | `company-teams` | 0 | 0 | 12 | 1 | 3 | 28 |
 | `content-management` | 0 | 0 | 9 | 0 | 2 | 8 |
-| `employer` | 1 | 2 | 0 | 0 | 0 | 0 |
+| `employer` | 1 | 1 | 0 | 0 | 0 | 0 |
 | `favorites` | 0 | 0 | 3 | 0 | 0 | 0 |
 | `geography` | 0 | 2 | 27 | 3 | 2 | 5 |
 | `identity` | 10 | 12 | 38 | 0 | 3 | 12 |
@@ -58,7 +58,7 @@
 | `security` | 0 | 0 | 1 | 1 | 1 | 11 |
 | `seo` | 0 | 0 | 13 | 0 | 2 | 7 |
 | `settings` | 7 | 13 | 22 | 2 | 1 | 8 |
-| `shared` | 0 | 155 | 0 | 0 | 0 | 0 |
+| `shared` | 0 | 158 | 0 | 0 | 0 | 0 |
 | `skills` | 0 | 0 | 0 | 2 | 0 | 0 |
 | `system` | 0 | 0 | 0 | 0 | 1 | 2 |
 | `system-health` | 0 | 0 | 2 | 0 | 0 | 0 |

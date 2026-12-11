@@ -6,11 +6,16 @@ Scope: Рабочие интерфейсы платформы, соискате�
 
 ### Единый полноширинный макет кабинетов
 
-- [ ] WORKSPACE01: Три роли используют общую оболочку и собственную навигацию и действия. Сохраняются доступные имена, управление панелями и контекст компании.
+- [x] WORKSPACE01: Три роли используют общую оболочку и собственную навигацию и действия. Сохраняются доступные имена, управление панелями и контекст компании.
   CHECK: npx vitest run tests/js/audiences/layouts.test.js
   EXPECT: /Test Files\s+1 passed/
-- [ ] WORKSPACE02: На широком экране меню и рабочая область соискателя занимают всю доступную ширину, а мобильные пункты и кабинетные маршруты работают с клавиатуры.
-- [ ] WORKSPACE03: На `jobboard.test` проверены ширина, сворачивание и переходы трёх кабинетов под действующими тестовыми аккаунтами.
+  EVIDENCE: automatic-evidence=v1; definition-sha256=a7dac275882ed68b2a6f3cc3ae99b57f1e11dc2d80894e1b735a4db1e0ec1d12; exit=0; EXPECT=matched; output-sha256=ac69a3d06d1f5044ef2cd1e73351b4ff59aa30338750c0a84b28f64397112e2a; output-bytes=322; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=739b0763c5da/61 entries
+- [x] WORKSPACE02: На широком экране меню и рабочая область соискателя занимают всю доступную ширину, а мобильные пункты и кабинетные маршруты работают с клавиатуры.
+  CHECK: npm run test:e2e -- --project=chromium --isolate tests/e2e/navigation-shell.spec.js tests/e2e/shared-navigation.spec.js tests/e2e/accessibility.spec.js
+  EXPECT: /\d+ passed \(/
+  EVIDENCE: automatic-evidence=v1; definition-sha256=06f7bda29fb4d370410ce0bfa0401b596067f14d7f3ef3c486c35b361bae5207; exit=0; EXPECT=matched; output-sha256=b6230acaef7d559e2610a2a3a9eb662c2f8cff8b2e849b61339d3f29bb1a2eea; output-bytes=4222; shell=/bin/sh; cwd=/Users/a/Library/Application Support/EnvKit/projects/jobboard; path=739b0763c5da/61 entries
+- [x] WORKSPACE03: На `jobboard.test` проверены ширина, сворачивание и переходы трёх кабинетов под действующими тестовыми аккаунтами.
+  EVIDENCE: Chromium вошёл под каждой ролью, проверил ширины 390, 1728 и 3440 px, сворачивание до 72 px, навигацию клавиатурой и раскрытие нижнего меню соискателя. После применения существующих локальных миграций сводка соискателя загрузила данные по штатному API.
 
 ### Демонстрационные данные кадрового резерва
 

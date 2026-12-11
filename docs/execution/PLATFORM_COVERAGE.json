@@ -148,7 +148,7 @@
     {
       "module": "employer",
       "pages": 1,
-      "components": 2,
+      "components": 1,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,
@@ -373,7 +373,7 @@
     {
       "module": "shared",
       "pages": 0,
-      "components": 155,
+      "components": 158,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,

@@ -43,7 +43,7 @@ test('icons stay beside the first line of labels in registration and the mobile 
             await expectIconBesideText(link, '.leading-tight');
             expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
         }
-        const clearance = await page.locator('.candidate-workspace').evaluate((element) => parseFloat(getComputedStyle(element).paddingBottom));
+        const clearance = await page.locator('.candidate-shell .workspace-columns').evaluate((element) => parseFloat(getComputedStyle(element).paddingBottom));
         expect((await dock.boundingBox()).height).toBeLessThanOrEqual(clearance);
         expect(await horizontalOverflow(page)).toBe(0);
     }
@@ -55,6 +55,14 @@ test('icons stay beside the first line of labels in registration and the mobile 
     await page.keyboard.press('Escape');
     await expect(more).toHaveAttribute('aria-expanded', 'false');
     await expect(more).toBeFocused();
+
+    await page.setViewportSize({ width: 767, height: 800 });
+    await expect(dock).toBeVisible();
+    await expect(page.locator('#candidate-sidebar')).toBeHidden();
+    await page.setViewportSize({ width: 768, height: 800 });
+    await expect(dock).toBeHidden();
+    await expect(page.locator('#candidate-sidebar')).toBeVisible();
+    expect(await horizontalOverflow(page)).toBe(0);
 });
 
 for (const [cabinet, account, routes] of [
@@ -62,25 +70,48 @@ for (const [cabinet, account, routes] of [
     ['employer', 'employer', ['/employer', '/employer/alerts']],
     ['admin', 'admin', ['/admin', '/admin/contact-messages']],
 ]) {
-    test(`${cabinet} workspace keeps its page edge aligned with its header`, async ({ page }) => {
-        await signIn(page, account);
+    test(`${cabinet} workspace spans the window and aligns its content with the toolbar`, async ({ page }) => {
+        await signIn(page, account, routes[0]);
 
-        for (const width of [1600, 390]) {
+        for (const width of [1728, 390]) {
             await page.setViewportSize({ width, height: 900 });
             for (const route of routes) {
                 await page.goto(route);
                 await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
                 const sides = await page.evaluate(() => {
                     const rightEdge = (element) => element.getBoundingClientRect().right - parseFloat(getComputedStyle(element).paddingRight);
-                    const bar = document.querySelector('.candidate-header > .ui-container, .employer-topbar, .admin-topbar');
+                    const bar = document.querySelector('.workspace-topbar');
                     const main = document.querySelector('main');
+                    const sidebar = document.querySelector('.workspace-sidebar');
+                    const content = document.querySelector('.workspace-content').getBoundingClientRect();
                     return { bar: rightEdge(bar), main: rightEdge(main),
+                        contentLeft: content.left, contentRight: content.right,
+                        sidebarLeft: sidebar.getBoundingClientRect().left,
+                        sidebarRight: sidebar.getBoundingClientRect().right,
+                        viewport: document.documentElement.clientWidth,
                         overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth };
                 });
                 expect(sides.main).toBeCloseTo(sides.bar, 0);
+                expect(sides.contentRight).toBeCloseTo(sides.viewport, 0);
+                expect(sides.contentLeft).toBeCloseTo(width > 1000 ? sides.sidebarRight : 0, 0);
+                if (width > 1000) expect(sides.sidebarLeft).toBeCloseTo(0, 0);
                 expect(sides.overflow).toBe(false);
             }
         }
+
+        await page.setViewportSize({ width: 1920, height: 900 });
+        const sidebar = page.locator(`#${cabinet}-sidebar`);
+        const toggle = page.locator('.workspace-sidebar-toggle');
+        if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
+        await expect(sidebar).toHaveCSS('width', '260px');
+        const current = sidebar.locator('a[aria-current="page"]');
+        await expect(current).toHaveAccessibleName(/\S/u);
+        await toggle.press('Enter');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await expect(sidebar).toHaveCSS('width', '72px');
+        await expect(current).toHaveAccessibleName(/\S/u);
+        await toggle.press('Enter');
+        await expect(sidebar).toHaveCSS('width', '260px');
     });
 }
 

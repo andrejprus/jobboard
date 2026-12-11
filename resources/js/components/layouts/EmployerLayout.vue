@@ -1,44 +1,31 @@
 <script setup>
-import '../../../scss/layouts/_workspaces.scss';
-import { useWorkspaceIndicators } from '@/composables/useWorkspaceIndicators';
-import NotificationBell from '@/components/notifications/NotificationBell.vue';
-import { useCompanyMemberships } from '@/composables/useCompanyMemberships';
-import CompanySelect from '@/components/navigation/CompanySelect.vue';
-import { accountSessions, workspaceLinks } from '@/components/navigation/workspaceLinks';
-import WorkspaceNavigationSearch from '@/components/navigation/WorkspaceNavigationSearch.vue';
-import { usePlatformUi } from '@/composables/usePlatformUi';
-import Footer from '@/components/navigation/Footer.vue';
-import PublicHeader from '@/components/navigation/PublicHeader.vue';
-import { useLanguageStore } from '@/stores/language';
-const copy = useCopy();
-const language = useLanguageStore();
 import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, provide, ref, watch } from 'vue';
-import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
-import UiAvatar from '@/components/data-display/UiAvatar.vue';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
 import UiIcon from '@/components/icons/UiIcon.vue';
+import CompanySelect from '@/components/navigation/CompanySelect.vue';
+import WorkspaceAccountMenu from '@/components/navigation/WorkspaceAccountMenu.vue';
+import WorkspaceNavigation from '@/components/navigation/WorkspaceNavigation.vue';
+import WorkspaceNavigationSearch from '@/components/navigation/WorkspaceNavigationSearch.vue';
+import { workspaceLinks } from '@/components/navigation/workspaceLinks';
+import NotificationBell from '@/components/notifications/NotificationBell.vue';
 import UiDrawer from '@/components/overlays/UiDrawer.vue';
-import FlashNotice from '@/components/feedback/FlashNotice.vue';
-import { useDisclosure } from '@/composables/useDisclosure';
-import { useAuthStore } from '@/stores/auth';
-import { useFlashStore } from '@/stores/flash';
-import { visibleNav } from '@/modules/audiences';
-import { navSections } from '@/modules/employer/nav';
-import EmployerNavigation from '@/modules/employer/components/EmployerNavigation.vue';
+import { useCompanyMemberships } from '@/composables/useCompanyMemberships';
+import { useWorkspaceIndicators } from '@/composables/useWorkspaceIndicators';
 import { useCopy } from '@/localization/cabinets/employer';
+import { pathIsActive, visibleNav } from '@/modules/audiences';
+import { navSections } from '@/modules/employer/nav';
+import { useAuthStore } from '@/stores/auth';
+import { useLanguageStore } from '@/stores/language';
+import WorkspaceLayout from './WorkspaceLayout.vue';
 
 const OnboardingReturn = defineAsyncComponent(() => import('@/modules/onboarding/components/OnboardingReturn.vue'));
 
+const copy = useCopy();
+const language = useLanguageStore();
 const auth = useAuthStore();
-const flash = useFlashStore();
 const route = useRoute();
 const router = useRouter();
-const platform = usePlatformUi();
 const mobileCommandTarget = ref(null);
-const collapsedOverride = ref(null);
-const collapsed = computed({
-    get: () => collapsedOverride.value ?? platform.settings.ui_sidebar_default === 'collapsed',
-    set: (value) => { collapsedOverride.value = value; },
-});
 const panelOpen = ref(false);
 const panelToggle = ref(null);
 
@@ -75,9 +62,6 @@ onUnmounted(() => {
 function selectCompany(id) {
     if (companies.value.some((company) => company.id === id)) router.push({ path: '/employer', query: { company_id: id } });
 }
-
-const { open: menuOpen, root: menuRoot, toggle: menuToggle, hide: hideMenu, flip: flipMenu } = useDisclosure();
-
 async function followMobileLink() {
     panelOpen.value = false;
     await nextTick();
@@ -85,23 +69,17 @@ async function followMobileLink() {
     document.getElementById('main')?.focus();
 }
 
-watch(() => route.fullPath, () => {
-    hideMenu();
-    panelOpen.value = false;
-});
+watch(() => route.fullPath, () => { panelOpen.value = false; });
 
-async function logout() {
-    hideMenu();
-    await auth.logout();
-    if (!auth.logoutPending) router.push('/');
+function isNavigationActive(path, item) {
+    if (item.id === 'candidates') return path === item.to || path.startsWith('/employer/applications/');
+    return pathIsActive(path, item.to, item);
 }
 </script>
 
 <template>
-  <div class="employer-shell workspace-shell flex flex-col" :data-sidebar-collapsed="collapsed">
-    <PublicHeader workspace />
-
-    <div class="employer-topbar workspace-topbar sticky top-0 layer-menu grid min-h-14 items-center gap-1 px-3 py-1 sm:flex sm:h-14 sm:gap-3 sm:px-6 sm:py-0 lg:px-8">
+  <WorkspaceLayout audience="employer" :labels="copy.layout">
+    <template #navigation-toggle>
       <button
         ref="panelToggle"
         type="button"
@@ -114,11 +92,8 @@ async function logout() {
       >
         <UiIcon :name="panelOpen ? 'close' : 'menu'" size="primary" />
       </button>
-
-      <button type="button" class="workspace-action hidden min-h-9 min-w-9 items-center justify-center rounded-md text-secondary hover:bg-surface-muted lg:inline-flex"
-        :aria-label="collapsed ? language.text('navigation.expand') : language.text('navigation.collapse')" :aria-expanded="!collapsed" aria-controls="employer-sidebar" @click="collapsed = !collapsed">
-        <UiIcon :name="collapsed ? 'sidebar-open' : 'sidebar-close'" size="navigation" />
-      </button>
+    </template>
+    <template #toolbar>
       <RouterLink v-slot="{ href, navigate }" :to="companyRoute('/employer')" custom>
         <a :href="href" class="employer-topbar__brand workspace-brand hidden sm:block" @click="navigate">{{ copy.layout.brand }}</a>
       </RouterLink>
@@ -150,52 +125,26 @@ async function logout() {
           </a>
         </RouterLink>
 
-        <div ref="menuRoot" class="relative">
-          <button
-            ref="menuToggle"
-            type="button"
-            class="employer-usermenu__button workspace-menu-action flex min-h-11 min-w-11 items-center justify-center gap-2 rounded px-1 text-sm sm:px-2"
-            :aria-expanded="menuOpen ? 'true' : 'false'"
-            aria-controls="employer-user-menu"
-            data-test="user-menu-toggle"
-            @click="flipMenu()"
-          >
-            <UiAvatar :name="auth.user?.name" :src="auth.user?.avatar_url ?? auth.user?.avatar" size="sm" decorative />
-            <span class="sr-only max-w-40 truncate sm:not-sr-only">{{ auth.user?.name }}</span>
-            <span class="sr-only">{{ language.text('navigation.accountMenu', copy.layout.userMenu) }}</span>
-            <span class="hidden sm:inline-flex"><UiIcon name="expand" size="inline" /></span>
-          </button>
-          <div v-if="menuOpen" id="employer-user-menu" class="employer-usermenu workspace-account-menu absolute end-0 mt-2 w-60 rounded-md py-1 shadow-ui-overlay" data-test="user-menu">
-            <p class="wrap-anywhere px-3 py-2 text-sm text-secondary">{{ auth.user?.email }}</p>
-            <RouterLink v-if="shortcuts.account" :to="companyRoute(shortcuts.account.to)" class="workspace-action workspace-menu-link workspace-menu-action"><UiIcon name="candidate" /> {{ language.text('navigation.profileSettings') }}</RouterLink>
-            <RouterLink :to="accountSessions.to" class="workspace-action workspace-menu-link workspace-menu-action"><UiIcon :name="accountSessions.icon" /> {{ language.text(accountSessions.labelKey) }}</RouterLink>
-            <button type="button" class="employer-usermenu__item workspace-menu-action block w-full px-3 py-2 text-left text-sm" data-test="logout" @click="logout"><UiIcon name="logout" class="mr-1" />{{ language.text('navigation.logout', copy.layout.logout) }}</button>
-          </div>
-        </div>
+        <WorkspaceAccountMenu audience="employer" :labels="copy.layout"
+          :settings="shortcuts.account ? companyRoute(shortcuts.account.to) : undefined" />
       </div>
-    </div>
-
-    <UiDrawer v-model:open="panelOpen" :side="language.direction === 'rtl' ? 'right' : 'left'" size="sm"
-      :title="language.text('navigation.employerArea', copy.layout.navLabel)" :close-label="language.text('navigation.close', copy.layout.closeNav)">
-      <EmployerNavigation :sections="sections" :company-route="companyRoute" :unread-messages="indicators.messages.value" @follow="followMobileLink" />
-    </UiDrawer>
-
-    <div class="lg:flex">
-      <aside
-        id="employer-sidebar"
-        class="employer-sidebar workspace-sidebar workspace-navigation hidden lg:sticky lg:block lg:shrink-0 lg:overflow-y-auto"
-        data-test="employer-sidebar"
-      >
-        <WorkspaceNavigationSearch :sections="sections" :destination="companyRoute" :mobile-target="mobileCommandTarget" class="mx-2 mt-2" />
-        <EmployerNavigation :sections="sections" :company-route="companyRoute" :unread-messages="indicators.messages.value" :collapsed="collapsed" />
-      </aside>
-
-      <main id="main" tabindex="-1" class="employer-main min-w-0 flex-1 px-3 py-6 focus:outline-none sm:px-6 lg:px-8">
-        <FlashNotice class="mb-4" :notices="flash.items" :label="language.text('navigation.notifications', copy.layout.notices)" :dismiss-label="language.text('navigation.dismissNotice', copy.layout.dismissNotice)" @dismiss="flash.dismiss" />
-        <OnboardingReturn v-if="route.query.setup === '1' && route.name !== 'employer.onboarding'" />
-        <RouterView />
-      </main>
-    </div>
-    <Footer />
-  </div>
+    </template>
+    <template #sidebar="{ collapsed }">
+      <WorkspaceNavigationSearch :sections="sections" :destination="companyRoute" :mobile-target="mobileCommandTarget" class="mx-2 mt-2" />
+      <WorkspaceNavigation :sections="sections" :label="language.text('navigation.employerArea', copy.layout.navLabel)"
+        :destination="companyRoute" :active="isNavigationActive" messages-item="inbox" :unread-messages="indicators.messages.value"
+        :collapsed="collapsed" back-to-site class="px-3 py-4" />
+    </template>
+    <template #before-page>
+      <OnboardingReturn v-if="route.query.setup === '1' && route.name !== 'employer.onboarding'" />
+    </template>
+    <template #mobile-navigation>
+      <UiDrawer v-model:open="panelOpen" :side="language.direction === 'rtl' ? 'right' : 'left'" size="sm"
+        :title="language.text('navigation.employerArea', copy.layout.navLabel)" :close-label="language.text('navigation.close', copy.layout.closeNav)">
+        <WorkspaceNavigation :sections="sections" :label="language.text('navigation.employerArea', copy.layout.navLabel)"
+          :destination="companyRoute" :active="isNavigationActive" messages-item="inbox" :unread-messages="indicators.messages.value"
+          back-to-site class="px-3 py-4" @follow="followMobileLink" />
+      </UiDrawer>
+    </template>
+  </WorkspaceLayout>
 </template>
