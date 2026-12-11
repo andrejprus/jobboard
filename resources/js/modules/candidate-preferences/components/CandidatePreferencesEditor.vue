@@ -99,6 +99,24 @@ const pendingPatch = computed(() => saved.value === null ? {} : Object.fromEntri
     }).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(saved.value[key])),
 ));
 
+const salaryIssues = computed(() => {
+    const issues = {};
+    for (const field of ['expected_salary_min', 'expected_salary_max']) {
+        const value = form[field];
+        if (value == null || value === '') continue;
+        if (!/^[0-9]{1,10}([.,][0-9]{1,4})?$/u.test(value) || Number(String(value).replace(',', '.')) > 1_000_000_000) {
+            issues[field] = uiText('jobForm.errors.salaryAmount');
+        }
+    }
+    const min = form.expected_salary_min;
+    const max = form.expected_salary_max;
+    if (!Object.keys(issues).length && min != null && min !== '' && max != null && max !== ''
+        && Number(String(min).replace(',', '.')) > Number(String(max).replace(',', '.'))) {
+        issues.expected_salary_max = uiText('components.validation.minimum', undefined, { min });
+    }
+    return issues;
+});
+
 function matches(field) {
     return Object.entries(errors.value).flatMap(([path, messages]) =>
         path === field || path.startsWith(`${field}.`) ? messages : []);
@@ -251,7 +269,7 @@ onUnmounted(() => catalogRequest?.abort());
 
     <StateBlock v-if="loading" state="loading" :title="uiText('candidate.ui.loading-work-preferences')" />
     <StateBlock v-else-if="loadError" state="error" :message="loadError" :action-label="uiText('common.retry')" @action="loadPreferences" />
-    <UiForm v-else class="space-y-5" :aria-busy="saving" @submit="save">
+    <UiForm validation-route="audience.candidate.preferences.update" :validation-values="{ ...form, search_origin: originState }" :validation-issues="salaryIssues" v-else class="space-y-5" :aria-busy="saving" @submit="save">
       <p v-if="recommendationsEnabled === false" class="rounded-lg bg-info-surface p-3 text-sm text-info">
         {{ uiText('candidate.ui.recommendations-are-disabled-in') }}
         <UiLink :to="embedded ? { name: 'candidate.profile', query: { section: 'privacy' } } : pagePath('candidate.privacy')" purpose="text" class="font-semibold">{{ uiText('navigation.candidate.privacy') }}</UiLink>.

@@ -57,8 +57,8 @@ const { text: uiText } = useLanguageStore();
       <UiButton icon="comparison" variant="secondary" v-if="comparing.length >= 2 && comparing.length <= 8" :to="scoped(pagePath('employer.candidates.compare'), { application_ids: comparing.join(',') })" :class="secondaryButton">{{ uiText('employer.ui.compare-scorecards') }}</UiButton>
     </template>
   </PageHeader>
-  <UiForm class="mb-4 grid min-w-0 items-start gap-3 md:grid-cols-2" @submit="apply">
-    <FormField icon="profile" :label="uiText('employer.ui.candidate-name')">
+  <UiForm validation-route="audience.employer.applications.index" class="mb-4 grid min-w-0 items-start gap-3 md:grid-cols-2" @submit="apply">
+    <FormField name="search" icon="profile" :label="uiText('employer.ui.candidate-name')">
       <FormSearchActions>
         <FormSearchInput v-model="search" />
         <template #actions>

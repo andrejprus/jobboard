@@ -93,7 +93,7 @@ async function accept() {
       <UiButton icon="login" v-if="!auth.isAuthenticated" :to="{ name: 'login', query: { redirect: pagePath('company-invitation') } }">{{ t('auth.signIn') }}</UiButton>
     </template>
     <template v-else>
-      <UiForm class="space-y-3" novalidate @submit="review">
+      <UiForm validation-route="audience.employer.team.invitations.preview" class="space-y-3" novalidate @submit="review">
         <FormField icon="password" id="invitation-code" :label="t('employer.team.invitationCode')" :description="t('employer.team.invitationCodeHint')"
           :error="invalid ? t('employer.team.invitationCodeInvalid') : ''" :disabled="saving" required>
           <FormInput v-model.trim="code" type="password" maxlength="64" autocomplete="one-time-code" :spellcheck="false" />

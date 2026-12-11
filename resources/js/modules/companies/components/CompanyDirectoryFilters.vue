@@ -13,7 +13,7 @@ import UiIcon from '@/components/icons/UiIcon.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
 import CompanyAdvancedFilters from './public/CompanyAdvancedFilters.vue';
-import { sortKeys, toQuery } from './public/directoryCriteria';
+import { selectedFilters, sortKeys, toQuery } from './public/directoryCriteria';
 import type { CompanyDirectorySelection } from './public/directoryCriteria';
 
 const props = defineProps<{
@@ -25,6 +25,7 @@ const emit = defineEmits<{ apply: [selection: CompanyDirectorySelection]; clear:
 const language = useLanguageStore();
 const { text: t } = language;
 const draft = ref<CompanyDirectorySelection>({ ...props.filters });
+const selection = computed(() => selectedFilters(draft.value));
 const advanced = ref(false);
 watch(() => props.filters, (next) => { draft.value = { ...next }; });
 
@@ -68,8 +69,8 @@ function remove(name: keyof CompanyDirectorySelection) {
 </script>
 
 <template>
-    <UiForm class="ui-surface space-y-4 p-4 sm:p-5" :aria-label="t('common.ui.apply-filters')"
-        @submit="emit('apply', { ...draft })">
+    <UiForm validation-route="audience.public.companies.index" :validation-values="selection" class="ui-surface space-y-4 p-4 sm:p-5" :aria-label="t('common.ui.apply-filters')"
+        @submit="emit('apply', selection)">
         <FormField icon="search" id="company-directory-query" name="q" :label="label('q')" :error="errors.q">
             <FormSearchActions>
                 <FormSearchInput v-model="draft.q" maxlength="100">

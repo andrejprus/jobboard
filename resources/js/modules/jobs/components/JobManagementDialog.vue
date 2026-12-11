@@ -113,10 +113,10 @@ function apply() {
         <RichTextContent :value="preview.data.value.form?.description ?? preview.data.value.description" class="wrap-anywhere text-strong" />
       </div>
     </WorkspaceStatus>
-    <UiForm v-else-if="action === 'assign' || needsConfirmation" class="space-y-4" @submit="apply">
+    <UiForm :validation-route="action === 'assign' ? 'audience.employer.jobs.recruitment.update' : isBulk ? 'audience.employer.jobs.bulk-actions' : 'audience.employer.jobs.action'" :validation-values="{ action, assigned_to: assignee, expires_at: expires }" v-else-if="action === 'assign' || needsConfirmation" class="space-y-4" @submit="apply">
       <p v-if="isBulk" class="text-secondary">{{ t('employer.jobs.selectionCount', undefined, { count: ids.length }) }}</p>
       <template v-if="action === 'assign'">
-        <FormField icon="candidates" id="job-manage-recruiter" :label="t('common.ui.responsible-recruiter')" :error="errors.assigned_to">
+        <FormField name="assigned_to" icon="candidates" id="job-manage-recruiter" :label="t('common.ui.responsible-recruiter')" :error="errors.assigned_to">
           <FormSelect v-model="assignee" :options="recruiterOptions" :empty-value="null" :placeholder="t('employer.ui.unassigned')" :disabled="saving || recruiters.loading.value || Boolean(recruiters.error.value)" />
         </FormField>
         <p v-if="recruiters.error.value" class="text-sm text-danger" role="alert">{{ recruiters.error.value }}</p>
@@ -125,7 +125,7 @@ function apply() {
           {{ t('jobs.search.next') }}
         </UiButton>
       </template>
-      <FormField icon="calendar" v-if="action === JobCommand.Extend" id="job-manage-expiration" :label="t('employer.ui.new-expiration')" :error="errors.expires_at" required>
+      <FormField name="expires_at" icon="calendar" v-if="action === JobCommand.Extend" id="job-manage-expiration" :label="t('employer.ui.new-expiration')" :error="errors.expires_at" required>
         <FormDatePicker v-model="expires" :disabled="saving" />
       </FormField>
       <OperationNotice :notice="''" :problem="problem" />

@@ -124,7 +124,7 @@ function confirmAction() {
 
 <template>
   <UiModal open size="xl" :title="t(`seo_admin.sections.${section}`)" :busy="!!pending" :close-on-backdrop="false" @close="emit('close')">
-    <UiForm id="seo-document-form" class="space-y-4" @submit="save">
+    <UiForm :validation-route="current.id ? 'audience.admin.seo.update' : 'audience.admin.seo.store'" :validation-values="form" :validation-route-params="{ section }" id="seo-document-form" class="space-y-4" @submit="save">
       <UiAlert v-if="error" variant="danger" :message="error" announce />
       <FormErrorSummary :errors="errors" focus-on-error />
       <UiAlert v-if="saved" variant="success" :message="t('seo_admin.saved')" announce />
@@ -144,7 +144,7 @@ function confirmAction() {
       <details v-if="section === 'templates'" class="rounded-lg border border-subtle bg-surface-muted p-3">
         <summary class="cursor-pointer font-semibold">{{ t('seo_admin.preview_context') }}</summary>
         <div class="mt-3 grid gap-3 sm:grid-cols-2">
-          <FormField :icon="fieldIcon(key)" v-for="key in templateContext" :key="key" :label="label(key)" :disabled="!!pending" :error="errors[`context.${key}`]">
+          <FormField :icon="fieldIcon(key)" v-for="key in templateContext" :name="`context.${key}`" :key="key" :label="label(key)" :disabled="!!pending" :error="errors[`context.${key}`]">
             <FormInput v-model="context[key]" maxlength="400" />
           </FormField>
         </div>

@@ -188,7 +188,7 @@ function transfer() {
         <UiPagination class="mt-4" :page="meta.current_page ?? page" :last-page="meta.last_page" size="md" compact @update:page="page = $event" />
       </section>
 
-      <UiForm :class="panel" class="space-y-4" @submit="save">
+      <UiForm :validation-route="editing ? 'audience.employer.team.update' : 'audience.employer.team.store'" :validation-values="form" :class="panel" class="space-y-4" @submit="save">
         <FormErrorSummary :errors="errors" focus-on-error />
         <UiHeading as="h2" class="font-semibold">{{ editing ? uiText('employer.ui.edit-membership') : uiText('employer.team.invite') }}</UiHeading>
         <FormField :label="uiText('employer.ui.employer-email')" required name="email" :error="validation.messages('email')" :loading="saving">

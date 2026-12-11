@@ -115,7 +115,7 @@ const { text: uiText } = useLanguageStore();
     <PageHeader :title="copy.pages.settings.title" :description="copy.pages.settings.description" />
     <StateBlock v-if="loading" state="loading" />
     <StateBlock v-else-if="error && !loaded" state="error" :message="error" :action-label="uiText('admin.ui.reload-settings')" @action="load" />
-    <UiForm v-else class="space-y-5" @submit="save">
+    <UiForm validation-route="audience.admin.settings.update" v-else class="space-y-5" @submit="save">
       <FormErrorSummary :errors="errors" focus-on-error />
       <SettingsSection :title="uiText('admin.ui.platform-settings')">
         <div class="grid gap-4 md:grid-cols-2">

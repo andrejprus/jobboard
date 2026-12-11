@@ -47,7 +47,7 @@ const { text: uiText } = useLanguageStore();
       </ul>
       <p v-else class="text-sm text-secondary">{{ uiText('employer.ui.no-documents-submitted') }}</p>
     </WorkspaceStatus>
-    <UiForm class="space-y-2" @submit="upload">
+    <UiForm validation-route="audience.employer.companies.documents.store" class="space-y-2" @submit="upload">
       <FormErrorSummary :errors="errors" focus-on-error />
       <FormField icon="security" name="document" class="max-w-lg" :label="uiText('common.ui.verification-documents')"
         :description="uiText('employer.verification.fileRequirements')" :loading="saving" :error="errors.document" required>

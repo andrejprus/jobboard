@@ -133,7 +133,7 @@ final class CompanyAudit
         return ['duplicate_slugs' => $duplicates];
     }
 
-    public function validate(): array
+    public function issues(): array
     {
         $mismatched = 0;
         foreach (CompanyProfile::query()->whereNotNull('employee_count')->whereNotNull('size')

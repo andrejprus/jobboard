@@ -201,12 +201,12 @@ async function remove() {
     </div>
   </div>
   <UiModal v-if="edited" open :title="t('company.media.edit')" size="lg" :busy="Boolean(active)" @update:open="!active && (edited = null)">
-    <UiForm class="grid items-start gap-4 sm:grid-cols-2" @submit.stop="saveMetadata">
+    <UiForm validation-route="audience.employer.company.media.update" :validation-values="edited" class="grid items-start gap-4 sm:grid-cols-2" @submit.stop="saveMetadata">
       <FormErrorSummary :errors="metadataErrors" class="sm:col-span-2" />
       <FormField icon="languages" id="media-metadata-locale" :label="t('company.media.translation_language')" class="sm:col-span-2">
         <FormSelect v-model="editLocale" :options="locales" :clearable="false" :disabled="Boolean(active)" />
       </FormField>
-      <FormField icon="document" v-for="{ field, max } in textFields" :key="field" :id="`media-metadata-${field}`"
+      <FormField :name="editLocale ? `translations.${editLocale}.${field}` : field" icon="document" v-for="{ field, max } in textFields" :key="field" :id="`media-metadata-${field}`"
         :label="t(`company.media.${field}`)" :error="sourceError(field)" :class="{ 'sm:col-span-2': field === 'description' }">
         <FormTextarea v-if="field === 'description'" :model-value="editingText[field] ?? ''" :maxlength="max" :disabled="Boolean(active)"
           @update:model-value="changeText(field, $event)" />
@@ -214,21 +214,21 @@ async function remove() {
           @update:model-value="changeText(field, $event)" />
       </FormField>
       <template v-if="!editLocale">
-        <FormField icon="view" id="media-metadata-visibility" :label="t('company.media.visibility')" :error="metadataErrors.visibility">
+        <FormField name="visibility" icon="view" id="media-metadata-visibility" :label="t('company.media.visibility')" :error="metadataErrors.visibility">
           <FormSelect v-model="edited.visibility" :options="visibilityOptions" :clearable="false"
             :disabled="edited.type === CompanyMediaType.Logo || Boolean(active)" />
         </FormField>
-        <FormField icon="sort" id="media-metadata-order" :label="t('company.media.sort_order')" :error="metadataErrors.sort_order">
+        <FormField name="sort_order" icon="sort" id="media-metadata-order" :label="t('company.media.sort_order')" :error="metadataErrors.sort_order">
           <FormNumberInput v-model="edited.sort_order" min="0" max="10000" step="1" :disabled="Boolean(active)" />
         </FormField>
-        <FormField icon="statistics" v-for="field in ['focal_x', 'focal_y']" :key="field" :id="`media-metadata-${field}`"
+        <FormField :name="field" icon="statistics" v-for="field in ['focal_x', 'focal_y']" :key="field" :id="`media-metadata-${field}`"
           :label="t(`company.media.${field}`)" :error="metadataErrors[field]">
           <FormNumberInput v-model="edited[field]" min="0" max="100" step="0.1" :disabled="Boolean(active)" />
         </FormField>
-        <FormField icon="location" v-if="offices.length" id="media-metadata-location" :label="t('company.media.location_id')" :error="metadataErrors.location_id">
+        <FormField name="location_id" icon="location" v-if="offices.length" id="media-metadata-location" :label="t('company.media.location_id')" :error="metadataErrors.location_id">
           <FormSelect v-model="edited.location_id" :options="relationOptions(offices)" :placeholder="t('candidate.ui.choose')" :empty-value="null" :disabled="Boolean(active)" />
         </FormField>
-        <FormField icon="candidates" v-if="departments.length" id="media-metadata-department" :label="t('company.media.department_id')" :error="metadataErrors.department_id">
+        <FormField name="department_id" icon="candidates" v-if="departments.length" id="media-metadata-department" :label="t('company.media.department_id')" :error="metadataErrors.department_id">
           <FormSelect v-model="edited.department_id" :options="relationOptions(departments)" :placeholder="t('candidate.ui.choose')" :empty-value="null" :disabled="Boolean(active)" />
         </FormField>
       </template>

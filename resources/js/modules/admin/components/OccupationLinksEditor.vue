@@ -130,7 +130,7 @@ async function save() {
         <UiButton icon="link" type="button" variant="secondary" :aria-expanded="enabled" :disabled="saving || dirty" @click="enabled = !enabled">
             {{ t('admin.references.occupationLinks.title') }}
         </UiButton>
-        <UiForm v-if="enabled" class="grid gap-3" @submit="save">
+        <UiForm validation-route="audience.admin.references.professions.links.update" v-if="enabled" class="grid gap-3" @submit="save">
             <FormField icon="category" id="occupation-link-kind" :label="t('admin.references.occupationLinks.kind')" :disabled="saving || dirty">
                 <FormSelect v-model="kind" :options="kinds.map(({ value, label }) => ({ value, label: t(label) }))" :clearable="false" />
             </FormField>

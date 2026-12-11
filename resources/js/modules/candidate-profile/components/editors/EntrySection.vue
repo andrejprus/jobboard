@@ -144,8 +144,10 @@ async function savePortfolioImage(image) {
     }, 'candidate.records.saved');
 }
 
+const localIssues = computed(() => narrativeLengthErrors(category.value.fields, draft.value, t));
+
 async function save() {
-    const issues = narrativeLengthErrors(category.value.fields, draft.value, t);
+    const issues = localIssues.value;
     if (Object.keys(issues).length) {
         errors.value = issues;
         problem.value = '';
@@ -236,7 +238,7 @@ function fieldId(path) {
 
         <p v-if="problem && !editor" role="alert" class="text-sm text-danger">{{ problem }}</p>
         <p v-if="notice" role="status" class="text-sm text-success">{{ notice }}</p>
-        <UiForm v-if="editor" class="space-y-4 rounded-lg border border-subtle bg-canvas p-4" @submit="save">
+        <UiForm :validation-route="editor.id ? 'audience.candidate.profile.entries.update' : 'audience.candidate.profile.entries.store'" :validation-values="{ type, data: draft }" :validation-issues="localIssues" v-if="editor" class="space-y-4 rounded-lg border border-subtle bg-canvas p-4" @submit="save">
             <UiHeading as="h3" class="font-semibold text-strong">{{ editor.id ? t('candidate.records.edit', undefined, { entry: category.singular }) : t('candidate.ui.add-value1', undefined, { value1: category.singular }) }}</UiHeading>
             <FormErrorSummary :errors="errors" :title="t('auth.failure.validation')"
                 :field-ids="Object.fromEntries(Object.keys(errors).map((key) => [key, fieldId(key)]))" focus-on-error />
@@ -252,7 +254,7 @@ function fieldId(path) {
                     :label="t('candidate.ui.remove-value1', undefined, { value1: asset.name })" @update:model-value="assetRemoval(asset)" />
             </fieldset>
             <div class="flex flex-wrap gap-2">
-                <UiButton :class="primary" :disabled="pending"><UiIcon name="save" size="inline" /> {{ t('candidate.ui.save-value1', undefined, { value1: (category.singular) }) }}</UiButton>
+                <UiButton type="submit" :class="primary" :disabled="pending"><UiIcon name="save" size="inline" /> {{ t('candidate.ui.save-value1', undefined, { value1: (category.singular) }) }}</UiButton>
                 <UiButton variant="secondary" type="button" :class="button" :disabled="pending" @click="editor = null; problem = ''"><UiIcon name="close" size="inline" /> {{ t('editor.cancel') }}</UiButton>
             </div>
         </UiForm>

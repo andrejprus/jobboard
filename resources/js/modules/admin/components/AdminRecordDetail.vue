@@ -211,7 +211,9 @@ function executeDeletion() {
     }, t('admin.deletion.completed'));
 }
 
-function resolvePrivacy(id, status) {
+function resolvePrivacy(id, event) {
+    const status = event.submitter?.value;
+    if (!['approved', 'rejected'].includes(status)) return;
     return act(async () => {
         await updatePrivacyRequest(id, { status, note: form.note });
         form.note = '';
@@ -279,11 +281,11 @@ onMounted(load);
         <p v-else class="mt-1 text-muted">{{ t('admin.ui.none-recorded') }}</p>
       </section>
 
-      <UiForm v-if="record.company_status" class="grid gap-3 border-t border-subtle pt-4 sm:grid-cols-2" @submit="changeCompanyStatus">
-        <FormField icon="companies" :label="t('company.management.companyStatus')" required>
+      <UiForm validation-route="audience.admin.companies.update" v-if="record.company_status" class="grid gap-3 border-t border-subtle pt-4 sm:grid-cols-2" @submit="changeCompanyStatus">
+        <FormField icon="companies" name="company_status" :label="t('company.management.companyStatus')" required>
           <FormSelect v-model="newCompanyStatus" :options="companyStatusChoices" :placeholder="t('candidate.search.select')" />
         </FormField>
-        <FormField icon="document" :label="t('common.ui.reason')" required>
+        <FormField icon="document" name="note" :label="t('common.ui.reason')" required>
           <FormInput v-model.trim="companyStatusReason" maxlength="1000" />
         </FormField>
         <UiButton type="submit" icon="save" :disabled="busy || !newCompanyStatus || !companyStatusReason">{{ t('admin.ui.save-entry') }}</UiButton>
@@ -362,12 +364,12 @@ onMounted(load);
         <div v-for="request in record.privacy_requests" :key="request.id" class="rounded-md border border-subtle p-3">
           <p>{{ displayValue('kind', request.kind, 'privacy_request_kind') }} · {{ displayValue('status', request.status, 'privacy_request_status') }} · {{ displayValue('created_at', request.created_at) }}</p>
           <p v-if="request.resolution_note" class="text-secondary">{{ request.resolution_note }}</p>
-          <UiForm v-if="request.status === 'pending' && auth.can('admin.users.export')" class="mt-2 flex flex-wrap items-end gap-2">
+          <UiForm validation-route="audience.admin.privacy-requests.update" @submit="resolvePrivacy(request.id, $event)" v-if="request.status === 'pending' && auth.can('admin.users.export')" class="mt-2 flex flex-wrap items-end gap-2">
             <FormField :label="t('admin.ui.review-note')" name="note" class="min-w-52 flex-1">
               <FormInput v-model.trim="form.note" maxlength="1000" />
             </FormField>
-            <UiButton icon="confirm" type="button" :disabled="busy || !form.note" variant="secondary" @click="resolvePrivacy(request.id, 'approved')">{{ t('admin.ui.approve') }}</UiButton>
-            <UiButton icon="reject" type="button" :disabled="busy || !form.note" variant="secondary" @click="resolvePrivacy(request.id, 'rejected')">{{ t('admin.ui.reject') }}</UiButton>
+            <UiButton icon="confirm" type="submit" value="approved" :disabled="busy || !form.note" variant="secondary">{{ t('admin.ui.approve') }}</UiButton>
+            <UiButton icon="reject" type="submit" value="rejected" :disabled="busy || !form.note" variant="secondary">{{ t('admin.ui.reject') }}</UiButton>
           </UiForm>
           <UiButton icon="delete" v-if="request.kind === 'deletion' && request.status === 'approved' && auth.can('admin.users.delete')"
             class="mt-2" variant="danger" :disabled="busy" @click="beginDeletion(request.id)">{{ t('admin.deletion.execute') }}</UiButton>
@@ -375,7 +377,7 @@ onMounted(load);
       </section>
     </template>
 
-    <UiForm v-if="Object.keys(actions).length" class="flex flex-wrap items-end gap-3 rounded-md border border-subtle p-4 text-sm" @submit="update">
+    <UiForm :validation-route="`audience.admin.${path.slice(1)}.update`" :validation-values="payload()" v-if="Object.keys(actions).length" class="flex flex-wrap items-end gap-3 rounded-md border border-subtle p-4 text-sm" @submit="update">
       <FormErrorSummary :errors="actionErrors" :field-ids="{ message: notificationMessageId }" focus-on-error class="w-full" />
       <FormField :label="t('common.ui.action')" required name="action" class="min-w-52" :error="actionErrors.action" :loading="busy">
         <FormSelect v-model="form.action">
@@ -431,8 +433,8 @@ onMounted(load);
       <UiButton icon="confirm" :disabled="busy || !form.action" type="submit">{{ t('common.ui.apply-action') }}</UiButton>
     </UiForm>
 
-    <UiForm v-if="canReadSensitive" class="flex flex-wrap items-end gap-3 rounded-md border border-subtle p-4 text-sm" @submit="readSensitive">
-      <FormField icon="security" :label="t('admin.ui.access-justification')" required class="min-w-52 flex-1">
+    <UiForm :validation-route="isApplication ? 'audience.admin.applications.resume' : path === '/moderation' ? 'audience.admin.moderation.message' : 'audience.admin.candidates.contacts'" v-if="canReadSensitive" class="flex flex-wrap items-end gap-3 rounded-md border border-subtle p-4 text-sm" @submit="readSensitive">
+      <FormField name="justification" icon="security" :label="t('admin.ui.access-justification')" required class="min-w-52 flex-1">
         <FormInput v-model.trim="justification" minlength="10" maxlength="500" />
       </FormField>
       <UiButton icon="security" :disabled="busy" type="submit" variant="secondary">{{ t(sensitiveActionKey) }}</UiButton>

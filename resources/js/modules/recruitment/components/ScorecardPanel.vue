@@ -85,7 +85,7 @@ function addTemplate() {
     </div>
 
     <OperationNotice :notice="notice" :problem="problem" />
-    <UiForm v-if="creating" class="space-y-3 rounded-lg bg-canvas p-3" @submit="addTemplate">
+    <UiForm validation-route="audience.employer.scorecards.templates.store" :validation-values="draft" v-if="creating" class="space-y-3 rounded-lg bg-canvas p-3" @submit="addTemplate">
       <FormErrorSummary :errors="validation.pick('name', 'category_id', 'criteria')" focus-on-error />
       <FormField icon="layout" :label="t('employer.ui.template-name')" required name="name" :error="validation.messages('name')" :loading="saving">
         <FormInput v-model="draft.name" maxlength="150" />
@@ -104,7 +104,7 @@ function addTemplate() {
       <UiButton type="submit" :class="primaryButton" :disabled="saving"><UiIcon name="save" size="inline" /> {{ t('employer.ui.save-template') }}</UiButton>
     </UiForm>
 
-    <UiForm v-if="templates?.length" class="space-y-3" @submit="save">
+    <UiForm validation-route="audience.employer.scorecards.save" v-if="templates?.length" class="space-y-3" @submit="save">
       <FormErrorSummary :errors="ratingErrors" focus-on-error />
       <FormField name="template_id" :error="ratingErrors.template_id" :loading="saving" :label="t('employer.ui.assessment-template')">
         <FormSelect v-model="templateId">

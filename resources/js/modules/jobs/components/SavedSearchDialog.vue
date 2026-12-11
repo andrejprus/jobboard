@@ -50,8 +50,8 @@ async function submit() {
 
 <template>
     <UiModal v-model:open="open" :title="t('candidate.ui.save-search')" :close-label="t('common.ui.close')" :busy="busy">
-        <UiForm v-if="candidate" class="space-y-4" @submit="submit">
-            <FormField icon="search" id="saved-job-search-title" :label="t('candidate.ui.name-this-search')" :error="titleError" required>
+        <UiForm validation-route="audience.candidate.saved-searches.store" v-if="candidate" class="space-y-4" @submit="submit">
+            <FormField name="title" icon="search" id="saved-job-search-title" :label="t('candidate.ui.name-this-search')" :error="titleError" required>
                 <FormInput v-model="title" maxlength="100" data-autofocus />
             </FormField>
             <p v-if="error" role="alert" class="text-sm text-danger">{{ error }}</p>

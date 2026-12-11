@@ -21,8 +21,10 @@ function serve({ job = makeJob(), applications = [] } = {}) {
     });
 }
 
+const inlineTeleport = { template: '<slot />' };
+
 function mountJob(options) {
-    return mountPage(JobShow, { ...options, stubs: { teleport: true } });
+    return mountPage(JobShow, { ...options, stubs: { teleport: inlineTeleport } });
 }
 
 async function openApplication(wrapper) {
@@ -31,6 +33,7 @@ async function openApplication(wrapper) {
     await vi.waitFor(() => expect(action.attributes('disabled')).toBeUndefined());
     await action.trigger('click');
     await vi.waitFor(() => expect(wrapper.find('[data-test="apply-form"]').exists()).toBe(true));
+    await vi.dynamicImportSettled();
     return wrapper.get('[data-test="apply-form"]');
 }
 

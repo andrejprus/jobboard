@@ -26,7 +26,7 @@ import JobFilterLookup from './JobFilterLookup.vue';
 import JobSearchCatalog from '@/components/jobs/JobSearchCatalog.vue';
 import { fieldLabels, flagFilters, isSalarySort, jobSearchFilterFormId, listFilters, payPeriods, scalarFilters, withoutFilter, type FilterKey, type FilterLabels, type FlagFilter, type ScalarFilter, type SearchSelection } from '../utils/searchFilters';
 
-const props = defineProps<{ filters: SearchSelection; errors?: ReturnType<typeof validationErrors>; externalSubmit?: boolean }>();
+const props = defineProps<{ validationRoute?: string; filters: SearchSelection; errors?: ReturnType<typeof validationErrors>; externalSubmit?: boolean }>();
 const emit = defineEmits<{ apply: [filters: SearchSelection]; draft: [filters: SearchSelection]; labels: [labels: FilterLabels] }>();
 const language = useLanguageStore();
 const platform = usePlatformUi();
@@ -250,7 +250,7 @@ watch(selection, (next) => emit('draft', next));
 </script>
 
 <template>
-    <UiForm :id="jobSearchFilterFormId" class="job-filter-form" :data-drawer="externalSubmit || undefined" :aria-label="t('home.search.filters')"
+    <UiForm :validation-route="validationRoute ?? 'legacy.jobs.index'" :validation-values="draft" :id="jobSearchFilterFormId" class="job-filter-form" :data-drawer="externalSubmit || undefined" :aria-label="t('home.search.filters')"
         @submit="emit('apply', selection)" @invalid.capture="focusInvalidField">
         <div v-if="!externalSubmit" class="sticky top-0 layer-sticky border-b border-subtle bg-surface px-4 py-3">
             <UiButton icon="filters" type="submit" class="w-full">{{ t('common.ui.apply-filters') }}</UiButton>

@@ -35,6 +35,11 @@ const sent = ref(false);
 const failure = ref('');
 const errors = ref({});
 const form = ref(null);
+const chatReport = computed(() => props.targetType === 'message' && props.conversationId);
+const validationRoute = computed(() => {
+    if (chatReport.value) return auth.cabinet === 'employer' ? 'audience.employer.messages.reports.store' : 'audience.candidate.messages.reports.store';
+    return auth.cabinet === 'employer' ? 'audience.employer.reports.store' : 'audience.candidate.reports';
+});
 
 async function submit() {
     if (pending.value || sent.value) return;
@@ -42,12 +47,11 @@ async function submit() {
     failure.value = '';
     errors.value = {};
     try {
-        const chatReport = props.targetType === 'message' && props.conversationId;
-        const endpoint = chatReport
+        const endpoint = chatReport.value
             ? (auth.cabinet === 'employer' ? apiRoutes.audienceEmployerMessagesReportsStore : apiRoutes.audienceCandidateMessagesReportsStore)(props.conversationId)
             : (auth.cabinet === 'employer' ? apiRoutes.audienceEmployerReportsStore : apiRoutes.audienceCandidateReports)();
         await submitContentReport(endpoint, {
-            ...(chatReport ? { message_id: props.targetId } : { target_type: props.targetType, target_id: props.targetId }),
+            ...(chatReport.value ? { message_id: props.targetId } : { target_type: props.targetType, target_id: props.targetId }),
             reason: reason.value,
             details: details.value,
             ...(props.companyId ? { company_id: props.companyId } : {}),
@@ -72,7 +76,7 @@ const { text: uiText } = useLanguageStore();
   <details v-if="capable" class="ui-surface p-3 text-sm">
     <summary class="cursor-pointer font-medium text-secondary">{{ label || uiText('components.ui.report-content') }}</summary>
     <p v-if="sent" class="mt-3 text-success" role="status">{{ uiText('components.moderation.reportSent') }}</p>
-    <UiForm v-else :ref="el => { form = el && '$el' in el ? el.$el : null }" class="mt-3 grid gap-3" :aria-busy="pending || undefined" @submit="submit">
+    <UiForm v-else :validation-route="validationRoute" :ref="el => { form = el && '$el' in el ? el.$el : null }" class="mt-3 grid gap-3" :aria-busy="pending || undefined" @submit="submit">
       <FormField name="reason" :label="uiText('common.ui.reason')" :error="errors.reason" :disabled="pending" required>
         <FormSelect v-model="reason" :placeholder="uiText('components.ui.select-reason')">
           <template #options>

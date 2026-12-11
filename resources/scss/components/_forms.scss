@@ -13,6 +13,8 @@
         accent-color: var(--ui-color-primary);
     }
 
+    .form-live-hint { display: block; margin-block-start: var(--ui-space-1); }
+
     .form-field, .form-stack {
         display: grid;
         align-content: start;

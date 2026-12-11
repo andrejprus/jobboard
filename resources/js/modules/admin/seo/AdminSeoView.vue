@@ -171,8 +171,8 @@ async function retry(row) {
             <span class="sr-only">{{ t('seo_admin.dashboard.clear_filter') }}</span>
           </UiButton>
           <div class="flex flex-wrap items-end justify-between gap-3">
-            <UiForm v-if="section !== 'indexing'" class="flex min-w-0 flex-wrap items-start gap-3" @submit="applyFilters">
-              <FormField icon="search" class="min-w-0 flex-1 basis-52" :label="t('common.fields.search')">
+            <UiForm validation-route="audience.admin.seo.index" v-if="section !== 'indexing'" class="flex min-w-0 flex-wrap items-start gap-3" @submit="applyFilters">
+              <FormField name="q" icon="search" class="min-w-0 flex-1 basis-52" :label="t('common.fields.search')">
                 <FormSearchActions>
                   <FormSearchInput v-model="search" maxlength="120" />
                   <template #actions>
@@ -180,7 +180,7 @@ async function retry(row) {
                   </template>
                 </FormSearchActions>
               </FormField>
-              <FormField icon="languages" v-if="translatedSections.includes(section)" class="min-w-0 basis-40" :label="fieldLabel('locale')">
+              <FormField name="locale" icon="languages" v-if="translatedSections.includes(section)" class="min-w-0 basis-40" :label="fieldLabel('locale')">
                 <FormSelect v-model="locale" flag-kind="language" :options="languages" :placeholder="t('seo_admin.all_languages')" @change="applyFilters" />
               </FormField>
             </UiForm>

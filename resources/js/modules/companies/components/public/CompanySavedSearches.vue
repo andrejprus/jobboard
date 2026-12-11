@@ -86,8 +86,8 @@ function apply(search: SavedCompanySearch) {
     <UiButton icon="favorites" variant="secondary" @click="open = true">{{ t('company.directory.savedSearches') }}</UiButton>
     <UiModal v-model:open="open" :title="t('company.directory.savedSearches')" :close-label="t('common.ui.close')" :busy="busy">
         <div v-if="candidate" class="space-y-4">
-            <UiForm class="space-y-3" @submit="save">
-                <FormField icon="search" id="saved-company-search-title" :label="t('candidate.ui.name-this-search')" :error="titleError" required>
+            <UiForm validation-route="audience.candidate.company-searches.store" class="space-y-3" @submit="save">
+                <FormField name="title" icon="search" id="saved-company-search-title" :label="t('candidate.ui.name-this-search')" :error="titleError" required>
                     <FormInput v-model="title" maxlength="100" />
                 </FormField>
                 <UiButton type="submit" icon="save" :disabled="!title.trim()" :loading="busy">{{ t('candidate.ui.save-search') }}</UiButton>

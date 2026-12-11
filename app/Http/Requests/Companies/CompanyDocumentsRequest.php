@@ -4,12 +4,16 @@ namespace App\Http\Requests\Companies;
 
 use App\Http\Requests\Recruitment\CompanyRecruitmentRequest;
 use App\Services\CompanyTeams\CompanyAccess;
+use SanderMuller\FluentValidation\FluentRule;
 
 final class CompanyDocumentsRequest extends CompanyRecruitmentRequest
 {
     public function rules(): array
     {
-        return ['page' => ['sometimes', 'integer', 'min:1', 'max:10000']];
+        return ['page' => FluentRule::integer()
+            ->sometimes()
+            ->min(1)
+            ->max(10000)];
     }
 
     public function canManage(): bool

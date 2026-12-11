@@ -293,7 +293,7 @@ onUnmounted(() => {
       <UiAlert v-if="clipboardStatus" :variant="clipboardStatus.variant" :message="t(clipboardStatus.key)" announce />
 
       <div class="grid items-start gap-5 xl:grid-cols-2" :class="{ '2xl:grid-cols-3': previewSample === 'components' }">
-        <UiForm class="min-w-0 space-y-4" @submit="write({ operation: 'save' })">
+        <UiForm validation-route="audience.admin.themes.update" class="min-w-0 space-y-4" @submit="write({ operation: 'save' })">
           <FormErrorSummary :errors="errors" focus-on-error />
           <SettingsSection :title="t('platform_theme.draft')" :description="t('platform_theme.draft_help')">
             <fieldset v-for="group in colorGroups" :key="group.label" class="min-w-0 space-y-3 border-b border-subtle pb-4">

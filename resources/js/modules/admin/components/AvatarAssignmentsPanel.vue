@@ -89,8 +89,8 @@ onMounted(accounts.load);
 
 <template>
   <div class="space-y-4">
-    <UiForm class="flex flex-wrap items-start gap-3" @submit="applyFilters">
-      <FormField icon="profile" class="min-w-0 flex-1 basis-56" :label="t('admin.avatar-media.search-accounts')">
+    <UiForm validation-route="audience.admin.avatar-media.assignments" class="flex flex-wrap items-start gap-3" @submit="applyFilters">
+      <FormField name="q" icon="profile" class="min-w-0 flex-1 basis-56" :label="t('admin.avatar-media.search-accounts')">
         <FormSearchActions>
           <FormSearchInput v-model="search" maxlength="120" />
           <template #actions>
@@ -98,7 +98,7 @@ onMounted(accounts.load);
           </template>
         </FormSearchActions>
       </FormField>
-      <FormField icon="verification" class="min-w-0 basis-48" :label="t('admin.avatar-media.assignment-status')">
+      <FormField name="status" icon="verification" class="min-w-0 basis-48" :label="t('admin.avatar-media.assignment-status')">
         <FormSelect v-model="status" @change="applyFilters">
           <template #options>
             <option value="">{{ t('admin.avatar-media.all-accounts') }}</option>
@@ -144,7 +144,7 @@ onMounted(accounts.load);
             {{ t('admin.avatar-media.remove-assignment') }}
           </UiButton>
         </div>
-        <AvatarPicker v-model="selection" :items="choices.data.value ?? []" :loading="choices.loading.value"
+        <AvatarPicker validation-route="audience.admin.avatar-media.index" v-model="selection" :items="choices.data.value ?? []" :loading="choices.loading.value"
           :error="choices.error.value" :error-state="choices.errorState.value" :disabled="saving"
           :page="choices.meta.value?.current_page" :last-page="choices.meta.value?.last_page"
           :label="t('admin.avatar-media.choose')" :search-label="t('admin.avatar-media.search-images')"

@@ -59,13 +59,14 @@ const kindDefinition = {
     },
 };
 const descriptors = {
-    name: { labelKey: 'name', required: true, maxlength: 150 },
-    native_name: { labelKey: 'nativeName', maxlength: 150 },
-    code: { labelKey: 'code', required: true, maxlength: props.kind === 'country' ? 2 : 80 },
-    code_alpha3: { labelKey: 'alpha3', maxlength: 3 },
-    currency_code: { labelKey: 'currency', maxlength: 3 },
-    phone_code: { labelKey: 'phone', maxlength: 16 },
-    type: { labelKey: 'type', required: true, maxlength: 60 },
+    name: { labelKey: 'name', required: true, maxlength: 255 },
+    native_name: { labelKey: 'nativeName', maxlength: 255 },
+    code: { labelKey: 'code', required: true, maxlength: props.kind === 'country' ? 2 : 80,
+        pattern: props.kind === 'country' ? '[A-Za-z]{2}' : '[A-Za-z0-9][A-Za-z0-9_.\\-]{0,79}' },
+    code_alpha3: { labelKey: 'alpha3', maxlength: 3, pattern: '[A-Za-z]{3}' },
+    currency_code: { labelKey: 'currency', maxlength: 3, pattern: '[A-Za-z]{3}' },
+    phone_code: { labelKey: 'phone', maxlength: 22, pattern: '\\+?[0-9][0-9 \\-]{0,20}' },
+    type: { labelKey: 'type', required: true, maxlength: 40, pattern: '[a-z][a-z_]{0,39}' },
     sort_order: { labelKey: 'order', type: 'number', min: 0, max: 100000 },
     population: { labelKey: 'population', type: 'number', min: 0 },
     latitude: { labelKey: 'latitude', type: 'number', min: -90, max: 90, step: 'any' },
@@ -97,16 +98,20 @@ function onSelection({ country }) {
     else if (!position.value.country) selectedCountry.value = null;
 }
 
+const values = computed(() => ({
+    ...Object.fromEntries([...fields, ...flags].map((key) => [key, form[key] === '' ? null : form[key]])),
+    labels: Object.fromEntries(Object.entries(labels).filter(([, value]) => value?.trim()).map(([key, value]) => [key, value.trim()])),
+    alternate_names: aliases.value.split('\n').map((value) => value.trim()).filter(Boolean),
+}));
+
 async function submit() {
     errors.value = {};
     notice.value = '';
-    if (!edit.value && props.kind !== 'country' && selectedCountry.value?.code !== position.value.country) {
+    if (!edit.value && props.kind !== 'country' && (!selectedCountry.value || selectedCountry.value.code !== position.value.country)) {
         notice.value = text('parentRequired');
         return;
     }
-    const payload = Object.fromEntries([...fields, ...flags].map((key) => [key, form[key] === '' ? null : form[key]]));
-    payload.labels = Object.fromEntries(Object.entries(labels).filter(([, value]) => value?.trim()).map(([key, value]) => [key, value.trim()]));
-    payload.alternate_names = aliases.value.split('\n').map((value) => value.trim()).filter(Boolean);
+    const payload = { ...values.value };
     if (edit.value) {
         delete payload.code;
         for (const key of [...fields, ...flags]) {
@@ -137,7 +142,8 @@ async function submit() {
 <template>
     <UiDrawer open :title="edit ? text('editTitle') : text('add', { kind: text(kind) })"
         :close-label="text('close')" :busy="busy" @close="emit('close')">
-        <UiForm class="space-y-4" @submit="submit">
+        <UiForm :validation-route="edit ? 'audience.admin.geography.update' : 'audience.admin.geography.store'"
+            :validation-route-params="{ kind: kindDefinition[kind].route }" :validation-values="values" class="space-y-4" @submit="submit">
             <UiBreadcrumbs :items="crumbs" :label="text('breadcrumb')" />
             <FormErrorSummary :errors="errors" :field-ids="{ country_id: 'geography-editor-country', region_id: 'geography-editor-region' }" focus-on-error />
             <FormField icon="location" v-if="!edit && kind !== 'country'" id="geography-editor-country" :label="text('location')" :loading="busy"
@@ -148,9 +154,9 @@ async function submit() {
             </FormField>
             <div class="grid gap-3 sm:grid-cols-2">
                 <FormField v-for="key in fields" :key="key" :name="key" :loading="busy" :label="text(descriptors[key].labelKey)"
-                    :error="errors[key]" :required="descriptors[key].required" :readonly="edit && key === 'code'">
+                    :error="errors[key]" :required="descriptors[key].required && (!edit || form[key] !== initial[key])" :readonly="edit && key === 'code'">
                     <FormInput v-model.trim="form[key]" :type="descriptors[key].type" :maxlength="descriptors[key].maxlength"
-                        :min="descriptors[key].min" :max="descriptors[key].max" :step="descriptors[key].step" />
+                        :pattern="descriptors[key].pattern" :min="descriptors[key].min" :max="descriptors[key].max" :step="descriptors[key].step" />
                 </FormField>
             </div>
             <div class="flex flex-col gap-2">
@@ -164,7 +170,7 @@ async function submit() {
                     <FormField v-for="language in translationLocales" :key="language"
                         :name="`labels.${language}`" :loading="busy" :label="languageName(language)" :error="errors[`labels.${language}`]">
                         <template #label><UiFlagLabel :locale="language" :label="languageName(language)" /></template>
-                        <FormInput v-model.trim="labels[language]" maxlength="150" />
+                        <FormInput v-model.trim="labels[language]" maxlength="255" />
                     </FormField>
                 </div>
             </details>

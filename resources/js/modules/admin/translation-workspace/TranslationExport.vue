@@ -64,11 +64,11 @@ onScopeDispose(() => cancellation.abort());
   <UiModal open :busy="busy" :title="t('admin.translations.export')" @close="$emit('close')">
     <div class="space-y-4">
       <p class="text-sm text-secondary"><UiFlagLabel :locale="locale"><bdi>{{ locale }}</bdi></UiFlagLabel></p>
-      <UiForm class="space-y-4" @submit="run">
-        <FormField icon="file" id="translation-export-format" :label="t('admin.translations.fileFormat')" :disabled="busy">
+      <UiForm :validation-route="format === jsonFormat ? 'audience.admin.translation-workspace.export' : 'audience.admin.translation-workspace.exchange.export'" class="space-y-4" @submit="run">
+        <FormField name="format" icon="file" id="translation-export-format" :label="t('admin.translations.fileFormat')" :disabled="busy">
           <FormSelect :model-value="format" :options="formatOptions" @update:model-value="changeFormat" />
         </FormField>
-        <FormField icon="category" v-if="format !== jsonFormat" id="translation-export-group" :label="t('admin.translations.group')" :disabled="busy">
+        <FormField name="group" icon="category" v-if="format !== jsonFormat" id="translation-export-group" :label="t('admin.translations.group')" :disabled="busy">
           <FormSelect v-model="group" :options="groupOptions" />
         </FormField>
         <UiAlert v-if="failure" variant="danger" :message="failure" announce />

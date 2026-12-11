@@ -107,24 +107,27 @@ function requestKey(form: FormData) {
     return attempt.key;
 }
 
+const plainLetter = computed(() => richTextPlain(letter.value).trim());
+const applicationIssues = computed<Record<string, string>>(() => {
+    const issues: Record<string, string> = {};
+    if ((requireResume.value && !selectedResume.value && !(allowUpload.value && resumeFile.value)) || (version.value && !selectedResume.value)) {
+        const message = t(allowUpload.value ? 'jobs.detail.resumeMissing' : 'jobs.application.chooseSavedResume');
+        if (resumes.value.length) issues.resume_version_id = message;
+        if (showUpload.value) issues.resume_file = message;
+        if (!resumes.value.length && !showUpload.value) issues.resume = message;
+    }
+    if (requireLetter.value && !plainLetter.value) issues.cover_letter = t('jobs.application.letterRequired');
+    if (Array.from(plainLetter.value).length > MAX_LETTER_LENGTH) issues.cover_letter = t('jobs.application.letterLimit');
+    if (!confirmed.value) issues.confirmation = t('jobs.application.confirmationRequired');
+    return issues;
+});
+
 async function submit() {
     if (busy.value) return;
-    errors.value = {};
+    errors.value = Object.fromEntries(Object.entries(applicationIssues.value).map(([field, message]) => [field, [message]]));
     failure.value = '';
-    const plainLetter = richTextPlain(letter.value).trim();
-    const validation: Record<string, string[]> = {};
+    if (Object.keys(errors.value).length) return;
     const upload = allowUpload.value ? resumeFile.value : null;
-    if ((requireResume.value && !selectedResume.value && !upload) || (version.value && !selectedResume.value)) {
-        validation.resume = [t(allowUpload.value ? 'jobs.detail.resumeMissing' : 'jobs.application.chooseSavedResume')];
-    }
-    if (requireLetter.value && !plainLetter) validation.cover_letter = [t('jobs.application.letterRequired')];
-    if (Array.from(plainLetter).length > MAX_LETTER_LENGTH) validation.cover_letter = [t('jobs.application.letterLimit')];
-    if (!confirmed.value) validation.confirmation = [t('jobs.application.confirmationRequired')];
-    if (Object.keys(validation).length) {
-        errors.value = validation;
-        return;
-    }
-
     const form = new FormData();
     form.append('job_id', String(props.job.id));
     form.append('confirmation', '1');
@@ -134,8 +137,8 @@ async function submit() {
     } else if (upload) {
         form.append('resume_file', upload);
     }
-    if (plainLetter) {
-        form.append('cover_letter', plainLetter);
+    if (plainLetter.value) {
+        form.append('cover_letter', plainLetter.value);
         if (typeof letter.value === 'object') form.append('cover_letter_document', JSON.stringify(letter.value));
     }
     if (props.job.screening_key) form.append('screening_key', props.job.screening_key);
@@ -176,7 +179,7 @@ async function submit() {
 
 <template>
     <UiModal v-model:open="open" :title="t('jobs.application.dialogTitle')" :close-label="t('common.ui.close')" :busy="busy" size="lg">
-        <UiForm class="grid gap-5" data-test="apply-form" @submit="submit">
+        <UiForm validation-route="audience.candidate.apply" :validation-issues="applicationIssues" class="grid gap-5" data-test="apply-form" @submit="submit">
             <section class="grid gap-2 rounded-md border border-subtle bg-canvas p-4 text-sm">
                 <h3 data-autofocus tabindex="-1" class="wrap-anywhere font-semibold">
                     {{ job.title }} · {{ job.company?.name }}

@@ -986,7 +986,7 @@
   {
     "path": "resources/js/components/ui/UiLink.vue",
     "kind": "Общий",
-    "typed": false,
+    "typed": true,
     "routes": []
   },
   {

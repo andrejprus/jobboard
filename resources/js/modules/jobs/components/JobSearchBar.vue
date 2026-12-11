@@ -8,7 +8,7 @@ import FormSearchInput from '@/components/forms/FormSearchInput.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
 
-const props = withDefaults(defineProps<{ keyword: string; errors?: string[]; debounce?: number; pending?: boolean }>(), { debounce: searchDebounceMs });
+const props = withDefaults(defineProps<{ validationRoute?: string; keyword: string; errors?: string[]; debounce?: number; pending?: boolean }>(), { debounce: searchDebounceMs });
 const emit = defineEmits<{ search: [keyword: string]; draft: [keyword: string] }>();
 const keyword = ref(props.keyword);
 const { text: t } = useLanguageStore();
@@ -36,8 +36,8 @@ onScopeDispose(() => clearTimeout(timer));
 </script>
 
 <template>
-    <UiForm class="job-search-bar min-w-0" role="search" :aria-label="t('jobs.search.title')" @submit="submit">
-        <FormField icon="search" id="search" :label="t('home.search.keyword')" :error="keyword === props.keyword ? errors : undefined">
+    <UiForm :validation-route="validationRoute ?? 'legacy.jobs.index'" class="job-search-bar min-w-0" role="search" :aria-label="t('jobs.search.title')" @submit="submit">
+        <FormField icon="search" id="search" name="q" :label="t('home.search.keyword')" :error="keyword === props.keyword ? errors : undefined">
             <FormSearchActions>
                 <FormSearchInput :model-value="keyword" maxlength="150" :pending="pending" :placeholder="t('home.search.keywordPrompt')"
                     class="min-h-12" @update:model-value="input" @clear="submit" />

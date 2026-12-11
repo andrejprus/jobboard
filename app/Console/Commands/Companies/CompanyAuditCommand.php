@@ -31,7 +31,7 @@ final class CompanyAuditCommand extends Command
             'name' => $route->getName(), 'uri' => $route->uri(), 'methods' => $route->methods(),
         ])->values()->all();
         $result = match ($part) {
-            'validate' => $audit->validate(),
+            'validate' => $audit->issues(),
             'fields' => $audit->fields(),
             'coverage' => $audit->coverage(),
             'relationships' => $audit->relationships(),
@@ -41,7 +41,7 @@ final class CompanyAuditCommand extends Command
             'documents' => $audit->documents(),
             'duplicates' => $audit->duplicates(),
             default => [
-                'coverage' => $audit->coverage(), 'issues' => $audit->validate(), 'translations' => $audit->translations(),
+                'coverage' => $audit->coverage(), 'issues' => $audit->issues(), 'translations' => $audit->translations(),
                 'media' => $audit->media(), 'documents' => $audit->documents(), 'routes' => $routes(),
                 'filters' => array_keys(app(PublicCompanyPageRequest::class)->rules()),
                 ...($part === 'report' ? ['fields' => $audit->fields()] : []),

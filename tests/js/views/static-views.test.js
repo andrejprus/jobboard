@@ -32,13 +32,12 @@ describe('ContactView', () => {
         await wrapper.find('#contact-message').setValue('Hello there');
         await wrapper.find('input[type="checkbox"][name="privacy_accepted"]').setValue(true);
         await wrapper.find('form').trigger('submit');
-
-        expect(api.post).toHaveBeenCalledWith('/v1/public/contact', {
+        await vi.waitFor(() => expect(api.post).toHaveBeenCalledWith('/v1/public/contact', {
             form_version: 2, name: 'Sam', email: 'sam@example.com', message: 'Hello there',
             category: 'general', subject: 'Question about Portal Fixture', privacy_accepted: true, contact_website: '',
         }, {
             signal: expect.any(AbortSignal),
-        });
+        }));
         expect(wrapper.find('form').attributes('aria-busy')).toBe('true');
         expect(wrapper.text()).not.toContain('Thank you');
         pending.resolve({ data: { data: { received: true } }, status: 201 });

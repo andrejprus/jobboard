@@ -157,8 +157,8 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
       </UiButton>
     </template>
   </PageHeader>
-  <UiForm class="workspace-panel mb-4 grid gap-3 items-start sm:grid-cols-2 xl:grid-cols-4" @submit="apply">
-    <FormField icon="search" id="job-management-search" :label="t('common.fields.search')" class="xl:col-span-2">
+  <UiForm validation-route="audience.employer.jobs.index" class="workspace-panel mb-4 grid gap-3 items-start sm:grid-cols-2 xl:grid-cols-4" @submit="apply">
+    <FormField name="search" icon="search" id="job-management-search" :label="t('common.fields.search')" class="xl:col-span-2">
       <FormSearchActions>
         <FormSearchInput v-model="current.search" :maxlength="150" />
         <template #actions>
@@ -167,10 +167,10 @@ const salary = (row) => formatJobSalary(row.salary, row.salary_range, row.curren
         </template>
       </FormSearchActions>
     </FormField>
-    <FormField icon="verification" id="job-management-status" :label="t('common.ui.status')">
+    <FormField name="lifecycle" icon="verification" id="job-management-status" :label="t('common.ui.status')">
       <FormSelect v-model="current.lifecycle" :options="[{ value: '', label: t('common.ui.all-statuses') }, ...jobLifecycleStates.map((value) => ({ value, label: lifecycleLabel(value) }))]" />
     </FormField>
-    <FormField icon="statistics" id="job-management-priority" :label="t('common.ui.priority')">
+    <FormField name="priority" icon="statistics" id="job-management-priority" :label="t('common.ui.priority')">
       <FormSelect v-model="current.priority" :options="[{ value: '', label: t('jobs.ui.any') }, ...jobPriorities.map((value) => ({ value, label: humanize(value) }))]" />
     </FormField>
   </UiForm>

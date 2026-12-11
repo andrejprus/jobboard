@@ -110,7 +110,7 @@ const priorityOptions = computed(() => Object.values(TaskPriority).map(value => 
       </UiDataTable>
     </div>
 
-    <UiForm v-if="!error" :class="panel" class="space-y-3" @submit="save">
+    <UiForm :validation-route="editing ? 'audience.employer.tasks.update' : 'audience.employer.tasks.store'" :validation-values="form" v-if="!error" :class="panel" class="space-y-3" @submit="save">
       <FormErrorSummary :errors="errors" focus-on-error />
       <UiHeading as="h2" class="font-semibold">{{ editing ? uiText('employer.ui.edit-task') : uiText('employer.ui.new-task') }}</UiHeading>
       <FormField :label="uiText('common.ui.title')" required name="title" :error="validation.messages('title')" :loading="saving">

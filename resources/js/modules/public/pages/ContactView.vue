@@ -104,7 +104,7 @@ async function startAgain() {
             <UiAlert variant="success" :message="t('public.contact.submitted')" announce />
             <UiButton icon="send" ref="sentAction" variant="secondary" @click="startAgain">{{ t('public.ui.send-another-message') }}</UiButton>
           </div>
-          <UiForm v-else :ref="el => { formElement = el && '$el' in el ? el.$el : null }" class="space-y-5" :aria-busy="busy || undefined" @submit="submit">
+          <UiForm validation-route="audience.public.contact.store" :validation-values="{ ...form, form_version: 2 }" v-else :ref="el => { formElement = el && '$el' in el ? el.$el : null }" class="space-y-5" :aria-busy="busy || undefined" @submit="submit">
             <div class="grid items-start gap-5 sm:grid-cols-2">
               <FormField icon="profile" id="contact-name" name="name" :label="t('common.ui.name')" :error="fields.name" :readonly="busy" required>
                 <FormInput v-model.trim="form.name" autocomplete="name" maxlength="150" />

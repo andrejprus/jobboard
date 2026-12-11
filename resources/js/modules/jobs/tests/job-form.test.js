@@ -100,6 +100,19 @@ describe('structured vacancy editor', () => {
         expect(wrapper.get('#job-form-company_id').element.value).toBe('8');
     });
 
+    it('validates an edited title before advancing while leaving untouched fields quiet', async () => {
+        await render('/employer/jobs/new');
+        const title = wrapper.get('#job-form-title');
+        expect(title.attributes('aria-invalid')).not.toBe('true');
+        await title.setValue('ab');
+        expect(title.attributes('aria-invalid')).toBe('true');
+        expect(wrapper.get('#job-form-category_id').attributes('aria-invalid')).not.toBe('true');
+        await title.setValue('Engineer');
+        expect(title.attributes('aria-invalid')).not.toBe('true');
+        await title.setValue('');
+        expect(title.attributes('aria-invalid')).toBe('true');
+    });
+
     it('reports the description step bounds without dropping the entered text', () => {
         const form = {
             ...defaults(), summary: 'š'.repeat(501),

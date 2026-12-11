@@ -7,8 +7,8 @@ use App\Enums\Companies\CompanyDocumentVisibility;
 use App\Http\Requests\Recruitment\CompanyRecruitmentRequest;
 use App\Models\Localization\ManagedLocale;
 use App\Services\CompanyTeams\CompanyAccess;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
+use SanderMuller\FluentValidation\FluentRule;
 
 final class SaveCompanyDocumentRequest extends CompanyRecruitmentRequest
 {
@@ -22,12 +22,22 @@ final class SaveCompanyDocumentRequest extends CompanyRecruitmentRequest
         }
 
         return [
-            'title' => ['required', 'string', 'max:200'],
-            'type' => ['required', Rule::enum(CompanyDocumentType::class)],
-            'visibility' => ['required', Rule::enum(CompanyDocumentVisibility::class)],
+            'title' => FluentRule::string()
+                ->required()
+                ->max(200),
+            'type' => FluentRule::field()
+                ->required()
+                ->enum(CompanyDocumentType::class),
+            'visibility' => FluentRule::field()
+                ->required()
+                ->enum(CompanyDocumentVisibility::class),
             'file' => [$this->isMethod('POST') ? 'required' : 'prohibited', 'file', 'mimes:pdf,docx', 'extensions:pdf,docx', 'max:15360'],
-            'translations' => ['sometimes', 'array:'.implode(',', $locales)],
-            'translations.*' => ['nullable', 'string', 'max:200'],
+            'translations' => FluentRule::field()
+                ->sometimes()
+                ->rule('array:'.implode(',', $locales)),
+            'translations.*' => FluentRule::string()
+                ->nullable()
+                ->max(200),
         ];
     }
 

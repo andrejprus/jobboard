@@ -125,7 +125,7 @@ async function request(kind) {
     <StateBlock v-if="settings.busy.value" state="loading" />
     <StateBlock v-else-if="settings.error.value" state="error" :message="settings.error.value" :action-label="uiText('jobs.search.retry')" @action="settings.refresh()" />
     <section v-else :class="card" class="mb-5">
-        <UiForm class="space-y-4" @submit="save">
+        <UiForm validation-route="audience.candidate.privacy.update" class="space-y-4" @submit="save">
             <FormField id="profile-audience" name="profile_audience" :label="uiText('settings.ui.profile-audience')"
                 :description="uiText('settings.privacy.profileLimit')" :error="changes.errors.value.profile_audience">
                 <FormSelect v-model="form.profile_audience" :options="audiences" />
@@ -182,7 +182,7 @@ async function request(kind) {
             <p class="text-sm text-secondary">{{ uiText('settings.privacy.previousSharing') }}</p>
             <p v-if="changes.issue.value" role="alert" class="text-sm text-danger">{{ changes.issue.value }}</p>
             <p v-if="changes.notice.value" role="status" class="text-sm text-success">{{ changes.notice.value }}</p>
-            <UiButton :class="primary" :disabled="changes.saving.value"><UiIcon name="save" size="inline" /> {{ uiText('settings.ui.save-privacy-settings') }}</UiButton>
+            <UiButton type="submit" :class="primary" :disabled="changes.saving.value"><UiIcon name="save" size="inline" /> {{ uiText('settings.ui.save-privacy-settings') }}</UiButton>
         </UiForm>
     </section>
 

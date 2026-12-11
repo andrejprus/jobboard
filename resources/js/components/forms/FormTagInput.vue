@@ -88,7 +88,7 @@ function onKeydown(event) {
     <div class="form-stack">
         <InputGroup :icon="icon ?? 'category'">
             <input ref="input" v-model="draft" v-bind="{ ...$attrs, ...control.attributes($attrs, { errorId: error ? `${id}-tag-error` : undefined }) }"
-                :name="undefined" :required="false" :aria-required="required || undefined"
+                :name="undefined" data-tag-input :data-validation-field="name" :required="false" :aria-required="required || undefined"
                 type="text" class="form-control" @keydown="onKeydown" @input="issue = ''">
             <template v-if="!locked" #actions>
                 <InputActionButton v-if="clearable && (draft || (model.length && !required))" action="clear"

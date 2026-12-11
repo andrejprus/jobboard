@@ -96,7 +96,9 @@ final class TranslationAuditTest extends TestCase
             'jobs.search.total' => 'vue_message',
             self::KEY => 'plain_text',
         ] as $key => $format) {
-            $row = $this->getJson(self::API.'?locale=en&q='.rawurlencode($key))->assertOk()->json('data.0');
+            $matches = $this->getJson(self::API.'?locale=en&q='.rawurlencode($key))->assertOk()->json('data');
+            $row = collect($matches)->firstWhere('key', $key);
+            $this->assertNotNull($row);
             $this->assertSame($format, $row['message_format']);
             $this->assertSame(hash('sha256', $row['source_text']), $row['source_hash']);
         }

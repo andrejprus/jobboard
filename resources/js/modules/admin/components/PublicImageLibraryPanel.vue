@@ -154,19 +154,19 @@ onMounted(load);
         </UiConfirmDialog>
         <UiModal :open="uploadOpen || selected !== null" :title="uploadOpen ? t('admin.avatar-media.upload') : t('media.attach')"
             :busy="busy" @close="uploadOpen = false; selected = null">
-            <UiForm class="space-y-4" @submit="submit">
+            <UiForm :validation-route="uploadOpen ? 'audience.admin.avatar-media.images.store' : 'audience.admin.avatar-media.images.assign'" class="space-y-4" @submit="submit">
                 <UiAlert v-if="error" variant="danger" :message="error" announce />
                 <template v-if="uploadOpen">
                     <FormField icon="document" :label="t('media.alt')"><FormInput v-model="alt" maxlength="180" /></FormField>
-                    <FormField icon="photo" :label="t('admin.avatar-media.image-file')" required>
+                    <FormField name="image" icon="photo" :label="t('admin.avatar-media.image-file')" required>
                         <FormImageUpload v-model="file" accept=".jpg,.jpeg,.png,.webp" :max-size="5 * 1024 * 1024" :disabled="busy" @ready="submit" />
                     </FormField>
                 </template>
                 <template v-else>
-                    <FormField icon="category" :label="t('media.category')" required>
+                    <FormField name="kind" icon="category" :label="t('media.category')" required>
                         <FormSelect v-model="kind" :options="[{ value: 'category', label: t('media.category') }, { value: 'city', label: t('media.city') }, { value: 'job', label: t('media.job') }]" />
                     </FormField>
-                    <FormField icon="statistics" :label="t('media.targetId')" required><FormInput v-model="targetId" type="number" min="1" /></FormField>
+                    <FormField name="target_id" icon="statistics" :label="t('media.targetId')" required><FormInput v-model="targetId" type="number" min="1" /></FormField>
                 </template>
                 <UiButton icon="attachment" v-if="!uploadOpen" type="submit" :loading="busy" :disabled="!targetId">
                     {{ t('media.attach') }}
@@ -174,10 +174,10 @@ onMounted(load);
             </UiForm>
         </UiModal>
         <UiModal :open="editing !== null" :title="t('common.ui.edit')" :busy="busy" @close="editing = null">
-            <UiForm class="space-y-4" @submit="saveMetadata">
+            <UiForm validation-route="audience.admin.avatar-media.images.update" class="space-y-4" @submit="saveMetadata">
                 <UiAlert v-if="error" variant="danger" :message="error" announce />
-                <FormField icon="edit" :label="t('common.recordName')" required><FormInput v-model="name" maxlength="150" required /></FormField>
-                <FormField icon="document" :label="t('media.altLanguage')" required>
+                <FormField name="name" icon="edit" :label="t('common.recordName')" required><FormInput v-model="name" maxlength="150" required /></FormField>
+                <FormField name="locale" icon="document" :label="t('media.altLanguage')" required>
                     <FormSelect :model-value="locale" flag-kind="language" :options="languageOptions"
                         @update:model-value="chooseLocale(String($event))" />
                 </FormField>

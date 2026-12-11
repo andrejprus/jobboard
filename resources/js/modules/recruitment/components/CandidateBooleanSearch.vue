@@ -23,7 +23,7 @@ function useExample() {
 
 <template>
   <div class="grid min-w-0 items-start gap-3 md:grid-cols-3">
-    <FormField icon="settings" id="candidate-search-mode" :label="t('candidate.search.modeLabel')" :error="modeError">
+    <FormField icon="settings" id="candidate-search-mode" name="search_mode" :label="t('candidate.search.modeLabel')" :error="modeError">
       <FormSelect v-model="mode" :options="modes" />
     </FormField>
     <div class="min-w-0 space-y-2 md:col-span-2">

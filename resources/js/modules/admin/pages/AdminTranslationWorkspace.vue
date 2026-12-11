@@ -334,23 +334,23 @@ async function openEnumEditor(key: string) {
       </UiCard>
 
       <UiCard as="section" :aria-label="t('admin.ui.catalog-filters')">
-        <UiForm class="space-y-3" @submit="filterSearch">
+        <UiForm validation-route="audience.admin.translation-workspace.index" class="space-y-3" @submit="filterSearch">
           <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <FormField icon="languages" id="translation-language" :label="t('candidate.settings.language')">
+            <FormField name="locale" icon="languages" id="translation-language" :label="t('candidate.settings.language')">
               <FormSelect v-model="locale" flag-kind="language" :options="options" />
             </FormField>
-            <FormField icon="link" id="translation-domain" :label="t('admin.translations.domainLabel')">
+            <FormField name="domain" icon="link" id="translation-domain" :label="t('admin.translations.domainLabel')">
               <FormSelect v-model="filters.domain" :options="domainOptions" />
             </FormField>
-            <FormField icon="category" id="translation-group" :label="t('admin.translations.group')">
+            <FormField name="group" icon="category" id="translation-group" :label="t('admin.translations.group')">
               <FormSelect v-model="filters.group" :options="groupOptions" />
             </FormField>
-            <FormField icon="verification" id="translation-status" :label="t('common.ui.status')">
+            <FormField name="status" icon="verification" id="translation-status" :label="t('common.ui.status')">
               <FormSelect v-model="filters.status" :options="statusOptions" />
             </FormField>
           </div>
           <div class="flex flex-wrap items-end gap-3">
-            <FormField icon="search" id="translation-search" class="min-w-0 flex-1" :label="t('admin.translations.search')">
+            <FormField name="q" icon="search" id="translation-search" class="min-w-0 flex-1" :label="t('admin.translations.search')">
               <FormSearchActions>
                 <FormSearchInput v-model="search" maxlength="160" />
                 <template #actions>

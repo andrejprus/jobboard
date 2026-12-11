@@ -122,7 +122,8 @@
             "@php vendor/bin/rector process --dry-run --no-progress-bar",
             "@php vendor/bin/phpstan analyse --no-progress --memory-limit=768M",
             "@php tools/validation/audit.php",
-            "node tools/testing/testing.mjs test --compact --filter=ValidationLocalizationTest"
+            "@php tools/validation/client-rules.php --check",
+            "node tools/testing/testing.mjs test --compact tests/Feature/Validation"
         ]
     },
     "extra": {

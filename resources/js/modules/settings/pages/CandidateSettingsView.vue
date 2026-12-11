@@ -43,14 +43,14 @@ const { text: uiText } = useLanguageStore();
     <StateBlock v-else-if="error" :state="errorState" :message="error" :action-label="uiText('jobs.search.retry')" @action="refresh()" />
     <div v-else-if="data" class="grid gap-4 lg:grid-cols-2">
         <NotificationSettings audience="candidate" />
-        <UiForm :class="card" class="space-y-4"
+        <UiForm validation-route="audience.candidate.profile.update" :class="card" class="space-y-4"
             @submit="saveLanguage">
             <UiHeading as="h2" class="font-semibold text-strong">{{ languages.text('candidate.settings.language') }}</UiHeading>
             <FormErrorSummary :errors="languageChange.errors.value" focus-on-error />
             <CandidateFields v-model="local" :fields="languageFields" :errors="languageChange.errors.value" :loading="languageChange.saving.value" />
             <p v-if="languageChange.issue.value" role="alert" class="text-sm text-danger">{{ languageChange.issue.value }}</p>
             <p v-if="languageChange.notice.value" role="status" class="text-sm text-success">{{ languageChange.notice.value }}</p>
-            <UiButton :class="primary" :disabled="languageChange.saving.value"><UiIcon name="save" size="inline" /> {{ languages.text('candidate.settings.saveLanguage') }}</UiButton>
+            <UiButton type="submit" :class="primary" :disabled="languageChange.saving.value"><UiIcon name="save" size="inline" /> {{ languages.text('candidate.settings.saveLanguage') }}</UiButton>
         </UiForm>
     </div>
 </template>

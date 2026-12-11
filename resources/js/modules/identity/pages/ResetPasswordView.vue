@@ -49,7 +49,7 @@ const { text: t } = useLanguageStore();
     <UiAlert v-else-if="!validToken" variant="danger" :message="t('auth.incompleteReset')" announce>
       <template #actions><UiButton icon="password" variant="secondary" size="sm" :to="{ name: 'forgot-password' }">{{ t('auth.newResetLink') }}</UiButton></template>
     </UiAlert>
-    <UiForm v-else class="space-y-4" :aria-busy="submitting || undefined" @submit="reset">
+    <UiForm validation-route="auth.password.update" :validation-values="{ ...form, token }" v-else class="space-y-4" :aria-busy="submitting || undefined" @submit="reset">
       <AuthFeedback />
       <FormField id="email" name="email" :label="t('common.email')" :error="auth.errors.email" required>
         <FormEmailInput v-model.trim="form.email" autocomplete="username" autocapitalize="none" autocorrect="off" :spellcheck="false" maxlength="255" />

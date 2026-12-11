@@ -53,11 +53,6 @@
                     "text": "Nuorodos į darbo kategorijas, darbus pagal vietovę ir kitas susijusias skiltis pateikiamos kaip mygtukai su piktogramomis. Juos galima atverti ir naujame skirtuke."
                 },
                 {
-                    "id": "jobs-directory-filter-accordions",
-                    "icon": "filters",
-                    "text": "Darbo skelbimų paieškos filtrai suskirstyti į išskleidžiamas grupes. Skelbimų kortelėse aiškiau matomi darbdavys, darbo vieta, darbo forma ir nurodytas atlygis. Telefone filtrus rasite paspaudę „Filtrai“."
-                },
-                {
                     "id": "full-width-search-panel",
                     "icon": "search",
                     "text": "Pradiniame puslapyje darbo paieškos skilties kraštai sulygiuoti su antrašte ir darbo pasiūlymų sąrašu. Tai galioja ir telefone."
@@ -81,6 +76,11 @@
                     "id": "shared-action-controls",
                     "icon": "forms",
                     "text": "Formų pateikimo, įrašų redagavimo ir pašalinimo mygtukai visoje svetainėje naudoja bendrus valdiklius. Veiksmą galima atpažinti ir iš jo ženklo."
+                },
+                {
+                    "id": "jobs-directory-filter-accordions",
+                    "icon": "filters",
+                    "text": "Darbo skelbimų paieškos filtrai suskirstyti į išskleidžiamas grupes. Skelbimų kortelėse aiškiau matomi darbdavys, darbo vieta, darbo forma ir nurodytas atlygis. Telefone filtrus rasite paspaudę „Filtrai“."
                 },
                 {
                     "id": "configured-portal-name",
@@ -234,6 +234,11 @@
                 }
             ],
             "maintenance": [
+                {
+                    "id": "live-field-guidance",
+                    "icon": "forms",
+                    "text": "Pildant formą patarimai rodomi pasirinkta svetainės kalba. Jei laukelyje reikia ką nors pataisyti, iškart pamatysite ką. Pataisius reikšmę pranešimas išnyks dar prieš siunčiant formą."
+                },
                 {
                     "id": "production-database-and-catalog-refresh",
                     "icon": "database",

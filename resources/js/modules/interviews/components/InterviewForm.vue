@@ -128,7 +128,7 @@ function save() {
 </script>
 
 <template>
-  <UiForm class="min-w-0 space-y-4" @submit="save">
+  <UiForm :validation-route="interview ? 'audience.employer.interviews.update' : 'audience.employer.interviews.store'" :validation-values="form" class="min-w-0 space-y-4" @submit="save">
     <UiHeading as="h2" class="font-semibold">{{ t(interview ? 'employer.ui.reschedule-interview' : 'employer.ui.invite-to-interview') }}</UiHeading>
     <FormErrorSummary :errors="errors" focus-on-error />
     <FormField id="interview-application" name="application_id" :loading="saving" :label="t('common.ui.application')" :error="fieldError('application_id')" required>
@@ -154,10 +154,10 @@ function save() {
         <FormInput v-model="form.ends_at" type="datetime-local" />
       </FormField>
     </div>
-    <FormField icon="link" v-if="form.interview_type === InterviewType.Online" id="interview-url" :label="t('interviews.form.meetingUrl')" :error="fieldError('meeting_url')" required>
+    <FormField name="meeting_url" icon="link" v-if="form.interview_type === InterviewType.Online" id="interview-url" :label="t('interviews.form.meetingUrl')" :error="fieldError('meeting_url')" required>
       <FormInput v-model.trim="form.meeting_url" type="url" :maxlength="500" />
     </FormField>
-    <FormField icon="location" v-if="form.interview_type === InterviewType.Onsite" id="interview-address" :label="t('common.ui.location')" :error="fieldError('location')" required>
+    <FormField name="location" icon="location" v-if="form.interview_type === InterviewType.Onsite" id="interview-address" :label="t('common.ui.location')" :error="fieldError('location')" required>
       <FormInput v-model.trim="form.location" :maxlength="500" />
     </FormField>
     <FormField icon="messages" id="interview-contact" name="contact" :loading="saving" :label="t('employer.ui.candidate-contact-person')" :error="fieldError('contact')">

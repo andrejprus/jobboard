@@ -13,6 +13,7 @@ import { attachmentAccept, fileSize, messageBodyLength, messageBodyLimit, upload
 
 const props = defineProps({
     draft: { type: Object, required: true },
+    validationRoute: String,
     enabled: Boolean,
     unavailable: Boolean,
     legacy: Boolean,
@@ -83,7 +84,7 @@ function removeFile(index) {
             {{ blockedByMe ? uiText('messages.ui.you-blocked-this-contact') : uiText('messages.thread.composerUnavailable') }}
         </p>
         <p v-if="draft.error" class="mb-2 text-sm text-danger" role="alert">{{ draft.error }}</p>
-        <UiForm class="space-y-2" data-test="chat-composer" @submit="actionable && emit('send')">
+        <UiForm :validation-route="validationRoute" :validation-values="{ [bodyField]: draft.body, attachments: draft.files }" class="space-y-2" data-test="chat-composer" @submit="actionable && emit('send')">
             <FormErrorSummary :errors="draft.errors" focus-on-error />
             <FormField icon="messages" id="chat-message-body" :name="bodyField" :label="uiText('editor.notificationMessage')"
                 :loading="uploading" :disabled="!enabled" :error="bodyErrors">

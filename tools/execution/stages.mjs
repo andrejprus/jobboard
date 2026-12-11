@@ -21,7 +21,7 @@ export const stages = {
         ['python3', 'tools/geography/verify.py'], browser('geography', 'public-job-discovery'),
     ]),
     backend: stage([[php, 'tools/architecture/backend.php'], [php, 'tools/architecture/modules.php']], [feature('Architecture', 'HttpValidation', 'ApiResources')]),
-    validation: stage([[php, 'tools/validation/audit.php'], feature('Validation', 'HttpValidation')], gates.validation),
+    validation: stage([[php, 'tools/validation/audit.php'], [php, 'tools/validation/client-rules.php', '--check'], feature('Validation', 'HttpValidation')], gates.validation),
     'validation-benchmark': stage([[php, 'tools/perf/validation.php']]),
     'candidate-headline-limit': stage([feature('Settings/CandidateHeadlineSettingTest.php')], [browser('system-data')]),
     'settings-revisions': stage([feature('Settings/PlatformSettingsRevisionTest.php')], [browser('system-data')]),

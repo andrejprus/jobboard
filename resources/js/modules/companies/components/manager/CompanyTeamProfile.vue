@@ -31,7 +31,7 @@ function save() {
     <UiCard variant="surface" class="ui-section-flow p-4" aria-labelledby="own-company-team-profile">
         <UiHeading as="h2" id="own-company-team-profile">{{ t('company.manager.ownTeamProfile') }}</UiHeading>
         <p class="text-sm text-secondary">{{ t('company.manager.publicContactConsent') }}</p>
-        <UiForm class="grid gap-3" @submit="save">
+        <UiForm validation-route="audience.employer.team.profile.update" class="grid gap-3" @submit="save">
             <fieldset :disabled="saving">
                 <CompanyManagerFields v-model="model" :fields="fields" :errors="errors" />
             </fieldset>

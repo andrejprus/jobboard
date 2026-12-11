@@ -2,7 +2,8 @@
 import UiButton from '@/components/ui/UiButton.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import { useLanguageStore } from '@/stores/language';
-import { computed, nextTick, ref, useId, watch } from 'vue';
+import { computed, inject, nextTick, ref, useId, watch } from 'vue';
+import { liveFormKey } from './liveValidation';
 import { validationControl, validationFieldId } from './validationErrors';
 import UiAlert from '@/components/feedback/UiAlert.vue';
 
@@ -15,23 +16,27 @@ const props = defineProps({
     onFieldFocus: Function,
 });
 
+const validation = inject(liveFormKey, null);
 const heading = ref(null);
 const id = useId();
 const { text: t } = useLanguageStore();
 const messages = computed(() => {
     if (Array.isArray(props.errors)) {
         return props.errors.map((entry) => typeof entry === 'string' ? { message: entry } : entry)
-            .filter((entry) => entry?.message).map((entry) => ({ ...entry, id: entry.id ?? validationFieldId(entry.field, props.fieldIds) }));
+            .filter((entry) => entry?.message && (entry.local || !validation?.stale(entry.field))).map((entry) => ({ ...entry, id: entry.id ?? validationFieldId(entry.field, props.fieldIds) }));
     }
 
-    return Object.entries(props.errors).flatMap(([field, value]) => (Array.isArray(value) ? value : [value])
+    return Object.entries(props.errors).filter(([field]) => !validation?.stale(field)).flatMap(([field, value]) => (Array.isArray(value) ? value : [value])
         .filter(Boolean).map((message) => ({ field, message, id: validationFieldId(field, props.fieldIds) })));
 });
 
-watch([messages, () => props.message], async () => {
+watch([() => props.focusOnError ? JSON.stringify(props.errors) : '', () => props.message], async () => {
     if (props.focusOnError && (messages.value.length || props.message)) {
         await nextTick();
-        (validationControl(scope(), messages.value) ?? heading.value)?.focus();
+        const container = scope();
+        const editing = container?.ownerDocument.activeElement;
+        if (validation?.editedSinceSubmission() && container?.contains(editing) && editing.matches('input, textarea, select, [contenteditable="true"]')) return;
+        (validationControl(container, messages.value) ?? heading.value)?.focus();
     }
 }, { immediate: true });
 

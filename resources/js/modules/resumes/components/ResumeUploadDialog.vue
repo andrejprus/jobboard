@@ -122,7 +122,7 @@ async function save() {
 
 <template>
     <UiModal open size="lg" :title="label" :busy="pending" @update:open="emit('close')">
-        <UiForm class="space-y-4" @submit="save">
+        <UiForm :validation-route="type === 'metadata' ? 'audience.candidate.resumes.update' : type === 'version' ? 'audience.candidate.resumes.versions.store' : 'audience.candidate.resumes.store'" class="space-y-4" @submit="save">
             <FormErrorSummary :errors="errors" :field-ids="fieldIds" focus-on-error />
             <template v-if="type !== 'version'">
                 <div class="grid gap-4 sm:grid-cols-2">

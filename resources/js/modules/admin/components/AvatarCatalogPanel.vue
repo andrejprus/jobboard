@@ -110,8 +110,8 @@ onMounted(assets.load);
 <template>
   <div class="space-y-4">
     <div class="flex flex-wrap items-end justify-between gap-3">
-      <UiForm class="flex min-w-0 flex-wrap items-start gap-3" @submit="applyFilters">
-        <FormField icon="photo" class="min-w-0 flex-1 basis-56" :label="t('admin.avatar-media.search-images')">
+      <UiForm validation-route="audience.admin.avatar-media.index" class="flex min-w-0 flex-wrap items-start gap-3" @submit="applyFilters">
+        <FormField name="q" icon="photo" class="min-w-0 flex-1 basis-56" :label="t('admin.avatar-media.search-images')">
           <FormSearchActions>
             <FormSearchInput v-model="search" maxlength="120" />
             <template #actions>
@@ -119,7 +119,7 @@ onMounted(assets.load);
             </template>
           </FormSearchActions>
         </FormField>
-        <FormField icon="photo" class="min-w-0 flex-1 basis-36" :label="t('admin.avatar-media.usage')">
+        <FormField name="usage" icon="photo" class="min-w-0 flex-1 basis-36" :label="t('admin.avatar-media.usage')">
           <FormSelect v-model="usage" @change="applyFilters">
             <template #options>
               <option value="">{{ t('admin.avatar-media.all-images') }}</option>

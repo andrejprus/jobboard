@@ -95,8 +95,8 @@ function removeMember(candidate) {
   <OperationNotice :notice="notice" :problem="problem" />
   <div class="grid min-w-0 items-start gap-4" :class="{ 'lg:grid-cols-3': selectedList }">
     <section :class="panel" class="min-w-0">
-      <UiForm class="grid gap-3 border-b border-subtle pb-4" @submit="create">
-        <FormField icon="profile" id="candidate-list-name" :label="t('candidate.search.listName')" :error="errors.name">
+      <UiForm validation-route="audience.employer.candidate-lists.store" class="grid gap-3 border-b border-subtle pb-4" @submit="create">
+        <FormField name="name" icon="profile" id="candidate-list-name" :label="t('candidate.search.listName')" :error="errors.name">
           <FormInput v-model.trim="name" maxlength="150" required />
         </FormField>
         <UiButton icon="add" type="submit" class="justify-self-start" :loading="saving" :loading-label="t('common.ui.loading')">{{ t('candidate.search.createList') }}</UiButton>

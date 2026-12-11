@@ -12,7 +12,7 @@ final class CompanyQualityController
         return new CompanyQualityResource([
             'checked_at' => now()->toIso8601String(),
             'coverage' => $audit->coverage(),
-            'issues' => $audit->validate(),
+            'issues' => $audit->issues(),
         ]);
     }
 }

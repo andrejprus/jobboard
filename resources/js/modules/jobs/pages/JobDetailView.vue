@@ -111,7 +111,7 @@ function saveDetails() {
         </section>
 
         <div v-if="actions.length || details" class="space-y-5">
-          <UiForm v-if="actions.length" :class="panel" class="space-y-3" @submit="lifecycle">
+          <UiForm validation-route="audience.employer.jobs.action" v-if="actions.length" :class="panel" class="space-y-3" @submit="lifecycle">
             <UiHeading as="h2" class="font-semibold">{{ t('jobs.lifecycle.title') }}</UiHeading>
             <FormErrorSummary :errors="lifecycleErrors" focus-on-error />
             <FormField name="action" :label="t('common.ui.action')" :loading="saving" :error="errors.action" required>
@@ -124,7 +124,7 @@ function saveDetails() {
             <UiButton type="submit" :class="primaryButton" :disabled="saving || !canRunAction"><UiIcon name="confirm" size="inline" /> {{ t('common.ui.apply-action') }}</UiButton>
           </UiForm>
 
-          <UiForm v-if="details" :class="panel" class="space-y-3" @submit="saveDetails">
+          <UiForm validation-route="audience.employer.jobs.recruitment.update" v-if="details" :class="panel" class="space-y-3" @submit="saveDetails">
             <UiHeading as="h2" class="font-semibold">{{ t('employer.ui.recruitment-targets') }}</UiHeading>
             <p v-if="details.remaining !== null" class="text-sm text-secondary">{{ t('employer.ui.value1-open-positions', undefined, { value1: (details.remaining) }) }}</p>
             <FormErrorSummary :errors="recruitmentErrors" focus-on-error />

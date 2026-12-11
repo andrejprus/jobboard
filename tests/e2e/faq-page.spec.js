@@ -13,9 +13,13 @@ test('FAQ has a dedicated localized page reached from the footer and old links',
     await expect(main.getByRole('heading', { level: 1, name: 'Frequently asked questions' })).toBeVisible();
     await expect(main.locator('.ui-accordion-trigger')).toHaveCount(30);
     const question = main.getByRole('button', { name: 'Can I browse without an account?' });
+    await expect(question).toHaveCSS('text-align', 'start');
+    await expect(question.locator('.faq-accordion__title')).toHaveCSS('text-align', 'start');
     await question.press('Enter');
     await expect(question).toHaveAttribute('aria-expanded', 'true');
-    await expect(main.getByText('Public vacancies and company pages are available without signing in.')).toBeVisible();
+    const answer = main.getByText('Public vacancies and company pages are available without signing in.');
+    await expect(answer).toBeVisible();
+    await expect(answer).toHaveCSS('text-align', 'start');
     const audit = await new AxeBuilder({ page }).include('main')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(audit.violations).toEqual([]);

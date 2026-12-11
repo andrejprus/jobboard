@@ -110,7 +110,7 @@ onScopeDispose(() => cancellation.abort());
         <UiAlert v-if="!settings.storage_ready" variant="warning" :message="t('admin.translations.providerUnavailable')" />
         <UiAlert v-if="failure" variant="danger" :message="failure" announce />
         <UiAlert v-if="notice" variant="success" :message="notice" announce />
-        <UiForm v-if="settings.storage_ready" id="translation-provider-form" class="space-y-4" @submit="save">
+        <UiForm validation-route="audience.admin.translation-workspace.provider-settings.deepl.update" v-if="settings.storage_ready" id="translation-provider-form" class="space-y-4" @submit="save">
           <FormErrorSummary :errors="errors" focus-on-error />
           <FormCheckbox icon="languages" id="translation-provider-enabled" v-model="enabled" :disabled="busy" :label="t('admin.translations.providerEnable')" />
           <FormField id="translation-provider-key" name="password" :disabled="busy" :error="errors.password"

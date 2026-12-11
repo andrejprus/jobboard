@@ -100,7 +100,7 @@ const { text: uiText } = useLanguageStore();
           </li>
         </ul>
         <UiPagination class="mt-4" :page="meta.current_page ?? page" :last-page="meta.last_page" size="md" compact @update:page="page = $event" />
-        <UiForm class="space-y-2 border-t border-subtle pt-4" @submit="create">
+        <UiForm validation-route="audience.employer.talent-pool.store" :validation-values="listDraft" class="space-y-2 border-t border-subtle pt-4" @submit="create">
           <FormErrorSummary :errors="validation.pick('name', 'category')" focus-on-error />
           <UiHeading as="h3" class="text-card-title">{{ uiText('employer.ui.create-a-list') }}</UiHeading>
           <FormField :label="uiText('candidate.search.listName')" required name="name" :error="validation.messages('name')">
@@ -137,7 +137,7 @@ const { text: uiText } = useLanguageStore();
           </section>
         </WorkspaceStatus>
 
-        <UiForm :class="panel" class="space-y-3" @submit="add">
+        <UiForm validation-route="audience.employer.talent-pool.entries.save" :class="panel" class="space-y-3" @submit="add">
           <FormErrorSummary :errors="validation.pick('application_id', 'tags', 'note_document', 'note', 'retain_until', 'remind_at')" focus-on-error />
           <UiHeading as="h2" class="font-semibold">{{ uiText('employer.ui.save-an-applicant') }}</UiHeading>
           <FormField :label="uiText('common.ui.application')" required name="application_id" :error="validation.messages('application_id')">

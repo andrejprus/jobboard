@@ -79,14 +79,14 @@ onMounted(() => document.getElementById('faq-title')?.focus({ preventScroll: tru
     </div>
 
     <div class="grid items-start gap-5 lg:grid-cols-3 lg:gap-6">
-      <UiCard variant="surface" class="grid min-w-0 gap-4 p-4 sm:p-5 lg:col-span-2" aria-labelledby="faq-questions">
+      <UiCard variant="surface" class="faq-copy grid min-w-0 gap-4 p-4 sm:p-5 lg:col-span-2" aria-labelledby="faq-questions">
         <UiHeading as="h2" id="faq-questions" class="sr-only">{{ t('public.faq.questions') }}</UiHeading>
         <FormField icon="search" v-if="questions?.length" id="faq-query" :label="t('public.faq.search')">
           <FormSearchInput v-model="query" />
         </FormField>
-        <UiAccordion v-if="matches?.length" v-model="expanded" :items="matches" :lang="entry?.locale" multiple class="whitespace-pre-line wrap-anywhere">
+        <UiAccordion v-if="matches?.length" v-model="expanded" :items="matches" :lang="entry?.locale" multiple class="faq-accordion whitespace-pre-line wrap-anywhere">
           <template #title="{ item }">
-            <span class="min-w-0 wrap-anywhere">{{ (item as AccordionQuestion).label }}</span>
+            <span class="faq-accordion__title wrap-anywhere">{{ (item as AccordionQuestion).label }}</span>
             <UiIcon name="expand" size="navigation" class="self-start text-primary" :class="{ 'rotate-180': expanded.includes((item as AccordionQuestion).id) }" />
           </template>
         </UiAccordion>

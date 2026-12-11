@@ -177,7 +177,7 @@ onMounted(languages.load);
       <template #cell-edit="{ row }"><UiButton icon="settings" :disabled="busy" type="button" variant="secondary" size="sm" @click="edit(row)">{{ uiText('admin.ui.manage') }}</UiButton></template>
     </UiDataTable>
     <UiCard variant="surface" as="div" v-if="selected" class="space-y-5 p-5">
-      <UiForm class="space-y-4" @submit="saveLanguage">
+      <UiForm validation-route="audience.admin.languages.update" class="space-y-4" @submit="saveLanguage">
         <FormErrorSummary :errors="languageErrors" focus-on-error />
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <FormField icon="languages" name="code" :label="uiText('admin.ui.locale')" :error="languageErrors.code" :loading="busy" required><FormInput v-model.trim="model.code" :disabled="!newLanguage" maxlength="42" dir="ltr" spellcheck="false"><template #prefix><UiCountryFlag :locale="model.code" /></template></FormInput></FormField>
@@ -211,10 +211,10 @@ onMounted(languages.load);
         <UiButton icon="save" :disabled="busy" type="submit" variant="secondary">{{ uiText('candidate.settings.saveLanguage') }}</UiButton>
       </UiForm>
       <StateBlock v-if="canImportLegacy && busy && !translation && !newLanguage" state="loading" />
-      <UiForm v-if="translation" class="space-y-3 border-t border-subtle pt-4 text-sm" @submit="importTranslations">
+      <UiForm validation-route="audience.admin.translations.import" v-if="translation" class="space-y-3 border-t border-subtle pt-4 text-sm" @submit="importTranslations">
         <FormErrorSummary :errors="importErrors" focus-on-error />
         <div class="flex flex-wrap items-end gap-3">
-          <FormField icon="history" :label="uiText('offers.version')">
+          <FormField name="version" icon="history" :label="uiText('offers.version')">
             <FormSelect :model-value="translation.version" :disabled="busy" @change="readVersion(Number($event.target.value))">
               <template #options>
                 <option v-if="!translation.versions.length" :value="0">{{ uiText('admin.ui.no-versions') }}</option>
@@ -240,7 +240,7 @@ onMounted(languages.load);
     </UiCard>
     <details v-if="canManageAccess" class="ui-surface space-y-4 p-5">
       <summary class="cursor-pointer font-semibold">{{ uiText('translations.settings.translator_access') }}</summary>
-      <UiForm class="space-y-4" @submit="saveAccess">
+      <UiForm validation-route="audience.admin.translation-grants.update" class="space-y-4" @submit="saveAccess">
         <FormErrorSummary :errors="grantErrors" focus-on-error />
         <FormField icon="profile" name="user_id" :label="uiText('translations.settings.account_id')" :error="grantErrors.user_id" :loading="grantBusy" required>
           <FormInput v-model="grant.userId" type="number" min="1" />

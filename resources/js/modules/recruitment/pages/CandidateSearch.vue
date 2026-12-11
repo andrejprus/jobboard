@@ -302,7 +302,7 @@ onScopeDispose(() => lookup?.abort());
     </template>
   </PageHeader>
 
-  <UiForm :class="panel" class="min-w-0 space-y-3" @submit="search()">
+  <UiForm :class="panel" class="min-w-0 space-y-3" validation-route="audience.employer.candidate-search" @submit="search()">
     <CandidateBooleanSearch v-model="searchQuery" v-model:mode="searchMode" :error="fieldErrors.search" :mode-error="fieldErrors.search_mode">
       <template #actions>
         <UiButton type="submit" :loading="loading" :loading-label="t('common.ui.loading')">
@@ -317,10 +317,10 @@ onScopeDispose(() => lookup?.abort());
   <div ref="columns" class="candidate-search-columns mt-4" :data-preview="Boolean(previewCandidate && inlinePreview)">
     <aside :class="panel" class="min-w-0 space-y-4" aria-labelledby="candidate-filters-heading">
       <UiHeading id="candidate-filters-heading">{{ t('candidate.search.filters') }}</UiHeading>
-      <UiForm class="min-w-0 space-y-3" @submit="search()">
+      <UiForm class="min-w-0 space-y-3" validation-route="audience.employer.candidate-search" @submit="search()">
         <FormErrorSummary v-if="Object.keys(fieldErrors).some((field) => !['search', 'search_mode'].includes(field))"
           :errors="fieldErrors" :field-ids="fieldIds" :title="t('candidate.search.checkFilters')" focus-on-error />
-        <FormField icon="search" id="candidate-skills" :label="t('candidate.ui.skills-smart-search')" :error="filterMessages('skills')">
+        <FormField name="skills" icon="search" id="candidate-skills" :label="t('candidate.ui.skills-smart-search')" :error="filterMessages('skills')">
           <FormSkillsSelect v-model="selectedSkills" :max-skills="50">
             <template #actions>
               <UiButton icon="filters" type="submit" :loading="loading" :loading-label="t('common.ui.loading')">{{ t('common.ui.apply-filters') }}</UiButton>
@@ -329,8 +329,8 @@ onScopeDispose(() => lookup?.abort());
         </FormField>
         <CandidateSearchFilters v-model:filters="filters" v-model:location="location" v-model:open="expanded" :errors="fieldErrors" />
       </UiForm>
-      <UiForm v-if="hasCriteria" class="space-y-3 border-t border-subtle pt-4" @submit="saveSearch">
-        <FormField icon="search" id="saved-candidate-search" :label="t('employer.workspace.searchName')" :error="errors.name">
+      <UiForm validation-route="audience.employer.saved-searches.store" v-if="hasCriteria" class="space-y-3 border-t border-subtle pt-4" @submit="saveSearch">
+        <FormField name="name" icon="search" id="saved-candidate-search" :label="t('employer.workspace.searchName')" :error="errors.name">
           <FormInput v-model.trim="searchName" :maxlength="150" required />
         </FormField>
         <UiButton icon="save" type="submit" variant="secondary" :loading="saving" :loading-label="t('common.ui.loading')">{{ t('employer.workspace.saveSearch') }}</UiButton>

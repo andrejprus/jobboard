@@ -193,12 +193,18 @@ test('candidate edits personal, contact and regional settings from a mobile prof
     await main.getByLabel('Professional email', { exact: true }).fill('professional@example.test');
     await phone.fill('+370 600 00000');
     await github.fill('https://github.com.example.test/aiste');
-    const rejected = responseFor(page, 'PATCH', '/api/v1/candidate/profile');
+    await expect(github).toHaveAttribute('aria-invalid', 'true');
+    await expect(main.locator('#candidate-profile-github_url-error')).toHaveText('Use an address on github.com.');
     await save.click();
-    expect((await rejected).status()).toBe(422);
     await errors.getByRole('button', { name: /github\.com/i }).click();
     await expect(github).toBeFocused();
     await expect(phone).toHaveValue('+370 600 00000');
+    const cookie = (await page.context().cookies()).find(({ name }) => name === 'XSRF-TOKEN');
+    const rejected = await page.request.patch('/api/v1/candidate/profile', {
+        headers: { ...sessionHeaders(page), 'X-XSRF-TOKEN': decodeURIComponent(cookie.value) },
+        data: { github_url: await github.inputValue() },
+    });
+    expect(rejected.status()).toBe(422);
     await github.fill('https://github.com/aiste');
     const contacts = responseFor(page, 'PATCH', '/api/v1/candidate/profile');
     await save.click();

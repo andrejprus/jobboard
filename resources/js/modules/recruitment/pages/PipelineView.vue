@@ -134,17 +134,17 @@ const statusOptions = computed(() => ApplicationStatusPipeline.map(value => ({ v
   </PageHeader>
   <WorkspaceStatus layout="cards" :loading="loading" :refreshing="refreshing" :stale="stale" :error="error" :error-state="errorState" @retry="refresh">
     <OperationNotice class="mb-4" :notice="notice" :problem="problem" />
-    <UiForm v-if="editing" id="pipeline-stage-editor" :class="panel" class="mb-5 space-y-4" @submit="saveStages">
+    <UiForm validation-route="audience.employer.pipeline.stages.update" v-if="editing" id="pipeline-stage-editor" :class="panel" class="mb-5 space-y-4" @submit="saveStages">
       <UiHeading as="h2" :ref="el => { editorHeading = el && '$el' in el ? el.$el : null }" tabindex="-1" class="text-section-title font-semibold">{{ uiText('employer.ui.company-stages') }}</UiHeading>
       <ul class="space-y-3">
         <li v-for="(stage, index) in stageDraft" :key="index" class="grid gap-2 rounded-lg border border-subtle p-3 lg:layout-stage-fields">
-          <FormField icon="category" :label="uiText('employer.ui.stage-key')" required>
+          <FormField :name="`stages.${index}.key`" icon="category" :label="uiText('employer.ui.stage-key')" required>
             <FormInput v-model="stage.key" pattern="[a-z][a-z0-9-]*" maxlength="40" :clearable="false" />
           </FormField>
-          <FormField icon="edit" :label="uiText('employer.ui.display-name')" required>
+          <FormField :name="`stages.${index}.name`" icon="edit" :label="uiText('employer.ui.display-name')" required>
             <FormInput v-model="stage.name" maxlength="60" :clearable="false" />
           </FormField>
-          <FormField icon="profile" :label="uiText('employer.ui.candidate-status')">
+          <FormField :name="`stages.${index}.public_status`" icon="profile" :label="uiText('employer.ui.candidate-status')">
             <FormSelect v-model="stage.public_status" :options="statusOptions" :placeholder="uiText('employer.ui.keep-previous-status')" :empty-value="null" />
           </FormField>
           <div class="self-end flex flex-wrap gap-1">

@@ -14,6 +14,7 @@ const props = defineProps({
     items: { type: Array, default: () => [] },
     page: { type: Number, default: 1 },
     lastPage: { type: Number, default: 1 },
+    validationRoute: String,
     loading: Boolean,
     disabled: Boolean,
     error: { type: String, default: '' },
@@ -33,8 +34,8 @@ const selection = computed({
 
 <template>
   <div class="space-y-3">
-    <UiForm class="flex flex-wrap items-end gap-3" @submit="emit('search', search.trim())">
-      <FormField icon="search" class="min-w-0 flex-1 basis-52" :label="searchLabel" :disabled="disabled">
+    <UiForm :validation-route="validationRoute" class="flex flex-wrap items-end gap-3" @submit="emit('search', search.trim())">
+      <FormField name="q" icon="search" class="min-w-0 flex-1 basis-52" :label="searchLabel" :disabled="disabled">
         <FormSearchActions>
           <FormSearchInput v-model="search" maxlength="120" data-autofocus />
           <template #actions>

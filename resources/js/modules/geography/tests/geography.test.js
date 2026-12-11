@@ -1,4 +1,4 @@
-import { flushPromises, mount } from '@vue/test-utils';
+import { DOMWrapper, flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import FormLocationSelect from '@/components/forms/FormLocationSelect.vue';
@@ -242,9 +242,9 @@ describe('Admin geography', () => {
         await wrapper.get('form').trigger('submit');
         await flushPromises();
 
-        expect(api.patch).toHaveBeenCalledWith('/v1/admin/geography/countries/18', {
+        await vi.waitFor(() => expect(api.patch).toHaveBeenCalledWith('/v1/admin/geography/countries/18', {
             labels: { uk: 'Литва', sv: 'Litauen' },
-        });
+        }));
     });
 
     it('edits a search result with its country and region context', async () => {
@@ -255,15 +255,38 @@ describe('Admin geography', () => {
         await wrapper.get('input[type="search"]').setValue('Vilnius');
         await flushPromises();
         await wrapper.get('button[aria-label="Edit Vilnius"]').trigger('click');
+        await flushPromises();
         const dialog = wrapper.get('dialog');
         expect(dialog.get('nav').text()).toContain('Vilniaus apskritis');
         expect(dialog.get('nav').text()).toContain('Lithuania');
         const active = dialog.get('input[type="checkbox"]');
         await active.setValue(false);
-        await dialog.get('form').trigger('submit');
+        await wrapper.get('dialog form').trigger('submit');
         await flushPromises();
-        expect(api.patch).toHaveBeenCalledWith('/v1/admin/geography/cities/201', { is_active: false });
+        await vi.waitFor(() => expect(api.patch).toHaveBeenCalledWith('/v1/admin/geography/cities/201', { is_active: false }));
         expect(wrapper.find('dialog').exists()).toBe(false);
+    });
+
+    it('validates individual aliases in the open dialog and sends the corrected list', async () => {
+        api.patch.mockResolvedValue(detail(countries.LT));
+        mount(GeographyEditor, {
+            attachTo: document.body,
+            props: { kind: 'country', record: countries.LT },
+            global: { plugins: [createPinia()] },
+        });
+        const dialog = new DOMWrapper(document.querySelector('dialog'));
+        const aliases = dialog.get('textarea');
+        await aliases.setValue('a'.repeat(256));
+        await dialog.get('form').trigger('submit');
+        await vi.waitFor(() => expect(aliases.attributes('aria-invalid')).toBe('true'));
+        expect(api.patch).not.toHaveBeenCalled();
+
+        await aliases.setValue('  Lietuva  \n\n Lithuania');
+        await vi.waitFor(() => expect(aliases.attributes('aria-invalid')).not.toBe('true'));
+        await dialog.get('form').trigger('submit');
+        await vi.waitFor(() => expect(api.patch).toHaveBeenCalledWith('/v1/admin/geography/countries/18', {
+            alternate_names: ['Lietuva', 'Lithuania'],
+        }));
     });
 
     it('only loads children on disclosure and paginates a single open region', async () => {

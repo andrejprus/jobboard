@@ -150,18 +150,18 @@ async function revoke(resume, record) {
                         </FormField>
                     </li>
                 </ul>
-                <UiForm class="flex flex-wrap items-end gap-2" @submit="findCompanies">
-                    <FormField icon="companies" :label="uiText('auth.companyName')" required class="min-w-0 flex-1">
+                <UiForm validation-route="audience.candidate.companies.index" class="flex flex-wrap items-end gap-2" @submit="findCompanies">
+                    <FormField name="search" icon="companies" :label="uiText('auth.companyName')" required class="min-w-0 flex-1">
                       <FormSearchActions>
                         <FormSearchInput v-model="shareSearch" :class="input" maxlength="150" />
                         <template #actions>
-                          <UiButton variant="secondary" :class="button" :disabled="saving"><UiIcon name="companies" size="inline" /> {{ uiText('resumes.ui.find-companies') }}</UiButton>
+                          <UiButton type="submit" variant="secondary" :class="button" :disabled="saving"><UiIcon name="companies" size="inline" /> {{ uiText('resumes.ui.find-companies') }}</UiButton>
                         </template>
                       </FormSearchActions>
                     </FormField>
                 </UiForm>
-                <UiForm v-if="companies.length" class="grid items-end gap-2 sm:grid-cols-2" @submit="grant(resume)">
-                    <FormField icon="companies" :label="uiText('navigation.employer.section.company')" required>
+                <UiForm validation-route="audience.candidate.resumes.grants.store" v-if="companies.length" class="grid items-end gap-2 sm:grid-cols-2" @submit="grant(resume)">
+                    <FormField name="company_id" icon="companies" :label="uiText('navigation.employer.section.company')" required>
                       <FormSelect v-model="selectedCompany" :class="input">
                         <template #options>
                           <option :value="null" disabled>{{ uiText('resumes.ui.choose-a-company') }}</option>
@@ -169,14 +169,14 @@ async function revoke(resume, record) {
                         </template>
                       </FormSelect>
                     </FormField>
-                    <FormField icon="history" :label="uiText('offers.version')" required>
+                    <FormField name="version_id" icon="history" :label="uiText('offers.version')" required>
                       <FormSelect v-model="selectedVersion" :class="input">
                         <template #options>
                           <option v-for="version in resume.versions" :key="version.id" :value="version.id">{{ uiText('common.ui.version-value1', undefined, { value1: (version.version) }) }}</option>
                         </template>
                       </FormSelect>
                     </FormField>
-                    <UiButton :class="primary" :disabled="saving"><UiIcon name="security" size="inline" /> {{ uiText('resumes.ui.grant-access') }}</UiButton>
+                    <UiButton type="submit" :class="primary" :disabled="saving"><UiIcon name="security" size="inline" /> {{ uiText('resumes.ui.grant-access') }}</UiButton>
                 </UiForm>
             </section>
         </ResumeCard>

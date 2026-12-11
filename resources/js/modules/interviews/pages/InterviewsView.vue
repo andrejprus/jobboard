@@ -99,11 +99,11 @@ const { text: uiText } = useLanguageStore();
                 <UiButton variant="secondary" type="button" :class="button" :disabled="saving" @click="respond(entry, InterviewResponse.Declined)"><UiIcon name="reject" size="inline" /> {{ uiText('interviews.ui.decline') }}</UiButton>
                 <UiButton variant="secondary" type="button" :class="button" @click="proposing = entry.id; date = ''"><UiIcon name="calendar" size="inline" /> {{ uiText('interviews.ui.propose-another-time') }}</UiButton>
             </div>
-            <UiForm v-if="proposing === entry.id" class="mt-3 flex flex-wrap items-end gap-2" @submit="respond(entry, InterviewResponse.RescheduleRequested)">
-                <FormField icon="time" :label="language.text('interviews.proposedDateTime')" required>
+            <UiForm validation-route="audience.candidate.interviews.respond" v-if="proposing === entry.id" class="mt-3 flex flex-wrap items-end gap-2" @submit="respond(entry, InterviewResponse.RescheduleRequested)">
+                <FormField name="proposed_at" icon="time" :label="language.text('interviews.proposedDateTime')" required>
                   <FormInput v-model="date" type="datetime-local" :class="input" />
                 </FormField>
-                <UiButton :class="primary" :disabled="saving"><UiIcon name="send" size="inline" /> {{ uiText('interviews.ui.send-proposal') }}</UiButton>
+                <UiButton type="submit" :class="primary" :disabled="saving"><UiIcon name="send" size="inline" /> {{ uiText('interviews.ui.send-proposal') }}</UiButton>
                 <UiButton variant="secondary" type="button" :class="button" @click="proposing = null"><UiIcon name="close" size="inline" /> {{ uiText('editor.cancel') }}</UiButton>
             </UiForm>
         </li>

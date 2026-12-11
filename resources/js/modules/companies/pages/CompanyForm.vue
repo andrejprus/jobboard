@@ -184,6 +184,10 @@ function focusSection(id) {
     section?.focus({ preventScroll: true });
 }
 
+const listValues = computed(() => Object.fromEntries(Object.keys(lists).map((key) => [key,
+    (form[key] ?? '').split(/\r?\n/).map((part) => part.trim()).filter(Boolean),
+])));
+
 function changes() {
     const payload = {};
     for (const key of fields) {
@@ -192,7 +196,7 @@ function changes() {
         if (JSON.stringify(value) !== JSON.stringify(current(key) ?? (key === 'company_languages' ? [] : null))) payload[key] = value;
     }
     for (const key of Object.keys(lists)) {
-        const value = form[key].split(/\r?\n/).map((part) => part.trim()).filter(Boolean);
+        const value = listValues.value[key];
         if (JSON.stringify(value) !== JSON.stringify(current(key) ?? [])) payload[key] = value;
     }
     for (const key of Object.keys(narratives)) {
@@ -273,7 +277,7 @@ const numericLimits = {
       <p v-if="data.verification.note" class="mt-2 text-sm text-secondary">{{ data.verification.note }}</p>
       <p v-if="data.verification.publishing_restricted" class="mt-2 text-sm text-danger">{{ t('employer.ui.vacancy-publication-is-restricted') }}</p>
     </div>
-    <UiForm id="company-form" class="min-w-0 space-y-5" @submit="save">
+    <UiForm :validation-route="creating ? 'legacy.companies.store' : 'audience.employer.company.update'" :validation-values="{ ...form, ...listValues }" id="company-form" class="min-w-0 space-y-5" @submit="save">
       <fieldset v-for="section in sections" :id="section.id" :key="section.id" :class="panel" class="scroll-mt-20" tabindex="-1" :disabled="!editable || saving">
         <legend class="px-2 font-semibold text-strong"><UiIcon :name="section.icon" class="me-1" decorative /> {{ section.label }}</legend>
         <div v-if="section.id === 'company-public-profile'" class="grid gap-4">

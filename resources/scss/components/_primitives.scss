@@ -374,6 +374,10 @@
 .ui-accordion-trigger:not(:disabled):hover { background: var(--ui-color-surface-muted); }
 .ui-accordion-trigger:disabled { color: var(--ui-color-text-muted); }
 .ui-accordion-content { padding: var(--ui-space-2) var(--ui-space-3) var(--ui-space-4); }
+.faq-accordion .ui-accordion-trigger,
+.faq-accordion .ui-accordion-content,
+.faq-copy { text-align: start; }
+.faq-accordion__title { flex: 1 1 auto; min-inline-size: 0; text-align: start; }
 .ui-breadcrumbs ol, .ui-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); }
 
 .ui-pagination {

@@ -32,14 +32,17 @@ export function positiveInt(value: unknown): number | undefined {
     return Number.isSafeInteger(number) && number > 0 ? number : undefined;
 }
 
+export function selectedFilters(selection: CompanyDirectorySelection): CompanyDirectorySelection {
+    return Object.fromEntries(Object.entries(selection).filter(([field, value]) => {
+        return !(value == null || value === false || (typeof value === 'string' && !value.trim()) ||
+            (Array.isArray(value) && !value.length) || (field === 'sort' && value === 'relevance'));
+    }));
+}
+
 export function toQuery(selection: CompanyDirectorySelection, page = 1): Record<string, string> {
     const query: Record<string, string> = {};
-    for (const [field, value] of Object.entries(selection)) {
-        if (value === null || value === undefined || value === false || value === '' ||
-            (Array.isArray(value) && !value.length) || (field === 'sort' && value === 'relevance')) continue;
-
+    for (const [field, value] of Object.entries(selectedFilters(selection))) {
         query[field] = value === true ? '1' : Array.isArray(value) ? value.join(',') : String(value).trim();
-        if (query[field] === '') delete query[field];
     }
     if (page > 1) query.page = String(page);
     return query;

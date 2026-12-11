@@ -118,14 +118,14 @@ function reload() {
         <UiAlert v-if="problem" variant="danger" :message="problem" announce>
             <template #actions><UiButton icon="refresh" variant="secondary" @click="reload">{{ label('refresh') }}</UiButton></template>
         </UiAlert>
-        <UiForm v-if="form" class="space-y-3" @submit="save">
-            <FormField icon="document" :label="label('title')" :error="errors.title" required :disabled="saving">
+        <UiForm :validation-route="form.id ? 'audience.employer.applications.offers.update' : 'audience.employer.applications.offers.store'" :validation-values="form" v-if="form" class="space-y-3" @submit="save">
+            <FormField name="title" icon="document" :label="label('title')" :error="errors.title" required :disabled="saving">
                 <FormInput v-model="form.title" maxlength="150" />
             </FormField>
-            <FormField icon="security" :label="label('terms')" :description="label('termsHint')" :error="errors.terms_document ?? errors.terms" required :disabled="saving">
+            <FormField name="terms" icon="security" :label="label('terms')" :description="label('termsHint')" :error="errors.terms_document ?? errors.terms" required :disabled="saving">
                 <FormRichTextEditor v-model="form.terms" format="json" />
             </FormField>
-            <FormField icon="calendar" :label="label('deadline')" :error="errors.expires_on" required :disabled="saving">
+            <FormField name="expires_on" icon="calendar" :label="label('deadline')" :error="errors.expires_on" required :disabled="saving">
                 <FormInput v-model="form.expires_on" type="date" />
             </FormField>
             <div class="flex flex-wrap gap-2">

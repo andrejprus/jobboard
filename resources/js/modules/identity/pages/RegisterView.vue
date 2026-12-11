@@ -141,7 +141,7 @@ async function register() {
         <UiButton unstyled type="button" class="font-semibold underline" @click="lookup"><UiIcon name="refresh" size="inline" /> {{ t('common.retry') }}</UiButton>
       </div>
 
-      <UiForm class="space-y-5" :aria-busy="submitting || undefined" @submit="register">
+      <UiForm :validation-route="employer ? 'auth.register.employer' : 'auth.register.candidate'" :validation-values="{ ...form, country_code: accountLocation.country, company_country: companyLocation.country }" class="space-y-5" :aria-busy="submitting || undefined" @submit="register">
         <AuthFeedback />
         <fieldset class="min-w-0 space-y-4">
           <legend class="mb-3 text-card-title font-semibold"><UiIcon name="document" class="me-1" decorative /> {{ t('auth.registration.accountDetails') }}</legend>

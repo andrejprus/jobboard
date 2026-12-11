@@ -226,9 +226,9 @@ function updateStatus(row, status) {
           <summary v-if="route.meta.calendar && view === 'agenda'" class="cursor-pointer rounded-sm py-2 text-sm font-medium">
             {{ t('candidate.search.filters') }}
           </summary>
-          <UiForm class="flex flex-wrap items-start gap-3" @submit="applyDates">
-            <FormField icon="calendar" :label="t('employer.ui.from')"><FormDatePicker v-model="from" /></FormField>
-            <FormField icon="search" :label="t('employer.ui.through')">
+          <UiForm validation-route="audience.employer.interviews.calendar" class="flex flex-wrap items-start gap-3" @submit="applyDates">
+            <FormField name="from" icon="calendar" :label="t('employer.ui.from')"><FormDatePicker v-model="from" /></FormField>
+            <FormField name="to" icon="search" :label="t('employer.ui.through')">
               <FormSearchActions>
                 <FormDatePicker v-model="to" />
                 <template #actions>

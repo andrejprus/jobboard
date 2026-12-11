@@ -101,7 +101,7 @@ const { text: uiText } = useLanguageStore();
         <div class="bg-surface shadow sm:rounded-lg p-6 mb-6">
             <UiHeading as="h2" class="text-card-title text-strong mb-4">{{ uiText('employer.ui.create-new-alert') }}</UiHeading>
             <p v-if="formError && !Object.keys(formErrors).length" class="mb-4 text-sm text-danger" role="alert" data-test="form-error">{{ formError }}</p>
-            <UiForm @submit="createAlert" class="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-4">
+            <UiForm validation-route="legacy.alerts.store" @submit="createAlert" class="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-4">
                 <FormErrorSummary class="sm:col-span-2" :errors="formErrors" focus-on-error data-test="form-error" />
                 <FormField icon="notifications" id="alert-name" name="name" :label="uiText('employer.ui.alert-name')" :error="formErrors.name" :loading="creating" required>
                     <FormInput v-model="newAlert.name" :placeholder="uiText('employer.alerts.nameExample')" />

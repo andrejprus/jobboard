@@ -100,12 +100,12 @@ onScopeDispose(() => controller.abort());
 <template>
   <UiModal open size="lg" :busy="busy" :title="t('admin.translations.machine.title')" @close="$emit('close')">
     <div class="space-y-5">
-      <UiForm class="space-y-3" @submit="preview">
+      <UiForm validation-route="audience.admin.translation-workspace.machine.preview" class="space-y-3" @submit="preview">
         <div class="grid gap-3 sm:grid-cols-2">
-          <FormField icon="languages" id="translation-provider" :label="t('admin.translations.machine.provider')" :disabled="busy">
+          <FormField name="provider" icon="languages" id="translation-provider" :label="t('admin.translations.machine.provider')" :disabled="busy">
             <FormSelect v-model="choice" :options="providerOptions" />
           </FormField>
-          <FormField icon="languages" id="translation-selection" :label="t('admin.translations.machine.selection')" :disabled="busy">
+          <FormField name="selection" icon="languages" id="translation-selection" :label="t('admin.translations.machine.selection')" :disabled="busy">
             <FormSelect v-model="selection" :options="selectionOptions" />
           </FormField>
         </div>

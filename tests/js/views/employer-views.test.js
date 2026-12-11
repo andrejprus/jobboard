@@ -269,6 +269,7 @@ describe('ResumeAlerts', () => {
         vi.spyOn(window, 'confirm').mockReturnValue(true);
         const { wrapper } = await mountPage(ResumeAlerts, { path: '/employer/alerts', user: employer });
 
+        await wrapper.get('input[name="name"]').setValue('Engineering');
         await wrapper.find('form').trigger('submit');
         await flushPromises();
         expect(wrapper.get('[data-test="form-error"]').text()).toContain('The name field is required.');

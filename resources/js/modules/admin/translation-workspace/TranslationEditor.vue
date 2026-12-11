@@ -248,7 +248,7 @@ watch(() => props.row, (row) => {
                 <p v-else>{{ t('admin.translations.noUsageLocations') }}</p>
               </details>
             </section>
-            <UiForm class="space-y-4" @submit="save()">
+            <UiForm validation-route="audience.admin.translation-workspace.draft" class="space-y-4" @submit="save()">
               <FormErrorSummary :errors="errors" focus-on-error />
               <FormField id="translation-text" name="text" :label="t('admin.translations.target')" :error="errors.text" :disabled="busy" :readonly="!mayEdit"
                 data-test="translation-text-group">

@@ -41,9 +41,9 @@ type Question = (typeof questions.value)[number];
     <UiCard :aria-labelledby="`${id}-questions`">
       <div class="space-y-4">
         <UiHeading as="h2" :id="`${id}-questions`">{{ t('auth.registration.faqTitle') }}</UiHeading>
-        <UiAccordion v-model="open" :items="questions" multiple class="text-sm text-secondary">
+        <UiAccordion v-model="open" :items="questions" multiple class="faq-accordion text-sm text-secondary">
           <template #title="{ item }">
-            <span class="min-w-0 wrap-anywhere">{{ (item as Question).label }}</span>
+            <span class="faq-accordion__title wrap-anywhere">{{ (item as Question).label }}</span>
             <UiIcon name="expand" :class="{ 'rotate-180': open.includes((item as Question).id) }" />
           </template>
         </UiAccordion>

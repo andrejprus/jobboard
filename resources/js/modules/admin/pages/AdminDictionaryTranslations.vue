@@ -104,17 +104,17 @@ function open(row: unknown, field: DictionaryField) {
     <StateBlock v-else-if="!groups.length" :title="t('admin.translations.empty')" />
     <template v-else>
       <UiCard as="section" :aria-label="t('admin.ui.catalog-filters')">
-        <UiForm class="space-y-3" @submit="find">
+        <UiForm validation-route="audience.admin.translation-workspace.dictionaries.index" class="space-y-3" @submit="find">
           <div class="grid gap-3 sm:grid-cols-2">
             <FormField icon="category" id="dictionary-translation-kind" :label="t('admin.translations.dictionaries.kind')">
               <FormSelect v-model="kind" :options="kindOptions" />
             </FormField>
-            <FormField icon="languages" id="dictionary-translation-locale" :label="t('candidate.settings.language')">
+            <FormField name="locale" icon="languages" id="dictionary-translation-locale" :label="t('candidate.settings.language')">
               <FormSelect v-model="locale" flag-kind="language" :options="localeOptions" />
             </FormField>
           </div>
           <div class="flex flex-wrap items-end gap-3">
-            <FormField icon="search" id="dictionary-translation-search" class="min-w-0 flex-1" :label="t('admin.translations.dictionaries.search')">
+            <FormField name="q" icon="search" id="dictionary-translation-search" class="min-w-0 flex-1" :label="t('admin.translations.dictionaries.search')">
               <FormSearchActions>
                 <FormSearchInput v-model="search" maxlength="100" />
                 <template #actions>

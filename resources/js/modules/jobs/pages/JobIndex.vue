@@ -34,6 +34,7 @@ const JobFilters = defineAsyncComponent(() => import('../components/JobFilters.v
 const JobQuickPreview = defineAsyncComponent(() => import('../components/JobQuickPreview.vue'));
 const SavedSearchDialog = defineAsyncComponent(() => import('../components/SavedSearchDialog.vue'));
 const props = defineProps<{ candidate?: boolean }>();
+const searchValidationRoute = computed(() => props.candidate ? 'audience.candidate.jobs' : 'legacy.jobs.index');
 const route = useRoute();
 const router = useRouter();
 const history = router.options.history;
@@ -314,7 +315,7 @@ async function goToPage(next: number) {
                     {{ t(changed ? 'jobs.ui.save-changes' : 'candidate.ui.save-search') }}
                 </UiButton>
             </div>
-            <JobSearchBar :keyword="filters.q ?? ''" :errors="fieldErrors.q" :pending="loading" @draft="keywordDraft = $event" @search="apply({ ...filters, q: $event || undefined })" />
+            <JobSearchBar :validation-route="searchValidationRoute" :keyword="filters.q ?? ''" :errors="fieldErrors.q" :pending="loading" @draft="keywordDraft = $event" @search="apply({ ...filters, q: $event || undefined })" />
             <p v-if="lookupFailed" role="alert" class="text-sm text-danger">{{ t('errors.sectionLoadFailed') }}</p>
             <p v-if="saveError" role="alert" class="text-sm text-danger">{{ saveError }}</p>
             <p v-if="notice && !changed" role="status" class="flex flex-wrap items-center gap-2 text-sm text-success">
@@ -341,7 +342,7 @@ async function goToPage(next: number) {
                     </UiHeading>
                     <span v-if="activeFilterCount" class="job-search-filter-count" aria-hidden="true">{{ activeFilterCount }}</span>
                 </div>
-                <JobFilters v-if="desktopFilters && !drawer" :filters="filters" :errors="fieldErrors" @draft="filterDraft = $event" @apply="apply({ ...$event, q: keywordDraft ?? filters.q })" @labels="updateLabels" />
+                <JobFilters :validation-route="searchValidationRoute" v-if="desktopFilters && !drawer" :filters="filters" :errors="fieldErrors" @draft="filterDraft = $event" @apply="apply({ ...$event, q: keywordDraft ?? filters.q })" @labels="updateLabels" />
             </aside>
 
             <section class="job-search-results" aria-labelledby="job-search-results" :aria-busy="loading || undefined">
@@ -375,7 +376,7 @@ async function goToPage(next: number) {
             <template #save>
                 <UiButton v-if="changed && !lookupFailed" icon="save" :disabled="findingSearch" :loading="savingChanges" @click="startSaving">{{ t('jobs.ui.save-changes') }}</UiButton>
             </template>
-            <JobFilters v-if="drawer" :filters="filters" :errors="fieldErrors" external-submit @draft="filterDraft = $event" @apply="apply({ ...$event, q: keywordDraft ?? filters.q })" @labels="updateLabels" />
+            <JobFilters :validation-route="searchValidationRoute" v-if="drawer" :filters="filters" :errors="fieldErrors" external-submit @draft="filterDraft = $event" @apply="apply({ ...$event, q: keywordDraft ?? filters.q })" @labels="updateLabels" />
         </JobFilterDrawer>
         <SavedSearchDialog v-if="saveOpen" v-model:open="saveOpen" :filters="filters" :candidate="Boolean(candidate || auth.isSeeker)" :redirect="route.fullPath"
             @saved="created" />

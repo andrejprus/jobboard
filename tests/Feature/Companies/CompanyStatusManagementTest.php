@@ -23,7 +23,8 @@ final class CompanyStatusManagementTest extends TestCase
         $this->patchJson($url, ['company_status' => 'suspended', 'note' => 'Wrong account'])->assertForbidden();
 
         Sanctum::actingAs($this->admin());
-        $this->getJson('/api/v1/admin/companies/quality')->assertOk()->assertJsonPath('data.companies', 1);
+        $this->getJson('/api/v1/admin/companies/quality')->assertOk()->assertJsonPath('data.companies', 1)
+            ->assertJsonPath('data.issues.inconsistent_employee_groups', 0);
         $this->patchJson($url, ['company_status' => 'suspended'])->assertUnprocessable()->assertJsonValidationErrors('note');
         $this->patchJson($url, ['company_status' => 'suspended', 'action' => 'verify', 'note' => 'Both updates'])
             ->assertUnprocessable()->assertJsonValidationErrors('action');

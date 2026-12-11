@@ -26,11 +26,16 @@ const emit = defineEmits(['reject', 'pick']);
 const control = useFormControl(props);
 const { locked, readonly, required, id } = control;
 const input = ref(null);
-const error = ref('');
+const rejection = ref(null);
 const dragging = ref(false);
 const chosen = computed(() => Array.isArray(model.value) ? model.value : model.value ? [model.value] : []);
 const acceptList = computed(() => props.accept.toLowerCase().split(',').map((item) => item.trim()).filter(Boolean));
 const { text: uiText } = useLanguageStore();
+const error = computed(() => {
+    if (!rejection.value) return '';
+    const { key, values } = rejection.value;
+    return uiText(key, undefined, key === 'components.files.tooLarge' ? { ...values, limit: formatNumber(props.maxSize) } : values);
+});
 const canReplaceFiles = typeof DataTransfer === 'function';
 
 function displaySize(bytes) {
@@ -60,7 +65,7 @@ function accepted(file) {
 function clear() {
     if (input.value) input.value.value = '';
     model.value = props.multiple ? [] : null;
-    error.value = '';
+    rejection.value = null;
 }
 
 function clearSelection() {
@@ -82,7 +87,7 @@ function removeFile(index) {
     const remaining = chosen.value.filter((_, position) => position !== index);
     reflectFiles(remaining);
     model.value = remaining;
-    error.value = '';
+    rejection.value = null;
     input.value?.focus();
 }
 
@@ -101,18 +106,18 @@ function update(files, fromDrop = false) {
     }
     const invalidType = files.find((file) => !accepted(file));
     const tooLarge = props.maxSize != null ? files.find((file) => file.size > props.maxSize) : null;
-    const message = invalidType ? uiText('components.files.wrongType', undefined, { name: invalidType.name })
-        : tooLarge ? uiText('components.files.tooLarge', undefined, { name: tooLarge.name, limit: formatNumber(props.maxSize) })
-            : props.maxFiles && files.length > props.maxFiles ? uiText('components.files.tooMany', undefined, { count: props.maxFiles }) : '';
+    const issue = invalidType ? { key: 'components.files.wrongType', values: { name: invalidType.name } }
+        : tooLarge ? { key: 'components.files.tooLarge', values: { name: tooLarge.name } }
+            : props.maxFiles && files.length > props.maxFiles ? { key: 'components.files.tooMany', values: { count: props.maxFiles } } : null;
 
-    if (message) {
+    if (issue) {
         clear();
-        error.value = message;
-        emit('reject', { message, files });
+        rejection.value = issue;
+        emit('reject', { message: error.value, files });
         return;
     }
 
-    error.value = '';
+    rejection.value = null;
     if (fromDrop) reflectFiles(files);
     model.value = props.multiple ? files : (files[0] ?? null);
 }
@@ -155,7 +160,7 @@ function drop(event) {
                 <slot name="actions" :locked="locked" />
             </template>
         </InputGroup>
-        <FormError v-if="error" :id="`${id}-file-error`" :messages="error" />
+        <FormError v-if="error" :id="`${id}-file-error`" :messages="error" data-control-error />
         <template v-if="chosen.length">
             <ul class="form-stack form-description" :aria-label="uiText('components.ui.selected-files')">
                 <li v-for="(file, index) in chosen" :key="index" class="flex items-center justify-between gap-2">

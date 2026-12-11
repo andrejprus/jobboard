@@ -64,7 +64,7 @@ const { text: t } = useLanguageStore();
 <template>
   <div :class="demoAccounts ? 'grid w-full min-w-0 items-start gap-5 lg:grid-cols-2' : undefined">
     <AuthPanel :title="t('auth.signInTitle')" :description="t('auth.signInDescription')" icon="login">
-      <UiForm class="space-y-4" :aria-busy="submitting || undefined" @submit="signIn">
+      <UiForm validation-route="auth.login" :validation-values="{ ...form, two_factor_code: code }" class="space-y-4" :aria-busy="submitting || undefined" @submit="signIn">
         <AuthFeedback />
         <FormField id="email" name="email" :label="t('common.email')" :error="auth.errors.email" hide-error-text required>
           <FormEmailInput v-model.trim="form.email" autocomplete="username" autocapitalize="none" autocorrect="off" :spellcheck="false" maxlength="255" />

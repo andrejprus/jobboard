@@ -104,20 +104,37 @@ function upload() {
     commit(() => uploadProgress.send((onUploadProgress) => uploadAvatar(payload, { onUploadProgress })), 'candidate.profile.photoSaved', true);
 }
 
-async function save() {
-    const changes = input();
+const pendingChanges = computed(input);
+const localIssues = computed(() => {
+    const changes = pendingChanges.value;
     const invalid = narrativeLengthErrors(fields.value, changes, uiText);
     if (typeof changes.headline === 'string' && Array.from(changes.headline.trim()).length > headlineMax.value) {
         invalid.headline = [uiText('candidate.profile.maxCharacters', undefined, { limit: headlineMax.value })];
     }
-    for (const { key, type } of fields.value) {
+    for (const { key, type, domain } of fields.value) {
         const value = changes[key];
         const urls = type === 'url' && value ? [value] : key === 'additional_professional_links' && Array.isArray(value) ? value : [];
-        if (urls.some((url) => !safeRichTextUrl(url))) {
-            invalid[key] = [uiText('candidate.profile.linksHint')];
+        for (const url of urls) {
+            const address = safeRichTextUrl(url);
+            if (!address) {
+                invalid[key] = [uiText('candidate.profile.linksHint')];
+                break;
+            }
+            if (domain) {
+                const host = new URL(address).hostname;
+                if (host !== domain && host !== 'www.' + domain && !(domain === 'linkedin.com' && host.endsWith('.' + domain))) {
+                    invalid[key] = [uiText('candidate.profile.linkDomain', undefined, { domain })];
+                    break;
+                }
+            }
         }
     }
+    return invalid;
+});
 
+async function save() {
+    const changes = pendingChanges.value;
+    const invalid = localIssues.value;
     if (Object.keys(invalid).length) {
         errors.value = invalid;
         problem.value = '';
@@ -159,7 +176,7 @@ async function save() {
             </div>
         </div>
 
-        <UiForm class="space-y-4" @submit="save">
+        <UiForm validation-route="audience.candidate.profile.update" :validation-values="data" :validation-issues="localIssues" class="space-y-4" @submit="save">
             <FormErrorSummary v-if="Object.keys(errors).length && !errors.avatar" :errors="errors" :title="uiText('auth.failure.validation')"
                 :field-ids="Object.fromEntries(Object.keys(errors).map((field) => [field, fieldId(field)]))" focus-on-error />
             <EditorFields v-model="data" :fields="fields" :errors="errors" :busy="busy" identity />

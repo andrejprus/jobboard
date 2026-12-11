@@ -125,27 +125,40 @@ function edit(entry = {}) {
     });
 }
 
+function translationMap(text) {
+    try {
+        const value = JSON.parse(text);
+        return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+    } catch {
+        return null;
+    }
+}
+
+const referenceValues = computed(() => ({
+    ...form,
+    labels: translationMap(form.labels),
+    description_labels: translationMap(form.description_labels),
+    synonyms: (form.synonyms ?? '').split(/\r?\n/u).map((name) => name.trim()).filter(Boolean),
+}));
+const translationIssues = computed(() => Object.fromEntries(['labels', 'description_labels']
+    .filter((key) => referenceValues.value[key] === null)
+    .map((key) => [key, t('admin.references.invalidTranslationMap')])));
+
 async function save() {
     error.value = '';
     fieldErrors.value = {};
-    let labels;
-    let descriptionLabels;
-    try {
-        labels = JSON.parse(form.labels);
-        descriptionLabels = JSON.parse(form.description_labels);
-        if ([labels, descriptionLabels].some((map) => !map || Array.isArray(map) || typeof map !== 'object')) throw new Error();
-    } catch {
-        error.value = t('admin.references.invalidTranslationMap');
+    if (Object.keys(translationIssues.value).length) {
+        fieldErrors.value = translationIssues.value;
         return;
     }
-
+    const { labels, description_labels: descriptionLabels } = referenceValues.value;
     busy.value = true;
     try {
         const { code, description, description_labels, synonyms, icon_code, country_id, ...fields } = form;
         const content = typeof description === 'string' ? { description: description || null } : { description_document: description };
         const payload = { ...fields, ...content, labels, description_labels: descriptionLabels, ...(kind.value === 'legal_forms' ? { country_id } : {}) };
         if (hasTaxonomyIcon.value && icon_code !== (record.value.icon_code ?? '')) payload.icon_code = icon_code || null;
-        if (kind.value === 'skills') payload.synonyms = synonyms.split(/\r?\n/u).map((name) => name.trim()).filter(Boolean);
+        if (kind.value === 'skills') payload.synonyms = referenceValues.value.synonyms;
         if (record.value.id) {
             await updateReferenceEntry(kind.value, record.value.id, payload);
         } else {
@@ -196,7 +209,7 @@ onMounted(() => { filters.load(); entries.load(); });
       <template v-if="canEdit" #cell-edit="{ row }"><UiButton icon="edit" type="button" variant="secondary" size="sm" @click="edit(row)">{{ t('common.ui.edit') }}</UiButton></template>
     </UiDataTable>
 
-    <UiForm v-if="editing" class="ui-surface grid gap-4 p-5 text-sm sm:grid-cols-2" @submit="save">
+    <UiForm :validation-route="record.id ? 'audience.admin.references.update' : 'audience.admin.references.store'" :validation-values="referenceValues" :validation-issues="translationIssues" v-if="editing" class="ui-surface grid gap-4 p-5 text-sm sm:grid-cols-2" @submit="save">
       <FormErrorSummary :errors="fieldErrors" focus-on-error class="sm:col-span-2" />
       <UiHeading as="h2" class="text-section-heading sm:col-span-2">{{ record.id ? t('admin.ui.edit-reference-entry') : t('admin.ui.new-reference-entry') }}</UiHeading>
       <FormField :label="t('common.recordName')" required name="name" :error="fieldErrors.name" :loading="busy">

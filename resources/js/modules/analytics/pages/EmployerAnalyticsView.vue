@@ -54,10 +54,10 @@ const { text: uiText } = useLanguageStore();
   <PageHeader :title="uiText('employer.ui.recruitment-analytics')" :description="uiText('employer.analytics.intro')">
     <template #actions><UiButton icon="report" variant="secondary" :to="scoped(pagePath('employer.reports'))" :class="secondaryButton">{{ uiText('employer.ui.build-a-report') }}</UiButton></template>
   </PageHeader>
-  <UiForm class="mb-5 grid min-w-0 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3" @submit="apply">
-    <FormField icon="calendar" :label="uiText('employer.ui.applications-from')"><FormDatePicker v-model="draft.from" /></FormField>
-    <FormField icon="calendar" :label="uiText('employer.ui.applications-through')"><FormDatePicker v-model="draft.to" /></FormField>
-    <FormField icon="jobs" :label="uiText('common.ui.vacancy')">
+  <UiForm validation-route="audience.employer.analytics" :validation-values="draft" class="mb-5 grid min-w-0 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3" @submit="apply">
+    <FormField name="from" icon="calendar" :label="uiText('employer.ui.applications-from')"><FormDatePicker v-model="draft.from" /></FormField>
+    <FormField name="to" icon="calendar" :label="uiText('employer.ui.applications-through')"><FormDatePicker v-model="draft.to" /></FormField>
+    <FormField name="job_id" icon="jobs" :label="uiText('common.ui.vacancy')">
       <FormSearchActions>
         <FormSelect v-model="draft.job_id" :options="vacancyOptions.map(({ id, title }) => ({ value: id, label: title }))" :placeholder="uiText('employer.ui.all-vacancies')" />
         <template #actions>

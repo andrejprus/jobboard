@@ -127,12 +127,12 @@ onMounted(load);
             <FormInput :model-value="secret" autocomplete="off" readonly @focus="$event.target.select()" />
           </FormField>
         </div>
-        <UiForm class="grid gap-4" :aria-busy="busy" @submit="change">
+        <UiForm :validation-route="enabled ? 'auth.two-factor.recovery' : secret ? 'auth.two-factor.confirm' : 'auth.two-factor.setup'" :validation-values="form" class="grid gap-4" :aria-busy="busy" @submit="change">
           <input type="hidden" name="username" autocomplete="username" :value="auth.user?.email">
-          <FormField icon="password" id="password" :label="t('common.password')" :error="errors.password" required>
+          <FormField icon="password" id="password" name="password" :label="t('common.password')" :error="errors.password" required>
             <FormPasswordInput v-model="form.password" autocomplete="current-password" maxlength="1024" />
           </FormField>
-          <FormField icon="password" v-if="codeNeeded" id="two_factor_code" :label="t('auth.factor.code')" :error="errors.two_factor_code"
+          <FormField icon="password" v-if="codeNeeded" id="two_factor_code" name="two_factor_code" :label="t('auth.factor.code')" :error="errors.two_factor_code"
             :description="t(enabled ? 'auth.factor.loginHint' : 'auth.factor.confirmHint')" required>
             <FormInput v-model.trim="form.two_factor_code" autocomplete="one-time-code" :inputmode="enabled ? 'text' : 'numeric'"
               autocapitalize="none" :spellcheck="false" :maxlength="enabled ? 40 : 6" />

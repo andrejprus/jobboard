@@ -130,9 +130,10 @@ test('administrator saves, restores and resets local table layouts independently
     await density.selectOption('spacious');
     await expect.poll(rowHeight).toBeGreaterThan(comfortableHeight);
     await name.fill('shortlist');
-    await save.click();
     await expect(name).toHaveAccessibleDescription(/A view already uses that name/);
+    await expect(name).toHaveAttribute('aria-invalid', 'true');
     await name.fill('Review');
+    await expect(name).not.toHaveAttribute('aria-invalid', 'true');
     await save.click();
     await expect(saved).toHaveValue('Review');
     await page.screenshot({ path: testInfo.outputPath('table-views-desktop.png'), fullPage: true });

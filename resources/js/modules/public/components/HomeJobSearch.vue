@@ -45,7 +45,7 @@ function search() {
 </script>
 
 <template>
-    <UiForm class="rounded-xl border border-subtle bg-canvas p-4 shadow-sm sm:p-5" :aria-label="t('home.search.form')" @submit="search">
+    <UiForm validation-route="legacy.jobs.index" :validation-values="query" class="rounded-xl border border-subtle bg-canvas p-4 shadow-sm sm:p-5" :aria-label="t('home.search.form')" @submit="search">
         <div class="grid items-start gap-3 md:grid-cols-2">
             <FormField icon="search" name="q" :label="t('home.search.keyword')">
                 <FormSearchActions>

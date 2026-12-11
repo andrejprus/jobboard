@@ -127,6 +127,7 @@ function editTerm(term?: Term) {
 }
 
 const lines = (value: string) => [...new Set(value.split(/\r?\n/).map(line => line.trim()).filter(Boolean))];
+const termPayload = computed(() => ({ ...form, alternatives: lines(form.alternatives), forbidden: lines(form.forbidden) }));
 const listErrors = (list: string) => Object.entries(fieldErrors.value)
     .filter(([name]) => name === list || name.startsWith(`${list}.`)).flatMap(([, errors]) => errors);
 
@@ -136,7 +137,7 @@ async function save() {
     fieldErrors.value = {};
     actionError.value = '';
     try {
-        await terminologyApi.save({ ...form, alternatives: lines(form.alternatives), forbidden: lines(form.forbidden) }, editor.value.id);
+        await terminologyApi.save(termPayload.value, editor.value.id);
         editor.value = null;
         if (target.value !== form.target_locale) memoryInput.value = null;
         target.value = form.target_locale;
@@ -171,15 +172,15 @@ onMounted(loadLanguages);
     <StateBlock v-else-if="languages.error.value" state="error" :message="languages.error.value" :action-label="t('common.retry')" @action="loadLanguages" />
     <StateBlock v-else-if="!targetOptions.length" :title="label('no_target')" />
     <template v-else>
-      <FormField icon="languages" :label="label('target_locale')" class="max-w-sm">
+      <FormField name="target_locale" icon="languages" :label="label('target_locale')" class="max-w-sm">
         <FormSelect v-model="target" flag-kind="language" :options="targetOptions" @change="changeTarget" />
       </FormField>
       <p v-if="notice" role="status" class="text-sm text-success">{{ notice }}</p>
       <UiTabs :items="tabs" :label="label('title')">
         <template #glossary>
           <div class="space-y-4">
-            <UiForm class="flex flex-wrap items-start gap-3" @submit="searchGlossary">
-              <FormField icon="search" :label="label('search')">
+            <UiForm validation-route="audience.admin.translation-terminology.glossary" class="flex flex-wrap items-start gap-3" @submit="searchGlossary">
+              <FormField name="q" icon="search" :label="label('search')">
                 <FormSearchActions>
                   <FormSearchInput v-model="search" maxlength="200" />
                   <template #actions>
@@ -217,8 +218,8 @@ onMounted(loadLanguages);
           </div>
         </template>
         <template #memory>
-          <UiForm class="space-y-4" @submit="searchMemory">
-            <FormField icon="search" :label="label('search_memory')" :description="label('memory_hint')" required>
+          <UiForm validation-route="audience.admin.translation-terminology.memory" class="space-y-4" @submit="searchMemory">
+            <FormField name="source_text" icon="search" :label="label('search_memory')" :description="label('memory_hint')" required>
               <FormSearchActions>
                 <FormTextarea v-model="text" rows="3" maxlength="10000" dir="auto" />
                 <template #actions>
@@ -227,7 +228,7 @@ onMounted(loadLanguages);
               </FormSearchActions>
             </FormField>
             <div class="flex flex-wrap items-end gap-3">
-              <FormField icon="link" :label="label('domain')">
+              <FormField name="domain" icon="link" :label="label('domain')">
                 <FormSelect v-model="domain" :options="domainOptions" :placeholder="label('all_domains')" />
               </FormField>
               <FormCheckbox icon="confirm" v-model="includeSimilar" :label="label('include_similar')" />
@@ -249,16 +250,16 @@ onMounted(loadLanguages);
     </template>
 
     <UiModal :open="editor !== null" :busy="busy" :title="label(editor?.id ? 'edit' : 'create')" size="lg" @close="editor = null">
-      <UiForm class="space-y-4" @submit="save">
+      <UiForm :validation-route="editor?.id ? 'audience.admin.translation-terminology.update' : 'audience.admin.translation-terminology.store'" :validation-values="termPayload" class="space-y-4" @submit="save">
         <fieldset :disabled="busy" class="grid gap-3 sm:grid-cols-2">
-          <FormField icon="languages" :label="label('source_locale')" :error="fieldErrors.source_locale" required><FormSelect v-model="form.source_locale" flag-kind="language" :options="sourceOptions" /></FormField>
-          <FormField icon="languages" :label="label('target_locale')" :error="fieldErrors.target_locale" required><FormSelect v-model="form.target_locale" flag-kind="language" :options="targetOptions" /></FormField>
-          <FormField icon="languages" :label="label('source_term')" :error="fieldErrors.source_term" required><FormInput v-model.trim="form.source_term" maxlength="200" dir="auto" data-autofocus /></FormField>
-          <FormField icon="languages" :label="label('preferred_translation')" :error="fieldErrors.preferred_translation" required><FormInput v-model.trim="form.preferred_translation" maxlength="200" dir="auto" /></FormField>
-          <FormField icon="document" :label="label('alternatives')" :error="listErrors('alternatives')"><FormTextarea v-model="form.alternatives" rows="3" dir="auto" /></FormField>
-          <FormField icon="document" :label="label('forbidden')" :error="listErrors('forbidden')"><FormTextarea v-model="form.forbidden" rows="3" dir="auto" /></FormField>
-          <FormField icon="document" :label="label('context')" :error="fieldErrors.context"><FormInput v-model.trim="form.context" maxlength="160" dir="auto" /></FormField>
-          <FormField icon="document" :label="label('notes')" :error="fieldErrors.notes"><FormTextarea v-model.trim="form.notes" rows="2" maxlength="1000" dir="auto" /></FormField>
+          <FormField name="source_locale" icon="languages" :label="label('source_locale')" :error="fieldErrors.source_locale" required><FormSelect v-model="form.source_locale" flag-kind="language" :options="sourceOptions" /></FormField>
+          <FormField name="target_locale" icon="languages" :label="label('target_locale')" :error="fieldErrors.target_locale" required><FormSelect v-model="form.target_locale" flag-kind="language" :options="targetOptions" /></FormField>
+          <FormField name="source_term" icon="languages" :label="label('source_term')" :error="fieldErrors.source_term" required><FormInput v-model.trim="form.source_term" maxlength="200" dir="auto" data-autofocus /></FormField>
+          <FormField name="preferred_translation" icon="languages" :label="label('preferred_translation')" :error="fieldErrors.preferred_translation" required><FormInput v-model.trim="form.preferred_translation" maxlength="200" dir="auto" /></FormField>
+          <FormField name="alternatives" icon="document" :label="label('alternatives')" :error="listErrors('alternatives')"><FormTextarea v-model="form.alternatives" rows="3" dir="auto" /></FormField>
+          <FormField name="forbidden" icon="document" :label="label('forbidden')" :error="listErrors('forbidden')"><FormTextarea v-model="form.forbidden" rows="3" dir="auto" /></FormField>
+          <FormField name="context" icon="document" :label="label('context')" :error="fieldErrors.context"><FormInput v-model.trim="form.context" maxlength="160" dir="auto" /></FormField>
+          <FormField name="notes" icon="document" :label="label('notes')" :error="fieldErrors.notes"><FormTextarea v-model.trim="form.notes" rows="2" maxlength="1000" dir="auto" /></FormField>
           <FormCheckbox icon="confirm" v-model="form.is_required" :label="label('required')" />
         </fieldset>
         <p v-if="actionError" role="alert" class="text-sm text-danger">{{ actionError }}</p>

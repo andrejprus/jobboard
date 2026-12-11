@@ -83,6 +83,7 @@ const { text: uiText } = useLanguageStore();
             :reports-available="Boolean(role)" :thread-revision="threadRevision" :outbound-revision="outboundRevision"
             :load-earlier="loadEarlier" @retry="loadThread()" @context="contextOpen = true" @report="reported = $event">
             <ChatComposer v-if="context && selected" :draft="draft" :enabled="canSend" :unavailable="!context.sending_allowed"
+                :validation-route="client.legacy ? 'legacy.conversations.messages.store' : role === 'employer' ? 'audience.employer.messages.send' : 'audience.candidate.messages.send'"
                 :legacy="client.legacy" :blocked-by-me="context.blocked_by_me"
                 @body="drafts.body" @files="drafts.choose" @replace-image="drafts.replaceImage" @remove="drafts.remove" @send="drafts.send" @cancel="drafts.cancel()" />
         </ChatThreadPane>

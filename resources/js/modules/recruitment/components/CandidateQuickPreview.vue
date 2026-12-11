@@ -136,8 +136,8 @@ async function send() {
           <UiButton icon="add" variant="ghost" :disabled="sending" @click="$emit('addToList')">{{ t('candidate.search.addToList') }}</UiButton>
         </div>
 
-        <UiForm v-if="tab === 'message'" class="space-y-3 rounded-lg border border-subtle p-4" @submit="send">
-          <FormField icon="messages" :label="t('messages.ui.write-a-message')" :error="messageError" required>
+        <UiForm validation-route="audience.employer.messages.start" v-if="tab === 'message'" class="space-y-3 rounded-lg border border-subtle p-4" @submit="send">
+          <FormField name="message" icon="messages" :label="t('messages.ui.write-a-message')" :error="messageError" required>
             <FormTextarea v-model="message" :maxlength="10000" :disabled="sending" :rows="4" />
           </FormField>
           <UiButton icon="send" type="submit" :disabled="!message.trim()" :loading="sending" :loading-label="t('common.ui.loading')">{{ t('messages.ui.send') }}</UiButton>

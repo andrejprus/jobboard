@@ -132,7 +132,7 @@ function addNote() {
             :calendar="scoped(pagePath('employer.calendar'), { application_id: id })" />
 
           <section v-if="data.can_manage && data.status !== ApplicationStatus.Withdrawn" :class="panel" class="space-y-5">
-            <UiForm v-if="stages.length" class="space-y-2" @submit="move">
+            <UiForm validation-route="audience.employer.applications.move" v-if="stages.length" class="space-y-2" @submit="move">
               <FormErrorSummary :errors="validation.pick('stage_key', 'closing_reason', 'closing_reason_code')" focus-on-error />
               <UiHeading as="h2" class="font-semibold">{{ t('employer.ui.hiring-stage') }}</UiHeading>
               <FormField name="stage_key" :label="t('employer.ui.stage')" :error="errors.stage_key" :loading="saving" required>
@@ -158,7 +158,7 @@ function addNote() {
               <UiButton variant="secondary" type="submit" :class="secondaryButton" :disabled="saving || !stage"><UiIcon name="confirm" size="inline" /> {{ t('employer.ui.update-stage') }}</UiButton>
             </UiForm>
 
-            <UiForm class="space-y-2" @submit="assign">
+            <UiForm validation-route="audience.employer.applications.assign" class="space-y-2" @submit="assign">
               <FormErrorSummary :errors="validation.pick('assigned_to')" focus-on-error />
               <FormField icon="candidates" name="assigned_to" :label="t('common.ui.responsible-recruiter')" :error="errors.assigned_to" :loading="saving">
                 <FormSelect v-model="assignee">
@@ -193,7 +193,7 @@ function addNote() {
                 <p class="text-xs text-muted">{{ formatDate(entry.created_at) }}</p>
               </li>
             </ul>
-            <UiForm v-if="data.can_write_notes" class="mt-3 space-y-2" @submit="addNote">
+            <UiForm validation-route="audience.employer.applications.notes.store" v-if="data.can_write_notes" class="mt-3 space-y-2" @submit="addNote">
               <FormErrorSummary :errors="{ body_document: noteErrors }" focus-on-error />
               <FormField name="body_document" :label="t('editor.applicationNote')" :error="noteErrors" :disabled="saving" required>
                 <FormRichTextEditor v-model="note" format="json" />

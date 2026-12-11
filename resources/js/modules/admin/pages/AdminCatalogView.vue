@@ -203,8 +203,8 @@ watch(() => props.page, () => {
     <UiModal v-if="exportSelection" open :title="uiText(exportSelection.title)" :busy="exporting" :close-on-backdrop="false"
       :description="exportDescription"
       @close="cancelExport">
-      <UiForm class="space-y-4" @submit="exportUsers">
-        <FormField icon="document" :label="uiText('admin.ui.export-justification')" required>
+      <UiForm validation-route="audience.admin.users.export" class="space-y-4" @submit="exportUsers">
+        <FormField name="justification" icon="document" :label="uiText('admin.ui.export-justification')" required>
           <FormInput v-model.trim="justification" minlength="10" maxlength="500" :disabled="exporting" />
         </FormField>
         <p v-if="exportError" role="alert" class="text-sm text-danger">{{ exportError }}</p>

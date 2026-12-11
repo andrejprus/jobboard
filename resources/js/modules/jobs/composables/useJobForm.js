@@ -31,6 +31,7 @@ export function useJobForm() {
     const saving = ref(false);
     const publishing = ref(false);
     const checkedSections = reactive(new Set());
+    const editedIssues = reactive(new Set());
     const serverErrors = ref({});
     const error = ref('');
     const conflict = ref(null);
@@ -43,10 +44,16 @@ export function useJobForm() {
     const params = computed(() => companyId.value ? { company_id: String(companyId.value) } : {});
     const snapshot = computed(() => JSON.stringify(form));
     const dirty = computed(() => initialized.value && snapshot.value !== savedSnapshot.value);
-    const errors = computed(() => ({
-        ...Object.assign({}, ...Array.from(checkedSections, (section) => validateStep(section, form, t))),
-        ...serverErrors.value,
-    }));
+    const errors = computed(() => {
+        const sections = new Set([...checkedSections, ...Array.from(editedIssues, fieldStage)]);
+        const visible = {};
+        for (const section of sections) {
+            for (const [field, messages] of Object.entries(validateStep(section, form, t))) {
+                if (checkedSections.has(section) || editedIssues.has(field)) visible[field] = messages;
+            }
+        }
+        return { ...visible, ...serverErrors.value };
+    });
     const savedSections = computed(() => savedSnapshot.value ? sectionSnapshots(JSON.parse(savedSnapshot.value)) : {});
     const sectionStates = computed(() => {
         const current = sectionSnapshots(form);
@@ -79,6 +86,7 @@ export function useJobForm() {
     let editorScope = '';
     let clientKey;
     let optionsLocale;
+    let hydratedSnapshot;
 
     function startNewSession() {
         clientKey = globalThis.crypto?.randomUUID?.() ?? undefined;
@@ -93,6 +101,7 @@ export function useJobForm() {
         selectedSkills.value = record?.skills ?? [];
         savedAt.value = record?.updated_at ?? '';
         savedSnapshot.value = snapshot.value;
+        hydratedSnapshot = savedSnapshot.value;
     }
 
     async function initialize({ refresh = false } = {}) {
@@ -115,6 +124,7 @@ export function useJobForm() {
         conflict.value = null;
         serverErrors.value = {};
         checkedSections.clear();
+        editedIssues.clear();
         stage.value = steps[0].value;
         const context = { params: params.value, signal };
         const locale = language.current;
@@ -186,16 +196,26 @@ export function useJobForm() {
         }
     });
     watch(snapshot, (now, before) => {
-        if (initialized.value) {
-            if (!conflict.value) error.value = '';
-            if (Object.keys(serverErrors.value).length) {
-                const oldForm = JSON.parse(before);
-                const newForm = JSON.parse(now);
-                serverErrors.value = Object.fromEntries(Object.entries(serverErrors.value)
-                    .filter(([field]) => fieldSnapshot(oldForm, field) === fieldSnapshot(newForm, field)));
+        const hydrated = hydratedSnapshot;
+        hydratedSnapshot = undefined;
+        if (!initialized.value || now === hydrated) return;
+        if (!conflict.value) error.value = '';
+        const previous = JSON.parse(before);
+        if (!checkedSections.has(stage.value)) {
+            // Validate dependent values too, for example an existing maximum after the minimum changes.
+            const identify = (key) => key;
+            const prior = validateStep(stage.value, previous, identify);
+            for (const [field, messages] of Object.entries(validateStep(stage.value, form, identify))) {
+                if (fieldSnapshot(previous, field) !== fieldSnapshot(form, field) || prior[field]?.[0] !== messages[0]) {
+                    editedIssues.add(field);
+                }
             }
-            schedule();
         }
+        if (Object.keys(serverErrors.value).length) {
+            serverErrors.value = Object.fromEntries(Object.entries(serverErrors.value)
+                .filter(([field]) => fieldSnapshot(previous, field) === fieldSnapshot(form, field)));
+        }
+        schedule();
     });
 
     function setErrors(validation, submitted) {
@@ -337,6 +357,7 @@ export function useJobForm() {
             accept(response.data);
             serverErrors.value = {};
             checkedSections.clear();
+        editedIssues.clear();
             if (response.data.published_job?.id) {
                 await router.push({
                     path: pagePath('employer.jobs.show', { id: response.data.published_job.id }),

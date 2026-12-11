@@ -54,7 +54,7 @@ const { mutate, error: saveError, isSuccess: saved, isPending: saving, reset } =
         <StateBlock v-if="loading && !draft" state="loading" />
         <StateBlock v-else-if="loadError && !draft" state="error" :message="errorMessage(loadError, t('errors.sectionLoadFailed'))"
             :action-label="t('common.retry')" @action="refetch()" />
-        <UiForm v-else-if="draft" class="space-y-4" @submit="mutate({ key: queryKey, preferences: draft })">
+        <UiForm :validation-route="audience === 'employer' ? 'audience.employer.notifications.preferences.update' : 'audience.candidate.notifications.preferences.update'" :validation-values="{ preferences: draft }" v-else-if="draft" class="space-y-4" @submit="mutate({ key: queryKey, preferences: draft })">
             <fieldset :disabled="saving" class="min-w-0 space-y-2" @change="reset()">
                 <legend class="font-semibold text-strong"><UiIcon name="category" class="me-1" decorative /> {{ t('notifications.preferences.inApp') }}</legend>
                 <p class="text-sm text-secondary">{{ t('notifications.preferences.inAppHint') }}</p>

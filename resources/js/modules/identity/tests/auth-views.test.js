@@ -38,6 +38,13 @@ describe('reference language selection', () => {
 });
 
 describe('LoginView', () => {
+    async function signIn(wrapper) {
+        await wrapper.get('#email').setValue('sam@example.com');
+        await wrapper.get('#password').setValue('password');
+        await wrapper.get('form').trigger('submit');
+        await flushPromises();
+    }
+
     it('fills only the selected test account and waits for the visitor to submit', async () => {
         const fixture = document.createElement('script');
         fixture.id = 'development-sign-in';
@@ -102,14 +109,12 @@ describe('LoginView', () => {
         api.get.mockResolvedValue({ data: {} });
         api.post.mockResolvedValue({ data: { user: { ...employer } } });
         const asEmployer = await mountPage(LoginView, { path: '/login', user: null });
-        await asEmployer.wrapper.find('form').trigger('submit');
-        await flushPromises();
+        await signIn(asEmployer.wrapper);
         expect(asEmployer.router.currentRoute.value.fullPath).toBe('/employer');
 
         api.post.mockResolvedValue({ data: { user: { ...seeker, cabinet: 'admin', abilities: ['admin.users'] } } });
         const asAdmin = await mountPage(LoginView, { path: '/login', user: null });
-        await asAdmin.wrapper.find('form').trigger('submit');
-        await flushPromises();
+        await signIn(asAdmin.wrapper);
         expect(asAdmin.router.currentRoute.value.fullPath).toBe('/admin');
     });
 
@@ -117,8 +122,7 @@ describe('LoginView', () => {
         api.get.mockResolvedValue({ data: {} });
         api.post.mockRejectedValue(httpError(403, { message: 'This account is suspended.' }));
         const { wrapper, router, auth } = await mountPage(LoginView, { path: '/login', user: null });
-        await wrapper.find('form').trigger('submit');
-        await flushPromises();
+        await signIn(wrapper);
         expect(wrapper.find('[data-test="general-error"]').text()).toBe('This account is suspended.');
         expect(wrapper.find('[data-test="field-errors"]').exists()).toBe(false);
         expect(auth.isAuthenticated).toBe(false);
@@ -129,8 +133,7 @@ describe('LoginView', () => {
         api.get.mockResolvedValue({ data: {} });
         api.post.mockRejectedValue(httpError(403, {}));
         const { wrapper } = await mountPage(LoginView, { path: '/login', user: null });
-        await wrapper.find('form').trigger('submit');
-        await flushPromises();
+        await signIn(wrapper);
         expect(wrapper.find('[data-test="general-error"]').text()).toBe('This account is suspended.');
     });
 
@@ -142,8 +145,7 @@ describe('LoginView', () => {
         // the register link keeps the redirect too
         expect(wrapper.find('a[href^="/register"]').attributes('href')).toBe('/register?redirect=/employer/dashboard');
 
-        await wrapper.find('form').trigger('submit');
-        await flushPromises();
+        await signIn(wrapper);
         expect(router.currentRoute.value.fullPath).toBe('/employer/dashboard');
     });
 
@@ -151,8 +153,7 @@ describe('LoginView', () => {
         api.get.mockResolvedValue({ data: {} });
         api.post.mockResolvedValue({ data: { user: { ...seeker } } });
         const { wrapper, router } = await mountPage(LoginView, { path: '/login?redirect=//evil.example', user: null });
-        await wrapper.find('form').trigger('submit');
-        await flushPromises();
+        await signIn(wrapper);
         // not followed: the fallback is the user's cabinet home (was the job list)
         expect(router.currentRoute.value.fullPath).toBe('/candidate');
     });
@@ -161,8 +162,7 @@ describe('LoginView', () => {
         api.get.mockResolvedValue({ data: {} });
         api.post.mockResolvedValue({ data: { user: { ...seeker } } });
         const { wrapper, router } = await mountPage(LoginView, { path: '/login?redirect=/admin/users', user: null });
-        await wrapper.find('form').trigger('submit');
-        await flushPromises();
+        await signIn(wrapper);
         // this stub router has no guard: the view pushes the (same-site) target as given
         expect(router.currentRoute.value.fullPath).toBe('/admin/users');
     });
@@ -172,8 +172,7 @@ describe('LoginView', () => {
         const { wrapper, router, auth } = await mountPage(LoginView, { path: '/login', user: null });
 
         api.post.mockRejectedValueOnce(httpError(422, { errors: { email: ['The provided credentials do not match our records.'] } }));
-        await wrapper.find('form').trigger('submit');
-        await flushPromises();
+        await signIn(wrapper);
         const summary = wrapper.get('[data-test="field-errors"]');
         expect(summary.attributes('role')).toBe('alert');
         expect(summary.get('h2').text()).toBe('Please check the form and try again.');
@@ -184,8 +183,7 @@ describe('LoginView', () => {
         expect(wrapper.find('[data-test="general-error"]').exists()).toBe(false);
 
         api.post.mockRejectedValueOnce(httpError(419, { message: 'CSRF token mismatch.' }));
-        await wrapper.find('form').trigger('submit');
-        await flushPromises();
+        await signIn(wrapper);
         expect(wrapper.find('[data-test="field-errors"]').exists()).toBe(false);
         expect(wrapper.find('[data-test="general-error"]').text()).toBe('Your session expired. Please refresh the page and try again.');
 
@@ -197,7 +195,7 @@ describe('LoginView', () => {
         const pending = deferred();
         api.get.mockReturnValue(pending.promise);
         const { wrapper } = await mountPage(LoginView, { path: '/login', user: null });
-        await wrapper.find('form').trigger('submit');
+        await signIn(wrapper);
         expect(wrapper.find('[data-test="login-submit"]').attributes('disabled')).toBeDefined();
         pending.reject(httpError(500));
         await flushPromises();
@@ -229,6 +227,16 @@ describe('registration forms', () => {
         await wrapper.get(`[id="${input.attributes('aria-controls')}"] [role="option"]`).trigger('click');
     }
 
+    async function fillAccount(wrapper) {
+        await wrapper.get('#first_name').setValue('Sam');
+        await wrapper.get('#last_name').setValue('Seeker');
+        await wrapper.get('#email').setValue('sam@example.com');
+        await chooseCountry(wrapper, '#country_code');
+        await wrapper.get('#password').setValue('password long fixture');
+        await wrapper.get('#password_confirmation').setValue('password long fixture');
+        await wrapper.get('#terms_accepted').setValue(true);
+    }
+
     beforeEach(() => {
         vi.clearAllMocks();
         api.get.mockImplementation(async (path) => {
@@ -254,13 +262,7 @@ describe('registration forms', () => {
             path: '/register/candidate?redirect=/jobs/some-job', props: { audience: 'candidate' }, user: null,
         });
 
-        await wrapper.find('#first_name').setValue('Sam');
-        await wrapper.find('#last_name').setValue('Seeker');
-        await wrapper.find('#email').setValue('sam@example.com');
-        await chooseCountry(wrapper, '#country_code');
-        await wrapper.find('#password').setValue('password long fixture');
-        await wrapper.find('#password_confirmation').setValue('password long fixture');
-        await wrapper.find('#terms_accepted').setValue(true);
+        await fillAccount(wrapper);
         expect(wrapper.find('#marketing_consent').element.checked).toBe(false);
         expect(wrapper.find('#company_name').exists()).toBe(false);
         expect(wrapper.find('#password').attributes('autocomplete')).toBe('new-password');
@@ -301,6 +303,7 @@ describe('registration forms', () => {
         expect(wrapper.find('#company_registration_number').attributes('required')).toBeUndefined();
         expect(wrapper.find('#work_email').attributes('required')).toBeUndefined();
         expect(wrapper.find('#phone').attributes('required')).toBeUndefined();
+        await fillAccount(wrapper);
         await wrapper.find('#company_name').setValue('Fixture Works');
         await chooseCountry(wrapper, '#company_country');
         await wrapper.find('#company_registration_number').setValue('ABC-1234');
@@ -318,6 +321,7 @@ describe('registration forms', () => {
         const { wrapper } = await mountPage(RegisterView, {
             path: '/register/candidate', props: { audience: 'candidate' }, user: null, attachTo: document.body,
         });
+        await fillAccount(wrapper);
         api.post.mockRejectedValueOnce(httpError(422, { errors: { email: ['The email has already been taken.'] } }));
         await wrapper.find('form').trigger('submit');
         await flushPromises();
@@ -340,8 +344,7 @@ describe('registration forms', () => {
         api.get.mockImplementation((path, options) => path === '/v1/public/content/terms'
             ? Promise.resolve({ data: { data: { title: 'New terms', version: nextVersion } } }) : previousGet(path, options));
         api.post.mockRejectedValueOnce(httpError(422, { errors: { terms_accepted: ['Accept the current terms.'] } }));
-        await wrapper.get('#email').setValue('sam@example.com');
-        await wrapper.get('#terms_accepted').setValue(true);
+        await fillAccount(wrapper);
         await wrapper.get('form').trigger('submit');
         await flushPromises();
         expect(wrapper.get('#email').element.value).toBe('sam@example.com');

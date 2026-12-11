@@ -33,7 +33,7 @@ const { text: uiText } = useLanguageStore();
   <PageHeader :title="uiText('employer.ui.employer-settings')" :description="uiText('employer.settings.intro')" />
   <NotificationSettings audience="employer" />
   <WorkspaceStatus layout="form" :loading="loading" :error="error" :error-state="errorState" @retry="load">
-    <UiForm v-if="data" :class="panel" class="min-w-0 space-y-5" @submit="save">
+    <UiForm validation-route="audience.employer.settings.update" v-if="data" :class="panel" class="min-w-0 space-y-5" @submit="save">
       <FormErrorSummary :errors="errors" focus-on-error />
       <FormField :label="uiText('employer.ui.default-vacancy-visibility')" name="default_job_visibility" :loading="saving"
         :error="validation.messages('default_job_visibility')" class="sm:max-w-sm">

@@ -92,8 +92,8 @@ async function inspect() {
 <template>
   <UiCard :title="t('seo_admin.search.title')">
     <div class="space-y-4">
-      <UiForm class="flex flex-wrap items-end gap-3" @submit="loadReport">
-        <FormField icon="search" class="min-w-0 flex-1 basis-52" :label="t('seo_admin.search.report')" required :disabled="loadingReport">
+      <UiForm validation-route="audience.admin.seo.indexing.providers.report" class="flex flex-wrap items-end gap-3" @submit="loadReport">
+        <FormField name="report" icon="search" class="min-w-0 flex-1 basis-52" :label="t('seo_admin.search.report')" required :disabled="loadingReport">
           <FormSearchActions>
             <FormSelect v-model="kind" :options="options" :clearable="false" />
             <template #actions>
@@ -124,8 +124,8 @@ async function inspect() {
   </UiCard>
   <UiCard :title="t('seo_admin.search.inspect_title')">
     <div class="space-y-4">
-      <UiForm class="space-y-3" @submit="inspect">
-        <FormField icon="link" :label="t('seo_admin.search.inspect_url')" :description="t('seo_admin.search.inspect_description')" required
+      <UiForm validation-route="audience.admin.seo.indexing.providers.inspect" class="space-y-3" @submit="inspect">
+        <FormField name="url" icon="link" :label="t('seo_admin.search.inspect_url')" :description="t('seo_admin.search.inspect_description')" required
           :disabled="inspecting" :error="urlError">
           <FormSearchActions>
             <FormInput v-model="url" type="url" maxlength="2048" @update:model-value="urlError = ''" />

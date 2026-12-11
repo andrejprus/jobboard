@@ -231,7 +231,7 @@ const { text: uiText } = useLanguageStore();
     </UiDataTable>
     <UiModal v-model:open="editing" size="lg" :busy="busy" :close-label="uiText('common.ui.close')"
       :title="uiText(faq ? 'navigation.footer.help' : newContent ? 'admin.ui.new-content' : 'admin.ui.public-content')">
-      <UiForm class="grid gap-4 sm:grid-cols-2" @submit="save">
+      <UiForm validation-route="audience.admin.content.draft" class="grid gap-4 sm:grid-cols-2" @submit="save">
         <FormErrorSummary :errors="fieldErrors" :field-ids="{ body_document: 'platform-content-body' }" focus-on-error class="sm:col-span-2" />
         <FormField v-if="!faq" id="platform-content-slug" name="slug" :label="uiText('admin.ui.slug')" :error="fieldErrors.slug" :readonly="!newContent || busy" required>
           <FormIdentifierInput v-model="form.slug" :source="form.title" :maxlength="80" pattern="[a-z0-9][a-z0-9\-]{0,79}" :data-autofocus="newContent ? '' : undefined" />
