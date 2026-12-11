@@ -232,6 +232,11 @@
             ],
             "account": [
                 {
+                    "id": "device-access-to-private-chat-images",
+                    "icon": "privacy",
+                    "text": "Patikrinta, kad pokalbio dalyvis prisegtą nuotrauką gali atverti ir prisijungęs per įrenginio programėlę, kuriai suteikta paskyros skaitymo teisė."
+                },
+                {
                     "id": "crop-rotate-and-remove-uploaded-images",
                     "icon": "photo",
                     "text": "Pasirinkta profilio ar įmonės nuotrauka įkeliama automatiškai. Ją galite apkirpti, pasukti ir pašalinti. Nuotraukos saugomos „WebP“ formatu."

@@ -23,11 +23,13 @@ class Conversation extends Model
         return ['company_bound' => 'boolean'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function employer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'employer_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function seeker(): BelongsTo
     {
         return $this->belongsTo(User::class, 'seeker_id');
